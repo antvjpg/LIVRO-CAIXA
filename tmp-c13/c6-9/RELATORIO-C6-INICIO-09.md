@@ -1,13 +1,13 @@
 # RELATÓRIO DE VALIDAÇÃO DINÂMICA — C6-INICIO-09
 
-**Base:** `470de21` (`feat/app-layout-redesign`)  
+**Base das medições:** `470de21` · **Correção das evidências C09-01/C09-07:** `7b5ba72` · **README `tmp-c13/`:** `80edf45` (`feat/app-layout-redesign`)
 **Data:** 2026-11-26  
 **Escopo:** teclado, foco, ARIA, estado vazio, sincronização de período e estabilidade do gráfico patrimonial da Início.  
 **Restrições:** C.O.D.E. e Smoke não executados; sem commit/push; nenhuma alteração em C6-05 reaberta.
 
 ## 1. Diagnóstico inicial e método
 
-- Estado inicial: árvore limpa, HEAD `470de21` sincronizado com `origin/feat/app-layout-redesign`.
+- Estado inicial das medições: árvore limpa, HEAD `470de21` sincronizado com `origin/feat/app-layout-redesign`. As evidências corrigidas foram publicadas em `7b5ba72`; o README de `tmp-c13/` em `80edf45`.
 - Exploração estática prévia mapeou listeners, guards, escritas ARIA, persistência e ciclo de vida do Chart.js.
 - Validação dinâmica: Chromium headless + CDP, com `Input.dispatchKeyEvent` real para `Tab`, `Shift+Tab`, `Enter`, `Espaço`, `ArrowUp` e `ArrowDown`. **Não houve `dispatchEvent()` nem `.focus()` como substituto de interação de teclado.**
 - Dados determinísticos fictícios em memória (`CODE_TEST_BANK`), com `currentUser`/`firstLoadDone` simulados para habilitar o readiness do gráfico. Nenhum dado real foi apagado ou modificado.
@@ -79,7 +79,7 @@ Nenhum arquivo de teste E2E, HTML, CSS ou outro módulo foi alterado.
 
 - `c9-resultados.json` contém snapshots com `active`, `focus`, `ctrl`, `box`, `canvas`, `dataText`, `empty`, `select`, preferências, `scrollY`, contador de toggles e estado dos dois gráficos.
 - Sequência de foco registrada: controle → seletor → botão de orçamentos.
-- `outline` does control after Tab: `rgb(95, 122, 67) solid 3px`.
+- `outline` do controle após Tab: `rgb(95, 122, 67) solid 2px`, `outline-offset: 3px`, `:focus-visible=true`.
 - Erros de console: **0**.
 - Screenshots em `tmp-c13/c6-9/prints/`.
 
