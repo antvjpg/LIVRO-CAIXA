@@ -6,6 +6,8 @@ Branch: `feat/app-navigation-redesign`
 Commit-base da coleta: `558fd63fd6e2e8b058c7b02e099a30479979e773`
 Commit das alterações do harness: (não commitado — pendente de autorização)
 
+> **Recorte histórico (2026-11-13):** este relatório descreve a rodada R2.1 sobre o commit acima. Registra conclusão técnica; a aprovação de auditoria independente permaneceu pendente (seção I) e não é afirmada aqui.
+
 ---
 
 ## A. TODO list — Estado final
@@ -164,7 +166,7 @@ Executada contra `http://127.0.0.1:8000/index.html` com Chromium headless via CD
 
 ### D.5. Validação independente do SHA-256
 
-O hash `d0c3b1a26d233b49c561b17deb31fa60f4a8cfeabb42268af4f17a3ebbe34e03` foi recalculado independentemente a partir do arquivo gravado (removendo `meta.hash`/`meta.hash16` antes do recálculo) e confere com o valor registrado.
+O hash `d0c3b1a26d233b49c561b17deb31fa60f4a8cfeabb42268af4f17a3ebbe34e03` é o `meta.hash` de integridade: foi recalculado a partir do arquivo gravado após remover `meta.hash`/`meta.hash16` (procedimento acima) e confere com o valor registrado. **Não é** o SHA-256 do arquivo gravado byte a byte; esse valor está na seção E (`979d5bd36ab83bfc5ae6e7d0d756f659696a7a8be8c110811664eb63fed76ef0`).
 
 ### D.6. Conferência aritmética das classificações
 
@@ -275,4 +277,4 @@ O escopo da C.4-V05-B-R2.1 foi executado integralmente. Todas as 7 correções p
 
 ---
 
-**Hash final do JSON R2.1:** `d0c3b1a26d233b49c561b17deb31fa60f4a8cfeabb42268af4f17a3ebbe34e03` (SHA-256, verificado independentemente)
+**Hash final do JSON R2.1 (`meta.hash`, calculado sem `meta.hash`/`meta.hash16`; não o hash do arquivo gravado):** `d0c3b1a26d233b49c561b17deb31fa60f4a8cfeabb42268af4f17a3ebbe34e03` (SHA-256, verificado pelo procedimento da seção D.5)

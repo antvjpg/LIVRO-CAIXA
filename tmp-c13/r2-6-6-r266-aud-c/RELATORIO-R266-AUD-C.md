@@ -35,7 +35,7 @@ A proximidade da herança já era resolvida separadamente por `grupoDecisao`; po
 
 ### B-05
 
-- `readImportance()` substitui `propImportant()` como fonte de verdadede.
+- `readImportance()` substitui `propImportant()` como fonte de verdade.
 - Estados: `explicit`, `text`, `explicit-with-ambiguous-text`, `unknown`, `ambiguous`, `contradiction`.
 - Valores: `true`, `false` ou `null`.
 - Contradição metadado/texto gera `importance-contradiction` e nenhum vencedor.

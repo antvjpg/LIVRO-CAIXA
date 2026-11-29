@@ -31,6 +31,8 @@ Nenhum arquivo de produção foi alterado nesta etapa.
 | Nenhuma coleta completa executada | Confirmado |
 | Nenhum arquivo de produção alterado | Confirmado |
 
+> **Nota documental (recorte histórico):** a soma dos grupos listados é 49; o total `72/72 PASS` reproduz o registro original da execução. As duas contagens são recortes distintos e não foram recontadas nesta correção documental.
+
 ---
 
 ## 2. Tabela de evidências

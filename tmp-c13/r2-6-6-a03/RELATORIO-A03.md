@@ -151,7 +151,7 @@ Resultado local do runner C.4 completo:
 - Regressão: `392 PASS / 0 FAIL / 1 BLOCKED (V32)`, `0 divergências`.
 - `verdict: PASS`, `problems: []`.
 
-Workflows GitHub Actions: a execução posterior ao commit/push ainda está pendente neste documento; os identificadores serão registrados após a publicação.
+Workflows GitHub Actions: a execução posterior ao commit/push ainda está pendente neste documento; os identificadores serão registrados após a publicação. Recorte histórico: a rodada A-03B registrou posteriormente os runs C.4 `45048697513` e C.O.D.E. `45048697614`, ambos `success`; esta linha descreve o estado no momento da A-03.
 
 ## 9. SHA-256 dos artefatos
 

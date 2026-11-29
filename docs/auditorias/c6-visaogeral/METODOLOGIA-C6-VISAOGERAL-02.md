@@ -1,9 +1,10 @@
 # Metodologia — C6-VISAOGERAL-02
 
 **Classificação:** metodologia de implementação e verificação.
-**Data:** 2026-11-28.
+**Data da consolidação final:** 2026-11-29.
 **Branch:** `feat/app-layout-redesign`.
-**Código-base:** `13e06b4`.
+**Código-base original:** `13e06b4`.
+**Último commit funcional auditado:** `f481a784`.
 **Escopo:** contexto único de período, conta e comparação entre `viewDashboard` e `viewDash`.
 
 ## 1. Princípios aplicados
@@ -128,7 +129,7 @@
 | Chart.js | Desenha gráficos de fluxo e categorias. | Continua sendo usado; não foi alterado. | `js/20-dashboard.js:243` e `:331`. |
 | Worker `/financial` | Fornece indicadores de mercado. | Não foi chamado pelos testes desta etapa; permanece intacto. | `js/18-render-core.js:2764`. |
 | Service Worker | Cache/PWA da aplicação. | Não foi modificado. | `sw.js` registrado no bootstrap. |
-| Git / GitHub | Versão e publicação. | Commit `3462208` publicado em `feat/app-layout-redesign`. | `git log`. |
+| Git / GitHub | Versão e publicação. | Sequência `3462208` → `3b408bd` → `1b4af7c` → `f481a784` em `feat/app-layout-redesign`. | `git log`. |
 
 ## 8. Como reproduzir a verificação
 
@@ -236,5 +237,5 @@ A auditoria de `1b4af7c` aprovou os pontos anteriores e exigiu apenas dois ajust
 1. **AUD-07:** o Dashboard passou a mostrar explicitamente o estado de score indisponível no mesmo cartão de saúde, sem número ou classificação inventada.
 2. **AUD-08:** o alerta de fluxo passou a distinguir conta específica de “todas as contas”.
 3. **Verificação:** testes focados, spec novo e smoke completa foram executados localmente; a suíte final teve 39 testes aprovados.
-4. **Tutorial:** o procedimento local do C.O.D.E. no Termux foi documentado em [`docs/padroes/TUTORIAL-CODE-LOCAL-TERMUX.md`](../../padroes/TUTORIAL-CODE-LOCAL-TERMUX.md).
+4. **Guia de execução:** o procedimento local do C.O.D.E. no Termux foi documentado em [`docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md`](../../padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md), com a distinção correta entre Playwright com `executablePath` e sessão CDP própria.
 5. **Escopo preservado:** nenhuma fórmula, peso, limite, filtro ou comportamento da Início foi alterado.

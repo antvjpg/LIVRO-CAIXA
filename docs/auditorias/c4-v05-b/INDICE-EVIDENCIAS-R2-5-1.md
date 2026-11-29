@@ -31,6 +31,8 @@ Nenhum arquivo de produção foi alterado nesta etapa.
 | Nenhuma coleta completa executada | Confirmado |
 | Nenhum arquivo de produção alterado | Confirmado |
 
+> **Nota documental (recorte histórico):** a soma dos grupos listados é 59; o total `82 PASS` deste índice e o total `84 PASS` de `RELATORIO-VALIDACAO-CONTROLADA-R2-5-1.md` reproduzem registros de contagens distintas, mantidos sem recontagem.
+
 ---
 
 ## 2. Tabela de evidências

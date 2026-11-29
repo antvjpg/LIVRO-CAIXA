@@ -103,7 +103,7 @@ nenhum segredo no Git nem em artefato; bloqueio aparece como `BLOCKED`, nunca so
 
 No PC/CI: `npm ci && npx playwright install --with-deps chromium && npm run code:test`.
 
-Para executar a fatia `smoke` localmente no Termux/Android, com Chromium do sistema e variáveis de ambiente, siga o tutorial em [`docs/padroes/TUTORIAL-CODE-LOCAL-TERMUX.md`](../docs/padroes/TUTORIAL-CODE-LOCAL-TERMUX.md).
+Para executar a fatia `smoke` localmente no Termux/Android, com Chromium do sistema e variáveis de ambiente, siga o guia em [`docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md`](../docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md).
 
 ### Wrapper de execução e lock exclusivo
 

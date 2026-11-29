@@ -17,7 +17,7 @@ A R2.5 corrigiu seis problemas de integridade e rastreabilidade identificados na
 | R25-05 | Atributos DOM (`tabindex`, `role`, `aria-label`) não confirmados | Leitura via `Array.find` com estrutura de `node.attributes` confirmada |
 | R25-06 | Erros CDP sem classificação estruturada | Classificação com 8 categorias, justificativa e grau de confiança |
 
-Resultado dos testes: **72/72 PASS, 0 FAIL, 0 BLOCKED**
+Resultado dos testes: **72/72 PASS, 0 FAIL, 0 BLOCKED** (ver nota de contagem na seção E)
 
 Nenhum arquivo de produção foi alterado. Nenhuma coleta completa foi executada.
 
@@ -119,6 +119,8 @@ Nenhum arquivo de produção foi alterado. Nenhuma coleta completa foi executada
 | F — Classificação de erros CDP | 5 | 5 | 0 | 0 |
 | G — Medição WCAG | 3 | 3 | 0 | 0 |
 | **Total** | **72** | **72** | **0** | **0** |
+
+> **Nota documental (recorte histórico):** a soma das linhas agrupadas acima é 49 (10+8+3+11+9+5+3), enquanto o total `72` reproduce o registro original da execução. Valores preservados como recortes distintos; não houve recontagem nesta correção documental.
 
 ---
 

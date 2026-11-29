@@ -1,6 +1,6 @@
 # Especificação da Navegação — APP LAYOUT REDESIGN
 
-**Classificação:** especificação derivada de auditoria — **proposta, aguardando aceite independente**. Não é evidência de aprovação da fase C.2.
+**Classificação:** especificação derivada de auditoria — aprovada como referência arquitetural em `AUDIT_DOCUMENTATION_REPORT.md` C.2.12. A implementação da C.2 permaneceu sem liberação em C.2.10; este documento não é evidência de aprovação de código.
 **Baseline histórico:** branch `feat/app-layout-redesign` · HEAD `95b92c6aaf059f4d224dddc478ef201a2b31f503` · auditoria runtime em 21/11/2026 com Chromium 156 headless + CDP, recursos externos bloqueados e stub mínimo do Firebase. **Estado atual:** `bdfb965`; diferenças posteriores estão anotadas nas seções abaixo.
 **Evidência:** `tmp-c13/c2-navegacao.json` (script `tmp-c13/c2-navegacao.cjs`); resultados: bottom 5/5, drawer 12/12, persistência 2/2, desktop 7/7, 0 erros de console, 0 exceções.
 

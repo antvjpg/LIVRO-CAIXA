@@ -1,12 +1,13 @@
 # C6-VISAOGERAL-02 — IMPLEMENTAÇÃO DO CONTEXTO ÚNICO
 
-**Classificação:** relatório de implementação. Não é auditoria independente nem aprovação da etapa.
-**Data:** 2026-11-28.
+**Classificação:** relatório de implementação. Não é aprovação final da etapa.
+**Data da consolidação final:** 2026-11-29.
 **Branch:** `feat/app-layout-redesign`.
 **Código-base original:** `13e06b4`.
 **Implementação auditada:** `3462208`.
 **Correções da primeira auditoria:** `3b408bd`.
 **Correções da segunda auditoria:** `1b4af7c`.
+**Correções finais auditadas:** `f481a784`.
 **Documentação anterior:** `90e9b97`.
 **Metodologia aplicada:** [`METODOLOGIA-C6-VISAOGERAL-02.md`](METODOLOGIA-C6-VISAOGERAL-02.md).
 **Evidências:** [`EVIDENCIAS-C6-VISAOGERAL-02.md`](EVIDENCIAS-C6-VISAOGERAL-02.md).
@@ -249,7 +250,7 @@ Não houve mudança visual ampla; por isso não foram produzidas evidências vis
 
 ## 10. Limitações e pendências
 
-- Rótulo dos KPIs da Visão Geral ainda diz “no mês”, embora os valores sigam o período selecionado.
+- Nomenclatura da Visão Geral reconciliada: os rótulos passaram a usar “no período”.
 - `3m` ainda é escrito pelo seletor da Início em `dashFilters` (A-05); comportamento preservado para não reabrir a Início.
 - Comparativo mensal ainda respeita o filtro de conta por comportamento pré-existente; o período não o altera.
 - Chart.js em canvas oculto não foi instrumentado.
@@ -259,8 +260,8 @@ Não houve mudança visual ampla; por isso não foram produzidas evidências vis
 ## 11. Veredito interno
 
 - **Implementação:** concluída.
-- **Testes locais:** PASS (24/24 smoke).
-- **Aprovação:** INCONCLUSIVA — aguardando auditoria independente do ChatGPT e decisão do usuário.
+- **Testes locais:** PASS (39/39 smoke; run `local-234f4808-bbe6-42d1-8d77-d4ccc98575de`).
+- **Aprovação:** INCONCLUSIVA — aguardando auditoria independente final da documentação reconciliada e decisão do usuário.
 - **Próxima etapa:** nenhuma. C6-VISAOGERAL-03 não foi iniciada.
 
 ---
@@ -271,15 +272,15 @@ Não houve mudança visual ampla; por isso não foram produzidas evidências vis
 |---|---|---|
 | Servidor HTTP local | Entrega os arquivos da aplicação para o navegador em `127.0.0.1:8000`. | Iniciado com `python3 -m http.server`; resposta `200`. |
 | Chromium headless | Navegador aberto sem tela, necessário no Termux. | Usado pelo Playwright via `CODE_CHROMIUM_PATH`. |
-| CDP | Protocolo que permite controlar o Chromium por código. | Usado indiretamente pelo Playwright. Nenhum script CDP próprio foi executado. |
-| Playwright | Ferramenta que clica, preenche e lê a página automaticamente. | Executou os 24 testes da fatia smoke. |
+| Playwright/CDP | Playwright automatiza o navegador; CDP é um protocolo separado. | Não foi aberta sessão CDP própria nem usado `connectOverCDP`. O Playwright foi executado com Chromium explícito via `CODE_CHROMIUM_PATH`. |
+| Playwright | Ferramenta que clica, preenche e lê a página automaticamente. | Executou os 39 testes da fatia smoke. |
 | C.O.D.E. runner | Organiza a execução: lock, identidade QA, testes e relatório. | Executado por `npm run code:smoke`. |
 | Firebase Auth / Firestore | Login e dados persistentes do app. | Conta QA efêmera; fixtures em memória; limpeza no final. |
 | localStorage | Guarda os filtros entre recarregamentos. | `dashFilters` continua sendo salvo em `livrocaixa_dashboard_filters_v1`. |
 | Chart.js | Desenha os gráficos. | Não foi alterado; apenas recebe os novos buckets do período. |
 | Worker `/financial` | Busca indicadores de mercado. | Não foi usado nos testes desta etapa e não foi modificado. |
 | Service Worker | Cache da aplicação. | Não foi modificado. |
-| Git / GitHub | Histórico e publicação. | Commit `3462208` na branch correta. |
+| Git / GitHub | Histórico e publicação. | Sequência `3462208` → `3b408bd` → `1b4af7c` → `f481a784` na branch correta. |
 
 ## 13. Antes e depois do comportamento
 

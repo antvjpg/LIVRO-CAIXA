@@ -2,6 +2,8 @@
 
 Auditoria runtime corrigida de consumidores do token CSS `--accent` em superfícies claras. Metodologia baseada em DIAGNOSTICO-R2-3.md (problemas R23-01 a R23-06).
 
+> **Recorte histórico (2026-11-13):** este relatório registra a conclusão técnica da rodada R2.3. A seção "Aprovação e assinatura" designa o encerramento da execução, não aprovação por auditoria independente.
+
 ---
 
 ## A. Resumo executivo
@@ -50,6 +52,8 @@ Conforme documentado em `DIAGNOSTICO-R2-3.md`, a auditoria independente da R2.2 
 **Problema:** O script de teste R2.2 executava operações CDP isoladas sem importar nem executar `probeState()`, `getWinningRule()` ou `measure()` do harness.
 
 **Correção:** Novo `c4-v05-b-r2-3-test.cjs` que replica as funções reais do harness (`parseColor`, `lum`, `ratio`, `comp`, `makeSampleId`, `rectFromBorder`) e valida 16 critérios, todos PASS.
+
+> **Nota documental (recorte histórico):** a redação "replica as funções reais" preserva o registro da R2.3. Na R2.4, as réplicas foram substituídas pela importação do núcleo compartilhado (correção R24-03 em `RELATORIO-VALIDACAO-CONTROLADA-R2-4.md`).
 
 ### R23-04 — Geometria usa vértices incorretos do quadrilátero
 
@@ -176,5 +180,7 @@ Nenhum dado de usuário foi modificado. Nenhum arquivo de produção foi alterad
 Execução R2.3 concluída em 2026-11-13T16:00:55.296Z.
 Hash verificado: `08d898ce6b2b1d2d4defa7e58ceecdd20c93a30e54de0d06d73eddc224d8d92f`.
 Testes controlados: 16/16 PASS.
+
+> **Nota documental:** o hash acima é o `meta.hash` obtido pelo procedimento da seção D (cálculo sem `meta.hash`/`meta.hash16`), não o SHA-256 do arquivo gravado byte a byte; a distinção está em `INDICE-EVIDENCIAS.md`.
 
 ---

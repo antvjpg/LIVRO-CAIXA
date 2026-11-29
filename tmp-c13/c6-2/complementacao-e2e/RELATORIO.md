@@ -37,7 +37,7 @@ Dentro do teste existente `abre a sessão QA e renderiza a aba Início`, foram a
   - `boxShadow: none`;
   - `padding: 0px`;
   - `borderRadius: 0px`.
-- Anexo `saude-financeira.json` com o snapshot estrutural completo.
+- Anexo de execução `saude-financeira.json` (gerado pelo Playwright durante o teste; não é arquivo versionado neste diretório) com o snapshot estrutural completo.
 
 ## 4. Score financeiro
 
@@ -80,8 +80,8 @@ Scripts identificados em `package.json` e etapas confirmadas em `.github/workflo
 | `node --check e2e/smoke/inicio.spec.js` | PASS | saída direta |
 | `npm run code:syntax` | PASS | `01-syntax.txt` |
 | `npm run code:list` | BLOCKED — `playwright: not found` | `02-list.txt` |
-| `npm run code:oracles` | PASS — 149/149 | `03-oracles.txt` / `oracles.txt` |
-| `npm run code:security` | PASS — 94/94 | `04-security.txt` / `security.txt` |
+| `npm run code:oracles` | PASS — 149/149 | `oracles.txt` |
+| `npm run code:security` | PASS — 94/94 | `security.txt` |
 | `npm run code:smoke` | BLOCKED — exit 127, `playwright: not found` | `smoke.txt` |
 | `npm run code:movimentacoes` | BLOCKED — exit 127, `playwright: not found` | `movimentacoes.txt` |
 | `npm run code:test` | BLOCKED — exit 127, `playwright: not found` | `full.txt` |

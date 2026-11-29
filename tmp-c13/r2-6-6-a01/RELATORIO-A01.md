@@ -4,7 +4,7 @@
 
 Fluxo mapeado antes de qualquer alteração:
 
-1. `inject.js:8` e `sw.js:5` executam `chrome.scripting.insertCSS({ origin: 'USER', css: '#r266-user-important { color: rgb(200,10,20) !important; }' })`. A API resolve e `inject.js:13` registra `r266-inject:ok`.
+1. `tmp-c13/r2-6-6/extension/inject.js:8` e `tmp-c13/r2-6-6/extension/sw.js:5` executam `chrome.scripting.insertCSS({ origin: 'USER', css: '#r266-user-important { color: rgb(200,10,20) !important; }' })`. A API resolve e `tmp-c13/r2-6-6/extension/inject.js:13` registra `r266-inject:ok`.
 2. `CSS.getMatchedStylesForNode` devolve a regra injetada com `rule.origin = 'user-agent'`. A regra do autor aparece como `regular`, com `rgb(10,20,30)`.
 3. O validador R2.6.6 copiava `rule.origin` diretamente em `regrasCandidatas()` e `winnerView()` também normalizava o vencedor para `user-agent`.
 4. O núcleo R2.6.6 fazia o mesmo em `addProps()`: `origin: rule.origin || null`.

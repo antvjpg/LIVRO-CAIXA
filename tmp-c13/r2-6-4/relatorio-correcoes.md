@@ -19,7 +19,7 @@ Correções implementadas apenas em `getWinningRule()` / `captureWinningRules()`
 3. Propriedades customizadas inline são resolvidas pelo navegador; o vencedor continua declarado como `var(--inline-accent)` e o valor resolvido aparece em `resolvedValue`.
 4. `matchedCSSRules` dentro de cada entrada `inherited` passou a ser considerado quando o nó não tem declaração própria.
 5. Pseudoelementos passaram a ser lidos de `pseudoElements[].matches`; `getWinningRule(nodeId, property, options)` aceita `options.pseudoElement` e `options.selector`.
-6. API retrocompatível: chamadas sem `options` continuam válidas; `computedValue` continua sendo o valor declarado, preserving o contrato histórico.
+6. API retrocompatível: chamadas sem `options` continuam válidas; `computedValue` continua sendo o valor declarado, preservando o contrato histórico.
 7. O validador `tmp-c13/r2-6-2/validacao-r2-6-3.cjs` passou a aceitar `--core=` e `--out=` e a repassar `options` ao núcleo.
 
 Nenhum arquivo de produção do aplicativo, CSS, autenticação, persistência ou harness histórico foi alterado.
@@ -29,11 +29,13 @@ Nenhum arquivo de produção do aplicativo, CSS, autenticação, persistência o
 Mesma fixture, mesma matriz e mesmo ambiente das execuções anteriores: Chromium headless + CDP, servidor local `:8000`, 10 cenários, oráculo independente.
 
 - Resultado com núcleo corrigido: `tmp-c13/r2-6-4/resultado-correcao.json`
-  - SHA-256 `27ea2e549144fde8c3582140c382f3c434299441deb1c6e8d7cfb6eaae41b878`
+  - hash interno (`meta.hash`) `27ea2e549144fde8c3582140c382f3c434299441deb1c6e8d7cfb6eaae41b878`
   - `hashMatches = true`
 - Resultado com núcleo histórico reexecutado no mesmo ambiente: `tmp-c13/r2-6-4/resultado-historico-reexecucao.json`
-  - SHA-256 `f0f0571036fb7e5bcd13301ab154161e9ac98a87acd092a71c5737f6eba858a7`
+  - hash interno (`meta.hash`) `f0f0571036fb7e5bcd13301ab154161e9ac98a87acd092a71c5737f6eba858a7`
   - `hashMatches = true`
+
+Os hashes internos acima não são o SHA-256 dos arquivos: por construção, o hash interno exclui `meta.hash` e `verification`, enquanto o SHA-256 incide sobre o arquivo completo. A distinção está registrada em `RELATORIO-R2-6-4.md`, inventário E-06/E-07.
 
 ## 3. Comparação cenário a cenário
 

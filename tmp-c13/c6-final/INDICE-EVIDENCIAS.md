@@ -1,6 +1,6 @@
 # Índice de evidências — fechamento C6-INÍCIO
 
-**HEAD:** `84ede85`
+**HEAD no fechamento (recorte histórico):** `84ede85`
 **Base:** `db5bdb9`
 
 ## Documentos do dossiê

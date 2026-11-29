@@ -38,7 +38,7 @@
 - `renderDashboardTab()` (`js/20-dashboard.js:1744`) compõe o dashboard analítico a partir de `buildDashboardSummary()` (`js/20-dashboard.js:1108`) e chama oito seções + `dashRenderFlowChart()` (`:1752-1761`).
 - Não existe terceiro renderizador financeiro ativo. Há reuso intenso de helpers e fontes de verdade; a duplicação é de apresentação/escopo, não de cores financeiras centrais.
 - O sistema de filtros não é unificado: `dashFilters` é o estado do dash, `viewPeriod` atende Livro-Caixa/Investimentos/Caixinhas, `#panelFiltros` atende o Caixa e `billTitularFilter`/`billsStatusFilter` atendem contas a pagar.
-- `DASH_PERIODS` declara 7 dias, 30 dias, 3 meses, 6 meses e 1 ano (`js/99-init.js:765-771`), mas a barra do dash expõe apenas 7d, 30d, 6m, 1y e personalizado (`index.html:299-303`). O período `3m` existe no estado e é alcançável pelo seletor da Início (`index.html:251-255`), mas não tem botão na aba `dash`.
+- **Estado no inventário:** `DASH_PERIODS` declara 7 dias, 30 dias, 3 meses, 6 meses e 1 ano (`js/99-init.js:765-771`), mas a barra do dash expõe apenas 7d, 30d, 6m, 1y e personalizado (`index.html:299-303`). O período `3m` existe no estado e é alcançável pelo seletor da Início (`index.html:251-255`), mas não tem botão na aba `dash`. **Superado na C6-VISAOGERAL-02:** o botão `3m` foi incluído na barra compartilhada.
 - Existem dois scores de saúde 0–100, ambos usando `dashFinanceScore()` com componentes diferentes: o da Visão Geral/Início (`js/20-dashboard.js:113-117`) e o do dash (`js/20-dashboard.js:1152`, componentes em `:998-1026`).
 - `s.insights` é calculado em `buildDashboardSummary()` (`js/20-dashboard.js:1210`) e não é consumido por nenhum renderizador; avisos são calculados novamente por `renderNotifications()` (`js/18-render-core.js:1034`).
 - Quatro apresentações de orçamento leem as mesmas funções `budgetFor()`/`budgetSpent()` (`js/18-render-core.js:3354,3363`): Visão Geral, dash, Início e formulário de preferências.
@@ -401,7 +401,7 @@ Antes e depois de qualquer mudança que toque código compartilhado, a Início d
 
 ## 12. Consistência e integridade
 
-- Contagens desta etapa derivam das verificações V-01..V-08: **6 PASS, 0 FAIL, 0 BLOCKED, 2 NOT RUN**.
+- Contagens desta etapa derivam das verificações V-01..V-08: **5 PASS, 0 FAIL, 0 BLOCKED, 3 NOT RUN**.
 - A primeira revisão independente do ChatGPT foi executada sobre `ac363fd`: integridade do commit aprovada e quatro achados documentais apontados; as correções estão registradas nesta entrega, sem aprovação antecipada.
 - O resultado 83/83 do C.O.D.E. pertence à entrega C6-INICIO publicada; não é contado como teste desta etapa.
 - Nenhum manifesto/hash foi gerado; não há divergência entre JSON, log e relatório nesta entrega.

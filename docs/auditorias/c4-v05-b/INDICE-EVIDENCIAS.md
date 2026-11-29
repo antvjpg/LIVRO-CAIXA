@@ -3,6 +3,8 @@
 Auditoria runtime somente leitura de consumidores do token CSS `--accent` em superfícies claras.
 Nenhum arquivo de produção foi alterado nesta etapa.
 
+> **Recorte histórico agregado:** este índice consolida registros das rodadas R1 a R2.4. Os valores das seções 1 e 2 reproduzem os registros originais de cada rodada; não houve recontagem nesta correção documental.
+
 ## Sumário
 
 - [1. Resumo da execução (do JSON bruto)](#1-resumo-da-execução-do-json-bruto)
@@ -91,6 +93,8 @@ Nenhum arquivo de produção foi alterado nesta etapa.
 | Branch (via `git branch --show-current`) | `feat/app-navigation-redesign` |
 | User Agent | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36` |
 
+> **Recorte histórico (superseded):** o bloco R2.1 acima reproduz valores idênticos aos do bloco R2 (datas, hashes, 6.648 `rows` e commit). Os dados da rodada corrigida R2.1 — 6.660 `rows` e `meta.hash` `d0c3b1a26d233b49c561b17deb31fa60f4a8cfeabb42268af4f17a3ebbe34e03` — estão em `RELATORIO-FINAL-R2-1.md`. O bloco foi mantido como registro histórico, não reescrito.
+
 ### R2.2 (corrigida metodologicamente - sondas individuais, declaração CSS vencedora, SVG, hash reproduzível)
 
 | Campo | Valor |
@@ -175,6 +179,8 @@ Nenhum arquivo de produção foi alterado nesta etapa.
 | Correções validadas | R24-01 a R24-08 (8/8 implementadas e comprovadas) |
 | Nenhuma coleta completa executada | Confirmado |
 | Nenhum arquivo de produção alterado | Confirmado |
+
+> **Nota documental (recorte histórico):** os grupos listados somam 48; o total `61/61 PASS` reproduz o registro original da execução. As duas contagens são recortes distintos e não foram recontadas nesta correção documental.
 
 ---
 
@@ -277,3 +283,6 @@ A execução R2.4 preserva integralmente a R1, a R2, a R2.1, a R2.2 e a R2.3 (ne
 - Não há arquivos órfãos nem duplicatas nesta estrutura.
 - O hash SHA-256 do JSON R2.3 foi verificado independentemente (`hashMatches: true`): ler o arquivo, remover `meta.hash`/`meta.hash16`, recalcular SHA-256, comparar com o valor registrado (`08d898ce6b2b1d2d4defa7e58ceecdd20c93a30e54de0d06d73eddc224d8d92f`).
 - A R2.4 é uma validação controlada e não gera JSON de coleta completa; os hashes dos arquivos R2.4 estão registrados na tabela de evidências.
+- **Contagens históricas preservadas:** "22 execuções" (seção 2) convive com a expressão "5 temas claros + 5 escuros × 2 viewports" (= 20); "51 seletores injetados" convive com "46 seletores candidatos" em metodologias e relatórios antigos. Os pares são recortes de rodadas distintas, não recontados aqui.
+- **Hashes de naturezas distintas:** `meta.hash` (ex.: `d69184f8...`, `08d898ce...`, calculado sem `meta.hash`/`meta.hash16`) não é o SHA-256 do arquivo gravado byte a byte (ex.: `bc342abc...`, `b6fe3f95...`, listado como "SHA-256 completo do JSON").
+- **Contagens de correções:** os rótulos "5", "7" e "8" correções aparecem em documentos de rodadas diferentes; foram preservados como registros históricos.

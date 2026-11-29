@@ -58,8 +58,8 @@ A primeira execução deste teste marcou C04-inverso como FAIL por uma falha de 
 
 ## 6. Lacunas que ainda impedem o gate
 
-- Regressão dos 393 registros com o novo núcleo (Fase 6) — **NOT RUN**.
-- CI/Linux e revisão independente (Fase 7) — **NOT RUN**.
+- Regressão dos 393 registros com o novo núcleo (Fase 6) — **NOT RUN**. Recorte histórico: executada depois, em `RELATORIO-FASE6.md`.
+- CI/Linux e revisão independente (Fase 7) — **NOT RUN**. Recorte histórico: a revisão independente foi executada em `RELATORIO-FASE7.md`; CI/Linux permanece `BLOCKED`, não `NOT RUN`.
 - Migração controlada do harness histórico — não executada.
 - Testes de injeção de erro CDP — não executados.
 - Compatibilidade do contrato de saída (`resolvedValue` adicional) com consumidores — não validada.

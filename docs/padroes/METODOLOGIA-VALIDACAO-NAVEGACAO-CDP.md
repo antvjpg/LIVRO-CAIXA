@@ -7,8 +7,8 @@
 
 ## 1. Por que esta metodologia existe
 
-O ambiente Termux/Android não tem rede para os CDNs usados pelo `index.html`
-(Firebase, Flaticon, jsPDF, Chart.js etc.). Os scripts externos são **síncronos**
+Nesta metodologia, os recursos externos usados pelo `index.html`
+(Firebase, Flaticon, jsPDF, Chart.js etc.) são abortados pelo próprio harness por meio de `Fetch.failRequest`. Isso não é uma limitação de rede do Termux: a seção 5.1 registra CDN do Firebase respondendo HTTP 200 quando o bloqueio não é aplicado. Os scripts externos são **síncronos**
 no `<head>`, então o parser HTML trava antes de chegar na `<nav>` (que fica no fim
 do `<body>`). Consequência observada no diagnóstico:
 
@@ -257,9 +257,9 @@ do usuário e com riscos de cleanup explicitamente aceitos.
 
 ## 7. Checklist rápido por divergência
 
-- [ ] Branch `feat/app-navigation-redesign`, HEAD conferido, working tree limpo no início
+- [ ] Branch `feat/app-layout-redesign`, HEAD conferido, working tree limpo no início
 - [ ] Arquivos autorizados pela D confirmados antes de editar
-- [ ] Contrato existente rastreado (quem chama, quem renderiza,onde persiste)
+- [ ] Contrato existente rastreado (quem chama, quem renderiza, onde persiste)
 - [ ] Diff mínimo, sem duplicar mecanismo
 - [ ] `node --check` em todo `.js` alterado
 - [ ] Validação CDP executada com este método (ou BLOCKED declarado)

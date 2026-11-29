@@ -12,6 +12,8 @@ Artefatos preservados: R2.5.2 integralmente (114 testes, 7 hashes de integridade
 
 A R2.5.2 foi aprovada com 114 testes passando (0 FAIL, 0 BLOCKED). Uma auditoria independente identificou três falhas funcionais e uma lacuna de rastreabilidade no núcleo `c4-v05-b-r2-5-2-core.cjs` que precisam ser corrigidas antes da aprovação do harness. Esta tarefa é exclusivamente corretiva: não reestrutura o harness, não recria os 114 testes, não inicia R2.6/R2.7 e não altera arquivos de produção.
 
+> **Nota documental (recorte histórico):** "aprovada" no parágrafo anterior designa a conclusão da validação interna (114 testes). O `RELATORIO-FINAL-R2-5-2.md` registra explicitamente que a auditoria independente ainda era aguardada e que não havia aprovação; o texto acima não afirma aprovação independente.
+
 ---
 
 ## 2. Tabela de problemas encontrados

@@ -73,7 +73,7 @@ Solução implementada:
   - `inheritance.originDeclaration`;
   - `inheritance.computedValue`;
   - `inheritance.ancestorChain`.
-- Declar herdadas não recebem promoção de proveniência USER, pois `resolveProvenance()` só examina o nó próprio.
+- Declarações herdadas não recebem promoção de proveniência USER, pois `resolveProvenance()` só examina o nó próprio.
 
 ### R266-AUD-02 — Índices de especificidade
 

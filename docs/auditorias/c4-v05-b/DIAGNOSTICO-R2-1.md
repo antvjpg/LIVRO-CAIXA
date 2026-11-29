@@ -4,6 +4,8 @@ Data: 2026-11-13
 Base: `docs/auditorias/c4-v05-b/evidencias-r2/c4-v05-b-r2.cjs` (harness R2)
 Artefatos preservados: R1 e R2 intocados.
 
+> **Recorte histórico:** este diagnóstico descreve o harness R2, e não a execução R2.1 corrigida. A afirmação "`getWinningRule` ... NUNCA é chamado" refere-se ao harness R2; a R2.1 registra a função como chamada por amostra em `COMPARACAO-R1-R2-R2-1.md`.
+
 ## Tabela de problemas
 
 | Problema | Arquivo/trecho | Evidência | Correção necessária |

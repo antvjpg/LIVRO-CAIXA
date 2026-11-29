@@ -10,6 +10,8 @@
 - B.1.3.4: `4539c5f` — encerramento, remoção da referência obsoleta e evidências
   funcionais headless (seção 3.8.9)
 
+> **Nota de reconciliação (29/11/2026):** este é um recorte histórico da Fase B/C.0–C.2, com branch e SHAs da época. O arquivo `PHASE_B_CONSOLIDATED_REPORT.md` citado ao longo do texto foi o documento consolidado original; ele não existe mais no working tree atual. Seu conteúdo foi distribuído entre este relatório e `docs/implementacoes/navegacao/NOTION_PHASE_B_CONTENT.md`. As referências ao arquivo antigo devem ser lidas como históricas.
+
 ## Resumo Geral
 - **Commits pushados:** `b884038` (Phase B), `68d12ad` (Phase B.1), `0ffbe5c` (Phase B.1.2), `9374ea5` (Phase B.1.2.1), `da922f8` (Phase B.1.2.2), `d2733e8` (Phase B.1.3), `51917e3` (Phase B.1.3.1), `fa9f016` (consolidação documental), `0491603` (auditoria documental), `7633e36` (B.1.3.3), `4539c5f` (B.1.3.4 — encerramento e evidências headless)
 - **Arquivos modificados:** `index.html`, `js/18-render-core.js`, `js/20-dashboard.js`, `js/99-init.js`, `PHASE_B_CONSOLIDATED_REPORT.md`
@@ -3149,7 +3151,7 @@ O drawer é um mecanismo separado, estruturado em `index.html` por `#appDrawerOv
 
 ## C.2.10 Conclusão e pendências
 
-**Classificação: C.2 CONCLUÍDA COM RESSALVAS — NÃO APROVADA PARA LIBERAÇÃO DA IMPLEMENTAÇÃO.**
+**Classificação histórica: C.2 CONCLUÍDA COM RESSALVAS — NÃO APROVADA PARA LIBERAÇÃO DA IMPLEMENTAÇÃO.** A aprovação posterior em C.2.12 (item 11) refere-se apenas à especificação arquitetural como referência; não autorizou alteração de código nem reverteu esta ressalva de implementação.
 
 A auditoria da navegação foi concluída com evidências verificáveis (arquivo:linha para cada afirmação). O mecanismo atual (`switchTabOriginal` → `window.switchTab`, com patch de metas e wrapper FAF) está totalmente mapeado, incluindo as 11 views, os 5 botões do bottom nav, as 11 ações do drawer e os 22 pontos de chamada de `switchTab()`. A especificação ainda contém contradições corrigidas na subseção C.2.11 que precisam ser resolvidas antes da liberação para implementação.
 

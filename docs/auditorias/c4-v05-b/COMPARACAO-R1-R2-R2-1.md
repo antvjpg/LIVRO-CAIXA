@@ -1,5 +1,7 @@
 # COMPARAÇÃO R1 × R2 × R2.1 — Auditoria de contraste de `--accent`
 
+> **Recorte histórico (2026-11-13):** comparação das rodadas R1, R2 e R2.1. As afirmações sobre a chamada de `getWinningRule` descrevem a R2.1 conforme registrada neste recorte; o `RELATORIO-FINAL-R2-2.md` registra a situação de forma diversa para a mesma rodada. Ambos os registros são preservados.
+
 ## Sumário
 
 - [1. Visão geral](#1-visão-geral)
@@ -60,6 +62,8 @@ A R2.1 inclui detecção de consumidores SVG via `fill`/`stroke`/`currentColor`,
 | Borda (abaixo de 3:1) | — |
 | Foco / outline (abaixo de 3:1) | — |
 | **Total** | **1.518** |
+
+> **Nota documental (recorte histórico):** as três linhas com valor numérico somam 1.365, que corresponde ao total de FALHA da R2; as linhas de borda/foco estão marcadas como `—` neste recorte. O total `1.518` da R2.1 é preservado, sem recontagem.
 
 ### Seletores únicos com falha
 

@@ -9,6 +9,7 @@ Foram criadas cópias controladas, sem alterar os originais:
 - `tmp-c13/r2-6-4/regressao/harness-r2-6.cjs` — SHA `f6367ef735606813534624d6675a3c2dac644ce726cd758a98c06ed02a708ef4`, com `CORE_PATH` apontando para o núcleo R2.6.
 - `tmp-c13/r2-6-4/regressao/test-r2-6.cjs` — SHA `1e047da2cd5dbfebaa70f7fc7f97ffdd4315aaa265bf8747eaf7c32515644c03`, com `CORE_PATH` e `harness` ajustados às cópias.
 - Original R2.5.7 preservado: harness `a35db1d5…`, teste `6c0a7e80…`.
+- Os valores acima são SHA-256 dos arquivos (hash de conteúdo), distintos do `meta.hash`/hash interno de verificação usado nos JSONs de resultado; as duas categorias não são intercambiáveis.
 
 Comando executado com Chromium headless + CDP, servidor local `:8000`:
 

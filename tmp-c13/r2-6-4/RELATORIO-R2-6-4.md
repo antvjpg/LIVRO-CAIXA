@@ -90,7 +90,7 @@ O hash interno difere do SHA do arquivo porque, por construção, exclui `meta.h
 ### A-05 — Comportamento CDP dependente da versão do Chromium
 - **Gravidade:** MÉDIO · **Confiança:** ALTA.
 - **Problema observado:** `CSS.getMatchedStylesForNode({ pseudoElement })` retornou regras do owner; o oráculo usou `pseudoElements[].matches` e `getComputedStyle(el, '::before')`.
-- **Impacto:** necesario confirmar em Chromium do CI/Linux antes de generalizar.
+- **Impacto:** necessário confirmar em Chromium do CI/Linux antes de generalizar.
 
 ### A-06 — Divergência documental da C.4 ainda não reconciliada
 - **Gravidade:** BAIXO · **Confiança:** ALTA.
@@ -127,7 +127,7 @@ O hash interno difere do SHA do arquivo porque, por construção, exclui `meta.h
   - Relatório C.4 e Notion usam “regras vencedoras” onde os dados provam apenas candidatos.
 - **Hashes:** ver tabela de evidências; todos os hashes internos foram recalculados com `hashMatches = true`.
 - **Logs:** `tmp-c13/r2-6-4/http.log` e `chromium.log` não registraram falhas; não há erros de console/exceções nos JSONs.
-- **Verificações independentes:** nenhuma realizada até este relatório.
+- **Verificações independentes:** nenhuma realizada até a redação original deste relatório. Recorte histórico: a revisão independente foi executada na Fase 7 e registrada como V-11 (`PASS com ressalvas`); em caso de conflito, prevalecem o adendo final e `RELATORIO-FASE7.md`.
 
 ---
 

@@ -72,7 +72,7 @@ Confiança global atribuída pelo auditor: **MÉDIA**. Integridade de hashes/con
 
 - Nenhum commit ou push nesta Fase 7.
 - Original R2.5.6, R2.5.7, app, CSS e Worker intactos.
-- Único arquivo rastreado modificado: `tmp-c13/r2-6-4/RELATORIO-R2-6-4.md` (correção documental).
+- Único arquivo rastreado modificado: `tmp-c13/r2-6-4/RELATORIO-R2-6-4.md` (correção documental). Recorte histórico: estado do working tree no momento da Fase 7, não o estado atual do repositório.
 - Demais artefatos R2.6 permanecem como arquivos novos/não rastreados em `tmp-c13/`.
 
 ## 7. Condições para fechar o gate

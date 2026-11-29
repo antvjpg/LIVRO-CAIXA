@@ -3,6 +3,8 @@
 Auditoria runtime somente leitura de consumidores do token CSS `--accent` em superfícies claras.
 Nenhum arquivo de produção foi alterado nesta etapa.
 
+> **Recorte histórico:** instantâneo da rodada R2.5.4 (2026-11-15). Os vereditos abaixo pertencem a essa rodada e não substituem auditoria independente posterior.
+
 ## Sumário
 
 - [1. Resumo da execução (do JSON bruto)](#1-resumo-da-execução-do-json-bruto)
@@ -101,6 +103,8 @@ Cada teste tem um identificador (A1, A7b, B4a, C4b, D12, V3, V11, P2, R2, etc.) 
 | R2.5.3 | `evidencias-r2-5-3/` | Concluída — **reprovada na auditoria independente** | 159 | 0 | 0 |
 | R2.5.4 | `evidencias-r2-5-4/` | **Concluída — aguardando auditoria independente** | 170 | 0 | 0 |
 
+> **Nota documental (recorte histórico):** o rótulo "reprovada na auditoria independente" aplicado à R2.5.3 nesta tabela é o registro da rodada R2.5.4; o `RELATORIO-FINAL-R2-5-3.md` da própria R2.5.3 registra "aguarda auditoria independente". Ambos são preservados como recortes de rodadas distintas.
+
 ---
 
 ## 5. Documentação de suporte
@@ -108,9 +112,9 @@ Cada teste tem um identificador (A1, A7b, B4a, C4b, D12, V3, V11, P2, R2, etc.) 
 | Documento | Caminho | Descrição |
 | --- | --- | --- |
 | Relatório final R2.5.4 | `RELATORIO-FINAL-R2-5-4.md` | Relatório técnico no Padrão B (`docs/padroes/MODELO-RELATORIO-AUDITORIA.md`) |
-| Diagnóstico R2.5.3 | `../DIAGNOSTICO-R2-5-3.md` | Diagnóstico dos problemas da R2.5.2 — histórico preservado |
-| Relatório final R2.5.3 | `../RELATORIO-FINAL-R2-5-3.md` | Relatório reprovado — histórico preservado |
-| Índice R2.5.3 | `../INDICE-EVIDENCIAS-R2-5-3.md` | Histórico preservado |
+| Diagnóstico R2.5.3 | `../evidencias-r2-5-3/DIAGNOSTICO-R2-5-3.md` | Diagnóstico dos problemas da R2.5.2 — histórico preservado |
+| Relatório final R2.5.3 | `../evidencias-r2-5-3/RELATORIO-FINAL-R2-5-3.md` | Relatório reprovado — histórico preservado |
+| Índice R2.5.3 | `../evidencias-r2-5-3/INDICE-EVIDENCIAS-R2-5-3.md` | Histórico preservado |
 | Modelo do Padrão B | `../../../padroes/MODELO-RELATORIO-AUDITORIA.md` | Modelo reutilizável de relatório técnico de auditoria |
 
 ---

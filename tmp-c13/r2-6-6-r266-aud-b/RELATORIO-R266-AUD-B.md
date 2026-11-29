@@ -189,11 +189,13 @@ Serão atualizadas, sem apagar histórico:
 - Plano de correção R2.6 — `41fcf6c0-c0bd-8112-8069-fbbfaf1b4d01`.
 - C.O.D.E. — Histórico técnico, auditorias e execuções — `41ccf6c0-c0bd-8144-b0bd-fb3ccb32241a`.
 
+Recorte histórico: a rodada seguinte (R266-AUD-C) já registrou essas páginas como atualizadas; o texto acima descreve a intenção no momento da R266-AUD-B.
+
 Cada seção conterá callout no topo com as páginas relacionadas.
 
 ## 13. Parecer e pendências
 
-Verificação cruzada independente: **APROVADA COM RESSALVAS**, sem bloqueio funcional remanescente após a correção das lacunas de rastreabilidade apontadas.
+Verificação cruzada interna: **CONSISTENTE COM RESSALVAS**, sem bloqueio funcional remanescente após a correção das lacunas de rastreabilidade apontadas. Não se trata de auditoria independente, que permanece como gate separado (item abaixo).
 
 Ressalvas remanescentes:
 

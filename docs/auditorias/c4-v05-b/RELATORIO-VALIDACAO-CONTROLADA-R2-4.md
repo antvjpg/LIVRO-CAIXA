@@ -19,7 +19,7 @@ A R2.4 corrigiu sete problemas metodológicos identificados na auditoria indepen
 | R24-07 | API CDP antiga (`property(j)`/`value(j)`) | Suporte a `cssProperties` e API antiga; `!important` via `getPropertyPriority` |
 | R24-08 | Validação de visibilidade incompleta | `visibilityStatus` baseado em `display`, `visibility`, `opacity`, dimensões |
 
-Resultado dos testes: **61/61 PASS, 0 FAIL, 0 BLOCKED**
+Resultado dos testes: **61/61 PASS, 0 FAIL, 0 BLOCKED** (ver nota de contagem na seção E)
 
 Nenhum arquivo de produção foi alterado. Nenhuma coleta completa foi executada.
 
@@ -138,6 +138,8 @@ Preservado da R2.3: `rectFromBorder` extrai 8 valores (4 pares x,y) do `border` 
 | F1-F5 | Erros CDP | PASS | 5/5 PASS |
 | **Total** | | **61/61 PASS** | **0 FAIL, 0 BLOCKED** |
 
+> **Nota documental (recorte histórico):** a soma das linhas agrupadas acima é 48 (A1–A10, B1–B8, C1–C5, D1–D10, E1–E10, F1–F5). O total `61/61` reproduz o valor registrado na execução original; as duas contagens são recortes distintos e não foram recontadas nesta correção documental.
+
 ---
 
 ## F. Problemas restantes
@@ -187,5 +189,7 @@ git diff --stat:
 Todos os 61 testes controlados passaram. O núcleo do harness é testável e executado tanto pelo harness quanto pelos testes. As correções R24-01 a R24-08 estão implementadas e comprovadas por testes independentes.
 
 Esta conclusão representa somente o resultado da execução técnica. Não declara aprovação da auditoria independente.
+
+> **Nota documental (recorte histórico):** a expressão "testes independentes" no parágrafo anterior designa os testes controlados internos desta validação, não uma auditoria independente externa.
 
 ---

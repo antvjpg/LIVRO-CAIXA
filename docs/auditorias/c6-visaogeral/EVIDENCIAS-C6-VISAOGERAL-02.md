@@ -4,9 +4,10 @@
 **Implementação auditada:** `3462208b49c744defb47dfcc3f6b10fa15b31a54`.
 **Correções da primeira auditoria:** `3b408bdc3004c09d7ce4b50827149feb624cb12d`.
 **Correções da segunda auditoria:** `1b4af7c48d3dbfbad1d95258f757390aebf1e9fc`.
+**Último commit funcional auditado:** `f481a784462474e168a7a251b18956e94267c745`.
 **Documentação anterior:** `90e9b9701996b759063ddaaabc1d28a5fdf7137e`.
 **Código-base original:** `13e06b4bca4574b33a18b734edc728974bda4e62`.
-**Data:** 2026-11-28.
+**Data da consolidação final:** 2026-11-29.
 
 ## 1. Como ler este arquivo
 
@@ -26,10 +27,10 @@ Nenhum teste não executado é contado como aprovado.
 |---|---|---|
 | Branch | `feat/app-layout-redesign` | Única branch de trabalho. |
 | Commit-base | `13e06b4` | Código examinado pelo inventário. |
-| Commit final | `3462208` | Publicação da implementação e documentação. |
+| Commit final consolidado | `f481a784` | Publicação das correções finais e do dossiê. |
 | Servidor local | `http://127.0.0.1:8000/index.html` | Entrega dos arquivos da aplicação ao navegador. |
 | Navegador | `/data/data/com.termux/files/usr/bin/chromium-browser` | Execução headless no Termux. |
-| Playwright browsers | `/data/data/com.termux/files/usr/tmp/opencode/ms-playwright` | Caminho usado pelo runner. |
+| Cache auxiliar do Playwright | `/data/data/com.termux/files/usr/tmp/opencode/ms-playwright` | Diretório auxiliar; não seleciona o executável quando `CODE_CHROMIUM_PATH` define `executablePath`. |
 | Runner | `e2e/scripts/run-code.cjs` | Controla lock, identidade QA, Playwright e relatórios. |
 | Projeto Playwright | `smoke` | Executa apenas a fatia de testes smoke. |
 
@@ -44,7 +45,7 @@ git rev-parse HEAD
 git log --oneline 13e06b4..HEAD
 ```
 
-Resultado observado: branch correta, HEAD `13e06b4`, árvore limpa, nenhum commit posterior ao inventário.
+Resultado observado no início do trabalho: branch correta, HEAD `13e06b4`, árvore limpa, nenhum commit posterior ao inventário. HEAD final consolidado: `f481a784`.
 
 ### 3.2 Validação de sintaxe
 

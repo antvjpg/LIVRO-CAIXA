@@ -21,7 +21,7 @@
 | Campos aditivos no vencedor (`source`, `specificity`, `pseudoElement`, `order`) | PASS |
 | `captureWinningRules` sem `options`, 10 propriedades e `resolvedValue` em `color` | PASS |
 | CDP simulado com falha | `captureStatus='cdp-error'`, nenhum vencedor fabricado, erro registrado |
-| Total | **8/8 PASS** |
+| Total | **8/8 PASS** no artefato `fase5-contrato-erros.json` (tabela acima resumida) |
 
 A API permanece retrocompatível: chamadas sem `options` continuam retornando os campos históricos; os novos campos são aditivos.
 

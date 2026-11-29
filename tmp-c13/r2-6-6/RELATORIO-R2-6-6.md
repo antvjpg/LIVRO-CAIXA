@@ -226,7 +226,7 @@ Chamadas atualizadas para `ruleSpecificity(rule, match, pseudoElement)` e `ruleS
 | Regressão R2.5.7 | PASS | `392 PASS / 0 FAIL / 1 BLOCKED (V32)`, 0 divergências |
 | Runner C.4 completo local | PASS | `verdict: PASS`, `problems: []`, 35.965 ms |
 | Segurança C.O.D.E. | PASS (histórico) | `94/94` na R2.6.5; código da aplicação não foi alterado nesta tarefa |
-| CI GitHub Actions da R2.6.6 | PARCIAL | Primeira execução falhou por descoberta do service worker; correção enviada neste commit |
+| CI GitHub Actions da R2.6.6 | PARCIAL | Primeira execução falhou por descoberta do service worker; correção enviada neste commit. Recorte histórico: CI posterior em `f01be4a`, runs `45025934151`/`45025934161`; ver `tmp-c13/r2-6-6-a03b/parecer-independente.md`, achado AI-A03B-11 |
 
 Hashes:
 
@@ -251,7 +251,7 @@ Os hashes diferem entre execuções porque o JSON inclui timestamp; a verificaç
 - O CDP rotula CSS injetado por `origin: 'USER'` como `user-agent`; a distinção é preservada pelo registro da chamada da API e pelo efeito computado.
 - `V32` permanece `BLOCKED` e não foi reclassificado.
 - A R2.6.5 continua com três `BLOCKED` em seu próprio validador por preservação histórica; a R2.6.6 resolve esses cenários em novo validador/núcleo.
-- O veredito final do CI deve ser lido nas execuções do workflow `c4-r26.yml` após este commit; a primeira execução registrou a limitação descrita abaixo.
+- O veredito final do CI deve ser lido nas execuções do workflow `c4-r26.yml` após este commit; a primeira execução registrou a limitação descrita abaixo. Recorte histórico: execuções posteriores em `f01be4a`, runs `45025934151`/`45025934161` (ver `tmp-c13/r2-6-6-a03b/parecer-independente.md`, AI-A03B-11).
 
 ### Incidente CI e correção enviada
 
@@ -287,6 +287,8 @@ R2.6.6 concluída localmente:
 - Nenhuma alteração foi aplicada ao código da aplicação.
 
 ## Pendências e próximos passos
+
+> Recorte histórico: os itens abaixo descrevem o estado no momento deste relatório. A correção de seleção do Chromium foi publicada em `f01be4a` e o CI reexecutado nos runs `45025934151`/`45025934161` (ver `tmp-c13/r2-6-6-a03b/parecer-independente.md`, achado AI-A03B-11).
 
 1. Commit/push autorizados: `2882d72`, `55574ec` e `67e4504` publicados; correção de seleção do Chromium pendente de publicação neste commit.
 2. Confirmar a reexecução do CI GitHub Actions `c4-r26.yml` e o artefato `c4-r2-6-evidencias` com `r2-6-6-matriz.json`.

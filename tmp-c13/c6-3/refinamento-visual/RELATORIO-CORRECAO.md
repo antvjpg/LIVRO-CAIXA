@@ -102,7 +102,7 @@ O resultado final volta a ficar próximo da suavidade anterior, mantendo leve di
 - 10 temas × 4 viewports (320×720, 360×800, 390×844, 1280×800).
 - 40 combinações, 50 capturas: 40 viewport + 10 full-page em 390×844.
 - 40/40 PASS para overflow, ordem, ausência do botão removido, score, borders unificadas e estabilidade da composição.
-- Integração real via CDP com JS habilitado: `MINI-TEMA-FINAL.json` e `ISOLAMENTO-FINAL.json`.
+- Integração real via CDP com JS habilitado: `MINI-TEMA-FINAL.json` e `ISOLAMENTO.json`.
   - Mini seletor: 5 botões claros + 5 escuros; clique altera tema e sincroniza `aria-pressed` em todos os botões.
   - `footerButtons=0`, `healthIcon=fi fi-rr-financial-health`, `borderPatrimonio === borderBank`, `nextInnerBorder=0px`, títulos 13px.
 

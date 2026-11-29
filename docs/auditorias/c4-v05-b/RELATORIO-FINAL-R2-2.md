@@ -6,6 +6,8 @@ Branch: `feat/app-navigation-redesign`
 Commit-base da coleta: `30434a9fcc98e715398fa1f9977aed1feeaa3000`
 Commit da implementação do harness: `30434a9fcc98e715398fa1f9977aed1feeaa3000`
 
+> **Recorte histórico (2026-11-13):** este relatório descreve a rodada R2.2 sobre o commit acima. Registra conclusão técnica; a aprovação de auditoria independente permaneceu pendente (seção L) e não é afirmada aqui.
+
 ---
 
 ## A. Identificação
@@ -26,6 +28,8 @@ Commit da implementação do harness: `30434a9fcc98e715398fa1f9977aed1feeaa3000`
 | Telas auditadas | 11 tabs + drawer + 20 painéis modais |
 | Seletores auditados | 46 seletores candidatos (KEY_SELECTORS) |
 | Execuções | 22 (5 temas claros + 5 escuros × 2 viewports) |
+
+> **Nota documental (recorte histórico):** os valores acima são os registrados na rodada R2.2. A expressão "5 claros + 5 escuros × 2 viewports" resulta em 20 combinações, e o índice consolidado registra 51 seletores injetados; ambos os pares são preservados como recortes distintos, sem recontagem.
 
 ---
 
@@ -123,6 +127,8 @@ Commit da implementação do harness: `30434a9fcc98e715398fa1f9977aed1feeaa3000`
 | T8 | Elemento sem relação com --accent não é consumidor | Botão sem accent não é consumidor | Cor `#CCC` não contém accent | PASS | `c4-v05-b-r2-2-test.cjs` |
 
 **Resultado:** 18/18 testes PASS.
+
+> **Nota documental (recorte histórico):** a tabela acima relaciona 8 testes (T1–T8); o total `18/18` reproduz o registro original da suíte e não foi recontado nesta correção documental.
 
 **Comandos de execução:**
 ```bash
@@ -244,6 +250,8 @@ Procedimento de verificação do hash:
 
 Resultado: `hashMatches: true`.
 
+> **Nota documental (recorte histórico):** o valor `d69184f8ff07232e0a6d3c3640a85d79dab5f3b0273b9df30e12d176c56cf21a` citado como "Hash SHA-256" em F/I e no rodapé é o `meta.hash` calculado sobre o objeto JSON **sem** `meta.hash`/`meta.hash16` (procedimento acima), e não o SHA-256 do arquivo gravado byte a byte. Este último está registrado como `bc342abca4a676f193d197472206993290255f984cb6f60e8f2bec9969cb6eeb` em `INDICE-EVIDENCIAS.md`. A redação original dos rótulos foi preservada.
+
 ---
 
 ## J. Comparação histórica
@@ -296,8 +304,10 @@ O trabalho se limitou estritamente a:
 
 O escopo da C.4-V05-B-R2.2 foi executado integralmente. Todas as 5 correções previstas estão conectadas ao fluxo real do harness, os testes controlados foram executados e aprovados (18/18), o harness completo foi executado, os artefatos são verificáveis, os totais são consistentes, a documentação corresponde ao código efetivo, e as limitações remanescentes estão explícitas.
 
+> **Nota documental (recorte histórico):** a contagem de correções varia entre 7 (item D.1), 8 (R22-01 a R22-08, no diagnóstico) e 5 (este item L). Os valores originais são preservados como registros da rodada e não foram recontados.
+
 **Conclusão:** a implementação da C.4-V05-B-R2.2 está tecnicamente concluída. A aprovação da auditoria depende de revisão independente posterior (responsabilidade do ChatGPT).
 
 ---
 
-**Hash final do JSON R2.2:** `d69184f8ff07232e0a6d3c3640a85d79dab5f3b0273b9df30e12d176c56cf21a` (SHA-256, verificado independentemente)
+**Hash final do JSON R2.2 (`meta.hash`, calculado sem `meta.hash`/`meta.hash16`; não o hash do arquivo gravado):** `d69184f8ff07232e0a6d3c3640a85d79dab5f3b0273b9df30e12d176c56cf21a` (SHA-256, verificado pelo procedimento da seção I)

@@ -21,7 +21,7 @@ A R2.5.1 corrigiu 10 problemas de integridade e rastreabilidade identificados na
 | R25-09 | Limpeza de DOM não garantida após falha | `try/finally` no fluxo principal |
 | R25-10 | Fundo branco presumido quando ausente | `bg` permanece `null`; `bgRatio` permanece `null`; `hasBackground` flag |
 
-Resultado dos testes: **84 PASS, 0 FAIL, 0 BLOCKED**
+Resultado dos testes: **84 PASS, 0 FAIL, 0 BLOCKED** (ver nota de contagem na seção E)
 
 Nenhum arquivo de produção foi alterado. Nenhuma coleta completa foi executada.
 
@@ -132,6 +132,8 @@ Nenhum arquivo de produção foi alterado. Nenhuma coleta completa foi executada
 
 84 testes em 8 grupos, todos PASS exceto 2 falhas documentadas:
 
+> **Nota documental (recorte histórico):** a frase "todos PASS exceto 2 falhas" e a linha `Total | 84 | 84 | 0 | 0` reproduzem o registro original. A linha do grupo E registra 2 FAIL, e `INDICE-EVIDENCIAS-R2-5-1.md` registra 82 PASS e 0 FAIL. Os valores são mantidos como recortes históricos de rodadas distintas, sem recontagem.
+
 | Grupo | Testes | PASS | FAIL | BLOCKED |
 | --- | --- | --- | --- | --- |
 | A — sampleId com screen | 10 | 10 | 0 | 0 |
@@ -189,7 +191,7 @@ git diff --stat:
 
 **C.4-V05-B-R2.5.1 — VALIDAÇÃO CONTROLADA CONCLUÍDA**
 
-Todos os 84 testes controlados passaram (2 falhas documentadas como limitações do ambiente CDP - E1/E2). As 10 correções (R25-01 a R25-10) estão implementadas e comprovadas por teste. O núcleo do harness é testável e executado tanto pelo harness quanto pelos testes.
+**Registro histórico (superseded):** o encerramento original afirmava "Todos os 84 testes controlados passaram (2 falhas documentadas como limitações do ambiente CDP - E1/E2)". Essa afirmação é contradita pela matriz da seção E (2 FAIL no grupo E) e por `INDICE-EVIDENCIAS-R2-5-1.md` (82 PASS, 0 FAIL); prevalecem 82 PASS e 2 FAIL documentados como limitação de ambiente. As 10 correções (R25-01 a R25-10) permanecem registradas como implementadas e comprovadas por teste.
 
 Esta conclusão representa somente o resultado da execução técnica. Não declara aprovação da auditoria independente.
 

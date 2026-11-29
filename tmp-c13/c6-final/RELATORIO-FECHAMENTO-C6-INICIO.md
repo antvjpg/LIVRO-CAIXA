@@ -6,7 +6,7 @@
 
 - **Repositório:** LIVRO-CAIXA
 - **Branch:** `feat/app-layout-redesign`
-- **HEAD:** `84ede85972e372e7031862b9036c6f392ae13031`
+- **HEAD no fechamento da Início (recorte histórico):** `84ede85972e372e7031862b9036c6f392ae13031`
 - **Sincronização:** `origin/feat/app-layout-redesign...HEAD = 0 0`
 - **Working tree:** limpo no SHA acima antes desta correção documental.
 - **Base C6:** `db5bdb9`
@@ -107,7 +107,8 @@ A matriz detalhada está em `tmp-c13/c6-final/MATRIZ-INDICADORES-C6-INICIO.md`. 
 | CDP local — teclado/ARIA C09-01..07 | PASS com ressalva | `c6-9/c9-resultados.json`; leitor de tela real BLOCKED. |
 | Playwright local | PASS | Habilitado via `PLAYWRIGHT_BROWSERS_PATH` e `CODE_CHROMIUM_PATH` apontando para o Chromium do sistema. |
 | C.O.D.E. único consolidado | PASS | **83 passed, 0 failed, 0 blocked, 0 skipped, 0 flaky** em 25m00s. |
-| Firebase real / conta QA real | PASS (QA efêmera) | Conta temporária criada e excluída; 17 documentos Firestore limpos. Dados de usuário real não usados. |
+| Conta QA efêmera | PASS | Conta temporária criada e excluída; 17 documentos Firestore limpos. |
+| Firebase com dados reais de usuário | NOT RUN | Nenhum dado financeiro real foi usado. |
 | Auditoria independente consolidada | NOT RUN | Pareceres independentes por indicador registrados; falta parecer final único. |
 
 ## 7. Regressões e pendências

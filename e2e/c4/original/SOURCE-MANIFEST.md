@@ -1,4 +1,6 @@
-# SOURCE-MANIFEST - Migração C4 Selectiva
+# SOURCE-MANIFEST - Migração C4 Seletiva
+
+> **Recorte histórico (snapshot da migração):** este manifesto registra o estado da migração no commit fixado abaixo. Os arquivos em `e2e/c4/original/` são cópias congeladas e byte-idênticas às origens na data da migração; correções documentais posteriores aplicadas em `docs/auditorias/c4-v05-b/` não são replicadas nestas cópias.
 
 ## Identificação da Origem
 - Repositório: antvjpg/LIVRO-CAIXA
@@ -495,7 +497,7 @@ Na origem (`docs/auditorias/c4-v05-b/evidencias-r2-5-7/`) esse cálculo apontava
 repositório. No destino (`e2e/c4/original/docs/auditorias/c4-v05-b/evidencias-r2-5-7/`) o mesmo
 cálculo relativo resolve para `e2e/c4/original/`.
 
-Este é um conseqUência direta e inevitável da preservação integral dos caminhos relativos exigida
+Esta é uma consequência direta e inevitável da preservação integral dos caminhos relativos exigida
 pelo Passo 03 (seção 6.4). Nenhum arquivo foi alterado para corrigir ou contornar isso, conforme a
 proibição de alterar o código dos arquivos históricos. Fica registrado como informação factual
 para as etapas futuras de integração, onde a resolução da raiz precisará ser tratada no adaptador.
@@ -540,16 +542,16 @@ A verificação independente realizada durante esta migração demonstrou que:
 - `e03f5051c27648c84c2c64851060249bdc9288b0` é o SHA-1 do arquivo `c4-v05-b-r2-5-7.cjs`
   (harness R2.5.7) — arquivo 22 deste inventário;
 - o SHA-1 real de `c4-v05-b-r2-5-7-integrity.json` (arquivo 17) é
-  `b5c7106a15c1429741b132ff38541926e0007a90`, coincidente com o "hash real" aforementioned.
+  `b5c7106a15c1429741b132ff38541926e0007a90`, coincidente com o "hash real" supracitado.
 
 Portanto, a divergência descrita na seção 5 do Passo 03 não é uma divergência de conteúdo do
 integrity.json: ela decorre de um hash que pertence a outro arquivo do inventário (o harness R2.5.7)
-ter sido atribuido ao integrity.json na documentação anterior.
+ter sido atribuído ao integrity.json na documentação anterior.
 
 CONFORMIDADE COM A INSTRUÇÃO: o hash esperado documentado (`e03f5051c...`) foi MANTIDO registrado no
-registro do arquivo 17 e NÃO foi substituido pelo hash real. O conteúdo do JSON não foi modificado.
+registro do arquivo 17 e NÃO foi substituído pelo hash real. O conteúdo do JSON não foi modificado.
 A classificação do arquivo 17 permanece BYTE-IDENTICAL porque a comparação origem↔destino é
-efetivamente idêntica, com a ressalva de proveniência preservada conforme instruido.
+efetivamente idêntica, com a ressalva de proveniência preservada conforme instruído.
 
 Este achado não altera o resultado da migração: nenhum arquivo divergiu entre origem e destino.
 

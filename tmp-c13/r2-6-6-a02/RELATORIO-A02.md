@@ -143,4 +143,4 @@ Todos os três registros contêm `disputa.status=PASS` e `concorrentes` com exat
 
 A implementação atende aos requisitos funcionais: O3, O4 e U1 agora exigem evidência bilateral com origem, valor e `!important` corretos; os 12 testes negativos comprovam rejeição de falsos positivos. A-01 e A-01B foram preservados. A aprovação final depende da auditoria independente e da execução dos workflows após autorização de commit/push.
 
-Identificadores de workflows: **pendentes** — não executados nesta entrega.
+Identificadores de workflows: **pendentes** — não executados nesta entrega. Recorte histórico: a rodada A-02B registrou posteriormente os runs C.4 `45042782882` e C.O.D.E. `45042782829`, ambos `success`; esta linha descreve o estado no momento da A-02.

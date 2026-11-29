@@ -1,6 +1,6 @@
 # C.4 — Registro Final da Tentativa de Validação Controlada
 
-## Data daexecução: 2026-11-15
+## Data da execução: 2026-11-15
 ## Responsável: OpenCode (agente de automação)
 ## Branch: feat/code-c4-integration (tentativa de integração); base: feat/app-navigation-redesign @ a5a915d
 ## Commit base: a5a915d (retificação final R2.5.7)
@@ -28,7 +28,7 @@
 |--------|-------|-----------|
 | C4-01 | Não houve execução completa contra a aplicação real. O relatório admite análise estática de fixtures. | Crítica |
 | C4-02 | Uso incorreto da estrutura de resposta de CSS.getComputedStyleForNode. | Crítica |
-| C4-03 | Objetos CDP DOM.Node tratados como elementos JavaScript do navegador (inálido acesso a tagName, className, innerText). | Alta |
+| C4-03 | Objetos CDP DOM.Node tratados como elementos JavaScript do navegador (inválido acesso a tagName, className, innerText). | Alta |
 | C4-04 | O script não demonstrou execução do fluxo principal do harness aprovado. Importar funções do core não equivale a executar o harness. | Alta |
 | C4-05 | Não há evidência bruta de uma execução C.4 reproduzível publicada junto ao commit. | Alta |
 | C4-06 | O relatório apresenta contagens inconsistentes: 16 amostras, mas a primeira soma de estados resulta em apenas 10; depois introduz a categoria NO para fechar 16. | Alta |
@@ -41,13 +41,13 @@
 
 3. **Sem associação elemento↔nodeId↔view:** Não foi possível estabelecer a associação inequívoca entre cada amostra, seu nodeId no DOM e a view (tela) à qual pertence na aplicação renderizada.
 
-4. **Sem leitura correta de estilo computado:** As tentativas de ler o valor de `--accent` através do CDP encontraram limitações técnicas do protocolo no ambiente Termux. O `CSS.getComputedStyleForNode` não fornece `getPropertyValue` para variáveis customizadas de maneira direta; seria necessário usar `Runtime.callFunctionOn` para avaliar `getComputedStyle(element).getPropertyValue('--accent')` no contexto da página, o que também não foi conseguido estabilizar.
+4. **Sem leitura correta de estilo computado:** As tentativas de ler o valor de `--accent` através do CDP encontraram limitações técnicas do protocolo no ambiente Termux. O `CSS.getComputedStyleForNode` não fornece `getPropertyValue` para variáveis customizadas de maneira direta; seria necessário usar `Runtime.callFunctionOn` para avaliar `getComputedStyle(element).getPropertyValue('--accent')` no contexto da página, o que também não conseguiu ser estabilizado.
 
 5. **Sem classificação independente:** Os resultados não podem ser conferidos independentemente porque não há como reproduzir a execução. Os critérios de "resultado observado" não podem ser atendidos sem a execução real.
 
-## O que Permanecere Validado
+## O que Permanece Validado
 
-- ✅ **R2.5.7 completamente aprovada** — Commits `241f407` → `a5a915d` → `7b585fa` no histórico; 11/11 artefatos tecnicos conformes; `allHashesMatch: true`; 36/36 verificações de consistência cruzada aprovadas; manifesto, relatório e índice todos sincronizados.
+- ✅ **R2.5.7 completamente aprovada** — Commits `241f407` → `a5a915d` → `7b585fa` no histórico; 11/11 artefatos técnicos conformes; `allHashesMatch: true`; 36/36 verificações de consistência cruzada aprovadas; manifesto, relatório e índice todos sincronizados.
 - ✅ **Nenhum arquivo de produção alterado** — Nem na R2.5.7, nem na C.4.
 - ✅ **Branch sincronizada** — `origin/feat/app-navigation-redesign` contém todos os commits da sequência.
 - ✅ **Histórico preservado** — O commit `7b585fa` permanece como registro do que foi tentado e de que a validação não foi conclusiva.
@@ -63,15 +63,15 @@ Para que uma futura execução da C.4 pudesse ser considerada aprovada, seria ne
 5. **Classificar 16+ elementos** com PASS/FAIL/BLOCKED/NOT RUN, derivados de registros individuais, sem misturar categorias.
 6. **Produzir evidências brutas** — log da execução, JSON com registros, identificação ambiente/versão, associação elemento↔nodeId↔view.
 7. **Conferência independente** — outra pessoa conseguir reproduzir e conferir cada resultado.
-8. **Falhas trattadas corretamente** — casos negativos explícitos, nenhuma conversão silenciosa de falhas em resultados válidos.
+8. **Falhas tratadas corretamente** — casos negativos explícitos, nenhuma conversão silenciosa de falhas em resultados válidos.
 
-Se o ambiente impedir a execução (como aconteceu neste ciclo), o veredito correto é **INCONCLUSIVA** ou **BLOCKED**, não APPROVED.
+Se o ambiente impedir a execução (como aconteceu neste ciclo), o veredito correto é **INCONCLUSIVA** ou **BLOCKED**, não **APROVADA**.
 
 ## Próximos Passos
 
 1. **R2.5.7:** Pode seguir para aprovação independente. Não há o que reabrir ou modificar.
 2. **C.4:** Nova tentativa somente após:
-   - Verificar/se o ambiente CDP + aplicação está estável
+   - Verificar se o ambiente CDP + aplicação está estável
    - Ter disponibilidade de tempo maior para depuração das APIs CDP
    - Decisão explícita do usuário/autórizador de tentar novamente
    - Não reutilizar o commit `7b585fa` como "aprovado" — seria um novo esforço com novo commit

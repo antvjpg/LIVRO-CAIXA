@@ -44,7 +44,7 @@ Foram capturadas declarações vencedoras candidatas em **5.724 / 7.388** regist
 - Artefato: `resultado.json` (15,84 MB)
 - Script: `tmp-c13/c4-accent-coleta.cjs`
 - Logs: `tmp-c13/c4-accent-http.log`, `tmp-c13/c4-accent-chromium.log`
-- SHA-256 declarado e recalculado: `5cd3546547725a5d3e1f7370ce7ef62dad8c0062dd663cf2f632469544fb5fc6`
+- Hash de verificação da coleta: `meta.hash` = `verification.declared` = `verification.recalculated` = `5cd3546547725a5d3e1f7370ce7ef62dad8c0062dd663cf2f632469544fb5fc6` (não é o checksum do arquivo `resultado.json`).
 - `verification.hashMatches = true` com 7.388 linhas.
 
 ## 6. Comparação com o histórico

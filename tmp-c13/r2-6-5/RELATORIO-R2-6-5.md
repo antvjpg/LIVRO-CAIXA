@@ -82,4 +82,4 @@ Hashes finais: matriz R2.6 `514bb87348592f73378007d0d6db5d522b1e829c7378f0905fef
 
 ## F. Parecer técnico
 
-**APROVADA COM RESSALVAS.** Não existem defeitos funcionais conhecidos nos cenários executáveis; as correções das três causas foram demonstradas com oráculo independente do navegador, sem regressão nos dez cenários originais nem nos 393 registros históricos. Não pode ser declarada aprovação integral porque o CI do GitHub não foi executado nesta tarefa e quatro cenários permanecem BLOCKED por limitação de ambiente, todos documentados e não convertidos artificialmente em PASS.
+**APROVADA COM RESSALVAS.** Não existem defeitos funcionais conhecidos nos cenários executáveis; as correções das três causas foram demonstradas com oráculo independente do navegador, sem regressão nos dez cenários originais nem nos 393 registros históricos. Não pode ser declarada aprovação integral porque o CI do GitHub não foi executado nesta tarefa e quatro cenários permanecem BLOCKED — três por limitação de ambiente (R265-O3, R265-O4, R265-U1) e V32 pelo baseline histórico —, todos documentados e não convertidos artificialmente em PASS.

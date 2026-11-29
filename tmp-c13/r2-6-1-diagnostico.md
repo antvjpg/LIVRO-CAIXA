@@ -51,7 +51,7 @@ O núcleo R2.5.1 a R2.5.6 não sofreu alteração funcional em `getWinningRule`/
 | Erros CDP | Sim | core:662-670 | COBERTO |
 | Confrontação com `computedStyle` | 2 propriedades em fixture determinística | bridge spec:1145-1199 | PARCIAL |
 
-O teste R2.4 A5 verifica a flag `important` apenas quando já existe uma declaração vencedora; A6 verifica candidatos para especificidade sem afirmar qual regra devia vencer; A7 (inline) e A8 (héritage) aceitam `captured` **ou** `no-matching-declaration`, portanto não provam captura correta. O bridge spec cobre apenas `background-color` e `color` de uma fixture com regras determinísticas e não disputa real entre `!important`, inline e diferentes origens.
+O teste R2.4 A5 verifica a flag `important` apenas quando já existe uma declaração vencedora; A6 verifica candidatos para especificidade sem afirmar qual regra devia vencer; A7 (inline) e A8 (herança) aceitam `captured` **ou** `no-matching-declaration`, portanto não provam captura correta. O bridge spec cobre apenas `background-color` e `color` de uma fixture com regras determinísticas e não disputa real entre `!important`, inline e diferentes origens.
 
 ## 5. Achados
 
@@ -76,7 +76,7 @@ O teste R2.4 A5 verifica a flag `important` apenas quando já existe uma declara
 - **Impacto:** estilos inline não podem ser apontados como vencedores; o código pode reportar `no-matching-declaration` mesmo havendo estilo aplicado.
 - **Encerramento:** R2.6.3 confrontar `inlineStyle` com valor computado.
 
-### R2.6.1-04 — Cobertura herdade ausente
+### R2.6.1-04 — Cobertura de herança ausente
 - **Gravidade:** MÉDIO · **Confiança:** ALTA.
 - **Local:** `core:589-672`; teste R2.4 A8.
 - **Evidência:** não há uso do array `inherited` do CDP nem resolução de propriedade herdada no ancestral.
