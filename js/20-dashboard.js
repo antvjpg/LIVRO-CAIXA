@@ -94,6 +94,15 @@
     const monthNet = monthIncome - monthExpense;
     const series = dashboardMonthSeries(6);
     const current = series.at(-1) || { income: monthIncome, expense: monthExpense, net: monthNet, patrimony: totalBankBalance() + totalPocketBalance() + totalInvestBalance() };
+    const overviewSummary = buildDashboardSummary();
+    const overviewScope = dashBuildScope(dashRange(false)).map(row => row.entry);
+    const overviewIncome = overviewSummary.income;
+    const overviewExpense = overviewSummary.expense;
+    const overviewNet = overviewSummary.result;
+    const overviewPatrimony = overviewSummary.patrimony.current;
+    const overviewDeltaIncome = dashDeltaHTML(dashPercentDelta(overviewIncome, overviewSummary.previous?.income));
+    const overviewDeltaExpense = dashDeltaHTML(dashPercentDelta(overviewExpense, overviewSummary.previous?.expense));
+    const overviewDeltaNet = dashDeltaHTML(dashPercentDelta(overviewNet, overviewSummary.previous?.result));
     const avgNet = series.reduce((sum, item) => sum + item.net, 0) / Math.max(1, series.length);
     const projectionMonths = Number(featureSettings.projectionMonths || 6);
     const projected = current.patrimony + avgNet * projectionMonths;
@@ -174,8 +183,8 @@
     const budgetCycle = currentFinancialCycleKey();
     const budgetRows = categories.map(cat => { const budget = budgetFor(cat.id); if (!budget || !(budget.amount > 0)) return ''; const spent = budgetSpent(cat.id, budgetCycle); const pct = Math.max(0, spent / budget.amount * 100); const visualPct = Math.min(100, pct); const overLabel = pct >= 100 ? ' · limite excedido' : ''; return `<div class="budget-summary-row"><div><strong>${escapeHTML(cat.name)}</strong><span>${fmt(spent)} de ${fmt(budget.amount)}${overLabel}</span></div><div class="budget-summary-track"><span class="${pct >= 100 ? 'over' : ''}" style="width:${visualPct.toFixed(2)}%" data-real-percent="${pct.toFixed(2)}"></span></div><b>${pct.toFixed(0).replace('.', ',')}%</b></div>`; }).filter(Boolean).join('');
 
-    const incomeCats = categoryTypeTotals('in', entries.filter(entry => String(entry.date || '').startsWith(month)));
-    const incomeCatSectionHTML = buildIncomeCatSectionHTML(month, incomeCats);
+    const incomeCats = categoryTypeTotals('in', overviewScope);
+    const incomeCatSectionHTML = buildIncomeCatSectionHTML(overviewSummary.period.text, incomeCats);
 
     (function updateNextPaymentCard(){
       const host = document.getElementById('dashboardNextPayment');
@@ -230,8 +239,8 @@
     const advanceDays = Number(featureSettings.reminderAdvanceDays) || 0; const advanceBills = advanceDays ? pendingBills.filter(bill => { const due = new Date(`${month}-${String(billDueDateForMonth(bill, year, monthIndex).slice(-2)).padStart(2, '0')}T23:59:59`); return due >= new Date() && (due - new Date()) / 86400000 <= advanceDays; }) : []; if (advanceBills.length) alerts.push(`<div class="dashboard-alert-row"><span>i</span><div><strong>Fatura próxima</strong><small>${advanceBills.length} conta(s) vencem nos próximos ${advanceDays} dia(s).</small></div></div>`);
     if (!alerts.length) alerts.push(`<div class="dashboard-alert-row positive"><span>✓</span><div><strong>Nenhum alerta importante</strong><small>Seu painel não encontrou pendências críticas neste momento.</small></div></div>`);
 
-    if (wrap) wrap.innerHTML = wrap ? `<section class="advanced-dashboard dashboard-page"><div class="dashboard-page-heading"><div><span class="eyebrow">Visão geral</span><h2>Como está seu dinheiro?</h2><p>Uma leitura simples do mês atual e dos últimos seis meses.</p></div><span class="dashboard-period">${formatMonthLabel(month)}</span></div><div class="dashboard-health-card ${health.tone}"><span class="dashboard-health-icon">${health.icon}</span><div><strong>Saúde financeira${visaoScore ? ` · score ${visaoScore.value}/100` : ''}</strong><small>${health.detail}</small></div><b>${visaoScore ? `${visaoScore.value} · ${health.label}` : health.label}</b></div><div class="dashboard-metrics"><div><small>Entradas no mês</small><strong class="positive">${fmt(current.income)}</strong></div><div><small>Saídas no mês</small><strong class="negative">${fmt(current.expense)}</strong></div><div><small>Fluxo líquido</small><strong class="${current.net >= 0 ? 'positive' : 'negative'}">${fmt(current.net)}</strong></div><div><small>Patrimônio atual</small><strong>${fmt(current.patrimony)}</strong></div></div><div class="dashboard-projection-card"><div><small>Estimativa para os próximos ${projectionMonths} meses</small><strong>${fmt(projected)}</strong></div><p>Baseada no patrimônio atual e no fluxo líquido médio dos últimos seis meses: <b>${fmt(avgNet)}/mês</b>.</p></div>${savingsGoalHTML}<div class="dashboard-trend dashboard-flow-chart"><div class="dashboard-trend-head"><div><strong>Entradas e saídas por mês</strong><span>Compare os valores de cada período</span></div><span>últimos 6 meses</span></div><div class="dash-chart-box dashboard-monthly-flow-box" id="dashMonthlyFlowChartBox"><canvas id="dashMonthlyFlowChart" role="img" aria-label="Gráfico de entradas, saídas e patrimônio estimado dos últimos meses"></canvas></div><div class="dash-chart-fallback dashboard-monthly-flow-fallback" id="dashMonthlyFlowFallback" hidden></div><p class="dashboard-footnote">O patrimônio histórico é uma estimativa quando não existe cotação registrada para cada mês. Ele não altera seus saldos atuais.</p></div>${incomeCatSectionHTML}${budgetRows ? `<div class="dashboard-budgets"><div class="dashboard-section-heading"><strong>Orçamento do mês</strong><span>Acompanhe seus limites</span></div>${budgetRows}</div>` : '<div class="dashboard-empty-state">Defina orçamentos em Perfil → Preferências financeiras para acompanhar limites por categoria nesta visão.</div>'}<div class="dashboard-commitments"><div class="dashboard-section-heading"><strong>Próximos compromissos</strong><span>${upcomingBills.length ? `${upcomingBills.length} pendente(s)` : 'Tudo em dia'}</span></div>${commitments || '<div class="dashboard-empty-state">Nenhuma conta ou fatura encontrada para o filtro/titular selecionado neste mês.</div>'}</div><div class="dashboard-alerts"><div class="dashboard-section-heading"><strong>Avisos importantes</strong><span>Atualizado agora</span></div>${alerts.join('')}</div></section>` : '';
-    renderDashboardMonthlyFlowChart(series);
+    if (wrap) wrap.innerHTML = wrap ? `<section class="advanced-dashboard dashboard-page" data-period-key="${escapeHTML(overviewSummary.period.key)}" data-account-id="${escapeHTML(overviewSummary.account.id)}"><div class="dashboard-page-heading"><div><span class="eyebrow">Visão geral</span><h2>Como está seu dinheiro?</h2><p>Uma leitura simples do período selecionado e dos últimos seis meses.</p></div><span class="dashboard-period" title="${escapeHTML(overviewSummary.period.text)}">${escapeHTML(overviewSummary.period.label)}${overviewSummary.account.id ? ` · ${escapeHTML(overviewSummary.account.label)}` : ''}</span></div><div class="dashboard-health-card ${health.tone}"><span class="dashboard-health-icon">${health.icon}</span><div><strong>Saúde financeira${visaoScore ? ` · score ${visaoScore.value}/100` : ''}</strong><small>${health.detail}</small></div><b>${visaoScore ? `${visaoScore.value} · ${health.label}` : health.label}</b></div><div class="dashboard-metrics"><div><small>Entradas no mês</small><strong class="positive">${fmt(overviewIncome)}</strong>${overviewDeltaIncome}</div><div><small>Saídas no mês</small><strong class="negative">${fmt(overviewExpense)}</strong>${overviewDeltaExpense}</div><div><small>Fluxo líquido</small><strong class="${overviewNet >= 0 ? 'positive' : 'negative'}">${fmt(overviewNet)}</strong>${overviewDeltaNet}</div><div><small>Patrimônio atual</small><strong>${fmt(overviewPatrimony)}</strong></div></div><div class="dashboard-projection-card"><div><small>Estimativa para os próximos ${projectionMonths} meses</small><strong>${fmt(projected)}</strong></div><p>Baseada no patrimônio atual e no fluxo líquido médio dos últimos seis meses: <b>${fmt(avgNet)}/mês</b>.</p></div>${savingsGoalHTML}<div class="dashboard-trend dashboard-flow-chart"><div class="dashboard-trend-head"><div><strong>Entradas e saídas no período</strong><span>Compare os valores de cada intervalo</span></div><span>${escapeHTML(overviewSummary.period.label)}</span></div><div class="dash-chart-box dashboard-monthly-flow-box" id="dashMonthlyFlowChartBox"><canvas id="dashMonthlyFlowChart" role="img" aria-label="Gráfico de entradas, saídas e patrimônio estimado do período selecionado"></canvas></div><div class="dash-chart-fallback dashboard-monthly-flow-fallback" id="dashMonthlyFlowFallback" hidden></div><p class="dashboard-footnote">O patrimônio histórico é uma estimativa quando não existe cotação registrada para cada mês. Ele não altera seus saldos atuais.</p></div>${incomeCatSectionHTML}${budgetRows ? `<div class="dashboard-budgets"><div class="dashboard-section-heading"><strong>Orçamento do mês</strong><span>Acompanhe seus limites</span></div>${budgetRows}</div>` : '<div class="dashboard-empty-state">Defina orçamentos em Perfil → Preferências financeiras para acompanhar limites por categoria nesta visão.</div>'}<div class="dashboard-commitments"><div class="dashboard-section-heading"><strong>Próximos compromissos</strong><span>${upcomingBills.length ? `${upcomingBills.length} pendente(s)` : 'Tudo em dia'}</span></div>${commitments || '<div class="dashboard-empty-state">Nenhuma conta ou fatura encontrada para o filtro/titular selecionado neste mês.</div>'}</div><div class="dashboard-alerts"><div class="dashboard-section-heading"><strong>Avisos importantes</strong><span>Atualizado agora</span></div>${alerts.join('')}</div></section>` : '';
+    renderDashboardMonthlyFlowChart(overviewSummary.flow.buckets);
     renderDashboardIncomeCatChart(incomeCats);
   }
 
@@ -248,10 +257,11 @@
 
   function buildIncomeCatSectionHTML(month, incomeCats) {
     if (!incomeCats.length) return '';
+    const periodLabel = /^\d{4}-\d{2}$/.test(String(month)) ? formatMonthLabel(month) : String(month);
     const total = incomeCats.reduce((sum, item) => sum + item.total, 0);
     const chartRows = groupCategoryRowsForChart(incomeCats, total, 2);
     const max = chartRows[0].total;
-    return `<div class="dashboard-trend dashboard-income-cats"><div class="dashboard-trend-head"><div><strong>Entradas por categoria</strong><span>Como as entradas do mês se distribuem</span></div><span>${escapeHTML(formatMonthLabel(month))}</span></div><div class="cat-summary-content"><div class="chart-container"><canvas id="dashIncomeCatChart" role="img" aria-label="Gráfico de entradas por categoria do mês"></canvas></div><div class="cat-bars-list"><div class="cat-legend-head"><span>Categoria</span><span>Movimentação</span><span>%</span></div>${chartRows.map(x => `
+    return `<div class="dashboard-trend dashboard-income-cats"><div class="dashboard-trend-head"><div><strong>Entradas por categoria</strong><span>Como as entradas do mês se distribuem</span></div><span>${escapeHTML(periodLabel)}</span></div><div class="cat-summary-content"><div class="chart-container"><canvas id="dashIncomeCatChart" role="img" aria-label="Gráfico de entradas por categoria do período selecionado"></canvas></div><div class="cat-bars-list"><div class="cat-legend-head"><span>Categoria</span><span>Movimentação</span><span>%</span></div>${chartRows.map(x => `
       <div class="cat-row" style="--category-color:${categoryColor(x.cat)}">
         <span class="cat-name">${escapeHTML(x.cat.name)}</span>
         <span class="cat-bar-wrap"><div class="cat-bar" style="width:${(x.total / max * 100).toFixed(0)}%"></div></span>
@@ -580,10 +590,9 @@
   }
 
   /* Escopo de lançamentos do período já marcado como transferência ou não. */
-  function dashBuildScope(range) {
+  function dashBuildScope(range, account = dashFilters.account) {
     const start = range.start;
     const end = range.end;
-    const account = dashFilters.account;
     const transferIds = transferCategoryIds();
     const rows = [];
 
@@ -910,12 +919,12 @@
     return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
   }
 
-  function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed) {
+  function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed, globalFlow = flow) {
     const rows = [];
     const startD = dashParseISO(range.start);
     const endD = dashParseISO(range.end);
     const days = startD && endD ? Math.max(1, Math.round((endD - startD) / 86400000) + 1) : 0;
-    const monthlyExpense = days > 0 ? flow.expense / (days / DASH_DAYS_PER_MONTH) : 0;
+    const monthlyExpense = days > 0 ? globalFlow.expense / (days / DASH_DAYS_PER_MONTH) : 0;
 
     rows.push(dashHealthMetric(
       'Taxa de poupança',
@@ -1105,17 +1114,23 @@
     };
   }
 
-  function buildDashboardSummary() {
+  function buildDashboardSummary(options = {}) {
+    const accountOverride = Object.prototype.hasOwnProperty.call(options, 'account');
+    let accountFilter = accountOverride ? options.account : dashFilters.account;
     const preset = dashPreset();
     const range = dashRange(false);
     const previousRange = dashRange(true);
-    const hasAccount = Boolean(dashFilters.account);
-    const bank = hasAccount ? banks.find(item => item.id === dashFilters.account) : null;
-    if (hasAccount && !bank) dashFilters.account = '';
+    let hasAccount = Boolean(accountFilter);
+    let bank = hasAccount ? banks.find(item => item.id === accountFilter) : null;
+    if (hasAccount && !bank) {
+      accountFilter = '';
+      hasAccount = false;
+      if (!accountOverride) dashFilters.account = '';
+    }
 
-    const scope = dashBuildScope(range);
+    const scope = dashBuildScope(range, accountFilter);
     const flow = dashFlowOf(scope);
-    const previousScope = dashFilters.compare ? dashBuildScope(previousRange) : [];
+    const previousScope = dashFilters.compare ? dashBuildScope(previousRange, accountFilter) : [];
     const previousFlow = dashFilters.compare ? dashFlowOf(previousScope) : { income: 0, expense: 0, net: 0, transfers: 0, count: 0 };
 
     const buckets = dashBuckets(range);
@@ -1138,7 +1153,7 @@
     const patrimony = dashPatrimonyAt(today);
     const patrimonyParts = dashPatrimonyParts(today);
     const patrimonyStart = dashPatrimonyAt(range.start);
-    const balanceAvailable = dashFilters.account ? bankBalance(dashFilters.account) : totalBankBalance();
+    const balanceAvailable = accountFilter ? bankBalance(accountFilter) : totalBankBalance();
     const cardSummary = dashCardSummary();
     const obligations = dashObligations(cardSummary);
     const committedCards = cardSummary ? Number(cardSummary.committed || 0) : 0;
@@ -1149,7 +1164,8 @@
     const historyAvailable = dashHistoryAvailable(range);
     const overdueBucket = (obligations.buckets || []).find(bucket => bucket.key === 'overdue');
     const overdueCount = overdueBucket && Array.isArray(overdueBucket.rows) ? overdueBucket.rows.length : 0;
-    const score = dashFinanceScore(dashScoreComponents(flow, fixedExpenses, committed, patrimony, patrimonyStart, overdueCount));
+    const globalFlow = dashFlowOf(dashBuildScope(range, ''));
+    const score = dashFinanceScore(dashScoreComponents(globalFlow, fixedExpenses, committed, patrimony, patrimonyStart, overdueCount));
     const projectionEOM = dashEndOfMonthProjection(balanceAvailable);
     const monthComparison = dashMonthComparison();
 
@@ -1168,8 +1184,8 @@
         entries: scope.length
       },
       account: {
-        id: dashFilters.account,
-        label: dashFilters.account && bank ? bank.name : 'Todas as contas'
+        id: accountFilter,
+        label: accountFilter && bank ? bank.name : 'Todas as contas'
       },
       compare: dashFilters.compare,
       income: flow.income,
@@ -1203,7 +1219,7 @@
       cards: cardSummary,
       fixedExpenses,
       goals: dashGoalRows(),
-      health: dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed),
+      health: dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed, globalFlow),
       score,
       projectionEOM,
       monthComparison,

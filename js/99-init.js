@@ -438,9 +438,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
     if (tabName === 'invest') { renderInvestments(); refreshStaleInvestmentQuotes(); }
-    if (tabName === 'dashboard' || tabName === 'inicio') {
-  renderAdvancedDashboard();
-}
+    if (tabName === 'dashboard' || tabName === 'dash') {
+      renderDashboardViews();
+    } else if (tabName === 'inicio') {
+      renderAdvancedDashboard();
+    }
     if (tabName === 'inicio' && typeof renderInicioBudgets === 'function') {
       renderInicioBudgets();
     }
@@ -451,7 +453,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (typeof syncPatrimonySparklines === 'function') {
       syncPatrimonySparklines(!!currentUser && !!firstLoadDone);
     }
-    if (tabName === 'dash') renderDashboardTab();
     if (tabName === 'caixa') renderCategorySummary();
     const navEl = document.querySelector('.mobile-bottom-nav');
     const navActive = navEl?.dataset.active || tabName;
@@ -775,10 +776,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   dashLoadFilters();
 
+  function renderDashboardViews() {
+    renderAdvancedDashboard();
+    if (currentTab === 'dash') {
+      renderDashboardTab();
+    } else {
+      dashSyncFilterUI(buildDashboardSummary());
+    }
+  }
+
   window.LivroCaixaDashboard = {
     schemaVersion: DASH_SCHEMA_VERSION,
     buildSummary: buildDashboardSummary,
-    refresh: renderDashboardTab
+    refresh: renderDashboardTab,
+    refreshAll: renderDashboardViews
   };
   dashFlowChartInstance = null;
 
@@ -804,7 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!DASH_PERIODS[period]) return;
         dashFilters.period = period;
         dashSaveFilters();
-        renderDashboardTab();
+        renderDashboardViews();
       });
     });
 
@@ -812,14 +823,14 @@ document.addEventListener('DOMContentLoaded', () => {
     select?.addEventListener('change', () => {
       dashFilters.account = select.value;
       dashSaveFilters();
-      renderDashboardTab();
+      renderDashboardViews();
     });
 
     const compare = document.getElementById('dashCompare');
     compare?.addEventListener('change', () => {
       dashFilters.compare = Boolean(compare.checked);
       dashSaveFilters();
-      renderDashboardTab();
+      renderDashboardViews();
     });
   })();
   featureSettingsAutosaveTimer = 0;
@@ -2062,7 +2073,7 @@ window.deletePocket = function(id) {
     dashFilters.customEnd = end;
     dashSaveFilters();
     closeAllPanels();
-    renderDashboardTab();
+    renderDashboardViews();
   }
 
   document.getElementById('modalOverlay').onclick = (e) => {

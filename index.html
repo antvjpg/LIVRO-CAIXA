@@ -290,14 +290,16 @@
 
   <!-- ABA 1: DASHBOARD (NOVA) -->
   <!-- [VIEW] Dashboard de análise financeira -->
-  <div id="viewDash" class="tab-content">
-    <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do dashboard">
+  <!-- C6-VISAOGERAL-02 — único contexto de filtros para Visão Geral e Dashboard -->
+  <div id="dashFilterShell" class="dash-filter-shell">
+    <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros da unidade Visão Geral e Dashboard">
       <div class="dash-filter-field">
         <span class="dash-filter-label" id="dashPeriodLabel">Período</span>
         <div class="dash-segmented" role="group" aria-labelledby="dashPeriodLabel">
           <span class="dash-segmented-pill" style="--dash-pill-i:0" aria-hidden="true"></span>
           <button type="button" data-dash-period="7d">7 dias</button>
           <button type="button" data-dash-period="30d">30 dias</button>
+          <button type="button" data-dash-period="3m">3 meses</button>
           <button type="button" data-dash-period="6m">6 meses</button>
           <button type="button" data-dash-period="1y">1 ano</button>
           <button type="button" data-dash-period="custom" id="dashCustomPeriodBtn" title="Período personalizado"><i class="fi fi-rr-calendar" aria-hidden="true"></i></button>
@@ -315,6 +317,9 @@
         <span class="dash-filter-range" id="dashRangeLabel" aria-live="polite"></span>
       </div>
     </div>
+  </div>
+
+  <div id="viewDash" class="tab-content">
     <div id="dashContent" aria-live="polite"></div>
   </div>
 
