@@ -1,6 +1,6 @@
 # Índice de evidências — fechamento C6-INÍCIO
 
-**HEAD:** `805ba5d`  
+**HEAD:** `84ede85`
 **Base:** `db5bdb9`
 
 ## Documentos do dossiê
@@ -9,6 +9,7 @@
 - `tmp-c13/c6-final/INDICE-EVIDENCIAS.md`
 - `tmp-c13/c6-final/CODE-relatorio-2026-11-28.md`
 - `tmp-c13/c6-final/last-run-meta.json`
+- `tmp-c13/c6-final/NOTA-METADADOS-EXECUCAO.md`
 
 ## Fontes consolidadas
 

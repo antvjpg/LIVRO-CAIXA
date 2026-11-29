@@ -6,11 +6,11 @@
 
 - **Repositório:** LIVRO-CAIXA
 - **Branch:** `feat/app-layout-redesign`
-- **HEAD:** `805ba5dbf0ffb72de416b515b5eaf94e965c7673`
+- **HEAD:** `84ede85972e372e7031862b9036c6f392ae13031`
 - **Sincronização:** `origin/feat/app-layout-redesign...HEAD = 0 0`
-- **Working tree:** limpo
+- **Working tree:** limpo no SHA acima antes desta correção documental.
 - **Base C6:** `db5bdb9`
-- **Data:** 2026-11-26
+- **Auditoria inicial:** 2026-11-26 · **Atualização do dossiê:** 2026-11-29
 - **Escopo:** aba Início, indicadores C6-01 a C6-09.
 - **Fora de escopo:** merge, release, deploy e outra aba. A run consolidada do C.O.D.E. foi executada nesta etapa.
 
@@ -30,8 +30,9 @@
 | `7b5ba72` | Correção das evidências C09-01/C09-07. |
 | `80edf45` | README do diretório `tmp-c13/`. |
 | `805ba5d` | Correção documental de SHAs e foco no relatório C6-09. |
+| `84ede85` | Run consolidada do C.O.D.E., correções de teste/infraestrutura e dossiê C6-final. |
 
-Não existe commit para C6-07; o sequenciamento registrado salta de C6-06 para C6-08.
+C6-07 não possui diretório próprio, mas foi investigado: o botão local de adição foi removido em `1e78e2d`, e a necessidade funcional foi absorvida pelo FAB global, coberto em C6-08.
 
 ## 3. Auditoria final do código acumulado
 
@@ -72,17 +73,18 @@ A matriz detalhada está em `tmp-c13/c6-final/MATRIZ-INDICADORES-C6-INICIO.md`. 
 | Indicador | Situação | Ressalva principal |
 |---|---|---|
 | C6-01 | Concluído como auditoria histórica. | Baseline `82b9e1b`; vários achados foram superados por C6-02..09. |
-| C6-02 | Concluído no escopo de composição. | P-01 (topo), P-03 (Firebase real) e P-04 (Playwright) permanecem registrados. |
+| C6-02 | Concluído no escopo de composição. | P-01 (topo) e P-03 (dados reais) permanecem; P-04 (Playwright) resolvido na run consolidada. |
 | C6-03 | Correções implementadas e evidenciadas. | A-05/A-06 ficaram como dívida técnica documentada fora da Visão Geral. |
-| C6-04 | Composição implementada e auditada. | Veredito histórico INCONCLUSIVA; pendências herdadas de C6-02. |
+| C6-04 | Concluída no escopo de composição. | Veredito INCONCLUSIVA aplicava-se ao SHA `9cc8e7c`; estado final registrado em `db5bdb9` e reforçado por C6-06/09. |
 | C6-05 | Aprovado. | Nenhuma; validação dinâmica transferida para C6-09. |
-| C6-06 | Aprovado com R01/R02/R03 corrigidas. | Auditoria estática + CDP; sem regressão visual medida. |
-| C6-08 | Aprovado após correção da importação de fixtures. | E2E escrito, mas não executado localmente. |
+| C6-06 | Aprovado com R01/R02/R03 corrigidas. | Auditoria estática + CDP; Playwright aprovado posteriormente na run consolidada. |
+| C6-07 | Resolvido pela remoção do botão local. | Sem pasta própria; função absorvida pelo FAB global e coberta em C6-08. |
+| C6-08 | Aprovado após correção da importação de fixtures. | E2E executado e aprovado na run consolidada. |
 | C6-09 | Aprovado. | Anúncio real por leitor de tela não testado. |
 
 ## 5. Revisão de evidências e documentação
 
-- `tmp-c13/README.md` cataloga todo o acervo, preserva f0/C4 e explica a ausência de `c6-7`.
+- `tmp-c13/README.md` cataloga todo o acervo, preserva f0/C4 e registra C6-07 como resolvido pela remoção do botão local.
 - Relatórios C6-03/04/05 receberam notas de recorte histórico e SHAs finais.
 - Documentos normativos atualizados:
   - `docs/design-system/DOCUMENTACAO_VARIAVEIS_CSS.md`;
@@ -140,7 +142,8 @@ Nenhuma dessas correções alterou lógica financeira de produção.
 - **Run:** `2026-11-28 21:05:26 UTC → 21:30:26 UTC`, duração 25m00s.
 - **Resultado:** `PASS=83 FAIL=0 BLOCKED=0 SKIPPED=0 FLAKY=0`.
 - **Relatório:** `e2e/reports/CODE-relatorio-2026-11-28.md` (cópia em `tmp-c13/c6-final/`).
-- **Metadado:** `e2e/.artifacts/last-run-meta.json` (cópia em `tmp-c13/c6-final/`).
+- **Metadado:** `e2e/.artifacts/last-run-meta.json` (cópia em `tmp-c13/c6-final/`; campos `branch`/`sha`/`runId` ficaram `unknown`).
+- **Contexto do SHA executado:** ver `tmp-c13/c6-final/NOTA-METADADOS-EXECUCAO.md`; não foi inventado SHA para o harness.
 - **Conta QA:** efêmera, criada e excluída; `QA CREATED=SIM | FIRESTORE=PASS | AUTH=PASS`; 17 documentos removidos.
 - **Specs novos coletados:** `e2e/smoke/inicio.spec.js` e `e2e/smoke/inicio-orcamentos.spec.js`.
 - Smoke isolado após correções: **14/14 PASS**.
@@ -151,4 +154,4 @@ Nenhuma dessas correções alterou lógica financeira de produção.
 
 Os nove indicadores foram individualmente tratados, possuem evidências rastreáveis e a run consolidada do C.O.D.E. passou integralmente (83/83). Não há regressão comprovada nas mudanças acumuladas. Permanece como ressalva externa o anúncio real por leitor de tela e, como dívida técnica documentada, A-05/A-06. O parecer independente consolidado ainda deve ser emitido pelo usuário.
 
-**Não foi feito commit ou push das correções desta rodada; merge, release e deploy continuam fora de escopo.**
+As correções documentais desta rodada foram publicadas no commit subsequente; merge, release e deploy continuam fora de escopo.
