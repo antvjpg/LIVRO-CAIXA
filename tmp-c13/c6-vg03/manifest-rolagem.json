@@ -1,0 +1,1544 @@
+{
+  "meta": {
+    "geradoEm": "2026-11-29T19:45:17.398Z",
+    "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+    "branch": "feat/app-layout-redesign",
+    "base": "http://127.0.0.1:8000/index.html",
+    "finalidade": "capturas complementares de rolagem C6-VISAOGERAL-03",
+    "metodologia": "CDP existente (chrome-remote-interface), fixture identica a d2a7705, sem C.O.D.E. e sem alteracao de codigo",
+    "posicoes": [
+      "topo",
+      "meio",
+      "fundo"
+    ],
+    "capturasAnterioresPreservadas": true,
+    "ultimaAtualizacao": "2026-11-29T19:46:26.474Z",
+    "errosConsoleTotais": 0
+  },
+  "capturas": [
+    {
+      "arquivo": "01-mobile-oliva-claro-visao-geral-topo.png",
+      "sha256": "4dbf2b3fc8882f3842b1fc66d2d47c275196abdf87e96099f809fa7dda35c62d",
+      "bytes": 288324,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 1239,
+        "alvo": 0,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 762,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": false
+        },
+        "fab": {
+          "x": 318,
+          "y": 694,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": 170,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:32.120Z"
+    },
+    {
+      "arquivo": "02-mobile-oliva-claro-visao-geral-meio.png",
+      "sha256": "b2e2709a0d9de8741bc7fb67427543a089eb9c78f47d0b2c898258548af2f8a5",
+      "bytes": 186681,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 619,
+        "maxScroll": 1239,
+        "alvo": 619,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": {
+          "x": 318,
+          "y": 772,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -449,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:32.778Z"
+    },
+    {
+      "arquivo": "03-mobile-oliva-claro-visao-geral-fundo.png",
+      "sha256": "db6d2dd49e9f43f86825bef2415da038d70001f000b1f46c112dd30196498fde",
+      "bytes": 134526,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 1239,
+        "maxScroll": 1239,
+        "alvo": 1239,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": {
+          "x": 318,
+          "y": 772,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -1069,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:33.413Z"
+    },
+    {
+      "arquivo": "04-mobile-oliva-claro-dashboard-topo.png",
+      "sha256": "02e88da8d3de86298ff0df17c4937cad5fa9655e2795825d68069d7f061e93f7",
+      "bytes": 392909,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 3572,
+        "alvo": 0,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 762,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": false
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": 170,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:39.748Z"
+    },
+    {
+      "arquivo": "05-mobile-oliva-claro-dashboard-meio.png",
+      "sha256": "6a5bd0c715ab5ef71a9d47071149f08e8f1e23ebce874cc2756b976aa04c9e8a",
+      "bytes": 136015,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 1786,
+        "maxScroll": 3572,
+        "alvo": 1786,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -1616,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:40.423Z"
+    },
+    {
+      "arquivo": "06-mobile-oliva-claro-dashboard-fundo.png",
+      "sha256": "9373efdb778ea768bc1fa7148660e0964966e148b2c937ee65b970a2156a2f1d",
+      "bytes": 151407,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 3572,
+        "maxScroll": 3572,
+        "alvo": 3572,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -3402,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:41.096Z"
+    },
+    {
+      "arquivo": "07-mobile-oliva-escuro-visao-geral-topo.png",
+      "sha256": "214b1769484ae2d9aafcf359e3d3fe6344a52a4e905a5e6287e87df141042336",
+      "bytes": 288181,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 1239,
+        "alvo": 0,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 762,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": false
+        },
+        "fab": {
+          "x": 318,
+          "y": 694,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": 170,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:47.170Z"
+    },
+    {
+      "arquivo": "08-mobile-oliva-escuro-visao-geral-meio.png",
+      "sha256": "2e05993285ea2da3dcd79ca7dd2187b74598538f1818d8d70ff2852b4272c095",
+      "bytes": 178001,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 619,
+        "maxScroll": 1239,
+        "alvo": 619,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": {
+          "x": 318,
+          "y": 772,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -449,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:47.903Z"
+    },
+    {
+      "arquivo": "09-mobile-oliva-escuro-visao-geral-fundo.png",
+      "sha256": "2596bb907ff6e5e3d5cf1ee188c6a4aa2cd195ea312b60193037e7833bb9727c",
+      "bytes": 126422,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 1239,
+        "maxScroll": 1239,
+        "alvo": 1239,
+        "pageHeight": 2083,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": {
+          "x": 318,
+          "y": 772,
+          "width": 54,
+          "height": 54,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -1069,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:48.592Z"
+    },
+    {
+      "arquivo": "10-mobile-oliva-escuro-dashboard-topo.png",
+      "sha256": "e329e05423d2f5558a51029e4ac2a095537a970cd52840fbdd13ec55023c05e6",
+      "bytes": 386498,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 3572,
+        "alvo": 0,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 762,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": false
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": 170,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:54.905Z"
+    },
+    {
+      "arquivo": "11-mobile-oliva-escuro-dashboard-meio.png",
+      "sha256": "b6cfb49f65c5b275be12ae0c8bd374fc15f8b6e22160fe701b87fa9f0b252e9d",
+      "bytes": 132805,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 1786,
+        "maxScroll": 3572,
+        "alvo": 1786,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -1616,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:55.632Z"
+    },
+    {
+      "arquivo": "12-mobile-oliva-escuro-dashboard-fundo.png",
+      "sha256": "5684f85810a28b7e377722ef7590c53541c07cf348c1253a8ee44de9bbe0bfec",
+      "bytes": 145022,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 3572,
+        "maxScroll": 3572,
+        "alvo": 3572,
+        "pageHeight": 4416,
+        "clientHeight": 844
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": {
+          "x": 14,
+          "y": 846,
+          "width": 300,
+          "height": 68,
+          "position": "fixed",
+          "ocultaPorClasse": true
+        },
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 14,
+          "y": -3402,
+          "width": 362,
+          "height": 220,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:45:56.362Z"
+    },
+    {
+      "arquivo": "13-desktop-oliva-claro-visao-geral-topo.png",
+      "sha256": "82217425de5618ae15684040b402608b1cfea0be33b79215a5461f84027b0ad7",
+      "bytes": 178499,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 997,
+        "alvo": 0,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": 180,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:02.956Z"
+    },
+    {
+      "arquivo": "14-desktop-oliva-claro-visao-geral-meio.png",
+      "sha256": "65dd0d8a014156be4019cabd06690742cda82e9cf4e37e7af3a80d8eb8293d0c",
+      "bytes": 96263,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 498,
+        "maxScroll": 997,
+        "alvo": 498,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -318,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:03.571Z"
+    },
+    {
+      "arquivo": "15-desktop-oliva-claro-visao-geral-fundo.png",
+      "sha256": "8f6a80c0fceec4923d8beaaed6688fc87da85e9bdb27d332cb2fa62f270f4eea",
+      "bytes": 71909,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 997,
+        "maxScroll": 997,
+        "alvo": 997,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -817,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:04.188Z"
+    },
+    {
+      "arquivo": "16-desktop-oliva-claro-dashboard-topo.png",
+      "sha256": "d43a73da5ef2db9d2813ec76c389f13966c4670769b578b864078b4476a01445",
+      "bytes": 299968,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 2304,
+        "alvo": 0,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": 180,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:10.384Z"
+    },
+    {
+      "arquivo": "17-desktop-oliva-claro-dashboard-meio.png",
+      "sha256": "524feb153e400fc079d74c3fbd84d31aa35154de608d367fba367d8a097cdaff",
+      "bytes": 91890,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 1152,
+        "maxScroll": 2304,
+        "alvo": 1152,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -972,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:11.022Z"
+    },
+    {
+      "arquivo": "18-desktop-oliva-claro-dashboard-fundo.png",
+      "sha256": "f8f9fd8e4a40ae0c3adbcb605c70d037b44901c9bc7a88cffc96cbe90a95054e",
+      "bytes": 146607,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 2304,
+        "maxScroll": 2304,
+        "alvo": 2304,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -2124,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:11.712Z"
+    },
+    {
+      "arquivo": "19-desktop-oliva-escuro-visao-geral-topo.png",
+      "sha256": "d4f961174f9365171941e9709d0b71950c99af820fa3c7d2a60c421712e69a01",
+      "bytes": 184595,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 997,
+        "alvo": 0,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": 180,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:17.996Z"
+    },
+    {
+      "arquivo": "20-desktop-oliva-escuro-visao-geral-meio.png",
+      "sha256": "6d1e3d9cbfb29b1b441d6167b66cf74f2a15556e8785703ef1d911973fb499ed",
+      "bytes": 93375,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 498,
+        "maxScroll": 997,
+        "alvo": 498,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -318,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:18.578Z"
+    },
+    {
+      "arquivo": "21-desktop-oliva-escuro-visao-geral-fundo.png",
+      "sha256": "aa95f6f86a67fa8871d28540e17749c845810fe9c3c95e88ca439268d5e6606b",
+      "bytes": 68722,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 997,
+        "maxScroll": 997,
+        "alvo": 997,
+        "pageHeight": 1897,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dashboard",
+        "navInferior": null,
+        "fab": {
+          "x": 1347,
+          "y": 822,
+          "width": 56,
+          "height": 56,
+          "position": "fixed"
+        },
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -817,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:19.172Z"
+    },
+    {
+      "arquivo": "22-desktop-oliva-escuro-dashboard-topo.png",
+      "sha256": "6fe5461de2a47bf2669f600464b32ae5b4742949d35ce726b9ff8e81defbc1c9",
+      "bytes": 310549,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "topo",
+      "scroll": {
+        "scrollY": 0,
+        "maxScroll": 2304,
+        "alvo": 0,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": 180,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:25.243Z"
+    },
+    {
+      "arquivo": "23-desktop-oliva-escuro-dashboard-meio.png",
+      "sha256": "ad545876514ad668485ba1036c6ffc096343db3a357e271f1cbe0df4fb464829",
+      "bytes": 89964,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "meio",
+      "scroll": {
+        "scrollY": 1152,
+        "maxScroll": 2304,
+        "alvo": 1152,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -972,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:25.845Z"
+    },
+    {
+      "arquivo": "24-desktop-oliva-escuro-dashboard-fundo.png",
+      "sha256": "973c88d0e6c8faf0e2e137403b943dc5cc461879426e6c7de65451cc915ee968",
+      "bytes": 139448,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "posicao": "fundo",
+      "scroll": {
+        "scrollY": 2304,
+        "maxScroll": 2304,
+        "alvo": 2304,
+        "pageHeight": 3204,
+        "clientHeight": 900
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "estado": {
+        "auth": "oculto",
+        "themePicker": "oculto",
+        "drawer": "oculto",
+        "viewAtiva": true,
+        "dataset": "dash",
+        "navInferior": null,
+        "fab": null,
+        "seletorPeriodo": {
+          "x": 177,
+          "y": -2124,
+          "width": 1072,
+          "height": 126,
+          "position": "static"
+        }
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real; nenhum dado financeiro real",
+      "headSha": "d2a7705da14092ac9dd6389e52402e42715c8662",
+      "dataHora": "2026-11-29T19:46:26.463Z"
+    }
+  ]
+}
