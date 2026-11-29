@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "geradoEm": "2026-11-29T19:25:46.149Z",
+    "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+    "branch": "feat/app-layout-redesign",
+    "base": "http://127.0.0.1:8000/index.html",
+    "finalidade": "capturas reais C6-VISAOGERAL-03 Visao Geral e Dashboard",
+    "metodologia": "CDP existente (chrome-remote-interface), sem C.O.D.E. e sem alteracao de codigo",
+    "ultimaAtualizacao": "2026-11-29T19:26:37.235Z"
+  },
+  "capturas": [
+    {
+      "arquivo": "01-mobile-oliva-claro-visao-geral.png",
+      "sha256": "4dbf2b3fc8882f3842b1fc66d2d47c275196abdf87e96099f809fa7dda35c62d",
+      "bytes": 288324,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:25:55.743Z"
+    },
+    {
+      "arquivo": "02-mobile-oliva-claro-dashboard.png",
+      "sha256": "02e88da8d3de86298ff0df17c4937cad5fa9655e2795825d68069d7f061e93f7",
+      "bytes": 392909,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:02.677Z"
+    },
+    {
+      "arquivo": "03-mobile-oliva-escuro-visao-geral.png",
+      "sha256": "214b1769484ae2d9aafcf359e3d3fe6344a52a4e905a5e6287e87df141042336",
+      "bytes": 288181,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:08.640Z"
+    },
+    {
+      "arquivo": "04-mobile-oliva-escuro-dashboard.png",
+      "sha256": "e329e05423d2f5558a51029e4ac2a095537a970cd52840fbdd13ec55023c05e6",
+      "bytes": 386498,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:14.518Z"
+    },
+    {
+      "arquivo": "05-desktop-oliva-claro-visao-geral.png",
+      "sha256": "82217425de5618ae15684040b402608b1cfea0be33b79215a5461f84027b0ad7",
+      "bytes": 178499,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:20.392Z"
+    },
+    {
+      "arquivo": "06-desktop-oliva-claro-dashboard.png",
+      "sha256": "d43a73da5ef2db9d2813ec76c389f13966c4670769b578b864078b4476a01445",
+      "bytes": 299968,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:26.014Z"
+    },
+    {
+      "arquivo": "07-desktop-oliva-escuro-visao-geral.png",
+      "sha256": "baf65bc4721ec01ed2d4a7d91f693dad38fa9ae97a20b1d448b6a2d79c033d2b",
+      "bytes": 184601,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:31.594Z"
+    },
+    {
+      "arquivo": "08-desktop-oliva-escuro-dashboard.png",
+      "sha256": "6fe5461de2a47bf2669f600464b32ae5b4742949d35ce726b9ff8e81defbc1c9",
+      "bytes": 310549,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "dashboard",
+      "viewId": "viewDash",
+      "estado": "capturada",
+      "falhas": [],
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dash"
+      },
+      "observacao": "fixture sintetica em memoria; nenhum dado financeiro real",
+      "headSha": "1cfce142ea4416e0d5940a39078d1857117bf17e",
+      "dataHora": "2026-11-29T19:26:37.224Z"
+    }
+  ]
+}
