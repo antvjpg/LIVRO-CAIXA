@@ -1,0 +1,588 @@
+{
+  "meta": {
+    "geradoEm": "2026-11-29T22:58:08.352Z",
+    "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+    "branch": "feat/app-layout-redesign",
+    "base": "http://127.0.0.1:8000/index.html",
+    "finalidade": "VG03-A — 12 capturas pos-implementacao da Visao Geral (#viewDashboard)",
+    "metodologia": "CDP existente (chrome-remote-interface), fixture sintetica identica ao coletor anterior, rolagem real via window.scrollTo, sem C.O.D.E. e sem alteracao de codigo",
+    "telas": [
+      "visao-geral"
+    ],
+    "viewId": "viewDashboard",
+    "posicoes": [
+      "topo",
+      "meio",
+      "fundo"
+    ],
+    "totalEsperado": 12,
+    "ultimaAtualizacao": "2026-11-29T22:59:18.868Z",
+    "errosConsoleTotais": 0
+  },
+  "capturas": [
+    {
+      "arquivo": "01-mobile-oliva-claro-visao-geral-topo.png",
+      "sha256": "fbf1dc8b889c431dbefeeababd3efd47bb8aecbef929aeaf3eb20ae2b63de281",
+      "bytes": 292741,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 0,
+        "scrollY": 0,
+        "scrollTop": 0
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:16.412Z"
+    },
+    {
+      "arquivo": "02-mobile-oliva-claro-visao-geral-meio.png",
+      "sha256": "db76c6cdd0f39b1c6631474537733bb156918143d75cda0e4f68cdbc125af890",
+      "bytes": 189556,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 593,
+        "scrollY": 593,
+        "scrollTop": 593
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:22.583Z"
+    },
+    {
+      "arquivo": "03-mobile-oliva-claro-visao-geral-fundo.png",
+      "sha256": "344c1b3891b0888bfeed2d8b3fb0dcf68dc28d76fa68a1ef190235449432b6dd",
+      "bytes": 138414,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 1187,
+        "scrollY": 1187,
+        "scrollTop": 1187
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:28.389Z"
+    },
+    {
+      "arquivo": "04-mobile-oliva-escuro-visao-geral-topo.png",
+      "sha256": "25227038e2c1df8f9baf048c6e123bef7a120c9c69058b785906e1932ab2c49c",
+      "bytes": 292170,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 0,
+        "scrollY": 0,
+        "scrollTop": 0
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:34.127Z"
+    },
+    {
+      "arquivo": "05-mobile-oliva-escuro-visao-geral-meio.png",
+      "sha256": "225d908b702d5c1a0d71afd32f31bc8f63f26a92e82b73e295d81551d8ce9b21",
+      "bytes": 181311,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 593,
+        "scrollY": 593,
+        "scrollTop": 593
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:39.703Z"
+    },
+    {
+      "arquivo": "06-mobile-oliva-escuro-visao-geral-fundo.png",
+      "sha256": "e3afe631df13366fa6873f9e024e69c0afdaed58a83c134f2da69a41cb8912d0",
+      "bytes": 131132,
+      "viewport": "mobile",
+      "resolucao": "390x844",
+      "deviceScaleFactor": 2,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "pageHeight": 2031,
+        "clientHeight": 844,
+        "maxScroll": 1187,
+        "alvo": 1187,
+        "scrollY": 1187,
+        "scrollTop": 1187
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:45.275Z"
+    },
+    {
+      "arquivo": "07-desktop-oliva-claro-visao-geral-topo.png",
+      "sha256": "cf7513c2a875a37999382e9f68d5e5cae51346ba45282f911dd1a63e5248485f",
+      "bytes": 179418,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 0,
+        "scrollY": 0,
+        "scrollTop": 0
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:51.073Z"
+    },
+    {
+      "arquivo": "08-desktop-oliva-claro-visao-geral-meio.png",
+      "sha256": "93a224a67ab78a1283a97bbe4b339ddd1ee326270310ce00dbf24d87fe2ecec1",
+      "bytes": 93249,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 487,
+        "scrollY": 487,
+        "scrollTop": 487
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:58:56.669Z"
+    },
+    {
+      "arquivo": "09-desktop-oliva-claro-visao-geral-fundo.png",
+      "sha256": "876129804b5f4e029f17aaeea699fbd522472d2963555c53d0c79f6b84ee8a8f",
+      "bytes": 72664,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-claro",
+      "modo": "claro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 975,
+        "scrollY": 975,
+        "scrollTop": 975
+      },
+      "paleta": {
+        "darkMode": false,
+        "dataset": "1",
+        "accent": "#5f7a43",
+        "paper": "#f7f5ef"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:59:02.204Z"
+    },
+    {
+      "arquivo": "10-desktop-oliva-escuro-visao-geral-topo.png",
+      "sha256": "341676ae0082db6697c5b79a64a865b36f7df861b9765c0cdabeb2416a1ca950",
+      "bytes": 185640,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "topo",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 0,
+        "scrollY": 0,
+        "scrollTop": 0
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:59:07.746Z"
+    },
+    {
+      "arquivo": "11-desktop-oliva-escuro-visao-geral-meio.png",
+      "sha256": "fe0b1c3d84572aa9931c561991cac88e762a866dc95908da9cf879e3cce3d7fd",
+      "bytes": 90832,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "meio",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 487,
+        "scrollY": 487,
+        "scrollTop": 487
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:59:13.350Z"
+    },
+    {
+      "arquivo": "12-desktop-oliva-escuro-visao-geral-fundo.png",
+      "sha256": "624910f613a298cbfb0c922ab23702642b999feaa0a7d809d62c34beee45a978",
+      "bytes": 70487,
+      "viewport": "desktop",
+      "resolucao": "1440x900",
+      "deviceScaleFactor": 1,
+      "tema": "oliva-escuro",
+      "modo": "escuro",
+      "tela": "visao-geral",
+      "viewId": "viewDashboard",
+      "posicao": "fundo",
+      "scroll": {
+        "pageHeight": 1875,
+        "clientHeight": 900,
+        "maxScroll": 975,
+        "alvo": 975,
+        "scrollY": 975,
+        "scrollTop": 975
+      },
+      "paleta": {
+        "darkMode": true,
+        "dataset": "1",
+        "accent": "#9dd08b",
+        "paper": "#1a1917"
+      },
+      "fixture": {
+        "entries": 7,
+        "banks": 3,
+        "budgets": 2
+      },
+      "navegacao": {
+        "ativo": true,
+        "dataset": "dashboard"
+      },
+      "overlays": {
+        "authOverlay": "oculto",
+        "panelThemePicker": "oculto",
+        "appDrawerOverlay": "oculto"
+      },
+      "errosConsoleAcumulados": [],
+      "estadoCaptura": "capturada",
+      "falhas": [],
+      "observacao": "fixture sintetica em memoria; rolagem real via window.scrollTo; nenhum dado financeiro real",
+      "headSha": "2133653a0af885db8dd31d4d7761dbff9f6193f6",
+      "dataHora": "2026-11-29T22:59:18.859Z"
+    }
+  ]
+}
