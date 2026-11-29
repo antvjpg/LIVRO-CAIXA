@@ -93,3 +93,106 @@
 | Testes | `e2e/smoke/visao-geral-contexto.spec.js`, `e2e/reports/results.json` |
 | Regressão da Início | `e2e/smoke/inicio.spec.js`, `e2e/smoke/inicio-orcamentos.spec.js` |
 | Resultado final | `docs/auditorias/c6-visaogeral/C6-VISAOGERAL-02-IMPLEMENTACAO.md` |
+| Evidências reproduzíveis | `docs/auditorias/c6-visaogeral/EVIDENCIAS-C6-VISAOGERAL-02.md` |
+
+---
+
+## 6. Glossário em linguagem simples
+
+| Termo | Significado simples |
+|---|---|
+| **View** | Uma tela da aplicação. `viewDashboard` é a Visão Geral; `viewDash` é o Dashboard analítico. |
+| **Renderer** | Função que monta o HTML de uma tela. Não criamos um novo. |
+| **Contexto** | Conjunto de valores que decide quais lançamentos entram nos cálculos: período, conta e comparação. |
+| **Escopo global** | Valor que não muda quando o usuário escolhe uma conta. Exemplo: patrimônio e reserva. |
+| **Fixture** | Dado falso criado só durante o teste para deixar o cálculo previsível. |
+| **localStorage** | Armazenamento do navegador que sobrevive ao recarregamento da página. Aqui guarda os filtros do dashboard. |
+| **CDP** | Chrome DevTools Protocol. É a “linguagem” usada para controlar o navegador Chromium. O Playwright a usa por baixo. |
+| **Playwright** | Ferramenta de teste que abre o navegador, clica, preenche e lê a tela. |
+| **C.O.D.E.** | Nome da infraestrutura de testes do projeto. Ela organiza identidade QA, lock, execução e relatório. |
+| **QA efêmera** | Conta de teste criada pela run e excluída no final. Não é conta de usuário real. |
+| **Lock** | Arquivo que impede duas execuções de teste ao mesmo tempo no mesmo checkout. |
+| **Shell** | “Casca” que envolve um componente. Aqui, `#dashFilterShell` envolve a barra de filtros. |
+
+## 7. Serviços e ferramentas envolvidos
+
+| Serviço / ferramenta | O que faz | Como foi usado nesta etapa | Evidência |
+|---|---|---|---|
+| Servidor HTTP local | Entrega `index.html`, JS e CSS para o navegador. | `python3 -m http.server 8000 --bind 127.0.0.1` em segundo plano. | `curl` retornou `200`. |
+| Chromium headless | Navegador sem janela gráfica. Necessário porque o ambiente é Termux/Android. | Executado via `CODE_CHROMIUM_PATH`. | `playwright.config.cjs:39-42`. |
+| CDP | Protocolo de controle do Chromium. | Usado **indiretamente** pelo Playwright; não houve script CDP próprio nesta entrega. | Configuração do Playwright e execução dos testes. |
+| Playwright Test | Automatiza clique, seleção, preenchimento e leitura do DOM. | Executou o projeto `smoke`. | `e2e/reports/results.json`. |
+| C.O.D.E. runner | Controla lock, identidade QA, execução do Playwright e limpeza. | `npm run code:smoke` e `npm run code:smoke -- <spec>`. | `e2e/scripts/run-code.cjs`. |
+| Firebase Auth / Firestore | Autenticação e dados persistentes. | Conta QA efêmera; testes com fixtures em memória; dados limpos no final. | `QA CREATED=SIM | FIRESTORE=PASS | AUTH=PASS`. |
+| localStorage | Guarda `dashFilters`. | `dashSaveFilters()` persiste período, conta e comparação. | `js/20-dashboard.js:479-485`. |
+| Chart.js | Desenha gráficos de fluxo e categorias. | Continua sendo usado; não foi alterado. | `js/20-dashboard.js:243` e `:331`. |
+| Worker `/financial` | Fornece indicadores de mercado. | Não foi chamado pelos testes desta etapa; permanece intacto. | `js/18-render-core.js:2764`. |
+| Service Worker | Cache/PWA da aplicação. | Não foi modificado. | `sw.js` registrado no bootstrap. |
+| Git / GitHub | Versão e publicação. | Commit `3462208` publicado em `feat/app-layout-redesign`. | `git log`. |
+
+## 8. Como reproduzir a verificação
+
+1. Confirme a branch:
+
+```bash
+git branch --show-current
+```
+
+Deve retornar `feat/app-layout-redesign`.
+
+2. Suba o servidor local:
+
+```bash
+nohup python3 -m http.server 8000 --bind 127.0.0.1 \
+  > /data/data/com.termux/files/usr/tmp/opencode/vg-http.log 2>&1 &
+```
+
+3. Confira se a página responde:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/index.html
+```
+
+4. Execute apenas a suíte nova:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=/data/data/com.termux/files/usr/tmp/opencode/ms-playwright \
+CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
+npm run code:smoke -- e2e/smoke/visao-geral-contexto.spec.js
+```
+
+5. Execute a fatia smoke completa, se quiser incluir a regressão da Início:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=/data/data/com.termux/files/usr/tmp/opencode/ms-playwright \
+CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
+npm run code:smoke
+```
+
+6. Se aparecer “lock órfão”, remova apenas o arquivo de lock:
+
+```bash
+rm e2e/.state/checkout.lock
+```
+
+Isso é necessário apenas quando uma execução anterior foi interrompida à força. Não remover lock de uma execução ativa.
+
+## 9. Processo de uma mudança de filtro, passo a passo
+
+1. O usuário clica em um período, escolhe uma conta ou marca/desmarca comparação.
+2. O listener em `js/99-init.js` escreve o novo valor em `dashFilters`.
+3. `dashSaveFilters()` salva no `localStorage`.
+4. `renderDashboardViews()` chama as duas rotinas de tela.
+5. Se a aba ativa é `dash`, `renderDashboardTab()` reconstrói `#dashContent`.
+6. Se a aba ativa é `dashboard`, `renderAdvancedDashboard()` reconstrói `#advancedDashboard` e `dashSyncFilterUI()` atualiza a barra.
+7. `buildDashboardSummary()` aplica `dashRange()`, `dashBuildScope()` e `dashFlowOf()`.
+8. O score usa `globalFlow` (sem conta), enquanto entradas, saídas e fluxo usam o filtro de conta.
+9. A Início não é tocada: seus hosts continuam sendo escritos pelas variáveis legadas dentro de `renderAdvancedDashboard()`.
+
+## 10. Como o teste protege os dados
+
+- As contas e entradas usadas nos testes são falsas e existem só na memória da página.
+- `afterEach` devolve `entries`, `banks`, `categories` e `dashFilters` ao estado original.
+- A conta QA é criada pelo C.O.D.E. e excluída ao final.
+- Nenhum documento financeiro real é escrito.
+- O `.env.local` não é usado; não há segredo no repositório.

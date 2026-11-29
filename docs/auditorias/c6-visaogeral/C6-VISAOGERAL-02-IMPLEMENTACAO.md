@@ -31,6 +31,21 @@ Integrar Visão Geral (`viewDashboard`) e Dashboard (`viewDash`) em uma única e
 - Merge, release, deploy e `main`.
 - C6-VISAOGERAL-03.
 
+## 1.1 Explicação em linguagem simples
+
+Antes desta entrega, a Visão Geral mostrava sempre o mês atual, enquanto o Dashboard seguia os filtros escolhidos pelo usuário. Se a pessoa mudava o período no Dashboard, a Visão Geral não mudava. Se escolhia uma conta, cada tela podia mostrar um número diferente.
+
+Agora existe uma única barra de filtros. Ela aparece tanto na Visão Geral quanto no Dashboard. Quando o usuário escolhe “7 dias”, “3 meses” ou uma conta, as duas telas leem o mesmo estado e voltam a mostrar números coerentes.
+
+Alguns números continuam globais de propósito: patrimônio, reserva, cartões, faturas, metas, orçamentos e score. Isso significa que eles não mudam só porque o usuário escolheu outra conta. O que muda com a conta são entradas, saídas, resultado e fluxo — as movimentações que realmente pertencem à conta escolhida.
+
+A comparação também tem dois significados distintos:
+
+- **Comparação de período:** compara o intervalo escolhido com o intervalo imediatamente anterior de mesmo tamanho.
+- **Comparativo mensal:** continua comparando este mês com o mês passado, como um bloco separado e identificado.
+
+A Início não foi mexida. Ela continua lendo os mesmos componentes de antes.
+
 ## 2. Arquivos alterados
 
 | Arquivo | Tipo | Finalidade |
@@ -177,3 +192,61 @@ Não houve mudança visual ampla; por isso não foram produzidas evidências vis
 - **Testes locais:** PASS (24/24 smoke).
 - **Aprovação:** INCONCLUSIVA — aguardando auditoria independente do ChatGPT e decisão do usuário.
 - **Próxima etapa:** nenhuma. C6-VISAOGERAL-03 não foi iniciada.
+
+---
+
+## 12. Serviços usados na execução
+
+| Serviço | Papel em linguagem simples | O que foi feito nesta etapa |
+|---|---|---|
+| Servidor HTTP local | Entrega os arquivos da aplicação para o navegador em `127.0.0.1:8000`. | Iniciado com `python3 -m http.server`; resposta `200`. |
+| Chromium headless | Navegador aberto sem tela, necessário no Termux. | Usado pelo Playwright via `CODE_CHROMIUM_PATH`. |
+| CDP | Protocolo que permite controlar o Chromium por código. | Usado indiretamente pelo Playwright. Nenhum script CDP próprio foi executado. |
+| Playwright | Ferramenta que clica, preenche e lê a página automaticamente. | Executou os 24 testes da fatia smoke. |
+| C.O.D.E. runner | Organiza a execução: lock, identidade QA, testes e relatório. | Executado por `npm run code:smoke`. |
+| Firebase Auth / Firestore | Login e dados persistentes do app. | Conta QA efêmera; fixtures em memória; limpeza no final. |
+| localStorage | Guarda os filtros entre recarregamentos. | `dashFilters` continua sendo salvo em `livrocaixa_dashboard_filters_v1`. |
+| Chart.js | Desenha os gráficos. | Não foi alterado; apenas recebe os novos buckets do período. |
+| Worker `/financial` | Busca indicadores de mercado. | Não foi usado nos testes desta etapa e não foi modificado. |
+| Service Worker | Cache da aplicação. | Não foi modificado. |
+| Git / GitHub | Histórico e publicação. | Commit `3462208` na branch correta. |
+
+## 13. Antes e depois do comportamento
+
+| Situação | Antes | Depois |
+|---|---|---|
+| Escolher período no Dashboard | Só o Dashboard mudava. | As duas telas mudam. |
+| Escolher período na Visão Geral | Não havia controle de período nela. | A barra compartilhada permite escolher e as duas telas mudam. |
+| Escolher conta | O Dashboard filtrava; a Visão Geral não. | As duas telas usam a mesma conta. |
+| Período `3m` | Existia no estado, mas sem botão no Dashboard. | Botão `3 meses` presente na barra compartilhada. |
+| Score ao trocar conta | Mudava porque usava fluxo da conta. | Não muda: usa fluxo global. |
+| Reserva ao trocar conta | Podia mudar com o fluxo da conta. | Não muda: usa fluxo global. |
+| Comparação de período | Só no Dashboard. | Deltas aparecem no Dashboard e na Visão Geral. |
+| Comparativo mensal | Já existia na seção 07. | Permanece separado e com o mesmo cálculo. |
+| Início | Funcionava com componentes compartilhados. | Continua funcionando com os mesmos componentes e variáveis legadas. |
+
+## 14. Como validar manualmente
+
+1. Abra `http://127.0.0.1:8000/index.html`.
+2. Entre com a conta de teste.
+3. Vá para **Visão Geral** pelo menu.
+4. Confirme que a barra de filtros aparece acima do conteúdo.
+5. Clique em **7 dias**. Os números de entradas, saídas e fluxo devem mudar.
+6. Vá para **Dashboard**. O rótulo de intervalo deve mostrar os últimos 7 dias.
+7. Escolha uma conta específica. As duas telas devem mostrar o mesmo escopo de conta.
+8. Marque **Comparar com período anterior**. Devem aparecer deltas nas duas telas.
+9. Abra o calendário e escolha um período personalizado. As duas telas devem mostrar as mesmas datas.
+10. Vá para **Início**. Os cards de saúde, próximo pagamento e orçamentos devem permanecer como antes.
+
+Se algum passo discordar, verifique `e2e/smoke/visao-geral-contexto.spec.js`: cada passo acima tem um teste equivalente.
+
+## 15. Onde ver as evidências
+
+- Resumo executado e explicado em [`EVIDENCIAS-C6-VISAOGERAL-02.md`](EVIDENCIAS-C6-VISAOGERAL-02.md).
+- Metodologia e serviços em [`METODOLOGIA-C6-VISAOGERAL-02.md`](METODOLOGIA-C6-VISAOGERAL-02.md).
+- Resultado estruturado: `e2e/reports/results.json`.
+- Relatório HTML: `e2e/reports/html/`.
+- Teste novo: `e2e/smoke/visao-geral-contexto.spec.js`.
+- Código alterado: `index.html`, `style/dashboard-chat.css`, `js/20-dashboard.js`, `js/99-init.js`.
+
+Não foi produzida captura de tela porque a mudança não foi visual. A evidência foi comportamental: valores do DOM, atributos `data-period-key` e `data-account-id`, e resultado dos testes.
