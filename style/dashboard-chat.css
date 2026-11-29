@@ -1036,3 +1036,88 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   background:color-mix(in srgb,var(--danger) 12%,var(--surface));
   color:var(--danger);
 }
+
+#viewDashboard .dashboard-health-card strong{
+  font-size:var(--font-size-body);
+}
+#viewDashboard .dashboard-health-card small{
+  font-size:var(--font-size-small);
+}
+#viewDashboard .dashboard-metrics small{
+  font-size:var(--font-size-caption);
+}
+#viewDashboard .dashboard-metrics strong{
+  font-size:var(--font-size-body);
+}
+#viewDashboard .dashboard-section-heading strong{
+  font-size:var(--font-size-body);
+}
+#viewDashboard .dashboard-commitment-row strong{
+  font-size:var(--font-size-small);
+}
+#viewDashboard .dashboard-section-heading span,
+#viewDashboard .dashboard-commitment-row span,
+#viewDashboard .dashboard-alert-row strong,
+#viewDashboard .dashboard-alert-row small,
+#viewDashboard .dashboard-trend-head span,
+#viewDashboard .dashboard-explainer,
+#viewDashboard .dashboard-footnote{
+  font-size:var(--font-size-caption);
+}
+#viewDashboard .dashboard-trend,
+#viewDashboard .dashboard-flow-chart{
+  margin-top:16px;
+  border-top:0;
+}
+#viewDashboard .dashboard-footnote{
+  margin-top:14px;
+  padding-top:0;
+  border-top:0;
+}
+#viewDashboard .dashboard-budgets{
+  margin-top:18px;
+  padding-top:0;
+  border-top:0;
+}
+#viewDashboard .dashboard-commitments{
+  margin-top:20px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+#viewDashboard .dashboard-alerts{
+  margin-top:18px;
+  padding-top:0;
+  border-top:0;
+}
+#viewDashboard #dashboardNextPayment .next-pay-inner{
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  background:var(--paper);
+  box-shadow:none;
+  text-align:left;
+}
+@media (max-width:680px){
+  body[data-tab="dashboard"] #dashFilterShell #dashFilterBar{
+    gap:8px 10px;
+    margin-bottom:10px;
+    padding:9px 10px;
+  }
+  body[data-tab="dashboard"] #dashFilterShell .dash-filter-field{
+    gap:4px;
+  }
+  body[data-tab="dashboard"] #dashFilterShell .dash-filter-field:nth-child(2){
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    gap:8px;
+    flex:1 1 100%;
+  }
+  body[data-tab="dashboard"] #dashFilterShell .dash-filter-check{
+    font-size:var(--font-size-caption);
+  }
+  body[data-tab="dashboard"] #dashFilterShell .dash-filter-range{
+    font-size:9px;
+    padding:4px 8px;
+  }
+}
