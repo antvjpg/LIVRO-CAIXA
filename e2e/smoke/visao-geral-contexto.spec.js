@@ -87,6 +87,14 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
         customStart: '',
         customEnd: '',
       });
+      if (options.fluxoNegativo) {
+        entries = [
+          { id: 'neg_a_in', type: 'in', bank: 'banco_a', category: 'cat_in', amount: 100, date: today },
+          { id: 'neg_a_out', type: 'out', bank: 'banco_a', category: 'cat_out', amount: 300, date: today },
+          { id: 'neg_b_in', type: 'in', bank: 'banco_b', category: 'cat_in', amount: 1000, date: today },
+          { id: 'neg_b_out', type: 'out', bank: 'banco_b', category: 'cat_out', amount: 100, date: today },
+        ];
+      }
       if (options.vazio) entries = [];
       if (typeof window.LivroCaixaDashboard?.refreshAll === 'function') {
         window.LivroCaixaDashboard.refreshAll();
@@ -120,6 +128,14 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
       const categoryCopy = (document.querySelector('#advancedDashboard .dashboard-income-cats .dashboard-trend-head span')?.textContent || '')
         .replace(/\s+/g, ' ')
         .trim();
+      const overviewHealthLabel = (document.querySelector('#advancedDashboard .dashboard-health-card b')?.textContent || '').trim();
+      const dashHealthLabel = (document.querySelector('#dashContent .dash-health-section .dashboard-health-card b')?.textContent || '').trim();
+      const scoreHelp = (document.querySelector('#dashContent .dash-health-section .dashboard-health-card small')?.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const flowNote = (document.querySelector('#advancedDashboard .dashboard-flow-note')?.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
       return {
         filters: { ...dashFilters },
         period: { ...s.period },
@@ -131,6 +147,10 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
         patrimony: s.patrimony.current,
         score: s.score ? s.score.value : null,
         health,
+        scoreHelp,
+        overviewHealthLabel,
+        dashHealthLabel,
+        flowNote,
         overviewScore: overviewScoreMatch ? Number(overviewScoreMatch[1]) : null,
         overviewHealthText,
         dashScore: Number(document.querySelector('#dashContent .dash-health-section .dashboard-health-icon')?.textContent || '') || null,
@@ -397,6 +417,69 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     }
     expect(filtrada.patrimony).toBe(todas.patrimony);
     expect(filtrada.income).not.toBe(todas.income);
+  });
+
+  test('ajuda do score identifica os cinco componentes', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    const snap = await snapshot(page);
+    expect(snap.scoreHelp).toContain('taxa de poupança');
+    expect(snap.scoreHelp).toContain('despesas fixas');
+    expect(snap.scoreHelp).toContain('comprometimento financeiro');
+    expect(snap.scoreHelp).toContain('evolução patrimonial');
+    expect(snap.scoreHelp).toContain('atrasos');
+    expect(snap.scoreHelp).not.toContain('reserva');
+  });
+
+  test('classificação global da Visão Geral não muda ao trocar de conta', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.selectOption('#dashAccountFilter', '');
+    const todas = await snapshot(page);
+    await page.selectOption('#dashAccountFilter', 'banco_a');
+    const filtrada = await snapshot(page);
+    expect(todas.overviewHealthLabel).toBeTruthy();
+    expect(filtrada.overviewHealthLabel).toBe(todas.overviewHealthLabel);
+    expect(filtrada.overviewScore).toBe(todas.overviewScore);
+    expect(filtrada.dashScore).toBe(todas.dashScore);
+  });
+
+  test('score e classificação global são coerentes entre Visão Geral e Dashboard', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.selectOption('#dashAccountFilter', 'banco_a');
+    const snap = await snapshot(page);
+    const classificacaoVisao = snap.overviewHealthLabel.split('·').pop().trim();
+    expect(snap.overviewScore).not.toBeNull();
+    expect(snap.dashScore).not.toBeNull();
+    expect(snap.overviewScore).toBe(snap.dashScore);
+    expect(classificacaoVisao).toBe(snap.dashHealthLabel);
+  });
+
+  test('fluxo negativo de uma conta não altera a classificação global', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page, { fluxoNegativo: true });
+    await page.selectOption('#dashAccountFilter', '');
+    const todas = await snapshot(page);
+    await page.selectOption('#dashAccountFilter', 'banco_a');
+    const contaA = await snapshot(page);
+    expect(contaA.overviewScore).toBe(todas.overviewScore);
+    expect(contaA.overviewHealthLabel).toBe(todas.overviewHealthLabel);
+    expect(contaA.dashHealthLabel).toBe(todas.dashHealthLabel);
+    expect(contaA.flowNote).toContain('conta selecionada');
+    expect(contaA.flowNote).toContain('não altera a classificação global');
+  });
+
+  test('indicador contextual de fluxo muda conforme a conta', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page, { fluxoNegativo: true });
+    await page.selectOption('#dashAccountFilter', '');
+    const todas = await snapshot(page);
+    await page.selectOption('#dashAccountFilter', 'banco_a');
+    const contaA = await snapshot(page);
+    expect(todas.flowNote).toBe('');
+    expect(contaA.flowNote).toContain('período e da conta selecionada');
+    expect(contaA.flowNote).toContain('200');
   });
 
   test('alternância entre as experiências não perde o estado dos filtros', async ({ page }) => {

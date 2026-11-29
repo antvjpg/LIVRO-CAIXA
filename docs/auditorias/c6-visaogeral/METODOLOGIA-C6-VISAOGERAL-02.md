@@ -207,7 +207,7 @@ Depois da primeira publicação funcional (`3462208`), a auditoria independente 
 4. **Tornar a regra explícita:** o intervalo anterior passou a ser definido pela duração efetiva do intervalo atual, com exemplos calculados e testados.
 5. **Testar o valor exibido:** os testes deixaram de verificar só o objeto interno e passaram a ler o score mostrado em cada tela.
 6. **Registrar execuções com falha:** a suíte com 18 passed/1 failed e o teste direcionado posterior foram documentados; nenhum resultado foi omitido.
-7. **Repetir a fatia completa:** a execução final teve 32 testes aprovados, incluindo toda a suíte de Início.
+7. **Repetir a fatia completa:** essa rodada teve 32 testes aprovados; a rodada final, após AUD-05/06, teve 37 testes aprovados.
 
 ## 12. Regra de duração equivalente — explicação simples
 
@@ -218,3 +218,13 @@ O intervalo anterior não é mais “os meses calendário antes do atual”. Ago
 3. Voltar essa mesma quantidade de dias para achar o início do anterior.
 
 Assim, não há buraco entre os dois intervalos e não há sobreposição. A comparação mensal continua separada e não usa essa regra.
+
+## 13. Rodada final — AUD-05 e AUD-06
+
+A segunda auditoria aprovou os pontos anteriores e exigiu dois ajustes de comunicação e coerência:
+
+1. **Texto do score:** a ajuda contextual passou a listar os cinco componentes efetivos; a reserva financeira não é apresentada como componente.
+2. **Classificação da Visão Geral:** deixou de usar o fluxo da conta para classificar a saúde. Agora a classificação vem do mesmo score global exibido no Dashboard.
+3. **Alerta separado:** quando a conta selecionada tem fluxo negativo, o aviso continua visível, mas com texto próprio e explicação de que não muda a classificação global.
+4. **Início preservada:** o score legado, os textos e os hosts da Início não foram alterados.
+5. **Verificação:** cinco testes novos foram acrescentados; a suíte final teve 37 testes aprovados, sem C.O.D.E. consolidado.

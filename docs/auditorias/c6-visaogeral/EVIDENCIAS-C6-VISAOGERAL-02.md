@@ -2,6 +2,7 @@
 
 **Objeto:** provar, de forma reproduzível, o que foi implementado e testado na integração entre Visão Geral e Dashboard.
 **Implementação auditada:** `3462208b49c744defb47dfcc3f6b10fa15b31a54`.
+**Correções da primeira auditoria:** `3b408bdc3004c09d7ce4b50827149feb624cb12d`.
 **Documentação anterior:** `90e9b9701996b759063ddaaabc1d28a5fdf7137e`.
 **Código-base original:** `13e06b4bca4574b33a18b734edc728974bda4e62`.
 **Data:** 2026-11-28.
@@ -80,6 +81,9 @@ Runs registrados:
 | `local-d7f19ea3-d22f-4064-bd11-cdb43a7a86ff` | 11 passed | Suíte original, antes das correções da auditoria. |
 | `local-8a3bfe0f-886a-4831-89b9-82d26d24f39c` | 18 passed, 1 failed | Nova suíte; falha por fixture vazia aplicada depois do render. |
 | `local-f8ff6ea7-a939-457b-a1b9-647c7554daab` | 2 passed | Teste direcionado do score indisponível após correção da fixture. |
+| `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` | 32 passed | Primeira rodada corrigida, antes de AUD-05/06. |
+| `local-da069254-b10b-4f0c-b154-aaff7fe6e7ae` | 23 passed, 1 failed | Suíte com AUD-05/06; falha por texto “conta selecionados”. |
+| `local-17c17257-ed93-48b2-a563-043fd463f83f` | 2 passed | Teste direcionado após ajuste do texto. |
 
 ### 3.5 Suíte smoke completa
 
@@ -89,14 +93,14 @@ CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
 npm run code:smoke
 ```
 
-Run final: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a`.
-Resultado: **32 passed, 0 failed, 0 blocked**.
+Run final: `local-82a82cf0-1e15-4a30-9f24-038343348c45`.
+Resultado: **37 passed, 0 failed, 0 blocked**.
 
 Saída resumida observada:
 
 ```text
 QA CREATED=SIM | FIRESTORE=PASS | AUTH=PASS
-32 passed (7.8m)
+37 passed (6.5m)
 ```
 
 Não houve `CLEANUP_WARNING` na run final. A conta QA foi excluída e 11 documentos Firestore foram limpos.
@@ -123,6 +127,11 @@ Não houve `CLEANUP_WARNING` na run final. A conta QA foi excluída e 11 documen
 | 16 | Saúde global | As cinco métricas de saúde não mudam ao trocar conta. |
 | 17 | Alternância preserva estado | `dashFilters` continua `{period:'6m', account:'banco_b', compare:false}`. |
 | 18 | Início sem regressão | Hosts e textos da Início permanecem idênticos. |
+| 19 | Ajuda do score | Texto lista cinco componentes e não cita reserva. |
+| 20 | Classificação global estável | Trocar conta não muda `overviewHealthLabel`. |
+| 21 | Score e classificação coerentes | Valor e rótulo global iguais entre as duas telas. |
+| 22 | Fluxo negativo isolado | Conta negativa não altera classificação global. |
+| 23 | Alerta contextual | Texto muda com a conta e diz que não altera a classificação global. |
 
 ## 5. Artefatos gerados
 
@@ -147,8 +156,11 @@ Não há screenshot “antes/depois” porque a mudança foi funcional, não um 
 | Override de conta | `js/20-dashboard.js:587` — `dashBuildScope(range, account = dashFilters.account)`. |
 | Saúde global | `js/20-dashboard.js:916` e `:1216` — `dashHealthRows()` recebe `globalFlow` para as cinco métricas. |
 | Score global | `js/20-dashboard.js:1161-1162` — `globalFlow` e `dashScoreComponents()`. |
-| Score exibido na Visão Geral | `js/20-dashboard.js:244` — usa `overviewScore.value` e `overviewScore.label`. |
-| Visão Geral contextual | `js/20-dashboard.js:97` e `:244` — `overviewSummary` e atributos `data-period-key`/`data-account-id`. |
+| Classificação global da Visão Geral | `js/20-dashboard.js:124` — vem de `overviewScore.label`. |
+| Alerta contextual de fluxo | `js/20-dashboard.js:132` e `:254` — texto separado, identificado como período/conta e sem alterar a classificação. |
+| Ajuda do score | `js/20-dashboard.js:1708` — cinco componentes efetivos. |
+| Score exibido na Visão Geral | `js/20-dashboard.js:254` — usa `overviewScore.value` e `overviewScore.label`. |
+| Visão Geral contextual | `js/20-dashboard.js:97` e `:254` — `overviewSummary` e atributos `data-period-key`/`data-account-id`. |
 | Re-render coordenado | `js/99-init.js:779` — `renderDashboardViews()`. |
 | API de verificação | `js/99-init.js:792` — `refreshAll`. |
 
@@ -176,7 +188,9 @@ As primeiras execuções falharam por asserções mal calibradas, não por defei
 | `currentUser is not defined` em uma run | Corrida de inicialização do app. | Helper do teste espera `typeof currentUser !== 'undefined'`. |
 | Lock órfão após run interrompida | Processo morto deixou `e2e/.state/checkout.lock`. | Lock removido manualmente antes da execução final. |
 | Score indisponível falhou na suíte nova | Fixture vazia era aplicada depois do `refreshAll()`. | Fixture passou a ser aplicada antes do render. |
-| Auditoria encontrou score duplo, saúde filtrada, duração desigual e rótulos mensais | Defeitos reais de `3462208`. | Correções funcionais nesta rodada; ver seção de achados no relatório de implementação. |
+| Auditoria encontrou score duplo, saúde filtrada, duração desigual e rótulos mensais | Defeitos reais de `3462208`. | Correções funcionais em `3b408bd`; ver relatório de implementação. |
+| Auditoria encontrou texto incompleto no score e classificação mista na Visão Geral | Defeitos reais de `3b408bd`. | Correções finais nesta rodada: cinco componentes no texto e classificação vinda do score global. |
+| Teste do alerta contextual falhou | Texto dizia “conta selecionados”. | Texto corrigido para “conta selecionada” e teste ajustado. |
 
 Todas as correções de teste foram mantidas fora da lógica financeira; as correções da auditoria foram funcionais e estão registradas com arquivos e funções alterados.
 
@@ -186,4 +200,4 @@ Todas as correções de teste foram mantidas fora da lógica financeira; as corr
 - Firebase com dados de usuário real: **NOT RUN**.
 - Leitor de tela real: **NOT RUN**.
 - Chart.js em canvas oculto: **NOT RUN**.
-- Auditoria independente: **NOT RUN**.
+- Nova auditoria independente das correções finais: **NOT RUN**.

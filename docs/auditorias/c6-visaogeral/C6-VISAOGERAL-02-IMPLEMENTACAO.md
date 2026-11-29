@@ -5,6 +5,7 @@
 **Branch:** `feat/app-layout-redesign`.
 **Código-base original:** `13e06b4`.
 **Implementação auditada:** `3462208`.
+**Correções da primeira auditoria:** `3b408bd`.
 **Documentação anterior:** `90e9b97`.
 **Metodologia aplicada:** [`METODOLOGIA-C6-VISAOGERAL-02.md`](METODOLOGIA-C6-VISAOGERAL-02.md).
 **Evidências:** [`EVIDENCIAS-C6-VISAOGERAL-02.md`](EVIDENCIAS-C6-VISAOGERAL-02.md).
@@ -61,6 +62,17 @@ A primeira implementação (`3462208`) foi auditada e recebeu quatro achados. To
 | AUD-04 | A Visão Geral chamava “no mês” valores que agora representam o período escolhido. | Rótulos passaram a dizer “no período”; a descrição de entradas por categoria também foi ajustada. Nenhum texto da Início foi alterado. |
 
 Além disso, o score passa a ficar indisponível quando não há entradas nem patrimônio suficientes. Isso foi feito sem mudar pesos ou limites: apenas o componente de atrasados deixa de ser contado quando não existe base financeira.
+
+## 1.3 Correções finais da auditoria
+
+A segunda auditoria, sobre `3b408bd`, aprovou os quatro achados anteriores e encontrou dois pontos restantes:
+
+| ID | Achado | Correção aplicada |
+|---|---|---|
+| AUD-05 | A ajuda do score no Dashboard descrevia apenas quatro componentes. | O texto passou a listar os cinco componentes efetivos: taxa de poupança, despesas fixas, comprometimento financeiro, evolução patrimonial e atrasos. A reserva financeira não é apresentada como componente. |
+| AUD-06 | O cartão de saúde da Visão Geral ainda usava `overviewNet` (filtrado por conta) para classificar o estado, enquanto o score era global. | A classificação agora vem do próprio score global (`overviewScore.label`). O alerta de fluxo negativo da conta selecionada foi mantido como texto separado, identificado como “período e conta selecionada” e com aviso de que não altera a classificação global. |
+
+Nenhuma dessas mudanças alterou fórmula, pesos, limites ou a Início. O score legado e os componentes da Início permanecem intactos.
 
 ## 2. Arquivos alterados
 
@@ -144,10 +156,13 @@ Além disso, o score passa a ficar indisponível quando não há entradas nem pa
 
 ### Suíte nova — C6-VISAOGERAL-02
 
-Run isolado da implementação anterior: `local-d7f19ea3-d22f-4064-bd11-cdb43a7a86ff` — 11 passed.
-Run isolado das correções: `local-8a3bfe0f-886a-4831-89b9-82d26d24f39c` — 18 passed, 1 failed por fixture vazia aplicada depois do render.
+Run isolado da implementação original: `local-d7f19ea3-d22f-4064-bd11-cdb43a7a86ff` — 11 passed.
+Run isolado das primeiras correções: `local-8a3bfe0f-886a-4831-89b9-82d26d24f39c` — 18 passed, 1 failed por fixture vazia aplicada depois do render.
 Run direcionado corrigido: `local-f8ff6ea7-a939-457b-a1b9-647c7554daab` — 2 passed.
-Run final da suíte completa: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — **32 passed, 0 failed, 0 blocked**.
+Run da primeira rodada corrigida: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — 32 passed.
+Run da suíte nova com AUD-05/06: `local-da069254-b10b-4f0c-b154-aaff7fe6e7ae` — 23 passed, 1 failed por texto “conta selecionados” no alerta contextual.
+Run direcionado do texto corrigido: `local-17c17257-ed93-48b2-a563-043fd463f83f` — 2 passed.
+Run final da suíte completa: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — **37 passed, 0 failed, 0 blocked**.
 
 | # | Verificação | Resultado |
 |---:|---|---|
@@ -169,13 +184,18 @@ Run final da suíte completa: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — *
 | 16 | Cinco métricas de saúde inalteradas ao trocar conta | PASS |
 | 17 | Alternância não perde estado dos filtros | PASS |
 | 18 | Início permanece funcional e sem regressões | PASS |
+| 19 | Ajuda do score lista os cinco componentes e não cita reserva | PASS |
+| 20 | Classificação global da Visão Geral não muda ao trocar conta | PASS |
+| 21 | Score e classificação coerentes entre Visão Geral e Dashboard | PASS |
+| 22 | Fluxo negativo de uma conta não altera a classificação global | PASS |
+| 23 | Alerta contextual de fluxo muda com a conta e está identificado | PASS |
 | — | Setup QA | PASS |
 
 ### Suíte smoke completa
 
-Run final: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — **32 passed**.
+Run final: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — **37 passed**.
 
-- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e os 18 testes funcionais do spec novo.
+- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e os 23 testes funcionais do spec novo.
 - A expectativa de rótulos em `inicio.spec.js` foi atualizada para “Entradas no período” e “Saídas no período”; nenhum código da Início foi alterado.
 - QA efêmera criada; 11 documentos Firestore limpos; conta Auth excluída.
 
@@ -189,7 +209,7 @@ Run final: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — **32 passed**.
 | C.O.D.E. consolidado da unidade | NOT RUN |
 | Firebase com dados reais | NOT RUN |
 | Leitor de tela real | NOT RUN |
-| Auditoria independente | NOT RUN |
+| Nova auditoria independente das correções finais | NOT RUN |
 
 ## 8. Evidências
 
