@@ -1,7 +1,7 @@
 # C6-VISAOGERAL-01 — INVENTÁRIO FUNCIONAL E FRONTEIRA DE INTEGRAÇÃO
 
 > **Classificação:** inventário técnico e auditoria somente leitura. Não é redesign, não é aprovação independente e não autoriza implementação.
-> **Data do recorte:** 2026-11-29.
+> **Data do recorte:** 2026-11-28.
 
 ## 1. Identificação
 
@@ -9,7 +9,8 @@
 |---|---|
 | Repositório | `LIVRO-CAIXA` |
 | Branch examinada | `feat/app-layout-redesign` |
-| Commit-base / examinado | `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9` (`docs(c6): corrige dossie final e metadados da run`) |
+| Commit do código examinado | `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9` (`docs(c6): corrige dossie final e metadados da run`) |
+| Commit de publicação documental auditado | `ac363fd27063d42f8deef899e3592339b6d3a73c` (`docs(c6): inventaria Visao Geral e Dashboard`) |
 | Working tree no início | limpo |
 | Working tree ao final desta entrega | somente os documentos desta entrega |
 | Unidade | C6 — Visão Geral + Dashboard |
@@ -17,13 +18,13 @@
 | Escopo | `viewDashboard` (`#viewDashboard`) + `viewDash` (`#viewDash`) e suas fronteiras com `viewInicio` |
 | Fora de escopo | redesign visual, regras financeiras, C.O.D.E., alteração da Início, merge, release, deploy, outra aba |
 | Critério de aceite interno | inventário completo com evidências verificáveis; fronteira de preservação explicitada; nenhuma alteração funcional/visual |
-| Estado | **ENTREGUE PARA REVISÃO INDEPENDENTE** |
+| Estado | **ENTREGUE PARA REVISÃO INDEPENDENTE DO CHATGPT** |
 
 ### Decisões já aprovadas pelo usuário e preservadas
 
 1. A aba **Início está encerrada**; nada desta etapa reabre o que foi aprovado.
 2. **Visão Geral + Dashboard são uma única unidade**, mas sem refatoração gigantesca.
-3. A revisão independente será feita pelo usuário a cada entrega.
+3. Responsabilidades: **OpenCode** executa implementação e documentação; **ChatGPT** executa auditoria técnica independente e emite parecer; **Usuário** decide a aprovação da etapa.
 4. O próximo marco é C6-VISAOGERAL-02 — filtros e contexto de consulta — somente após aprovação desta entrega.
 
 ---
@@ -35,7 +36,7 @@
 - `#viewDash` e `#viewDashboard` são **views distintas**, não aliases. `switchTab('dash')` ativa `#viewDash` e chama `renderDashboardTab()`; `switchTab('dashboard')` ativa `#viewDashboard` e chama `renderAdvancedDashboard()` (`js/99-init.js:441-454`).
 - `renderAdvancedDashboard()` (`js/20-dashboard.js:81`) não pertence apenas à Visão Geral: ela escreve simultaneamente em `#advancedDashboard`, `#cashflowMiniSummary`, `#dashboardNextPayment` e em hosts da Início (`js/20-dashboard.js:82-87, 180-211`).
 - `renderDashboardTab()` (`js/20-dashboard.js:1744`) compõe o dashboard analítico a partir de `buildDashboardSummary()` (`js/20-dashboard.js:1108`) e chama oito seções + `dashRenderFlowChart()` (`:1752-1761`).
-- Não existe terceiro renderizador financeiro ativo. Há reuso intenso de helpers e fontes de verdade; a_duplicação é de apresentação/escopo, não de cores financeiras centrais.
+- Não existe terceiro renderizador financeiro ativo. Há reuso intenso de helpers e fontes de verdade; a duplicação é de apresentação/escopo, não de cores financeiras centrais.
 - O sistema de filtros não é unificado: `dashFilters` é o estado do dash, `viewPeriod` atende Livro-Caixa/Investimentos/Caixinhas, `#panelFiltros` atende o Caixa e `billTitularFilter`/`billsStatusFilter` atendem contas a pagar.
 - `DASH_PERIODS` declara 7 dias, 30 dias, 3 meses, 6 meses e 1 ano (`js/99-init.js:765-771`), mas a barra do dash expõe apenas 7d, 30d, 6m, 1y e personalizado (`index.html:299-303`). O período `3m` existe no estado e é alcançável pelo seletor da Início (`index.html:251-255`), mas não tem botão na aba `dash`.
 - Existem dois scores de saúde 0–100, ambos usando `dashFinanceScore()` com componentes diferentes: o da Visão Geral/Início (`js/20-dashboard.js:113-117`) e o do dash (`js/20-dashboard.js:1152`, componentes em `:998-1026`).
@@ -96,9 +97,12 @@ Legenda de dependência da Início: **Direta** = o mesmo código/escrita de DOM 
 | Item | Função / origem | DOM | Dados e estado | Duplicidade / sobreposição | Início |
 |---|---|---|---|---|---|
 | Score/estado da Visão Geral | `renderAdvancedDashboard()` `:111-117`; `dashFinanceScore()` `:986` | `.dashboard-health-card` e `.inicio-health-score` | `monthNet`, `overdueBills`, `series`, `visaoScoreParts` | **Dois scores 0–100**; o do dash usa `dashScoreComponents()` `:998-1026` | Direta |
-| Componentes do score (dash) | `dashHealthRows()` `:913-967`, `dashScoreComponents()` `:998-1026`, `renderDashHealth()` `:1675-1698` | `.dash-health-section .dash-metrics` | poupança, despesas fixas/entradas, comprometimento, crescimento patrimonial, reserva | componentes diferentes da Visão Geral | Nenhuma |
-| Reserva financeira | `dashHealthRows()` `:956-964` | `.dash-metric` | patrimônio global + despesa média do fluxo filtrado | reserva não existe como componente explícito na Visão Geral | Nenhuma |
+| Métricas de saúde exibidas | `dashHealthRows()` `:913-967`, `renderDashHealth()` `:1675-1698` | `.dash-health-section .dash-metrics` | taxa de poupança, despesas fixas/entradas, comprometimento financeiro, crescimento patrimonial, reserva financeira | são cinco métricas exibidas; não são, por si, a fórmula do score | Nenhuma |
+| Componentes efetivos do score (dash) | `dashScoreComponents()` `:998-1026`, chamado em `:1152` | valor exibido em `.dashboard-health-card` | taxa de poupança, despesas fixas, comprometimento, evolução patrimonial, atrasos | a reserva financeira **não** compõe a fórmula atual; o quinto componente efetivo é atrasos | Nenhuma |
+| Reserva financeira | `dashHealthRows()` `:956-964` | `.dash-metric` | patrimônio global + despesa média do fluxo filtrado | métrica de saúde exibida, não componente de `dashScoreComponents()`; não existe na Visão Geral | Nenhuma |
 | Explicações/estados | `health.label/tone` em `renderAdvancedDashboard()` `:113`; footnote em `renderDashHealth()` `:1697` | cards de saúde | heurísticas locais | dois conjuntos de rótulos | Direta no card da Início |
+
+**Distinção confirmada:** `dashHealthRows()` exibe cinco métricas de saúde, incluindo reserva financeira. `dashScoreComponents()` utiliza cinco componentes efetivos, nos quais a reserva financeira **não** aparece e o quinto componente é atrasos (`js/20-dashboard.js:998-1026`). Nenhuma fórmula, peso ou limite foi alterado nesta correção documental.
 
 **Regras de score/limite inventariadas — não alteradas:** `dashClampPct()` `:978-984`, `dashFinanceScore()` `:986-996`, `dashScoreComponents()` `:998-1026`, limites de orçamento 80%/100% (`:175,217-229,756-774`, `js/18-render-core.js:3367-3409`) e limites de cartão 80%/100% (`js/20-dashboard.js:1548-1551`).
 
@@ -222,6 +226,9 @@ Persistência: `localStorage['livrocaixa_dashboard_filters_v1']` (`js/99-init.js
 | Conta, mas não período | `balanceAvailable` (`:1141`), projeção fim de mês (`:1028-1054`), comparativo mensal (`:1058-1106`) |
 | Período, mas não conta | `patrimony.atStart/delta`, bucket `patrimony`, despesas fixas (`:826-852`), `dashHistoryAvailable()`, crescimento patrimonial do score, reserva híbrida |
 | Nem período nem conta | `patrimony.current/parts`, cartões, obrigações/próximos vencimentos, orçamentos, metas, indicadores externos, `insights`, `compare` (apenas deltas) |
+| Híbrido — score do dash | fluxo: período + conta; despesas fixas: período, sem conta; compromissos, patrimônio e atrasos: escopo global (`js/20-dashboard.js:1116-1152`, `:998-1026`) |
+
+**Score híbrido confirmado:** o score atual mistura escopos. O fluxo consumido por `dashScoreComponents()` vem de `dashBuildScope()` e respeita período e conta selecionada; `dashFixedExpenses()` respeita o período, mas não o filtro de conta; compromissos, patrimônio e atrasos são globais. Esse comportamento é incompatível com a decisão de produto já aprovada: **score global, independente do filtro de conta**. A correção funcional fica reservada à etapa específica de saúde financeira; nenhuma alteração é feita nesta entrega.
 
 ### 6.4 Outros sistemas de filtros
 
@@ -349,7 +356,7 @@ Antes e depois de qualquer mudança que toque código compartilhado, a Início d
 |---|---|---|---|---|---|
 | F-01 | Fato / risco alto | Dois scores 0–100 com componentes diferentes para a mesma ideia “Saúde financeira” | `js/20-dashboard.js:114-117` vs `:1152` + `:998-1026` | Valores divergentes entre Visão Geral/Início e dash | Documentado; sem alteração |
 | F-02 | Fato / risco médio | `3m` existe no estado, mas não na barra do dash; pill cai em “7 dias” | `js/99-init.js:768`, `index.html:299-303`, `js/20-dashboard.js:1700-1708` | A-05; inconsistência entre período aplicado e UI | Documentado; sem alteração |
-| F-03 | Fato / risco médio | Filtro de conta cobre fluxo/saldo, mas não patrimônio, cartões, obrigações, orçamentos, metas e score | `js/20-dashboard.js:1138-1212` | Indicadores de escopos mistos na mesma tela | Documentado; sem alteração |
+| F-03 | Fato / risco alto | Score do dash é híbrido: fluxo respeita período + conta; despesas fixas respeitam período, sem conta; compromissos, patrimônio e atrasos são globais. Isso contradiz a decisão aprovada de score global | `js/20-dashboard.js:1116-1152`, `:998-1026` | O mesmo score pode mudar com o filtro de conta apesar da decisão de produto | Documentado; correção reservada à etapa de saúde financeira; sem implementação nesta entrega |
 | F-04 | Fato / risco médio | `s.insights` é calculado e descartado; avisos recomputados em `renderNotifications()` | `js/20-dashboard.js:1210`, `js/18-render-core.js:1034` | Cálculo duplicado, saída morta | Documentado; sem alteração |
 | F-05 | Fato / risco médio | `renderAdvancedDashboard()` escreve em quatro destinos, incluindo a Início | `js/20-dashboard.js:82-87,180-211` | Mudança local afeta telas aprovadas | Protegido pela fronteira |
 | F-06 | Fato / risco baixo | `#viewInicio .cashflow-mini-summary` não existe no HTML atual | `js/20-dashboard.js:87,105`; `index.html:477-495` | Escrita silenciosa sem alvo | Documentado; sem alteração |
@@ -388,13 +395,14 @@ Antes e depois de qualquer mudança que toque código compartilhado, a Início d
 | V-05 | Confirmar ausência de filtro global | busca por `dashFilters`, `viewPeriod`, `#panelFiltros`, `billTitularFilter` | 4 sistemas independentes/parcialmente acoplados | PASS |
 | V-06 | Executar aplicação em navegador | não executado | — | NOT RUN |
 | V-07 | Executar C.O.D.E. | não executado por restrição explícita | — | NOT RUN |
-| V-08 | Revisão independente do inventário | não executada | — | NOT RUN |
+| V-08 | Segunda revisão independente após as correções | primeira revisão executada pelo ChatGPT sobre `ac363fd`; integridade aprovada e quatro achados documentais apontados; nova revisão pendente | parecer final ainda não emitido | NOT RUN |
 
 ---
 
 ## 12. Consistência e integridade
 
 - Contagens desta etapa derivam das verificações V-01..V-08: **6 PASS, 0 FAIL, 0 BLOCKED, 2 NOT RUN**.
+- A primeira revisão independente do ChatGPT foi executada sobre `ac363fd`: integridade do commit aprovada e quatro achados documentais apontados; as correções estão registradas nesta entrega, sem aprovação antecipada.
 - O resultado 83/83 do C.O.D.E. pertence à entrega C6-INICIO publicada; não é contado como teste desta etapa.
 - Nenhum manifesto/hash foi gerado; não há divergência entre JSON, log e relatório nesta entrega.
 - `docs/README.md` foi atualizado para indexar os dois documentos desta entrega.
@@ -416,8 +424,8 @@ Antes e depois de qualquer mudança que toque código compartilhado, a Início d
 
 ## 14. Veredito
 
-- **Status interno:** INVENTÁRIO COMPLETO.
-- **Status de aprovação:** INCONCLUSIVA — aguardando revisão independente do usuário.
+- **Status interno:** INVENTÁRIO COMPLETO; correções da primeira revisão independente aplicadas.
+- **Status de aprovação:** INCONCLUSIVA — aguardando parecer independente do ChatGPT sobre as correções e decisão de aprovação do usuário.
 - **Fundamentação:** todos os componentes solicitados foram localizados no código atual; duplicidades e escopos foram demonstrados com `file:line`; a fronteira de preservação da Início está explicitada; nenhuma alteração funcional/visual foi feita.
 - **Critérios atendidos:** inventário funcional, mapa de renderizadores, mapa de filtros/estado, matriz de integração, relação de arquivos, fronteira da Início, riscos, sequência proposta.
 - **Critérios não atendidos:** validação runtime e aprovação independente (fora do escopo desta etapa).

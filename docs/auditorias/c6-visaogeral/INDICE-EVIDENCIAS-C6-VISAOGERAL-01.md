@@ -1,7 +1,9 @@
 # Índice de evidências — C6-VISAOGERAL-01
 
+**Data do recorte:** 2026-11-28.
 **Objeto:** inventário funcional e fronteira de integração de `viewDashboard` + `viewDash`.
-**Commit examinado:** `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9`.
+**Commit do código examinado:** `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9`.
+**Commit de publicação documental auditado:** `ac363fd27063d42f8deef899e3592339b6d3a73c`.
 **Relatório principal:** [`C6-VISAOGERAL-01-INVENTARIO-FRONTEIRA.md`](C6-VISAOGERAL-01-INVENTARIO-FRONTEIRA.md).
 
 ## 1. Estado da execução
@@ -9,11 +11,13 @@
 | Item | Valor observado |
 |---|---|
 | Branch | `feat/app-layout-redesign` |
-| HEAD | `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9` |
+| HEAD do código examinado | `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9` |
+| Commit de publicação documental auditado | `ac363fd27063d42f8deef899e3592339b6d3a73c` |
 | `git status --short` no início | vazio |
 | C.O.D.E. nesta etapa | NOT RUN (restrição explícita) |
 | Execução em navegador/CDP nesta etapa | NOT RUN |
-| Revisão independente | NOT RUN |
+| Primeira revisão independente (ChatGPT) | Executada sobre `ac363fd`; integridade aprovada; quatro achados documentais |
+| Segunda revisão independente | NOT RUN (após estas correções) |
 | Arquivos de código alterados | nenhum |
 
 ## 2. Comandos de verificação executados
@@ -80,6 +84,8 @@ grep -n -e 'viewDashboard' -e 'dash-kpis' style/features.css style/dashboard-cha
 | `3m` não tem botão no dash | `js/99-init.js:765-771`; `index.html:299-303`; `js/20-dashboard.js:1700-1708` | Fato observado |
 | `#inicioPeriodSelect` escreve `dashFilters.period` | `js/18-render-core.js:962-975`; `index.html:251-255` | Fato observado |
 | Existem dois scores 0–100 | `js/20-dashboard.js:114-117` e `:1152` + `:998-1026` | Fato observado |
+| Reserva não compõe o score; atrasos é o quinto componente | `js/20-dashboard.js:998-1026` | Fato observado |
+| Score do dash é híbrido | `js/20-dashboard.js:1116-1152` e `:998-1026` | Fato observado |
 | `s.insights` não é consumido | `js/20-dashboard.js:1210`; busca por `.insights` sem outro consumo nos arquivos ativos | Fato observado |
 | Quatro apresentações de orçamento | `js/20-dashboard.js:175,756-774,1764`; `js/18-render-core.js:3367-3410` | Fato observado |
 | Filtro de conta tem cobertura parcial | `js/20-dashboard.js:1138-1212` | Fato observado |
