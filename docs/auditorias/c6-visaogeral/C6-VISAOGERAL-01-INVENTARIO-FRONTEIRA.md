@@ -391,7 +391,7 @@ Antes e depois de qualquer mudança que toque código compartilhado, a Início d
 | V-01 | Confirmar branch/base | `git status --short`, `git branch --show-current`, `git rev-parse HEAD` | `feat/app-layout-redesign`, `8d1c788`, árvore limpa no início | PASS |
 | V-02 | Localizar renderizadores ativos | `grep -R -n` em `js/` e `index.html`; leitura direta | 11 funções mapeadas; nenhuma terceira implementação ativa | PASS |
 | V-03 | Confirmar compartilhamento com Início | leitura de `js/20-dashboard.js:81-236` e `js/18-render-core.js:3367-3410` | 5 pontos de dependência direta documentados | PASS |
-| V-04 | Confirmar períodos e botões | leitura de `js/99-init.js:765-771` e `index.html:299-303` | 6 períodos declarados/tratados, 5 botões; `3m` órfão | PASS |
+| V-04 | Confirmar períodos e botões | leitura de `js/99-init.js:765-771` e `index.html:299-303` | **Recorte histórico (`8d1c788`):** 6 períodos declarados/tratados, 5 botões; `3m` órfão. **Superado na C6-VISAOGERAL-02:** botão `3m` incorporado à barra compartilhada. | PASS — histórico/superado |
 | V-05 | Confirmar ausência de filtro global | busca por `dashFilters`, `viewPeriod`, `#panelFiltros`, `billTitularFilter` | 4 sistemas independentes/parcialmente acoplados | PASS |
 | V-06 | Executar aplicação em navegador | não executado | — | NOT RUN |
 | V-07 | Executar C.O.D.E. | não executado por restrição explícita | — | NOT RUN |

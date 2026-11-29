@@ -95,7 +95,7 @@ Essas mudanças não tocaram a fórmula do score, os cinco componentes, os pesos
 | `style/dashboard-chat.css` | produção | Visibilidade do shell por aba; seletores do filtro ajustados; grade de 6 colunas; deltas na Visão Geral. |
 | `js/20-dashboard.js` | produção | Override de conta em `dashBuildScope()`; `buildDashboardSummary(options)`; score/reserva globais; Visão Geral contextual. |
 | `js/99-init.js` | produção | `renderDashboardViews()`, `refreshAll`, filtros e `switchTab` coordenados. |
-| `e2e/smoke/visao-geral-contexto.spec.js` | teste | Dez verificações obrigatórias da C6-VISAOGERAL-02. |
+| `e2e/smoke/visao-geral-contexto.spec.js` | teste | 25 casos funcionais, incluindo as verificações obrigatórias originais, AUD-05/06 e AUD-07/08. |
 | `docs/auditorias/c6-visaogeral/METODOLOGIA-C6-VISAOGERAL-02.md` | documento | Metodologia utilizada no processo. |
 | `docs/auditorias/c6-visaogeral/C6-VISAOGERAL-02-IMPLEMENTACAO.md` | documento | Este relatório. |
 | `docs/README.md` | documento | Indexação dos novos documentos. |
