@@ -100,6 +100,7 @@
     const overviewExpense = overviewSummary.expense;
     const overviewNet = overviewSummary.result;
     const overviewPatrimony = overviewSummary.patrimony.current;
+    const overviewScore = overviewSummary.score;
     const overviewDeltaIncome = dashDeltaHTML(dashPercentDelta(overviewIncome, overviewSummary.previous?.income));
     const overviewDeltaExpense = dashDeltaHTML(dashPercentDelta(overviewExpense, overviewSummary.previous?.expense));
     const overviewDeltaNet = dashDeltaHTML(dashPercentDelta(overviewNet, overviewSummary.previous?.result));
@@ -120,6 +121,7 @@
     const overdueBills = pendingBills.filter(bill => String(billDueDateForMonth(bill, year, monthIndex)) < todayISO());
     const upcomingBills = pendingBills.slice().sort((a, b) => billDueDateForMonth(a, year, monthIndex).localeCompare(billDueDateForMonth(b, year, monthIndex))).slice(0, 3);
     const health = monthNet < 0 ? { label: 'Atenção', detail: 'As saídas superaram as entradas neste mês.', tone: 'warning', icon: '!' } : overdueBills.length ? { label: 'Revisar compromissos', detail: `${overdueBills.length} conta(s) aguardam atenção.`, tone: 'warning', icon: '!' } : (monthIncome > 0 || monthExpense > 0) ? { label: 'Equilibrado', detail: 'Fluxo positivo e compromissos sob acompanhamento.', tone: 'positive', icon: '✓' } : { label: 'Comece seu acompanhamento', detail: 'Registre movimentações para ver sua saúde financeira.', tone: 'neutral', icon: '○' };
+    const overviewHealth = overviewNet < 0 ? { label: 'Atenção', detail: `As saídas superaram as entradas em ${fmt(Math.abs(overviewNet))} no período selecionado.`, tone: 'warning', icon: '!' } : overdueBills.length ? { label: 'Revisar compromissos', detail: `${overdueBills.length} conta(s) aguardam atenção.`, tone: 'warning', icon: '!' } : (overviewIncome > 0 || overviewExpense > 0) ? { label: 'Equilibrado', detail: 'Fluxo do período selecionado sob acompanhamento.', tone: 'positive', icon: '✓' } : { label: 'Comece seu acompanhamento', detail: 'Registre movimentações para ver sua saúde financeira.', tone: 'neutral', icon: '○' };
     const visaoScoreParts = [];
     if (monthIncome > 0) visaoScoreParts.push(dashClampPct((monthNet / monthIncome) * 100, 20));
     if (series.length) visaoScoreParts.push((series.filter(item => item.net >= 0).length / series.length) * 100);
@@ -239,7 +241,7 @@
     const advanceDays = Number(featureSettings.reminderAdvanceDays) || 0; const advanceBills = advanceDays ? pendingBills.filter(bill => { const due = new Date(`${month}-${String(billDueDateForMonth(bill, year, monthIndex).slice(-2)).padStart(2, '0')}T23:59:59`); return due >= new Date() && (due - new Date()) / 86400000 <= advanceDays; }) : []; if (advanceBills.length) alerts.push(`<div class="dashboard-alert-row"><span>i</span><div><strong>Fatura próxima</strong><small>${advanceBills.length} conta(s) vencem nos próximos ${advanceDays} dia(s).</small></div></div>`);
     if (!alerts.length) alerts.push(`<div class="dashboard-alert-row positive"><span>✓</span><div><strong>Nenhum alerta importante</strong><small>Seu painel não encontrou pendências críticas neste momento.</small></div></div>`);
 
-    if (wrap) wrap.innerHTML = wrap ? `<section class="advanced-dashboard dashboard-page" data-period-key="${escapeHTML(overviewSummary.period.key)}" data-account-id="${escapeHTML(overviewSummary.account.id)}"><div class="dashboard-page-heading"><div><span class="eyebrow">Visão geral</span><h2>Como está seu dinheiro?</h2><p>Uma leitura simples do período selecionado e dos últimos seis meses.</p></div><span class="dashboard-period" title="${escapeHTML(overviewSummary.period.text)}">${escapeHTML(overviewSummary.period.label)}${overviewSummary.account.id ? ` · ${escapeHTML(overviewSummary.account.label)}` : ''}</span></div><div class="dashboard-health-card ${health.tone}"><span class="dashboard-health-icon">${health.icon}</span><div><strong>Saúde financeira${visaoScore ? ` · score ${visaoScore.value}/100` : ''}</strong><small>${health.detail}</small></div><b>${visaoScore ? `${visaoScore.value} · ${health.label}` : health.label}</b></div><div class="dashboard-metrics"><div><small>Entradas no mês</small><strong class="positive">${fmt(overviewIncome)}</strong>${overviewDeltaIncome}</div><div><small>Saídas no mês</small><strong class="negative">${fmt(overviewExpense)}</strong>${overviewDeltaExpense}</div><div><small>Fluxo líquido</small><strong class="${overviewNet >= 0 ? 'positive' : 'negative'}">${fmt(overviewNet)}</strong>${overviewDeltaNet}</div><div><small>Patrimônio atual</small><strong>${fmt(overviewPatrimony)}</strong></div></div><div class="dashboard-projection-card"><div><small>Estimativa para os próximos ${projectionMonths} meses</small><strong>${fmt(projected)}</strong></div><p>Baseada no patrimônio atual e no fluxo líquido médio dos últimos seis meses: <b>${fmt(avgNet)}/mês</b>.</p></div>${savingsGoalHTML}<div class="dashboard-trend dashboard-flow-chart"><div class="dashboard-trend-head"><div><strong>Entradas e saídas no período</strong><span>Compare os valores de cada intervalo</span></div><span>${escapeHTML(overviewSummary.period.label)}</span></div><div class="dash-chart-box dashboard-monthly-flow-box" id="dashMonthlyFlowChartBox"><canvas id="dashMonthlyFlowChart" role="img" aria-label="Gráfico de entradas, saídas e patrimônio estimado do período selecionado"></canvas></div><div class="dash-chart-fallback dashboard-monthly-flow-fallback" id="dashMonthlyFlowFallback" hidden></div><p class="dashboard-footnote">O patrimônio histórico é uma estimativa quando não existe cotação registrada para cada mês. Ele não altera seus saldos atuais.</p></div>${incomeCatSectionHTML}${budgetRows ? `<div class="dashboard-budgets"><div class="dashboard-section-heading"><strong>Orçamento do mês</strong><span>Acompanhe seus limites</span></div>${budgetRows}</div>` : '<div class="dashboard-empty-state">Defina orçamentos em Perfil → Preferências financeiras para acompanhar limites por categoria nesta visão.</div>'}<div class="dashboard-commitments"><div class="dashboard-section-heading"><strong>Próximos compromissos</strong><span>${upcomingBills.length ? `${upcomingBills.length} pendente(s)` : 'Tudo em dia'}</span></div>${commitments || '<div class="dashboard-empty-state">Nenhuma conta ou fatura encontrada para o filtro/titular selecionado neste mês.</div>'}</div><div class="dashboard-alerts"><div class="dashboard-section-heading"><strong>Avisos importantes</strong><span>Atualizado agora</span></div>${alerts.join('')}</div></section>` : '';
+    if (wrap) wrap.innerHTML = wrap ? `<section class="advanced-dashboard dashboard-page" data-period-key="${escapeHTML(overviewSummary.period.key)}" data-account-id="${escapeHTML(overviewSummary.account.id)}"><div class="dashboard-page-heading"><div><span class="eyebrow">Visão geral</span><h2>Como está seu dinheiro?</h2><p>Uma leitura simples do período selecionado e dos últimos seis meses.</p></div><span class="dashboard-period" title="${escapeHTML(overviewSummary.period.text)}">${escapeHTML(overviewSummary.period.label)}${overviewSummary.account.id ? ` · ${escapeHTML(overviewSummary.account.label)}` : ''}</span></div><div class="dashboard-health-card ${overviewHealth.tone}"><span class="dashboard-health-icon">${overviewHealth.icon}</span><div><strong>Saúde financeira${overviewScore ? ` · score ${overviewScore.value}/100` : ''}</strong><small>${overviewHealth.detail}</small></div><b>${overviewScore ? `${overviewScore.value} · ${overviewScore.label}` : overviewHealth.label}</b></div><div class="dashboard-metrics"><div><small>Entradas no período</small><strong class="positive">${fmt(overviewIncome)}</strong>${overviewDeltaIncome}</div><div><small>Saídas no período</small><strong class="negative">${fmt(overviewExpense)}</strong>${overviewDeltaExpense}</div><div><small>Fluxo líquido</small><strong class="${overviewNet >= 0 ? 'positive' : 'negative'}">${fmt(overviewNet)}</strong>${overviewDeltaNet}</div><div><small>Patrimônio atual</small><strong>${fmt(overviewPatrimony)}</strong></div></div><div class="dashboard-projection-card"><div><small>Estimativa para os próximos ${projectionMonths} meses</small><strong>${fmt(projected)}</strong></div><p>Baseada no patrimônio atual e no fluxo líquido médio dos últimos seis meses: <b>${fmt(avgNet)}/mês</b>.</p></div>${savingsGoalHTML}<div class="dashboard-trend dashboard-flow-chart"><div class="dashboard-trend-head"><div><strong>Entradas e saídas no período</strong><span>Compare os valores de cada intervalo</span></div><span>${escapeHTML(overviewSummary.period.label)}</span></div><div class="dash-chart-box dashboard-monthly-flow-box" id="dashMonthlyFlowChartBox"><canvas id="dashMonthlyFlowChart" role="img" aria-label="Gráfico de entradas, saídas e patrimônio estimado do período selecionado"></canvas></div><div class="dash-chart-fallback dashboard-monthly-flow-fallback" id="dashMonthlyFlowFallback" hidden></div><p class="dashboard-footnote">O patrimônio histórico é uma estimativa quando não existe cotação registrada para cada mês. Ele não altera seus saldos atuais.</p></div>${incomeCatSectionHTML}${budgetRows ? `<div class="dashboard-budgets"><div class="dashboard-section-heading"><strong>Orçamento do mês</strong><span>Acompanhe seus limites</span></div>${budgetRows}</div>` : '<div class="dashboard-empty-state">Defina orçamentos em Perfil → Preferências financeiras para acompanhar limites por categoria nesta visão.</div>'}<div class="dashboard-commitments"><div class="dashboard-section-heading"><strong>Próximos compromissos</strong><span>${upcomingBills.length ? `${upcomingBills.length} pendente(s)` : 'Tudo em dia'}</span></div>${commitments || '<div class="dashboard-empty-state">Nenhuma conta ou fatura encontrada para o filtro/titular selecionado neste mês.</div>'}</div><div class="dashboard-alerts"><div class="dashboard-section-heading"><strong>Avisos importantes</strong><span>Atualizado agora</span></div>${alerts.join('')}</div></section>` : '';
     renderDashboardMonthlyFlowChart(overviewSummary.flow.buckets);
     renderDashboardIncomeCatChart(incomeCats);
   }
@@ -261,7 +263,7 @@
     const total = incomeCats.reduce((sum, item) => sum + item.total, 0);
     const chartRows = groupCategoryRowsForChart(incomeCats, total, 2);
     const max = chartRows[0].total;
-    return `<div class="dashboard-trend dashboard-income-cats"><div class="dashboard-trend-head"><div><strong>Entradas por categoria</strong><span>Como as entradas do mês se distribuem</span></div><span>${escapeHTML(periodLabel)}</span></div><div class="cat-summary-content"><div class="chart-container"><canvas id="dashIncomeCatChart" role="img" aria-label="Gráfico de entradas por categoria do período selecionado"></canvas></div><div class="cat-bars-list"><div class="cat-legend-head"><span>Categoria</span><span>Movimentação</span><span>%</span></div>${chartRows.map(x => `
+    return `<div class="dashboard-trend dashboard-income-cats"><div class="dashboard-trend-head"><div><strong>Entradas por categoria</strong><span>Como as entradas do período se distribuem</span></div><span>${escapeHTML(periodLabel)}</span></div><div class="cat-summary-content"><div class="chart-container"><canvas id="dashIncomeCatChart" role="img" aria-label="Gráfico de entradas por categoria do período selecionado"></canvas></div><div class="cat-bars-list"><div class="cat-legend-head"><span>Categoria</span><span>Movimentação</span><span>%</span></div>${chartRows.map(x => `
       <div class="cat-row" style="--category-color:${categoryColor(x.cat)}">
         <span class="cat-name">${escapeHTML(x.cat.name)}</span>
         <span class="cat-bar-wrap"><div class="cat-bar" style="width:${(x.total / max * 100).toFixed(0)}%"></div></span>
@@ -547,46 +549,38 @@
       : `${dashShortDate(range.start)}/${yearStart} a ${dashShortDate(range.end)}/${yearEnd}`;
   }
 
-  /* Período atual e período imediatamente anterior (para comparação). */
+  /* Período atual e período anterior com a mesma duração efetiva. */
   function dashRange(previous) {
     const cfg = dashPreset();
     const today = dashParseISO(todayISO());
     if (!today) return { start: '', end: '' };
 
-    // Período personalizado: respeita as datas escolhidas pelo usuário.
+    let currentStart;
+    let currentEnd;
+
     if (cfg.custom && dashFilters.customStart && dashFilters.customEnd) {
-      if (!previous) {
-        return { start: dashFilters.customStart, end: dashFilters.customEnd };
-      }
-      const days = cfg.days || 30;
-      const startD = dashParseISO(dashFilters.customStart);
-      if (!startD) return { start: '', end: '' };
-      const prevEnd = new Date(startD);
-      prevEnd.setDate(prevEnd.getDate() - 1);
-      const prevStart = new Date(prevEnd);
-      prevStart.setDate(prevStart.getDate() - (days - 1));
-      return { start: dashToISO(prevStart), end: dashToISO(prevEnd) };
+      currentStart = dashParseISO(dashFilters.customStart);
+      currentEnd = dashParseISO(dashFilters.customEnd);
+      if (!currentStart || !currentEnd || currentEnd < currentStart) return { start: '', end: '' };
+    } else if (cfg.days) {
+      currentEnd = new Date(today);
+      currentStart = new Date(today);
+      currentStart.setDate(currentStart.getDate() - (cfg.days - 1));
+    } else {
+      currentStart = new Date(today.getFullYear(), today.getMonth() - (cfg.months - 1), 1);
+      currentEnd = today;
     }
 
-    if (cfg.days) {
-      const days = cfg.days;
-      const end = new Date(today);
-      if (previous) end.setDate(end.getDate() - days);
-      const start = new Date(end);
-      start.setDate(start.getDate() - (days - 1));
-      return { start: dashToISO(start), end: dashToISO(end) };
+    if (!previous) {
+      return { start: dashToISO(currentStart), end: dashToISO(currentEnd) };
     }
 
-    const months = cfg.months;
-    const currentStart = new Date(today.getFullYear(), today.getMonth() - (months - 1), 1);
-    if (previous) {
-      // Período anterior = os N meses completos imediatamente anteriores ao
-      // início do período atual (sem lacuna e alinhado às barras mensais).
-      const prevStart = new Date(currentStart.getFullYear(), currentStart.getMonth() - months, 1);
-      const prevEnd = new Date(currentStart.getFullYear(), currentStart.getMonth(), 0);
-      return { start: dashToISO(prevStart), end: dashToISO(prevEnd) };
-    }
-    return { start: dashToISO(currentStart), end: dashToISO(today) };
+    const days = Math.max(1, Math.round((currentEnd - currentStart) / 86400000) + 1);
+    const previousEnd = new Date(currentStart);
+    previousEnd.setDate(previousEnd.getDate() - 1);
+    const previousStart = new Date(previousEnd);
+    previousStart.setDate(previousStart.getDate() - (days - 1));
+    return { start: dashToISO(previousStart), end: dashToISO(previousEnd) };
   }
 
   /* Escopo de lançamentos do período já marcado como transferência ou não. */
@@ -919,12 +913,12 @@
     return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
   }
 
-  function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed, globalFlow = flow) {
+  function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed) {
     const rows = [];
     const startD = dashParseISO(range.start);
     const endD = dashParseISO(range.end);
     const days = startD && endD ? Math.max(1, Math.round((endD - startD) / 86400000) + 1) : 0;
-    const monthlyExpense = days > 0 ? globalFlow.expense / (days / DASH_DAYS_PER_MONTH) : 0;
+    const monthlyExpense = days > 0 ? flow.expense / (days / DASH_DAYS_PER_MONTH) : 0;
 
     rows.push(dashHealthMetric(
       'Taxa de poupança',
@@ -1023,7 +1017,7 @@
       const growth = ((patrimony - patrimonyStart) / patrimonyStart) * 100;
       parts.push(dashClampPct(growth + 10, 20));
     }
-    if (Number.isFinite(overdueCount)) {
+    if (Number.isFinite(overdueCount) && (flow.income > 0 || patrimony > 0)) {
       // Atrasados: nenhum vencido = nota máxima; cada vencido remove 30 pontos.
       parts.push(Math.max(0, 100 - overdueCount * 30));
     }
@@ -1219,7 +1213,7 @@
       cards: cardSummary,
       fixedExpenses,
       goals: dashGoalRows(),
-      health: dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed, globalFlow),
+      health: dashHealthRows(range, globalFlow, fixedExpenses, patrimony, patrimonyStart, committed),
       score,
       projectionEOM,
       monthComparison,

@@ -60,8 +60,8 @@
   - `#dashRangeLabel` exibe datas (`dd/mm a dd/mm/aaaa`), não rótulos como “7 dias”.
   - O intervalo anterior de 7 dias começa em `hoje-13` e termina em `hoje-7`.
   - A conta `banco_a` no período de 30 dias inclui o lançamento do período anterior.
-  - O rótulo “Entradas no mês” foi preservado para compatibilidade com o teste aprovado da Início.
-- As asserções foram ajustadas ao comportamento real e a suíte final passou integralmente.
+- As asserções foram ajustadas ao comportamento real.
+- Na rodada da auditoria, os rótulos da Visão Geral foram corrigidos para “no período” e a expectativa do teste foi atualizada; nenhum componente da Início foi alterado.
 
 ## 3. Classificação das evidências
 
@@ -79,8 +79,8 @@
 - Não foram usados dados Firebase reais.
 - Não foi feito teste de leitor de tela real.
 - Não foi medido o comportamento de Chart.js em canvas oculto.
-- A execução completa teve `CLEANUP_WARNING` por aviso de identidade de uma run interrompida anteriormente; a conta QA da run final foi excluída e o lock órfão foi removido manualmente antes da execução final.
-- O rótulo “Entradas no mês” foi preservado por compatibilidade, embora os valores acompanhem o período selecionado.
+- A execução final não teve `CLEANUP_WARNING`; a conta QA foi excluída e os 11 documentos Firestore foram limpos.
+- A auditoria independente precisou ser repetida após as correções; este documento registra as duas rodadas.
 
 ## 5. Rastreabilidade
 
@@ -196,3 +196,25 @@ Isso é necessário apenas quando uma execução anterior foi interrompida à fo
 - A conta QA é criada pelo C.O.D.E. e excluída ao final.
 - Nenhum documento financeiro real é escrito.
 - O `.env.local` não é usado; não há segredo no repositório.
+
+## 11. Rodada de correção da auditoria independente
+
+Depois da primeira publicação funcional (`3462208`), a auditoria independente encontrou quatro problemas. A correção seguiu a mesma metodologia:
+
+1. **Confirmar o código-base:** a auditoria foi feita sobre `3462208`, não sobre a documentação `90e9b97`.
+2. **Separar achado de teste:** score duplo, saúde filtrada, duração desigual e rótulos mensais eram defeitos de comportamento, não apenas texto de relatório.
+3. **Corrigir na menor área possível:** nenhum renderer novo, nenhuma nova fonte de filtro e nenhuma alteração na Início.
+4. **Tornar a regra explícita:** o intervalo anterior passou a ser definido pela duração efetiva do intervalo atual, com exemplos calculados e testados.
+5. **Testar o valor exibido:** os testes deixaram de verificar só o objeto interno e passaram a ler o score mostrado em cada tela.
+6. **Registrar execuções com falha:** a suíte com 18 passed/1 failed e o teste direcionado posterior foram documentados; nenhum resultado foi omitido.
+7. **Repetir a fatia completa:** a execução final teve 32 testes aprovados, incluindo toda a suíte de Início.
+
+## 12. Regra de duração equivalente — explicação simples
+
+O intervalo anterior não é mais “os meses calendário antes do atual”. Agora a regra é:
+
+1. Descobrir quantos dias tem o intervalo escolhido.
+2. Terminar o intervalo anterior no dia imediatamente antes do início do atual.
+3. Voltar essa mesma quantidade de dias para achar o início do anterior.
+
+Assim, não há buraco entre os dois intervalos e não há sobreposição. A comparação mensal continua separada e não usa essa regra.

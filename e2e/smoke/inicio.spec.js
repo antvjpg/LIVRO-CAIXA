@@ -152,7 +152,7 @@ test.describe('Início — navegação e renderização', () => {
     expect(healthSnapshot.label.length).toBeGreaterThan(0);
     expect(healthSnapshot.detail.length).toBeGreaterThan(0);
     expect(healthSnapshot.metricLabels).toEqual(['Entradas', 'Saídas', 'Resultado']);
-    expect(healthSnapshot.flowLabels).toEqual(['Entradas no mês', 'Saídas no mês', 'Fluxo líquido', 'Patrimônio atual']);
+    expect(healthSnapshot.flowLabels).toEqual(['Entradas no período', 'Saídas no período', 'Fluxo líquido', 'Patrimônio atual']);
     expect(healthSnapshot.metricValues[0]).toBe(healthSnapshot.flowValues[0]);
     expect(healthSnapshot.metricValues[1]).toBe(healthSnapshot.flowValues[1]);
     expect(healthSnapshot.metricValues[2]).toBe(healthSnapshot.flowValues[2]);

@@ -3,8 +3,11 @@
 **Classificação:** relatório de implementação. Não é auditoria independente nem aprovação da etapa.
 **Data:** 2026-11-28.
 **Branch:** `feat/app-layout-redesign`.
-**Código-base:** `13e06b4`.
+**Código-base original:** `13e06b4`.
+**Implementação auditada:** `3462208`.
+**Documentação anterior:** `90e9b97`.
 **Metodologia aplicada:** [`METODOLOGIA-C6-VISAOGERAL-02.md`](METODOLOGIA-C6-VISAOGERAL-02.md).
+**Evidências:** [`EVIDENCIAS-C6-VISAOGERAL-02.md`](EVIDENCIAS-C6-VISAOGERAL-02.md).
 
 ## 1. Objetivo e escopo
 
@@ -45,6 +48,19 @@ A comparação também tem dois significados distintos:
 - **Comparativo mensal:** continua comparando este mês com o mês passado, como um bloco separado e identificado.
 
 A Início não foi mexida. Ela continua lendo os mesmos componentes de antes.
+
+## 1.2 Correções da auditoria independente
+
+A primeira implementação (`3462208`) foi auditada e recebeu quatro achados. Todos foram corrigidos nesta rodada:
+
+| ID | Achado | Correção aplicada |
+|---|---|---|
+| AUD-01 | A Visão Geral mostrava um score de dois componentes, diferente do score global do Dashboard. | A Visão Geral passou a exibir `overviewSummary.score`, o mesmo score global de cinco componentes. O score legado da Início foi preservado. |
+| AUD-02 | Taxa de poupança e despesas fixas ainda usavam o fluxo filtrado pela conta. | `dashHealthRows()` passou a receber o fluxo global para todas as cinco métricas de saúde. |
+| AUD-03 | O período anterior em meses usava meses-calendário completos e podia ter duração diferente. | `dashRange(previous)` passou a calcular o intervalo anterior com a mesma duração efetiva, imediatamente antes do intervalo atual. |
+| AUD-04 | A Visão Geral chamava “no mês” valores que agora representam o período escolhido. | Rótulos passaram a dizer “no período”; a descrição de entradas por categoria também foi ajustada. Nenhum texto da Início foi alterado. |
+
+Além disso, o score passa a ficar indisponível quando não há entradas nem patrimônio suficientes. Isso foi feito sem mudar pesos ou limites: apenas o componente de atrasados deixa de ser contado quando não existe base financeira.
 
 ## 2. Arquivos alterados
 
@@ -93,13 +109,13 @@ A Início não foi mexida. Ela continua lendo os mesmos componentes de antes.
 | Resultado e fluxo | Período + conta | `buildDashboardSummary()` |
 | Comparação de período | Intervalo anterior equivalente | `dashRange(true)`; teste com 7d e custom |
 | Comparativo mensal | Mês corrente × anterior, complementar | `dashMonthComparison()` inalterado |
-| Score | Global quanto a conta; período preservado | `globalFlow` em `dashScoreComponents()` |
+| Score | Global quanto a conta; período preservado; mesmo valor nas duas telas | `globalFlow` em `dashScoreComponents()`; `overviewSummary.score` na Visão Geral |
 | Patrimônio atual | Global | `dashPatrimonyAt(today)` |
 | Compromissos globais | Global | `dashObligations()` inalterado |
 | Metas e orçamentos | Escopo próprio preservado | `dashGoalRows()`, `dashBudgetRows()` inalterados |
 | Reserva financeira | Global | `dashHealthRows(..., globalFlow)` |
 
-**Nota:** os rótulos “Entradas no mês” e “Saídas no mês” foram preservados para compatibilidade com o teste aprovado da Início; os valores acompanham o contexto selecionado. Essa é uma limitação de nomenclatura registrada, não uma mudança visual.
+**Nota:** os rótulos da Visão Geral foram corrigidos para “Entradas no período” e “Saídas no período”. O teste `inicio.spec.js` teve apenas a expectativa desses rótulos atualizada; nenhum componente, texto ou comportamento da Início foi alterado.
 
 ## 6. Comparações
 
@@ -109,6 +125,12 @@ A Início não foi mexida. Ela continua lendo os mesmos componentes de antes.
 - Para `7d`: atual `[hoje-6, hoje]`, anterior `[hoje-13, hoje-7]`.
 - Para meses: anterior alinhado ao primeiro dia do mês.
 - Para `custom`: anterior com a mesma duração imediatamente antes de `customStart`.
+- A regra é a mesma para todos os períodos: calcular a duração do intervalo atual, terminar o intervalo anterior um dia antes do início atual e voltar essa mesma quantidade de dias.
+- Exemplos com data atual `28/11/2026`:
+  - `3m`: atual `01/09/2026–28/11/2026` (89 dias); anterior `04/06/2026–31/08/2026` (89 dias).
+  - `6m`: atual `01/06/2026–28/11/2026` (181 dias); anterior `02/12/2025–31/05/2026` (181 dias).
+  - `1y`: atual `01/12/2025–28/11/2026` (363 dias); anterior `03/12/2024–30/11/2025` (363 dias).
+- Não há lacuna nem sobreposição: o fim do período anterior é sempre o dia imediatamente anterior ao início do atual.
 - Deltas exibidos nos KPIs do dash e nos KPIs da Visão Geral quando `dashFilters.compare` está ativo.
 
 ### Comparativo mensal
@@ -122,29 +144,40 @@ A Início não foi mexida. Ela continua lendo os mesmos componentes de antes.
 
 ### Suíte nova — C6-VISAOGERAL-02
 
-Run isolado: `local-d7f19ea3-d22f-4064-bd11-cdb43a7a86ff` — **11 passed**.
+Run isolado da implementação anterior: `local-d7f19ea3-d22f-4064-bd11-cdb43a7a86ff` — 11 passed.
+Run isolado das correções: `local-8a3bfe0f-886a-4831-89b9-82d26d24f39c` — 18 passed, 1 failed por fixture vazia aplicada depois do render.
+Run direcionado corrigido: `local-f8ff6ea7-a939-457b-a1b9-647c7554daab` — 2 passed.
+Run final da suíte completa: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — **32 passed, 0 failed, 0 blocked**.
 
 | # | Verificação | Resultado |
 |---:|---|---|
 | 1 | Período alterado na Visão Geral refletido no Dashboard | PASS |
 | 2 | Período alterado no Dashboard refletido na Visão Geral | PASS |
-| 3 | Conta alterada em uma experiência refletida na outra | PASS |
+| 3 | Conta alterada em uma experiência refletida na outra; entradas, saídas e resultado filtrados | PASS |
 | 4 | Período personalizado mantém datas corretas | PASS |
-| 5 | Comparação usa intervalo anterior equivalente | PASS |
-| 6 | Comparativo mensal independente do período | PASS |
-| 7 | Score não muda ao selecionar outra conta | PASS |
-| 8 | Patrimônio e reserva permanecem globais | PASS |
-| 9 | Alternância não perde estado dos filtros | PASS |
-| 10 | Início permanece funcional e sem regressões | PASS |
+| 5 | Comparação de 7 dias usa intervalo anterior equivalente | PASS |
+| 6 | Comparação de 3 meses com duração equivalente | PASS |
+| 7 | Comparação de 6 meses com duração equivalente | PASS |
+| 8 | Comparação de 1 ano com duração equivalente | PASS |
+| 9 | Comparação personalizada com duração equivalente | PASS |
+| 10 | Ausência de lacuna e sobreposição entre intervalos | PASS |
+| 11 | Comparativo mensal independente do período | PASS |
+| 12 | Rótulos coerentes com o período selecionado | PASS |
+| 13 | Score exibido na Visão Geral igual ao do Dashboard | PASS |
+| 14 | Score global inalterado ao trocar conta | PASS |
+| 15 | Score indisponível sem dados suficientes | PASS |
+| 16 | Cinco métricas de saúde inalteradas ao trocar conta | PASS |
+| 17 | Alternância não perde estado dos filtros | PASS |
+| 18 | Início permanece funcional e sem regressões | PASS |
 | — | Setup QA | PASS |
 
 ### Suíte smoke completa
 
-Run final: `local-299056d9-b355-4564-8c1f-b42fef412d18` — **24 passed, 0 failed**.
+Run final: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — **32 passed**.
 
-- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e o spec novo.
+- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e os 18 testes funcionais do spec novo.
+- A expectativa de rótulos em `inicio.spec.js` foi atualizada para “Entradas no período” e “Saídas no período”; nenhum código da Início foi alterado.
 - QA efêmera criada; 11 documentos Firestore limpos; conta Auth excluída.
-- `CLEANUP_WARNING` registrado por aviso de identidade de run interrompida anteriormente; não há falha de teste.
 
 ### Validações adicionais
 

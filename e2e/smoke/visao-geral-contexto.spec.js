@@ -44,8 +44,8 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     await app.openTab(page, tab);
   }
 
-  async function instalarFixture(page) {
-    return page.evaluate(() => {
+  async function instalarFixture(page, options = {}) {
+    return page.evaluate((options) => {
       if (!window.__vgContextOriginalState) {
         window.__vgContextOriginalState = {
           entries: entries.slice(),
@@ -87,11 +87,12 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
         customStart: '',
         customEnd: '',
       });
+      if (options.vazio) entries = [];
       if (typeof window.LivroCaixaDashboard?.refreshAll === 'function') {
         window.LivroCaixaDashboard.refreshAll();
       }
       return { today, previousDay: shift(-7), previousStart: shift(-13), oldDay: shift(-400) };
-    });
+    }, options);
   }
 
   async function snapshot(page) {
@@ -109,6 +110,16 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
         delta: (el.querySelector('.dash-delta')?.textContent || '').trim(),
       }));
       const reserve = (s.health || []).find((row) => row.label === 'Reserva financeira');
+      const overviewHealthText = (document.querySelector('#advancedDashboard .dashboard-health-card')?.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const overviewScoreMatch = /score\s+(\d+)\/100/.exec(overviewHealthText);
+      const health = Object.fromEntries((s.health || []).map((row) => [row.label, row.value]));
+      const labels = [...document.querySelectorAll('#advancedDashboard .dashboard-metrics > div small')]
+        .map((el) => (el.textContent || '').trim());
+      const categoryCopy = (document.querySelector('#advancedDashboard .dashboard-income-cats .dashboard-trend-head span')?.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
       return {
         filters: { ...dashFilters },
         period: { ...s.period },
@@ -119,6 +130,12 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
         result: s.result,
         patrimony: s.patrimony.current,
         score: s.score ? s.score.value : null,
+        health,
+        overviewScore: overviewScoreMatch ? Number(overviewScoreMatch[1]) : null,
+        overviewHealthText,
+        dashScore: Number(document.querySelector('#dashContent .dash-health-section .dashboard-health-icon')?.textContent || '') || null,
+        labels,
+        categoryCopy,
         reserve: reserve ? reserve.value : null,
         monthComparison: {
           currentLabel: s.monthComparison?.currentLabel,
@@ -152,6 +169,25 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     });
   }
 
+  function daysBetween(start, end) {
+    const inicio = new Date(`${start}T00:00:00Z`);
+    const fim = new Date(`${end}T00:00:00Z`);
+    return Math.round((fim - inicio) / 86400000) + 1;
+  }
+
+  function shiftISO(iso, days) {
+    const data = new Date(`${iso}T00:00:00Z`);
+    data.setUTCDate(data.getUTCDate() + days);
+    return data.toISOString().slice(0, 10);
+  }
+
+  function expectIntervaloEquivalente(snap) {
+    const atual = daysBetween(snap.period.start, snap.period.end);
+    const anterior = daysBetween(snap.period.previous.start, snap.period.previous.end);
+    expect(anterior).toBe(atual);
+    expect(snap.period.previous.end).toBe(shiftISO(snap.period.start, -1));
+  }
+
   test('período alterado na Visão Geral é refletido no Dashboard', async ({ page }) => {
     await abrir(page, 'dashboard');
     await instalarFixture(page);
@@ -174,7 +210,7 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     expect(snap.overview.periodKey).toBe('3m');
     expect(snap.overview.badge).toContain('3 meses');
     expect(snap.income).toBe(350);
-    expect(snap.overview.metrics.find((metric) => metric.label === 'Entradas no mês')?.value).toContain('350');
+    expect(snap.overview.metrics.find((metric) => metric.label === 'Entradas no período')?.value).toContain('350');
   });
 
   test('conta alterada em uma experiência é refletida na outra', async ({ page }) => {
@@ -187,6 +223,8 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     expect(snap.account.id).toBe('banco_a');
     expect(snap.overview.accountId).toBe('banco_a');
     expect(snap.income).toBe(100);
+    expect(snap.expense).toBe(40);
+    expect(snap.result).toBe(60);
 
     await page.selectOption('#dashAccountFilter', 'banco_b');
     await app.openTab(page, 'dashboard');
@@ -194,6 +232,8 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     expect(snap.account.id).toBe('banco_b');
     expect(snap.overview.accountId).toBe('banco_b');
     expect(snap.income).toBe(200);
+    expect(snap.expense).toBe(60);
+    expect(snap.result).toBe(140);
   });
 
   test('período personalizado mantém as datas selecionadas nas duas experiências', async ({ page }) => {
@@ -225,6 +265,50 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     expect(snap.period.previous.end).toBe(fixture.previousDay);
     expect(snap.overview.metrics.some((metric) => metric.delta !== '')).toBeTruthy();
     expect(snap.dash.kpis.some((kpi) => kpi.delta !== '')).toBeTruthy();
+    expectIntervaloEquivalente(snap);
+  });
+
+  test('comparação de 3 meses usa intervalo anterior de duração equivalente', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.click('[data-dash-period="3m"]');
+    expectIntervaloEquivalente(await snapshot(page));
+  });
+
+  test('comparação de 6 meses usa intervalo anterior de duração equivalente', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.click('[data-dash-period="6m"]');
+    expectIntervaloEquivalente(await snapshot(page));
+  });
+
+  test('comparação de 1 ano usa intervalo anterior de duração equivalente', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.click('[data-dash-period="1y"]');
+    expectIntervaloEquivalente(await snapshot(page));
+  });
+
+  test('comparação personalizada usa intervalo anterior de duração equivalente', async ({ page }) => {
+    await abrir(page, 'dash');
+    const fixture = await instalarFixture(page);
+    await page.click('#dashCustomPeriodBtn');
+    await page.fill('#customPeriodStart', fixture.previousDay);
+    await page.fill('#customPeriodEnd', fixture.today);
+    await page.evaluate(() => window.applyCustomPeriod());
+    expectIntervaloEquivalente(await snapshot(page));
+  });
+
+  test('intervalos comparados não têm lacuna nem sobreposição', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    for (const period of ['3m', '6m', '1y']) {
+      await page.click(`[data-dash-period="${period}"]`);
+      const snap = await snapshot(page);
+      expect(snap.period.previous.end).toBe(shiftISO(snap.period.start, -1));
+      expect(snap.period.previous.start < snap.period.previous.end).toBeTruthy();
+      expect(snap.period.start < snap.period.end).toBeTruthy();
+    }
   });
 
   test('comparativo mensal permanece independente do período selecionado', async ({ page }) => {
@@ -240,26 +324,79 @@ test.describe('C6-VISAOGERAL-02 — contexto único de período, conta e compara
     expect(longo.filters.period).toBe('1y');
   });
 
-  test('score não muda apenas pela seleção de conta', async ({ page }) => {
+  test('rótulos da Visão Geral acompanham o período selecionado', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await page.click('[data-dash-period="7d"]');
+    await app.openTab(page, 'dashboard');
+    const snap = await snapshot(page);
+    expect(snap.labels).toContain('Entradas no período');
+    expect(snap.labels).toContain('Saídas no período');
+    expect(snap.categoryCopy).toContain('período');
+    expect(snap.labels).not.toContain('Entradas no mês');
+    expect(snap.labels).not.toContain('Saídas no mês');
+  });
+
+  test('score exibido na Visão Geral é igual ao score exibido no Dashboard', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page);
+    await app.openTab(page, 'dashboard');
+    const visao = await snapshot(page);
+    await app.openTab(page, 'dash');
+    const dash = await snapshot(page);
+    expect(visao.overviewScore).not.toBeNull();
+    expect(dash.dashScore).not.toBeNull();
+    expect(visao.overviewScore).toBe(dash.dashScore);
+    expect(visao.score).toBe(visao.overviewScore);
+    expect(dash.score).toBe(dash.dashScore);
+  });
+
+  test('score global não muda ao trocar de conta', async ({ page }) => {
     await abrir(page, 'dash');
     await instalarFixture(page);
     await page.selectOption('#dashAccountFilter', '');
     const todas = await snapshot(page);
     await page.selectOption('#dashAccountFilter', 'banco_a');
     const filtrada = await snapshot(page);
+    expect(todas.overviewScore).not.toBeNull();
+    expect(todas.dashScore).not.toBeNull();
     expect(filtrada.score).toBe(todas.score);
+    expect(filtrada.overviewScore).toBe(todas.overviewScore);
+    expect(filtrada.dashScore).toBe(todas.dashScore);
     expect(filtrada.income).not.toBe(todas.income);
   });
 
-  test('patrimônio e reserva permanecem globais', async ({ page }) => {
+  test('score fica indisponível quando não há dados suficientes', async ({ page }) => {
+    await abrir(page, 'dash');
+    await instalarFixture(page, { vazio: true });
+    const snap = await snapshot(page);
+    expect(snap.score).toBeNull();
+    expect(snap.overviewHealthText).not.toContain('score');
+    expect(snap.overviewScore).toBeNull();
+    expect(snap.dashScore).toBeNull();
+    expect(await page.evaluate(() => dashFinanceScore([]))).toBeNull();
+  });
+
+  test('as cinco métricas de saúde permanecem globais ao trocar de conta', async ({ page }) => {
     await abrir(page, 'dash');
     await instalarFixture(page);
     await page.selectOption('#dashAccountFilter', '');
     const todas = await snapshot(page);
     await page.selectOption('#dashAccountFilter', 'banco_a');
     const filtrada = await snapshot(page);
+    const esperadas = [
+      'Taxa de poupança',
+      'Despesas fixas / entradas',
+      'Comprometimento financeiro',
+      'Crescimento patrimonial',
+      'Reserva financeira',
+    ];
+    for (const label of esperadas) {
+      expect(todas.health[label]).toBeDefined();
+      expect(filtrada.health[label]).toBe(todas.health[label]);
+    }
     expect(filtrada.patrimony).toBe(todas.patrimony);
-    expect(filtrada.reserve).toBe(todas.reserve);
+    expect(filtrada.income).not.toBe(todas.income);
   });
 
   test('alternância entre as experiências não perde o estado dos filtros', async ({ page }) => {
