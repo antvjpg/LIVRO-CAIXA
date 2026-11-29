@@ -11,7 +11,7 @@ Esta pasta reúne auditorias, implementações, padrões, referências e especif
 | Área | O que encontro aqui |
 |---|---|
 | `arquitetura/` | Visão de como componentes e responsabilidades se relacionam (inclui `ia/` histórico) |
-| `auditorias/` | Diagnóstico, inspeção, achados, limitações e vereditos — inclui `autenticacao/`, `ia/`, `visual/` e o pacote `c4-v05-b/` (`navegacao/` fica reservada para auditorias futuras) |
+| `auditorias/` | Diagnóstico, inspeção, achados, limitações e vereditos — inclui `autenticacao/`, `ia/`, `visual/`, `c6-visaogeral/` e o pacote `c4-v05-b/` (`navegacao/` fica reservada para auditorias futuras) |
 | `design-system/` | Especificações, tokens e evolução visual (inclui `auth-overlay/`) |
 | `implementacoes/` | O que foi alterado, por quê, em quais arquivos e com quais testes — inclui `autenticacao/`, `ia/`, `navegacao/` e `correcoes/` |
 | `padroes/` | Metodologias, contratos e modelos reutilizáveis |
@@ -28,6 +28,8 @@ Não existe pasta `historico/`: temporalidade é informação de conteúdo, não
 | [`auditorias/autenticacao/AUDITORIA-ARQUITETURA-AUTH-PERSISTENCIA.md`](auditorias/autenticacao/AUDITORIA-ARQUITETURA-AUTH-PERSISTENCIA.md) | Diagnóstico de arquitetura, auth e persistência | Histórico (27/09/2026) | Auditoria / autenticação |
 | [`auditorias/ia/AUDITORIA-GROQ-EXCLUSIVA.md`](auditorias/ia/AUDITORIA-GROQ-EXCLUSIVA.md) | Diagnóstico de não exclusividade de provider | Histórico (02/11/2026) | Auditoria / IA |
 | [`auditorias/visual/AUDITORIA-VISUAL-MODAIS.md`](auditorias/visual/AUDITORIA-VISUAL-MODAIS.md) | Auditoria visual de modais em desktop | Histórico (19–25/10/2026) | Auditoria / visual |
+| [`auditorias/c6-visaogeral/C6-VISAOGERAL-01-INVENTARIO-FRONTEIRA.md`](auditorias/c6-visaogeral/C6-VISAOGERAL-01-INVENTARIO-FRONTEIRA.md) | Inventário funcional, renderizadores, filtros, matriz de integração e fronteira da Início | Corrente (`8d1c788`); aguardando revisão independente | Auditoria / C6 Visão Geral |
+| [`auditorias/c6-visaogeral/INDICE-EVIDENCIAS-C6-VISAOGERAL-01.md`](auditorias/c6-visaogeral/INDICE-EVIDENCIAS-C6-VISAOGERAL-01.md) | Comandos, afirmações e evidências estáticas do inventário C6-VISAOGERAL-01 | Corrente (`8d1c788`); aguardando revisão independente | Auditoria / evidências |
 | [`design-system/DOCUMENTACAO_VARIAVEIS_CSS.md`](design-system/DOCUMENTACAO_VARIAVEIS_CSS.md) | Inventário de tokens e regras de temas | Referência vigente (o código prevalece) | Design system |
 | [`design-system/ESPECIFICACAO-VISUAL.md`](design-system/ESPECIFICACAO-VISUAL.md) | Baseline visual por tela/tema/viewport e critérios de aceite | Proposta derivada da C.3 — aguardando aceite | Design system |
 | [`design-system/auth-overlay/AUTHOVERLAY-EVOLUCAO-VISUAL.md`](design-system/auth-overlay/AUTHOVERLAY-EVOLUCAO-VISUAL.md) | Histórico e referência visual do AuthOverlay | Histórico/referência (03/11/2026) | Design system |
