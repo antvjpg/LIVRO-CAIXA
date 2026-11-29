@@ -56,7 +56,7 @@ test.describe('Início — bloco de Orçamentos', () => {
         { id: 'cat_transp', name: 'Transporte' },
         { id: 'cat_educ', name: 'Educação' },
       ];
-      const nextBudgets = overrides.budgets === undefined
+      const baseBudgets = overrides.budgets === undefined
         ? [
             { id: 'bud_alim', categoryId: 'cat_alim', amount: 1000, month: cycle, updatedAt: '2026-01-01T00:00:00Z' },
             { id: 'bud_moradia', categoryId: 'cat_moradia', amount: 1500, month: cycle, updatedAt: '2026-01-01T00:00:00Z' },
@@ -64,6 +64,7 @@ test.describe('Início — bloco de Orçamentos', () => {
             { id: 'bud_educ', categoryId: 'cat_educ', amount: 2000, month: cycle, updatedAt: '2026-01-01T00:00:00Z' },
           ]
         : overrides.budgets;
+      const nextBudgets = baseBudgets.map(item => ({ ...item, month: item.month || cycle }));
       const nextEntries = overrides.entries === undefined
         ? [
             { id: 'e_alim', type: 'out', category: 'cat_alim', amount: spent.cat_alim ?? overrides.alimSpent ?? 1050, date: start },
@@ -127,7 +128,7 @@ test.describe('Início — bloco de Orçamentos', () => {
     expect(snap.status).toBe('Limite excedido');
     expect(snap.totalTrack.realPercent).toBe('53.40');
     expect(snap.totalTrack.ariaLabel).toBe('Utilização geral do orçamento');
-    expect(snap.values).toEqual(['R$ 2.670,00', 'R$ 5.000,00', 'R$ 2.330,00']);
+    expect(snap.values).toEqual(['R$ 2.670,00', 'R$ 5.000,00', 'R$ 2.330,00']);
 
     expect(snap.categories.map((row) => row.name)).toEqual(['Alimentação', 'Moradia', 'Transporte']);
     expect(snap.categories[0].percent).toBe('105%');
@@ -232,7 +233,7 @@ test.describe('Início — bloco de Orçamentos', () => {
       spent: { cat_alim: 500 },
     });
     let snap = await snapshot(page);
-    expect(snap.values[1]).toBe('R$ 1.000,00');
+    expect(snap.values[1]).toBe('R$ 1.000,00');
     expect(snap.percent).toBe('50%');
 
     await injetar(page, {
@@ -251,7 +252,7 @@ test.describe('Início — bloco de Orçamentos', () => {
       spent: { cat_alim: 400 },
     });
     snap = await snapshot(page);
-    expect(snap.values[1]).toBe('R$ 800,00');
+    expect(snap.values[1]).toBe('R$ 800,00');
     expect(snap.percent).toBe('50%');
   });
 

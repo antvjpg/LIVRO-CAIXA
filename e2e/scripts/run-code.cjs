@@ -82,7 +82,8 @@ function runNodeScript(args, env) {
 }
 
 function runPlaywright(playArgs, env) {
-  return spawnSync('npx', ['playwright', 'test', ...playArgs], {
+  const cli = path.join(REPO_ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
+  return spawnSync(process.execPath, [cli, 'test', ...playArgs], {
     stdio: 'inherit',
     cwd: REPO_ROOT,
     env,

@@ -5,8 +5,9 @@
    Porém o Chromium headless SIM funciona no Termux:
      chromium-browser --headless=new --no-sandbox --screenshot=out.png URL
      chromium-browser --headless=new --no-sandbox --remote-debugging-port=9222
-   Para auditoria visual no Termux, usar CDP direto (ver e2e/visual/audit-categorias.mjs)
-   em vez de Playwright. */
+    Para auditoria visual no Termux, usar CDP direto (ver e2e/visual/audit-categorias.mjs)
+    em vez de Playwright. Para executar o C.O.D.E. localmente com o Chromium do sistema,
+    definir CODE_CHROMIUM_PATH e PLAYWRIGHT_BROWSERS_PATH. */
 const { defineConfig } = require('@playwright/test');
 
 const PORT = Number(process.env.CODE_PORT || 8000);
@@ -35,6 +36,9 @@ module.exports = defineConfig({
   ],
   use: {
     baseURL,
+    launchOptions: process.env.CODE_CHROMIUM_PATH
+      ? { executablePath: process.env.CODE_CHROMIUM_PATH, args: ['--no-sandbox'] }
+      : {},
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
     trace: 'retain-on-failure',

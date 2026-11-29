@@ -30,6 +30,7 @@ Este diretório concentra **artefatos de auditoria, validação, evidência e ra
 | `c6-6/` | Cascata CSS: ressalvas R01/R02/R03, evidências CDP e levantamento de `.md` para renomear/mesclar. |
 | `c6-8/` | Cobertura E2E do FAB global na Início. |
 | `c6-9/` | Validação dinâmica de teclado/ARIA do gráfico; inclui `c9-resultados-v1.json` preservado e script CDP reproduzível. |
+| `c6-final/` | Dossiê de fechamento consolidado: auditoria final, matriz de aceite, índice de evidências e relatório da run C.O.D.E. 2026-11-28. |
 
 ### Coletas e validações anteriores
 

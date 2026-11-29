@@ -263,6 +263,7 @@ test.describe('Início — navegação e renderização', () => {
       expect(stripSnapshot.localTotal).toBe(stripSnapshot.expectedTotal);
     }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     const compositionSnapshot = await page.evaluate(() => {
       const labels = Array.from(document.querySelectorAll('#balanceStrip > .balance-card .label'));
       return {
@@ -284,7 +285,7 @@ test.describe('Início — navegação e renderização', () => {
         deltaText: (document.querySelector('main > .inicio-patrimonio .inicio-patrimonio-delta')?.textContent || '').trim(),
         titleSizes: {
           patrimonio: getComputedStyle(document.querySelector('main > .inicio-patrimonio .label')).fontSize,
-          evolucao: getComputedStyle(document.querySelector('main > .inicio-patrimony-evolution-head .label')).fontSize,
+          evolucao: getComputedStyle(document.querySelector('main > .inicio-patrimony-evolution .inicio-patrimony-evolution-head .label')).fontSize,
           saude: getComputedStyle(document.querySelector('#viewInicio .advanced-dashboard-card .label')).fontSize,
         },
         periodOptions: Array.from(document.querySelectorAll('#inicioPeriodSelect option')).map((el) => el.value),
@@ -311,6 +312,7 @@ test.describe('Início — navegação e renderização', () => {
     for (const whiteSpace of compositionSnapshot.navWhiteSpace) {
       expect(whiteSpace).toBe('nowrap');
     }
+    await page.setViewportSize({ width: 1280, height: 720 });
 
     const layoutSnapshot = await page.evaluate(() => {
       const rect = (selector) => {
@@ -345,6 +347,7 @@ test.describe('Início — navegação e renderização', () => {
     expect(layoutSnapshot.resumoFluxoText).toBe(false);
     expect(layoutSnapshot.breakdownCollapsed).toBe(true);
 
+    await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
     await ensureSparkVisible();
     await expect.poll(async () => (await chartSnapshot()).inicio).toBe(true);
     expect((await chartSnapshot()).strip).toBe(false);
