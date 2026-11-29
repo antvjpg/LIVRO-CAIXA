@@ -6,6 +6,7 @@
 **Código-base original:** `13e06b4`.
 **Implementação auditada:** `3462208`.
 **Correções da primeira auditoria:** `3b408bd`.
+**Correções da segunda auditoria:** `1b4af7c`.
 **Documentação anterior:** `90e9b97`.
 **Metodologia aplicada:** [`METODOLOGIA-C6-VISAOGERAL-02.md`](METODOLOGIA-C6-VISAOGERAL-02.md).
 **Evidências:** [`EVIDENCIAS-C6-VISAOGERAL-02.md`](EVIDENCIAS-C6-VISAOGERAL-02.md).
@@ -73,6 +74,17 @@ A segunda auditoria, sobre `3b408bd`, aprovou os quatro achados anteriores e enc
 | AUD-06 | O cartão de saúde da Visão Geral ainda usava `overviewNet` (filtrado por conta) para classificar o estado, enquanto o score era global. | A classificação agora vem do próprio score global (`overviewScore.label`). O alerta de fluxo negativo da conta selecionada foi mantido como texto separado, identificado como “período e conta selecionada” e com aviso de que não altera a classificação global. |
 
 Nenhuma dessas mudanças alterou fórmula, pesos, limites ou a Início. O score legado e os componentes da Início permanecem intactos.
+
+## 1.4 Últimos ajustes — AUD-07 e AUD-08
+
+A auditoria de `1b4af7c` aprovou AUD-05 e a parte principal de AUD-06, mas encontrou dois pontos de apresentação:
+
+| ID | Achado | Correção aplicada |
+|---|---|---|
+| AUD-07 | Com score indisponível, a Visão Geral informava o estado, mas o Dashboard omitia o cartão. | `renderDashHealth()` passou a exibir, no mesmo cartão de saúde, o estado “Score de saúde · indisponível”, com a mensagem “Sem dados suficientes para calcular o score. Registre movimentações para ver sua saúde financeira.” Nenhuma nota numérica ou classificação foi inventada. |
+| AUD-08 | O alerta de fluxo dizia “conta selecionada” mesmo quando o filtro era “Todas as contas”. | O texto agora distingue os escopos: “No período, na conta [nome]...” ou “No período, considerando todas as contas...”. O cálculo do fluxo não foi alterado. |
+
+Essas mudanças não tocaram a fórmula do score, os cinco componentes, os pesos, os limites, os filtros nem a Início.
 
 ## 2. Arquivos alterados
 
@@ -162,7 +174,10 @@ Run direcionado corrigido: `local-f8ff6ea7-a939-457b-a1b9-647c7554daab` — 2 pa
 Run da primeira rodada corrigida: `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` — 32 passed.
 Run da suíte nova com AUD-05/06: `local-da069254-b10b-4f0c-b154-aaff7fe6e7ae` — 23 passed, 1 failed por texto “conta selecionados” no alerta contextual.
 Run direcionado do texto corrigido: `local-17c17257-ed93-48b2-a563-043fd463f83f` — 2 passed.
-Run final da suíte completa: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — **37 passed, 0 failed, 0 blocked**.
+Run da suíte completa anterior: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — 37 passed.
+Run focado de AUD-07/AUD-08: `local-58153a92-6c6f-4b7e-8b08-6e280dc493c2` — 6 passed.
+Run do spec novo após AUD-07/08: `local-ffc2f430-3bba-4052-9404-9a77ddc47750` — 26 passed.
+Run final da suíte completa: `local-234f4808-bbe6-42d1-8d77-d4ccc98575de` — **39 passed, 0 failed, 0 blocked**.
 
 | # | Verificação | Resultado |
 |---:|---|---|
@@ -180,7 +195,7 @@ Run final da suíte completa: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — *
 | 12 | Rótulos coerentes com o período selecionado | PASS |
 | 13 | Score exibido na Visão Geral igual ao do Dashboard | PASS |
 | 14 | Score global inalterado ao trocar conta | PASS |
-| 15 | Score indisponível sem dados suficientes | PASS |
+| 15 | Score indisponível é comunicado nas duas telas, sem nota fictícia | PASS |
 | 16 | Cinco métricas de saúde inalteradas ao trocar conta | PASS |
 | 17 | Alternância não perde estado dos filtros | PASS |
 | 18 | Início permanece funcional e sem regressões | PASS |
@@ -189,13 +204,15 @@ Run final da suíte completa: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — *
 | 21 | Score e classificação coerentes entre Visão Geral e Dashboard | PASS |
 | 22 | Fluxo negativo de uma conta não altera a classificação global | PASS |
 | 23 | Alerta contextual de fluxo muda com a conta e está identificado | PASS |
+| 24 | Score disponível continua normal nas duas telas | PASS |
+| 25 | Fluxo negativo com todas as contas é identificado como agregado | PASS |
 | — | Setup QA | PASS |
 
 ### Suíte smoke completa
 
-Run final: `local-82a82cf0-1e15-4a30-9f24-038343348c45` — **37 passed**.
+Run final: `local-234f4808-bbe6-42d1-8d77-d4ccc98575de` — **39 passed**.
 
-- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e os 23 testes funcionais do spec novo.
+- Inclui `inicio.spec.js`, `inicio-orcamentos.spec.js`, `smoke.spec.js`, `auth-diagnostic.spec.js` e os 25 testes funcionais do spec novo.
 - A expectativa de rótulos em `inicio.spec.js` foi atualizada para “Entradas no período” e “Saídas no período”; nenhum código da Início foi alterado.
 - QA efêmera criada; 11 documentos Firestore limpos; conta Auth excluída.
 

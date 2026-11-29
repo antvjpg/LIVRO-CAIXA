@@ -228,3 +228,13 @@ A segunda auditoria aprovou os pontos anteriores e exigiu dois ajustes de comuni
 3. **Alerta separado:** quando a conta selecionada tem fluxo negativo, o aviso continua visível, mas com texto próprio e explicação de que não muda a classificação global.
 4. **Início preservada:** o score legado, os textos e os hosts da Início não foram alterados.
 5. **Verificação:** cinco testes novos foram acrescentados; a suíte final teve 37 testes aprovados, sem C.O.D.E. consolidado.
+
+## 14. Última rodada — AUD-07 e AUD-08
+
+A auditoria de `1b4af7c` aprovou os pontos anteriores e exigiu apenas dois ajustes de apresentação:
+
+1. **AUD-07:** o Dashboard passou a mostrar explicitamente o estado de score indisponível no mesmo cartão de saúde, sem número ou classificação inventada.
+2. **AUD-08:** o alerta de fluxo passou a distinguir conta específica de “todas as contas”.
+3. **Verificação:** testes focados, spec novo e smoke completa foram executados localmente; a suíte final teve 39 testes aprovados.
+4. **Tutorial:** o procedimento local do C.O.D.E. no Termux foi documentado em [`docs/padroes/TUTORIAL-CODE-LOCAL-TERMUX.md`](../../padroes/TUTORIAL-CODE-LOCAL-TERMUX.md).
+5. **Escopo preservado:** nenhuma fórmula, peso, limite, filtro ou comportamento da Início foi alterado.

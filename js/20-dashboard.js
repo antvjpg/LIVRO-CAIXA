@@ -129,8 +129,11 @@
           icon: overviewScore.tone === 'positive' ? '✓' : overviewScore.tone === 'neutral' ? '○' : '!',
         }
       : { label: 'Sem dados suficientes', detail: 'Registre movimentações para ver sua saúde financeira.', tone: 'neutral', icon: '○' };
+    const overviewFlowScope = overviewSummary.account.id
+      ? `na conta ${escapeHTML(overviewSummary.account.label)}`
+      : 'considerando todas as contas';
     const overviewFlowNote = overviewNet < 0
-      ? `<p class="dashboard-footnote dashboard-flow-note">Fluxo do período e da conta selecionada: saídas superaram entradas em ${fmt(Math.abs(overviewNet))}. Esta informação não altera a classificação global de saúde.</p>`
+      ? `<p class="dashboard-footnote dashboard-flow-note">No período, ${overviewFlowScope}, as saídas superaram as entradas em ${fmt(Math.abs(overviewNet))}. Esta informação não altera a classificação global de saúde.</p>`
       : '';
     const visaoScoreParts = [];
     if (monthIncome > 0) visaoScoreParts.push(dashClampPct((monthNet / monthIncome) * 100, 20));
@@ -1706,7 +1709,7 @@
 
     const score = s.score
       ? `<div class="dashboard-health-card ${s.score.tone}"><span class="dashboard-health-icon">${s.score.value}</span><div><strong>Score de saúde · 0 a 100</strong><small>Média de ${s.score.components} indicador(es): taxa de poupança, despesas fixas, comprometimento financeiro, evolução patrimonial e atrasos. Quanto maior, melhor.</small></div><b>${escapeHTML(s.score.label)}</b></div>`
-      : '';
+      : `<div class="dashboard-health-card neutral"><span class="dashboard-health-icon">○</span><div><strong>Score de saúde · indisponível</strong><small>Sem dados suficientes para calcular o score. Registre movimentações para ver sua saúde financeira.</small></div><b>Sem dados suficientes</b></div>`;
 
     return `
       <section class="dash-section dash-health-section" aria-labelledby="dashSec6">

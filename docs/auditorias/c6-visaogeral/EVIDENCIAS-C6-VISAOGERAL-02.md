@@ -3,6 +3,7 @@
 **Objeto:** provar, de forma reproduzível, o que foi implementado e testado na integração entre Visão Geral e Dashboard.
 **Implementação auditada:** `3462208b49c744defb47dfcc3f6b10fa15b31a54`.
 **Correções da primeira auditoria:** `3b408bdc3004c09d7ce4b50827149feb624cb12d`.
+**Correções da segunda auditoria:** `1b4af7c48d3dbfbad1d95258f757390aebf1e9fc`.
 **Documentação anterior:** `90e9b9701996b759063ddaaabc1d28a5fdf7137e`.
 **Código-base original:** `13e06b4bca4574b33a18b734edc728974bda4e62`.
 **Data:** 2026-11-28.
@@ -84,6 +85,9 @@ Runs registrados:
 | `local-b2e3fa91-2f9e-4b19-91e3-700ea1aa7b2a` | 32 passed | Primeira rodada corrigida, antes de AUD-05/06. |
 | `local-da069254-b10b-4f0c-b154-aaff7fe6e7ae` | 23 passed, 1 failed | Suíte com AUD-05/06; falha por texto “conta selecionados”. |
 | `local-17c17257-ed93-48b2-a563-043fd463f83f` | 2 passed | Teste direcionado após ajuste do texto. |
+| `local-82a82cf0-1e15-4a30-9f24-038343348c45` | 37 passed | Suíte completa antes de AUD-07/08. |
+| `local-58153a92-6c6f-4b7e-8b08-6e280dc493c2` | 6 passed | Foco em AUD-07/AUD-08. |
+| `local-ffc2f430-3bba-4052-9404-9a77ddc47750` | 26 passed | Spec novo após AUD-07/08. |
 
 ### 3.5 Suíte smoke completa
 
@@ -93,14 +97,14 @@ CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
 npm run code:smoke
 ```
 
-Run final: `local-82a82cf0-1e15-4a30-9f24-038343348c45`.
-Resultado: **37 passed, 0 failed, 0 blocked**.
+Run final: `local-234f4808-bbe6-42d1-8d77-d4ccc98575de`.
+Resultado: **39 passed, 0 failed, 0 blocked**.
 
 Saída resumida observada:
 
 ```text
 QA CREATED=SIM | FIRESTORE=PASS | AUTH=PASS
-37 passed (6.5m)
+39 passed (8.9m)
 ```
 
 Não houve `CLEANUP_WARNING` na run final. A conta QA foi excluída e 11 documentos Firestore foram limpos.
@@ -123,7 +127,7 @@ Não houve `CLEANUP_WARNING` na run final. A conta QA foi excluída e 11 documen
 | 12 | Rótulos coerentes | Visão Geral mostra “Entradas no período” e “Saídas no período”. |
 | 13 | Score exibido igual | Visão Geral e Dashboard mostram o mesmo valor de score. |
 | 14 | Score global | Trocar conta não muda score interno nem exibido. |
-| 15 | Score indisponível | Sem entradas e sem base financeira, score é `null` e nenhum número aparece. |
+| 15 | Score indisponível coerente | As duas telas dizem “Sem dados suficientes” e não mostram nota fictícia. |
 | 16 | Saúde global | As cinco métricas de saúde não mudam ao trocar conta. |
 | 17 | Alternância preserva estado | `dashFilters` continua `{period:'6m', account:'banco_b', compare:false}`. |
 | 18 | Início sem regressão | Hosts e textos da Início permanecem idênticos. |
@@ -132,6 +136,8 @@ Não houve `CLEANUP_WARNING` na run final. A conta QA foi excluída e 11 documen
 | 21 | Score e classificação coerentes | Valor e rótulo global iguais entre as duas telas. |
 | 22 | Fluxo negativo isolado | Conta negativa não altera classificação global. |
 | 23 | Alerta contextual | Texto muda com a conta e diz que não altera a classificação global. |
+| 24 | Score disponível | Com dados suficientes, o score volta a aparecer normalmente nas duas telas. |
+| 25 | Alerta agregado | Com todas as contas, o texto diz explicitamente “considerando todas as contas”. |
 
 ## 5. Artefatos gerados
 
@@ -157,8 +163,9 @@ Não há screenshot “antes/depois” porque a mudança foi funcional, não um 
 | Saúde global | `js/20-dashboard.js:916` e `:1216` — `dashHealthRows()` recebe `globalFlow` para as cinco métricas. |
 | Score global | `js/20-dashboard.js:1161-1162` — `globalFlow` e `dashScoreComponents()`. |
 | Classificação global da Visão Geral | `js/20-dashboard.js:124` — vem de `overviewScore.label`. |
-| Alerta contextual de fluxo | `js/20-dashboard.js:132` e `:254` — texto separado, identificado como período/conta e sem alterar a classificação. |
-| Ajuda do score | `js/20-dashboard.js:1708` — cinco componentes efetivos. |
+| Alerta contextual de fluxo | `js/20-dashboard.js:132-135` e `:254` — distingue conta específica de “todas as contas” e não altera a classificação. |
+| Score indisponível no Dashboard | `js/20-dashboard.js:1712` — cartão de saúde com estado “indisponível”, sem nota fictícia. |
+| Ajuda do score | `js/20-dashboard.js:1711` — cinco componentes efetivos. |
 | Score exibido na Visão Geral | `js/20-dashboard.js:254` — usa `overviewScore.value` e `overviewScore.label`. |
 | Visão Geral contextual | `js/20-dashboard.js:97` e `:254` — `overviewSummary` e atributos `data-period-key`/`data-account-id`. |
 | Re-render coordenado | `js/99-init.js:779` — `renderDashboardViews()`. |
