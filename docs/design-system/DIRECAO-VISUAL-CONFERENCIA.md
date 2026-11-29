@@ -9,6 +9,8 @@
 
 A direção visual reescrita é compatível com a arquitetura atual como documento conceitual. Ela foi ajustada para descrever tokens, temas, fontes, ícones e critérios concretos. Ainda existem divergências entre o texto conceitual e o estado real do repositório; elas estão listadas abaixo.
 
+Após a revisão independente de `6b57fa4`, o documento central também foi ajustado em três pontos: autoridade da direção vs. código, critério único de validação por temas e separação explícita entre direção visual, Design System e conferência.
+
 Nenhuma dessas divergências foi corrigida no código. A recomendação é tratá-las como decisões de governança visual antes de aprovar a versão final da direção.
 
 ## 2. Divergências

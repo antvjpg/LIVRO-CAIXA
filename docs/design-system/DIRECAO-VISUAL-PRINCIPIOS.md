@@ -14,7 +14,9 @@ Documento central de orientação visual e experiência.
   - [`ESPECIFICACAO-NAVEGACAO.md`](../arquitetura/navegacao/ESPECIFICACAO-NAVEGACAO.md)
   - [`GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md`](../padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md)
 
-> Este documento descreve **como a interface deve se comportar visualmente** e onde essa regra se apoia no código atual. Ele não inventa tokens, componentes ou temas. Quando houver conflito entre este texto e o código, o código prevalece e a divergência deve ser registrada.
+> Este documento descreve **como a interface deve se comportar visualmente**. Os valores de tokens, nomes de arquivos e seletores citados são um retrato da implementação observada em `9390038`, usado para rastreabilidade — não são decisões visuais definitivas.
+>
+> **Autoridade:** o código prevalece como evidência do que está implementado hoje. A direção visual aprovada prevalece como orientação para novas implementações. Divergências devem ser registradas e resolvidas explicitamente; não são decididas automaticamente pelo código.
 
 ---
 
@@ -42,7 +44,17 @@ Não define:
 - requisitos funcionais específicos de cada aba;
 - veredito de auditoria visual.
 
-### 1.3 Como usar
+### 1.3 Como ler os valores técnicos
+
+Os valores de tokens, a ordem dos CSS, os nomes de classes e as referências a arquivos aparecem para responder “onde isso está hoje?”. Eles permitem conferir a direção visual contra a implementação, mas não transformam este documento em uma especificação técnica.
+
+- **Direção visual:** o que o produto deve transmitir e quais princípios deve respeitar.
+- **Design System:** como esses princípios são implementados em tokens e componentes.
+- **Conferência:** o que existe atualmente e onde há divergências (`DIRECAO-VISUAL-CONFERENCIA.md`).
+
+Se um valor citado mudar no código, a direção visual não muda automaticamente. A mudança de valor precisa ser avaliada como decisão de design.
+
+### 1.4 Como usar
 
 Antes de alterar uma tela:
 
@@ -50,7 +62,7 @@ Antes de alterar uma tela:
 2. Verifique os componentes e tokens já existentes.
 3. Aplique as regras deste documento.
 4. Registre a evidência visual antes e depois.
-5. Compare com o baseline vigente e com os dez temas.
+5. Compare com o baseline vigente e com os temas aplicáveis conforme a seção 2.3.
 
 Uma exceção precisa de justificativa escrita e aprovação explícita.
 
@@ -101,7 +113,15 @@ Existem dez temas: cinco claros e cinco escuros (`DOCUMENTACAO_VARIAVEIS_CSS.md:
 
 O tema escuro 3 é a base de `body.dark-mode`; os demais temas escuros sobrescrevem apenas parte dos tokens (`DOCUMENTACAO_VARIAVEIS_CSS.md:398-410`).
 
-Regra de validação: uma alteração visual precisa ser conferida nos dez temas, não apenas no tema claro padrão.
+Regra única de validação por temas:
+
+| Tipo de mudança | Temas obrigatórios | Modos |
+|---|---|---|
+| Componente localizado | temas afetados pelo componente | claro e escuro |
+| Tokens globais | dez temas | claro e escuro |
+| Tipografia, superfícies ou contraste com impacto transversal | dez temas | claro e escuro |
+
+Não existe atalho automático para “somente claro” ou “somente tema padrão”. Quando a mudança é local, os temas afetados são definidos antes da implementação e registrados no plano de validação.
 
 ### 2.4 Tipografia
 
@@ -362,12 +382,19 @@ Regras:
 
 ### 6.4 Validação obrigatória
 
-Uma mudança visual só é aprovada quando observada em:
+A validação segue a regra única da seção 2.3:
 
-- 390×844, claro e escuro;
-- 1440×900, claro e escuro;
-- pelo menos os temas Oliva e Verde em cada modo;
-- preferencialmente os dez temas quando a mudança toca tokens globais.
+- **Mudança localizada em um componente:** validar nos temas afetados, sempre em claro e escuro.
+- **Mudança em tokens globais:** validar nos dez temas, em claro e escuro.
+- **Mudança em tipografia, superfícies ou contraste com impacto transversal:** validar nos dez temas, em claro e escuro.
+
+Em todos os casos, observar também:
+
+- 390×844;
+- 1440×900;
+- estado normal e estado vazio/indisponível quando aplicável.
+
+A definição dos temas afetados acontece antes da implementação e fica registrada como parte da evidência.
 
 ---
 
