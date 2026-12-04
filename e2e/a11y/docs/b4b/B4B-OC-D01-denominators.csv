@@ -1,0 +1,19 @@
+id,origem,universo,criterio_de_contagem,quantidade,observacoes
+D01-01,J1 recovered validation + historical request,J1 rows,count(J1 rows),212,R=212; current raw J1 unavailable; not PASS
+D01-02,J1 recovered validation + historical request,distinct check_id in J1,count(distinct check_id),113,C=113; current raw J1 unavailable; not PASS
+D01-03,formula + J1 recovered validation,references beyond first occurrence per check_id,E_global=R-C,99,E_global=99; separate from I and S; hypothesis of distinct denominators unless raw proves otherwise; not PASS
+D01-04,J1 recovered validation,check IDs shared by more than one rule/bucket,count(check_id with count(distinct(rule_id;bucket;check_id))>1),15,S=15; not equal E_global; not directory divergence; not PASS
+D01-05,F recovered validation + historical request,rule-level check list entries vs distinct within same rule,205+7=212,7,I=7; historical recovered; current raw F unavailable; I != E_global; I != S; not PASS
+D01-06,historical B4-B,historical internal repetition,unknown denominator,7,preserved historical; not forced; not reproduced current; BLOCKED; not PASS
+D01-07,J1 recovered validation,distinct rules in J1,count(distinct rule_id),105,105/105; no rule without checks; not PASS
+D01-08,J1 recovered validation,distinct evaluate_ref in J1,count(distinct evaluate_ref),96,not 113; not 212; not 228; not 102; not 107; not 167; not PASS
+D01-09,J1 recovered validation,non-empty after_ref in J1,count(after_ref non-empty),10,10 references; not 16 historical; not distinct IDs inference; separate D02; not PASS
+D01-10,J1 recovered validation,distinct after_ref in J1,count(distinct after_ref non-empty),10,10 IDs; not equal to reference count without per-row proof; separate D02; not PASS
+D01-11,F recovered validation,sum check_json_found in F,sum,212,not check_json_found==C; not PASS
+D01-12,F recovered validation,sum check_js_found in F,sum,228,not 212; not 113; not 167; not 102; not 107; not 205+7 inversion; not unique files; not PASS
+D01-13,axe-core v4.14.1 recovered static evidence,official total checks,count lib/checks JSON,121,8 unreferenced; not PASS
+D01-14,metadata-function-map recovered,total keys in generated map,count keys,167,107 evaluate + 10 after + 50 matches; not check count; separate D05; not PASS
+D01-15,J1 recovered validation,check_json_found=yes,count,212,not PASS
+D01-16,J1 recovered validation,check_js_found=yes,count,212,not PASS
+D01-17,raw source availability,raw J1 CSV,path check,0,CODE-A02R-J1-rule-check-matrix.csv absent at exact path current; no reconstruction; BLOCKED; not not-applicable; not unknown-to-not-applicable; not not-applicable-to-unknown; not not-applicable-to-NOT-RUN; not PASS
+D01-18,raw source availability,raw F CSV,path check,0,CODE-A02R-F-axe-core-4.14.1-rules-technical.csv absent at exact path current; no reconstruction; BLOCKED; not not-applicable; not unknown-to-not-applicable; not not-applicable-to-unknown; not not-applicable-to-NOT-RUN; not PASS
