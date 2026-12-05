@@ -250,6 +250,8 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Consequências:** (a) simples, mas não distingue múltiplas execuções; (b) exige persistência; (c) rastreável sem persistência.
 - **Recomendação técnica:** (c) como proposta.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Decisão do usuário (05/12/2026): C como proposta para a B5, com D como estado transitório.** Manter `requestId` agora; a B5 define a composição canônica `requestId + timestamp + commit + hash`, sem persistência. A alternativa B (IDs opacos persistidos) só se a B5 exigir histórico persistido. Nenhuma alteração de código nesta decisão.
+- **Registrado como:** `PROPOSTA B5` / estado transitório `requestId`. Não criar `executionId`/`evidenceId` na Alpha; não gerar IDs aleatórios; não incluir segredo/PII/QA UID; ausência de ID não vira `not-applicable`, `unknown` ou `PASS`.
 
 ### `B4C-P06` — Sanitização
 
