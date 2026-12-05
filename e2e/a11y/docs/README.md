@@ -6,7 +6,7 @@ Experimental C.O.D.E. Accessibility Audit module. Current scope is minimal Core 
 - `caller.cjs`: `runAlpha02(request, capability)`, thin Caller -> Core -> capability.
 - `adapters/fake-adapter.cjs`: `createFakeAdapter(outcome)`.
 - `tests/`: `node:test` + `node:assert/strict`.
-- `docs/architecture.md`, `docs/alpha-02.md`, `docs/traceability.md`, `docs/b4b/`.
+- `docs/architecture.md`, `docs/alpha-02.md`, `docs/traceability.md`, `docs/b4b/`, `docs/b4c/`, `docs/b4d/`.
 - Run: `node --test e2e/a11y/tests/*.test.cjs`.
 - Syntax: `node --check e2e/a11y/core/core.cjs`, `node --check e2e/a11y/caller.cjs`, `node --check e2e/a11y/adapters/fake-adapter.cjs`, `node --test`; `npm run code:syntax` only checks app `.js`, not `.cjs`.
 - No no-pass conversions; `executionStatus` never `PASS`; `completed` not `PASS`; `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS`.
