@@ -264,6 +264,8 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Fatos:** `not-applicable`, `notApplicable` e `inapplicable` são preservados como valores opacos (`caller.test.cjs:39-44`); não há normalização nem equivalência demonstrada.
 - **Encaminhamento:** B5 define o mapeamento canônico; nenhuma substituição foi feita.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Decisão do usuário (05/12/2026): A.** Preservar os nomes nativos agora, sem alteração de código, e definir na B5 a tabela de mapeamento canônico em campo explícito. Não adotar normalização na entrada (B) nem na saída (C).
+- **Registrado como:** `PROPOSTA B5`. Nenhuma forma vira `PASS`; `unknown` permanece `unknown`; `notApplicable`/`inapplicable` não são convertidos em `not-applicable`.
 
 ### `B4C-P08` — Testes
 
