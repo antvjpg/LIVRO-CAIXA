@@ -195,6 +195,102 @@ Nenhuma convenção formal de IDs foi aprovada; as propostas acima não são dec
 | `B4C-P07` | nomenclatura de estados | `caller.test.cjs:39-44` | B3-FIND-01/B5 | preservada | mapeamento canônico | B5 | sim |
 | `B4C-P08` | sem teste de `accessibility:undefined`/override/cleanup | `tests/*.cjs` | B4-C | lacuna | adicionar após decisão | B7 | não (teste futuro) |
 
+## Matriz de decisões B4-C (05/12/2026)
+
+Fatos observados nesta execução no código atual (`core.cjs`), sem alteração de código. Nenhuma decisão abaixo foi aplicada.
+
+### `B4C-P01` — `operationError.requestId`
+
+- **Questão:** quem gera e propaga o `requestId` do erro operacional.
+- **Fatos:** no retorno de capability, `operationError.requestId` sobrescreve o `requestId` do resultado (`R` → `OTHER`); em erro lançado, o override é ignorado (`R` / `R`).
+- **Alternativas:** (a) usar sempre o `requestId` da execução e preservar o valor da capability em `context`; (b) manter o valor da capability em campo próprio; (c) manter o comportamento atual e documentá-lo.
+- **Consequências:** (a) correlação estável; (b) preserva detalhe sem quebrar a correlação; (c) mantém ambiguidade entre os dois caminhos.
+- **Recomendação técnica:** (a), com teste para os dois caminhos.
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (representação final é da B5).
+
+### `B4C-P02` — `accessibility` com valor `undefined`
+
+- **Questão:** aceitar, normalizar ou rejeitar propriedade própria com `undefined`.
+- **Fatos:** retorno `{accessibility: undefined}` → `executionStatus=completed`, propriedade presente, `JSON.stringify` omite a chave; `null` é preservado; propriedade ausente é rejeitada (`invalidAccessibilityResult`); em exceção, `accessibility=undefined` produz `incomplete` (porque `undefined !== null`) enquanto ausência produz `failed`.
+- **Alternativas:** (a) rejeitar como resultado inválido; (b) normalizar para `null`; (c) omitir a chave.
+- **Consequências:** (a) mais estrito e consistente; (b) preserva a intenção de “sem resultado”; (c) confunde com ausência.
+- **Recomendação técnica:** (a) ou (b), com teste; a escolha é de schema.
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+
+### `B4C-P03` — `cleanupError` e `CLEANUP_WARNING`
+
+- **Questão:** onde preservar o resultado de cleanup.
+- **Fatos:** o Core não possui cleanup (`architecture.md`); `normalizeOperationError` copia somente `name`, `message`, `requestId`, `operation`, `context`, `originalCause`, `secondary`; `cleanupError`/`CLEANUP_WARNING` enviados pela capability são descartados.
+- **Alternativas:** (a) manter cleanup fora do Core e exigir reporte separado pelo caller/capability; (b) preservar os campos dentro de `operationError`; (c) estrutura separada de cleanup.
+- **Consequências:** (a) respeita B2-02/B3; (b) evita perda, mas pode misturar dimensões; (c) é a mais fiel ao contrato, porém amplia schema.
+- **Recomendação técnica:** (a) agora; representação em (c) definida na B5, política na B6.
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B6).
+
+### `B4C-P04` — `contractVersion`
+
+- **Questão:** validar `contractVersion` na Alpha.
+- **Fatos:** `runCore` não lê nem valida `contractVersion`; requisição com o campo é aceita e o campo não aparece na saída. B2-06 exige `contractVersion` explícito.
+- **Alternativas:** (a) implementar validação agora; (b) documentar a lacuna e tratar em B5/B7.
+- **Consequências:** (a) antecipa decisões de schema; (b) mantém a Alpha mínima com lacuna explícita.
+- **Recomendação técnica:** (b).
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B7).
+
+### `B4C-P05` — IDs de execução e evidência
+
+- **Questão:** como identificar execução e evidência.
+- **Fatos:** não existem `executionId` nem `evidenceId`; há `requestId` por invocação e o commit do repositório/motor separados.
+- **Alternativas:** (a) `requestId` apenas; (b) IDs opacos persistidos; (c) `requestId + timestamp + commit + hash`.
+- **Consequências:** (a) simples, mas não distingue múltiplas execuções; (b) exige persistência; (c) rastreável sem persistência.
+- **Recomendação técnica:** (c) como proposta.
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+
+### `B4C-P06` — Sanitização
+
+- **Fatos:** `context`, `originalCause` e `secondary` são propagados sem sanitização; podem conter dados sensíveis fornecidos pela capability. Sem testes.
+- **Encaminhamento:** B6 define a política; a B4-C apenas registra o risco.
+- **Status:** `ENCAMINHADO PARA B6`.
+
+### `B4C-P07` — Nomenclatura de estados
+
+- **Fatos:** `not-applicable`, `notApplicable` e `inapplicable` são preservados como valores opacos (`caller.test.cjs:39-44`); não há normalização nem equivalência demonstrada.
+- **Encaminhamento:** B5 define o mapeamento canônico; nenhuma substituição foi feita.
+- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+
+### `B4C-P08` — Testes
+
+- **Faltam cenários:** `requestId` nos dois caminhos; `accessibility: undefined`; `accessibility: null`; cleanup descartado; `contractVersion`; sanitização.
+- **Status:** `PENDENTE` até as decisões acima.
+
+### Estado da B4-C
+
+`AGUARDA DECISÃO` / `PARCIAL`. Nenhum schema foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
+
+## Separação das pendências (05/12/2026)
+
+### Exigem execução real do A11Y (axe/Playwright/Page/browser/runtime)
+
+- `P07/B3` — adaptador Playwright/axe real; `Playwright Unsupported platform: android`; sem `@axe-core/playwright` integrado.
+- Binding runtime do `metadata-function-map` no motor durante execução real.
+- Execução integrada do Core com `Page`/`BrowserContext`/CDP-C4 e evidência runtime por regra/check.
+- `Alpha-03` — avaliação e implementação; não autorizada.
+- `B4D-FIND-06` e a parte runtime de `B4D-FIND-03`.
+
+### Documentação (decisões/schema/histórico)
+
+- `B4C-P03`, `B4C-P04`, `B4C-P05`, `B4C-P06`, `B4C-P07`.
+- `B4D-FIND-04`, `B4D-FIND-10`, `B4D-FIND-11`, `B4D-FIND-05`, `B4D-FIND-09`.
+- `B4-B` D03/D04/D08/D09 preservados.
+- Parecer final da B4, aceite humano e commit/push (push não autorizado).
+
+### Testes (Node, sem browser)
+
+- `B4C-P01` (dois caminhos do `requestId`), `B4C-P02` (`undefined`/`null`/ausente), `B4C-P08` (cleanup, `contractVersion`, sanitização).
+- `B4D-FIND-07` cobertura `PARCIAL` apesar de `19/19` executados.
+
+### Já concluídos
+
+`D01`, `D02`, `after`, `D05`, `D06`, `P06` documental, renomeação `a11y`, revisão independente dos CSVs. Nenhuma categoria prova `PASS` contratual.
+
 ## Limitações desta prova
 
 - Demonstração não significa schema aprovado, runtime axe-core, Playwright, CDP/C4, Firebase/Firestore/Auth, produção, CI, `PASS`, `CONFIRMADO EM RUNTIME`, `APROVADA`, `REPROVADA`, `unknown→not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS`, `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`.
