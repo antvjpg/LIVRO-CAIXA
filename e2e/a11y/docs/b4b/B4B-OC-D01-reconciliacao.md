@@ -139,7 +139,7 @@ Fontes: J1 `/data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-J1-rule-check
 | evaluate_ref distintos | 96 | global |
 | after_ref | 16 referências / 10 IDs | J1 |
 
-### 9.2. Sete casos de repetição interna I
+### 9.2. Seis grupos de repetição interna I — total de sete repetições
 
 | # | rule_id | bucket | check_id | evaluate_ref | ocorrências | repetições | posições no J1 | implementação |
 |---|---|---|---|---|---|---|---|---|
