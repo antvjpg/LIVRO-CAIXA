@@ -1,19 +1,19 @@
 id,origem,universo,criterio_de_contagem,quantidade,observacoes
-D01-01,J1 recovered validation + historical request,J1 rows,count(J1 rows),212,R=212; current raw J1 unavailable; not PASS
-D01-02,J1 recovered validation + historical request,distinct check_id in J1,count(distinct check_id),113,C=113; current raw J1 unavailable; not PASS
-D01-03,formula + J1 recovered validation,references beyond first occurrence per check_id,E_global=R-C,99,E_global=99; separate from I and S; hypothesis of distinct denominators unless raw proves otherwise; not PASS
-D01-04,J1 recovered validation,check IDs shared by more than one rule/bucket,count(check_id with count(distinct(rule_id;bucket;check_id))>1),15,S=15; not equal E_global; not directory divergence; not PASS
-D01-05,F recovered validation + historical request,rule-level check list entries vs distinct within same rule,205+7=212,7,I=7; historical recovered; current raw F unavailable; I != E_global; I != S; not PASS
-D01-06,historical B4-B,historical internal repetition,unknown denominator,7,preserved historical; not forced; not reproduced current; BLOCKED; not PASS
-D01-07,J1 recovered validation,distinct rules in J1,count(distinct rule_id),105,105/105; no rule without checks; not PASS
-D01-08,J1 recovered validation,distinct evaluate_ref in J1,count(distinct evaluate_ref),96,not 113; not 212; not 228; not 102; not 107; not 167; not PASS
-D01-09,J1 recovered validation,non-empty after_ref in J1,count(after_ref non-empty),10,10 references; not 16 historical; not distinct IDs inference; separate D02; not PASS
-D01-10,J1 recovered validation,distinct after_ref in J1,count(distinct after_ref non-empty),10,10 IDs; not equal to reference count without per-row proof; separate D02; not PASS
-D01-11,F recovered validation,sum check_json_found in F,sum,212,not check_json_found==C; not PASS
-D01-12,F recovered validation,sum check_js_found in F,sum,228,not 212; not 113; not 167; not 102; not 107; not 205+7 inversion; not unique files; not PASS
-D01-13,axe-core v4.14.1 recovered static evidence,official total checks,count lib/checks JSON,121,8 unreferenced; not PASS
-D01-14,metadata-function-map recovered,total keys in generated map,count keys,167,107 evaluate + 10 after + 50 matches; not check count; separate D05; not PASS
-D01-15,J1 recovered validation,check_json_found=yes,count,212,not PASS
-D01-16,J1 recovered validation,check_js_found=yes,count,212,not PASS
-D01-17,raw source availability,raw J1 CSV,path check,0,CODE-A02R-J1-rule-check-matrix.csv absent at exact path current; no reconstruction; BLOCKED; not not-applicable; not unknown-to-not-applicable; not not-applicable-to-unknown; not not-applicable-to-NOT-RUN; not PASS
-D01-18,raw source availability,raw F CSV,path check,0,CODE-A02R-F-axe-core-4.14.1-rules-technical.csv absent at exact path current; no reconstruction; BLOCKED; not not-applicable; not unknown-to-not-applicable; not not-applicable-to-unknown; not not-applicable-to-NOT-RUN; not PASS
+D01-01,J1 original recuperado + histórico,J1 rows,count(J1 rows),212,R=212 confirmado no J1 original (SHA-256 c49711c5...); histórico: J1 indisponível em execuções anteriores; não PASS
+D01-02,J1 original recuperado + histórico,distinct check_id in J1,count(distinct check_id),113,C=113 confirmado; não PASS
+D01-03,fórmula + J1 original,references beyond first occurrence per check_id,E_global=R-C,99,E_global=99; igual a (114 referências dos 15 IDs S) - 15; distinto de I; não PASS
+D01-04,J1 original,check IDs shared by more than one rule/bucket,count(check_id com >1 par regra/bucket),15,S=15; 114 referências; lista completa em B4B-OC-D01-reconciliacao.md §9.3; não é o mesmo conjunto do D02; não PASS
+D01-05,J1 original + F original,rule-level check list entries vs distinct within same rule,205+7=212,7,"I=7 confirmado no J1 original; 6 pares (regra, evaluate_ref); lista em §9.2; I != E_global; I != S; não PASS"
+D01-06,histórico B4-B + J1 original,historical internal repetition,por regra: ocorrências - evaluate_ref distintos,7,Reproduzido em 05/12/2026; lista individual em §9.2; estado anterior: não reproduzido/BLOQUEADO; não PASS
+D01-07,J1 original,distinct rules in J1,count(distinct rule_id),105,105/105; nenhuma regra sem checks; não PASS
+D01-08,J1 original,distinct evaluate_ref in J1,count(distinct evaluate_ref),96,"Não é 113, 212, 228, 102, 107 ou 167; não PASS"
+D01-09,J1 original + histórico,non-empty after_ref in J1,count(after_ref não vazio),16,16 referências em 16 regras; histórico 16 preservado; não PASS
+D01-10,J1 original,distinct after_ref in J1,count(distinct after_ref não vazio),10,10 IDs; 16 referências != 10 IDs; B4B-OC-after-occurrences.csv; não PASS
+D01-11,F original,sum check_json_found in F,sum,212,Não é check_json_found==C; não PASS
+D01-12,F original,sum check_js_found in F,sum,228,"Não é 212, 113, 167, 102 ou 107; não é contagem de implementações únicas; não PASS"
+D01-13,axe-core v4.14.1 oficial (fonte v4.14.1),official total checks,count lib/checks JSON,121,8 não referenciados por regra; não PASS
+D01-14,metadata-function-map recuperado,total keys in generated map,count keys,167,107 evaluate + 10 after + 50 matches; não é contagem de checks; não PASS
+D01-15,J1 original,check_json_found literal undefined,count,212,"coluna contém o literal undefined em 212 linhas; não é yes; check_js_found=yes em 212 (D01-16); não PASS"
+D01-16,J1 original,check_js_found=yes,count,212,Não PASS
+D01-17,disponibilidade de fontes,raw J1 CSV,path check,1,"Presente em 05/12/2026: /data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-J1-rule-check-matrix.csv, SHA-256 c49711c5...; estado anterior: ausente no caminho exato; BLOQUEADO histórico preservado; não PASS"
+D01-18,disponibilidade de fontes,raw F CSV,path check,1,"Presente em 05/12/2026: /data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-F-axe-core-4.14.1-rules-technical.csv, SHA-256 313396ef...; estado anterior: ausente no caminho exato; BLOQUEADO histórico preservado; não PASS"

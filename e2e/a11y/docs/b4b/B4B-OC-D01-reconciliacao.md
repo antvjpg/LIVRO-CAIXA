@@ -120,3 +120,77 @@ Quando J1/F estiverem disponíveis, a verificação deve:
 
 - Os 7 itens `I` são pares (regra, implementação `evaluate`), não check IDs; não se somam nem se confundem com `S` (check IDs) nem com `E_global`.
 - **Estado atualizado:** D01 com contagens e listas **COMPROVADAS** contra os originais. O bloqueio aceito na seção 7 fica preservado historicamente, mas não é mais necessário para estes itens.
+
+## 9. Consolidação final D01 (05/12/2026)
+
+Fontes: J1 `/data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-J1-rule-check-matrix.csv` (SHA-256 `c49711c53b9ff3b5d8598ac223654609155e06424b67165448ce2bb982065e68`) e F `.../CODE-A02R-F-axe-core-4.14.1-rules-technical.csv` (`313396ef...`), recuperados do Notion em 05/12/2026 e conferidos.
+
+### 9.1. Contagens reproduzidas
+
+| Indicador | Valor | Como foi obtido |
+|---|---|---|
+| R referências | 212 | linhas do J1 |
+| C IDs distintos | 113 | `count(distinct check_id)` |
+| E_global | 99 | `R - C` = `114 - 15` |
+| S compartilhados | 15 | check_id com mais de um par (regra, bucket); 114 referências |
+| Distintos por regra | 205 | soma de `distinct evaluate_ref` por regra |
+| I repetições internas | 7 | `212 - 205` |
+| Regras | 105 | `count(distinct rule_id)` |
+| evaluate_ref distintos | 96 | global |
+| after_ref | 16 referências / 10 IDs | J1 |
+
+### 9.2. Sete casos de repetição interna I
+
+| # | rule_id | bucket | check_id | evaluate_ref | ocorrências | repetições | posições no J1 | implementação |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `area-alt` | `any` | `non-empty-alt`, `non-empty-title` | `attr-non-space-content-evaluate` | 2 | 1 | 2, 5 | `axe-v4.14.1-checks/lib__checks__generic__attr-non-space-content-evaluate.js` |
+| 2 | `avoid-inline-spacing` | `all` | `important-letter-spacing`, `important-word-spacing`, `important-line-height` | `inline-style-property-evaluate` | 3 | 2 | 68, 69, 70 | `axe-v4.14.1-checks/lib__checks__shared__inline-style-property-evaluate.js` |
+| 3 | `bypass` | `any` | `header-present`, `landmark` | `has-descendant-evaluate` | 2 | 1 | 80, 81 | `axe-v4.14.1-checks/lib__checks__generic__has-descendant-evaluate.js` |
+| 4 | `input-button-name` | `any` | `non-empty-value`, `non-empty-title` | `attr-non-space-content-evaluate` | 2 | 1 | 122, 125 | `axe-v4.14.1-checks/lib__checks__generic__attr-non-space-content-evaluate.js` |
+| 5 | `input-image-alt` | `any` | `non-empty-alt`, `non-empty-title` | `attr-non-space-content-evaluate` | 2 | 1 | 129, 132 | `axe-v4.14.1-checks/lib__checks__generic__attr-non-space-content-evaluate.js` |
+| 6 | `label` | `any` | `non-empty-title`, `non-empty-placeholder` | `attr-non-space-content-evaluate` | 2 | 1 | 141, 142 | `axe-v4.14.1-checks/lib__checks__generic__attr-non-space-content-evaluate.js` |
+
+Soma das repetições: 1 + 2 + 1 + 1 + 1 + 1 = 7.
+
+### 9.3. Quinze IDs compartilhados S
+
+| check_id | referências | pares regra/bucket | regras | buckets | posições no J1 |
+|---|---|---|---|---|---|
+| `aria-label` | 23 | 23 | area-alt, aria-command-name, aria-dialog-name, aria-input-field-name, aria-meter-name, aria-progressbar-name, aria-tab-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, button-name, empty-heading, frame-title, image-alt, input-button-name, input-image-alt, label, link-name, object-alt, role-img-alt, select-name, summary-name, svg-img-alt | any | 3, 14, 19, 26, 30, 33, 45, 50, 55, 59, 73, 93, 105, 115, 123, 130, 139, 157, 170, 179, 188, 196, 200 |
+| `aria-labelledby` | 23 | 23 | area-alt, aria-command-name, aria-dialog-name, aria-input-field-name, aria-meter-name, aria-progressbar-name, aria-tab-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, button-name, empty-heading, frame-title, image-alt, input-button-name, input-image-alt, label, link-name, object-alt, role-img-alt, select-name, summary-name, svg-img-alt | any | 4, 15, 20, 27, 31, 34, 46, 51, 56, 60, 74, 94, 106, 116, 124, 131, 140, 158, 171, 180, 189, 197, 201 |
+| `non-empty-title` | 23 | 23 | area-alt, aria-command-name, aria-dialog-name, aria-input-field-name, aria-meter-name, aria-progressbar-name, aria-tab-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, button-name, empty-heading, frame-title, image-alt, input-button-name, input-image-alt, label, link-name, object-alt, role-img-alt, select-name, summary-name, svg-img-alt | any | 5, 16, 21, 28, 32, 35, 47, 52, 57, 61, 75, 95, 104, 117, 125, 132, 141, 159, 172, 181, 190, 198, 202 |
+| `has-visible-text` | 9 | 9 | aria-command-name, aria-tab-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, empty-heading, empty-table-header, link-name, summary-name | any | 13, 44, 49, 54, 58, 92, 96, 156, 195 |
+| `presentational-role` | 8 | 8 | button-name, empty-table-header, frame-title, image-alt, input-button-name, label, object-alt, select-name | any | 78, 97, 107, 118, 128, 143, 173, 191 |
+| `implicit-label` | 5 | 5 | button-name, input-button-name, input-image-alt, label, select-name | any | 76, 126, 133, 137, 186 |
+| `explicit-label` | 5 | 5 | button-name, input-button-name, input-image-alt, label, select-name | any | 77, 127, 134, 138, 187 |
+| `landmark-is-top-level` | 4 | 4 | landmark-banner-is-top-level, landmark-complementary-is-top-level, landmark-contentinfo-is-top-level, landmark-main-is-top-level | any | 145, 146, 147, 148 |
+| `non-empty-alt` | 2 | 2 | area-alt, input-image-alt | any | 2, 129 |
+| `no-implicit-explicit-label` | 2 | 2 | aria-input-field-name, aria-toggle-field-name | none | 29, 53 |
+| `no-focusable-content` | 2 | 2 | aria-text, nested-interactive | any | 48, 168 |
+| `caption` | 2 | 2 | audio-caption, video-caption | none | 66, 212 |
+| `is-on-screen` | 2 | 2 | blink, marquee | none | 71, 163 |
+| `valid-lang` | 2 | 2 | html-lang-valid, valid-lang | none | 111, 211 |
+| `hidden-explicit-label` | 2 | 2 | label, select-name | none | 144, 192 |
+
+Todos os 15 IDs têm mais de um par (regra, bucket) na fonte J1, o que os define como compartilhados.
+
+### 9.4. Metodologia e interseções
+
+- **E_global=99** conta ocorrências além da primeira por `check_id` no J1 inteiro. Como todo ID repetido está em S, `E = 114 referências de S - 15 IDs = 99`.
+- **S=15** conta IDs que aparecem em mais de uma regra/bucket; mede compartilhamento entre regras.
+- **I=7** conta repetições de `evaluate_ref` dentro da lista de uma mesma regra; mede repetição interna. `avoid-inline-spacing` responde por 2 das 7.
+- Não são o mesmo fenômeno: E é global por check; S é compartilhamento entre regras/buckets; I é repetição por regra.
+- **I ∩ S** (check_ids): non-empty-alt, non-empty-title — 2 dos 15. I envolve 9 check IDs distintos; 13 IDs de S não participam de I.
+- O conjunto de 15 IDs S **não** é o conjunto de 15 check IDs com divergência de diretório do D02 (interseção de 3: `non-empty-title`, `non-empty-alt`, `has-visible-text`).
+
+### 9.5. Conclusões superadas
+
+- A seção 7 (bloqueio aceito) permanece histórica; com os originais recuperados, o bloqueio não é mais necessário para D01.
+- Na seção 8, o item "sem novas listas individuais; permanece PARCIAL" fica superado por esta consolidação.
+- `I=7` deixa de ser `NÃO VERIFICADO`.
+- A tabela da seção 1 e a conclusão da seção 3 refletem o estado **anterior** à recuperação (D01-05 `EM CONFLITO`, D01-06 `BLOQUEADO`, D01-17/18 `0`/`BLOQUEADO`, ausência de listas); o estado atual está nesta seção 9 e no CSV atualizado. Elas são mantidas como histórico.
+- Observação de fonte: a coluna `check_json_found` do J1 contém o literal `undefined` nas 212 linhas; `check_js_found=yes` ocorre em 212. O CSV registra isso em D01-15/D01-16 sem converter em sucesso.
+
+### 9.6. Estado proposto
+
+`D01 CONSOLIDADO COM EVIDÊNCIA` (contagens e listas reproduzidas nos originais). Não é `PASS` contratual e aguarda revisão independente.
