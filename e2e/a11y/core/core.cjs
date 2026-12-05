@@ -13,12 +13,16 @@ function secondaryList(value) {
   return Array.isArray(value) ? value : [value];
 }
 
+function normalizeAccessibility(value) {
+  return value === undefined ? null : value;
+}
+
 function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
   const source = isObject(value) ? value : { originalCause: value, message: String(value) };
   return {
     name: typeof source.name === 'string' ? source.name : fallbackName,
     message: typeof source.message === 'string' ? source.message : fallbackMessage,
-    requestId: typeof source.requestId === 'string' ? source.requestId : requestId,
+    requestId,
     operation: typeof source.operation === 'string' ? source.operation : null,
     context: isObject(source.context) ? source.context : null,
     originalCause: source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null,
@@ -108,7 +112,7 @@ async function runCore(request, capability) {
     }
 
     const provenance = isObject(collected) && isObject(collected.provenance) ? collected.provenance : null;
-    const accessibility = hasAccessibility(collected) ? collected.accessibility : null;
+    const accessibility = hasAccessibility(collected) ? normalizeAccessibility(collected.accessibility) : null;
     const capabilityError = isObject(collected) && collected.operationError != null
       ? normalizeOperationError(collected.operationError, 'operationError', 'capability reported an operational failure', requestId)
       : null;
@@ -121,7 +125,7 @@ async function runCore(request, capability) {
       operationError: capabilityError,
     };
   } catch (error) {
-    const evidence = hasAccessibility(error) ? error.accessibility : null;
+    const evidence = hasAccessibility(error) ? normalizeAccessibility(error.accessibility) : null;
     const provenance = isObject(error) && isObject(error.provenance) ? error.provenance : null;
     const partial = evidence !== null || provenance !== null;
 

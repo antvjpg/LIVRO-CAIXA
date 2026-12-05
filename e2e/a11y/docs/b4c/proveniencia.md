@@ -197,7 +197,7 @@ Nenhuma convenção formal de IDs foi aprovada; as propostas acima não são dec
 
 ## Matriz de decisões B4-C (05/12/2026)
 
-Fatos observados nesta execução no código atual (`core.cjs`), sem alteração de código. Nenhuma decisão abaixo foi aplicada.
+Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As linhas de "Fatos" descrevem o comportamento anterior; `B4C-P01`, `B4C-P02` e `B4C-P08` foram executados em 05/12/2026 e o estado atual está nas entradas "Decisão do usuário"/"Executado". As demais decisões continuam não aplicadas.
 
 ### `B4C-P01` — `operationError.requestId`
 
@@ -207,6 +207,9 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Consequências:** (a) correlação estável; (b) preserva detalhe sem quebrar a correlação; (c) mantém ambiguidade entre os dois caminhos.
 - **Recomendação técnica:** (a), com teste para os dois caminhos.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (representação final é da B5).
+- **Decisão do usuário (05/12/2026): (a), executada.** `normalizeOperationError` passou a usar sempre o `requestId` da execução; o `requestId` fornecido pela capability não sobrescreve mais o identificador do resultado. O caminho de exceção já se comportava assim. Teste adicionado cobrindo retorno e exceção.
+- **Detalhe não implementado:** o valor da capability **não** foi copiado para `context` (a alternativa (a) original mencionava essa preservação); ele é descartado. Se a B5 exigir preservação, decidir a forma do campo e implementar com teste.
+- **Representação final:** B5.
 
 ### `B4C-P02` — `accessibility` com valor `undefined`
 
@@ -216,6 +219,8 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Consequências:** (a) mais estrito e consistente; (b) preserva a intenção de “sem resultado”; (c) confunde com ausência.
 - **Recomendação técnica:** (a) ou (b), com teste; a escolha é de schema.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Decisão do usuário (05/12/2026): (b), executada.** `normalizeAccessibility` converte `undefined` em `null` nos dois caminhos. Resultado: `accessibility:null` explícito preservado no JSON; propriedade ausente continua rejeitada quando não há `operationError`; em exceção, `undefined` deixa de produzir `incomplete` sem evidência.
+- **Representação final:** B5.
 
 ### `B4C-P03` — `cleanupError` e `CLEANUP_WARNING`
 
@@ -258,6 +263,8 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Fatos:** `context`, `originalCause` e `secondary` são propagados sem sanitização; podem conter dados sensíveis fornecidos pela capability. Sem testes.
 - **Encaminhamento:** B6 define a política; a B4-C apenas registra o risco.
 - **Status:** `ENCAMINHADO PARA B6`.
+- **Decisão do usuário (05/12/2026): A, com C como direção futura.** Registrar o risco sem alterar o Core; a B6 define a sanitização na borda de saída/persistência, reutilizando `e2e/helpers/sanitize.cjs`. Não sanitizar dentro do Core agora (B) e não deixar de sanitizar (D).
+- **Registrado como:** `ENCAMINHADO PARA B6` / `PROPOSTA B6`. Nenhuma política de retenção foi criada; nenhum dado bruto deve ser publicado; campos sanitizados não viram `PASS`.
 
 ### `B4C-P07` — Nomenclatura de estados
 
@@ -270,7 +277,15 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 ### `B4C-P08` — Testes
 
 - **Faltam cenários:** `requestId` nos dois caminhos; `accessibility: undefined`; `accessibility: null`; cleanup descartado; `contractVersion`; sanitização.
-- **Status:** `PENDENTE` até as decisões acima.
+- **Status:** `PENDENTE` até as decisões acima (histórico; ver execução abaixo).
+- **Executado em 05/12/2026:** três testes adicionados em `core.test.cjs`:
+  - `operationError.requestId is the run requestId in both paths`;
+  - `accessibility undefined is normalized to null and kept in JSON`;
+  - `accessibility null remains explicit and is not dropped`.
+- Resultado: `node --test e2e/a11y/tests/*.test.cjs` → `22` testes, `22` pass, `0` fail, `0` cancelled, `0` skipped, `0` todo (Node `v26.14.0`, Termux/Android).
+- `node --check` em `core.cjs` e `core.test.cjs`: OK.
+- Cenários de cleanup, `contractVersion` e sanitização permanecem deferidos por `B4C-P03`, `B4C-P04` e `B4C-P06`; não foram testados comportamentos não aprovados.
+- **Status atualizado:** `EXECUTADO` para P01/P02.
 
 ### Estado da B4-C
 

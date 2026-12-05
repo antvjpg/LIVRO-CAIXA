@@ -230,6 +230,42 @@ test('executionStatus uses provisional lifecycle states and never PASS', async (
   assert.notEqual(rejected.executionStatus, 'PASS');
 });
 
+test('operationError.requestId is the run requestId in both paths', async () => {
+  const fromReturn = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+    accessibility: {},
+    operationError: { name: 'x', message: 'y', requestId: 'capability-id' },
+  }));
+  assert.equal(fromReturn.operationError.requestId, 'run-id');
+
+  const thrown = new Error('z');
+  thrown.requestId = 'capability-id';
+  const fromThrow = await runCore({ requestId: 'run-id' }, createFakeAdapter(thrown));
+  assert.equal(fromThrow.operationError.requestId, 'run-id');
+});
+
+test('accessibility undefined is normalized to null and kept in JSON', async () => {
+  const returned = await runCore({ requestId: 'undefined-accessibility' }, createFakeAdapter({ accessibility: undefined }));
+
+  assert.equal(returned.accessibility, null);
+  assert.equal(JSON.parse(JSON.stringify(returned)).accessibility, null);
+
+  const error = new Error('u');
+  error.accessibility = undefined;
+  const thrown = await runCore({ requestId: 'undefined-thrown' }, createFakeAdapter(error));
+
+  assert.equal(thrown.accessibility, null);
+  assert.equal(thrown.executionStatus, 'failed');
+  assert.notEqual(thrown.executionStatus, 'PASS');
+});
+
+test('accessibility null remains explicit and is not dropped', async () => {
+  const result = await runCore({ requestId: 'null-accessibility' }, createFakeAdapter({ accessibility: null }));
+
+  assert.equal(result.accessibility, null);
+  assert.ok(Object.prototype.hasOwnProperty.call(result, 'accessibility'));
+  assert.notEqual(result.executionStatus, 'PASS');
+});
+
 test('core has no direct dependency on Playwright, axe-core, or CDP', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../core/core.cjs'), 'utf8');
 
