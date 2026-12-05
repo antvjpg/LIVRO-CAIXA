@@ -110,3 +110,29 @@ Os sete itens e seus tamanhos/hashes históricos permanecem em `B4B-evidence-man
 - D01: sem novas listas individuais; permanece `PARCIAL`. D02, `after` e D05: `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv`, `B4B-OC-D05-evaluate-set-diff.csv` continuam **NÃO PRODUZIDOS**; `BLOCKED`/`EM CONFLITO`. D06: build completo `BLOCKED` por `revalidator`; geração direta histórica não reexecutada.
 - Notion: aditivos de 05/12 espelham estes documentos; nenhuma evidência nova de bytes originais.
 - Nenhuma conversão no-PASS; B4-B permanece `EM ANDAMENTO`; B4 **NÃO CONCLUÍDA**.
+
+## Revisão independente por subagente (05/12/2026)
+
+- Autorizada pelo usuário em substituição à revisão humana, com agente separado em modo somente leitura, sem acesso de escrita e sem alterar arquivos.
+- Alvo: os três CSVs definitivos `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv` e `B4B-OC-D05-evaluate-set-diff.csv`, confrontados com J1/F originais, checkout oficial e mapa recuperado.
+- Resultado: `30` itens verificados, todos `CONFIRMED`; nenhum `DIVERGENT` nem `UNSUPPORTED`.
+  - D02: `212` linhas espelham o J1; `13` IDs do J1 com diretório divergente; `15` no universo completo (inclui `role-none` e `role-presentation`, não referenciados pelo J1); `6` referências `after` genéricas.
+  - after: `16` ocorrências = multiconjunto do F `check_after_refs`; `10` IDs; `3/3/3` compartilhados.
+  - D05: `107/10/50`; `0` oficiais ausentes; `5` evaluate e `6` matches somente no mapa.
+- Hashes dos CSVs conferem em duas execuções; regeneração em memória determinística e byte-idêntica.
+- Limites: auditoria estática, sem runtime/browser/axe, sem Notion; regeneração em memória, não em disco; “oficial” = referenciado por JSON de check/regra.
+- **Não é `PASS` contratual** e não substitui aceite humano de produto; é parecer independente documental.
+
+### Itens auditados e classificação
+
+| Grupo | IDs | Itens | Resultado |
+|---|---|---|---|
+| Fontes e hashes | A1–A4 | J1 `c49711c5…`, F `313396ef…`, tag `v4.14.1`, hashes dos 3 CSVs estáveis | `CONFIRMED` |
+| Estrutura CSV | B1–B4 | largura uniforme; 212/16/167 linhas; `occurrence_id` e `element_id` únicos; grão `rule×bucket×check` | `CONFIRMED` |
+| D02 | C1–C7 | 212/212 chaves; 212/212 caminhos existem; fidelidade ao J1; 13 IDs no J1; 15 no universo completo; 6 after; campos coerentes | `CONFIRMED` |
+| after | D1–D4 | 16 ocorrências; 10 IDs; contagens 3/3/3; multiconjunto igual ao F | `CONFIRMED` |
+| D05 | E1–E5 | 107/10/50; 0 oficiais ausentes; 5 evaluate e 6 matches só no mapa; linhas coerentes | `CONFIRMED` |
+| No-PASS | F1–F2 | nenhuma célula com `PASS`; vocabulário de status sem `PASS` | `CONFIRMED` |
+| Determinismo e amostragem | G1–G3 | duas execuções idênticas; regeneração em memória byte-idêntica; ≥10 linhas por CSV reconferidas | `CONFIRMED` |
+
+Veredito do revisor: `CONFIRMED` para os 30 itens; nenhuma divergência encontrada dentro dos limites declarados.
