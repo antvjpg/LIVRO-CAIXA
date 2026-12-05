@@ -1,17 +1,35 @@
 # B4-B — reconciliação atual sem conversão no-PASS
 
-## Estado verificado
+## Estado atual (05/12/2026, após recuperação dos originais)
+
+- **Base Git:** `feat/code-accessibility`, `965e9a7` (documentação); o código da Alpha não mudou desde `34f99a2`.
+- **J1 e F originais:** recuperados do Notion e conferidos (`c49711c5...`, `313396ef...`).
+- **Fonte oficial:** tarball npm `4.14.1` (3/3 hashes) e tree `v4.14.1` validada pelo blob do gerador `e1882045...`.
+- **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.
+- **B4-B:** `EM ANDAMENTO`. D01, D02, `after`, D05, D06 e P06 reconciliados; sobrevivem `B4B-S01..S08` (seção “Pendências sobreviventes”).
+- **B4-C:** `PARCIAL`; decisões P01–P08 registradas.
+- **B4-D:** `PARCIAL`; parecer provisório.
+- **B4:** **NÃO CONCLUÍDA**; nenhum `PASS` contratual.
+- **Runtime:** axe/Playwright/CDP/Firebase `NOT RUN`; `Alpha-03` `NOT RUN`.
+
+## Histórico — estado verificado em sessão anterior à recuperação dos originais
+
+> Registro datado da sessão anterior. Foi preservado como histórico; as pendências abaixo foram posteriormente tratadas (ver “Estado atual” e as seções 8 e 9).
 
 - **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.
 - **B4-B:** `EM ANDAMENTO`, com pendências materiais; não concluída nem `PASS`.
 - **B4-C:** iniciada em paralelo, sem depender da recuperação de todas as fontes da B4-B.
 - **B4-D:** iniciada incrementalmente, sem substituir a revisão independente nem o aceite humano.
-- Base Git verificada: `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`.
-- Nesta sessão, foram verificadas novamente as fontes exatas; não foram baixados originais, reconstruídos CSVs nem executado runtime axe-core/Playwright.
+- Base Git verificada naquela sessão: `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`.
+- Naquela sessão, foram verificadas novamente as fontes exatas; não foram baixados originais, reconstruídos CSVs nem executado runtime axe-core/Playwright.
 
 ## Pendências D01–D06 e `after`
 
+> **Nota de 05/12/2026:** as subseções abaixo registram o estado da sessão anterior à recuperação dos originais. `D02`, `after`, `D05` e `D06` foram posteriormente reconciliados e os CSVs produzidos (seções 8 e 9; hashes e revisão independente no aditivo Notion de 05/12/2026). Elas permanecem como histórico, sem apagar os `BLOCKED`/`EM CONFLITO` daquele momento.
+
 ### D01 — denominadores distintos
+
+> **Nota de 05/12/2026:** esta subseção é histórica. O D01 foi consolidado com os originais na seção 9 (publicado em `7aeb15b`, retificação editorial em `90faa41`), incluindo as listas dos 7 itens `I` e dos 15 IDs compartilhados e revisão independente. A frase “não foram refeitas nesta sessão” refere-se apenas àquela sessão e não enfraquece a evidência publicada.
 
 A aritmética recuperada não é prova empírica sobre os bytes originais. Os universos permanecem separados:
 
@@ -164,7 +182,7 @@ Confronto entre os CSVs definitivos, os documentos locais e o Notion. Itens já 
 |---|---|---|---|---|
 | `B4B-S01` | Parecer formal de encerramento documental da B4-B | Nenhum bloco declara a B4-B encerrada | `PENDENTE` | Emitir parecer documental com o balanço final |
 | `B4B-S02` | Aceite do usuário sobre o encerramento documental | Revisão independente por subagente feita; aceite não | `AGUARDA DECISÃO` | Submeter o parecer ao usuário |
-| `B4B-S03` | Integridade do manifesto | 8 linhas: 6 conferidas, 2 cópias `metadata-function-map.js` ausentes no diretório recuperado, 0 divergentes; manifesto sem hash próprio | `PARCIAL` | Obter as cópias ou aceitar formalmente o limite |
+| `B4B-S03` | Integridade do manifesto | 8 linhas: 6 conferidas, 2 cópias `metadata-function-map.js` ausentes no diretório recuperado, 0 divergentes; manifesto sem hash próprio | `PARCIAL` — limitação registrada formalmente | Impacto: as duas linhas ausentes referem-se ao mesmo conteúdo do mapa, cujos bytes foram verificados pela cópia `B4B-metadata-function-map` e pela regeneração byte-idêntica; a **autenticidade do manifesto permanece `NÃO VERIFICADA`**. Sem impacto nas contagens; não há promoção a `PASS` |
 | `B4B-S04` | `D04` runtime_binding | `96` evaluate e `10` after do J1 presentes no mapa; runtime não executado | `BLOQUEADO` (B7) | Não fecha na B4 |
 | `B4B-S05` | `P06`/`P07` binding runtime | `P06` documental concluído; `P07`/`B7` não verificado; `Alpha-03` `NOT RUN` | `BLOQUEADO` (B7) | Futuro |
 | `B4B-S06` | Notion com trechos históricos contraditórios | Seções antigas dizem D02/D05 `BLOCKED` e CSVs não produzidos; aditivos recentes dizem o contrário | `EM CONFLITO` documental | Aditivo de estado atual, sem apagar histórico |
