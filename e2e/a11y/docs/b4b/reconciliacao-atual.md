@@ -136,3 +136,42 @@ Os sete itens e seus tamanhos/hashes históricos permanecem em `B4B-evidence-man
 | Determinismo e amostragem | G1–G3 | duas execuções idênticas; regeneração em memória byte-idêntica; ≥10 linhas por CSV reconferidas | `CONFIRMED` |
 
 Veredito do revisor: `CONFIRMED` para os 30 itens; nenhuma divergência encontrada dentro dos limites declarados.
+
+## D03–D10 (05/12/2026)
+
+Estados anteriores preservados; atualização somente com evidência.
+
+| ID | Item | Estado anterior | Evidência atual | Estado atual | Limite |
+|---|---|---|---|---|---|
+| `B4B-D03` | `metadata-function-map` | Histórico `NÃO VERIFICADO` vs geração atual `BYTE_IDENTICAL`; `CONFIRMADO` para o artefato atual | Mapa gerado por execução direta e por build completo; `23607` bytes; SHA-256 `2af4f308359199831a6f07f6ada2e957434943c8869de78de98657d807bcd41c`; byte-idêntico ao recuperado; fonte oficial validada (tarball 3/3; blob do gerador `e1882045...`) | `CONFIRMADO ESTATICAMENTE` (artefato) | Não retroativo; não prova binding runtime |
+| `B4B-D04` | `runtime_binding` | `INFERIDO` nas 212 notas do J1 (mapa ausente; resolução por convenção) | Todos os `96` `evaluate_ref` e `10` `after_ref` distintos do J1 existem como chaves do mapa gerado (`0` ausentes) | `PARCIAL` — binding estático de nome `CONFIRMADO`; runtime `NÃO VERIFICADO` | `P07/B7`; não é `PASS` |
+| `B4B-D07` | Estados no-PASS | Preservados | `core.cjs` sem ocorrência de `PASS`; nenhuma conversão proibida; documentos mantêm os estados | `PRESERVADO` | Não é aprovação |
+| `B4B-D08` | `B3-FIND-01..07` | Preservados | Mantidos como referência histórica; não reprocessados | `PRESERVADO` | Não alteram veredicto |
+| `B4B-D09` | `A-03` / `A03-P01..P08` | Preservados | Mantidos; `duplicate-id`, `SRI`/`SHA`, `metadata-function-map` sem conversão | `PRESERVADO` | Não é `PASS` |
+| `B4B-D10` | Conclusão da B4-B | “B4-B não concluída; B4-C/B4-D/B5/B6/B7 não iniciadas” (histórico) | `B4-B EM ANDAMENTO`; `B4-C`/`B4-D` iniciadas e `PARCIAL`; `B5`/`B6`/`B7` não iniciadas; revisão independente por subagente realizada; aceite humano pendente | `ATUALIZADO` | Histórico preservado; B4-B não concluída |
+
+- `D03` encerra a lacuna do artefato, mas mantém a distinção entre geração, integridade e runtime.
+- `D04` não é promovido a `CONFIRMADO EM RUNTIME`; a inferência histórica do J1 não foi reescrita.
+- `D07`, `D08` e `D09` são estados preservados, não pendências materiais.
+- `D10` continua aberto até aceite humano e encerramento formal.
+- Nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `originalCause→PASS`, `secondary→PASS` ou `PASS`.
+
+## Pendências sobreviventes da B4-B (05/12/2026)
+
+Confronto entre os CSVs definitivos, os documentos locais e o Notion. Itens já encerrados não são listados.
+
+| ID | Pendência | Evidência atual | Estado | Próxima ação |
+|---|---|---|---|---|
+| `B4B-S01` | Parecer formal de encerramento documental da B4-B | Nenhum bloco declara a B4-B encerrada | `PENDENTE` | Emitir parecer documental com o balanço final |
+| `B4B-S02` | Aceite do usuário sobre o encerramento documental | Revisão independente por subagente feita; aceite não | `AGUARDA DECISÃO` | Submeter o parecer ao usuário |
+| `B4B-S03` | Integridade do manifesto | 8 linhas: 6 conferidas, 2 cópias `metadata-function-map.js` ausentes no diretório recuperado, 0 divergentes; manifesto sem hash próprio | `PARCIAL` | Obter as cópias ou aceitar formalmente o limite |
+| `B4B-S04` | `D04` runtime_binding | `96` evaluate e `10` after do J1 presentes no mapa; runtime não executado | `BLOQUEADO` (B7) | Não fecha na B4 |
+| `B4B-S05` | `P06`/`P07` binding runtime | `P06` documental concluído; `P07`/`B7` não verificado; `Alpha-03` `NOT RUN` | `BLOQUEADO` (B7) | Futuro |
+| `B4B-S06` | Notion com trechos históricos contraditórios | Seções antigas dizem D02/D05 `BLOCKED` e CSVs não produzidos; aditivos recentes dizem o contrário | `EM CONFLITO` documental | Aditivo de estado atual, sem apagar histórico |
+| `B4B-S07` | `D10` conclusão formal | Depende de `S01`/`S02` | `ABERTO` | Após o aceite |
+| `B4B-S08` | Cobertura das 105 regras (`155` estáticas, `38` inferidas, `19` parciais) | Consolidada nos documentos, sem promoção | `PARCIAL` | Incluir no parecer, sem converter inferências |
+
+- `S04` e `S05` pertencem à B7 e não impedem o encerramento documental da B4-B; devem constar como encaminhamento.
+- `S01` é a pendência central: sem parecer formal e aceite, a B4-B permanece `EM ANDAMENTO`.
+- A matriz `traceability.md` foi atualizada nesta rodada com nota histórica.
+- Nenhum estado é `PASS`.

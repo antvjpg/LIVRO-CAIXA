@@ -34,3 +34,15 @@
 - `git diff --check`: sem saída, `exit=0`.
 - Fontes originais J1/F/checkout/tarball ausentes nos caminhos exatos e no histórico Git consultado; `B4B-OC-RECOVER/B4B-metadata-function-map` com hash conferente ao manifesto e `167=107+10+50`.
 - `P06`, `P07`, runtime axe/Playwright/CDP/Firebase: `NOT RUN`/`BLOCKED`. Nenhuma conversão no-PASS; B4-B não concluída.
+
+## Atualização B4-B (05/12/2026)
+
+As linhas `B4B-D01`, `B4B-D02`, `B4B-D05` e `B4B-D06` da tabela acima são históricas. Estado atual, com os originais recuperados:
+
+- `B4B-D01`: consolidado; `R=212`, `C=113`, `E=99`, `S=15`, `I=7` em `6` grupos; listas na §9 de `B4B-OC-D01-reconciliacao.md`.
+- `B4B-D02`: `B4B-OC-D02-path-diff.csv` produzido; `13` IDs no J1 e `15` no universo completo; `6` referências `after` em `generic`; SHA-256 `cb98b2f7...`.
+- `after`: `B4B-OC-after-occurrences.csv`; `16` referências, `10` IDs; SHA-256 `697d1e28...`.
+- `B4B-D05`: `B4B-OC-D05-evaluate-set-diff.csv`; `107 = 102 + 5` evaluate e `50 = 44 + 6` matches; SHA-256 `53a6188c...`.
+- `B4B-D06`: build completo reproduzido em ambiente isolado; mapa `2af4f308...` byte-idêntico; runtime não verificado.
+- `P06`: `CONCLUÍDO DOCUMENTALMENTE`; `P07/B7`: `NÃO VERIFICADO`.
+- Nenhum desses estados é `PASS` contratual; `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause` e `secondary` preservados.
