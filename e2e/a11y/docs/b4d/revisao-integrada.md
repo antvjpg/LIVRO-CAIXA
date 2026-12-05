@@ -180,3 +180,35 @@ Não houve runtime axe-core/Playwright/CDP/C4, Firebase, CI, produção, merge o
 - Achados: `B4D-FIND-01` segue aberto; `B4D-FIND-02` confirmado; `B4D-FIND-03` a `B4D-FIND-06` sem mudança; `B4D-FIND-07`, `B4D-FIND-09` e `B4D-FIND-10` revalidados por inspeção/testes; `B4D-FIND-11` e `B4D-FIND-12` seguem `EM CONFLITO`/`PARCIAL`.
 - Alpha: matriz `A02-01` a `A02-14` conferida por inspeção contra código e testes; nenhum requisito órfão identificado nesta execução. `node --check` em 5 `.cjs` OK; `19/19` testes Node. `P06`, `P07` e runtime seguem `NOT RUN`/`BLOCKED`.
 - B4-D permanece `PARCIAL`; esta atualização não é novo parecer independente nem aceite humano. B4 **NÃO CONCLUÍDA**; nenhuma conversão no-PASS.
+
+## 16. Reavaliação dos 12 achados (05/12/2026)
+
+A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `B4D-FIND-*`; nenhum ID local foi renomeado.
+
+| ID pedido | ID local | Achado | Estado anterior | Evidência atual | Estado atual | Dependência | Critério de encerramento | Parecer |
+|---|---|---|---|---|---|---|---|---|
+| D01 | `B4D-FIND-12` | Denominadores | `PARCIAL` | `B4B-OC-D01-denominators.csv`; mapa `167=107+10+50` | `PARCIALMENTE RESOLVIDO` | B4-B | listas individuais dos 7 `I` e dos 15 compartilhados + prova sobre originais | não encerra |
+| D02 | `B4D-FIND-01` | Caminhos | `BLOCKED`/`EM CONFLITO` | `B4B-OC-D02-blocked.md`; J1/F/checkout ausentes | `BLOQUEADO` | B4-B | diff por linha com fontes originais | não encerra |
+| D03 | `B4D-FIND-03` | Build/geração | `BLOCKED` | `ERR_MODULE_NOT_FOUND: revalidator`; mapa histórico | `BLOQUEADO` | B4-B | build reproduzido ou bloqueio aceito formalmente | não encerra |
+| D04 | `B4D-FIND-04` | Proveniência B4-C | `PARCIAL` | auditoria B4-C: `B4C-P01..P08` | `AGUARDA DECISÃO` | B4-C/B5 | decisões de `requestId`, `undefined`, cleanup, IDs | não encerra |
+| D05 | `B4D-FIND-05` | Estado documental | `EM CONFLITO` | Notion com aditivos atuais + histórico `NÃO INICIADA` preservado | `PARCIALMENTE RESOLVIDO` | sincronização Notion | nenhum estado contraditório sem rótulo histórico | não encerra |
+| D06 | `B4D-FIND-06` | Integração real | `NOT RUN`/`BLOCKED` | apenas fake adapter; sem axe/Playwright/CDP | `NÃO REPRODUZIDO` | B7 | adaptador real e runtime | fora do escopo atual |
+| D07 | `B4D-FIND-07` | Testes unitários | verificado | `19/19`, Node `v26.14.0`, `6df6555`, 05/12 | `RESOLVIDO COM EVIDÊNCIA` (execução); cobertura `PARCIAL` | B4-C | lacunas de `accessibility:undefined`, override, cleanup, sanitização | parcial |
+| D08 | `B4D-FIND-08` | Renomeação `a11y` | confirmado | `e2e/accessibility` ausente; `e2e/a11y` presente; referências históricas em docs | `RESOLVIDO COM EVIDÊNCIA` | nenhuma | nenhum caminho ativo antigo | encerrado no estado atual |
+| D09 | `B4D-FIND-09` | Manifesto/integridade | `PARCIAL` | hash do mapa confere com manifesto | `PARCIALMENTE RESOLVIDO` | B4-B | autenticidade/original/reprodutibilidade | não encerra |
+| D10 | `B4D-FIND-10` | `duplicate-id` | divergência aberta | B5 | `AGUARDA DECISÃO` | B5 | decisão contratual | não encerra |
+| D11 | `B4D-FIND-11` | Nomenclatura de estados | `EM CONFLITO` | `B4C-P07` | `AGUARDA DECISÃO` | B5 | mapeamento canônico | não encerra |
+| D12 | `B4D-FIND-12` | Limites aritméticos | `PARCIAL` | Alpha não faz aritmética de acessibilidade; contagens B4-B | `PARCIALMENTE RESOLVIDO` | B4-B/B5 | regra numérica definida, se necessária | não encerra |
+
+### Matriz cruzada B4-C × B4-D
+
+| Dependência | Fase de origem | Fase afetada | Consequência | Próxima ação |
+|---|---|---|---|---|
+| D04, D11 | B4-C | B4-D | proveniência e nomenclatura bloqueiam encerramento | decisão B5 |
+| D03, D07, D09 | B4-B/B4-C | B4-D | integridade de evidência e cobertura | B4-B + decisões B5 |
+| D01, D02, D05, D12 | B4-B | B4-D | contagens, caminhos e estado documental | B4-B |
+| D06 | B7 | B4-D | integração real ausente | não iniciar Alpha-03 |
+| D10 | B5 | B4-D | `duplicate-id` sem regra canônica | decisão B5 |
+| D08 | independente | B4-D | renomeação atual consistente | registrar como encerrado no estado atual |
+
+Nenhum achado foi marcado como resolvido apenas por menção documental. `D08` é o único com evidência direta de estado atual; `D07` tem execução comprovada, mas cobertura parcial.

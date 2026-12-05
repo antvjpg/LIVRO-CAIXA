@@ -112,6 +112,89 @@ Estado da implementação, estado da execução, resultado da operação, result
 - Casos de borda observados no Core atual: `accessibility` própria com valor `undefined` é tratada como evidência parcial no caminho de exceção (`evidence !== null`); `operationError.requestId` pode sobrescrever o `requestId` do resultado. Ambos permanecem `QUESTÃO ABERTA`, sem alteração deste modelo; destino B5/B7.
 - Nenhuma alteração de schema, de taxonomia ou de estado; o modelo continua conceitual e provisório. Nenhuma conversão no-PASS.
 
+## Auditoria B4-C de 05/12/2026 (baseline `6df6555`)
+
+### Cadeia de proveniência, elo por elo
+
+| Elo | Definição contratual | Implementação | Teste | Evidência | Estado | Pendência |
+|---|---|---|---|---|---|---|
+| Requisito | B1/B2 (escopo, request, Core) | `runCore` valida `requestId` e `capability.collect` | `core.test.cjs`, `caller.test.cjs` | `traceability.md` A02-01..14 | `PARCIAL` | `contractVersion` e demais pré-condições de B2-03/B2-06 não implementadas |
+| Decisão | B2-01..07, B3, B4 | decisões documentadas; só parte refletida no código | indireto | Notion B1/B2/B3/B4 + `traceability.md` | `PARCIAL` | decisões B4-C ainda não aprovadas |
+| Regra | axe-core rule | não implementada na Alpha | nenhum | B4-B (J1/F) | `NÃO IMPLEMENTADO` | depende de B4-B/B7 |
+| Check | axe-core check | não implementado na Alpha | nenhum | B4-B (J1/F) | `NÃO IMPLEMENTADO` | depende de B4-B/B7 |
+| Implementação | Core/Caller/adaptador | `core.cjs`, `caller.cjs`, `fake-adapter.cjs` | 19 testes | saída `node --test` 05/12 | `PARCIAL` | adaptador real ausente; `P06`/`P07` bloqueados |
+| Teste | cobertura proporcional | 19 testes unitários | executados | `19/19`, Node `v26.14.0` | `PARCIAL` | lacunas: `accessibility:undefined`, `requestId` override, cleanup, sanitização, `contractVersion` |
+| Execução | ambiente/escopo/IDs | execução local Node | `node --test` | 05/12/2026, `6df6555` | `CONFIRMADO` (local) | runtime axe/Playwright `NOT RUN` |
+| Evidência | documento/artefato | `docs/*` | não testável | Git + Notion | `PARCIAL` | sem `evidenceId`; sem hash por evidência |
+| Commit | SHA verificável | Git | não aplicável | `6df6555`; axe histórico `c3f48c6...` | `CONFIRMADO` (repo) | commit do motor não é commit do LIVRO-CAIXA |
+
+### Identificadores
+
+| Tipo | Existe? | Onde | Estável/único? | Referência reversa | Estado |
+|---|---|---|---|---|---|
+| Requisito | sim, rótulo | B1/B2/B3, `traceability.md` | parcial | parcial | `PARCIAL` |
+| Decisão | sim, rótulo | `B2-01`, `B3-FIND-01`, `B4D-FIND-01` | parcial | parcial | `PARCIAL` |
+| Regra | sim (axe) | B4-B | sim no universo axe | parcial | `PARCIAL` |
+| Check | sim (axe) | B4-B | sim no universo axe | parcial | `PARCIAL` |
+| Implementação | informal `arquivo:função` | `traceability.md` | não aprovado | não | `NÃO DEFINIDO` |
+| Teste | nome descritivo | `*.test.cjs` | não | não | `NÃO DEFINIDO` |
+| Execução | `requestId` apenas | `runCore` | por invocação | não | `PARCIAL` |
+| Evidência | não | — | — | — | `NÃO DEFINIDO` |
+| Commit | sim | Git | sim | parcial | `CONFIRMADO` |
+
+Nenhuma convenção formal de IDs foi aprovada; as propostas acima não são decisão.
+
+### Campos de erro
+
+**A. `operationError.requestId`** (`core.cjs:16-27`, `:112-114`)
+
+- Existe na implementação; vem do request em `runCore`.
+- Em retorno de capability, `source.requestId` sobrescreve o valor do resultado: sonda local `{requestId:"orig"}` + `operationError.requestId:"other"` → resultado `orig`, `operationError.requestId=other`.
+- Em erro lançado, o override é ignorado: `{requestId:"orig2"}` + erro com `requestId:"other2"` → `operationError.requestId=orig2`.
+- O contrato B2-03 exige `requestId`; B2-05 preserva erros. A inconsistência entre os dois caminhos não está documentada.
+- **Parecer:** a geração é do Caller/Core; a propagação deveria ser única. O comportamento atual permite quebrar a correlação. Correção é proposta, não implementada. Teste ausente.
+
+**B. `accessibility` com `undefined`** (`core.cjs:7-9`, `:111`, `:124-126`)
+
+- Propriedade própria com `undefined` é aceita por `hasAccessibility`.
+- Sonda local: `{accessibility:undefined}` → `executionStatus=completed`, propriedade presente no objeto, valor `undefined`; `JSON.stringify` **omite** a chave.
+- `null` é preservado no JSON; ausência total é rejeitada (`invalidAccessibilityResult`).
+- Consumidores podem confundir `undefined` com ausência após serialização.
+- **Parecer:** comportamento ambíguo; alternativas (omitir, normalizar para `null`, rejeitar) dependem de decisão B5. Teste ausente.
+
+**C. `cleanupError` e `CLEANUP_WARNING`**
+
+- O Core não possui cleanup (`core.cjs` não cria nem normaliza esses campos); a responsabilidade é do caller/capability conforme B2-02/B3.
+- `normalizeOperationError` copia apenas `name`, `message`, `requestId`, `operation`, `context`, `originalCause` e `secondary`; `cleanupError`/`CLEANUP_WARNING` presentes no objeto de erro da capability são **descartados**.
+- Não há testes de cleanup; não há política de preservação da causa primária em falha dupla nesta camada.
+- **Parecer:** perda de proveniência possível; destino B5/B6/B7. Não mover cleanup para o Core.
+
+**D. Nomenclaturas** `not-applicable`, `notApplicable`, `inapplicable`
+
+- São tratadas como valores opacos; `caller.test.cjs:39-44` preserva as quatro formas (`unknown`, `not-applicable`, `notApplicable`, `inapplicable`).
+- Não há normalização no Core; não há equivalência demonstrada.
+- **Parecer:** `EM CONFLITO` herdado da B3-FIND-01; decisão canônica é da B5. Nada foi alterado.
+
+### Versionamento, persistência e sanitização
+
+- `contractVersion`/`schemaVersion`: **não implementados** em `runCore`; B2-06 exige `contractVersion`. Fronteira: B5 define schema; B7 valida runtime. Não implementar nesta fase.
+- Versões de motor/adaptador/check/evidência: não representadas; o commit axe histórico é separado do commit do LIVRO-CAIXA.
+- Persistência: inexistente na Alpha; B5/B6.
+- Sanitização: o Core preserva `context`, `originalCause` e `secondary` sem sanitização; podem conter dados sensíveis fornecidos pela capability. B6. Há risco de propagação, não há testes.
+
+### Pendências B4-C
+
+| ID | Problema | Evidência | Regra | Código | Ação | Responsável | Decisão? |
+|---|---|---|---|---|---|---|---|
+| `B4C-P01` | `operationError.requestId` divergente | sonda local; `core.cjs:16-27` | B2-03/B2-05 | inconsistente entre retorno e throw | definir propagação única | Core/B5 | sim |
+| `B4C-P02` | `accessibility:undefined` | sonda local; `core.cjs:111` | B2-03 | aceita e some no JSON | decidir omitir/null/rejeitar | B5 | sim |
+| `B4C-P03` | `cleanupError`/`CLEANUP_WARNING` descartados | `core.cjs:16-27` | B2-02/B3/B5 | não preservados | definir destino e representação | B5/B6 | sim |
+| `B4C-P04` | `contractVersion` ausente | `core.cjs:55-86` | B2-06 | não implementado | B5/B7 | B5 | sim |
+| `B4C-P05` | sem `evidenceId`/`executionId` | `traceability.md` | B4-C/B5 | não implementado | definir IDs | B5 | sim |
+| `B4C-P06` | sanitização ausente | `core.cjs:23-25` | B6 | não implementado | política B6 | B6 | sim |
+| `B4C-P07` | nomenclatura de estados | `caller.test.cjs:39-44` | B3-FIND-01/B5 | preservada | mapeamento canônico | B5 | sim |
+| `B4C-P08` | sem teste de `accessibility:undefined`/override/cleanup | `tests/*.cjs` | B4-C | lacuna | adicionar após decisão | B7 | não (teste futuro) |
+
 ## Limitações desta prova
 
 - Demonstração não significa schema aprovado, runtime axe-core, Playwright, CDP/C4, Firebase/Firestore/Auth, produção, CI, `PASS`, `CONFIRMADO EM RUNTIME`, `APROVADA`, `REPROVADA`, `unknown→not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS`, `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`.
