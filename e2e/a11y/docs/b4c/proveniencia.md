@@ -225,6 +225,11 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Consequências:** (a) respeita B2-02/B3; (b) evita perda, mas pode misturar dimensões; (c) é a mais fiel ao contrato, porém amplia schema.
 - **Recomendação técnica:** (a) agora; representação em (c) definida na B5, política na B6.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B6).
+- **Decisão do usuário (05/12/2026): A+D.** Manter o Core sem cleanup agora (D), registrar a lacuna e definir na B5 a representação separada da dimensão de cleanup (A). Não implementar a alternativa B (cleanup dentro de `operationError`) nem a alternativa C (estrutura `cleanup` na Alpha). Nenhuma alteração de código nesta decisão; a implementação depende do schema B5.
+
+### Estado da decisão `B4C-P03`
+
+`DECIDIDO (A+D)` em 05/12/2026. Pendente apenas a implementação futura na B5/B6, fora do escopo da B4-C atual. `CLEANUP_WARNING` continua distinto de `PASS`, `unknown`, `not-applicable` e `NOT RUN`.
 
 ### `B4C-P04` — `contractVersion`
 
