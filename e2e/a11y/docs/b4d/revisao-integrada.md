@@ -183,11 +183,11 @@ Não houve runtime axe-core/Playwright/CDP/C4, Firebase, CI, produção, merge o
 
 ## 16. Reavaliação dos 12 achados (05/12/2026)
 
-A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `B4D-FIND-*`; nenhum ID local foi renomeado.
+A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `B4D-FIND-*`; nenhum ID local foi renomeado. A correspondência **não é bijetiva**: `D01` e `D12` são duas dimensões do mesmo achado local `B4D-FIND-12` (denominadores e limites aritméticos), documentadas com critérios de encerramento independentes; `B4D-FIND-02` (fontes) não tem correspondente primário na lista `D01..D12`.
 
 | ID pedido | ID local | Achado | Estado anterior | Evidência atual | Estado atual | Dependência | Critério de encerramento | Parecer |
 |---|---|---|---|---|---|---|---|---|
-| D01 | `B4D-FIND-12` | Denominadores | `PARCIAL` | `B4B-OC-D01-denominators.csv`; mapa `167=107+10+50` | `PARCIALMENTE RESOLVIDO` | B4-B | listas individuais dos 7 `I` e dos 15 compartilhados + prova sobre originais | não encerra |
+| D01 | `B4D-FIND-12` | Denominadores (dimensão A) | `PARCIAL` | `B4B-OC-D01-denominators.csv`; mapa `167=107+10+50` | `PARCIALMENTE RESOLVIDO` | B4-B | listas individuais dos 7 `I` e dos 15 compartilhados + prova sobre originais | não encerra |
 | D02 | `B4D-FIND-01` | Caminhos | `BLOCKED`/`EM CONFLITO` | `B4B-OC-D02-blocked.md`; J1/F/checkout ausentes | `BLOQUEADO` | B4-B | diff por linha com fontes originais | não encerra |
 | D03 | `B4D-FIND-03` | Build/geração | `BLOCKED` | `ERR_MODULE_NOT_FOUND: revalidator`; mapa histórico | `BLOQUEADO` | B4-B | build reproduzido ou bloqueio aceito formalmente | não encerra |
 | D04 | `B4D-FIND-04` | Proveniência B4-C | `PARCIAL` | auditoria B4-C: `B4C-P01..P08` | `AGUARDA DECISÃO` | B4-C/B5 | decisões de `requestId`, `undefined`, cleanup, IDs | não encerra |
@@ -198,7 +198,9 @@ A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `
 | D09 | `B4D-FIND-09` | Manifesto/integridade | `PARCIAL` | hash do mapa confere com manifesto | `PARCIALMENTE RESOLVIDO` | B4-B | autenticidade/original/reprodutibilidade | não encerra |
 | D10 | `B4D-FIND-10` | `duplicate-id` | divergência aberta | B5 | `AGUARDA DECISÃO` | B5 | decisão contratual | não encerra |
 | D11 | `B4D-FIND-11` | Nomenclatura de estados | `EM CONFLITO` | `B4C-P07` | `AGUARDA DECISÃO` | B5 | mapeamento canônico | não encerra |
-| D12 | `B4D-FIND-12` | Limites aritméticos | `PARCIAL` | Alpha não faz aritmética de acessibilidade; contagens B4-B | `PARCIALMENTE RESOLVIDO` | B4-B/B5 | regra numérica definida, se necessária | não encerra |
+| D12 | `B4D-FIND-12` | Limites aritméticos (dimensão B) | `PARCIAL` | Alpha não faz aritmética de acessibilidade; contagens B4-B | `PARCIALMENTE RESOLVIDO` | B4-B/B5 | regra numérica definida, se necessária | não encerra |
+
+**Correção de rastreabilidade (05/12/2026):** a versão anterior desta tabela associava `D01` e `D12` ao mesmo ID local `B4D-FIND-12` sem explicar a relação. Investigação no histórico Git (`1bdb4db` introduziu a tabela; `6df6555` não a possuía) mostrou que não houve reutilização histórica de ID: `B4D-FIND-12` sempre significou a dimensão aritmética do D01. A conclusão é **agrupamento legítimo documentado**: `D01` (denominadores) e `D12` (limites aritméticos) são dimensões A e B do mesmo achado local, com critérios de encerramento independentes já registrados nas respectivas linhas. Nenhum ID foi renomeado, nenhum estado mudou e nenhum achado foi encerrado; a ambiguidade anterior era a falta desta explicação.
 
 ### Matriz cruzada B4-C × B4-D
 
