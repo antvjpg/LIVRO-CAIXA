@@ -239,6 +239,8 @@ Fatos observados nesta execução no código atual (`core.cjs`), sem alteração
 - **Consequências:** (a) antecipa decisões de schema; (b) mantém a Alpha mínima com lacuna explícita.
 - **Recomendação técnica:** (b).
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B7).
+- **Decisão do usuário (05/12/2026): B.** Documentar a lacuna agora; a validação efetiva de `contractVersion` pertence à B5 (schema e valor inicial) e à B7 (runtime). Nenhuma alteração de código nesta decisão; a Alpha continua sem validar o campo.
+- **Registrado como:** `NÃO IMPLEMENTADO` na B4-C, com encaminhamento explícito para B5/B7. Não adotar a alternativa C sem rótulo de “não validado”.
 
 ### `B4C-P05` — IDs de execução e evidência
 
