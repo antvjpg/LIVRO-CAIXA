@@ -48,8 +48,66 @@ Nenhum comando de build ou de geração foi executado: não há fonte local e n�
 
 - Fonte oficial obtida: tarball npm `axe-core-4.14.1.tgz` com `708405` bytes, `SHA-256 e6b0ce02...`, `SHA-512 1477dafa...` e `SHA-1 14d8a6f3...`, todos conferentes com o contrato. O tarball npm contém apenas o build (`axe.js`), sem `lib/`.
 - Código-fonte da tag `v4.14.1` obtido do GitHub; `package.json` `version=4.14.1`; o blob SHA do gerador `build/run-build/metadata-function-map.mjs` é `e1882045d94c80f8d7f004d0e865639f3d8c3eed`, idêntico ao registrado no contrato. Isso valida o conteúdo do gerador, não todo o checkout.
-- **Geração direta: ainda NÃO REPRODUZIDA.** A tentativa com `NODE_PATH` apontando para o `node_modules` do projeto falhou com `ERR_MODULE_NOT_FOUND`: a resolução ESM não usa `NODE_PATH`, e `glob` não está no checkout. Nada foi instalado.
+- **Geração direta: REPRODUZIDA em 05/12/2026.** Com symlink temporário do `node_modules` do cache npx (`glob@13.0.6`) para o checkout temporário, o comando `runMetadataFunctionMap({ root: process.cwd() })` terminou com `exit=0` e produziu `lib/core/base/metadata-function-map.js` de `23607` bytes, SHA-256 `2af4f308359199831a6f07f6ada2e957434943c8869de78de98657d807bcd41c`, byte-idêntico ao mapa recuperado. Nenhuma dependência foi instalada; o symlink existe apenas no checkout temporário.
+- A tentativa anterior com `NODE_PATH` falhou com `ERR_MODULE_NOT_FOUND` porque a resolução ESM não usa `NODE_PATH`; permanece registrada como método inválido.
 - **Build completo: continua `BLOCKED`.** `revalidator` segue ausente e não foi instalado.
-- `glob` disponível no projeto: `10.5.0`; histórico `13.0.6`.
+- `glob` disponível no projeto: `10.5.0`; cache npx: `13.0.6` (histórico).
 - Mapa recuperado: integridade de cópia confirmada; `167 = 107 + 10 + 50`; `metadata-map-READ.md` idêntico ao mapa após remover wrapper e numeração.
 - Para reproduzir: autorização para instalar `revalidator` (build) e `glob@13.0.6` (ou aceitar `10.5.0`) em ambiente isolado, ou fornecer um ambiente já preparado.
+
+## 6. Inventário de dependências do build completo (05/12/2026)
+
+O `package.json` da fonte oficial `v4.14.1` declara `55` dependências de desenvolvimento. Cruzando com o `node_modules` do projeto e o cache npx local:
+
+- disponíveis: `6` (`@babel/core`, `chalk`, `chokidar`, `emoji-regex`, `execa`, `glob`);
+- ausentes: `49`, incluindo `revalidator`, `esbuild`, `jsdom`, `selenium-webdriver`, `typescript`, `prettier`, `eslint`, `mocha`, `chai`, `sinon`, `jsdoc` e outras.
+
+Consequência: o build completo não pode ser executado sem instalar dezenas de dependências, o que não foi autorizado. A falha inicial em `revalidator` é apenas a primeira da cadeia.
+
+## 7. Conclusão do D06
+
+- **Geração direta do `metadata-function-map`: CONCLUÍDA.** Executada e verificada byte-idêntica (`23607`, SHA-256 `2af4f308...`), com revisão independente por subagente (7 itens `CONFIRMED`).
+- **Build completo: BLOQUEADO** naquele momento. O usuário autorizou depois o ambiente isolado (Opção A); o resultado está na seção 8.
+- Nenhum dos dois estados é `PASS`; o D06 não declara runtime nem binding na aplicação.
+
+## 8. Build completo executado em ambiente isolado (05/12/2026)
+
+Autorizado pelo usuário (Opção A). Tudo ocorreu no checkout temporário `/data/data/com.termux/files/usr/tmp/opencode/B4B-OC/axe-core-4.14.1-source`; nada foi alterado no repositório LIVRO-CAIXA.
+
+### Ambiente
+
+- `pnpm 12.26.0`, `npm 12.2.3`, Node `v26.14.0`, Termux/Android.
+- `pnpm install --ignore-scripts --frozen-lockfile`: `956` pacotes, lockfile respeitado.
+- `pnpm rebuild esbuild`: postinstall executado para `esbuild@0.10.2`; o pacote suporta `android arm64` e o binário foi obtido.
+- Nenhuma instalação no projeto; nenhum `package.json`, lockfile, workflow ou código do LIVRO-CAIXA alterado.
+
+### Execução e resultado
+
+```bash
+cd /data/data/com.termux/files/usr/tmp/opencode/B4B-OC/axe-core-4.14.1-source
+npm_config_manage_package_manager_versions=false node build/run-build.mjs
+```
+
+- `build-exit=0`.
+- `axe.js`: `1482679` bytes, SHA-256 `fd334aa2da229d401b8f58a11644cd1ae520d8a2418a74905988f2db940ffd4b`.
+- `axe.min.js`: `653780` bytes, SHA-256 `29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c`.
+- `lib/core/base/metadata-function-map.js`: `23607` bytes, SHA-256 `2af4f308359199831a6f07f6ada2e957434943c8869de78de98657d807bcd41c`, byte-idêntico ao mapa recuperado.
+
+### Comparação com a distribuição oficial do npm
+
+- O tarball oficial (`708405` bytes, SHA-256 `e6b0ce02...`) foi extraído separadamente.
+- `axe.js` gerado é **byte-idêntico** ao `axe.js` publicado.
+- `axe.min.js` gerado é **byte-idêntico** ao `axe.min.js` publicado.
+- Consequência: a árvore da tag `v4.14.1` + lockfile reproduz exatamente os artefatos publicados.
+
+### Auditoria independente por subagente
+
+- `CONFIRMED`: nenhuma alteração no repositório (somente os dois arquivos já não commitados); hash e byte-identidade do mapa; hash e byte-identidade de `axe.js` e `axe.min.js` contra o pacote npm; hash do tarball; `167 = 107 + 10 + 50`; nenhum arquivo do LIVRO-CAIXA tocado pelo build (mtimes anteriores ao build).
+- `NOT VERIFIED`: o `exit code` do comando de build não foi reexecutado pelo auditor; o `exit=0` é observado nesta execução, e os artefatos são consistentes com sucesso. Não é `PASS` contratual.
+
+### Estado do D06
+
+- Build completo: **REPRODUZIDO** em ambiente isolado, com artefatos byte-idênticos à distribuição oficial.
+- Geração direta: **REPRODUZIDA** (seção 5).
+- Runtime/binding no LIVRO-CAIXA: continua `NÃO VERIFICADO` (`P07/B7`).
+- Nenhuma conversão no-PASS; nenhum `PASS` contratual.
