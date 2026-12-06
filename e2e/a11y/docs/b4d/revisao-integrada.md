@@ -200,6 +200,8 @@ A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `
 | D11 | `B4D-FIND-11` | Nomenclatura de estados | `EM CONFLITO` | `B4C-P07` | `AGUARDA DECISÃO` | B5 | mapeamento canônico | não encerra |
 | D12 | `B4D-FIND-12` | Limites aritméticos (dimensão B) | `PARCIAL` | Alpha não faz aritmética de acessibilidade; contagens B4-B | `PARCIALMENTE RESOLVIDO` | B4-B/B5 | regra numérica definida, se necessária | não encerra |
 
+**Atualização 05/12/2026 (estado B4-C):** as linhas `D04` e `D11` foram escritas antes das decisões `B4C-P01..P07`. Estado atual: `B4C-P01` e `B4C-P02` executados; `B4C-P03`–`B4C-P07` decididos com encaminhamento a B5/B6/B7; resta uma questão aberta no resíduo de `B4C-P01` (preservar ou descartar o `requestId` da capability). `D04`/`D11` continuam **não encerrados** até revisão independente e parecer, mas não estão mais “aguardando decisão” sobre a direção principal. Os valores `19/19` e a base `7314375` desta página são snapshots históricos.
+
 **Correção de rastreabilidade (05/12/2026):** a versão anterior desta tabela associava `D01` e `D12` ao mesmo ID local `B4D-FIND-12` sem explicar a relação. Investigação no histórico Git (`1bdb4db` introduziu a tabela; `6df6555` não a possuía) mostrou que não houve reutilização histórica de ID: `B4D-FIND-12` sempre significou a dimensão aritmética do D01. A conclusão é **agrupamento legítimo documentado**: `D01` (denominadores) e `D12` (limites aritméticos) são dimensões A e B do mesmo achado local, com critérios de encerramento independentes já registrados nas respectivas linhas. Nenhum ID foi renomeado, nenhum estado mudou e nenhum achado foi encerrado; a ambiguidade anterior era a falta desta explicação.
 
 ### Matriz cruzada B4-C × B4-D

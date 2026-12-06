@@ -9,6 +9,17 @@
 - **B7** continua responsável por runtime integrado, gates e validação operacional.
 - B4 não cria implementação, schema, runtime ou `PASS`.
 
+## Estado atual da B4-C (05/12/2026)
+
+- **Base Git:** `feat/code-accessibility` (documentação em `965e9a7`/`95711a8`; correções de código publicadas até `34f99a2`). As referências `7314375`/`6df6555` mais abaixo são **snapshots históricos** de quando aquelas seções foram escritas.
+- **Executados:** `B4C-P01` (`operationError.requestId` sempre o da execução) e `B4C-P02` (`accessibility: undefined` → `null`), com 3 testes novos em `B4C-P08`.
+- **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **22 testes, 22 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
+- **Decididos com encaminhamento:** `B4C-P03` (A+D → B5/B6), `B4C-P04` (B → B5/B7), `B4C-P05` (C como proposta B5 + D transitório), `B4C-P06` (A com C futura → B6), `B4C-P07` (A → B5).
+- **Questão aberta em `B4C-P01`:** o `requestId` fornecido pela capability foi **descartado**; a alternativa (a) original mencionava preservá-lo em `context`. Ver “Resíduo de `B4C-P01`” abaixo.
+- **Índice de proveniência por entrada:** a cobertura por regra/check é a dos CSVs da B4-B (`B4B-OC-D01-denominators.csv` 212 linhas; `B4B-OC-D02-path-diff.csv` 212 linhas; `B4B-OC-after-occurrences.csv` 16 linhas; `B4B-OC-D05-evaluate-set-diff.csv` 167 linhas), agregados em `e2e/a11y/docs/b4b/reconciliacao-atual.md`. Este documento não duplica as 212 linhas.
+- **Pendente para encerrar a B4-C:** decisão sobre o resíduo de `B4C-P01`, revisão independente da versão consolidada e parecer final com aceite.
+- **Estado:** `B4-C PARCIAL`; nenhum schema aprovado; nenhuma conversão no-PASS.
+
 ## Cadeia mínima
 
 ```text
@@ -108,11 +119,15 @@ Estado da implementação, estado da execução, resultado da operação, result
 
 ## Atualização 05/12/2026
 
+> **Nota histórica (05/12/2026):** esta seção registra o estado da sessão anterior à recuperação. Os originais J1/F, o checkout oficial `v4.14.1` e o tarball npm foram **recuperados depois** e verificados por hashes (ver `e2e/a11y/docs/b4b/reconciliacao-atual.md`, seção 9). A afirmação de ausência abaixo vale apenas para aquela sessão.
+
 - Verificação local: o mapa recuperado `B4B-OC-RECOVER/B4B-metadata-function-map` tem SHA-256/SHA-512 idênticos aos registrados no manifesto (`2af4f308...`, `8a1822dd...`) e `167 = 107 evaluate + 10 after + 50 matches`. Fontes originais J1/F, checkout oficial e tarball estão ausentes nos caminhos exatos e no histórico Git consultado.
 - Casos de borda observados no Core atual: `accessibility` própria com valor `undefined` é tratada como evidência parcial no caminho de exceção (`evidence !== null`); `operationError.requestId` pode sobrescrever o `requestId` do resultado. Ambos permanecem `QUESTÃO ABERTA`, sem alteração deste modelo; destino B5/B7.
 - Nenhuma alteração de schema, de taxonomia ou de estado; o modelo continua conceitual e provisório. Nenhuma conversão no-PASS.
 
 ## Auditoria B4-C de 05/12/2026 (baseline `6df6555`)
+
+> **Snapshot histórico:** esta auditoria foi escrita antes de `B4C-P01`, `B4C-P02` e `B4C-P08` serem executados e antes das decisões P03–P07. Os valores `19/19`, `6df6555` e “aguarda decisão” abaixo descrevem aquele momento; o estado atual está na seção “Estado atual da B4-C” e em “Matriz de decisões B4-C”.
 
 ### Cadeia de proveniência, elo por elo
 
@@ -211,6 +226,15 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 - **Detalhe não implementado:** o valor da capability **não** foi copiado para `context` (a alternativa (a) original mencionava essa preservação); ele é descartado. Se a B5 exigir preservação, decidir a forma do campo e implementar com teste.
 - **Representação final:** B5.
 
+### Resíduo de `B4C-P01` (QUESTÃO ABERTA)
+
+A correlação principal está corrigida: o resultado sempre usa o `requestId` da execução. Falta decidir o destino do `requestId` fornecido pela capability:
+
+- **(i) Preservar** em campo secundário distinto (por exemplo `context.capabilityRequestId`), sem confundi-lo com o principal → exige alteração em `core.cjs` e teste novo.
+- **(ii) Descartar definitivamente** → registrar a decisão e manter o comportamento atual, com o descarte documentado.
+
+Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implementar (i) sem decisão explícita do usuário.
+
 ### `B4C-P02` — `accessibility` com valor `undefined`
 
 - **Questão:** aceitar, normalizar ou rejeitar propriedade própria com `undefined`.
@@ -290,6 +314,23 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 ### Estado da B4-C
 
 `AGUARDA DECISÃO` / `PARCIAL`. Nenhum schema foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
+
+## Índice de proveniência por entrada (05/12/2026)
+
+O modelo da “Cadeia mínima” foi demonstrado com exemplos. A cobertura por entrada não é duplicada neste documento: cada relação regra→check do universo B4-B tem referência nos CSVs abaixo, com reconciliação e hashes em `e2e/a11y/docs/b4b/reconciliacao-atual.md`.
+
+| Universo | Artefato por entrada | Linhas | Cobertura |
+|---|---|---|---|
+| 212 relações regra→check (105 regras) | `B4B-OC-D01-denominators.csv` | 212 | `check_id`, `bucket`, `enabled`, `reviewOnFail`, posições `matches`/`evaluate`/`after`, status de prova por linha |
+| 212 caminhos de check | `B4B-OC-D02-path-diff.csv` | 212 | caminho no J1 vs diretório JSON vs `evaluate`, classificação por linha |
+| 16 referências `after` | `B4B-OC-after-occurrences.csv` | 16 | regra, arquivo, função, estado de consistência |
+| 167 entradas evaluate | `B4B-OC-D05-evaluate-set-diff.csv` | 167 | oficial vs mapa, `RESOLVIDO`/`EXPLICADO_MAP_ONLY` |
+
+Limitações:
+- As 105 regras têm relação com 121 checks, mas nem toda regra aparece com `matches`/`after`; ausência só é afirmada quando sustentada pela metadata (regra 1 da “Cadeia mínima”).
+- `source`, `version`, `timestamp`, `author`, `environment` e `commit` por entrada permanecem `unknown`/histórico quando não há fonte; não são preenchidos.
+- `evidenceId` por entrada não existe (encaminhado à B5); o vínculo é por arquivo + linha + hash.
+- Cobertura por entrada é `PARCIAL`: 155 linhas `CONFIRMADO ESTATICAMENTE`, 38 `INFERIDO`, 19 `PARCIAL`; nenhuma é `PASS`.
 
 ## Separação das pendências (05/12/2026)
 
