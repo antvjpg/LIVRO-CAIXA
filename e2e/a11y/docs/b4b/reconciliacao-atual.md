@@ -2,8 +2,8 @@
 
 ## Estado atual (05/12/2026, após recuperação dos originais)
 
-- **Base das evidências documentais:** `feat/code-accessibility`, `965e9a7` (documentação); o código da Alpha não mudou desde `34f99a2`.
-- **Última versão documental publicada:** commit `8c29a93`, que atualizou a reconciliação anterior; esta retificação ainda está pendente de validação e publicação.
+- **Base das evidências documentais:** `feat/code-accessibility`, HEAD `24612ba` (documentação publicada); o código da Alpha não mudou desde `34f99a2`.
+- **Publicação:** os documentos da B4 foram publicados até `24612ba`; qualquer retificação posterior é registrada no aditivo correspondente e não altera o estado abaixo sem novo commit.
 - **J1 e F originais:** recuperados do Notion e conferidos (`c49711c5...`, `313396ef...`).
 - **Fonte oficial:** tarball npm `4.14.1` (3/3 hashes) e tree `v4.14.1` validada pelo blob do gerador `e1882045...`.
 - **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.

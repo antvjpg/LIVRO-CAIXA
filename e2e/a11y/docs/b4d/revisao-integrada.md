@@ -1,10 +1,10 @@
-# B4-D — revisão integrada (parcial, não conclusiva)
+# B4-D — revisão integrada (parecer final nas §§20-21)
 
 ## 0. Identificação e estado
 
 - **Frente:** B4-D — revisão integrada da B4 contra B2/B3, com parecer provisório e submissão a revisão independente.
-- **Base Git vigente (examinada em 06/12/2026):** `feat/code-accessibility`, `e674374b46ed79d5a0fd03c3981cc9ceaa15edba`.
-- **Estado:** `PARCIAL` / `NÃO CONCLUSIVA`. Este documento é um parecer provisório; não é revisão independente da versão retificada, não é aceite humano e não declara a B4 concluída.
+- **Base Git vigente (examinada em 06/12/2026):** `feat/code-accessibility`, `24612ba` (publicação do parecer B4); a revisão independente da B4-D foi feita sobre `e674374` (snapshot, `b4d/revisao-independente.md`).
+- **Estado:** parecer final emitido nas §§20-21: `B4-D CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` e `B4 CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS`, sem `PASS` contratual. A dimensão de integração real permanece `PARCIAL` (B7). As §§11 e 11.1 são pareceres provisórios históricos.
 - **Nota de snapshots:** as seções 3, 4, 5, 6, 8, 10, 11, 15 e 16 refletem `05/12/2026`. Valores `19/19`, `22/22`, a base `7314375`, `6df6555`, “sem diff rastreado”, “três entradas não rastreadas” e estados `EM ANDAMENTO`/`AGUARDA DECISÃO` nelas são **históricos**. O estado vigente está na §0.1 e na §17.
 
 ## 0.1. Síntese vigente (06/12/2026)
@@ -13,7 +13,7 @@
 |---|---|---|
 | B4-B | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | `S01` favorável e `S02` aceito; `S03` permanece com autenticidade do manifesto `NÃO VERIFICADA`; cobertura `155` estáticas / `38` inferidas / `19` parciais |
 | B4-C | `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` | aceite explícito do responsável; parecer em `b4c/revisao-independente.md`; encaminhamentos B5/B6/B7 mantidos |
-| B4-D | `PARCIAL` / `NÃO CONCLUSIVA` | este documento; `B4D-P01..P09` tratadas em 06/12/2026 |
+| B4-D | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | parecer final e aceite delegado nas §§20; integração real permanece `PARCIAL` (B7) |
 | B4 | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | parecer final na §21; nenhum `PASS` contratual |
 
 - **Testes:** `19/19` e `22/22` são snapshots históricos; `25/25` (Node `v26.14.0`) é o resultado documentado e foi **reexecutado em 06/12/2026** nesta retificação; não é `PASS`. Nenhuma contagem é `PASS` contratual.

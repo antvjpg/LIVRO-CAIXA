@@ -1,5 +1,7 @@
 # B4-D — revisão independente da versão retificada (`B4D-P10`)
 
+> **Nota de snapshot (06/12/2026):** este parecer revisou a versão de 333 linhas baseada em `e674374`, **antes** das §§20-21 (parecer final, `B4D-P11`/`P12` e aceite delegado). O veredito abaixo é um snapshot histórico e não foi reescrito; ele não representa o estado final da B4-D.
+
 ## 1. Escopo e independência
 
 - **Data:** 06/12/2026.
