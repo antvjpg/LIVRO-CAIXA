@@ -28,7 +28,7 @@
 
 ## Verificação local de 05/12/2026
 
-- `node --test e2e/a11y/tests/*.test.cjs`: **22 testes, 22 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (05/12/2026, após `B4C-P01`/`B4C-P02`/`B4C-P08`). O valor histórico era 19/19, antes dessas correções. **Não é `PASS` contratual.**
+- `node --test e2e/a11y/tests/*.test.cjs`: **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (05/12/2026, após `B4C-P01`/`B4C-P02`/`B4C-P08` e do resíduo de `B4C-P01`). O valor histórico era 19/19. **Não é `PASS` contratual.**
 - `node --check` em `core/core.cjs`, `caller.cjs`, `adapters/fake-adapter.cjs`, `tests/core.test.cjs` e `tests/caller.test.cjs`: OK.
 - `npm run code:syntax`: `SINTAXE: OK (0 bloco(s) inline de index.html + 31 arquivo(s) .js)`; não valida `.cjs`.
 - `git diff --check`: sem saída, `exit=0`.
@@ -51,6 +51,7 @@ As linhas `B4B-D01`, `B4B-D02`, `B4B-D05` e `B4B-D06` da tabela acima são hist�
 
 - `B4C-P01` e `B4C-P02` **executados** em `core.cjs` (`operationError.requestId` sempre o da execução; `accessibility: undefined` → `null`); `B4C-P08` adicionou 3 testes.
 - `B4C-P03` (A+D), `B4C-P04` (B), `B4C-P05` (C como proposta + D transitório), `B4C-P06` (A com C futura) e `B4C-P07` (A) **decididos**, com encaminhamento para B5/B6/B7.
-- `B4C-P01` mantém uma **QUESTÃO ABERTA**: o `requestId` da capability foi descartado, não preservado em `context`.
-- Índice de proveniência por entrada: os CSVs da B4-B (`B4B-OC-D01-denominators.csv`, `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv`, `B4B-OC-D05-evaluate-set-diff.csv`) são a referência por regra/check; `e2e/a11y/docs/b4c/proveniencia.md` agrega a cadeia sem duplicar as 212 linhas.
+- `B4C-P01` **resolvido**: o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, B5), sem sobrescrever chave existente; `operationError.requestId` permanece o da execução.
+- Índice de proveniência por entrada: `B4B-OC-D02-path-diff.csv` contém as **212 relações regra→check**; `B4B-OC-D01-denominators.csv` é a **tabela-resumo de denominadores (18 registros de dados)**, não a lista individualizada; `B4B-OC-after-occurrences.csv` tem 16 registros e `B4B-OC-D05-evaluate-set-diff.csv` tem 167. Correção registrada em `B4-C-PEND-02`.
+- Índice consolidado: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros 1:1 por `(rule_id, bucket, check_id)`, com `j1_row`/`d02_row`, `j1_status` (155/38/19), `d02_status` (168/44), `enabled`, `review_on_fail`, arquivos de implementação e limitação por linha; SHA-256 `964c8850...`; gerador determinístico. Não é `PASS`.
 - A matriz A02 acima é histórica e não é reescrita; `B4-C` continua `PARCIAL`, sem schema aprovado, sem runtime e sem `PASS`.

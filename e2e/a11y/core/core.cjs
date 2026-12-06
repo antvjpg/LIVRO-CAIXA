@@ -17,6 +17,13 @@ function normalizeAccessibility(value) {
   return value === undefined ? null : value;
 }
 
+function contextWithCapabilityRequestId(context, capabilityRequestId) {
+  const base = isObject(context) ? context : null;
+  if (typeof capabilityRequestId !== 'string' || capabilityRequestId.trim() === '') return base;
+  if (base !== null && Object.prototype.hasOwnProperty.call(base, 'capabilityRequestId')) return base;
+  return { ...(base || {}), capabilityRequestId };
+}
+
 function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
   const source = isObject(value) ? value : { originalCause: value, message: String(value) };
   return {
@@ -24,7 +31,7 @@ function normalizeOperationError(value, fallbackName, fallbackMessage, requestId
     message: typeof source.message === 'string' ? source.message : fallbackMessage,
     requestId,
     operation: typeof source.operation === 'string' ? source.operation : null,
-    context: isObject(source.context) ? source.context : null,
+    context: contextWithCapabilityRequestId(source.context, source.requestId),
     originalCause: source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null,
     secondary: secondaryList(source.secondary),
   };
@@ -46,7 +53,7 @@ function errorOperationError(error, requestId, operation) {
     message,
     requestId,
     operation,
-    context: isObject(source.context) ? source.context : null,
+    context: contextWithCapabilityRequestId(source.context, source.requestId),
     originalCause,
     secondary,
   };

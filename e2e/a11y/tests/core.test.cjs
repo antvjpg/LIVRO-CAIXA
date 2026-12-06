@@ -243,6 +243,44 @@ test('operationError.requestId is the run requestId in both paths', async () => 
   assert.equal(fromThrow.operationError.requestId, 'run-id');
 });
 
+test('capability requestId is preserved in context.capabilityRequestId', async () => {
+  const fromReturn = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+    accessibility: {},
+    operationError: { name: 'x', message: 'y', requestId: 'capability-id', context: { foo: 1 } },
+  }));
+  assert.equal(fromReturn.operationError.requestId, 'run-id');
+  assert.deepEqual(fromReturn.operationError.context, { foo: 1, capabilityRequestId: 'capability-id' });
+
+  const thrown = new Error('z');
+  thrown.requestId = 'capability-id';
+  const fromThrow = await runCore({ requestId: 'run-id' }, createFakeAdapter(thrown));
+  assert.equal(fromThrow.operationError.requestId, 'run-id');
+  assert.deepEqual(fromThrow.operationError.context, { capabilityRequestId: 'capability-id' });
+});
+
+test('capability requestId does not overwrite an existing context key', async () => {
+  const result = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+    accessibility: {},
+    operationError: {
+      name: 'x',
+      message: 'y',
+      requestId: 'top-level-id',
+      context: { capabilityRequestId: 'context-id' },
+    },
+  }));
+  assert.equal(result.operationError.requestId, 'run-id');
+  assert.deepEqual(result.operationError.context, { capabilityRequestId: 'context-id' });
+});
+
+test('absent capability requestId leaves context unchanged', async () => {
+  const result = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+    accessibility: {},
+    operationError: { name: 'x', message: 'y', context: { foo: 1 } },
+  }));
+  assert.deepEqual(result.operationError.context, { foo: 1 });
+  assert.equal(Object.prototype.hasOwnProperty.call(result.operationError.context, 'capabilityRequestId'), false);
+});
+
 test('accessibility undefined is normalized to null and kept in JSON', async () => {
   const returned = await runCore({ requestId: 'undefined-accessibility' }, createFakeAdapter({ accessibility: undefined }));
 

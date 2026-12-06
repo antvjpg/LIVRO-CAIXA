@@ -13,11 +13,11 @@
 
 - **Base Git:** `feat/code-accessibility` (documentação em `965e9a7`/`95711a8`; correções de código publicadas até `34f99a2`). As referências `7314375`/`6df6555` mais abaixo são **snapshots históricos** de quando aquelas seções foram escritas.
 - **Executados:** `B4C-P01` (`operationError.requestId` sempre o da execução) e `B4C-P02` (`accessibility: undefined` → `null`), com 3 testes novos em `B4C-P08`.
-- **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **22 testes, 22 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
+- **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
 - **Decididos com encaminhamento:** `B4C-P03` (A+D → B5/B6), `B4C-P04` (B → B5/B7), `B4C-P05` (C como proposta B5 + D transitório), `B4C-P06` (A com C futura → B6), `B4C-P07` (A → B5).
-- **Questão aberta em `B4C-P01`:** o `requestId` fornecido pela capability foi **descartado**; a alternativa (a) original mencionava preservá-lo em `context`. Ver “Resíduo de `B4C-P01`” abaixo.
-- **Índice de proveniência por entrada:** a cobertura por regra/check é a dos CSVs da B4-B (`B4B-OC-D01-denominators.csv` 212 linhas; `B4B-OC-D02-path-diff.csv` 212 linhas; `B4B-OC-after-occurrences.csv` 16 linhas; `B4B-OC-D05-evaluate-set-diff.csv` 167 linhas), agregados em `e2e/a11y/docs/b4b/reconciliacao-atual.md`. Este documento não duplica as 212 linhas.
-- **Pendente para encerrar a B4-C:** decisão sobre o resíduo de `B4C-P01`, revisão independente da versão consolidada e parecer final com aceite.
+- **`B4C-P01` resolvido:** o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, sujeito à B5), sem sobrescrever chave existente; `operationError.requestId` continua o da execução. Ver “Resíduo de `B4C-P01` — RESOLVIDO”.
+- **Índice de proveniência por entrada:** a cobertura por regra/check é a do `B4B-OC-D02-path-diff.csv` (**212 registros**); o `B4B-OC-D01-denominators.csv` é a **tabela-resumo de denominadores (18 registros)**, não a lista das 212 relações; `B4B-OC-after-occurrences.csv` tem 16 registros e `B4B-OC-D05-evaluate-set-diff.csv` tem 167, agregados em `e2e/a11y/docs/b4b/reconciliacao-atual.md`. Este documento não duplica as 212 relações.
+- **Pendente para encerrar a B4-C:** revisão independente da versão consolidada e parecer final com aceite. O resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisório até a B5).
 - **Estado:** `B4-C PARCIAL`; nenhum schema aprovado; nenhuma conversão no-PASS.
 
 ## Cadeia mínima
@@ -101,7 +101,9 @@ Estado da implementação, estado da execução, resultado da operação, result
 
 - `metadataFunctionMap`; `build/run-build/metadata-function-map.mjs`; `lib/core/base/metadata-function-map.js`; `lib/core/base/check.js`; `createExecutionContext`; `matches`; `evaluate`; `after`; `matchesFn`; `commons/matches`.
 - Geração declarada por glob `lib/rules/**/*-matches.js`, `basename`, `toTitleCase`, `map[filename]=functionName`, `metadataFunctionMap[spec]`; mapa final `23607`, `167=107+10+50`, `BYTE_IDENTICAL=yes` no histórico D06.
-- P06 permanece `BLOQUEADO/NÃO VERIFICADO` no contrato B4; D06 histórico não prova binding runtime no LIVRO-CAIXA; `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv`, `B4B-OC-D05-evaluate-set-diff.csv`, `B4B-OC-evaluate-set-diff.csv` não produzidos; `NOT RUN`, `NOT VERIFIED`, `NÃO VERIFICADO`, `BLOCKED`, `unknown`, `not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não.
+- P06 permanece `BLOQUEADO/NÃO VERIFICADO` no contrato B4; D06 histórico não prova binding runtime no LIVRO-CAIXA; `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv`, `B4B-OC-D05-evaluate-set-diff.csv`, `B4B-OC-evaluate-set-diff.csv` não produzidos **na época desta linha (histórico)**; `NOT RUN`, `NOT VERIFIED`, `NÃO VERIFICADO`, `BLOCKED`, `unknown`, `not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não.
+
+> **Nota (05/12/2026):** D02, after e D05 foram produzidos depois; ver “Índice de proveniência por entrada” e `B4-C-PEND-02`. `B4B-OC-evaluate-set-diff.csv` permanece não produzido.
 
 ### Cadeia completa produzida
 
@@ -112,6 +114,8 @@ Estado da implementação, estado da execução, resultado da operação, result
 | `A02-05` | `B2 executionStatus` | `not-applicable` | `not-applicable` | `e2e/a11y/core/core.cjs:runCore` `executionStatus` | `e2e/a11y/tests/core.test.cjs`, `e2e/a11y/tests/caller.test.cjs` | `node --test`, nesta sessão | `e2e/a11y/docs/traceability.md` `A02-05`, `e2e/a11y/docs/architecture.md` | `7314375...`; `89c773e...`; `7a66e53...` | Alpha-01.1 + Alpha-02 + B2 | provisional `completed|incomplete|failed|rejected` | histórico `04/12/2026`; `unknown` externo | `unknown` | Node `v26.14.0`; histórico Chromium não reexecutado | `Implementado`, `Testado unitariamente`, não `PASS` | não C.O.D.E. `PASS`, não accessibility `PASS`, `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` | `not-applicable+completed`, `CLEANUP_WARNING+completed`, `operationError-only`, `unknown`, `not-applicable`, `NOT RUN`, `PARTIAL`, `PARCIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `PASS no efeito colateral`, `PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS` pendências/conflitos preservados |
 | `A02-08` | `B2 operationError` | `not-applicable` | `not-applicable` | `normalizeOperationError`, `errorOperationError`, `secondaryList` | `operationError-only`, `partial evidence`, `originalCause`, `secondary`, `thrown plain object` | `node --test`, nesta sessão | `e2e/a11y/docs/traceability.md` `A02-08..A02-10`, `e2e/a11y/core/core.cjs` | `7314375...`; `89c773e...`; `7a66e53...` | Alpha + B2-05 | `{name,message,requestId,operation,context,originalCause,secondary}` provisional | `unknown` externo; `04/12/2026` histórico | `unknown` | Node `v26.14.0` | `Implementado`, `Testado unitariamente`, não `PASS` | no `cleanupError`, no `CLEANUP_WARNING`, no `cleanupError→PASS`, no `operationError→PASS`, no `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `originalCause→PASS`, `secondary→PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS`, `unknown→PASS`, `not-applicable→PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` | `F-OP-01`, `F-REQ-01`, `operationError-only`, `operationError.requestId override`, `operationError non-object/falsy`, `secondary clone`, `originalCause` precedence, `accessibility:undefined`, `operation`, `PASS no efeito colateral`, `PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS` `EM CONFLITO`/`QUESTÃO ABERTA` |
 | `B4B-D01` | `B4-B` | axe checks quando conhecidos | `matches`, `evaluate`, `after`, `enabled`, `reviewOnFail`, `options`, `orphans`, `ambiguidade`, `duplicate-id`, `landmark-one-main`, `color-contrast`, `accesskeys`, `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` | `e2e/a11y/docs/b4b/B4B-OC-D01-denominators.csv` | `CODE-A02R-J1-rule-check-matrix.csv` + `CODE-A02R-F-axe-core-4.14.1-rules-technical.csv` históricos recuperados | axe-core `4.14.1`, `v4.14.1`, commit `c3f48c6...` histórico; `J1-original`, `F-original`, `B4B-OC`, `B4B-OC-RECOVER` | `R=212`,`C=113`,`E_global=99`,`S=15`,`I=7`,`205+7=212`,`96`,`10`,`121`,`228`,`167`,`107`,`102`,`44`,`50`,`8`,`7`,`99`,`15`,`205`,`212`,`113`,`check_json_found=212`,`check_js_found=228`,`105`,`155`,`38`,`19`,`10`,`9`,`8`,`5`,`204`,`experimental=6`,`wcag2a-obsolete=2`,`max refs/check=23`,`unknown`,`not-applicable`,`notApplicable`,`inapplicable`,`NOT RUN`,`BLOCKED`,`CLEANUP_WARNING`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`PASS`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS`,`PASS no efeito colateral`,`ORIGINAL VALIDADO`,`PARTIALMENTE SUSTENTADA`,`unknown`,`not-applicable`,`NOT RUN`,`BLOCKED`,`CLEANUP_WARNING`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`PASS` | `J1=131022`,`F=143212`,`sha256`,`sha512`,`CRLF/LF`,`UTF-8 no BOM`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS`,`PASS no efeito colateral`,`PASS` | `e2e/a11y/docs/b4b/B4B-OC-D01-denominators.csv`,`e2e/a11y/docs/b4b/B4B-OC-D02-blocked.md`,`e2e/a11y/docs/b4b/B4B-OC-D05-blocked.md`,`e2e/a11y/docs/b4b/B4B-OC-D06.md`,`e2e/a11y/docs/b4b/reconciliacao-atual.md`,`B4B-OC`,`B4B-OC-RECOVER`,`B4B-OC-RECOVER/B4B-evidence-manifest.md`,`not-applicable`,`unknown`,`notApplicable`,`inapplicable`,`NOT RUN`,`BLOCKED`,`SKIPPED`,`FLAKY`,`CLEANUP_WARNING`,`PARCIAL`,`PARTIAL`,`EM CONFLITO`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`PASS no efeito colateral`,`PASS`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS` | `89c773eaf8634943d23ad466972f76ce02f47dbf`,`7314375f7aefc502dab34880560d6cb142d1f9f8`,`c3f48c6357ceafa6677492091adbf89a72cad527` | `B4B-D01`,`B4B-D02`,`B4B-D05`,`B4B-D06`,`B4B-D*`,`B4B-OC`,`B4B-OC-D02-path-diff.csv`,`B4B-OC-D05-evaluate-set-diff.csv`,`B4B-OC-evaluate-set-diff.csv`,`B4B-OC-after-occurrences.csv`,`D02`,`after`,`evaluate`,`matches`,`not-applicable`,`unknown`,`notApplicable`,`inapplicable`,`NOT RUN`,`BLOCKED`,`SKIPPED`,`FLAKY`,`CLEANUP_WARNING`,`PARCIAL`,`PARTIAL`,`EM CONFLITO`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`PASS no efeito colateral`,`PASS`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS` | `e2e/a11y/docs/b4b/B4B-OC-D01-denominators.csv`,`e2e/a11y/docs/b4b/B4B-OC-D02-blocked.md`,`e2e/a11y/docs/b4b/B4B-OC-D05-blocked.md`,`e2e/a11y/docs/b4b/B4B-OC-D06.md`,`e2e/a11y/docs/b4b/reconciliacao-atual.md`,`B4B-OC-D02-path-diff.csv` NOT PRODUCED,`B4B-OC-D05-evaluate-set-diff.csv` NOT PRODUCED,`B4B-OC-evaluate-set-diff.csv`,`B4B-OC-after-occurrences.csv` NOT PRODUCED,`unknown`,`not-applicable`,`notApplicable`,`inapplicable`,`NOT RUN`,`BLOCKED`,`SKIPPED`,`FLAKY`,`CLEANUP_WARNING`,`PARCIAL`,`PARTIAL`,`EM CONFLITO`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`PASS no efeito colateral`,`PASS`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS` | `unknown`,`not-applicable`,`notApplicable`,`inapplicable`,`NOT RUN`,`BLOCKED`,`SKIPPED`,`FLAKY`,`CLEANUP_WARNING`,`PARCIAL`,`PARTIAL`,`EM CONFLITO`,`operationError`,`cleanupError`,`originalCause`,`secondary`,`not-applicable→unknown`,`not-applicable→NOT RUN`,`unknown→not-applicable`,`not-applicable→PASS`,`unknown→PASS`,`not-applicable+completed→PASS`,`CLEANUP_WARNING+completed→PASS`,`CLEANUP_WARNING→PASS`,`operationError→PASS`,`cleanupError→PASS`,`PASS no efeito colateral`,`PASS` |
+
+> **Nota (05/12/2026):** nesta tabela, a base `7314375`, “mudanças locais da B4-C não commitadas” e os valores `NOT PRODUCED` são snapshots históricos. Estado atual: D02/after/D05 existem; `B4B-OC-evaluate-set-diff.csv` não; commits e hashes estão em `traceability.md` e na seção de índice.
 
 ### C.O.D.E. reutilizado e não duplicado
 
@@ -223,17 +227,27 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 - **Recomendação técnica:** (a), com teste para os dois caminhos.
 - **Status:** `AGUARDA DECISÃO DO USUÁRIO` (representação final é da B5).
 - **Decisão do usuário (05/12/2026): (a), executada.** `normalizeOperationError` passou a usar sempre o `requestId` da execução; o `requestId` fornecido pela capability não sobrescreve mais o identificador do resultado. O caminho de exceção já se comportava assim. Teste adicionado cobrindo retorno e exceção.
-- **Detalhe não implementado:** o valor da capability **não** foi copiado para `context` (a alternativa (a) original mencionava essa preservação); ele é descartado. Se a B5 exigir preservação, decidir a forma do campo e implementar com teste.
 - **Representação final:** B5.
 
-### Resíduo de `B4C-P01` (QUESTÃO ABERTA)
+### Resíduo de `B4C-P01` — RESOLVIDO (05/12/2026)
 
-A correlação principal está corrigida: o resultado sempre usa o `requestId` da execução. Falta decidir o destino do `requestId` fornecido pela capability:
-
-- **(i) Preservar** em campo secundário distinto (por exemplo `context.capabilityRequestId`), sem confundi-lo com o principal → exige alteração em `core.cjs` e teste novo.
-- **(ii) Descartar definitivamente** → registrar a decisão e manter o comportamento atual, com o descarte documentado.
-
-Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implementar (i) sem decisão explícita do usuário.
+- **Decisão do usuário:** **(i) preservar** o `requestId` da capability em campo secundário distinto, documentando explicitamente a decisão e verificando interferência no escopo das demais fases.
+- **Regra implementada em `core.cjs` (`contextWithCapabilityRequestId`), nos dois caminhos:**
+  1. se `source.requestId` não é string não vazia → `context` fica inalterado (`null` ou o objeto original);
+  2. se `source.requestId` é string não vazia e `context.capabilityRequestId` **não** existe → o contexto normalizado recebe `capabilityRequestId` com esse valor;
+  3. se `context.capabilityRequestId` **já existe** → o valor existente é preservado e **não** é sobrescrito;
+  4. `context` original não é mutado: quando é preciso adicionar a chave, cria-se um novo objeto (`{ ...base, capabilityRequestId }`).
+- **Invariante mantida:** `operationError.requestId` continua sendo sempre o `requestId` da execução.
+- **Evidência (sonda + testes):** retorno e exceção com `requestId: "capability-id"` → `operationError.requestId = "run-id"` e `context.capabilityRequestId = "capability-id"`; `context` pré-existente `{ capabilityRequestId: "context-id" }` não é sobrescrito; ausência de `requestId` não cria a chave.
+- **Testes:** 3 novos em `core.test.cjs`; `node --test e2e/a11y/tests/*.test.cjs` → **25 testes, 25 pass**, 0 fail (Node `v26.14.0`). `node --check` OK em `core.cjs` e `core.test.cjs`.
+- **Interferência por fase:**
+  - **B5 (schema):** `context.capabilityRequestId` é **provisório** e vive dentro de `context`; não é `executionId`, `evidenceId` nem campo persistido. A B5 pode renomear/canonicalizar ou remover. Nenhuma decisão de schema é antecipada como aprovada.
+  - **B6 (sanitização):** `context` continua sujeito à política B6 na borda de saída. `requestId` não deve conter segredo/PII/QA UID; a chave nova não muda essa regra nem é publicada.
+  - **B7 (runtime):** nenhum efeito em runtime axe/Playwright/Page/CDP; é lógica pura do Core.
+  - **B2-05:** a forma de `operationError` no topo não muda; a extensão ocorre dentro de `context`, que já era preservado.
+  - **B4-D:** afeta `B4D-FIND-04` (proveniência) e a cobertura de `B4D-FIND-07`; nenhum achado é promovido a `PASS`.
+  - **Risco residual:** colisão de nome com `context` fornecido pela capability; mitigada pela regra 3 e coberta por teste. Nome definitivo permanece sujeito à B5.
+- **Estado:** `EXECUTADO`; `B4-C` continua `PARCIAL` (schema e demais itens seguem na B5).
 
 ### `B4C-P02` — `accessibility` com valor `undefined`
 
@@ -253,7 +267,7 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
 - **Alternativas:** (a) manter cleanup fora do Core e exigir reporte separado pelo caller/capability; (b) preservar os campos dentro de `operationError`; (c) estrutura separada de cleanup.
 - **Consequências:** (a) respeita B2-02/B3; (b) evita perda, mas pode misturar dimensões; (c) é a mais fiel ao contrato, porém amplia schema.
 - **Recomendação técnica:** (a) agora; representação em (c) definida na B5, política na B6.
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B6).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (B5/B6).
 - **Decisão do usuário (05/12/2026): A+D.** Manter o Core sem cleanup agora (D), registrar a lacuna e definir na B5 a representação separada da dimensão de cleanup (A). Não implementar a alternativa B (cleanup dentro de `operationError`) nem a alternativa C (estrutura `cleanup` na Alpha). Nenhuma alteração de código nesta decisão; a implementação depende do schema B5.
 
 ### Estado da decisão `B4C-P03`
@@ -267,7 +281,7 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
 - **Alternativas:** (a) implementar validação agora; (b) documentar a lacuna e tratar em B5/B7.
 - **Consequências:** (a) antecipa decisões de schema; (b) mantém a Alpha mínima com lacuna explícita.
 - **Recomendação técnica:** (b).
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5/B7).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (B5/B7).
 - **Decisão do usuário (05/12/2026): B.** Documentar a lacuna agora; a validação efetiva de `contractVersion` pertence à B5 (schema e valor inicial) e à B7 (runtime). Nenhuma alteração de código nesta decisão; a Alpha continua sem validar o campo.
 - **Registrado como:** `NÃO IMPLEMENTADO` na B4-C, com encaminhamento explícito para B5/B7. Não adotar a alternativa C sem rótulo de “não validado”.
 
@@ -278,7 +292,7 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
 - **Alternativas:** (a) `requestId` apenas; (b) IDs opacos persistidos; (c) `requestId + timestamp + commit + hash`.
 - **Consequências:** (a) simples, mas não distingue múltiplas execuções; (b) exige persistência; (c) rastreável sem persistência.
 - **Recomendação técnica:** (c) como proposta.
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (B5).
 - **Decisão do usuário (05/12/2026): C como proposta para a B5, com D como estado transitório.** Manter `requestId` agora; a B5 define a composição canônica `requestId + timestamp + commit + hash`, sem persistência. A alternativa B (IDs opacos persistidos) só se a B5 exigir histórico persistido. Nenhuma alteração de código nesta decisão.
 - **Registrado como:** `PROPOSTA B5` / estado transitório `requestId`. Não criar `executionId`/`evidenceId` na Alpha; não gerar IDs aleatórios; não incluir segredo/PII/QA UID; ausência de ID não vira `not-applicable`, `unknown` ou `PASS`.
 
@@ -294,7 +308,7 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
 
 - **Fatos:** `not-applicable`, `notApplicable` e `inapplicable` são preservados como valores opacos (`caller.test.cjs:39-44`); não há normalização nem equivalência demonstrada.
 - **Encaminhamento:** B5 define o mapeamento canônico; nenhuma substituição foi feita.
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (B5).
 - **Decisão do usuário (05/12/2026): A.** Preservar os nomes nativos agora, sem alteração de código, e definir na B5 a tabela de mapeamento canônico em campo explícito. Não adotar normalização na entrada (B) nem na saída (C).
 - **Registrado como:** `PROPOSTA B5`. Nenhuma forma vira `PASS`; `unknown` permanece `unknown`; `notApplicable`/`inapplicable` não são convertidos em `not-applicable`.
 
@@ -306,7 +320,7 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
   - `operationError.requestId is the run requestId in both paths`;
   - `accessibility undefined is normalized to null and kept in JSON`;
   - `accessibility null remains explicit and is not dropped`.
-- Resultado: `node --test e2e/a11y/tests/*.test.cjs` → `22` testes, `22` pass, `0` fail, `0` cancelled, `0` skipped, `0` todo (Node `v26.14.0`, Termux/Android).
+- Resultado na época: `node --test e2e/a11y/tests/*.test.cjs` → `22` testes, `22` pass, `0` fail, `0` cancelled, `0` skipped, `0` todo (Node `v26.14.0`, Termux/Android).
 - `node --check` em `core.cjs` e `core.test.cjs`: OK.
 - Cenários de cleanup, `contractVersion` e sanitização permanecem deferidos por `B4C-P03`, `B4C-P04` e `B4C-P06`; não foram testados comportamentos não aprovados.
 - **Status atualizado:** `EXECUTADO` para P01/P02.
@@ -319,11 +333,11 @@ Nenhuma das duas foi aprovada ainda; o estado atual é o descarte. Não implemen
 
 O modelo da “Cadeia mínima” foi demonstrado com exemplos. A cobertura por entrada não é duplicada neste documento: cada relação regra→check do universo B4-B tem referência nos CSVs abaixo, com reconciliação e hashes em `e2e/a11y/docs/b4b/reconciliacao-atual.md`.
 
-| Universo | Artefato por entrada | Linhas | Cobertura |
+| Universo | Artefato por entrada | Registros de dados | Cobertura |
 |---|---|---|---|
-| 212 relações regra→check (105 regras) | `B4B-OC-D01-denominators.csv` | 212 | `check_id`, `bucket`, `enabled`, `reviewOnFail`, posições `matches`/`evaluate`/`after`, status de prova por linha |
-| 212 caminhos de check | `B4B-OC-D02-path-diff.csv` | 212 | caminho no J1 vs diretório JSON vs `evaluate`, classificação por linha |
-| 16 referências `after` | `B4B-OC-after-occurrences.csv` | 16 | regra, arquivo, função, estado de consistência |
+| 212 relações regra→check (105 regras) | `B4B-OC-D02-path-diff.csv` | 212 | `rule_id`, `bucket`, `check_id`, caminho original/canônico/real, `check_json_found`, `check_js_found`, classificação por linha |
+| Denominadores consolidados (`R=212`, `C=113`, `E=99`, `S=15`, `I=7`) | `B4B-OC-D01-denominators.csv` | 18 | tabela-resumo por critério de contagem (`id`, `origem`, `universo`, `criterio_de_contagem`, `quantidade`, `observacoes`); **não** contém relações individualizadas |
+| 16 referências `after` | `B4B-OC-after-occurrences.csv` | 16 | regra, check, arquivo, função, estado de consistência |
 | 167 entradas evaluate | `B4B-OC-D05-evaluate-set-diff.csv` | 167 | oficial vs mapa, `RESOLVIDO`/`EXPLICADO_MAP_ONLY` |
 
 Limitações:
@@ -331,6 +345,73 @@ Limitações:
 - `source`, `version`, `timestamp`, `author`, `environment` e `commit` por entrada permanecem `unknown`/histórico quando não há fonte; não são preenchidos.
 - `evidenceId` por entrada não existe (encaminhado à B5); o vínculo é por arquivo + linha + hash.
 - Cobertura por entrada é `PARCIAL`: 155 linhas `CONFIRMADO ESTATICAMENTE`, 38 `INFERIDO`, 19 `PARCIAL`; nenhuma é `PASS`.
+
+### Índice consolidado `B4C-provenance-index.csv` (05/12/2026)
+
+Artefato derivado e determinístico: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros (1:1 com as 212 relações), 213 linhas físicas incluindo cabeçalho, 20 colunas, SHA-256 `964c885078d3c042a21a69cd87128ea15c4c88c6e9b8420da13412fed05c4f63` (idêntico em duas execuções).
+
+- **Chave de junção:** `(rule_id, bucket, check_id)`. Verificado: 212 chaves distintas e únicas no J1 e no D02, sem duplicatas, com correspondência 1:1; qualquer chave ausente ou duplicada faz o gerador falhar (não gera índice parcial).
+- **Fontes por registro:** `j1_row` e `d02_row` são **ordinais de registro de dados (1-based, excluindo o cabeçalho)**, não números de linha física, no J1 original e no `B4B-OC-D02-path-diff.csv`; permitem abrir o registro exato em cada artefato.
+- **Campos:** `entry_ordinal`, `rule_id`, `bucket`, `check_id`, `j1_row`, `d02_row`, `j1_status`, `j1_enabled`, `j1_review_on_fail`, `j1_options`, `j1_evaluate_ref`, `j1_after_ref`, `d02_status`, `d02_divergence_kind`, `check_json_found`, `check_js_found`, `evaluate_js_real`, `after_js_real`, `source_version`, `limitation`.
+- **Distribuições reproduzidas (conferem com os documentos anteriores):** `j1_status` 155/38/19; `d02_status` 168 `CAMINHOS_CONSISTENTES` / 44 `DIRETORIO_DIVERGENTE`; `enabled` 202 `ABSENT` / 10 `false`; `review_on_fail` 204 `ABSENT` / 8 `true`.
+- **Limitações:** `limitation` é preenchida para 38 `INFERIDO` (“prova estatica inferida; nao promovida”) e 19 `PARCIAL` (“cobertura parcial; nao promovida”); vazia para 155 `CONFIRMADO ESTATICAMENTE`. Nenhum status é promovido; `entry_ordinal` é rótulo local de ordenação, **não** é `executionId`/`evidenceId` nem ID B5.
+- **O que o índice não prova:** não é evidência runtime, não valida axe/Playwright, não substitui o J1/F originais e não é `PASS`. É referência de proveniência por entrada.
+- **Gerador:** `/data/data/com.termux/files/usr/tmp/opencode/b4c-generate-provenance-index.cjs` (fora do repositório); o algoritmo está descrito acima e a saída é verificável pelo hash.
+
+## Correção `B4-C-PEND-02` — atribuição D01/D02 (05/12/2026)
+
+### Origem e estado
+
+- **Registro de origem:** `B4-C-PEND-02` no Notion, datado de 06/12/2026 (o Notion usa UTC; a medição local abaixo é de 05/12/2026 em Termux).
+- **Estado:** `CORRIGIDO DOCUMENTALMENTE` em `proveniencia.md` e `traceability.md`; **não** é `PASS` contratual. Revisão independente e parecer da B4-C continuam pendentes.
+- **Natureza:** erro de atribuição documental; **não** houve alteração dos CSVs, dos denominadores ou das contagens consolidadas.
+
+### Afirmação incorreta (preservada como histórico)
+
+Texto anterior em “Estado atual da B4-C”:
+
+> “a cobertura por regra/check é a dos CSVs da B4-B (`B4B-OC-D01-denominators.csv` 212 linhas; `B4B-OC-D02-path-diff.csv` 212 linhas; ...)”
+
+Linha anterior da tabela “Índice de proveniência por entrada”:
+
+> “| 212 relações regra→check (105 regras) | `B4B-OC-D01-denominators.csv` | 212 | `check_id`, `bucket`, `enabled`, ... |”
+
+O erro: atribuir ao D01 as 212 relações individualizadas e colunas que pertencem ao D02.
+
+### Evidência física (medida na branch `feat/code-accessibility`)
+
+| Artefato | Bytes | Linhas físicas | Registros de dados | Cabeçalho | SHA-256 |
+|---|---:|---:|---:|---|---|
+| `B4B-OC-D01-denominators.csv` | 3104 | 19 | 18 | `id,origem,universo,criterio_de_contagem,quantidade,observacoes` | `57a2c4e6d8aef18c05f138d4e1432d77f2d4679ae3c0f4e5e9eca57d99c2d127` |
+| `B4B-OC-D02-path-diff.csv` | 132642 | 213 | 212 | `rule_id,bucket,check_id,check_json_path_original,...` | `cb98b2f71f85ea07a251563389e312355f12e18521ef4dc9be6d2fb1a57463df` |
+| `B4B-OC-after-occurrences.csv` | 6997 | 17 | 16 | `occurrence_id,rule_id,check_id,after_id,...` | `697d1e2879e14669b111b05c6a729e9b2b7a90cff1f3f19a1da403a8d8a41394` |
+| `B4B-OC-D05-evaluate-set-diff.csv` | 32116 | 168 | 167 | `element_id,element_kind,official,in_map,in_j1,...` | `53a6188c37057c73eb18a3f2e8641f323f328a4f5b51d897bca799252a6e5b47` |
+
+- Todos têm newline final; “registros de dados” = linhas não vazias − 1 (cabeçalho).
+- **Divergência registrada:** o registro `B4-C-PEND-02` no Notion informa D01 com 20 linhas físicas e 19 registros. A medição atual do arquivo é 19 linhas físicas e 18 registros de dados. A diferença de 1 não altera a conclusão (D01 é resumo, não contém as 212 relações); a causa provável é convenção de contagem (linha vazia final / inclusão do cabeçalho), não uma versão diferente do arquivo, pois o SHA-256 atual é `57a2c4e6...`. Fica como `DIVERGÊNCIA DE CONTAGEM` explícita, não resolvida por suposição.
+
+### Classificação
+
+| Item | Estado |
+|---|---|
+| Atribuição das 212 relações ao D01 | `ERRO CONFIRMADO` |
+| Referência correta das 212 relações | `B4B-OC-D02-path-diff.csv` |
+| Descrição correta do D01 | tabela-resumo de denominadores, 18 registros de dados, cabeçalho por critério |
+| Alteração dos dados dos CSVs | `NÃO IDENTIFICADA` |
+| Alteração dos denominadores `R=212`, `C=113`, `E=99`, `S=15`, `I=7` | `NÃO IDENTIFICADA` |
+| Correção das 212 relações em si | `NÃO AVALIADA` nesta correção |
+| Promoção da cobertura (155/38/19) | `NÃO` |
+
+### Correções aplicadas
+
+1. `proveniencia.md`, “Estado atual da B4-C”: D02 identificado como os 212 registros; D01 como resumo de 18 registros.
+2. `proveniencia.md`, tabela “Índice de proveniência por entrada”: linha das 212 relações movida para `B4B-OC-D02-path-diff.csv`; nova linha para o D01 como resumo de denominadores; coluna “Linhas” renomeada para “Registros de dados”.
+3. `traceability.md`, “Atualização B4-C”: contagens explícitas por artefato, com D01 marcado como resumo.
+4. Notion: aditivo de correção com a mesma evidência; o registro `B4-C-PEND-02` anterior é mantido.
+
+### O que não foi alterado
+
+Nenhum CSV, nenhuma contagem consolidada, nenhum estado de prova (155 estáticas / 38 inferidas / 19 parciais), nenhuma conversão no-PASS, nenhum schema. `B4-C` permanece `PARCIAL`.
 
 ## Separação das pendências (05/12/2026)
 
@@ -352,7 +433,7 @@ Limitações:
 ### Testes (Node, sem browser)
 
 - `B4C-P01` (dois caminhos do `requestId`), `B4C-P02` (`undefined`/`null`/ausente), `B4C-P08` (cleanup, `contractVersion`, sanitização).
-- `B4D-FIND-07` cobertura `PARCIAL` apesar de `19/19` executados.
+- `B4D-FIND-07` cobertura `PARCIAL` apesar de `19/19` executados na época (atual: 25/25).
 
 ### Já concluídos
 
