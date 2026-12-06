@@ -1,19 +1,13 @@
 'use strict';
 
+const { isObject, isNonEmptyString } = require('./shared.cjs');
+
 class OwnershipError extends Error {
   constructor(code, message) {
     super(message);
     this.name = 'OwnershipError';
     this.code = code;
   }
-}
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isNonEmptyString(value) {
-  return typeof value === 'string' && value.trim() !== '';
 }
 
 function assertActor(actor, path) {

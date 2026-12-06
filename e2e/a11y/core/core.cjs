@@ -1,64 +1,15 @@
 'use strict';
 
+const { isObject } = require('./shared.cjs');
+const { normalizeOperationError, errorOperationError } = require('./errors.cjs');
 const { validateRequest } = require('./request-contract.cjs');
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 function hasAccessibility(value) {
   return isObject(value) && Object.prototype.hasOwnProperty.call(value, 'accessibility');
 }
 
-function secondaryList(value) {
-  if (value == null) return [];
-  return Array.isArray(value) ? value : [value];
-}
-
 function normalizeAccessibility(value) {
   return value === undefined ? null : value;
-}
-
-function contextWithCapabilityRequestId(context, capabilityRequestId) {
-  const base = isObject(context) ? context : null;
-  if (typeof capabilityRequestId !== 'string' || capabilityRequestId.trim() === '') return base;
-  if (base !== null && Object.prototype.hasOwnProperty.call(base, 'capabilityRequestId')) return base;
-  return { ...(base || {}), capabilityRequestId };
-}
-
-function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
-  const source = isObject(value) ? value : { originalCause: value, message: String(value) };
-  return {
-    name: typeof source.name === 'string' ? source.name : fallbackName,
-    message: typeof source.message === 'string' ? source.message : fallbackMessage,
-    requestId,
-    operation: typeof source.operation === 'string' ? source.operation : null,
-    context: contextWithCapabilityRequestId(source.context, source.requestId),
-    originalCause: source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null,
-    secondary: secondaryList(source.secondary),
-  };
-}
-
-function errorOperationError(error, requestId, operation) {
-  const source = error instanceof Error || isObject(error) ? error : {};
-  const name = typeof source.name === 'string' ? source.name : 'UnknownOperationError';
-  const message = typeof source.message === 'string' ? source.message : String(error);
-  const originalCause = source.originalCause !== undefined
-    ? source.originalCause
-    : source.cause !== undefined
-      ? source.cause
-      : error;
-  const secondary = secondaryList(source.secondary);
-
-  return {
-    name,
-    message,
-    requestId,
-    operation,
-    context: contextWithCapabilityRequestId(source.context, source.requestId),
-    originalCause,
-    secondary,
-  };
 }
 
 function resultBase(requestId) {

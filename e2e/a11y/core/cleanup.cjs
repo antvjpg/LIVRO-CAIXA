@@ -1,5 +1,8 @@
 'use strict';
 
+const { isObject, isNonEmptyString } = require('./shared.cjs');
+const { composeErrors } = require('./errors.cjs');
+
 const CLEANUP_STATES = Object.freeze([
   'not-required',
   'pending',
@@ -16,14 +19,6 @@ class CleanupError extends Error {
     this.name = 'CleanupError';
     this.code = code;
   }
-}
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isNonEmptyString(value) {
-  return typeof value === 'string' && value.trim() !== '';
 }
 
 function assertState(cleanup, allowed) {
@@ -74,14 +69,6 @@ function markOrphaned(cleanup, { reason }) {
   return Object.freeze({ ...cleanup, state: 'orphaned', reason });
 }
 
-function combineErrors({ operationError = null, cleanupError = null } = {}) {
-  return Object.freeze({
-    operationError,
-    cleanupError,
-    cleanupWarning: cleanupError === null ? null : 'CLEANUP_WARNING',
-  });
-}
-
 module.exports = {
   CLEANUP_STATES,
   CleanupError,
@@ -90,5 +77,5 @@ module.exports = {
   recordRelease,
   recordFailure,
   markOrphaned,
-  combineErrors,
+  combineErrors: composeErrors,
 };
