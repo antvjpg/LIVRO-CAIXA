@@ -1,0 +1,56 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  EVIDENCE_STATES,
+  EvidenceError,
+  sha256Hex,
+  createArtifactRef,
+  classifyEvidence,
+} = require('../core/evidence.cjs');
+
+test('artifact reference records size and digest over identified bytes', () => {
+  const ref = createArtifactRef({ path: 'artifact.json', bytes: 'abc' });
+  assert.equal(ref.path, 'artifact.json');
+  assert.equal(ref.bytes, 3);
+  assert.equal(ref.digest.algorithm, 'sha256');
+  assert.equal(ref.digest.value, sha256Hex('abc'));
+  assert.equal(ref.digest.value.length, 64);
+});
+
+test('artifact reference without bytes declares no digest instead of reusing one', () => {
+  const ref = createArtifactRef({ path: 'declared.json' });
+  assert.equal(ref.bytes, null);
+  assert.equal(ref.digest, null);
+});
+
+test('artifact path is required', () => {
+  assert.throws(() => createArtifactRef({ path: '' }), (e) => e instanceof EvidenceError && e.code === 'invalid_path');
+});
+
+test('evidence states are classified without promoting integrity', () => {
+  assert.equal(classifyEvidence({ present: false }).state, 'DECLARADO, NÃO LOCALIZADO');
+  assert.equal(classifyEvidence({ present: 'unknown' }).state, 'NÃO VERIFICADO');
+  assert.equal(classifyEvidence({ present: true }).state, 'PRESENTE, INTEGRIDADE NÃO VERIFICADA');
+  assert.equal(classifyEvidence({ present: true, integrity: 'verified' }).state, 'PRESENTE E VERIFICÁVEL');
+  assert.equal(classifyEvidence({ present: true, integrity: 'mismatch' }).state, 'EM CONFLITO');
+  assert.equal(classifyEvidence({ present: true, completeness: 'partial' }).state, 'INCOMPLETO');
+});
+
+test('reproducibility is a separate dimension', () => {
+  assert.equal(classifyEvidence({ present: true, integrity: 'verified', reproduced: true }).reproducibility, 'REPRODUZIDO');
+  assert.equal(classifyEvidence({ present: true, integrity: 'verified', reproduced: false }).reproducibility, 'NÃO REPRODUZIDO');
+  assert.equal(classifyEvidence({ present: true, integrity: 'verified' }).reproducibility, 'NÃO TENTADO');
+});
+
+test('no evidence state is PASS', () => {
+  assert.ok(EVIDENCE_STATES.every((state) => state !== 'PASS'));
+});
+
+test('invalid dimensions are refused', () => {
+  assert.throws(() => classifyEvidence({ present: 'yes' }), (e) => e.code === 'invalid_present');
+  assert.throws(() => classifyEvidence({ integrity: 'trusted' }), (e) => e.code === 'invalid_integrity');
+  assert.throws(() => classifyEvidence({ completeness: 'full' }), (e) => e.code === 'invalid_completeness');
+  assert.throws(() => classifyEvidence({ reproduced: 'maybe' }), (e) => e.code === 'invalid_reproduced');
+});
