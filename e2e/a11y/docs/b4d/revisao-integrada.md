@@ -407,7 +407,7 @@ O responsável delegou explicitamente a resposta às decisões humanas nesta ses
 | `B4D-FIND-05` — sincronização Notion | Sincronizado 06/12/2026; monitorar | Manutenção
 | `B4D-FIND-06`/`FIND-10`/`FIND-11` | `NOT RUN`/encaminhados | B5/B7 |
 | `B4C-R01` — identidade da árvore revisada na B4-C | `NÃO PRESERVADO` | Limitação registrada |
-| Divergência de contagem do D01 no Notion (`20/19` vs `19/18`) | Declarada | Correção futura do registro Notion
+| Divergência de contagem do D01 no Notion (`20/19` vs `19/18`) | RESOLVIDA: convenção da linha vazia terminal (18 registros de dados; 19 linhas não vazias; 20 no split) | Registro Notion reconciliado em 06/12/2026
 | `FIND-03` — reprodução do build | `NOT VERIFIED` pelo revisor independente | Build em ambiente isolado fora do repositório |
 | Aceites | Delegados (GOAL) | Não são aceite humano independente |
 
