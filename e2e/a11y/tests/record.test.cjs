@@ -1,0 +1,107 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { runCore } = require('../core/core.cjs');
+const { createFakeAdapter } = require('../adapters/fake-adapter.cjs');
+const { validRequest } = require('./support/valid-request.cjs');
+const { toA11yRecord, serializeA11yRecord } = require('../core/record.cjs');
+
+async function buildRecord(requestOverrides, outcome) {
+  const request = validRequest(requestOverrides);
+  const result = await runCore(request, createFakeAdapter(outcome));
+  return { request, result, record: toA11yRecord(request, result) };
+}
+
+test('record carries both versions and the correlation fields', async () => {
+  const { record } = await buildRecord({ requestId: 'rec-1' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+
+  assert.equal(record.contractVersion, '1.0.0');
+  assert.equal(record.schemaVersion, 'a11y-result/1.0');
+  assert.equal(record.requestId, 'rec-1');
+  assert.deepEqual(record.execution, { runId: 'local-00000000-0000-4000-8000-000000000000', runAttempt: 1, workflowId: 'local' });
+  assert.equal(record.target.kind, 'page');
+  assert.equal(record.scenario.id, 'fake');
+  assert.deepEqual(record.profile, { mode: 'public' });
+  assert.equal(record.executionStatus, 'completed');
+  assert.deepEqual(record.accessibility, { state: 'unknown' });
+});
+
+test('record preserves non-PASS accessibility states verbatim', async () => {
+  for (const accessibility of [
+    { state: 'not-applicable', reason: 'no target' },
+    { state: 'notApplicable' },
+    { state: 'inapplicable' },
+    { state: 'violations', violations: [{ id: 'x' }] },
+  ]) {
+    const { record } = await buildRecord({ requestId: 'rec-states' }, { accessibility });
+    assert.deepEqual(record.accessibility, accessibility);
+    assert.notEqual(record.executionStatus, 'PASS');
+  }
+});
+
+test('record keeps error dimensions separate and cleanup not owned', async () => {
+  const { record } = await buildRecord({ requestId: 'rec-error' }, {
+    provenance: { source: 'fake' },
+    operationError: { name: 'Op', message: 'm', originalCause: { raw: true } },
+  });
+
+  assert.equal(record.operationError.name, 'Op');
+  assert.deepEqual(record.operationError.originalCause, { raw: true });
+  assert.equal(record.cleanupError, null);
+  assert.equal(record.cleanup, null);
+  assert.deepEqual(record.artifacts, []);
+  assert.deepEqual(record.warnings, []);
+  assert.notEqual(record.executionStatus, 'PASS');
+});
+
+test('record for a rejected request keeps the rejection without calling the capability', async () => {
+  const request = validRequest({ contractVersion: '9.9.9' });
+  let called = false;
+  const result = await runCore(request, { async collect() { called = true; return { accessibility: null }; } });
+  const record = toA11yRecord(request, result);
+
+  assert.equal(called, false);
+  assert.equal(record.executionStatus, 'rejected');
+  assert.equal(record.operationError.name, 'invalidRequest');
+  assert.equal(record.accessibility, null);
+});
+
+test('record does not leak configuration, extensions, theme or session reference', async () => {
+  const { record } = await buildRecord(
+    {
+      requestId: 'rec-privacy',
+      configuration: { values: { secret: 'config-secret' }, source: 'runner' },
+      theme: { mode: 'dark' },
+      extensions: {},
+      profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-secret' },
+    },
+    { accessibility: null }
+  );
+  const serialized = serializeA11yRecord(record);
+
+  assert.equal(serialized.includes('config-secret'), false);
+  assert.equal(serialized.includes('session-secret'), false);
+  assert.equal(serialized.includes('theme'), false);
+  assert.equal(serialized.includes('extensions'), false);
+});
+
+test('record is deterministic and does not mutate its inputs', async () => {
+  const request = validRequest({ requestId: 'rec-det' });
+  const result = await runCore(request, createFakeAdapter({ accessibility: { state: 'unknown' } }));
+  const requestBefore = JSON.parse(JSON.stringify(request));
+  const resultBefore = JSON.parse(JSON.stringify(result));
+
+  const first = serializeA11yRecord(toA11yRecord(request, result));
+  const second = serializeA11yRecord(toA11yRecord(request, result));
+
+  assert.equal(first, second);
+  assert.deepEqual(JSON.parse(JSON.stringify(request)), requestBefore);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), resultBefore);
+});
+
+test('record never contains a PASS execution status', async () => {
+  const { record } = await buildRecord({ requestId: 'rec-no-pass' }, { accessibility: null });
+  assert.notEqual(record.executionStatus, 'PASS');
+  assert.equal(serializeA11yRecord(record).includes('"PASS"'), false);
+});

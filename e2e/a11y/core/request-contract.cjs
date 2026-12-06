@@ -1,6 +1,6 @@
 'use strict';
 
-const SUPPORTED_CONTRACT_VERSIONS = new Set(['1.0.0']);
+const { SUPPORTED_CONTRACT_VERSIONS } = require('./versions.cjs');
 const RUN_ID_CI = /^\d+$/;
 const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const EXTENSION_NAMESPACE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
