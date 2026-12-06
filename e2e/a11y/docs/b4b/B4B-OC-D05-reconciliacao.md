@@ -6,6 +6,8 @@
 - Fontes: `B4B-metadata-function-map` (cópia recuperada, hash conferente ao manifesto), `B4B-reconciliation-report.md`, `B4B-OC-D05-blocked.md`.
 - Estado: `PARCIAL` / `BLOQUEADO`. `B4B-OC-D05-evaluate-set-diff.csv` **NÃO PRODUZIDO**. Nome histórico `B4B-OC-evaluate-set-diff.csv` preservado, sem renomeação.
 
+> **Nota (05/12/2026):** estado histórico. O CSV foi produzido (167 registros, SHA-256 `53a6188c...`); ver `reconciliacao-atual.md`.
+
 ## 1. Denominadores separados
 
 | Universo | Valor | Origem | Estado |

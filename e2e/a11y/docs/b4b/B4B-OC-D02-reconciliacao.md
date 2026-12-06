@@ -7,6 +7,8 @@
 - Fontes necessárias e ausentes: J1 original, F original, checkout oficial axe-core `v4.14.1` (`c3f48c6357ceafa6677492091adbf89a72cad527`).
 - Estado: `BLOQUEADO` / `EM CONFLITO`. `B4B-OC-D02-path-diff.csv` **NÃO PRODUZIDO**.
 
+> **Nota (05/12/2026):** estado histórico. J1/F e checkout oficial foram recuperados e o CSV foi produzido (212 registros, SHA-256 `cb98b2f7...`); ver `reconciliacao-atual.md`.
+
 ## 1. O que o D02 pergunta
 
 Para cada linha J1 (`rule_id`, `bucket`, `check_id`), comparar o caminho **declarado** com o caminho **real** da implementação:

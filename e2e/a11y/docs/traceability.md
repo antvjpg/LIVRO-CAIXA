@@ -5,6 +5,8 @@
 - `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` are not conversions. No no-pass conversion.
 - `accessibility` contract key is not renamed; only `e2e/accessibility` -> `e2e/a11y`. Historical `accessibility` references in old Notion remain historical. Current `e2e/accessibility` paths are not present.
 
+> **Nota (05/12/2026):** a matriz `A02-*` abaixo é um **snapshot histórico**. Os valores `19 tests / 19 pass`, os commits `7a66e53`/`89c773e` e “sem diff rastreado” referem-se à época de cada linha; o estado atual (25/25 testes, commits posteriores) está em “Atualização B4-C” no fim do documento.
+
 | ID | Requirement / decision | Contract | Component | File / function | Test | Execution | Evidence | Commit | Limitations |
 |---|---|---|---|---|---|---|---|---|---|
 | A02-01 | Caller -> Core -> Capability | B2 Caller + Core + capability; B3 | Caller | `e2e/a11y/caller.cjs` `runAlpha02` | `e2e/a11y/tests/caller.test.cjs` | `node --test e2e/a11y/tests/*.test.cjs` | 19 tests / 19 pass / 0 fail / 0 skipped / 0 cancelled / 0 todo; local output | `7a66e53` Alpha-01.1 + 89c773e Alpha-02 | Not runtime Playwright; no axe; no Firebase; no contractual PASS |
@@ -33,6 +35,7 @@
 - `npm run code:syntax`: `SINTAXE: OK (0 bloco(s) inline de index.html + 31 arquivo(s) .js)`; não valida `.cjs`.
 - `git diff --check`: sem saída, `exit=0`.
 - Fontes originais J1/F/checkout/tarball ausentes nos caminhos exatos e no histórico Git consultado; `B4B-OC-RECOVER/B4B-metadata-function-map` com hash conferente ao manifesto e `167=107+10+50`.
+  - **Nota (05/12/2026):** J1, F, checkout oficial e tarball foram recuperados depois e conferidos por hashes; ver “Atualização B4-B”. Esta linha é histórica.
 - `P06`, `P07`, runtime axe/Playwright/CDP/Firebase: `NOT RUN`/`BLOCKED`. Nenhuma conversão no-PASS; B4-B não concluída.
 
 ## Atualização B4-B (05/12/2026)
@@ -53,5 +56,5 @@ As linhas `B4B-D01`, `B4B-D02`, `B4B-D05` e `B4B-D06` da tabela acima são hist�
 - `B4C-P03` (A+D), `B4C-P04` (B), `B4C-P05` (C como proposta + D transitório), `B4C-P06` (A com C futura) e `B4C-P07` (A) **decididos**, com encaminhamento para B5/B6/B7.
 - `B4C-P01` **resolvido**: o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, B5), sem sobrescrever chave existente; `operationError.requestId` permanece o da execução.
 - Índice de proveniência por entrada: `B4B-OC-D02-path-diff.csv` contém as **212 relações regra→check**; `B4B-OC-D01-denominators.csv` é a **tabela-resumo de denominadores (18 registros de dados)**, não a lista individualizada; `B4B-OC-after-occurrences.csv` tem 16 registros e `B4B-OC-D05-evaluate-set-diff.csv` tem 167. Correção registrada em `B4-C-PEND-02`.
-- Índice consolidado: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros 1:1 por `(rule_id, bucket, check_id)`, com `j1_row`/`d02_row`, `j1_status` (155/38/19), `d02_status` (168/44), `enabled`, `review_on_fail`, arquivos de implementação e limitação por linha; SHA-256 `964c8850...`; gerador determinístico. Não é `PASS`.
+- Índice consolidado: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros 1:1 por `(rule_id, bucket, check_id)`, com `j1_row`/`d02_row`, `j1_status` (155/38/19), `d02_status` (168/44), `enabled`, `review_on_fail`, arquivos de implementação e limitação por linha; SHA-256 `964c8850...`; gerador versionado `e2e/a11y/tools/b4c-generate-provenance-index.cjs`. Não é `PASS`.
 - A matriz A02 acima é histórica e não é reescrita; `B4-C` continua `PARCIAL`, sem schema aprovado, sem runtime e sem `PASS`.

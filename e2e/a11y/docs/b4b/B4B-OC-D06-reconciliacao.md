@@ -102,7 +102,7 @@ npm_config_manage_package_manager_versions=false node build/run-build.mjs
 
 ### Auditoria independente por subagente
 
-- `CONFIRMED`: nenhuma alteração no repositório (somente os dois arquivos já não commitados); hash e byte-identidade do mapa; hash e byte-identidade de `axe.js` e `axe.min.js` contra o pacote npm; hash do tarball; `167 = 107 + 10 + 50`; nenhum arquivo do LIVRO-CAIXA tocado pelo build (mtimes anteriores ao build).
+- `CONFIRMED`: nenhuma alteração no repositório (somente os dois arquivos já não commitados na época); hash e byte-identidade do mapa; hash e byte-identidade de `axe.js` e `axe.min.js` contra o pacote npm; hash do tarball; `167 = 107 + 10 + 50`; nenhum arquivo do LIVRO-CAIXA tocado pelo build (mtimes anteriores ao build).
 - `NOT VERIFIED`: o `exit code` do comando de build não foi reexecutado pelo auditor; o `exit=0` é observado nesta execução, e os artefatos são consistentes com sucesso. Não é `PASS` contratual.
 
 ### Estado do D06

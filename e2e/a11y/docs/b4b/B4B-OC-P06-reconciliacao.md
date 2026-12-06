@@ -25,7 +25,8 @@
 | Baselines | 105 regras, 212 referências, 113 IDs, 121 checks, 44 matches, 10 after | `COMPROVADO` |
 | Binding runtime no LIVRO-CAIXA | Alpha-02 usa fake adapter; axe-core não instalado; sem `Page`/Playwright | `NÃO VERIFICADO` |
 | Build completo | `pnpm run build` bloqueado por `revalidator` ausente | `BLOQUEADO` |
-| Revisão independente / aceite | pendente | `PENDENTE` |
+| Revisão independente | executada em 05/12/2026 (§3) | `CONFIRMADA` |
+| Aceite do usuário | pendente | `PENDENTE` |
 
 ## 3. Itens da conclusão
 

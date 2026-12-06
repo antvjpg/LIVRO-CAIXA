@@ -11,13 +11,13 @@
 
 ## Estado atual da B4-C (05/12/2026)
 
-- **Base Git:** `feat/code-accessibility` (documentação em `965e9a7`/`95711a8`; correções de código publicadas até `34f99a2`). As referências `7314375`/`6df6555` mais abaixo são **snapshots históricos** de quando aquelas seções foram escritas.
+- **Base Git:** `feat/code-accessibility`, HEAD `485f400` (código e documentação publicados; correções originais de P01/P02 em `34f99a2`; resíduo de P01 e índice em `485f400`). As referências `7314375`/`6df6555`/`965e9a7`/`95711a8` mais abaixo são **snapshots históricos**.
 - **Executados:** `B4C-P01` (`operationError.requestId` sempre o da execução) e `B4C-P02` (`accessibility: undefined` → `null`), com 3 testes novos em `B4C-P08`.
 - **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
 - **Decididos com encaminhamento:** `B4C-P03` (A+D → B5/B6), `B4C-P04` (B → B5/B7), `B4C-P05` (C como proposta B5 + D transitório), `B4C-P06` (A com C futura → B6), `B4C-P07` (A → B5).
 - **`B4C-P01` resolvido:** o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, sujeito à B5), sem sobrescrever chave existente; `operationError.requestId` continua o da execução. Ver “Resíduo de `B4C-P01` — RESOLVIDO”.
 - **Índice de proveniência por entrada:** a cobertura por regra/check é a do `B4B-OC-D02-path-diff.csv` (**212 registros**); o `B4B-OC-D01-denominators.csv` é a **tabela-resumo de denominadores (18 registros)**, não a lista das 212 relações; `B4B-OC-after-occurrences.csv` tem 16 registros e `B4B-OC-D05-evaluate-set-diff.csv` tem 167, agregados em `e2e/a11y/docs/b4b/reconciliacao-atual.md`. Este documento não duplica as 212 relações.
-- **Pendente para encerrar a B4-C:** revisão independente da versão consolidada e parecer final com aceite. O resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisório até a B5).
+- **Revisão independente e parecer:** existem e estão registrados em `revisao-independente.md` (veredito `APROVADO COM RESSALVAS`; parecer `B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS`). **Pendente apenas o aceite formal** do responsável. O resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisório até a B5).
 - **Estado:** `B4-C PARCIAL`; nenhum schema aprovado; nenhuma conversão no-PASS.
 
 ## Cadeia mínima
@@ -225,7 +225,7 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 - **Alternativas:** (a) usar sempre o `requestId` da execução e preservar o valor da capability em `context`; (b) manter o valor da capability em campo próprio; (c) manter o comportamento atual e documentá-lo.
 - **Consequências:** (a) correlação estável; (b) preserva detalhe sem quebrar a correlação; (c) mantém ambiguidade entre os dois caminhos.
 - **Recomendação técnica:** (a), com teste para os dois caminhos.
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (representação final é da B5).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (representação final é da B5).
 - **Decisão do usuário (05/12/2026): (a), executada.** `normalizeOperationError` passou a usar sempre o `requestId` da execução; o `requestId` fornecido pela capability não sobrescreve mais o identificador do resultado. O caminho de exceção já se comportava assim. Teste adicionado cobrindo retorno e exceção.
 - **Representação final:** B5.
 
@@ -256,7 +256,7 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 - **Alternativas:** (a) rejeitar como resultado inválido; (b) normalizar para `null`; (c) omitir a chave.
 - **Consequências:** (a) mais estrito e consistente; (b) preserva a intenção de “sem resultado”; (c) confunde com ausência.
 - **Recomendação técnica:** (a) ou (b), com teste; a escolha é de schema.
-- **Status:** `AGUARDA DECISÃO DO USUÁRIO` (B5).
+- **Status (estado anterior):** `AGUARDA DECISÃO DO USUÁRIO` (B5).
 - **Decisão do usuário (05/12/2026): (b), executada.** `normalizeAccessibility` converte `undefined` em `null` nos dois caminhos. Resultado: `accessibility:null` explícito preservado no JSON; propriedade ausente continua rejeitada quando não há `operationError`; em exceção, `undefined` deixa de produzir `incomplete` sem evidência.
 - **Representação final:** B5.
 
@@ -327,7 +327,7 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 
 ### Estado da B4-C
 
-`AGUARDA DECISÃO` / `PARCIAL`. Nenhum schema foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
+`PARCIAL` (decisões P01–P08 tomadas/encaminhadas). Nenhum schema definitivo foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
 
 ## Índice de proveniência por entrada (05/12/2026)
 
@@ -348,7 +348,7 @@ Limitações:
 
 ### Índice consolidado `B4C-provenance-index.csv` (05/12/2026)
 
-Artefato derivado e determinístico: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros (1:1 com as 212 relações), 213 linhas físicas incluindo cabeçalho, 20 colunas, SHA-256 `964c885078d3c042a21a69cd87128ea15c4c88c6e9b8420da13412fed05c4f63` (idêntico em duas execuções).
+Artefato derivado e determinístico: `e2e/a11y/docs/b4c/B4C-provenance-index.csv`, 212 registros (1:1 com as 212 relações), 213 linhas físicas incluindo cabeçalho, 20 colunas, SHA-256 `964c885078d3c042a21a69cd87128ea15c4c88c6e9b8420da13412fed05c4f63`, obtido em duas execuções em disco do gerador versionado (ambas `964c8850...`; a revisão independente fez uma regeneração em memória byte-idêntica, não duas execuções).
 
 - **Chave de junção:** `(rule_id, bucket, check_id)`. Verificado: 212 chaves distintas e únicas no J1 e no D02, sem duplicatas, com correspondência 1:1; qualquer chave ausente ou duplicada faz o gerador falhar (não gera índice parcial).
 - **Fontes por registro:** `j1_row` e `d02_row` são **ordinais de registro de dados (1-based, excluindo o cabeçalho)**, não números de linha física, no J1 original e no `B4B-OC-D02-path-diff.csv`; permitem abrir o registro exato em cada artefato.
@@ -356,7 +356,7 @@ Artefato derivado e determinístico: `e2e/a11y/docs/b4c/B4C-provenance-index.csv
 - **Distribuições reproduzidas (conferem com os documentos anteriores):** `j1_status` 155/38/19; `d02_status` 168 `CAMINHOS_CONSISTENTES` / 44 `DIRETORIO_DIVERGENTE`; `enabled` 202 `ABSENT` / 10 `false`; `review_on_fail` 204 `ABSENT` / 8 `true`.
 - **Limitações:** `limitation` é preenchida para 38 `INFERIDO` (“prova estatica inferida; nao promovida”) e 19 `PARCIAL` (“cobertura parcial; nao promovida”); vazia para 155 `CONFIRMADO ESTATICAMENTE`. Nenhum status é promovido; `entry_ordinal` é rótulo local de ordenação, **não** é `executionId`/`evidenceId` nem ID B5.
 - **O que o índice não prova:** não é evidência runtime, não valida axe/Playwright, não substitui o J1/F originais e não é `PASS`. É referência de proveniência por entrada.
-- **Gerador:** `/data/data/com.termux/files/usr/tmp/opencode/b4c-generate-provenance-index.cjs` (fora do repositório); o algoritmo está descrito acima e a saída é verificável pelo hash.
+- **Gerador versionado:** `e2e/a11y/tools/b4c-generate-provenance-index.cjs`; uso `node e2e/a11y/tools/b4c-generate-provenance-index.cjs <J1.csv> [D02.csv] [saida.csv]`. O J1 original continua externo ao repositório (recuperado do Notion); o gerador falha se as chaves não forem 1:1.
 
 ## Correção `B4-C-PEND-02` — atribuição D01/D02 (05/12/2026)
 

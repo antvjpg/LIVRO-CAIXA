@@ -4,6 +4,7 @@
 
 - **Frente:** B4-D — revisão integrada da B4 contra B2/B3, com parecer provisório e submissão a revisão independente.
 - **Base Git:** `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`.
+- **Nota (05/12/2026):** este documento contém snapshots históricos de seções diferentes. Valores `19/19`, a base acima, “sem diff rastreado” e “três entradas não rastreadas” referem-se à data de cada seção; o estado atual está em “Atualização 05/12/2026 (estado B4-C)”; a §15 também é um snapshot histórico.
 - **Estado:** `PARCIAL` / `EM ANDAMENTO`. Este documento é um parecer provisório; não é revisão independente concluída, não é aceite humano e não declara a B4 concluída.
 - **Regra de resultado:** nenhum estado abaixo é convertido em `PASS`. `completed`, `pass` do Node test, `CONFIRMADO ESTATICAMENTE`, `PARCIAL`, `BLOCKED`, `unknown` e `not-applicable` permanecem como são.
 
@@ -51,8 +52,8 @@ Método: confrontar contrato documentado, código, testes, artefatos e estado do
 
 - **B4-A:** concluída documentalmente, com ressalvas operacionais preservadas. Não reaberta.
 - **B4-B:** `EM ANDAMENTO`. O mapa tem avanço substancial, mas pendências materiais impedem a conclusão.
-- **B4-C:** iniciada; `proveniencia.md` é modelo conceitual/provisório, não schema B5 e não decisão final.
-- **B4-D:** este parecer é provisório; a revisão independente e o aceite humano continuam pendentes.
+- **B4-C:** `PARCIAL`; `proveniencia.md` é modelo conceitual/provisório, não schema B5. Em 05/12/2026 recebeu decisões P01–P08, índice por entrada, revisão independente (`APROVADO COM RESSALVAS`) e parecer; aguarda aceite.
+- **B4-D:** este parecer é provisório; a revisão independente final e o aceite humano continuam pendentes (a §11.1 registra uma revisão documental parcial já executada).
 - **B4:** `NÃO CONCLUÍDA`.
 
 ## 5. B4-B — pendências materiais preservadas
@@ -200,6 +201,8 @@ A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `
 | D10 | `B4D-FIND-10` | `duplicate-id` | divergência aberta | B5 | `AGUARDA DECISÃO` | B5 | decisão contratual | não encerra |
 | D11 | `B4D-FIND-11` | Nomenclatura de estados | `EM CONFLITO` | `B4C-P07` | `AGUARDA DECISÃO` | B5 | mapeamento canônico | não encerra |
 | D12 | `B4D-FIND-12` | Limites aritméticos (dimensão B) | `PARCIAL` | Alpha não faz aritmética de acessibilidade; contagens B4-B | `PARCIALMENTE RESOLVIDO` | B4-B/B5 | regra numérica definida, se necessária | não encerra |
+
+> **Nota (05/12/2026):** as colunas “Estado atual” das linhas `D02`, `D03`, `D07` e `D09` refletem o estado anterior à recuperação dos originais e à produção dos CSVs. Elas **não foram encerradas** aqui: a reavaliação pertence à B4-D. `D10` continua dependente da B5.
 
 **Atualização 05/12/2026 (estado B4-C):** as linhas `D04` e `D11` foram escritas antes das decisões `B4C-P01..P07`. Estado atual: `B4C-P01` e `B4C-P02` executados; `B4C-P03`–`B4C-P07` decididos com encaminhamento a B5/B6/B7; o resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisória até a B5). `D04`/`D11` continuam **não encerrados** até revisão independente e parecer, mas não estão mais “aguardando decisão” sobre a direção principal. Os valores `19/19` (atual: 25/25), a base `7314375`, “sem diff rastreado” e “três entradas não rastreadas” desta página são snapshots históricos; o estado atual tem os documentos B4 rastreados e o índice B4-C não rastreado até o commit.
 
