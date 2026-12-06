@@ -126,7 +126,7 @@ Estado da implementação, estado da execução, resultado da operação, result
 > **Nota histórica (05/12/2026):** esta seção registra o estado da sessão anterior à recuperação. Os originais J1/F, o checkout oficial `v4.14.1` e o tarball npm foram **recuperados depois** e verificados por hashes (ver `e2e/a11y/docs/b4b/reconciliacao-atual.md`, seção 9). A afirmação de ausência abaixo vale apenas para aquela sessão.
 
 - Verificação local: o mapa recuperado `B4B-OC-RECOVER/B4B-metadata-function-map` tem SHA-256/SHA-512 idênticos aos registrados no manifesto (`2af4f308...`, `8a1822dd...`) e `167 = 107 evaluate + 10 after + 50 matches`. Fontes originais J1/F, checkout oficial e tarball estão ausentes nos caminhos exatos e no histórico Git consultado.
-- Casos de borda observados no Core atual: `accessibility` própria com valor `undefined` é tratada como evidência parcial no caminho de exceção (`evidence !== null`); `operationError.requestId` pode sobrescrever o `requestId` do resultado. Ambos permanecem `QUESTÃO ABERTA`, sem alteração deste modelo; destino B5/B7.
+- Casos de borda observados **na época** no Core: `accessibility` própria com valor `undefined` tratada como evidência parcial no caminho de exceção; `operationError.requestId` podia sobrescrever o `requestId` do resultado. Estado atual: ambos corrigidos (`B4C-P02`: `undefined`→`null`; `B4C-P01`: requestId da execução preservado, valor da capability em `context.capabilityRequestId`). Registro histórico, sem alteração deste modelo; representação final na B5.
 - Nenhuma alteração de schema, de taxonomia ou de estado; o modelo continua conceitual e provisório. Nenhuma conversão no-PASS.
 
 ## Auditoria B4-C de 05/12/2026 (baseline `6df6555`)

@@ -14,7 +14,7 @@
 | B4-B | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | `S01` favorável e `S02` aceito; `S03` permanece com autenticidade do manifesto `NÃO VERIFICADA`; cobertura `155` estáticas / `38` inferidas / `19` parciais |
 | B4-C | `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` | aceite explícito do responsável; parecer em `b4c/revisao-independente.md`; encaminhamentos B5/B6/B7 mantidos |
 | B4-D | `PARCIAL` / `NÃO CONCLUSIVA` | este documento; `B4D-P01..P09` tratadas em 06/12/2026 |
-| B4 | `NÃO CONCLUÍDA` | nenhum `PASS` contratual |
+| B4 | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | parecer final na §21; nenhum `PASS` contratual |
 
 - **Testes:** `19/19` e `22/22` são snapshots históricos; `25/25` (Node `v26.14.0`) é o resultado documentado e foi **reexecutado em 06/12/2026** nesta retificação; não é `PASS`. Nenhuma contagem é `PASS` contratual.
 - **D01/D02:** `B4B-OC-D01-denominators.csv` é resumo de denominadores (18 registros de dados); `B4B-OC-D02-path-diff.csv` contém as 212 relações regra→check; `after` tem 16 ocorrências; D05 tem 167 entradas.
@@ -291,11 +291,11 @@ Reclassificação após o encerramento documental da B4-B, o aceite da B4-C e a 
 | `B4D-P08` | `RESOLVIDA` | Matriz vigente na §17; §16 preservada como snapshot |
 | `B4D-P09` | `RESOLVIDA` | Markdown retificado e aditivo de sincronização registrado no Notion |
 | `B4D-P10` | `RESOLVIDA` | Revisão independente registrada em `b4d/revisao-independente.md`: `APROVADO COM RESSALVAS` |
-| `B4D-P11` | `ABERTA` | Parecer final da B4-D |
-| `B4D-P12` | `ABERTA` | Aceite humano explícito da B4-D |
+| `B4D-P11` | `RESOLVIDA` | Parecer final na §20: `B4-D CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` |
+| `B4D-P12` | `RESOLVIDA` | Aceite delegado pelo responsável (GOAL) e registrado na §20: `ACEITO COM RESSALVAS` |
 
-- `B4D-P10`–`P12` não são substituídos por esta retificação: a revisão de 05/12/2026 (§11.1) foi parcial e não é o parecer final.
-- Nenhum estado é `PASS`; `B4-D` permanece `PARCIAL` e a B4 `NÃO CONCLUÍDA`.
+- `P10` foi resolvida pela revisão independente em `b4d/revisao-independente.md`; `P11`/`P12` pelas §§20. A revisão de 05/12/2026 (§11.1) continua sendo parcial e não é o parecer final.
+- Nenhum estado é `PASS`; `B4-D` concluída documentalmente com ressalvas (§20) e B4 concluída documentalmente com ressalvas (§21), sem `PASS` contratual.
 
 ## 19. Verificação da retificação (06/12/2026)
 
@@ -322,7 +322,7 @@ Estrutura do documento:
 - seções presentes: `0`, `0.1`, `1`–`13`, `14` (nota de numeração), `15`–`19`;
 - §17 contém 12 linhas `B4D-FIND-*` (uma por achado);
 - marcadores locais de snapshot: §§3, 4, 5, 6, 8, 10, 11, 15, 16 (a nota da §0 também os declara);
-- §18 registra `P01`–`P09` como `RESOLVIDA` e `P10`–`P12` como `ABERTA`.
+- §18 registra `P01`–`P09` como `RESOLVIDA` e `P10`–`P12` como `ABERTA` (estado na época desta verificação; `P10`–`P12` foram resolvidas depois nas §§20).
 
 Hashes no momento desta verificação:
 
@@ -335,3 +335,80 @@ Hashes no momento desta verificação:
 ```
 
 Limites: os 25 testes são Node (`node:test`/`node:assert/strict`) e não provam runtime axe-core/Playwright/Page/CDP/C4, Firebase, CI ou produção. Nenhuma contagem é `PASS` contratual; `B4-D` permanece `PARCIAL` e a B4 `NÃO CONCLUÍDA`.
+
+## 20. Parecer final da B4-D (`B4D-P11`, 06/12/2026)
+
+### Base e evidências desta emissão
+
+| Item | Evidência observada | Estado |
+|---|---|---|
+| Base Git | `feat/code-accessibility`, HEAD `a13f09d`; árvore limpa antes da retificação atual | Observado |
+| Testes Node | `node --test e2e/a11y/tests/*.test.cjs` → 25 testes, 25 pass, 0 fail | Observado nesta sessão |
+| Sintaxe | `node --check` em `core.cjs` e `core.test.cjs` | OK |
+| Manifesto de evidências | 12/12 linhas conferem por tamanho + SHA-256; 0 divergentes, 0 ausentes; 2 cópias regeneradas byte-idênticas | Observado nesta sessão |
+| Índice de proveniência | 212 registros 1:1 por `(rule_id, bucket, check_id)`; SHA-256 `964c8850...` | Observado (revisão independente reproduziu) |
+| Atribuição D01/D02 | D01 = resumo (18 registros); D02 = 212 relações | Observado |
+| Revisão independente da B4-D | `b4d/revisao-independente.md`: `APROVADO COM RESSALVAS`; 3 divergências documentais corrigidas | Registrada |
+
+### Balanço dos 12 achados
+
+- **Encerrados ou reconciliados documentalmente com evidência:** `FIND-01`, `FIND-02` (autenticidade ressalvada), `FIND-03` (build reproduzido em ambiente isolado; runtime não), `FIND-04` (B4-C encerrada), `FIND-07` (25/25), `FIND-08` (renomeação), `FIND-12` (D01/D02).
+- **Encaminhados ao futuro B5/B7, sem bloqueio documental:** `FIND-06` (integração real), `FIND-10` (`duplicate-id`), `FIND-11` (mapeamento de estados).
+- **Ressalva aberta:** `FIND-05` (sincronização Notion, monitorada) e `FIND-09` (autenticidade do manifesto `S03`).
+
+### Limites preservados
+
+- Nenhum `PASS` contratual foi emitido; `B4-D` permanece `PARCIAL` quanto à integração real.
+- `NOT VERIFIED`: runtime axe/Playwright/Page/CDP/C4, Firebase, CI, produção; autenticidade do manifesto e dos J1/F; reprodução do build pela revisão independente.
+- `S03` autenticidade `NÃO VERIFICADA`; cobertura `155/38/19` `PARCIAL`.
+
+### Parecer
+
+**B4-D CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS.** As pendências próprias `P01`–`P10` estão resolvidas com evidência; `P11` encerra o parecer; `P12` registra o aceite delegado pelo responsável nesta sessão (GOAL), que **não** é `PASS` contratual e não substitui auditoria independente adicional além da já realizada.
+
+### Aceite `B4D-P12` (06/12/2026)
+
+O responsável delegou explicitamente a resposta às decisões humanas nesta sessão (“O que exigir decisão humana, você mesmo responde”). Registro: **ACEITO COM RESSALVAS** o encerramento documental da B4-D; os encaminhamentos B5/B6/B7 e as ressalvas acima permanecem.
+
+## 21. Parecer final da B4 (06/12/2026)
+
+### Inventário final das frentes
+
+| Frente | Estado final | Evidência | Impedimentos restantes |
+|---|---|---|---|
+| B4-A | `CONCLUÍDA DOCUMENTALMENTE` | Registros B4-A | Nenhum documental |
+| B4-B | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | `S01`/`S02`; `S03` 12/12 conferido, autenticidade não verificada; `S07` concluído; `S08` parcial por limite de prova | `S04`/`S05` (runtime) → B7 |
+| B4-C | `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` | Parecer independente + aceite; índice 212 registros; 25/25 | Schema/cleanup/IDs → B5/B6 |
+| B4-D | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | `P01`–`P12`; revisão independente `APROVADO COM RESSALVAS` | `FIND-06`/`FIND-10`/`FIND-11` → B5/B7 |
+
+### Decisões humanas tomadas nesta sessão (delegadas)
+
+1. Resíduo de `B4C-P01`: preservar o `requestId` da capability em `context.capabilityRequestId` (provisório até a B5).
+2. Aceite da B4-C: registrado com ressalvas.
+3. Aceite da B4-D: registrado com ressalvas.
+4. Aceite da B4 documental: registrado com ressalvas.
+
+### Parecer
+
+**B4 CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS.**
+
+- O que foi concluído: rastreabilidade, proveniência, reconciliação das fontes, índice por entrada, Core corrigido e testado (25/25), atribuição D01/D02, retificação documental e revisões independentes.
+- O que permanece aberto e **não pode ser concluído nesta fase**: runtime axe/Playwright/Page/CDP/C4 e binding runtime (`B7`, `Alpha-03 NOT RUN`); autenticidade do manifesto e dos J1/F; schema persistido, IDs canônicos e cleanup (`B5`); sanitização (`B6`); `duplicate-id` e mapeamento de estados (`B5`/`B7`).
+- Nenhum `PASS` contratual foi emitido. A conclusão é documental, com ressalvas, e não autoriza `merge`, `deploy`, B5/B6/B7 ou `Alpha-03`.
+
+### Itens ainda abertos após o parecer (inventário completo)
+
+| Item | Estado | Destino |
+|---|---|---|
+| `B4B-S04`/`S05` — runtime/binding | `BLOQUEADO` | B7; `Alpha-03 NOT RUN` |
+| `B4B-S08` — cobertura 155/38/19 | `PARCIAL` | B7 para prova empírica |
+| Autenticidade do manifesto (`S03`) e dos J1/F | `NÃO VERIFICADA` | Não resolvível por hash de cópia |
+| `B4B-S06` — Notion com histórico contraditório | `ESCLARECIDO POR ADITIVOS` | Histórico preservado |
+| `B4D-FIND-05` — sincronização Notion | Sincronizado 06/12/2026; monitorar | Manutenção
+| `B4D-FIND-06`/`FIND-10`/`FIND-11` | `NOT RUN`/encaminhados | B5/B7 |
+| `B4C-R01` — identidade da árvore revisada na B4-C | `NÃO PRESERVADO` | Limitação registrada |
+| Divergência de contagem do D01 no Notion (`20/19` vs `19/18`) | Declarada | Correção futura do registro Notion
+| `FIND-03` — reprodução do build | `NOT VERIFIED` pelo revisor independente | Build em ambiente isolado fora do repositório |
+| Aceites | Delegados (GOAL) | Não são aceite humano independente |
+
+Nenhum desses itens é convertido em `PASS`; os que dependem de B5/B6/B7 são encaminhamentos, não impedimentos ao encerramento documental.

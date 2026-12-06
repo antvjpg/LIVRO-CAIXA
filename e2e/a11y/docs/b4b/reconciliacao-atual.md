@@ -9,8 +9,8 @@
 - **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.
 - **B4-B:** `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` (06/12/2026). D01, D02, `after`, D05, D06 e P06 reconciliados; `S01` favorável e `S02` aceito; `S03` permanece com autenticidade do manifesto `NÃO VERIFICADA` (seção “Pendências sobreviventes”).
 - **B4-C:** `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` (aceite em 06/12/2026); decisões P01–P08 registradas.
-- **B4-D:** `PARCIAL`; parecer provisório.
-- **B4:** **NÃO CONCLUÍDA**; nenhum `PASS` contratual.
+- **B4-D:** `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` (parecer final e aceite delegado em `b4d/revisao-integrada.md` §§20).
+- **B4:** `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS`; nenhum `PASS` contratual.
 - **Runtime:** axe/Playwright/CDP/Firebase `NOT RUN`; `Alpha-03` `NOT RUN`.
 
 ## Histórico — estado verificado em sessão anterior à recuperação dos originais
@@ -189,12 +189,12 @@ Confronto entre os CSVs definitivos, os documentos locais e o Notion. Itens já 
 |---|---|---|---|---|
 | `B4B-S01` | Parecer formal de encerramento documental da B4-B | Parecer favorável emitido | `CONCLUÍDO` | — |
 | `B4B-S02` | Aceite do usuário sobre o encerramento documental | Aceite registrado em 06/12/2026 | `CONCLUÍDO` | — |
-| `B4B-S03` | Integridade do manifesto | 8 linhas: 6 conferidas, 2 cópias `metadata-function-map.js` ausentes no diretório recuperado, 0 divergentes; manifesto sem hash próprio | `PARCIAL` — limitação registrada formalmente | Impacto: as duas linhas ausentes referem-se ao mesmo conteúdo do mapa, cujos bytes foram verificados pela cópia `B4B-metadata-function-map` e pela regeneração byte-idêntica; a **autenticidade do manifesto permanece `NÃO VERIFICADA`**. Sem impacto nas contagens; não há promoção a `PASS` |
+| `B4B-S03` | Integridade do manifesto | 05/12/2026: as 12 linhas de artefato conferem por tamanho + SHA-256 (`ok=12`, `divergentes=0`, `ausentes=0`); as duas cópias que faltavam de `metadata-function-map.js` foram regeneradas byte-idênticas (`2af4f308...`); o manifesto continua sem hash próprio | `RESOLVIDO DOCUMENTALMENTE` — autenticidade da origem permanece `NÃO VERIFICADA` | Hash de cópia prova integridade, não origem. Sem impacto nas contagens; não há promoção a `PASS` |
 | `B4B-S04` | `D04` runtime_binding | `96` evaluate e `10` after do J1 presentes no mapa; runtime não executado | `BLOQUEADO` (B7) | Não fecha na B4 |
 | `B4B-S05` | `P06`/`P07` binding runtime | `P06` documental concluído; `P07`/`B7` não verificado; `Alpha-03` `NOT RUN` | `BLOQUEADO` (B7) | Futuro |
-| `B4B-S06` | Notion com trechos históricos contraditórios | Seções antigas dizem D02/D05 `BLOCKED` e CSVs não produzidos; aditivos recentes dizem o contrário | `EM CONFLITO` documental | Aditivo de estado atual, sem apagar histórico |
-| `B4B-S07` | `D10` conclusão formal | Depende de `S01`/`S02` | `ABERTO` | Após o aceite |
-| `B4B-S08` | Cobertura das 105 regras (`155` estáticas, `38` inferidas, `19` parciais) | Consolidada nos documentos, sem promoção | `PARCIAL` | Incluir no parecer, sem converter inferências |
+| `B4B-S06` | Notion com trechos históricos contraditórios | Seções antigas dizem D02/D05 `BLOCKED` e CSVs não produzidos; aditivos recentes dizem o contrário | `ESCLARECIDO POR ADITIVOS` — histórico preservado, sem apagar | Nenhum trecho histórico é apresentado como estado atual |
+| `B4B-S07` | `D10` conclusão formal | `S01`/`S02` concluídos; B4-B encerrada documentalmente com ressalvas | `CONCLUÍDO` | Ressalvas em `S03`/`S08` e B7 |
+| `B4B-S08` | Cobertura das 105 regras (`155` estáticas, `38` inferidas, `19` parciais) | Consolidada e incluída no parecer, sem promoção | `PARCIAL` (limite de evidência mantido) | Não converter inferências; prova empírica exige B7 |
 
 - `S04` e `S05` pertencem à B7 e não impedem o encerramento documental da B4-B; devem constar como encaminhamento.
 - `S01`/`S02` foram concluídos em 06/12/2026; `S03` e os encaminhamentos à B7 permanecem.

@@ -26,7 +26,7 @@
 | Binding runtime no LIVRO-CAIXA | Alpha-02 usa fake adapter; axe-core não instalado; sem `Page`/Playwright | `NÃO VERIFICADO` |
 | Build completo | `pnpm run build` bloqueado por `revalidator` ausente | `BLOQUEADO` |
 | Revisão independente | executada em 05/12/2026 (§3) | `CONFIRMADA` |
-| Aceite do usuário | pendente | `PENDENTE` |
+| Aceite do usuário | aceite delegado no encerramento documental da B4-B (06/12/2026) | `ACEITO COM RESSALVAS` |
 
 ## 3. Itens da conclusão
 
