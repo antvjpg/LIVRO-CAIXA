@@ -354,6 +354,71 @@ test('Core does not invent execution or evidence identifiers in the result', asy
   assert.equal(result.requestId, 'no-invented-ids');
 });
 
+test('Q3 matrix: accessibility outcome dimensions are never collapsed', async () => {
+  const cases = [
+    { label: 'violations', accessibility: { state: 'violations', violations: [{ id: 'color-contrast' }], passes: [], incomplete: [] }, expectedStatus: 'completed' },
+    { label: 'passes only', accessibility: { state: 'passes', violations: [], passes: [{ id: 'ok' }], incomplete: [] }, expectedStatus: 'completed' },
+    { label: 'not-applicable', accessibility: { state: 'not-applicable', reason: 'no target' }, expectedStatus: 'completed' },
+    { label: 'unknown', accessibility: { state: 'unknown' }, expectedStatus: 'completed' },
+    { label: 'inapplicable', accessibility: { state: 'inapplicable' }, expectedStatus: 'completed' },
+  ];
+
+  for (const item of cases) {
+    const result = await runCore(validRequest({ requestId: `q3-${item.label}` }), createFakeAdapter({ accessibility: item.accessibility }));
+    assert.equal(result.executionStatus, item.expectedStatus, item.label);
+    assert.deepEqual(result.accessibility, item.accessibility, item.label);
+    assert.notEqual(result.executionStatus, 'PASS', item.label);
+  }
+});
+
+test('Q3 matrix: incomplete keeps partial evidence and operation error side by side', async () => {
+  const accessibility = { state: 'partial', violations: [{ id: 'known' }], incomplete: [{ id: 'unresolved' }] };
+  const result = await runCore(validRequest({ requestId: 'q3-incomplete' }), createFakeAdapter({
+    accessibility,
+    provenance: { source: 'fake' },
+    operationError: { name: 'Partial', message: 'x', originalCause: { raw: true }, secondary: ['y'] },
+  }));
+
+  assert.equal(result.executionStatus, 'incomplete');
+  assert.deepEqual(result.accessibility, accessibility);
+  assert.deepEqual(result.provenance, { source: 'fake' });
+  assert.equal(result.operationError.name, 'Partial');
+  assert.notEqual(result.executionStatus, 'PASS');
+});
+
+test('Q3 matrix: failure without usable evidence does not infer accessibility', async () => {
+  const result = await runCore(validRequest({ requestId: 'q3-failed' }), createFakeAdapter(new Error('collect failed')));
+
+  assert.equal(result.executionStatus, 'failed');
+  assert.equal(result.accessibility, null);
+  assert.notEqual(result.operationError, null);
+  assert.notEqual(result.executionStatus, 'PASS');
+});
+
+test('Q3 matrix: operationError-only without provenance is failed, with provenance is incomplete', async () => {
+  const errorOnly = await runCore(validRequest({ requestId: 'q3-error-only' }), createFakeAdapter({
+    operationError: { name: 'Op', message: 'm' },
+  }));
+  const withProvenance = await runCore(validRequest({ requestId: 'q3-error-prov' }), createFakeAdapter({
+    provenance: { source: 'fake' },
+    operationError: { name: 'Op', message: 'm' },
+  }));
+
+  assert.equal(errorOnly.executionStatus, 'failed');
+  assert.equal(withProvenance.executionStatus, 'incomplete');
+  assert.equal(errorOnly.accessibility, null);
+  assert.equal(withProvenance.accessibility, null);
+});
+
+test('Q3 matrix: result shape has only the documented dimensions', async () => {
+  const result = await runCore(validRequest({ requestId: 'q3-shape' }), createFakeAdapter({ accessibility: null }));
+
+  assert.deepEqual(
+    Object.keys(result).sort(),
+    ['accessibility', 'executionStatus', 'experimental', 'operationError', 'provenance', 'requestId'].sort()
+  );
+});
+
 test('core has no direct dependency on Playwright, axe-core, or CDP', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../core/core.cjs'), 'utf8');
 
