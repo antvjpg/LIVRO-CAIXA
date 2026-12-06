@@ -321,6 +321,39 @@ test('accessibility null remains explicit and is not dropped', async () => {
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
+test('capability top-level requestId does not replace the run requestId', async () => {
+  const result = await runCore(
+    validRequest({ requestId: 'run-id' }),
+    createFakeAdapter({ requestId: 'capability-forged', accessibility: {}, provenance: { source: 'fake' } })
+  );
+
+  assert.equal(result.requestId, 'run-id');
+  assert.equal(result.operationError, null);
+  assert.notEqual(result.requestId, 'capability-forged');
+});
+
+test('operationError.requestId always equals the result requestId', async () => {
+  const fromReturn = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter({
+    accessibility: {},
+    operationError: { name: 'x', message: 'y', requestId: 'capability-id' },
+  }));
+  assert.equal(fromReturn.operationError.requestId, fromReturn.requestId);
+
+  const thrown = new Error('z');
+  thrown.requestId = 'capability-id';
+  const fromThrow = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter(thrown));
+  assert.equal(fromThrow.operationError.requestId, fromThrow.requestId);
+});
+
+test('Core does not invent execution or evidence identifiers in the result', async () => {
+  const result = await runCore(validRequest({ requestId: 'no-invented-ids' }), createFakeAdapter({ accessibility: null }));
+
+  for (const key of ['runId', 'runAttempt', 'workflowId', 'executionId', 'evidenceId']) {
+    assert.equal(Object.prototype.hasOwnProperty.call(result, key), false, key);
+  }
+  assert.equal(result.requestId, 'no-invented-ids');
+});
+
 test('core has no direct dependency on Playwright, axe-core, or CDP', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../core/core.cjs'), 'utf8');
 
