@@ -11,14 +11,14 @@
 
 ## Estado atual da B4-C (05/12/2026)
 
-- **Base Git:** `feat/code-accessibility`, HEAD `485f400` (código e documentação publicados; correções originais de P01/P02 em `34f99a2`; resíduo de P01 e índice em `485f400`). As referências `7314375`/`6df6555`/`965e9a7`/`95711a8` mais abaixo são **snapshots históricos**.
+- **Base Git:** `feat/code-accessibility`, HEAD `e674374` (examinada em 06/12/2026; correções originais de P01/P02 em `34f99a2`; resíduo de P01 e índice em `485f400`). As referências `7314375`/`6df6555`/`965e9a7`/`95711a8` mais abaixo são **snapshots históricos**.
 - **Executados:** `B4C-P01` (`operationError.requestId` sempre o da execução) e `B4C-P02` (`accessibility: undefined` → `null`), com 3 testes novos em `B4C-P08`.
 - **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
 - **Decididos com encaminhamento:** `B4C-P03` (A+D → B5/B6), `B4C-P04` (B → B5/B7), `B4C-P05` (C como proposta B5 + D transitório), `B4C-P06` (A com C futura → B6), `B4C-P07` (A → B5).
 - **`B4C-P01` resolvido:** o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, sujeito à B5), sem sobrescrever chave existente; `operationError.requestId` continua o da execução. Ver “Resíduo de `B4C-P01` — RESOLVIDO”.
 - **Índice de proveniência por entrada:** a cobertura por regra/check é a do `B4B-OC-D02-path-diff.csv` (**212 registros**); o `B4B-OC-D01-denominators.csv` é a **tabela-resumo de denominadores (18 registros)**, não a lista das 212 relações; `B4B-OC-after-occurrences.csv` tem 16 registros e `B4B-OC-D05-evaluate-set-diff.csv` tem 167, agregados em `e2e/a11y/docs/b4b/reconciliacao-atual.md`. Este documento não duplica as 212 relações.
-- **Revisão independente e parecer:** existem e estão registrados em `revisao-independente.md` (veredito `APROVADO COM RESSALVAS`; parecer `B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS`). **Pendente apenas o aceite formal** do responsável. O resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisório até a B5).
-- **Estado:** `B4-C PARCIAL`; nenhum schema aprovado; nenhuma conversão no-PASS.
+- **Revisão independente e parecer:** registrados em `revisao-independente.md` (veredito `APROVADO COM RESSALVAS`; parecer `B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS`). **Aceite formal registrado em 06/12/2026: B4-C `ENCERRADA DOCUMENTALMENTE COM RESSALVAS`.** O resíduo de `B4C-P01` foi resolvido (preservação em `context.capabilityRequestId`, provisório até a B5).
+- **Estado:** `B4-C ENCERRADA DOCUMENTALMENTE COM RESSALVAS`; nenhum schema aprovado; nenhuma conversão no-PASS.
 
 ## Cadeia mínima
 
@@ -83,8 +83,8 @@ Estado da implementação, estado da execução, resultado da operação, result
 | `B1` | `B1 — Contrato-base` | Notion B1, lida nesta sessão | contratual corrente | `unknown` para documento Notion | `concluída documentalmente, com ressalvas técnicas` | não `PASS`, sem contrato B5; fonte `https://app.notion.com/p/427cf6c0c0bd8103a3cec68ef9782643` |
 | `B2` | `B2-01..B2-07` | Notion B2, lida nesta sessão | `PRONTO COM RESSALVAS` | `unknown` para documento Notion | concluída documental/read-only | `operationError`, `cleanupError`, `unknown`, `not-applicable`, `NOT RUN`, `CLEANUP_WARNING` preservados; fonte `https://app.notion.com/p/42acf6c0c0bd8188823ac9ae3085c29e` |
 | `B3` | `B3-FIND-01..B3-FIND-07` | Notion B3, lida nesta sessão | `APROVADA COM RESSALVAS` | `unknown` para documento Notion | concluída documentalmente, aprovada com ressalvas | Playwright/axe/P07/B7 `NÃO VERIFICADO`; `inapplicable` vs `not-applicable` vs `notApplicable` `EM CONFLITO`; fonte `https://app.notion.com/p/42bcf6c0c0bd811aba8fc4b4384a9ef9` |
-| `B4` | `B4-A`, `B4-B`, `B4-C`, `B4-D` | Notion B4, lida nesta sessão | corrente | `unknown` para documento Notion | `B4-A` concluída; `B4-B EM ANDAMENTO`; `B4-C/B4-D` iniciadas; `B4 NÃO CONCLUÍDA` | pendências D01/D02/D05/D06/`after`; fonte `https://app.notion.com/p/42ccf6c0c0bd819fb019f8bc4d517473` |
-| `B4-B` | `B4B-D01`, `B4B-D02`, `B4B-D05`, `B4B-D06` | `e2e/a11y/docs/b4b` + B4 Notion | corrente local | `7314375...` base; artefatos recuperados com versão própria | `EM ANDAMENTO` | pendências e `BLOCKED`; não `PASS` |
+| `B4` | `B4-A`, `B4-B`, `B4-C`, `B4-D` | Notion B4, lida nesta sessão | corrente | `unknown` para documento Notion | `B4-A` concluída; `B4-B` concluída documentalmente com ressalvas; `B4-C` encerrada documentalmente; `B4-D` parcial; `B4 NÃO CONCLUÍDA` | pendências D01/D02/D05/D06/`after`; fonte `https://app.notion.com/p/42ccf6c0c0bd819fb019f8bc4d517473` |
+| `B4-B` | `B4B-D01`, `B4B-D02`, `B4B-D05`, `B4B-D06` | `e2e/a11y/docs/b4b` + B4 Notion | corrente local | `7314375...` base histórica; artefatos recuperados com versão própria | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` (06/12/2026) | pendências e `BLOCKED`; não `PASS` |
 | `P06/B4` | `metadata-function-map` | B1/B3/B4 + B4B-OC-D06 | axe-core `4.14.1`, `v4.14.1`, commit `c3f48c6357ceafa6677492091adbf89a72cad527` | `c3f48c6357ceafa6677492091adbf89a72cad527` | `P06/B4` permanece `BLOQUEADO/NÃO VERIFICADO` no contrato; geração direta D06 histórica separada | `NOT RUN`, `NOT VERIFIED`, `NÃO VERIFICADO`, `BLOCKED`, `unknown`, `not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não |
 | `P07/B3` | `@axe-core/playwright`, `Playwright`, `CDP/C4` | B3 + `@playwright/test` corrente | `@playwright/test 1.63.0`; axe `4.14.1` histórico | `unknown` para integração Alpha | `P07/B3 NÃO VERIFICADO`; `Playwright Unsupported platform: android`; no axe adapter | `B7`; `BLOCKED`, `NOT RUN`, `NOT VERIFIED`, `unknown`, `not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não |
 
@@ -247,7 +247,7 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
   - **B2-05:** a forma de `operationError` no topo não muda; a extensão ocorre dentro de `context`, que já era preservado.
   - **B4-D:** afeta `B4D-FIND-04` (proveniência) e a cobertura de `B4D-FIND-07`; nenhum achado é promovido a `PASS`.
   - **Risco residual:** colisão de nome com `context` fornecido pela capability; mitigada pela regra 3 e coberta por teste. Nome definitivo permanece sujeito à B5.
-- **Estado:** `EXECUTADO`; `B4-C` continua `PARCIAL` (schema e demais itens seguem na B5).
+- **Estado:** `EXECUTADO`; `B4-C` foi depois encerrada documentalmente (06/12/2026), com schema e demais itens encaminhados à B5.
 
 ### `B4C-P02` — `accessibility` com valor `undefined`
 
@@ -327,7 +327,7 @@ Fatos observados no código de `core.cjs` **antes** das decisões abaixo. As lin
 
 ### Estado da B4-C
 
-`PARCIAL` (decisões P01–P08 tomadas/encaminhadas). Nenhum schema definitivo foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
+`ENCERRADA DOCUMENTALMENTE COM RESSALVAS` (aceite em 06/12/2026; decisões P01–P08 tomadas/encaminhadas). Nenhum schema definitivo foi implementado; nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.
 
 ## Índice de proveniência por entrada (05/12/2026)
 
@@ -363,7 +363,7 @@ Artefato derivado e determinístico: `e2e/a11y/docs/b4c/B4C-provenance-index.csv
 ### Origem e estado
 
 - **Registro de origem:** `B4-C-PEND-02` no Notion, datado de 06/12/2026 (o Notion usa UTC; a medição local abaixo é de 05/12/2026 em Termux).
-- **Estado:** `CORRIGIDO DOCUMENTALMENTE` em `proveniencia.md` e `traceability.md`; **não** é `PASS` contratual. Revisão independente e parecer da B4-C continuam pendentes.
+- **Estado:** `CORRIGIDO DOCUMENTALMENTE` em `proveniencia.md` e `traceability.md`; **não** é `PASS` contratual. A B4-C foi depois encerrada documentalmente com ressalvas (aceite em 06/12/2026).
 - **Natureza:** erro de atribuição documental; **não** houve alteração dos CSVs, dos denominadores ou das contagens consolidadas.
 
 ### Afirmação incorreta (preservada como histórico)
@@ -411,7 +411,7 @@ O erro: atribuir ao D01 as 212 relações individualizadas e colunas que pertenc
 
 ### O que não foi alterado
 
-Nenhum CSV, nenhuma contagem consolidada, nenhum estado de prova (155 estáticas / 38 inferidas / 19 parciais), nenhuma conversão no-PASS, nenhum schema. `B4-C` permanece `PARCIAL`.
+Nenhum CSV, nenhuma contagem consolidada, nenhum estado de prova (155 estáticas / 38 inferidas / 19 parciais), nenhuma conversão no-PASS, nenhum schema. `B4-C` foi encerrada documentalmente com ressalvas em 06/12/2026.
 
 ## Separação das pendências (05/12/2026)
 

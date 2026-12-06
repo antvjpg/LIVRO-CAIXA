@@ -7,8 +7,8 @@
 - **J1 e F originais:** recuperados do Notion e conferidos (`c49711c5...`, `313396ef...`).
 - **Fonte oficial:** tarball npm `4.14.1` (3/3 hashes) e tree `v4.14.1` validada pelo blob do gerador `e1882045...`.
 - **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.
-- **B4-B:** `EM ANDAMENTO`. D01, D02, `after`, D05, D06 e P06 reconciliados; sobrevivem `B4B-S01..S08` (seção “Pendências sobreviventes”).
-- **B4-C:** `PARCIAL`; decisões P01–P08 registradas.
+- **B4-B:** `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` (06/12/2026). D01, D02, `after`, D05, D06 e P06 reconciliados; `S01` favorável e `S02` aceito; `S03` permanece com autenticidade do manifesto `NÃO VERIFICADA` (seção “Pendências sobreviventes”).
+- **B4-C:** `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` (aceite em 06/12/2026); decisões P01–P08 registradas.
 - **B4-D:** `PARCIAL`; parecer provisório.
 - **B4:** **NÃO CONCLUÍDA**; nenhum `PASS` contratual.
 - **Runtime:** axe/Playwright/CDP/Firebase `NOT RUN`; `Alpha-03` `NOT RUN`.
@@ -101,6 +101,8 @@ Denominadores separados, sem `PASS`:
 
 ## Fontes originais e recuperadas
 
+> **Nota (05/12/2026):** a lista abaixo é histórica. Os originais J1/F, o checkout oficial e o tarball foram recuperados depois e conferidos por hashes; ver “Estado atual” no topo.
+
 - `/data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-J1-rule-check-matrix.csv`: **ausente no caminho exato**.
 - `/data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-F-axe-core-4.14.1-rules-technical.csv`: **ausente no caminho exato**.
 - `/data/data/com.termux/files/usr/tmp/opencode/B4B-OC`: **ausente**.
@@ -185,8 +187,8 @@ Confronto entre os CSVs definitivos, os documentos locais e o Notion. Itens já 
 
 | ID | Pendência | Evidência atual | Estado | Próxima ação |
 |---|---|---|---|---|
-| `B4B-S01` | Parecer formal de encerramento documental da B4-B | Nenhum bloco declara a B4-B encerrada | `PENDENTE` | Emitir parecer documental com o balanço final |
-| `B4B-S02` | Aceite do usuário sobre o encerramento documental | Revisão independente por subagente feita; aceite não | `AGUARDA DECISÃO` | Submeter o parecer ao usuário |
+| `B4B-S01` | Parecer formal de encerramento documental da B4-B | Parecer favorável emitido | `CONCLUÍDO` | — |
+| `B4B-S02` | Aceite do usuário sobre o encerramento documental | Aceite registrado em 06/12/2026 | `CONCLUÍDO` | — |
 | `B4B-S03` | Integridade do manifesto | 8 linhas: 6 conferidas, 2 cópias `metadata-function-map.js` ausentes no diretório recuperado, 0 divergentes; manifesto sem hash próprio | `PARCIAL` — limitação registrada formalmente | Impacto: as duas linhas ausentes referem-se ao mesmo conteúdo do mapa, cujos bytes foram verificados pela cópia `B4B-metadata-function-map` e pela regeneração byte-idêntica; a **autenticidade do manifesto permanece `NÃO VERIFICADA`**. Sem impacto nas contagens; não há promoção a `PASS` |
 | `B4B-S04` | `D04` runtime_binding | `96` evaluate e `10` after do J1 presentes no mapa; runtime não executado | `BLOQUEADO` (B7) | Não fecha na B4 |
 | `B4B-S05` | `P06`/`P07` binding runtime | `P06` documental concluído; `P07`/`B7` não verificado; `Alpha-03` `NOT RUN` | `BLOQUEADO` (B7) | Futuro |
@@ -195,6 +197,6 @@ Confronto entre os CSVs definitivos, os documentos locais e o Notion. Itens já 
 | `B4B-S08` | Cobertura das 105 regras (`155` estáticas, `38` inferidas, `19` parciais) | Consolidada nos documentos, sem promoção | `PARCIAL` | Incluir no parecer, sem converter inferências |
 
 - `S04` e `S05` pertencem à B7 e não impedem o encerramento documental da B4-B; devem constar como encaminhamento.
-- `S01` é a pendência central: sem parecer formal e aceite, a B4-B permanece `EM ANDAMENTO`.
+- `S01`/`S02` foram concluídos em 06/12/2026; `S03` e os encaminhamentos à B7 permanecem.
 - A matriz `traceability.md` foi atualizada nesta rodada com nota histórica.
 - Nenhum estado é `PASS`.

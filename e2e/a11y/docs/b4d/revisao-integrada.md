@@ -3,9 +3,24 @@
 ## 0. Identificação e estado
 
 - **Frente:** B4-D — revisão integrada da B4 contra B2/B3, com parecer provisório e submissão a revisão independente.
-- **Base Git:** `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`.
-- **Nota (05/12/2026):** este documento contém snapshots históricos de seções diferentes. Valores `19/19`, a base acima, “sem diff rastreado” e “três entradas não rastreadas” referem-se à data de cada seção; o estado atual está em “Atualização 05/12/2026 (estado B4-C)”; a §15 também é um snapshot histórico.
-- **Estado:** `PARCIAL` / `EM ANDAMENTO`. Este documento é um parecer provisório; não é revisão independente concluída, não é aceite humano e não declara a B4 concluída.
+- **Base Git vigente (examinada em 06/12/2026):** `feat/code-accessibility`, `e674374b46ed79d5a0fd03c3981cc9ceaa15edba`.
+- **Estado:** `PARCIAL` / `NÃO CONCLUSIVA`. Este documento é um parecer provisório; não é revisão independente da versão retificada, não é aceite humano e não declara a B4 concluída.
+- **Nota de snapshots:** as seções 3, 4, 5, 6, 8, 10, 11, 15 e 16 refletem `05/12/2026`. Valores `19/19`, `22/22`, a base `7314375`, `6df6555`, “sem diff rastreado”, “três entradas não rastreadas” e estados `EM ANDAMENTO`/`AGUARDA DECISÃO` nelas são **históricos**. O estado vigente está na §0.1 e na §17.
+
+## 0.1. Síntese vigente (06/12/2026)
+
+| Frente | Estado vigente | Evidência |
+|---|---|---|
+| B4-B | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | `S01` favorável e `S02` aceito; `S03` permanece com autenticidade do manifesto `NÃO VERIFICADA`; cobertura `155` estáticas / `38` inferidas / `19` parciais |
+| B4-C | `ENCERRADA DOCUMENTALMENTE COM RESSALVAS` | aceite explícito do responsável; parecer em `b4c/revisao-independente.md`; encaminhamentos B5/B6/B7 mantidos |
+| B4-D | `PARCIAL` / `NÃO CONCLUSIVA` | este documento; `B4D-P01..P09` tratadas em 06/12/2026 |
+| B4 | `NÃO CONCLUÍDA` | nenhum `PASS` contratual |
+
+- **Testes:** `19/19` e `22/22` são snapshots históricos; `25/25` (Node `v26.14.0`) é o resultado documentado e foi **reexecutado em 06/12/2026** nesta retificação; não é `PASS`. Nenhuma contagem é `PASS` contratual.
+- **D01/D02:** `B4B-OC-D01-denominators.csv` é resumo de denominadores (18 registros de dados); `B4B-OC-D02-path-diff.csv` contém as 212 relações regra→check; `after` tem 16 ocorrências; D05 tem 167 entradas.
+- **B4C-P01:** implementado; `operationError.requestId` é o da execução e o valor da capability é preservado em `context.capabilityRequestId` (provisório até a B5).
+- **B4-C-PEND-02:** corrigida na fonte; D01 e D02 estão atribuídos corretamente.
+- **Fora do escopo de encerramento documental:** runtime axe/Playwright/Page/CDP/C4, `P07/B7`, `Alpha-03` (`NOT RUN`) e integração Firebase/Firestore/Auth.
 - **Regra de resultado:** nenhum estado abaixo é convertido em `PASS`. `completed`, `pass` do Node test, `CONFIRMADO ESTATICAMENTE`, `PARCIAL`, `BLOCKED`, `unknown` e `not-applicable` permanecem como são.
 
 ## 1. Escopo, exclusões e autorização
@@ -33,6 +48,8 @@ Método: confrontar contrato documentado, código, testes, artefatos e estado do
 
 ## 3. Fatos verificados nesta execução
 
+> **Snapshot de 05/12/2026:** contagens, commits e estado da árvore abaixo são históricos; ver §0.1.
+
 | Fato | Evidência | Estado |
 |---|---|---|
 | Branch e commit base | `git status`, `git log`: `feat/code-accessibility` em `7314375f7aefc502dab34880560d6cb142d1f9f8` | Observado |
@@ -41,7 +58,7 @@ Método: confrontar contrato documentado, código, testes, artefatos e estado do
 | Módulos `e2e/a11y` | `core/core.cjs`, `caller.cjs`, `adapters/fake-adapter.cjs`, `tests/core.test.cjs`, `tests/caller.test.cjs`, `docs/*` | Observado |
 | CommonJS | `e2e/package.json` `type=commonjs`; `package.json` raiz `type=module` | Observado |
 | Renomeação | `e2e/accessibility` não existe; `e2e/a11y` existe | Observado |
-| Testes Node | `node --test e2e/a11y/tests/*.test.cjs`: 19 testes, 19 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo | Observado; **não é `PASS` contratual** |
+| Testes Node | `node --test e2e/a11y/tests/*.test.cjs`: 19 testes, 19 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo | Observado na época (histórico; atual documentado 25/25); **não é `PASS` contratual** |
 | Sintaxe | `npm run code:syntax`: `SINTAXE: OK (0 bloco(s) inline de index.html + 31 arquivo(s) .js)` | Observado |
 | Hash da cópia D01 | `sha256sum`: `39d045600f88a0384db5a43dce1a3a163e752802d93e702b42df2227f560661f` | Observado; hash não prova autenticidade |
 | Hash da cópia B4-B | `sha256sum`: `9e6c16c0a2bb835d9af73dc28633fcbfd8bc447ff5a310cfe57a10775c6ced73` | Observado; hash não prova autenticidade |
@@ -50,6 +67,8 @@ Método: confrontar contrato documentado, código, testes, artefatos e estado do
 
 ## 4. Reavaliação das frentes
 
+> **Snapshot de 05/12/2026:** os estados abaixo foram escritos antes do encerramento documental da B4-B e do aceite da B4-C. Estado vigente na §0.1.
+
 - **B4-A:** concluída documentalmente, com ressalvas operacionais preservadas. Não reaberta.
 - **B4-B:** `EM ANDAMENTO`. O mapa tem avanço substancial, mas pendências materiais impedem a conclusão.
 - **B4-C:** `PARCIAL`; `proveniencia.md` é modelo conceitual/provisório, não schema B5. Em 05/12/2026 recebeu decisões P01–P08, índice por entrada, revisão independente (`APROVADO COM RESSALVAS`) e parecer; aguarda aceite.
@@ -57,6 +76,8 @@ Método: confrontar contrato documentado, código, testes, artefatos e estado do
 - **B4:** `NÃO CONCLUÍDA`.
 
 ## 5. B4-B — pendências materiais preservadas
+
+> **Snapshot de 05/12/2026:** a B4-B foi depois concluída documentalmente com ressalvas (`S01`/`S02`). A tabela abaixo preserva o estado anterior; ver §0.1.
 
 | Item | Estado atual | Evidência local | O que falta |
 |---|---|---|---|
@@ -71,6 +92,8 @@ Contagens preservadas sem promoção: `R=212`, `C=113`, `E_global=99`, `S=15`, `
 Os artefatos `B4B-OC-D02-path-diff.csv`, `B4B-OC-after-occurrences.csv`, `B4B-OC-D05-evaluate-set-diff.csv` e `B4B-OC-evaluate-set-diff.csv` **NÃO FORAM PRODUZIDOS na época desta seção (histórico)**. D02, after e D05 foram produzidos depois; `B4B-OC-evaluate-set-diff.csv` permanece não produzido. Não há linhas fictícias nem substituição de originais.
 
 ## 6. B4-C — proveniência
+
+> **Snapshot de 05/12/2026:** o modelo e os limites abaixo precedem o encerramento documental da B4-C; ver §0.1.
 
 O modelo da B4-C separa estado de implementação, estado de prova, resultado de acessibilidade, resultado operacional, cleanup e parecer documental. Ele preserva `CONFIRMADO EM RUNTIME`, `CONFIRMADO ESTATICAMENTE`, `RELATADO`, `INFERIDO`, `PARCIAL`, `unknown`, `not-applicable`, `NOT RUN`, `BLOCKED`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause` e `secondary` sem conversão.
 
@@ -103,9 +126,11 @@ Observações de borda (não convertidas em falha nem em `PASS`):
 - `accessibility` própria com valor `undefined` é tratada como evidência parcial no caminho de exceção (`evidence !== null`); é um caso de borda não especificado pelo contrato corrente.
 - `operationError.requestId` pode sobrescrever o `requestId` do resultado quando presente no objeto de erro da capability; permanece como `QUESTÃO ABERTA` herdada da B4-C.
   - **Atualização 05/12/2026:** resolvido. `operationError.requestId` é sempre o da execução; o `requestId` da capability é preservado em `context.capabilityRequestId` (provisório, B5), sem sobrescrever chave existente. Testes: 25/25. O achado não é promovido a `PASS`.
-- Os 19 testes passam, mas não cobrem axe-core real, Playwright, browser, CDP/C4, Firebase ou runtime integrado.
+- Os 19 testes passavam na época (atual documentado: 25/25), mas não cobrem axe-core real, Playwright, browser, CDP/C4, Firebase ou runtime integrado.
 
 ## 8. Achados integrados
+
+> **Snapshot de 05/12/2026:** a matriz vigente dos 12 achados está na §17; esta tabela é histórica.
 
 | ID | Dimensão | Achado | Evidência | Estado | Impacto |
 |---|---|---|---|---|---|
@@ -130,9 +155,11 @@ Observações de borda (não convertidas em falha nem em `PASS`):
 
 ## 10. Validações executadas
 
+> **Snapshot de 05/12/2026:** resultados de teste abaixo são históricos (atual: 25/25 na §19).
+
 | Comando | Resultado observado | Interpretação |
 |---|---|---|
-| `node --test e2e/a11y/tests/*.test.cjs` | 19 testes, 19 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo | Testes Node locais passam; **não é `PASS` contratual** |
+| `node --test e2e/a11y/tests/*.test.cjs` | 19 testes, 19 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo | Execução histórica; atual documentado 25/25. **Não é `PASS` contratual** |
 | `npm run code:syntax` | `SINTAXE: OK (0 bloco(s) inline de index.html + 31 arquivo(s) .js)` | Sintaxe válida |
 | `git diff --check` | vazio, `exit=0` | Sem erro de whitespace |
 | `git status --short` | três entradas não rastreadas: `b4b/reconciliacao-atual.md`, `b4c/` e `b4d/` (este parecer) | Sem alteração rastreada |
@@ -140,6 +167,8 @@ Observações de borda (não convertidas em falha nem em `PASS`):
 Não executados nesta revisão: build completo, suíte Playwright, axe-core real, runtime C4/CDP, CI, Firebase/Firestore/Auth, deploy.
 
 ## 11. Parecer provisório
+
+> **Snapshot de 05/12/2026:** parecer emitido antes do encerramento documental da B4-B e do aceite da B4-C. Não é o parecer final da B4-D.
 
 **B4-D:** `PARCIAL` / `NÃO CONCLUSIVO`. Uma revisão independente documental por agente separado, em modo read-only, foi executada em `05/12/2026`; o registro está na seção 11.1. Ela não é aceite humano nem aprovação contratual.
 
@@ -175,7 +204,13 @@ Não houve runtime axe-core/Playwright/CDP/C4, Firebase, CI, produção, merge o
 
 `not-applicable`, `unknown`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `PASS no efeito colateral` e `PASS` não são conversões. `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS` permanecem proibidos.
 
+## 14. Nota de numeração
+
+A seção 14 nunca existiu no histórico deste documento (`git log` não contém `## 14`): a numeração salta de 13 para 15. O número 15 foi preservado para não invalidar referências existentes; nenhum ID `B4D-FIND-*` ou `B4D-P*` é renumerado.
+
 ## 15. Atualização da reconciliação (05/12/2026)
+
+> **Snapshot de 05/12/2026:** fontes, contagens e base citadas abaixo foram superadas; ver §0.1.
 
 - Checkout confirmado: `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`; sem diff rastreado; não rastreados os três documentos B4 (`b4b/`, `b4c/`, `b4d/`).
 - Fontes: J1, F, `/B4B-OC`, checkout oficial e tarball ausentes nos caminhos exatos e no histórico Git consultado. `B4B-OC-RECOVER/B4B-metadata-function-map` presente; hash confere com o manifesto; `167 = 107 + 10 + 50`.
@@ -184,6 +219,8 @@ Não houve runtime axe-core/Playwright/CDP/C4, Firebase, CI, produção, merge o
 - B4-D permanece `PARCIAL`; esta atualização não é novo parecer independente nem aceite humano. B4 **NÃO CONCLUÍDA**; nenhuma conversão no-PASS.
 
 ## 16. Reavaliação dos 12 achados (05/12/2026)
+
+> **Snapshot de 05/12/2026:** mantido como histórico. A reclassificação vigente está na §17.
 
 A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `B4D-FIND-*`; nenhum ID local foi renomeado. A correspondência **não é bijetiva**: `D01` e `D12` são duas dimensões do mesmo achado local `B4D-FIND-12` (denominadores e limites aritméticos), documentadas com critérios de encerramento independentes; `B4D-FIND-02` (fontes) não tem correspondente primário na lista `D01..D12`.
 
@@ -220,3 +257,81 @@ A lista `D01..D12` do pedido de auditoria é mapeada abaixo para os IDs locais `
 | D08 | independente | B4-D | renomeação atual consistente | registrar como encerrado no estado atual |
 
 Nenhum achado foi marcado como resolvido apenas por menção documental. `D08` é o único com evidência direta de estado atual; `D07` tem execução comprovada, mas cobertura parcial.
+
+## 17. Matriz vigente dos 12 achados (06/12/2026)
+
+Reclassificação após o encerramento documental da B4-B, o aceite da B4-C e a correção D01/D02. A matriz da §16 permanece como snapshot histórico; nenhum ID foi renomeado e nenhum achado é promovido a `PASS`.
+
+| Achado | Estado vigente | Fundamentação e encaminhamento |
+|---|---|---|
+| `B4D-FIND-01` | `RECONCILIADO DOCUMENTALMENTE; SNAPSHOT ANTIGO` | D02 (212), `after` (16) e D05 (167) existem e foram reconciliados; B4-B encerrada com ressalvas. Preservar `S03` e os limites de autenticidade |
+| `B4D-FIND-02` | `FONTES RECUPERADAS; RESSALVA DE AUTENTICIDADE` | J1/F recuperados e usados; a ausência física é histórica. Autenticidade do manifesto `NÃO VERIFICADA` |
+| `B4D-FIND-03` | `GERAÇÃO E BUILD REPRODUZIDOS EM AMBIENTE ISOLADO; RUNTIME NÃO VERIFICADO` | `axe.js`/`axe.min.js` byte-idênticos ao npm e mapa `23607` reproduzido; binding runtime continua na B7 |
+| `B4D-FIND-04` | `B4-C ENCERRADA DOCUMENTALMENTE COM RESSALVAS` | Parecer independente e aceite formal existem; encaminhamentos B5/B6/B7 mantidos |
+| `B4D-FIND-05` | `SINCRONIZADO EM 06/12/2026` | Notion e Markdown sincronizados; divergências remanescentes são registradas na §9 |
+| `B4D-FIND-06` | `NOT RUN / ENCAMINHADO À B7` | Sem integração real axe/Playwright/Page/CDP/C4; `Alpha-03` `NOT RUN` |
+| `B4D-FIND-07` | `25/25 DOCUMENTADOS E REEXECUTADOS (06/12/2026)` | `19/19` e `22/22` são históricos; testes unitários não são `PASS` contratual |
+| `B4D-FIND-08` | `RESOLVIDO` | `e2e/a11y` é o caminho ativo; `e2e/accessibility` é histórico |
+| `B4D-FIND-09` | `RESSALVA ABERTA — S03` | Manifesto sem hash próprio; autenticidade `NÃO VERIFICADA` |
+| `B4D-FIND-10` | `ENCAMINHADO À B5/B7` | `duplicate-id` exige decisão contratual; não inventar comportamento default |
+| `B4D-FIND-11` | `DIREÇÃO DECIDIDA; MAPEAMENTO NA B5` | Preservar distinções nativas; mapeamento canônico é da B5 |
+| `B4D-FIND-12` | `CONSOLIDADO DOCUMENTALMENTE COM RESSALVAS` | D01/D02 distinguidos; cobertura `155/38/19` permanece parcial e `S03` não verificado |
+
+## 18. Pendências `B4D-P01..P12` (06/12/2026)
+
+| ID | Estado em 06/12/2026 | Evidência/ação |
+|---|---|---|
+| `B4D-P01` | `RESOLVIDA` | §0.1 e §4: B4-B vigente; estados antigos marcados como snapshot |
+| `B4D-P02` | `RESOLVIDA` | §0.1 + notas nas §§3, 4, 5, 6, 8, 10, 11, 15 e 16 |
+| `B4D-P03` | `RESOLVIDA` | `19/19` e `22/22` históricos; `25/25` documentado e reexecutado em 06/12/2026 |
+| `B4D-P04` | `RESOLVIDA` | B4-C `ENCERRADA DOCUMENTALMENTE COM RESSALVAS`; P01–P08 decididos/executados |
+| `B4D-P05` | `RESOLVIDA` | D01 = resumo (18 registros); D02 = 212 relações; `B4-C-PEND-02` corrigida |
+| `B4D-P06` | `RESOLVIDA` | Base vigente `e674374`; `7314375`/`6df6555` históricos |
+| `B4D-P07` | `RESOLVIDA` | §14 registra que a seção nunca existiu; nenhum ID renumerado |
+| `B4D-P08` | `RESOLVIDA` | Matriz vigente na §17; §16 preservada como snapshot |
+| `B4D-P09` | `RESOLVIDA` | Markdown retificado e aditivo de sincronização registrado no Notion |
+| `B4D-P10` | `RESOLVIDA` | Revisão independente registrada em `b4d/revisao-independente.md`: `APROVADO COM RESSALVAS` |
+| `B4D-P11` | `ABERTA` | Parecer final da B4-D |
+| `B4D-P12` | `ABERTA` | Aceite humano explícito da B4-D |
+
+- `B4D-P10`–`P12` não são substituídos por esta retificação: a revisão de 05/12/2026 (§11.1) foi parcial e não é o parecer final.
+- Nenhum estado é `PASS`; `B4-D` permanece `PARCIAL` e a B4 `NÃO CONCLUÍDA`.
+
+## 19. Verificação da retificação (06/12/2026)
+
+Evidências capturadas após `B4D-P01..P09`:
+
+```text
+$ node --check e2e/a11y/core/core.cjs && node --check e2e/a11y/tests/core.test.cjs
+(sem saída = sintaxe OK)
+$ node --test e2e/a11y/tests/*.test.cjs
+tests 25
+pass 25
+fail 0
+cancelled 0
+skipped 0
+todo 0
+$ git rev-parse HEAD
+e674374b46ed79d5a0fd03c3981cc9ceaa15edba
+$ git diff --check
+(sem saída = exit 0)
+```
+
+Estrutura do documento:
+
+- seções presentes: `0`, `0.1`, `1`–`13`, `14` (nota de numeração), `15`–`19`;
+- §17 contém 12 linhas `B4D-FIND-*` (uma por achado);
+- marcadores locais de snapshot: §§3, 4, 5, 6, 8, 10, 11, 15, 16 (a nota da §0 também os declara);
+- §18 registra `P01`–`P09` como `RESOLVIDA` e `P10`–`P12` como `ABERTA`.
+
+Hashes no momento desta verificação:
+
+```text
+8ccdf85451c96c858ac01637501713d0541b47fb3707ecf0f026f5e51006cca4  e2e/a11y/docs/b4b/reconciliacao-atual.md
+83d8ccaeb49947ca80544dc5b8af56d00a239ef42479db9aba9df01bda497975  e2e/a11y/docs/b4c/proveniencia.md
+88322813202579dc3bbf4304244a6ea5d39570bfe464fce0bf2e9689ef45d19e  e2e/a11y/docs/b4c/revisao-independente.md
+61a8a2df1576db20376f05920a638baf95c9343684fc52d3d8f1ad7428987806  e2e/a11y/docs/traceability.md
+(hash do próprio revisao-integrada.md não é autoembutível; registrado no Notion após esta edição)
+```
+
+Limites: os 25 testes são Node (`node:test`/`node:assert/strict`) e não provam runtime axe-core/Playwright/Page/CDP/C4, Firebase, CI ou produção. Nenhuma contagem é `PASS` contratual; `B4-D` permanece `PARCIAL` e a B4 `NÃO CONCLUÍDA`.

@@ -16,7 +16,7 @@ Leitura integral de `proveniencia.md`, `traceability.md` e `revisao-integrada.md
 
 | # | Verificação | Resultado observado | Status |
 |---|---|---|---|
-| 1 | Documentos | Lidos integralmente; declaram B4-C `PARCIAL`, sem schema e sem `PASS`; B4 `NÃO CONCLUÍDA` | `CONFIRMED` |
+| 1 | Documentos | Lidos integralmente; na época, declaravam B4-C `PARCIAL`, sem schema e sem `PASS`; B4 `NÃO CONCLUÍDA` | `CONFIRMED` |
 | 2 | Código e testes | `node --check` OK; **25 testes, 25 pass**, 0 fail (21 em `core.test.cjs` + 4 em `caller.test.cjs`); sondas (a)–(e) confirmadas: requestId da execução nos dois caminhos, `context.capabilityRequestId` preservado, colisão não sobrescrita, ausência não cria chave, `undefined`→`null` | `CONFIRMED` |
 | 3 | Índice | 212 registros, 20 colunas; chaves 212/212/212 no índice/J1/D02, 1:1; `j1_row`/`d02_row` corretos; **0 divergências** campo a campo; distribuições 155/38/19, 168/44, 202/10, 204/8; SHA-256 `964c8850...` conferido; regeneração em memória byte-idêntica (63951 bytes) | `CONFIRMED`; “duas execuções em disco” `NOT VERIFIED` |
 | 4 | Atribuição D01/D02 | D01 é resumo (`id,origem,universo,criterio_de_contagem,quantidade,observacoes`, 18 registros); D02 tem as 212 relações; nenhuma atribuição errada fora de citação histórica | `CONFIRMED`; registro Notion `NOT VERIFIED` |
@@ -53,12 +53,12 @@ Este veredito **não é `PASS` contratual, não é aceite do produto e não apro
 
 ## 7. Parecer final da B4-C
 
-**B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS**, sujeita ao aceite do responsável.
+**B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS**; aceite registrado em 06/12/2026 (`ENCERRADA DOCUMENTALMENTE COM RESSALVAS`).
 
 - **Fundamento:** modelo de proveniência definido; índice por entrada completo para as 212 relações; P01/P02 executados e testados; P03–P07 decididos com destino explícito; P08 com testes; revisão independente `APROVADO COM RESSALVAS`.
 - **Ressalvas mantidas:** cobertura de prova `PARCIAL` (155/38/19); `cleanupError`/`CLEANUP_WARNING` não preservados pelo Core; `context.capabilityRequestId` provisório até a B5; divergência de contagem do D01 no Notion.
 - **Encaminhamentos:** cleanup→B5/B6; `contractVersion`→B5/B7; IDs→B5; nomenclatura→B5; sanitização→B6; runtime→B7; `Alpha-03` não iniciada.
-- **Estado:** `B4-C PARCIAL` até o aceite; nenhum `PASS`; a B4 permanece `NÃO CONCLUÍDA`.
+- **Estado:** aceite registrado em 06/12/2026; `B4-C ENCERRADA DOCUMENTALMENTE COM RESSALVAS`. Nenhum `PASS`; a B4 permanece `NÃO CONCLUÍDA`.
 
 ## 8. Retificação pós-publicação (B4C-R01..R05, 05/12/2026)
 
@@ -74,7 +74,7 @@ Revisão externa do commit `485f400` apontou cinco ressalvas. Cada uma foi verif
 ### `B4C-R02` — estado atual contradizia o parecer
 
 - **Fato:** `proveniencia.md` dizia que revisão e parecer estavam pendentes.
-- **Correção:** a linha agora registra que revisão (`APROVADO COM RESSALVAS`) e parecer (`B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS`) existem; resta o aceite formal.
+- **Correção:** a linha agora registra que revisão (`APROVADO COM RESSALVAS`) e parecer (`B4-C CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS E ENCAMINHAMENTOS`) existem; o aceite formal foi registrado depois, em 06/12/2026.
 - **Estado:** `CORRIGIDO DOCUMENTALMENTE`.
 
 ### `B4C-R03` — “duas execuções” do índice
@@ -105,7 +105,7 @@ Revisão externa do commit `485f400` apontou cinco ressalvas. Cada uma foi verif
 | `B4C-R04` | `CORRIGIDO` (gerador versionado; J1 externo) |
 | `B4C-R05` | `CORRIGIDO DOCUMENTALMENTE` |
 
-Nenhum item é `PASS`; `B4-C` permanece `PARCIAL` até o aceite formal.
+Nenhum item é `PASS`; o aceite formal foi registrado em 06/12/2026 (`B4-C ENCERRADA DOCUMENTALMENTE COM RESSALVAS`).
 
 ### Apêndice de evidências capturadas (05/12/2026)
 
