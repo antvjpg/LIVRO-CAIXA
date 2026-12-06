@@ -2,7 +2,8 @@
 
 ## Estado atual (05/12/2026, após recuperação dos originais)
 
-- **Base Git:** `feat/code-accessibility`, `965e9a7` (documentação); o código da Alpha não mudou desde `34f99a2`.
+- **Base das evidências documentais:** `feat/code-accessibility`, `965e9a7` (documentação); o código da Alpha não mudou desde `34f99a2`.
+- **Última versão documental publicada:** commit `8c29a93`, que atualizou a reconciliação anterior; esta retificação ainda está pendente de validação e publicação.
 - **J1 e F originais:** recuperados do Notion e conferidos (`c49711c5...`, `313396ef...`).
 - **Fonte oficial:** tarball npm `4.14.1` (3/3 hashes) e tree `v4.14.1` validada pelo blob do gerador `e1882045...`.
 - **B4-A:** concluída documentalmente, com lacunas operacionais preservadas.
@@ -29,6 +30,8 @@
 
 ### D01 — denominadores distintos
 
+> **Estado histórico — não representa a classificação atual do D01.**
+>
 > **Nota de 05/12/2026:** esta subseção é histórica. O D01 foi consolidado com os originais na seção 9 (publicado em `7aeb15b`, retificação editorial em `90faa41`), incluindo as listas dos 7 itens `I` e dos 15 IDs compartilhados e revisão independente. A frase “não foram refeitas nesta sessão” refere-se apenas àquela sessão e não enfraquece a evidência publicada.
 
 A aritmética recuperada não é prova empírica sobre os bytes originais. Os universos permanecem separados:
@@ -47,7 +50,7 @@ A aritmética recuperada não é prova empírica sobre os bytes originais. Os un
 - `enabled=false=10` referências / `9` regras; `reviewOnFail=true=8` referências / `5` regras;
 - `experimental=6`, `wcag2a-obsolete=2`, sem inventar conformidade.
 
-**Estado:** `denominadores distintos; reconciliação aritmética plausível`. A lista individual dos `7` itens `I`, a lista completa por check dos `15` IDs compartilhados e a confirmação contra os originais não foram refeitas nesta sessão. O artefato existente é `B4B-OC-D01-denominators.csv`; não há conversão `unknown→not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `not-applicable→PASS`, `unknown→PASS`, `PASS no efeito colateral` ou `PASS`.
+**Estado naquela sessão histórica:** `denominadores distintos; reconciliação aritmética plausível`. A lista individual dos `7` itens `I`, a lista completa por check dos `15` IDs compartilhados e a confirmação contra os originais não foram refeitas naquela sessão. A consolidação posterior está registrada na seção 9 e no commit `7aeb15b`, com retificação editorial em `90faa41`. O artefato existente é `B4B-OC-D01-denominators.csv`; não há conversão `unknown→not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `not-applicable→PASS`, `unknown→PASS`, `PASS no efeito colateral` ou `PASS`.
 
 ### D02 — caminhos e diretórios
 
@@ -121,6 +124,8 @@ Os sete itens e seus tamanhos/hashes históricos permanecem em `B4B-evidence-man
 - **Conclusão da B4-B:** `EM ANDAMENTO`, revisão independente + aceite humano + reconciliação das pendências materiais + proveniência por linha + integridade reproduzível dos artefatos ainda pendentes. Nenhuma lacuna é convertida em `not-applicable`, `unknown`, `NOT RUN`, `BLOCKED`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `PASS no efeito colateral`, `PASS`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`.
 
 ## Atualização 05/12/2026
+
+> **Registro histórico anterior à recuperação dos originais e à produção/reconciliação dos CSVs.** Os estados abaixo descrevem aquela sessão e não devem ser interpretados como estado atual. Para o estado posterior, prevalecem a abertura deste documento, a revisão independente e as seções subsequentes.
 
 - Checkout confirmado: `feat/code-accessibility`, `7314375f7aefc502dab34880560d6cb142d1f9f8`; árvore rastreada sem diff; não rastreados `b4b/reconciliacao-atual.md`, `b4c/` e `b4d/`.
 - Fontes originais: `CODE-A02R-J1-rule-check-matrix.csv`, `CODE-A02R-F-axe-core-4.14.1-rules-technical.csv`, `/B4B-OC`, `B4B-OC/axe-core-4.14.1-source` e `a03-runtime/axe-core-4.14.1.tgz` **ausentes** nos caminhos exatos. Busca limitada em `/usr/tmp` (maxdepth 4), no repositório e no histórico Git não encontrou cópia. `B4B-OC-RECOVER` permanece presente.
