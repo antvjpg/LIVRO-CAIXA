@@ -1,0 +1,252 @@
+'use strict';
+
+const SUPPORTED_CONTRACT_VERSIONS = new Set(['1.0.0']);
+const RUN_ID_CI = /^\d+$/;
+const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const EXTENSION_NAMESPACE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
+const AUTHORIZED_EXTENSION_NAMESPACES = new Set();
+
+const TOP_LEVEL_FIELDS = [
+  'contractVersion', 'requestId', 'execution', 'target', 'scenario', 'viewport',
+  'profile', 'capability', 'configuration', 'theme', 'accessibilityScope', 'extensions',
+];
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function isPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function isPositiveNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function unknownKeys(object, allowed, path, add) {
+  for (const key of Object.keys(object)) {
+    if (!allowed.includes(key)) add(`${path}.${key}`, 'field_unknown');
+  }
+}
+
+function parseHttpUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, code: 'url_invalid' };
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { ok: false, code: 'url_protocol_invalid' };
+  if (url.username || url.password) return { ok: false, code: 'url_has_credentials' };
+  return { ok: true, origin: url.origin };
+}
+
+function validateTarget(target, add) {
+  if (!isObject(target)) {
+    add('target', 'target_missing');
+    return;
+  }
+  const kinds = ['page', 'route', 'state'];
+  if (!kinds.includes(target.kind)) add('target.kind', 'target_kind_invalid');
+
+  let origin = null;
+  if (!isNonEmptyString(target.origin)) {
+    add('target.origin', 'origin_missing');
+  } else {
+    const parsed = parseHttpUrl(target.origin);
+    if (!parsed.ok) {
+      add('target.origin', parsed.code);
+    } else {
+      const raw = new URL(target.origin);
+      if (raw.pathname !== '/' || raw.search !== '' || raw.hash !== '') add('target.origin', 'origin_has_path');
+      else origin = parsed.origin;
+    }
+  }
+
+  if (target.kind === 'route') {
+    if (!isNonEmptyString(target.reference)) add('target.reference', 'target_reference_missing');
+    if (target.url !== undefined) add('target.url', 'target_url_not_allowed');
+  } else if (kinds.includes(target.kind)) {
+    if (!isNonEmptyString(target.url)) {
+      add('target.url', 'target_url_missing');
+    } else {
+      const parsed = parseHttpUrl(target.url);
+      if (!parsed.ok) add('target.url', parsed.code);
+      else if (origin !== null && parsed.origin !== origin) add('target.url', 'target_origin_mismatch');
+    }
+  }
+
+  if (target.scope !== undefined) {
+    if (!isObject(target.scope)) {
+      add('target.scope', 'target_scope_invalid');
+    } else {
+      if (target.scope.scopeSelector !== undefined && !isNonEmptyString(target.scope.scopeSelector)) {
+        add('target.scope.scopeSelector', 'scope_selector_invalid');
+      }
+      unknownKeys(target.scope, ['scopeSelector'], 'target.scope', add);
+    }
+  }
+  unknownKeys(target, ['kind', 'origin', 'url', 'reference', 'scope'], 'target', add);
+}
+
+function validateScenario(scenario, add) {
+  if (!isObject(scenario)) {
+    add('scenario', 'scenario_missing');
+    return;
+  }
+  if (!isNonEmptyString(scenario.id)) add('scenario.id', 'scenario_id_missing');
+  if (scenario.description !== undefined && typeof scenario.description !== 'string') {
+    add('scenario.description', 'scenario_description_invalid');
+  }
+  for (const key of ['setupRef', 'teardownRef', 'evidenceRef']) {
+    if (scenario[key] !== undefined && !isNonEmptyString(scenario[key])) add(`scenario.${key}`, `${key}_invalid`);
+  }
+  if (scenario.interactions !== undefined) {
+    if (!Array.isArray(scenario.interactions)) {
+      add('scenario.interactions', 'interactions_invalid');
+    } else {
+      scenario.interactions.forEach((item, i) => {
+        if (!isObject(item) || !isNonEmptyString(item.id) || !isNonEmptyString(item.ref)) {
+          add(`scenario.interactions[${i}]`, 'interaction_invalid');
+        }
+      });
+    }
+  }
+  unknownKeys(scenario, ['id', 'description', 'interactions', 'setupRef', 'teardownRef', 'evidenceRef'], 'scenario', add);
+}
+
+function validateViewport(viewport, add) {
+  if (!isObject(viewport)) {
+    add('viewport', 'viewport_missing');
+    return;
+  }
+  if (!isPositiveInteger(viewport.width)) add('viewport.width', 'viewport_width_invalid');
+  if (!isPositiveInteger(viewport.height)) add('viewport.height', 'viewport_height_invalid');
+  if (viewport.deviceScaleFactor !== undefined && !isPositiveNumber(viewport.deviceScaleFactor)) {
+    add('viewport.deviceScaleFactor', 'device_scale_factor_invalid');
+  }
+  for (const key of ['isMobile', 'hasTouch']) {
+    if (viewport[key] !== undefined && typeof viewport[key] !== 'boolean') add(`viewport.${key}`, `${key}_invalid`);
+  }
+  if (viewport.orientation !== undefined && !['portrait', 'landscape'].includes(viewport.orientation)) {
+    add('viewport.orientation', 'orientation_invalid');
+  }
+  unknownKeys(viewport, ['width', 'height', 'deviceScaleFactor', 'isMobile', 'hasTouch', 'orientation'], 'viewport', add);
+}
+
+function validateProfile(profile, add) {
+  if (!isObject(profile)) {
+    add('profile', 'profile_missing');
+    return;
+  }
+  if (!['public', 'authenticated'].includes(profile.mode)) add('profile.mode', 'profile_mode_invalid');
+  if (profile.optIn !== undefined && typeof profile.optIn !== 'boolean') add('profile.optIn', 'profile_opt_in_invalid');
+  if (profile.sessionRef !== undefined && !isNonEmptyString(profile.sessionRef)) {
+    add('profile.sessionRef', 'profile_session_ref_invalid');
+  }
+  if (profile.mode === 'authenticated') {
+    if (profile.optIn !== true) add('profile.optIn', 'authenticated_requires_opt_in');
+    if (!isNonEmptyString(profile.sessionRef)) add('profile.sessionRef', 'authenticated_requires_session_ref');
+  }
+  unknownKeys(profile, ['mode', 'optIn', 'sessionRef'], 'profile', add);
+}
+
+function validateRequest(request) {
+  const errors = [];
+  const add = (path, code) => errors.push({ path, code });
+
+  if (!isObject(request)) {
+    add('$', 'request_not_object');
+    return { ok: false, errors };
+  }
+
+  unknownKeys(request, TOP_LEVEL_FIELDS, '$', add);
+
+  if (!isNonEmptyString(request.contractVersion)) add('contractVersion', 'contract_version_missing');
+  else if (!SUPPORTED_CONTRACT_VERSIONS.has(request.contractVersion)) add('contractVersion', 'contract_version_unknown');
+
+  if (!isNonEmptyString(request.requestId)) add('requestId', 'request_id_invalid');
+
+  if (!isObject(request.execution)) {
+    add('execution', 'execution_missing');
+  } else {
+    const { runId, runAttempt, workflowId } = request.execution;
+    if (!isNonEmptyString(runId) || !(RUN_ID_CI.test(runId) || RUN_ID_LOCAL.test(runId))) add('execution.runId', 'run_id_invalid');
+    if (!isPositiveInteger(runAttempt)) add('execution.runAttempt', 'run_attempt_invalid');
+    if (!isNonEmptyString(workflowId)) add('execution.workflowId', 'workflow_id_invalid');
+    unknownKeys(request.execution, ['runId', 'runAttempt', 'workflowId'], 'execution', add);
+  }
+
+  validateTarget(request.target, add);
+  validateScenario(request.scenario, add);
+  validateViewport(request.viewport, add);
+  validateProfile(request.profile, add);
+
+  if (!isObject(request.capability) || !isNonEmptyString(request.capability.id)) {
+    add('capability.id', 'capability_id_invalid');
+  } else {
+    unknownKeys(request.capability, ['id'], 'capability', add);
+  }
+
+  if (request.configuration !== undefined) {
+    const config = request.configuration;
+    if (!isObject(config)) {
+      add('configuration', 'configuration_invalid');
+    } else {
+      if (config.values !== undefined && !isObject(config.values)) add('configuration.values', 'configuration_values_invalid');
+      for (const key of ['source', 'resolution', 'effectiveConfigRef']) {
+        if (config[key] !== undefined && !isNonEmptyString(config[key])) add(`configuration.${key}`, `configuration_${key}_invalid`);
+      }
+      unknownKeys(config, ['values', 'source', 'resolution', 'effectiveConfigRef'], 'configuration', add);
+    }
+  }
+
+  if (request.theme !== undefined) {
+    const theme = request.theme;
+    if (!isObject(theme)) {
+      add('theme', 'theme_invalid');
+    } else {
+      if (!['light', 'dark', 'system', 'custom'].includes(theme.mode)) add('theme.mode', 'theme_mode_invalid');
+      if (theme.mode === 'custom' && !isNonEmptyString(theme.ref)) add('theme.ref', 'theme_ref_required');
+      unknownKeys(theme, ['mode', 'ref'], 'theme', add);
+    }
+  }
+
+  if (request.accessibilityScope !== undefined) {
+    const scope = request.accessibilityScope;
+    if (!isObject(scope)) {
+      add('accessibilityScope', 'accessibility_scope_invalid');
+    } else {
+      if (scope.rulesRef !== undefined && !isNonEmptyString(scope.rulesRef)) add('accessibilityScope.rulesRef', 'rules_ref_invalid');
+      for (const key of ['tags', 'include', 'exclude']) {
+        if (scope[key] !== undefined && !(Array.isArray(scope[key]) && scope[key].every(isNonEmptyString))) {
+          add(`accessibilityScope.${key}`, `${key}_invalid`);
+        }
+      }
+      unknownKeys(scope, ['rulesRef', 'tags', 'include', 'exclude'], 'accessibilityScope', add);
+    }
+  }
+
+  if (request.extensions !== undefined) {
+    if (!isObject(request.extensions)) {
+      add('extensions', 'extensions_invalid');
+    } else {
+      for (const key of Object.keys(request.extensions)) {
+        if (!EXTENSION_NAMESPACE.test(key)) add(`extensions.${key}`, 'extension_namespace_invalid');
+        else if (!AUTHORIZED_EXTENSION_NAMESPACES.has(key.split('.')[0])) add(`extensions.${key}`, 'extension_namespace_not_authorized');
+      }
+    }
+  }
+
+  return errors.length ? { ok: false, errors } : { ok: true };
+}
+
+module.exports = {
+  validateRequest,
+  SUPPORTED_CONTRACT_VERSIONS,
+  AUTHORIZED_EXTENSION_NAMESPACES,
+};

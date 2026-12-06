@@ -6,9 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { runCore } = require('../core/core.cjs');
 const { createFakeAdapter } = require('../adapters/fake-adapter.cjs');
+const { validRequest } = require('./support/valid-request.cjs');
 
 test('valid invocation calls collect and preserves accessibility and provenance', async () => {
-  const request = { requestId: 'alpha-01-test', scenario: 'fake' };
+  const request = validRequest({ requestId: 'alpha-01-test' });
   let received = null;
   const capability = {
     async collect(value) {
@@ -34,7 +35,7 @@ test('fake adapter returns collected value without browser or network', async ()
   const accessibility = { state: 'partial', violations: [{ id: 'example' }], incomplete: [] };
   const capability = createFakeAdapter({ accessibility, provenance: { source: 'fake-adapter' } });
 
-  const result = await runCore({ requestId: 'fake-success' }, capability);
+  const result = await runCore(validRequest({ requestId: 'fake-success' }), capability);
 
   assert.equal(result.executionStatus, 'completed');
   assert.deepEqual(result.accessibility, accessibility);
@@ -45,7 +46,7 @@ test('fake adapter returns collected value without browser or network', async ()
 test('operational failure before evidence is separated from execution state', async () => {
   const error = new Error('collect failed');
   error.name = 'FakeOperationError';
-  const result = await runCore({ requestId: 'fake-error' }, createFakeAdapter(error));
+  const result = await runCore(validRequest({ requestId: 'fake-error' }), createFakeAdapter(error));
 
   assert.equal(result.executionStatus, 'failed');
   assert.equal(result.accessibility, null);
@@ -65,7 +66,7 @@ test('partial evidence followed by failure is not discarded', async () => {
   error.secondary = [new Error('secondary failure')];
   error.context = { operation: 'collect' };
 
-  const result = await runCore({ requestId: 'partial-then-error' }, createFakeAdapter(error));
+  const result = await runCore(validRequest({ requestId: 'partial-then-error' }), createFakeAdapter(error));
 
   assert.equal(result.executionStatus, 'incomplete');
   assert.deepEqual(result.accessibility, error.accessibility);
@@ -90,7 +91,7 @@ test('valid accessibility with operational error remains separate', async () => 
     },
   };
 
-  const result = await runCore({ requestId: 'capability-error' }, createFakeAdapter(collected));
+  const result = await runCore(validRequest({ requestId: 'capability-error' }), createFakeAdapter(collected));
 
   assert.equal(result.executionStatus, 'incomplete');
   assert.deepEqual(result.accessibility, collected.accessibility);
@@ -113,7 +114,7 @@ test('operationError-only result is preserved without invented accessibility', a
     },
   };
 
-  const result = await runCore({ requestId: 'operation-error-only' }, createFakeAdapter(collected));
+  const result = await runCore(validRequest({ requestId: 'operation-error-only' }), createFakeAdapter(collected));
 
   assert.equal(result.executionStatus, 'incomplete');
   assert.equal(result.accessibility, null);
@@ -136,7 +137,7 @@ test('original cause and secondary errors are preserved', async () => {
   error.secondary = secondary;
   error.context = { requestId: 'cause-test' };
 
-  const result = await runCore({ requestId: 'cause-test' }, createFakeAdapter(error));
+  const result = await runCore(validRequest({ requestId: 'cause-test' }), createFakeAdapter(error));
 
   assert.equal(result.executionStatus, 'failed');
   assert.equal(result.operationError.originalCause, originalCause);
@@ -156,7 +157,7 @@ test('thrown plain object preserves available operation error and evidence field
     context: { requestId: 'thrown-object' },
   };
 
-  const result = await runCore({ requestId: 'thrown-object' }, {
+  const result = await runCore(validRequest({ requestId: 'thrown-object' }), {
     async collect() { throw thrown; },
   });
 
@@ -181,11 +182,27 @@ test('invalid request is rejected without calling capability', async () => {
   assert.equal(called, false);
   assert.equal(result.operationError.name, 'invalidRequest');
   assert.deepEqual(result.operationError.originalCause, {});
+  assert.ok(Array.isArray(result.operationError.context.validationErrors));
+  assert.notEqual(result.executionStatus, 'PASS');
+});
+
+test('unknown contract version is rejected without calling capability', async () => {
+  let called = false;
+  const capability = { async collect() { called = true; return { accessibility: null }; } };
+
+  const result = await runCore(validRequest({ contractVersion: '9.9.9' }), capability);
+
+  assert.equal(result.executionStatus, 'rejected');
+  assert.equal(called, false);
+  assert.deepEqual(
+    result.operationError.context.validationErrors.map((e) => e.code),
+    ['contract_version_unknown']
+  );
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
 test('invalid capability is rejected', async () => {
-  const result = await runCore({ requestId: 'invalid-capability' }, {});
+  const result = await runCore(validRequest({ requestId: 'invalid-capability' }), {});
 
   assert.equal(result.executionStatus, 'rejected');
   assert.equal(result.operationError.name, 'invalidCapability');
@@ -193,7 +210,7 @@ test('invalid capability is rejected', async () => {
 });
 
 test('invalid capability return is failed and preserves available evidence', async () => {
-  const result = await runCore({ requestId: 'invalid-result' }, createFakeAdapter({ nope: true }));
+  const result = await runCore(validRequest({ requestId: 'invalid-result' }), createFakeAdapter({ nope: true }));
 
   assert.equal(result.executionStatus, 'failed');
   assert.equal(result.operationError.name, 'invalidAccessibilityResult');
@@ -202,7 +219,7 @@ test('invalid capability return is failed and preserves available evidence', asy
 
 test('partial evidence is preserved, not converted', async () => {
   const partial = { state: 'partial', violations: [], incomplete: [{ id: 'unknown' }], notApplicable: [] };
-  const result = await runCore({ requestId: 'partial' }, createFakeAdapter({ accessibility: partial }));
+  const result = await runCore(validRequest({ requestId: 'partial' }), createFakeAdapter({ accessibility: partial }));
 
   assert.equal(result.executionStatus, 'completed');
   assert.deepEqual(result.accessibility, partial);
@@ -211,15 +228,15 @@ test('partial evidence is preserved, not converted', async () => {
 
 test('unknown and not-applicable are preserved, not converted', async () => {
   const accessibility = { state: 'unknown', child: { state: 'not-applicable', reason: 'not evaluated' } };
-  const result = await runCore({ requestId: 'no-conversion' }, createFakeAdapter({ accessibility }));
+  const result = await runCore(validRequest({ requestId: 'no-conversion' }), createFakeAdapter({ accessibility }));
 
   assert.deepEqual(result.accessibility, accessibility);
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
 test('executionStatus uses provisional lifecycle states and never PASS', async () => {
-  const valid = await runCore({ requestId: 'valid' }, createFakeAdapter({ accessibility: null }));
-  const failed = await runCore({ requestId: 'failed' }, createFakeAdapter(new Error('x')));
+  const valid = await runCore(validRequest({ requestId: 'valid' }), createFakeAdapter({ accessibility: null }));
+  const failed = await runCore(validRequest({ requestId: 'failed' }), createFakeAdapter(new Error('x')));
   const rejected = await runCore({ requestId: '' }, createFakeAdapter({ accessibility: null }));
 
   assert.equal(valid.executionStatus, 'completed');
@@ -231,7 +248,7 @@ test('executionStatus uses provisional lifecycle states and never PASS', async (
 });
 
 test('operationError.requestId is the run requestId in both paths', async () => {
-  const fromReturn = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+  const fromReturn = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter({
     accessibility: {},
     operationError: { name: 'x', message: 'y', requestId: 'capability-id' },
   }));
@@ -239,12 +256,12 @@ test('operationError.requestId is the run requestId in both paths', async () => 
 
   const thrown = new Error('z');
   thrown.requestId = 'capability-id';
-  const fromThrow = await runCore({ requestId: 'run-id' }, createFakeAdapter(thrown));
+  const fromThrow = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter(thrown));
   assert.equal(fromThrow.operationError.requestId, 'run-id');
 });
 
 test('capability requestId is preserved in context.capabilityRequestId', async () => {
-  const fromReturn = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+  const fromReturn = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter({
     accessibility: {},
     operationError: { name: 'x', message: 'y', requestId: 'capability-id', context: { foo: 1 } },
   }));
@@ -253,13 +270,13 @@ test('capability requestId is preserved in context.capabilityRequestId', async (
 
   const thrown = new Error('z');
   thrown.requestId = 'capability-id';
-  const fromThrow = await runCore({ requestId: 'run-id' }, createFakeAdapter(thrown));
+  const fromThrow = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter(thrown));
   assert.equal(fromThrow.operationError.requestId, 'run-id');
   assert.deepEqual(fromThrow.operationError.context, { capabilityRequestId: 'capability-id' });
 });
 
 test('capability requestId does not overwrite an existing context key', async () => {
-  const result = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+  const result = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter({
     accessibility: {},
     operationError: {
       name: 'x',
@@ -273,7 +290,7 @@ test('capability requestId does not overwrite an existing context key', async ()
 });
 
 test('absent capability requestId leaves context unchanged', async () => {
-  const result = await runCore({ requestId: 'run-id' }, createFakeAdapter({
+  const result = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter({
     accessibility: {},
     operationError: { name: 'x', message: 'y', context: { foo: 1 } },
   }));
@@ -282,14 +299,14 @@ test('absent capability requestId leaves context unchanged', async () => {
 });
 
 test('accessibility undefined is normalized to null and kept in JSON', async () => {
-  const returned = await runCore({ requestId: 'undefined-accessibility' }, createFakeAdapter({ accessibility: undefined }));
+  const returned = await runCore(validRequest({ requestId: 'undefined-accessibility' }), createFakeAdapter({ accessibility: undefined }));
 
   assert.equal(returned.accessibility, null);
   assert.equal(JSON.parse(JSON.stringify(returned)).accessibility, null);
 
   const error = new Error('u');
   error.accessibility = undefined;
-  const thrown = await runCore({ requestId: 'undefined-thrown' }, createFakeAdapter(error));
+  const thrown = await runCore(validRequest({ requestId: 'undefined-thrown' }), createFakeAdapter(error));
 
   assert.equal(thrown.accessibility, null);
   assert.equal(thrown.executionStatus, 'failed');
@@ -297,7 +314,7 @@ test('accessibility undefined is normalized to null and kept in JSON', async () 
 });
 
 test('accessibility null remains explicit and is not dropped', async () => {
-  const result = await runCore({ requestId: 'null-accessibility' }, createFakeAdapter({ accessibility: null }));
+  const result = await runCore(validRequest({ requestId: 'null-accessibility' }), createFakeAdapter({ accessibility: null }));
 
   assert.equal(result.accessibility, null);
   assert.ok(Object.prototype.hasOwnProperty.call(result, 'accessibility'));

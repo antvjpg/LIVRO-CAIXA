@@ -1,5 +1,7 @@
 'use strict';
 
+const { validateRequest } = require('./request-contract.cjs');
+
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -65,17 +67,18 @@ function resultBase(requestId) {
 
 async function runCore(request, capability) {
   const requestId = isObject(request) && typeof request.requestId === 'string' ? request.requestId : null;
+  const validation = validateRequest(request);
 
-  if (!isObject(request) || requestId === null || requestId.trim() === '') {
+  if (!validation.ok) {
     return {
       ...resultBase(requestId),
       executionStatus: 'rejected',
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'invalidRequest', originalCause: request, context: { request } },
+        { name: 'invalidRequest', originalCause: request, context: { validationErrors: validation.errors } },
         'invalidRequest',
-        'request.requestId must be a non-empty string',
+        'request does not satisfy the contract',
         requestId
       ),
     };

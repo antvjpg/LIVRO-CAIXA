@@ -1,0 +1,140 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { validRequest } = require('./support/valid-request.cjs');
+const {
+  validateRequest,
+  SUPPORTED_CONTRACT_VERSIONS,
+  AUTHORIZED_EXTENSION_NAMESPACES,
+} = require('../core/request-contract.cjs');
+
+const base = validRequest;
+
+const codes = (result) => result.errors.map((e) => e.code);
+const paths = (result) => result.errors.map((e) => e.path);
+
+test('minimal valid request is accepted', () => {
+  const result = validateRequest(base());
+  assert.deepEqual(result, { ok: true });
+});
+
+test('CI runId and optional fields are accepted', () => {
+  const result = validateRequest(base({
+    execution: { runId: '12345', runAttempt: 2, workflowId: 'code-e2e' },
+    target: { kind: 'route', origin: 'https://example.test', reference: '/dashboard', scope: { scopeSelector: 'main' } },
+    scenario: { id: 's', description: 'd', interactions: [{ id: 'i1', ref: 'ref-1' }], setupRef: 'setup', teardownRef: 'td', evidenceRef: 'ev' },
+    viewport: { width: 1, height: 1, deviceScaleFactor: 1.5, isMobile: true, hasTouch: false, orientation: 'portrait' },
+    profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-1' },
+    configuration: { values: { tags: ['wcag2a'] }, source: 'runner', resolution: 'explicit', effectiveConfigRef: 'cfg-1' },
+    theme: { mode: 'custom', ref: 'theme-1' },
+    accessibilityScope: { rulesRef: 'rules-1', tags: ['wcag2a'], include: ['#main'], exclude: ['.skip'] },
+    extensions: {},
+  }));
+  assert.deepEqual(result, { ok: true });
+  assert.ok(SUPPORTED_CONTRACT_VERSIONS.has('1.0.0'));
+  assert.equal(AUTHORIZED_EXTENSION_NAMESPACES.size, 0);
+});
+
+test('non-object request is rejected', () => {
+  for (const value of [null, undefined, 'x', 1, []]) {
+    const result = validateRequest(value);
+    assert.equal(result.ok, false);
+    assert.deepEqual(codes(result), ['request_not_object']);
+  }
+});
+
+test('contractVersion is required and must be known', () => {
+  const missing = validateRequest(base({ contractVersion: undefined }));
+  assert.ok(codes(missing).includes('contract_version_missing'));
+  const empty = validateRequest(base({ contractVersion: '  ' }));
+  assert.ok(codes(empty).includes('contract_version_missing'));
+  const unknown = validateRequest(base({ contractVersion: '9.9.9' }));
+  assert.deepEqual(codes(unknown), ['contract_version_unknown']);
+});
+
+test('requestId must be a non-empty string', () => {
+  for (const requestId of [undefined, '', '   ', 42]) {
+    const result = validateRequest(base({ requestId }));
+    assert.ok(codes(result).includes('request_id_invalid'), String(requestId));
+  }
+});
+
+test('execution identity is required and validated', () => {
+  assert.ok(codes(validateRequest(base({ execution: undefined }))).includes('execution_missing'));
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: 'abc', runAttempt: 1, workflowId: 'w' } }))), ['run_id_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: 'local-bad', runAttempt: 1, workflowId: 'w' } }))), ['run_id_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: '1', runAttempt: 0, workflowId: 'w' } }))), ['run_attempt_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: '1', runAttempt: 1.5, workflowId: 'w' } }))), ['run_attempt_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: '1', runAttempt: 1, workflowId: '' } }))), ['workflow_id_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ execution: { runId: '1', runAttempt: 1, workflowId: 'w', extra: 1 } }))), ['field_unknown']);
+});
+
+test('target kind, origin and url are validated', () => {
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'other', origin: 'https://example.test', url: 'https://example.test/' } }))), ['target_kind_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://user:pass@example.test', url: 'https://example.test/' } }))), ['url_has_credentials']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'ftp://example.test', url: 'ftp://example.test/' } }))), ['url_protocol_invalid', 'url_protocol_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://example.test/path', url: 'https://example.test/' } }))), ['origin_has_path']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://example.test', url: 'https://other.test/' } }))), ['target_origin_mismatch']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://example.test' } }))), ['target_url_missing']);
+});
+
+test('route target requires reference and rejects url', () => {
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'route', origin: 'https://example.test' } }))), ['target_reference_missing']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'route', origin: 'https://example.test', reference: '/x', url: 'https://example.test/x' } }))), ['target_url_not_allowed']);
+});
+
+test('target.scope is optional and validated', () => {
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://example.test', url: 'https://example.test/', scope: { scopeSelector: '' } } }))), ['scope_selector_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ target: { kind: 'page', origin: 'https://example.test', url: 'https://example.test/', scope: { other: 1 } } }))), ['field_unknown']);
+});
+
+test('scenario id and interactions are validated', () => {
+  assert.deepEqual(codes(validateRequest(base({ scenario: undefined }))), ['scenario_missing']);
+  assert.deepEqual(codes(validateRequest(base({ scenario: {} }))), ['scenario_id_missing']);
+  assert.deepEqual(codes(validateRequest(base({ scenario: { id: 's', interactions: 'x' } }))), ['interactions_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ scenario: { id: 's', interactions: [{ id: 'i' }] } }))), ['interaction_invalid']);
+});
+
+test('viewport requires positive integer width and height', () => {
+  assert.deepEqual(codes(validateRequest(base({ viewport: undefined }))), ['viewport_missing']);
+  assert.deepEqual(codes(validateRequest(base({ viewport: { width: 0, height: 800 } }))), ['viewport_width_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ viewport: { width: 1280, height: 1.2 } }))), ['viewport_height_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ viewport: { width: 1280, height: 800, orientation: 'x' } }))), ['orientation_invalid']);
+});
+
+test('authenticated profile requires opt-in and session reference', () => {
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'other' } }))), ['profile_mode_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated' } }))), ['authenticated_requires_opt_in', 'authenticated_requires_session_ref']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true } }))), ['authenticated_requires_session_ref']);
+});
+
+test('capability id is required', () => {
+  assert.deepEqual(codes(validateRequest(base({ capability: undefined }))), ['capability_id_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ capability: { id: '' } }))), ['capability_id_invalid']);
+});
+
+test('configuration, theme and accessibilityScope are validated when present', () => {
+  assert.deepEqual(codes(validateRequest(base({ configuration: { values: 'x' } }))), ['configuration_values_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ theme: { mode: 'custom' } }))), ['theme_ref_required']);
+  assert.deepEqual(codes(validateRequest(base({ theme: { mode: 'neon' } }))), ['theme_mode_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ accessibilityScope: { tags: 'wcag2a' } }))), ['tags_invalid']);
+});
+
+test('extensions require a namespaced key and an authorized namespace', () => {
+  assert.deepEqual(codes(validateRequest(base({ extensions: { bare: {} } }))), ['extension_namespace_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ extensions: { 'x-test.feature': {} } }))), ['extension_namespace_not_authorized']);
+});
+
+test('unknown top-level field is rejected', () => {
+  const result = validateRequest(base({ extra: true }));
+  assert.deepEqual(codes(result), ['field_unknown']);
+  assert.deepEqual(paths(result), ['$.extra']);
+});
+
+test('errors are accumulated, not fail-fast', () => {
+  const result = validateRequest({ contractVersion: '9', requestId: '', execution: {}, target: {}, scenario: {}, viewport: {}, profile: {}, capability: {} });
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.length > 5);
+  assert.equal(new Set(paths(result)).size, result.errors.length);
+});
