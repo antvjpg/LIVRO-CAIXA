@@ -173,7 +173,7 @@ Estados anteriores preservados; atualização somente com evidência.
 | `B4B-D07` | Estados no-PASS | Preservados | `core.cjs` sem ocorrência de `PASS`; nenhuma conversão proibida; documentos mantêm os estados | `PRESERVADO` | Não é aprovação |
 | `B4B-D08` | `B3-FIND-01..07` | Preservados | Mantidos como referência histórica; não reprocessados | `PRESERVADO` | Não alteram veredicto |
 | `B4B-D09` | `A-03` / `A03-P01..P08` | Preservados | Mantidos; `duplicate-id`, `SRI`/`SHA`, `metadata-function-map` sem conversão | `PRESERVADO` | Não é `PASS` |
-| `B4B-D10` | Conclusão da B4-B | “B4-B não concluída; B4-C/B4-D/B5/B6/B7 não iniciadas” (histórico) | `B4-B EM ANDAMENTO`; `B4-C`/`B4-D` iniciadas e `PARCIAL`; `B5`/`B6`/`B7` não iniciadas; revisão independente por subagente realizada; aceite humano pendente | `ATUALIZADO` | Histórico preservado; B4-B não concluída |
+| `B4B-D10` | Conclusão da B4-B | “B4-B não concluída; B4-C/B4-D/B5/B6/B7 não iniciadas” (histórico) | `B4-B EM ANDAMENTO` (estado em 05/12; encerrada em 06/12); `B4-C`/`B4-D` iniciadas (depois encerrada/concluída); `B5`/`B6`/`B7` não iniciadas; revisão independente por subagente realizada; aceite humano pendente | `ATUALIZADO` | Histórico preservado; B4-B não concluída |
 
 - `D03` encerra a lacuna do artefato, mas mantém a distinção entre geração, integridade e runtime.
 - `D04` não é promovido a `CONFIRMADO EM RUNTIME`; a inferência histórica do J1 não foi reescrita.

@@ -9,8 +9,8 @@
 
 | Estado | Evidência histórica | Situação atual |
 |---|---|---|
-| Build completo | `pnpm run build` → `node build/run-build.mjs`; `BLOCKED`, `ERR_MODULE_NOT_FOUND: revalidator`, `Cannot find package 'revalidator'` importado de `build/validate-files.mjs` | `BLOCKED`; sem checkout axe-core |
-| Geração direta do mapa | `runMetadataFunctionMap`; `node --input-type=module -e "import { runMetadataFunctionMap } from './build/run-build/metadata-function-map.mjs'; runMetadataFunctionMap({ root: process.cwd() });"`; `exit=0`; `BYTE_IDENTICAL=yes`; `23607` bytes; SHA-256 `2af4f308...`; SHA-512 `8a1822dd...`; `glob@13.0.6` | `NÃO REPRODUZIDA`: checkout, gerador e dependências ausentes |
+| Build completo | `pnpm run build` → `node build/run-build.mjs`; `BLOCKED`, `ERR_MODULE_NOT_FOUND: revalidator`, `Cannot find package 'revalidator'` importado de `build/validate-files.mjs` | `BLOCKED` naquela tentativa (histórico); checkout obtido e build reproduzido depois (§5/§8) |
+| Geração direta do mapa | `runMetadataFunctionMap`; `node --input-type=module -e "import { runMetadataFunctionMap } from './build/run-build/metadata-function-map.mjs'; runMetadataFunctionMap({ root: process.cwd() });"`; `exit=0`; `BYTE_IDENTICAL=yes`; `23607` bytes; SHA-256 `2af4f308...`; SHA-512 `8a1822dd...`; `glob@13.0.6` | Naquela sessão `NÃO REPRODUZIDA` (checkout/gerador ausentes); depois reproduzida byte-idêntica (§5/§8) |
 
 O sucesso da função geradora isolada não prova o build completo; a falha do build não invalida a geração histórica.
 
@@ -39,7 +39,9 @@ Nenhum comando de build ou de geração foi executado: não há fonte local e n�
 
 ## 4. Estado
 
-- Build completo: `BLOCKED`.
+> **Nota (06/12/2026):** estado da sessão inicial; ver §5/§8 para o build reproduzido.
+
+- Build completo: `BLOCKED` (naquela tentativa).
 - Geração direta: histórica `RELATADA`; atual `NOT RUN`.
 - Mapa recuperado: integridade de cópia confirmada; autenticidade e reprodutibilidade **NÃO VERIFICADAS**.
 - Nenhuma conversão `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral` ou `PASS`.

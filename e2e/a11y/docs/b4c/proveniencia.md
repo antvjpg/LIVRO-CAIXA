@@ -11,7 +11,7 @@
 
 ## Estado atual da B4-C (05/12/2026)
 
-- **Base Git:** `feat/code-accessibility`, HEAD `e674374` (examinada em 06/12/2026; correções originais de P01/P02 em `34f99a2`; resíduo de P01 e índice em `485f400`). As referências `7314375`/`6df6555`/`965e9a7`/`95711a8` mais abaixo são **snapshots históricos**.
+- **Base Git:** `feat/code-accessibility`, HEAD `e674374` na época (examinada em 06/12/2026; commits documentais posteriores não alteram esta análise; correções originais de P01/P02 em `34f99a2`; resíduo de P01 e índice em `485f400`). As referências `7314375`/`6df6555`/`965e9a7`/`95711a8` mais abaixo são **snapshots históricos**.
 - **Executados:** `B4C-P01` (`operationError.requestId` sempre o da execução) e `B4C-P02` (`accessibility: undefined` → `null`), com 3 testes novos em `B4C-P08`.
 - **Testes:** `node --test e2e/a11y/tests/*.test.cjs` → **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (Node `v26.14.0`, Termux/Android, reexecutado em 05/12/2026). O número histórico `19/19` aparece em seções antigas e não é o estado atual.
 - **Decididos com encaminhamento:** `B4C-P03` (A+D → B5/B6), `B4C-P04` (B → B5/B7), `B4C-P05` (C como proposta B5 + D transitório), `B4C-P06` (A com C futura → B6), `B4C-P07` (A → B5).
@@ -85,7 +85,7 @@ Estado da implementação, estado da execução, resultado da operação, result
 | `B3` | `B3-FIND-01..B3-FIND-07` | Notion B3, lida nesta sessão | `APROVADA COM RESSALVAS` | `unknown` para documento Notion | concluída documentalmente, aprovada com ressalvas | Playwright/axe/P07/B7 `NÃO VERIFICADO`; `inapplicable` vs `not-applicable` vs `notApplicable` `EM CONFLITO`; fonte `https://app.notion.com/p/42bcf6c0c0bd811aba8fc4b4384a9ef9` |
 | `B4` | `B4-A`, `B4-B`, `B4-C`, `B4-D` | Notion B4, lida nesta sessão | corrente | `unknown` para documento Notion | `B4-A` concluída; `B4-B` concluída documentalmente com ressalvas; `B4-C` encerrada documentalmente; `B4-D` parcial; `B4 NÃO CONCLUÍDA` | pendências D01/D02/D05/D06/`after`; fonte `https://app.notion.com/p/42ccf6c0c0bd819fb019f8bc4d517473` |
 | `B4-B` | `B4B-D01`, `B4B-D02`, `B4B-D05`, `B4B-D06` | `e2e/a11y/docs/b4b` + B4 Notion | corrente local | `7314375...` base histórica; artefatos recuperados com versão própria | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` (06/12/2026) | pendências e `BLOCKED`; não `PASS` |
-| `P06/B4` | `metadata-function-map` | B1/B3/B4 + B4B-OC-D06 | axe-core `4.14.1`, `v4.14.1`, commit `c3f48c6357ceafa6677492091adbf89a72cad527` | `c3f48c6357ceafa6677492091adbf89a72cad527` | `P06/B4` permanece `BLOQUEADO/NÃO VERIFICADO` no contrato; geração direta D06 histórica separada | `NOT RUN`, `NOT VERIFIED`, `NÃO VERIFICADO`, `BLOCKED`, `unknown`, `not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não |
+| `P06/B4` | `metadata-function-map` | B1/B3/B4 + B4B-OC-D06 | axe-core `4.14.1`, `v4.14.1`, commit `c3f48c6357ceafa6677492091adbf89a72cad527` | `c3f48c6357ceafa6677492091adbf89a72cad527` | `P06/B4` permanece `BLOQUEADO/NÃO VERIFICADO` no contrato B1 (estado contratual); conclusão documental em `b4b/B4B-OC-P06-reconciliacao.md`; binding runtime B7 | `NOT RUN`, `NOT VERIFIED`, `NÃO VERIFICADO`, `BLOCKED`, `unknown`, `not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não |
 | `P07/B3` | `@axe-core/playwright`, `Playwright`, `CDP/C4` | B3 + `@playwright/test` corrente | `@playwright/test 1.63.0`; axe `4.14.1` histórico | `unknown` para integração Alpha | `P07/B3 NÃO VERIFICADO`; `Playwright Unsupported platform: android`; no axe adapter | `B7`; `BLOCKED`, `NOT RUN`, `NOT VERIFIED`, `unknown`, `not-applicable`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS` não |
 
 ### Regra/check/implementação histórica
@@ -382,7 +382,7 @@ O erro: atribuir ao D01 as 212 relações individualizadas e colunas que pertenc
 
 | Artefato | Bytes | Linhas físicas | Registros de dados | Cabeçalho | SHA-256 |
 |---|---:|---:|---:|---|---|
-| `B4B-OC-D01-denominators.csv` | 3104 | 19 | 18 | `id,origem,universo,criterio_de_contagem,quantidade,observacoes` | `57a2c4e6d8aef18c05f138d4e1432d77f2d4679ae3c0f4e5e9eca57d99c2d127` |
+| `B4B-OC-D01-denominators.csv` | 3186 | 19 | 18 | `id,origem,universo,criterio_de_contagem,quantidade,observacoes` | `d622a19a0b2df30b140785e2faee65dce9393e2f21153dbdf16fa2544a85a4a5` |
 | `B4B-OC-D02-path-diff.csv` | 132642 | 213 | 212 | `rule_id,bucket,check_id,check_json_path_original,...` | `cb98b2f71f85ea07a251563389e312355f12e18521ef4dc9be6d2fb1a57463df` |
 | `B4B-OC-after-occurrences.csv` | 6997 | 17 | 16 | `occurrence_id,rule_id,check_id,after_id,...` | `697d1e2879e14669b111b05c6a729e9b2b7a90cff1f3f19a1da403a8d8a41394` |
 | `B4B-OC-D05-evaluate-set-diff.csv` | 32116 | 168 | 167 | `element_id,element_kind,official,in_map,in_j1,...` | `53a6188c37057c73eb18a3f2e8641f323f328a4f5b51d897bca799252a6e5b47` |

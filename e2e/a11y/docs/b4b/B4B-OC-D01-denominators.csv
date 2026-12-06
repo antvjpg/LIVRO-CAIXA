@@ -13,7 +13,7 @@ D01-11,F original,sum check_json_found in F,sum,212,Não é check_json_found==C;
 D01-12,F original,sum check_js_found in F,sum,228,"Não é 212, 113, 167, 102 ou 107; não é contagem de implementações únicas; não PASS"
 D01-13,axe-core v4.14.1 oficial (fonte v4.14.1),official total checks,count lib/checks JSON,121,8 não referenciados por regra; não PASS
 D01-14,metadata-function-map recuperado,total keys in generated map,count keys,167,107 evaluate + 10 after + 50 matches; não é contagem de checks; não PASS
-D01-15,J1 original,check_json_found literal undefined,count,212,"coluna contém o literal undefined em 212 linhas; não é yes; check_js_found=yes em 212 (D01-16); não PASS"
+D01-15,J1 original (corrigido 06/12/2026),check_json_found,count,212,"CORRIGIDO: o J1 não possui a coluna check_json_found; 212 é a soma em F (ver D01-11); o registro anterior dizia literal undefined em 212 linhas e não é sustentado pelo J1; não PASS"
 D01-16,J1 original,check_js_found=yes,count,212,Não PASS
 D01-17,disponibilidade de fontes,raw J1 CSV,path check,1,"Presente em 05/12/2026: /data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-J1-rule-check-matrix.csv, SHA-256 c49711c5...; estado anterior: ausente no caminho exato; BLOQUEADO histórico preservado; não PASS"
 D01-18,disponibilidade de fontes,raw F CSV,path check,1,"Presente em 05/12/2026: /data/data/com.termux/files/usr/tmp/opencode/CODE-A02R-F-axe-core-4.14.1-rules-technical.csv, SHA-256 313396ef...; estado anterior: ausente no caminho exato; BLOQUEADO histórico preservado; não PASS"

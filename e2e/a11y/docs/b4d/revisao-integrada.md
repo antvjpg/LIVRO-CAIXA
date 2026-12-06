@@ -149,7 +149,7 @@ Observações de borda (não convertidas em falha nem em `PASS`):
 
 ## 9. Divergências Notion ↔ repositório
 
-- O Notion B4 contém seções históricas que registram B4-C/B4-D como `NÃO INICIADA`; o repositório local já contém `b4c/proveniencia.md` e este parecer. A divergência é esperada até a atualização aditiva do Notion e não é resolvida por este documento.
+- O Notion B4 contém seções históricas que registram B4-C/B4-D como `NÃO INICIADA`; o repositório local já contém `b4c/proveniencia.md` e este parecer. A divergência é esperada até a atualização aditiva do Notion e não é resolvida por este documento. **Estado em 06/12/2026:** o Notion recebeu aditivos e a sincronização foi registrada (`B4D-FIND-05`, §17); o texto acima é histórico.
 - Documentos históricos podem citar `e2e/accessibility`; o diretório atual é `e2e/a11y`. A chave de contrato `accessibility` não foi renomeada.
 - O Notion Alpha pode estar defasado em relação ao código local; não foi relido nesta execução.
 
@@ -298,6 +298,8 @@ Reclassificação após o encerramento documental da B4-B, o aceite da B4-C e a 
 - Nenhum estado é `PASS`; `B4-D` concluída documentalmente com ressalvas (§20) e B4 concluída documentalmente com ressalvas (§21), sem `PASS` contratual.
 
 ## 19. Verificação da retificação (06/12/2026)
+
+> **Nota:** verificação feita antes das §§20-21; os estados `PARCIAL`/`NÃO CONCLUÍDA` abaixo são snapshots desse momento.
 
 Evidências capturadas após `B4D-P01..P09`:
 

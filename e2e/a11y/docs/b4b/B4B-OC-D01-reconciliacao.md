@@ -18,7 +18,7 @@
 | D01-06 | Repetição interna histórica | denominador não demonstrado | `7` | Histórico | `BLOQUEADO` |
 | D01-07 | Regras | `count(distinct rule_id)` | `105` | J1 recuperado | `PARCIAL` |
 | D01-08 | `evaluate_ref` distintos | `count(distinct evaluate_ref)` | `96` | J1 recuperado | `PARCIAL` |
-| D01-09/10 | `after_ref` | referências / distintos | `10` / `10` | J1 recuperado | `PARCIAL` |
+| D01-09/10 | `after_ref` | referências / distintos | `16` / `10` | J1 recuperado | `PARCIAL` (corrigido em 06/12/2026; `10/10` anterior não sustentado) |
 | D01-11 | `check_json_found` somado | `sum` | `212` | F recuperado | `PARCIAL` |
 | D01-12 | `check_js_found` somado | `sum` | `228` | F recuperado | `PARCIAL` |
 | D01-13 | Checks oficiais | `count(lib/checks/**/*.json)` | `121` | JSONs oficiais | `PARCIAL` |
