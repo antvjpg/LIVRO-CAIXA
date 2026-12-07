@@ -3,6 +3,7 @@
 Registro documental da relação objetiva de correções identificadas pela revisão do código para a B6 (sanitização, privacidade, retenção e proteção de dados). Espelho do registro da página B6 no Notion.
 
 - **Base de referência:** `feat/code-accessibility` em `794bc28` (último commit publicado antes desta rodada).
+- **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
 - **Decisões aprovadas:** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato).
 - **Aguardando aceite:** Q5–Q12.
 - **Nenhum estado é `PASS` contratual.**
