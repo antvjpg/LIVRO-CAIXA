@@ -67,7 +67,7 @@ function requestCancellation(lifecycle) {
   }
   return Object.freeze({
     ...lifecycle,
-    cancellation: Object.freeze({ requested: true, confirmed: false }),
+    cancellation: Object.freeze({ requested: true, confirmed: false, interruption: null }),
   });
 }
 
@@ -81,7 +81,7 @@ function confirmCancellation(lifecycle) {
   const cancelled = transition(lifecycle, 'cancelled', { reason: 'cancellation confirmed' });
   return Object.freeze({
     ...cancelled,
-    cancellation: Object.freeze({ requested: true, confirmed: true }),
+    cancellation: Object.freeze({ requested: true, confirmed: true, interruption: 'NOT VERIFIED' }),
   });
 }
 

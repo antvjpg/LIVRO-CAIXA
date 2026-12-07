@@ -50,6 +50,21 @@ async function runCore(request, capability) {
     };
   }
 
+  if (typeof capability.id === 'string' && capability.id !== request.capability.id) {
+    return {
+      ...resultBase(requestId),
+      executionStatus: 'rejected',
+      accessibility: null,
+      provenance: null,
+      operationError: normalizeOperationError(
+        { name: 'capabilityIdentityMismatch', context: { declared: request.capability.id, provided: capability.id } },
+        'capabilityIdentityMismatch',
+        'capability.id does not match request.capability.id',
+        requestId
+      ),
+    };
+  }
+
   try {
     const collected = await capability.collect(request);
 
@@ -80,7 +95,7 @@ async function runCore(request, capability) {
 
     return {
       ...resultBase(requestId),
-      executionStatus: capabilityError ? (hasAccessibility(collected) || provenance ? 'incomplete' : 'failed') : 'completed',
+      executionStatus: capabilityError ? (hasAccessibility(collected) ? 'incomplete' : 'failed') : 'completed',
       accessibility,
       provenance,
       operationError: capabilityError,

@@ -116,7 +116,7 @@ test('operationError-only result is preserved without invented accessibility', a
 
   const result = await runCore(validRequest({ requestId: 'operation-error-only' }), createFakeAdapter(collected));
 
-  assert.equal(result.executionStatus, 'incomplete');
+  assert.equal(result.executionStatus, 'failed');
   assert.equal(result.accessibility, null);
   assert.deepEqual(result.provenance, collected.provenance);
   assert.equal(result.operationError.name, 'capabilityFailure');
@@ -395,7 +395,7 @@ test('Q3 matrix: failure without usable evidence does not infer accessibility', 
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
-test('Q3 matrix: operationError-only without provenance is failed, with provenance is incomplete', async () => {
+test('Q3 matrix: operationError-only is failed regardless of provenance metadata', async () => {
   const errorOnly = await runCore(validRequest({ requestId: 'q3-error-only' }), createFakeAdapter({
     operationError: { name: 'Op', message: 'm' },
   }));
@@ -405,7 +405,7 @@ test('Q3 matrix: operationError-only without provenance is failed, with provenan
   }));
 
   assert.equal(errorOnly.executionStatus, 'failed');
-  assert.equal(withProvenance.executionStatus, 'incomplete');
+  assert.equal(withProvenance.executionStatus, 'failed');
   assert.equal(errorOnly.accessibility, null);
   assert.equal(withProvenance.accessibility, null);
 });
@@ -417,6 +417,24 @@ test('Q3 matrix: result shape has only the documented dimensions', async () => {
     Object.keys(result).sort(),
     ['accessibility', 'executionStatus', 'experimental', 'operationError', 'provenance', 'requestId'].sort()
   );
+});
+
+test('declared capability id must match the provided capability when it declares one', async () => {
+  const request = validRequest({ requestId: 'cap-match', capability: { id: 'collectAccessibility' } });
+  let called = false;
+  const matching = { id: 'collectAccessibility', async collect() { called = true; return { accessibility: null }; } };
+  const mismatching = { id: 'otherCapability', async collect() { called = true; return { accessibility: null }; } };
+
+  const ok = await runCore(request, matching);
+  assert.equal(ok.executionStatus, 'completed');
+  assert.equal(called, true);
+
+  called = false;
+  const bad = await runCore(request, mismatching);
+  assert.equal(bad.executionStatus, 'rejected');
+  assert.equal(bad.operationError.name, 'capabilityIdentityMismatch');
+  assert.equal(called, false);
+  assert.notEqual(bad.executionStatus, 'PASS');
 });
 
 test('core has no direct dependency on Playwright, axe-core, or CDP', () => {

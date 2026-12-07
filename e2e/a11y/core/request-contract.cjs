@@ -148,11 +148,17 @@ function validateProfile(profile, add) {
   if (profile.sessionRef !== undefined && !isNonEmptyString(profile.sessionRef)) {
     add('profile.sessionRef', 'profile_session_ref_invalid');
   }
+  for (const key of ['sessionOwner', 'source']) {
+    if (profile[key] !== undefined && !isNonEmptyString(profile[key])) add(`profile.${key}`, `profile_${key}_invalid`);
+  }
+  if (profile.invalidSession !== undefined && profile.invalidSession !== 'fail') {
+    add('profile.invalidSession', 'invalid_session_policy_not_fail');
+  }
   if (profile.mode === 'authenticated') {
     if (profile.optIn !== true) add('profile.optIn', 'authenticated_requires_opt_in');
     if (!isNonEmptyString(profile.sessionRef)) add('profile.sessionRef', 'authenticated_requires_session_ref');
   }
-  unknownKeys(profile, ['mode', 'optIn', 'sessionRef'], 'profile', add);
+  unknownKeys(profile, ['mode', 'optIn', 'sessionRef', 'sessionOwner', 'source', 'invalidSession'], 'profile', add);
 }
 
 function validateRequest(request) {

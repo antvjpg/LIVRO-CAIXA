@@ -51,11 +51,11 @@ test('requesting cancellation does not interrupt; confirmation does', () => {
   const requested = requestCancellation(lc);
 
   assert.equal(requested.state, 'collecting', 'request alone does not change the state');
-  assert.deepEqual(requested.cancellation, { requested: true, confirmed: false });
+  assert.deepEqual(requested.cancellation, { requested: true, confirmed: false, interruption: null });
 
   const confirmed = confirmCancellation(requested);
   assert.equal(confirmed.state, 'cancelled');
-  assert.deepEqual(confirmed.cancellation, { requested: true, confirmed: true });
+  assert.deepEqual(confirmed.cancellation, { requested: true, confirmed: true, interruption: 'NOT VERIFIED' });
   assert.equal(isTerminal(confirmed), true);
 });
 

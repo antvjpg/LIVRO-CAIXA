@@ -109,6 +109,13 @@ test('authenticated profile requires opt-in and session reference', () => {
   assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true } }))), ['authenticated_requires_session_ref']);
 });
 
+test('authenticated session context fields are validated when present', () => {
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', invalidSession: 'ignore' } }))), ['invalid_session_policy_not_fail']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: '' } }))), ['profile_sessionOwner_invalid']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', source: 42 } }))), ['profile_source_invalid']);
+  assert.equal(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: 'qa', source: 'provider', invalidSession: 'fail' } })).ok, true);
+});
+
 test('capability id is required', () => {
   assert.deepEqual(codes(validateRequest(base({ capability: undefined }))), ['capability_id_invalid']);
   assert.deepEqual(codes(validateRequest(base({ capability: { id: '' } }))), ['capability_id_invalid']);

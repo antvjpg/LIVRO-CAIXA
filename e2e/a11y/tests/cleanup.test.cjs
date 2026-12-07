@@ -23,14 +23,15 @@ test('cleanup starts pending or not-required', () => {
 
 test('calling release is not proof: only attempt then confirmation releases', () => {
   const pending = createCleanup({ resource: 'page:main', owner });
-  assert.throws(() => recordRelease(pending, { confirmationRef: 'c' }), (e) => e.code === 'invalid_state');
+  assert.throws(() => recordRelease(pending, { by: owner, confirmationRef: 'c' }), (e) => e.code === 'invalid_state');
 
   const attempted = recordAttempt(pending);
   assert.equal(attempted.state, 'attempted');
   assert.equal(attempted.attempts, 1);
-  assert.throws(() => recordRelease(attempted, {}), (e) => e.code === 'missing_confirmation');
+  assert.throws(() => recordRelease(attempted, { by: owner }), (e) => e.code === 'missing_confirmation');
+  assert.throws(() => recordRelease(attempted, { by: { type: 'other', id: 'x' }, confirmationRef: 'c' }), (e) => e.code === 'not_owner');
 
-  const released = recordRelease(attempted, { confirmationRef: 'c' });
+  const released = recordRelease(attempted, { by: owner, confirmationRef: 'c' });
   assert.equal(released.state, 'released');
   assert.equal(released.confirmationRef, 'c');
 });
@@ -83,7 +84,7 @@ test('cleanup error alone yields a warning, not a PASS', () => {
 
 test('no cleanup state is PASS', () => {
   assert.ok(CLEANUP_STATES.every((state) => state !== 'PASS'));
-  const released = recordRelease(recordAttempt(createCleanup({ resource: 'r', owner })), { confirmationRef: 'c' });
+  const released = recordRelease(recordAttempt(createCleanup({ resource: 'r', owner })), { by: owner, confirmationRef: 'c' });
   assert.notEqual(released.state, 'PASS');
 });
 

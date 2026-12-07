@@ -49,12 +49,18 @@ function recordAttempt(cleanup) {
   return Object.freeze({ ...cleanup, state: 'attempted', attempts: cleanup.attempts + 1 });
 }
 
-function recordRelease(cleanup, { confirmationRef }) {
+function recordRelease(cleanup, { by, confirmationRef }) {
   assertState(cleanup, ['attempted']);
+  if (!isObject(by) || !isNonEmptyString(by.type) || !isNonEmptyString(by.id)) {
+    throw new CleanupError('invalid_actor', 'release requires the acting owner as { type, id }');
+  }
+  if (by.type !== cleanup.owner.type || by.id !== cleanup.owner.id) {
+    throw new CleanupError('not_owner', 'only the effective owner can release');
+  }
   if (!isNonEmptyString(confirmationRef)) {
     throw new CleanupError('missing_confirmation', 'release requires a verifiable confirmationRef');
   }
-  return Object.freeze({ ...cleanup, state: 'released', confirmationRef });
+  return Object.freeze({ ...cleanup, state: 'released', confirmationRef, releasedBy: cleanup.owner });
 }
 
 function recordFailure(cleanup, { error, unknownResult = false }) {
