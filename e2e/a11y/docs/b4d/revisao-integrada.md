@@ -16,7 +16,7 @@
 | B4-D | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | parecer final e aceite delegado nas §§20; integração real permanece `PARCIAL` (B7) |
 | B4 | `CONCLUÍDA DOCUMENTALMENTE COM RESSALVAS` | parecer final na §21; nenhum `PASS` contratual |
 
-- **Testes:** `19/19` e `22/22` são snapshots históricos; `25/25` (Node `v26.14.0`) é o resultado documentado e foi **reexecutado em 06/12/2026** nesta retificação; não é `PASS`. Nenhuma contagem é `PASS` contratual.
+- **Testes:** `19/19`, `22/22` e `25/25` são snapshots históricos; o estado atual é **110/110** (07/12/2026, módulos da B5); `25/25` (Node `v26.14.0`) é o resultado documentado e foi **reexecutado em 06/12/2026** nesta retificação; não é `PASS`. Nenhuma contagem é `PASS` contratual.
 - **D01/D02:** `B4B-OC-D01-denominators.csv` é resumo de denominadores (18 registros de dados); `B4B-OC-D02-path-diff.csv` contém as 212 relações regra→check; `after` tem 16 ocorrências; D05 tem 167 entradas.
 - **B4C-P01:** implementado; `operationError.requestId` é o da execução e o valor da capability é preservado em `context.capabilityRequestId` (provisório até a B5).
 - **B4-C-PEND-02:** corrigida na fonte; D01 e D02 estão atribuídos corretamente.

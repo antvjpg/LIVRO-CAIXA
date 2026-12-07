@@ -30,7 +30,7 @@
 
 ## Verificação local de 05/12/2026
 
-- `node --test e2e/a11y/tests/*.test.cjs`: **25 testes, 25 pass**, 0 fail, 0 cancelled, 0 skipped, 0 todo (05/12/2026, após `B4C-P01`/`B4C-P02`/`B4C-P08` e do resíduo de `B4C-P01`). O valor histórico era 19/19. **Não é `PASS` contratual.**
+- `node --test e2e/a11y/tests/*.test.cjs`: **110 testes, 110 pass**, 0 fail (07/12/2026, após os módulos da B5). Valores históricos: 19/19 e 25/25. **Não é `PASS` contratual.**
 - `node --check` em `core/core.cjs`, `caller.cjs`, `adapters/fake-adapter.cjs`, `tests/core.test.cjs` e `tests/caller.test.cjs`: OK.
 - `npm run code:syntax`: `SINTAXE: OK (0 bloco(s) inline de index.html + 31 arquivo(s) .js)`; não valida `.cjs`.
 - `git diff --check`: sem saída, `exit=0`.
