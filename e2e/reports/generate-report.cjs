@@ -66,8 +66,8 @@ try {
     raw = JSON.parse(limpo);
     fs.writeFileSync(resultsPath, JSON.stringify(raw, null, 2) + '\n');
   }
-} catch {
-  /* melhor evidência crua do que evidência corrompida */
+} catch (error) {
+  throw new Error(`sanitizacao do results.json falhou; geracao bloqueada: ${error.message}`);
 }
 
 const stripAnsi = (s) => String(s).replace(/\u001b\[[0-9;]*m/g, '');

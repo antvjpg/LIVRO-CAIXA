@@ -105,3 +105,28 @@ test('record never contains a PASS execution status', async () => {
   assert.notEqual(record.executionStatus, 'PASS');
   assert.equal(serializeA11yRecord(record).includes('"PASS"'), false);
 });
+
+test('record sanitizes sensitive values at the boundary', () => {
+  const canary = 'CANARY-record-9f2a';
+  const request = validRequest({ requestId: 'rec-canary' });
+  const record = toA11yRecord(request, {
+    requestId: 'rec-canary',
+    executionStatus: 'incomplete',
+    accessibility: { state: 'unknown', meta: { sessionToken: canary, note: 'ok' } },
+    provenance: { source: 'fake', authorization: canary },
+    operationError: {
+      name: 'X',
+      message: 'm',
+      context: { password: canary },
+      originalCause: { apiKey: canary },
+      secondary: [{ cookie: canary }],
+    },
+  });
+  const text = serializeA11yRecord(record);
+  assert.ok(!text.includes(canary));
+  assert.equal(record.accessibility.meta.sessionToken, '[REDACTED]');
+  assert.equal(record.provenance.authorization, '[REDACTED]');
+  assert.equal(record.operationError.context.password, '[REDACTED]');
+  assert.equal(record.operationError.originalCause.apiKey, '[REDACTED]');
+  assert.equal(record.operationError.secondary[0].cookie, '[REDACTED]');
+});

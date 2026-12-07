@@ -1,6 +1,7 @@
 'use strict';
 
 const { isObject } = require('./shared.cjs');
+const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
 
 function secondaryList(value) {
   if (value == null) return [];
@@ -16,14 +17,15 @@ function contextWithCapabilityRequestId(context, capabilityRequestId) {
 
 function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
   const source = isObject(value) ? value : { originalCause: value, message: String(value) };
+  const originalCause = source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null;
   return {
     name: typeof source.name === 'string' ? source.name : fallbackName,
-    message: typeof source.message === 'string' ? source.message : fallbackMessage,
+    message: sanitizeText(typeof source.message === 'string' ? source.message : fallbackMessage),
     requestId,
     operation: typeof source.operation === 'string' ? source.operation : null,
-    context: contextWithCapabilityRequestId(source.context, source.requestId),
-    originalCause: source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null,
-    secondary: secondaryList(source.secondary),
+    context: sanitizeValue(contextWithCapabilityRequestId(source.context, source.requestId)),
+    originalCause: sanitizeValue(originalCause),
+    secondary: sanitizeValue(secondaryList(source.secondary)),
   };
 }
 
@@ -40,12 +42,12 @@ function errorOperationError(error, requestId, operation) {
 
   return {
     name,
-    message,
+    message: sanitizeText(message),
     requestId,
     operation,
-    context: contextWithCapabilityRequestId(source.context, source.requestId),
-    originalCause,
-    secondary,
+    context: sanitizeValue(contextWithCapabilityRequestId(source.context, source.requestId)),
+    originalCause: sanitizeValue(originalCause),
+    secondary: sanitizeValue(secondary),
   };
 }
 

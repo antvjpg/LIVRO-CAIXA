@@ -2,6 +2,7 @@
 
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const { isObject } = require('./shared.cjs');
+const { sanitizeValue } = require('../../helpers/sanitize.cjs');
 
 function copyTarget(target) {
   if (!isObject(target)) return null;
@@ -44,9 +45,9 @@ function toA11yRecord(request, result) {
     viewport: copyViewport(request.viewport),
     profile: isObject(request.profile) ? { mode: request.profile.mode } : null,
     executionStatus: result.executionStatus,
-    accessibility: result.accessibility,
-    provenance: result.provenance,
-    operationError: result.operationError,
+    accessibility: sanitizeValue(result.accessibility),
+    provenance: sanitizeValue(result.provenance),
+    operationError: sanitizeValue(result.operationError),
     cleanupError: null,
     cleanup: null,
     artifacts: [],

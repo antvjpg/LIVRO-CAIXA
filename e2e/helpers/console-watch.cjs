@@ -15,6 +15,19 @@ function sanitize(text) {
   return s;
 }
 
+function normalizeUrl(value) {
+  try {
+    const url = new URL(value);
+    url.username = '';
+    url.password = '';
+    url.search = '';
+    url.hash = '';
+    return url.origin + url.pathname;
+  } catch {
+    return sanitize(value);
+  }
+}
+
 function watchPage(page) {
   const events = [];
   const push = (e) => events.push({ t: new Date().toISOString(), ...e, text: sanitize(e.text) });
@@ -31,13 +44,13 @@ function watchPage(page) {
     push({
       level: aborted ? 'INFO' : 'WARNING',
       kind: 'requestfailed',
-      text: `${req.method()} ${req.url()} — ${failure}`,
+      text: `${req.method()} ${normalizeUrl(req.url())} — ${failure}`,
     });
   });
   page.on('response', (res) => {
     const status = res.status();
-    if (status >= 500) push({ level: 'ERROR', kind: 'http', text: `${status} ${res.url()}` });
-    else if (status >= 400) push({ level: 'WARNING', kind: 'http', text: `${status} ${res.url()}` });
+    if (status >= 500) push({ level: 'ERROR', kind: 'http', text: `${status} ${normalizeUrl(res.url())}` });
+    else if (status >= 400) push({ level: 'WARNING', kind: 'http', text: `${status} ${normalizeUrl(res.url())}` });
   });
 
   return {

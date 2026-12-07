@@ -50,6 +50,9 @@ jobs:
       - name: Garantias de segurança do C.O.D.E. (sem browser)
         run: node --test "e2e/security/*.test.mjs"
 
+      - name: Testes A11Y (contrato, sem browser)
+        run: node --test "e2e/a11y/tests/*.test.cjs"
+
       - name: Chromium
         run: npx playwright install --with-deps chromium
 

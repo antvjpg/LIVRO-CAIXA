@@ -25,4 +25,42 @@ function sanitizeText(text) {
   return t;
 }
 
-module.exports = { sanitizeText };
+const SENSITIVE_KEY = /^(password|senha|passwd|secret|token|access_?token|refresh_?token|id_?token|api_?key|apikey|authorization|cookie|set-cookie|session|credential|private_?key|client_?secret)$/i;
+const SENSITIVE_KEY_PART = /(token|secret|password|senha|credential|authorization|cookie|session|api[-_]?key|private)/i;
+
+function sanitizeValue(value, options = {}) {
+  const maxDepth = options.maxDepth ?? 6;
+  const maxString = options.maxString ?? 500;
+  const maxItems = options.maxItems ?? 50;
+  const seen = new WeakSet();
+
+  function walk(v, depth) {
+    if (v === null || v === undefined) return v;
+    if (typeof v === 'string') {
+      const t = sanitizeText(v);
+      return t.length > maxString ? `${t.slice(0, maxString)}…[truncated]` : t;
+    }
+    if (typeof v === 'number' || typeof v === 'boolean') return v;
+    if (typeof v === 'bigint') return String(v);
+    if (typeof v === 'function' || typeof v === 'symbol') return '[omitted]';
+    if (depth >= maxDepth) return '[depth-limit]';
+    if (Buffer.isBuffer(v)) return { type: 'Buffer', bytes: v.length };
+    if (seen.has(v)) return '[circular]';
+    seen.add(v);
+    if (Array.isArray(v)) return v.slice(0, maxItems).map((item) => walk(item, depth + 1));
+    if (v instanceof Error) return { name: v.name, message: walk(v.message, depth + 1) };
+    const out = {};
+    let count = 0;
+    for (const [key, item] of Object.entries(v)) {
+      if (count >= maxItems) { out['…'] = '[items-truncated]'; break; }
+      count += 1;
+      if (SENSITIVE_KEY.test(key) || SENSITIVE_KEY_PART.test(key)) out[key] = '[REDACTED]';
+      else out[key] = walk(item, depth + 1);
+    }
+    return out;
+  }
+
+  return walk(value, 0);
+}
+
+module.exports = { sanitizeText, sanitizeValue };

@@ -27,7 +27,7 @@ async function runCore(request, capability) {
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'invalidRequest', originalCause: request, context: { validationErrors: validation.errors } },
+        { name: 'invalidRequest', context: { validationErrors: validation.errors } },
         'invalidRequest',
         'request does not satisfy the contract',
         requestId
@@ -42,7 +42,7 @@ async function runCore(request, capability) {
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'invalidCapability', originalCause: capability, context: { capability } },
+        { name: 'invalidCapability', context: { capabilityType: typeof capability } },
         'invalidCapability',
         'capability.collect must be a function',
         requestId
@@ -77,8 +77,6 @@ async function runCore(request, capability) {
         operationError: normalizeOperationError(
           {
             name: 'invalidAccessibilityResult',
-            originalCause: collected,
-            context: { collected },
           },
           'invalidAccessibilityResult',
           'capability.collect must return an object containing accessibility or operationError',

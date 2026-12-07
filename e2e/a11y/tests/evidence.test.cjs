@@ -54,3 +54,12 @@ test('invalid dimensions are refused', () => {
   assert.throws(() => classifyEvidence({ completeness: 'full' }), (e) => e.code === 'invalid_completeness');
   assert.throws(() => classifyEvidence({ reproduced: 'maybe' }), (e) => e.code === 'invalid_reproduced');
 });
+
+test('absolute artifact paths are reduced to an opaque reference', () => {
+  const full = '/data/data/com.termux/files/home/LIVRO-CAIXA/artifacts/shot.png';
+  const ref = createArtifactRef({ path: full, bytes: 'abc' });
+  assert.equal(ref.path, 'shot.png');
+  assert.equal(ref.ref.name, 'shot.png');
+  assert.match(ref.ref.id, /^artifact:[0-9a-f]{16}$/);
+  assert.ok(!JSON.stringify(ref).includes('/data/data/com.termux'));
+});

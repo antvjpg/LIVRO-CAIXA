@@ -73,7 +73,7 @@ test('partial evidence followed by failure is not discarded', async () => {
   assert.deepEqual(result.provenance, error.provenance);
   assert.equal(result.operationError.name, 'PartialCollectionError');
   assert.deepEqual(result.operationError.originalCause, error.originalCause);
-  assert.deepEqual(result.operationError.secondary, error.secondary);
+  assert.deepEqual(result.operationError.secondary, [{ name: 'Error', message: 'secondary failure' }]);
   assert.deepEqual(result.operationError.context, error.context);
   assert.notEqual(result.executionStatus, 'PASS');
 });
@@ -140,7 +140,7 @@ test('original cause and secondary errors are preserved', async () => {
   const result = await runCore(validRequest({ requestId: 'cause-test' }), createFakeAdapter(error));
 
   assert.equal(result.executionStatus, 'failed');
-  assert.equal(result.operationError.originalCause, originalCause);
+  assert.deepEqual(result.operationError.originalCause, originalCause);
   assert.deepEqual(result.operationError.secondary, [secondary]);
   assert.deepEqual(result.operationError.context, error.context);
   assert.notEqual(result.executionStatus, 'PASS');
@@ -181,7 +181,7 @@ test('invalid request is rejected without calling capability', async () => {
   assert.equal(result.executionStatus, 'rejected');
   assert.equal(called, false);
   assert.equal(result.operationError.name, 'invalidRequest');
-  assert.deepEqual(result.operationError.originalCause, {});
+  assert.equal(result.operationError.originalCause, null);
   assert.ok(Array.isArray(result.operationError.context.validationErrors));
   assert.notEqual(result.executionStatus, 'PASS');
 });
@@ -465,4 +465,23 @@ test('core has no direct dependency on Playwright, axe-core, or CDP', () => {
   for (const forbidden of ['@playwright/test', 'playwright', 'axe-core', 'chrome-remote-interface', 'CDP']) {
     assert.ok(!source.includes(forbidden), `core must not reference ${forbidden}`);
   }
+});
+
+test('raw request and collected payload never reach operationError', async () => {
+  const canary = 'CANARY-f3b1c0ffee';
+  const rejected = await runCore(
+    { requestId: 'canary-1', password: canary },
+    { collect: async () => ({ accessibility: null }) }
+  );
+  assert.equal(rejected.executionStatus, 'rejected');
+  assert.ok(!JSON.stringify(rejected).includes(canary));
+
+  const failed = await runCore(validRequest({ requestId: 'canary-2' }), {
+    async collect() {
+      return { password: canary };
+    },
+  });
+  assert.equal(failed.executionStatus, 'failed');
+  assert.ok(!JSON.stringify(failed).includes(canary));
+  assert.notEqual(failed.executionStatus, 'PASS');
 });

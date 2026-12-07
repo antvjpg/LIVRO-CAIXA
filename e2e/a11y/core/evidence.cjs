@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const path = require('node:path');
 const { isNonEmptyString } = require('./shared.cjs');
 
 const EVIDENCE_STATES = Object.freeze([
@@ -26,14 +27,29 @@ function sha256Hex(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-function createArtifactRef({ path, bytes }) {
-  if (!isNonEmptyString(path)) throw new EvidenceError('invalid_path', 'artifact path must be a non-empty string');
+function normalizeArtifactPath(value) {
+  const unified = String(value).replace(/\\/g, '/');
+  const normalized = path.posix.normalize(unified).replace(/^\.\//, '');
+  if (normalized.startsWith('/') || /^[A-Za-z]:\//.test(normalized) || normalized === '..' || normalized.startsWith('../')) {
+    return path.posix.basename(normalized);
+  }
+  return normalized;
+}
+
+function createArtifactRef({ path: artifactPath, bytes }) {
+  if (!isNonEmptyString(artifactPath)) throw new EvidenceError('invalid_path', 'artifact path must be a non-empty string');
+  const normalized = normalizeArtifactPath(artifactPath);
+  const ref = Object.freeze({
+    id: `artifact:${sha256Hex(Buffer.from(normalized, 'utf8')).slice(0, 16)}`,
+    name: path.posix.basename(normalized),
+  });
   if (bytes === undefined) {
-    return Object.freeze({ path, bytes: null, digest: null });
+    return Object.freeze({ path: normalized, ref, bytes: null, digest: null });
   }
   const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), 'utf8');
   return Object.freeze({
-    path,
+    path: normalized,
+    ref,
     bytes: buffer.length,
     digest: Object.freeze({ algorithm: 'sha256', value: sha256Hex(buffer) }),
   });
