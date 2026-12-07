@@ -7,12 +7,14 @@ const {
   EvidenceError,
   sha256Hex,
   createArtifactRef,
+  toExportableArtifactRef,
   classifyEvidence,
 } = require('../core/evidence.cjs');
 
 test('artifact reference records size and digest over identified bytes', () => {
   const ref = createArtifactRef({ path: 'artifact.json', bytes: 'abc' });
-  assert.equal(ref.path, 'artifact.json');
+  assert.match(ref.artifactId, /^artifact:[0-9a-f]{16}$/);
+  assert.equal(ref.path, undefined);
   assert.equal(ref.bytes, 3);
   assert.equal(ref.digest.algorithm, 'sha256');
   assert.equal(ref.digest.value, sha256Hex('abc'));
@@ -55,11 +57,13 @@ test('invalid dimensions are refused', () => {
   assert.throws(() => classifyEvidence({ reproduced: 'maybe' }), (e) => e.code === 'invalid_reproduced');
 });
 
-test('absolute artifact paths are reduced to an opaque reference', () => {
+test('artifact paths and names never appear in the internal or exportable manifest', () => {
   const full = '/data/data/com.termux/files/home/LIVRO-CAIXA/artifacts/shot.png';
   const ref = createArtifactRef({ path: full, bytes: 'abc' });
-  assert.equal(ref.path, 'shot.png');
-  assert.equal(ref.ref.name, 'shot.png');
-  assert.match(ref.ref.id, /^artifact:[0-9a-f]{16}$/);
-  assert.ok(!JSON.stringify(ref).includes('/data/data/com.termux'));
+  const text = JSON.stringify(ref);
+  assert.ok(!text.includes('/data/data/com.termux'));
+  assert.ok(!text.includes('shot.png'));
+  const exported = toExportableArtifactRef(ref);
+  assert.deepEqual(Object.keys(exported).sort(), ['artifactId', 'digest']);
+  assert.ok(!JSON.stringify(exported).includes('shot.png'));
 });

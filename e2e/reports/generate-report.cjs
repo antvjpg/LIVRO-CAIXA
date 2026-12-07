@@ -34,21 +34,14 @@ function decodeTextBodies(node) {
             if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) continue;
             const b64 = a.body.replace(/\s+/g, '');
             if (b64.length < 16 || b64.length % 4 !== 0) continue;
-            try {
-              const bytes = Buffer.from(b64, 'base64');
-              if (!bytes.length) continue;
-              /* utf8 é o formato do reporter; se os bytes não forem UTF-8
-                 válido, cai para latin1 — evidência legível vale mais que
-                 evidência perdida */
-              let texto = bytes.toString('utf8');
-              if (texto.includes('\uFFFD')) texto = bytes.toString('latin1');
-              if (texto && !texto.includes('\u0000')) {
-                a.body = texto;
-                a.bodyFormat = 'text';
-              }
-            } catch {
-              /* mantém o corpo original: melhor evidência bruta que nenhuma */
+            const bytes = Buffer.from(b64, 'base64');
+            if (!bytes.length) continue;
+            const texto = bytes.toString('utf8');
+            if (!texto || texto.includes('\uFFFD') || texto.includes('\u0000')) {
+              throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
             }
+            a.body = texto;
+            a.bodyFormat = 'text';
           }
         }
       }

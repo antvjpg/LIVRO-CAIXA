@@ -1,11 +1,21 @@
 # B6 — Registro rastreável das correções `B6-C01..C16`
 
-Registro documental da relação objetiva de correções identificadas pela revisão do código para a B6 (sanitização, privacidade, retenção e proteção de dados). **Nada foi implementado ou testado nesta rodada.** Espelho do registro da página B6 no Notion.
+Registro documental da relação objetiva de correções identificadas pela revisão do código para a B6 (sanitização, privacidade, retenção e proteção de dados). Espelho do registro da página B6 no Notion.
 
-- **Base:** `feat/code-accessibility` (documentação em `46fdfc8`).
+- **Base de referência:** `feat/code-accessibility` em `794bc28` (último commit publicado antes desta rodada).
 - **Decisões aprovadas:** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato).
 - **Aguardando aceite:** Q5–Q12.
 - **Nenhum estado é `PASS` contratual.**
+
+## Estado desta rodada (07/12/2026)
+
+- `C01`, `C02`, `C03`, `C04`, `C06`, `C08`, `C14`, `C16`: **parciais**.
+- `C05`: **implementada com ressalva** — o fallback que preservava conteúdo bruto foi removido; falha de decodificação de anexo de texto agora bloqueia a geração do relatório. O teste de integração forçando as falhas ainda não existe.
+- `C07`: **aberta** (allowlist por capability depende de schema não definido).
+- `C09`, `C10`, `C11`, `C12`, `C15`: **abertas/bloqueadas** — dependem de decisões Q5–Q12 ainda não aceitas e/ou de validação em runtime Playwright, indisponível neste ambiente.
+- `C13`: **configurada, execução pendente** — o step existe e o workflow foi habilitado para a branch, mas não há execução real do GitHub Actions registrada para o commit.
+- Testes: **136/136** em `e2e/a11y/tests/*.test.cjs`, resultado **reportado pelo OpenCode**, não uma execução independente ou do CI.
+- `Alpha-03` permanece `NOT RUN`; runtime integrado não verificado.
 
 ## Ordem de execução
 

@@ -485,3 +485,25 @@ test('raw request and collected payload never reach operationError', async () =>
   assert.ok(!JSON.stringify(failed).includes(canary));
   assert.notEqual(failed.executionStatus, 'PASS');
 });
+
+test('nested canaries in request and collected payloads are absent from serialized errors', async () => {
+  const canary = 'CANARY-nested-11';
+  const rejected = await runCore(
+    { requestId: 'canary-3', configuration: { values: { nested: { label: canary } } }, extensions: { 'example.ns': { z: canary } } },
+    { collect: async () => ({ accessibility: null }) }
+  );
+  assert.equal(rejected.executionStatus, 'rejected');
+  assert.ok(!JSON.stringify(rejected).includes(canary));
+  assert.equal(rejected.operationError.context.stage, 'validation');
+  assert.match(rejected.operationError.context.executionRef, /^ref:[0-9a-f]{16}$/);
+
+  const failed = await runCore(validRequest({ requestId: 'canary-4' }), {
+    async collect() {
+      return { provenance: { nested: { token: canary } } };
+    },
+  });
+  assert.equal(failed.executionStatus, 'failed');
+  assert.ok(!JSON.stringify(failed.operationError).includes(canary));
+  assert.equal(failed.operationError.context.stage, 'collect');
+  assert.equal(failed.operationError.context.capabilityId, 'collectAccessibility');
+});

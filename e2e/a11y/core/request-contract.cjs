@@ -45,6 +45,41 @@ function parseHttpUrl(value) {
   return { ok: true, origin: url.origin };
 }
 
+const CONFIG_VALUE_MAX_STRING = 200;
+const CONFIG_VALUE_MAX_DEPTH = 4;
+const CONFIG_VALUE_MAX_KEYS = 20;
+
+function validateConfigurationValues(values, add) {
+  const walk = (value, path, depth) => {
+    if (depth > CONFIG_VALUE_MAX_DEPTH) { add(path, 'configuration_value_too_deep'); return; }
+    if (typeof value === 'string') {
+      if (value.length > CONFIG_VALUE_MAX_STRING) add(path, 'configuration_value_too_long');
+      if (/^https?:\/\//i.test(value)) {
+        const parsed = parseHttpUrl(value);
+        if (!parsed.ok) add(path, parsed.code);
+        else {
+          const url = new URL(value);
+          if (url.search || url.hash) add(path, 'configuration_url_has_query_or_fragment');
+        }
+      }
+      return;
+    }
+    if (typeof value === 'number' || typeof value === 'boolean' || value === null) return;
+    if (Array.isArray(value)) { value.forEach((item, index) => walk(item, `${path}[${index}]`, depth + 1)); return; }
+    if (isObject(value)) {
+      const keys = Object.keys(value);
+      if (keys.length > CONFIG_VALUE_MAX_KEYS) add(path, 'configuration_value_too_many_keys');
+      for (const key of keys) {
+        if (/token|secret|password|senha|credential|session|cookie|authorization|api.?key/i.test(key)) add(`${path}.${key}`, 'configuration_value_sensitive_key');
+        else walk(value[key], `${path}.${key}`, depth + 1);
+      }
+      return;
+    }
+    add(path, 'configuration_value_type_invalid');
+  };
+  walk(values, 'configuration.values', 0);
+}
+
 function validateTarget(target, add) {
   if (!isObject(target)) {
     add('target', 'target_missing');
@@ -207,6 +242,7 @@ function validateRequest(request) {
       add('configuration', 'configuration_invalid');
     } else {
       if (config.values !== undefined && !isObject(config.values)) add('configuration.values', 'configuration_values_invalid');
+      else if (isObject(config.values)) validateConfigurationValues(config.values, add);
       for (const key of ['source', 'resolution', 'effectiveConfigRef']) {
         if (config[key] !== undefined && !isNonEmptyString(config[key])) add(`configuration.${key}`, `configuration_${key}_invalid`);
       }

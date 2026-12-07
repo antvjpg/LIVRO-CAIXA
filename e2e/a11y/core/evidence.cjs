@@ -1,7 +1,6 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const path = require('node:path');
 const { isNonEmptyString } = require('./shared.cjs');
 
 const EVIDENCE_STATES = Object.freeze([
@@ -27,32 +26,24 @@ function sha256Hex(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-function normalizeArtifactPath(value) {
-  const unified = String(value).replace(/\\/g, '/');
-  const normalized = path.posix.normalize(unified).replace(/^\.\//, '');
-  if (normalized.startsWith('/') || /^[A-Za-z]:\//.test(normalized) || normalized === '..' || normalized.startsWith('../')) {
-    return path.posix.basename(normalized);
-  }
-  return normalized;
+function createArtifactRef({ path: artifactPath, bytes, mediaType } = {}) {
+  if (!isNonEmptyString(artifactPath)) throw new EvidenceError('invalid_path', 'artifact path must be a non-empty string');
+  const buffer = bytes === undefined ? null : Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), 'utf8');
+  const digest = buffer === null ? null : Object.freeze({ algorithm: 'sha256', value: sha256Hex(buffer) });
+  const artifactId = buffer === null ? `artifact:${crypto.randomUUID()}` : `artifact:${sha256Hex(buffer).slice(0, 16)}`;
+  return Object.freeze({
+    artifactId,
+    mediaType: isNonEmptyString(mediaType) ? mediaType : null,
+    bytes: buffer === null ? null : buffer.length,
+    digest,
+  });
 }
 
-function createArtifactRef({ path: artifactPath, bytes }) {
-  if (!isNonEmptyString(artifactPath)) throw new EvidenceError('invalid_path', 'artifact path must be a non-empty string');
-  const normalized = normalizeArtifactPath(artifactPath);
-  const ref = Object.freeze({
-    id: `artifact:${sha256Hex(Buffer.from(normalized, 'utf8')).slice(0, 16)}`,
-    name: path.posix.basename(normalized),
-  });
-  if (bytes === undefined) {
-    return Object.freeze({ path: normalized, ref, bytes: null, digest: null });
+function toExportableArtifactRef(ref) {
+  if (ref === null || typeof ref !== 'object' || !isNonEmptyString(ref.artifactId)) {
+    throw new EvidenceError('invalid_ref', 'artifact ref must carry an artifactId');
   }
-  const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), 'utf8');
-  return Object.freeze({
-    path: normalized,
-    ref,
-    bytes: buffer.length,
-    digest: Object.freeze({ algorithm: 'sha256', value: sha256Hex(buffer) }),
-  });
+  return Object.freeze({ artifactId: ref.artifactId, digest: ref.digest ?? null });
 }
 
 function classifyEvidence({
@@ -84,5 +75,6 @@ module.exports = {
   EvidenceError,
   sha256Hex,
   createArtifactRef,
+  toExportableArtifactRef,
   classifyEvidence,
 };

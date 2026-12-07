@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const { runCore } = require('../core/core.cjs');
 const { createFakeAdapter } = require('../adapters/fake-adapter.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
-const { toA11yRecord, serializeA11yRecord } = require('../core/record.cjs');
+const { toA11yRecord, serializeA11yRecord, exportA11yRecord } = require('../core/record.cjs');
+const { evaluatePublication, isPublicationApproved } = require('../core/publication-gate.cjs');
+const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
 
 async function buildRecord(requestOverrides, outcome) {
   const request = validRequest(requestOverrides);
@@ -129,4 +131,44 @@ test('record sanitizes sensitive values at the boundary', () => {
   assert.equal(record.operationError.context.password, '[REDACTED]');
   assert.equal(record.operationError.originalCause.apiKey, '[REDACTED]');
   assert.equal(record.operationError.secondary[0].cookie, '[REDACTED]');
+});
+
+test('target projection drops the full URL and hides the reference', () => {
+  const request = validRequest({
+    requestId: 'rec-target',
+    target: {
+      kind: 'page',
+      origin: 'https://example.test',
+      url: 'https://example.test/dashboard?token=CANARY-target&x=1#frag',
+      reference: 'private-reference-value',
+    },
+  });
+  const record = toA11yRecord(request, {
+    requestId: 'rec-target',
+    executionStatus: 'completed',
+    accessibility: null,
+    provenance: null,
+    operationError: null,
+  });
+  const text = JSON.stringify(record);
+  assert.equal(record.target.url, undefined);
+  assert.equal(record.target.route, '/dashboard');
+  assert.ok(!text.includes('CANARY-target'));
+  assert.ok(!text.includes('private-reference-value'));
+  assert.match(record.target.reference, /^ref:[0-9a-f]{16}$/);
+});
+
+test('export requires a sealed publication approval', async () => {
+  const { record } = await buildRecord({ requestId: 'rec-export' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const policyVersion = 'b6/1';
+  const destination = 'internal-report';
+  const sanitized = sanitizeForDestination(record, { purpose: 'publication', destination, classification: 'C0', policyVersion });
+  const authorization = { approvedBy: 'test', approvedAt: '2026-12-07T00:00:00Z', policyVersion, destination };
+  const gate = { sanitized, classification: 'C0', destination, authorization, policyVersion };
+  assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: record })), true);
+  assert.equal(exportA11yRecord(record, gate), serializeA11yRecord(record));
+  assert.throws(
+    () => exportA11yRecord(record, { ...gate, authorization: { ...authorization, approvedBy: '' } }),
+    /publication denied/
+  );
 });

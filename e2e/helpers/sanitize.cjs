@@ -63,4 +63,102 @@ function sanitizeValue(value, options = {}) {
   return walk(value, 0);
 }
 
-module.exports = { sanitizeText, sanitizeValue };
+const POLICY_FIELDS = ['purpose', 'destination', 'classification', 'policyVersion'];
+const SANITIZED = Symbol('sanitized-for-destination');
+const BLOCKED = Symbol('blocked');
+
+function safeKey(key, index) {
+  return /^[A-Za-z0-9_.-]{1,64}$/.test(key) ? key : `field_${index}`;
+}
+
+function policyString(value, maxString) {
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      url.username = '';
+      url.password = '';
+      url.search = '';
+      url.hash = '';
+      return url.origin + url.pathname;
+    } catch {
+      return BLOCKED;
+    }
+  }
+  const text = sanitizeText(value);
+  return text.length > maxString ? BLOCKED : text;
+}
+
+function policyWalk(value, limits, depth, seen) {
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'string') return policyString(value, limits.maxString);
+  if (typeof value === 'number' || typeof value === 'boolean') return value;
+  if (typeof value === 'bigint') return String(value);
+  if (typeof value === 'function' || typeof value === 'symbol') return BLOCKED;
+  if (depth >= limits.maxDepth) return BLOCKED;
+  if (Buffer.isBuffer(value)) return value.length > limits.maxItems * 64 ? BLOCKED : { type: 'Buffer', bytes: value.length };
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? BLOCKED : value.toISOString();
+  if (seen.has(value)) return BLOCKED;
+  seen.add(value);
+  if (value instanceof Error) {
+    const name = policyString(value.name || 'Error', limits.maxString);
+    return name === BLOCKED ? BLOCKED : { name, message: '[REDACTED]' };
+  }
+  if (Array.isArray(value)) {
+    if (value.length > limits.maxItems) return BLOCKED;
+    const out = [];
+    for (const item of value) {
+      const walked = policyWalk(item, limits, depth + 1, seen);
+      if (walked === BLOCKED) return BLOCKED;
+      out.push(walked);
+    }
+    return out;
+  }
+  const keys = Object.keys(value);
+  if (keys.length > limits.maxItems) return BLOCKED;
+  const out = {};
+  keys.forEach((key, index) => {
+    const target = safeKey(key, index);
+    if (SENSITIVE_KEY.test(key) || SENSITIVE_KEY_PART.test(key)) { out[target] = '[REDACTED]'; return; }
+    const walked = policyWalk(value[key], limits, depth + 1, seen);
+    out[target] = walked === BLOCKED ? BLOCKED : walked;
+  });
+  return Object.values(out).includes(BLOCKED) ? BLOCKED : out;
+}
+
+function blockedResult(policy, reason) {
+  return Object.freeze({
+    blocked: true, reason,
+    classification: null,
+    destination: typeof policy.destination === 'string' ? policy.destination : null,
+    purpose: typeof policy.purpose === 'string' ? policy.purpose : null,
+    policyVersion: typeof policy.policyVersion === 'string' ? policy.policyVersion : null,
+    value: null,
+  });
+}
+
+function sanitizeForDestination(value, policy = {}) {
+  for (const field of POLICY_FIELDS) {
+    if (typeof policy[field] !== 'string' || policy[field].trim() === '') {
+      throw new Error(`sanitizeForDestination requires ${field}`);
+    }
+  }
+  if (!/^C[0-5]$/.test(policy.classification)) return blockedResult(policy, 'invalid_classification');
+  if (policy.classification === 'C5') return blockedResult(policy, 'unclassified');
+  const walked = policyWalk(value, { maxDepth: 6, maxString: 500, maxItems: 50 }, 0, new WeakSet());
+  if (walked === BLOCKED) return blockedResult(policy, 'limit_cycle_or_unsupported_type');
+  return Object.freeze({
+    blocked: false, reason: null,
+    classification: policy.classification,
+    destination: policy.destination,
+    purpose: policy.purpose,
+    policyVersion: policy.policyVersion,
+    value: walked,
+    [SANITIZED]: true,
+  });
+}
+
+function isSanitizedForDestination(result) {
+  return Boolean(result && result[SANITIZED] === true && result.blocked === false);
+}
+
+module.exports = { sanitizeText, sanitizeValue, sanitizeForDestination, isSanitizedForDestination };

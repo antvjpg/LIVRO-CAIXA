@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const { isObject } = require('./shared.cjs');
 const { normalizeOperationError, errorOperationError } = require('./errors.cjs');
 const { validateRequest } = require('./request-contract.cjs');
@@ -10,6 +11,17 @@ function hasAccessibility(value) {
 
 function normalizeAccessibility(value) {
   return value === undefined ? null : value;
+}
+
+function executionRef(requestId) {
+  if (typeof requestId !== 'string' || requestId === '') return null;
+  return `ref:${crypto.createHash('sha256').update(requestId).digest('hex').slice(0, 16)}`;
+}
+
+function collectedType(collected) {
+  if (collected === null) return 'null';
+  if (Array.isArray(collected)) return 'array';
+  return typeof collected;
 }
 
 function resultBase(requestId) {
@@ -27,7 +39,7 @@ async function runCore(request, capability) {
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'invalidRequest', context: { validationErrors: validation.errors } },
+        { name: 'invalidRequest', context: { stage: 'validation', executionRef: executionRef(requestId), validationErrors: validation.errors } },
         'invalidRequest',
         'request does not satisfy the contract',
         requestId
@@ -42,7 +54,7 @@ async function runCore(request, capability) {
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'invalidCapability', context: { capabilityType: typeof capability } },
+        { name: 'invalidCapability', context: { stage: 'capability', executionRef: executionRef(requestId), capabilityType: typeof capability } },
         'invalidCapability',
         'capability.collect must be a function',
         requestId
@@ -57,7 +69,7 @@ async function runCore(request, capability) {
       accessibility: null,
       provenance: null,
       operationError: normalizeOperationError(
-        { name: 'capabilityIdentityMismatch', context: { declared: request.capability.id, provided: capability.id } },
+        { name: 'capabilityIdentityMismatch', context: { stage: 'capability', executionRef: executionRef(requestId), declared: request.capability.id, provided: capability.id } },
         'capabilityIdentityMismatch',
         'capability.id does not match request.capability.id',
         requestId
@@ -77,6 +89,12 @@ async function runCore(request, capability) {
         operationError: normalizeOperationError(
           {
             name: 'invalidAccessibilityResult',
+            context: {
+              stage: 'collect',
+              executionRef: executionRef(requestId),
+              capabilityId: request.capability.id,
+              errorType: collectedType(collected),
+            },
           },
           'invalidAccessibilityResult',
           'capability.collect must return an object containing accessibility or operationError',

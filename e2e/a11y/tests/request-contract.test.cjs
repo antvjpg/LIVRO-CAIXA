@@ -146,3 +146,18 @@ test('errors are accumulated, not fail-fast', () => {
   assert.ok(result.errors.length > 5);
   assert.equal(new Set(paths(result)).size, result.errors.length);
 });
+
+test('configuration values are validated without echoing their content', () => {
+  const canary = 'CANARY-config-value';
+  const check = (values) => {
+    const result = validateRequest(base({ configuration: { values } }));
+    assert.ok(!JSON.stringify(result).includes(canary));
+    return result.errors.map((e) => e.code);
+  };
+  assert.ok(check({ endpoint: 'https://user:pass@example.test/x' }).includes('url_has_credentials'));
+  assert.ok(check({ endpoint: `https://example.test/x?token=${canary}` }).includes('configuration_url_has_query_or_fragment'));
+  assert.ok(check({ nested: { apiToken: canary } }).includes('configuration_value_sensitive_key'));
+  assert.ok(check({ text: 'x'.repeat(201) }).includes('configuration_value_too_long'));
+  assert.ok(check({ a: { b: { c: { d: { e: 1 } } } } }).includes('configuration_value_too_deep'));
+  assert.ok(check({ fn: undefined }).includes('configuration_value_type_invalid'));
+});
