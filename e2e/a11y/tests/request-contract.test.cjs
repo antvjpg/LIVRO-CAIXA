@@ -25,7 +25,7 @@ test('CI runId and optional fields are accepted', () => {
     target: { kind: 'route', origin: 'https://example.test', reference: '/dashboard', scope: { scopeSelector: 'main' } },
     scenario: { id: 's', description: 'd', interactions: [{ id: 'i1', ref: 'ref-1' }], setupRef: 'setup', teardownRef: 'td', evidenceRef: 'ev' },
     viewport: { width: 1, height: 1, deviceScaleFactor: 1.5, isMobile: true, hasTouch: false, orientation: 'portrait' },
-    profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-1', sessionOwner: 'qa', source: 'provider' },
+    profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-1', sessionOwner: 'qa', source: 'provider', invalidSession: 'fail' },
     configuration: { values: { tags: ['wcag2a'] }, source: 'runner', resolution: 'explicit', effectiveConfigRef: 'cfg-1' },
     theme: { mode: 'custom', ref: 'theme-1' },
     accessibilityScope: { rulesRef: 'rules-1', tags: ['wcag2a'], include: ['#main'], exclude: ['.skip'] },
@@ -105,16 +105,16 @@ test('viewport requires positive integer width and height', () => {
 
 test('authenticated profile requires opt-in and session reference', () => {
   assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'other' } }))), ['profile_mode_invalid']);
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated' } }))), ['authenticated_requires_opt_in', 'authenticated_requires_session_ref', 'authenticated_requires_session_owner', 'authenticated_requires_source']);
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true } }))), ['authenticated_requires_session_ref', 'authenticated_requires_session_owner', 'authenticated_requires_source']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated' } }))), ['authenticated_requires_opt_in', 'authenticated_requires_session_ref', 'authenticated_requires_session_owner', 'authenticated_requires_source', 'authenticated_requires_invalid_session_fail']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true } }))), ['authenticated_requires_session_ref', 'authenticated_requires_session_owner', 'authenticated_requires_source', 'authenticated_requires_invalid_session_fail']);
 });
 
 test('authenticated session context fields are validated when present', () => {
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', invalidSession: 'ignore' } }))), ['invalid_session_policy_not_fail', 'authenticated_requires_session_owner', 'authenticated_requires_source']);
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: '', source: 'provider' } }))), ['profile_sessionOwner_invalid', 'authenticated_requires_session_owner']);
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: 'qa', source: 42 } }))), ['profile_source_invalid', 'authenticated_requires_source']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', invalidSession: 'ignore' } }))), ['invalid_session_policy_not_fail', 'authenticated_requires_session_owner', 'authenticated_requires_source', 'authenticated_requires_invalid_session_fail']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: '', source: 'provider' } }))), ['profile_sessionOwner_invalid', 'authenticated_requires_session_owner', 'authenticated_requires_invalid_session_fail']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: 'qa', source: 42 } }))), ['profile_source_invalid', 'authenticated_requires_source', 'authenticated_requires_invalid_session_fail']);
   assert.equal(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's', sessionOwner: 'qa', source: 'provider', invalidSession: 'fail' } })).ok, true);
-  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's' } }))), ['authenticated_requires_session_owner', 'authenticated_requires_source']);
+  assert.deepEqual(codes(validateRequest(base({ profile: { mode: 'authenticated', optIn: true, sessionRef: 's' } }))), ['authenticated_requires_session_owner', 'authenticated_requires_source', 'authenticated_requires_invalid_session_fail']);
 });
 
 test('capability id is required', () => {

@@ -74,7 +74,7 @@ test('record does not leak configuration, extensions, theme or session reference
       configuration: { values: { secret: 'config-secret' }, source: 'runner' },
       theme: { mode: 'dark' },
       extensions: {},
-      profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-secret', sessionOwner: 'qa', source: 'provider' },
+      profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-secret', sessionOwner: 'qa', source: 'provider', invalidSession: 'fail' },
     },
     { accessibility: null }
   );
