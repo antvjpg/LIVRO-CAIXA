@@ -136,9 +136,12 @@
     document.getElementById('imDataLabel').textContent = 'Data';
     const label = movementKindLabel(kind);
     const verb = investmentMovementEditingId ? 'Atualizar' : 'Registrar';
-    document.getElementById('panelInvestMovementTitle').innerHTML = `${verb} ${label} — ${item ? escapeHTML(item.alias || item.name) : ''} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    const investTitle = `${verb} ${label} — ${item ? (item.alias || item.name) : ''}`.trim();
+    document.getElementById('panelInvestMovementTitle').innerHTML = `${escapeHTML(investTitle)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelInvestMovement').setAttribute('aria-label', investTitle);
     document.getElementById('imSalvar').textContent = `${verb} ${label}`;
     document.getElementById('imValor').readOnly = isCrypto;
+    document.getElementById('imValor').setAttribute('aria-readonly', String(isCrypto));
     document.getElementById('imValor').placeholder = isCrypto ? 'Calculado pela quantidade × cotação' : '0,00';
     document.getElementById('imCryptoQuantityField').style.display = isCrypto ? 'block' : 'none';
     document.getElementById('imCryptoQuoteField').style.display = isCrypto ? 'block' : 'none';
@@ -208,7 +211,9 @@
     document.getElementById('pmDataLabel').textContent = 'Data';
     const label = movementKindLabel(kind);
     const verb = pocketMovementEditingId ? 'Atualizar' : 'Registrar';
-    document.getElementById('panelPocketMovementTitle').innerHTML = `${verb} ${label} — ${item ? escapeHTML(item.name) : ''} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    const pocketTitle = `${verb} ${label} — ${item ? item.name : ''}`.trim();
+    document.getElementById('panelPocketMovementTitle').innerHTML = `${escapeHTML(pocketTitle)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelPocketMovement').setAttribute('aria-label', pocketTitle);
     document.getElementById('pmSalvar').textContent = `${verb} ${label}`;
   }
 

@@ -62,7 +62,7 @@
       const price = Number(points.at(-1)?.price || inv.price || 0);
       return Math.max(0, cryptoValueFromUnits(inv.type, units, price));
     }
-    return Math.max(0, Number(inv.initialValue ?? inv.value ?? 0) + yieldsLog.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + movementDelta(item), 0));
+    return Math.max(0, Number(inv.value ?? 0));
   }
   function dashboardMonthSeries(count = 6) {
     return Array.from({ length: count }, (_, index) => {

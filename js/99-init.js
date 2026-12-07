@@ -415,7 +415,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => document.body.classList.remove('tab-changing'), 240);
     updateNavIndicator(tabName);
     document.getElementById('tabBtnDash')?.classList.toggle('active', tabName === 'dash');
-    document.getElementById('tabBtnDashboard')?.classList.toggle('active', tabName === 'dashboard');
     document.getElementById('tabBtnCaixa')?.classList.toggle('active', tabName === 'caixa');
     document.getElementById('tabBtnInvest')?.classList.toggle('active', tabName === 'invest');
     document.getElementById('tabBtnPockets')?.classList.toggle('active', tabName === 'pockets');
