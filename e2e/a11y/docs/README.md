@@ -13,7 +13,7 @@ Experimental C.O.D.E. Accessibility Audit module. Current scope is minimal Core 
 - `caller.cjs`: `runAlpha02(request, capability)`, thin Caller -> Core -> capability.
 - `adapters/fake-adapter.cjs`: `createFakeAdapter(outcome)`.
 - `tests/`: `node:test` + `node:assert/strict`.
-- `docs/architecture.md`, `docs/alpha-02.md`, `docs/traceability.md`, `docs/b4b/`, `docs/b4c/`, `docs/b4d/`.
+- `docs/architecture.md`, `docs/alpha-02.md`, `docs/traceability.md`, `docs/b4b/`, `docs/b4c/`, `docs/b4d/`, `docs/b6/registro-correcoes.md`.
 - Run: `node --test e2e/a11y/tests/*.test.cjs`.
 - Syntax: `node --check e2e/a11y/core/core.cjs`, `node --check e2e/a11y/caller.cjs`, `node --check e2e/a11y/adapters/fake-adapter.cjs`, `node --test`; `npm run code:syntax` only checks app `.js`, not `.cjs`.
 - Artefatos originais J1/F, checkout axe-core e cópias B4B-OC/B4B-OC-RECOVER vivem fora do repositório (Notion/Termux); os documentos os citam por caminho histórico.
