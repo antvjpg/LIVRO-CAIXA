@@ -437,6 +437,28 @@ test('declared capability id must match the provided capability when it declares
   assert.notEqual(bad.executionStatus, 'PASS');
 });
 
+test('Q3 exception path: provenance alone is failed, accessibility evidence is incomplete', async () => {
+  const provenanceOnly = new Error('prov only');
+  provenanceOnly.provenance = { source: 'fake' };
+  const fromProv = await runCore(validRequest({ requestId: 'exc-prov' }), createFakeAdapter(provenanceOnly));
+  assert.equal(fromProv.executionStatus, 'failed');
+  assert.deepEqual(fromProv.provenance, { source: 'fake' });
+
+  const nullAccessibility = new Error('null accessibility');
+  nullAccessibility.accessibility = null;
+  nullAccessibility.provenance = { source: 'fake' };
+  const fromNull = await runCore(validRequest({ requestId: 'exc-null' }), createFakeAdapter(nullAccessibility));
+  assert.equal(fromNull.executionStatus, 'failed');
+
+  const withEvidence = new Error('evidence');
+  withEvidence.accessibility = { state: 'partial' };
+  const fromEvidence = await runCore(validRequest({ requestId: 'exc-evidence' }), createFakeAdapter(withEvidence));
+  assert.equal(fromEvidence.executionStatus, 'incomplete');
+  assert.deepEqual(fromEvidence.accessibility, { state: 'partial' });
+
+  for (const result of [fromProv, fromNull, fromEvidence]) assert.notEqual(result.executionStatus, 'PASS');
+});
+
 test('core has no direct dependency on Playwright, axe-core, or CDP', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../core/core.cjs'), 'utf8');
 

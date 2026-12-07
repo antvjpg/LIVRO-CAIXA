@@ -103,7 +103,7 @@ async function runCore(request, capability) {
   } catch (error) {
     const evidence = hasAccessibility(error) ? normalizeAccessibility(error.accessibility) : null;
     const provenance = isObject(error) && isObject(error.provenance) ? error.provenance : null;
-    const partial = evidence !== null || provenance !== null;
+    const partial = evidence !== null;
 
     return {
       ...resultBase(requestId),

@@ -157,6 +157,8 @@ function validateProfile(profile, add) {
   if (profile.mode === 'authenticated') {
     if (profile.optIn !== true) add('profile.optIn', 'authenticated_requires_opt_in');
     if (!isNonEmptyString(profile.sessionRef)) add('profile.sessionRef', 'authenticated_requires_session_ref');
+    if (!isNonEmptyString(profile.sessionOwner)) add('profile.sessionOwner', 'authenticated_requires_session_owner');
+    if (!isNonEmptyString(profile.source)) add('profile.source', 'authenticated_requires_source');
   }
   unknownKeys(profile, ['mode', 'optIn', 'sessionRef', 'sessionOwner', 'source', 'invalidSession'], 'profile', add);
 }
