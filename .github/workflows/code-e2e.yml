@@ -20,11 +20,12 @@ jobs:
       CODE_BASE_URL: http://127.0.0.1:8000
       CI: "true"
 
-    # Cache de persistência entre runs na mesma branch com mesmos deps.
+    # Cache de persistência entre runs no MESMO commit/branch e com os mesmos deps.
     # Implementado via steps actions/cache/restore e actions/cache/save.
-    # Chave: branch + hash do package-lock.json + run ID/tentativa.
-    # O cache fica isolado por branch e dependeências; pull requests não restauram
-    # nem salvam estado seletivo.
+    # Chave: branch + SHA + hash do package-lock.json + run ID/tentativa.
+    # O restore usa o prefixo branch + SHA + hash; commit diferente nunca reutiliza
+    # o estado seletivo e força a suíte completa. Pull requests não restauram nem
+    # salvam esse estado.
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -81,9 +82,9 @@ jobs:
           path: |
             e2e/.artifacts/last-run.json
             e2e/.artifacts/last-run-meta.json
-          key: coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-
+            coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-
 
       - name: Decidir modo de execução
         id: decisao
