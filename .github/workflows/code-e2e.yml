@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# Uma run por branch: evita duas execuções disputando o mesmo estado seletivo.
+concurrency:
+  group: code-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   e2e:
     name: Smoke + Movimentações (QA)
@@ -52,6 +57,9 @@ jobs:
       - name: Testes A11Y (contrato, sem browser)
         run: node --test "e2e/a11y/tests/*.test.cjs"
 
+      - name: Cache do C.O.D.E. (decisão e workflow)
+        run: node --test "e2e/scripts/*.test.cjs"
+
       - name: Chromium
         run: npx playwright install --with-deps chromium
 
@@ -82,41 +90,17 @@ jobs:
           path: |
             e2e/.artifacts/last-run.json
             e2e/.artifacts/last-run-meta.json
-          key: coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coded-e2e-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-
+            coded-e2e-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-
 
       - name: Decidir modo de execução
         id: decisao
-        run: |
-          # Utilizar o output do step restore para decidir, se houver cache hit.
-          CACHE_HIT="${{ steps.playwright-cache.outputs.cache-hit || 'false' }}"
-
-          # Verificar se os arquivos de estado existem e são válidos.
-          if [ -s e2e/.artifacts/last-run.json ] && [ -s e2e/.artifacts/last-run-meta.json ]; then
-            # Validar que o metadado pertence à mesma branch e run.
-            META_BRANCH=$(python3 -c "import json; d=json.load(open('e2e/.artifacts/last-run-meta.json')); print(d.get('branch',''))" 2>/dev/null || echo "")
-            META_SHA=$(python3 -c "import json; d=json.load(open('e2e/.artifacts/last-run-meta.json')); print(d.get('sha',''))" 2>/dev/null || echo "")
-            META_RUN=$(python3 -c "import json; d=json.load(open('e2e/.artifacts/last-run-meta.json')); print(d.get('runId',''))" 2>/dev/null || echo "")
-
-            if [ "${META_BRANCH}" = "${{ github.ref}}" ] && [ "${META_SHA}" = "${{ github.sha }}" ] && [ "${META_RUN}" = "${{ github.run_id }}" ]; then
-              # Verificar BLOCKED e FLAKY no metadado
-            BLOCKED=$(python3 -c "import json; d=json.load(open('e2e/.artifacts/last-run-meta.json')); print(d.get('blocked',0))" 2>/dev/null || echo "0")
-            FLAKY=$(python3 -c "import json; d=json.load(open('e2e/.artifacts/last-run-meta.json')); print(d.get('flaky',0))" 2>/dev/null || echo "0")
-
-            if [ "${BLOCKED}" -gt 0 ] || [ "${FLAKY}" -gt 0 ]; then
-              echo "mode=full" >> "$GITHUB_OUTPUT"
-            else
-              echo "mode=last-failed" >> "$GITHUB_OUTPUT"
-            fi
-            else
-              # Branch/SHA/run não conferem — forçar FULL
-              echo "mode=full" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            # Arquivos inexistentes — primeira execução ou cache expirado
-            echo "mode=full" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          CURRENT_REF: ${{ github.ref }}
+          CURRENT_SHA: ${{ github.sha }}
+          LOCK_HASH: ${{ hashFiles('package-lock.json') }}
+        run: node e2e/scripts/cache-decision.cjs
 
       - name: Preparar flags do Playwright
         id: playwright-flags
@@ -176,17 +160,18 @@ jobs:
 
       - name: Salvar estado atual no cache
         if: always() && github.event_name != 'pull_request'
-        run: |
-          # Garantir que os arquivos existem antes de salvar
-          mkdir -p e2e/.artifacts
-          MODE="${{ steps.playwright-flags.outputs.mode || 'UNKNOWN' }}"
-          if [ ! -s e2e/.artifacts/last-run-meta.json ]; then
-            echo "{\"schemaVersion\":\"coded-e2e/last-run-meta/2.0\",\"mode\":\"${MODE}\",\"branch\":\"${{ github.ref }}\",\"sha\":\"${{ github.sha }}\",\"runId\":\"${{ github.run_id }}\",\"timestamp\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\"}" > e2e/.artifacts/last-run-meta.json
-          fi
+        env:
+          MODE: ${{ steps.playwright-flags.outputs.mode || 'UNKNOWN' }}
+          CURRENT_REF: ${{ github.ref }}
+          CURRENT_SHA: ${{ github.sha }}
+          LOCK_HASH: ${{ hashFiles('package-lock.json') }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node e2e/scripts/cache-meta.cjs
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         if: always() && github.event_name != 'pull_request'
         with:
           path: |
             e2e/.artifacts/last-run.json
             e2e/.artifacts/last-run-meta.json
-          key: coded-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coded-e2e-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

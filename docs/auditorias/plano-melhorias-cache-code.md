@@ -1,5 +1,14 @@
 # Plano de melhoria do cache do C.O.D.E. E2E
 
+## Status de execução (2026-12-08)
+
+| Fase | Estado | Evidência |
+|---|---|---|
+| P0 | Implementado | Namespace `coded-e2e-v2`; save e restore com SHA; decisão sem `runId`; metadado regravado sempre (schema 3.0) com complete/reusable/cleanup/contagens; PR fora do cache. |
+| P1 | Implementado | `e2e/scripts/cache-decision.cjs` + 15 testes; `cache-meta.cjs`; teste estático do YAML (4 casos); resumo no `GITHUB_STEP_SUMMARY`. |
+| P2 | Parcial | Reuso só no mesmo SHA (feito); fast lane, análise de impacto e cache de Chromium não adotados. |
+| P3 | Parcial | `concurrency` por branch (feito); documentação em `e2e/README.md` §8 (feito); `workflow_dispatch` já permite `mode=full`; retenção/tamanho do cache pendentes. |
+
 ## Objetivo
 
 Reduzir tempo de execução sem esconder regressões:

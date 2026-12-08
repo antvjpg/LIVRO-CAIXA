@@ -264,3 +264,11 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
    offline/PWA/responsividade no CI.
 5. Validações visuais pendentes dos modais: tema escuro e telas estreitas
    (ver `docs/auditorias/visual/AUDITORIA-VISUAL-MODAIS.md` §10).
+
+## 8. Cache seletivo do C.O.D.E. E2E
+
+- `FULL` é o padrão. `LAST-FAILED` só ocorre no **mesmo SHA**, com metadado íntegro da mesma branch/lockfile, execução completa, cleanup ok e `blocked`/`flaky`/`skipped` zerados.
+- Cache **não é aprovação**: `LAST-FAILED` significa apenas que os testes que falharam passaram de novo.
+- Pull requests nunca restauram nem salvam o estado seletivo.
+- A decisão é testável fora do GitHub: `node --test "e2e/scripts/*.test.cjs"`; no CI, `node e2e/scripts/cache-decision.cjs` publica modo e motivo no resumo da execução.
+- O metadado (`e2e/.artifacts/last-run-meta.json`, schema 3.0) é regravado em toda run por `e2e/scripts/cache-meta.cjs`.
