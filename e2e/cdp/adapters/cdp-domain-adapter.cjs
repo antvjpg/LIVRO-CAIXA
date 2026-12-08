@@ -1,7 +1,8 @@
 'use strict';
 
 /* C.O.D.E. — FASE 2: adaptador de domínios CDP para a prova vertical C.4.
-   Proxies finos para os domínios DOM, CSS, Runtime, Page e Emulation.
+   Proxies finos para os domínios DOM, CSS, Runtime, Page, Emulation,
+   Accessibility e Log.
 
    Contrato:
      - Cada método encaminha os parâmetros para session.send('Domain.method', params);
@@ -86,6 +87,12 @@ function createDomainAdapters(session) {
   const Page = {
     enable: forward('Page', 'enable'),
     navigate: forward('Page', 'navigate'),
+    captureScreenshot: forward('Page', 'captureScreenshot'),
+    captureSnapshot: forward('Page', 'captureSnapshot'),
+    startScreencast: forward('Page', 'startScreencast'),
+    stopScreencast: forward('Page', 'stopScreencast'),
+    screencastFrameAck: forward('Page', 'screencastFrameAck'),
+    screencastFrame: (listener) => subscribe('Page.screencastFrame', listener),
   };
 
   const Emulation = {
@@ -93,7 +100,20 @@ function createDomainAdapters(session) {
     setTouchEmulationEnabled: forward('Emulation', 'setTouchEmulationEnabled'),
   };
 
-  return { DOM, CSS, Runtime, Page, Emulation };
+  /* Árvore de acessibilidade do navegador: dado bruto para o adapter A11Y.
+     Este adaptador não interpreta papéis, nomes nem regras WCAG. */
+  const Accessibility = {
+    enable: forward('Accessibility', 'enable'),
+    getFullAXTree: forward('Accessibility', 'getFullAXTree'),
+    getPartialAXTree: forward('Accessibility', 'getPartialAXTree'),
+  };
+
+  const Log = {
+    enable: forward('Log', 'enable'),
+    entryAdded: (listener) => subscribe('Log.entryAdded', listener),
+  };
+
+  return { DOM, CSS, Runtime, Page, Emulation, Accessibility, Log };
 }
 
 function createPlaywrightBootstrap(session, options) {

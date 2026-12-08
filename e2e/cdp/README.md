@@ -11,11 +11,18 @@ e2e/cdp/
 ├── core/
 │   ├── cdp-session-lifecycle.cjs
 │   ├── cdp-protocol.cjs
-│   └── cdp-client.mjs
+│   ├── cdp-client.mjs
+│   ├── browser-launch.cjs
+│   ├── static-server.cjs
+│   ├── repo-root.cjs
+│   └── qa-session.cjs
+├── tools/
+│   └── app-check.mjs
 ├── tests/
 │   ├── cdp-session.spec.js
 │   ├── cdp-bridge.spec.js
-│   └── cdp-protocol.test.cjs
+│   ├── cdp-protocol.test.cjs
+│   └── qa-session.test.cjs
 └── original/          # cópia histórica congelada; não renomear nem editar
 ```
 
@@ -35,19 +42,37 @@ e2e/cdp/
 - `CDPSession` do Playwright;
 - cliente do `chrome-remote-interface` usado pelos scripts visuais.
 
-API: `validateSession`, `evaluate`, `captureScreenshot` e `startScreencast`. O screencast envia `Page.screencastFrameAck` a cada quadro (sem o ack o navegador para de emitir), faz ack mesmo se o handler falhar, contabiliza falhas e tem `stop()` idempotente. O módulo não grava quadros em disco nem codifica vídeo: o consumidor decide (o ffmpeg do sistema pode codificar os JPEGs em webm/mp4/gif).
+API: `validateSession`, `evaluate`, `captureScreenshot`, `startScreencast`, `waitForEvent`, `collectEvents`, `navigateAndWait`, `setViewport`, `captureSnapshot` e `recordScreencast`. O screencast envia `Page.screencastFrameAck` a cada quadro (sem o ack o navegador para de emitir), faz ack mesmo se o handler falhar, contabiliza falhas e tem `stop()` idempotente. `recordScreencast` grava JPEGs numerados em disco (`maxFrames`, `maxDurationMs`) e devolve estatísticas + arquivos; a codificação de vídeo continua no consumidor (o ffmpeg do sistema pode gerar webm/mp4/gif).
+
+O adaptador Playwright (`adapters/cdp-domain-adapter.cjs`) encaminha os domínios DOM, CSS, Runtime, Page, Emulation, Accessibility e Log.
 
 `core/cdp-client.mjs` é o cliente standalone dos scripts visuais:
 
 - porta CDP: `--port <n>` > `CDP_PORT` > `9222`;
 - app servido: `--url <base>` > `APP_URL` > `http://127.0.0.1:8000`;
-- expõe `connectCdp`, `evalJs`, `screenshotTo` e `startScreencast`.
+- artefatos: `--out <base>` > `ARTIFACTS_DIR` > `<cwd>/e2e/.artifacts`;
+- expõe `connectCdp`, `withCdp`, `evalJs`, `screenshotTo`, `startScreencast`, `recordScreencast`, `waitForEvent`, `collectEvents`, `navigateAndWait`, `setViewport`, `captureSnapshot` e `artifactDir`.
 
 Teste do núcleo (sessão fake, sem navegador):
 
 ```bash
 node --test e2e/cdp/tests/cdp-protocol.test.cjs
 ```
+
+## Validação do app inteiro (Termux)
+
+`tools/app-check.mjs` abre o LIVRO-CAIXA no Chromium real **sem abortar recursos externos** e, por padrão, autentica com a conta QA pela interface real:
+
+```bash
+node e2e/cdp/tools/app-check.mjs              # login QA pela UI + cleanup
+node e2e/cdp/tools/app-check.mjs --sem-login  # somente carregamento anônimo
+node e2e/cdp/tools/app-check.mjs --manter     # não limpa a conta ao final
+```
+
+- Sem `CODE_TEST_EMAIL`/`CODE_TEST_PASSWORD` (ou `e2e/.env.local`), gera identidade efêmera `code-qa-termux-*@livrocaixa.test`; a senha vive apenas em memória.
+- Cleanup: reset do Firestore em `livrocaixa/{uid}` e exclusão da conta Auth **somente** se criada nesta execução.
+- Relatório sanitizado em `e2e/.artifacts/app-check/app-check.json` (sem senha, token ou e-mail completo).
+- Usa Playwright apenas para lançar o Chromium no Termux (`core/browser-launch.cjs`) e a `CDPSession` do Playwright; não abre porta 9222.
 
 ## Preservação histórica
 

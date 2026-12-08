@@ -266,3 +266,9 @@ do usuário e com riscos de cleanup explicitamente aceitos.
 - [ ] Contagens derivadas dos registros
 - [ ] `git status --short` e `git diff` revisados
 - [ ] Commit/push **somente com autorização explícita** do usuário
+
+## 8. Atualização 2026-12-08 — infraestrutura CDP e reavaliação de recursos
+
+- O núcleo CDP compartilhado vive em `e2e/cdp/core/cdp-protocol.cjs` (sessão de baixo nível: `send`/`on`/`off`) e o cliente standalone dos scripts visuais em `e2e/cdp/core/cdp-client.mjs`. Porta CDP: `--port` > `CDP_PORT` > 9222; app: `--url` > `APP_URL` > `http://127.0.0.1:8000`; artefatos: `--out` > `ARTIFACTS_DIR` > `<cwd>/e2e/.artifacts`. Há screencast com ack por quadro e gravação de JPEGs (`recordScreencast`).
+- Reavaliação da seção 1: os recursos externos são abortados pelo **harness** (`Fetch.failRequest`), não por limitação do CDP. Em 08/12/2026, carregando o app real sem bloqueio de rede (Chromium headless + CDP), observou-se `readyState: complete`, nav presente, `firebase` object, `Chart` function, `currentUser` object e `switchTab` function, com apenas avisos benignos (deprecação do Firestore e campo de senha fora de form). Com rede disponível, os recursos carregam; a limitação da seção 6.2 é uma escolha metodológica de isolamento, não impossibilidade do protocolo.
+- Harness de app inteiro: `node e2e/cdp/tools/app-check.mjs` (opcional `--sem-login`/`--manter`) autentica com a conta QA pela UI real via CDP e faz cleanup em camadas; relatório sanitizado em `e2e/.artifacts/app-check/app-check.json`. Sem `CODE_TEST_EMAIL`/`CODE_TEST_PASSWORD`, gera identidade efêmera `code-qa-termux-*@livrocaixa.test` (senha apenas em memória).

@@ -5,12 +5,21 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const {
   validateSession,
   evaluate,
   captureScreenshot,
   startScreencast,
+  waitForEvent,
+  collectEvents,
+  navigateAndWait,
+  setViewport,
+  captureSnapshot,
+  recordScreencast,
 } = require('../core/cdp-protocol.cjs');
 
 function fakeSession({ respostas = {} } = {}) {
@@ -130,4 +139,103 @@ test('startScreencast remove ouvinte quando o start falha', async () => {
   const s = fakeSession({ respostas: { 'Page.startScreencast': new Error('sem permissão') } });
   await assert.rejects(() => startScreencast(s, { onFrame: () => {} }), /sem permissão/);
   assert.equal(s.ouvintes('Page.screencastFrame'), 0);
+});
+
+test('waitForEvent resolve no payload e remove o ouvinte', async () => {
+  const s = fakeSession();
+  const p = waitForEvent(s, 'Page.loadEventFired');
+  s.emitir('Page.loadEventFired', { timestamp: 1 });
+  assert.deepEqual(await p, { timestamp: 1 });
+  assert.equal(s.ouvintes('Page.loadEventFired'), 0);
+});
+
+test('waitForEvent respeita predicate', async () => {
+  const s = fakeSession();
+  const p = waitForEvent(s, 'X', { predicate: (v) => v.ok });
+  s.emitir('X', { ok: false });
+  assert.equal(s.ouvintes('X'), 1);
+  s.emitir('X', { ok: true });
+  assert.deepEqual(await p, { ok: true });
+});
+
+test('waitForEvent rejeita no timeout e limpa', async () => {
+  const s = fakeSession();
+  await assert.rejects(() => waitForEvent(s, 'X', { timeoutMs: 10 }), /timeout/);
+  assert.equal(s.ouvintes('X'), 0);
+});
+
+test('waitForEvent rejeita se o predicate lançar', async () => {
+  const s = fakeSession();
+  const p = waitForEvent(s, 'X', { predicate: () => { throw new Error('predicado'); } });
+  s.emitir('X', {});
+  await assert.rejects(() => p, /predicado/);
+  assert.equal(s.ouvintes('X'), 0);
+});
+
+test('collectEvents acumula e stop é idempotente', () => {
+  const s = fakeSession();
+  const c = collectEvents(s, 'Runtime.consoleAPICalled');
+  s.emitir('Runtime.consoleAPICalled', { a: 1 });
+  s.emitir('Runtime.consoleAPICalled', { a: 2 });
+  assert.equal(c.eventos.length, 2);
+  c.stop();
+  c.stop();
+  assert.equal(s.ouvintes('Runtime.consoleAPICalled'), 0);
+  assert.equal(c.eventos.length, 2);
+});
+
+test('navigateAndWait espera o load e propaga errorText', async () => {
+  const s = fakeSession({ respostas: { 'Page.navigate': {} } });
+  const p = navigateAndWait(s, 'http://app/index.html');
+  s.emitir('Page.loadEventFired', {});
+  await p;
+  assert.deepEqual(s.chamadas[0], {
+    method: 'Page.navigate',
+    params: { url: 'http://app/index.html' },
+  });
+
+  const erro = fakeSession({ respostas: { 'Page.navigate': { errorText: 'ERR_NAME_NOT_RESOLVED' } } });
+  await assert.rejects(
+    () => navigateAndWait(erro, 'http://x', { timeoutMs: 10 }),
+    /ERR_NAME_NOT_RESOLVED/
+  );
+});
+
+test('setViewport valida e encaminha', async () => {
+  const s = fakeSession();
+  await setViewport(s, { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  assert.deepEqual(s.chamadas[0], {
+    method: 'Emulation.setDeviceMetricsOverride',
+    params: { width: 390, height: 844, deviceScaleFactor: 2, mobile: true },
+  });
+  await assert.rejects(() => setViewport(s, { width: 0, height: 844 }), TypeError);
+});
+
+test('captureSnapshot devolve MHTML e falha sem data', async () => {
+  const s = fakeSession({ respostas: { 'Page.captureSnapshot': { data: '<html></html>' } } });
+  assert.equal(await captureSnapshot(s), '<html></html>');
+  const vazio = fakeSession({ respostas: { 'Page.captureSnapshot': {} } });
+  await assert.rejects(() => captureSnapshot(vazio), /sem data/);
+});
+
+test('recordScreencast grava frames, respeita maxFrames e para', async () => {
+  const s = fakeSession();
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-screencast-'));
+  try {
+    const rec = await recordScreencast(s, { outDir, maxFrames: 2 });
+    s.emitir('Page.screencastFrame', { data: Buffer.from('a').toString('base64'), sessionId: 1 });
+    s.emitir('Page.screencastFrame', { data: Buffer.from('b').toString('base64'), sessionId: 2 });
+    s.emitir('Page.screencastFrame', { data: Buffer.from('c').toString('base64'), sessionId: 3 });
+    await tick();
+    assert.deepEqual(rec.arquivos.map((f) => path.basename(f)), ['000001.jpg', '000002.jpg']);
+    assert.equal(fs.readFileSync(rec.arquivos[0], 'utf8'), 'a');
+    const stats = await rec.stop();
+    assert.equal(stats.quadros, 3);
+    assert.equal(stats.arquivos.length, 2);
+    assert.equal(s.chamadas.filter((c) => c.method === 'Page.screencastFrameAck').length, 3);
+    await rec.stop();
+    assert.equal(s.chamadas.filter((c) => c.method === 'Page.stopScreencast').length, 1);
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
 });

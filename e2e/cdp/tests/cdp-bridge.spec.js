@@ -285,10 +285,10 @@ test.describe('C.4 — G3.1-C: contrato do harness R2.5.7 ↔ adaptador Playwrig
     };
   }
 
-  test('expõe os cinco domínios com os métodos exigidos pelo harness R2.5.7 e pelo núcleo R2.5.6', () => {
+  test('expõe os sete domínios com os métodos exigidos pelo harness R2.5.7 e pelo núcleo R2.5.6', () => {
     const adapters = createDomainAdapters(fakeSession(new EventEmitter()));
 
-    expect(Object.keys(adapters).sort(), 'cinco domínios').toEqual(['CSS', 'DOM', 'Emulation', 'Page', 'Runtime']);
+    expect(Object.keys(adapters).sort(), 'sete domínios').toEqual(['Accessibility', 'CSS', 'DOM', 'Emulation', 'Log', 'Page', 'Runtime']);
     for (const [domain, methods] of Object.entries(CONSUMED_SURFACE)) {
       expect(adapters[domain], `domínio ${domain}`).toBeTruthy();
       for (const method of methods) {

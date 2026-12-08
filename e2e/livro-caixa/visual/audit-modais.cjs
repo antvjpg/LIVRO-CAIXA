@@ -18,112 +18,25 @@
 'use strict';
 
 const fs = require('fs');
-const http = require('http');
 const path = require('path');
 
-/* Termux/Android: o Playwright aborta com "Unsupported platform: android" ao
-   resolver o cache de navegadores. Executamos sob 'linux' apenas enquanto o
-   Playwright está ativo e aceitamos um Chromium do sistema via
-   PW_CHROMIUM_EXECUTABLE. Sem a variável e fora do Android, o comportamento é
-   o mesmo de antes. */
-function withPlatform(platform, fn) {
-  const original = process.platform;
-  const aplicar = (valor) => Object.defineProperty(process, 'platform', { value: valor, configurable: true });
-  if (platform !== original) aplicar(platform);
-  const restaurar = () => {
-    if (platform !== original) aplicar(original);
-  };
-  let resultado;
-  try {
-    resultado = fn();
-  } catch (e) {
-    restaurar();
-    throw e;
-  }
-  if (resultado && typeof resultado.then === 'function') return resultado.finally(restaurar);
-  restaurar();
-  return resultado;
-}
-const ANDROID = process.platform === 'android';
-const PLATAFORMA_HOST = ANDROID ? 'linux' : process.platform;
+/* Termux/Android: lançamento do Chromium e servidor estático extraídos para
+   e2e/cdp/core/. */
+const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../cdp/core/browser-launch.cjs');
+const { startStaticServer } = require('../../cdp/core/static-server.cjs');
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
-
-const EXECUTAVEL_CHROMIUM = process.env.PW_CHROMIUM_EXECUTABLE
-  || (ANDROID && fs.existsSync('/data/data/com.termux/files/usr/bin/chromium-browser')
-    ? '/data/data/com.termux/files/usr/bin/chromium-browser'
-    : null);
+const EXECUTAVEL_CHROMIUM = resolveChromiumExecutable();
 
 function arg(nome, fallback) {
   const i = process.argv.indexOf(`--${nome}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
 
-/* Raiz do repositório: marcadores do app (index.html + js/), não a
-   profundidade de __dirname. Permite --root explícito. */
-function acharRaiz(inicio) {
-  let dir = path.resolve(inicio);
-  for (;;) {
-    if (fs.existsSync(path.join(dir, 'index.html')) && fs.existsSync(path.join(dir, 'js'))) return dir;
-    const pai = path.dirname(dir);
-    if (pai === dir) throw new Error('raiz do repositório não encontrada');
-    dir = pai;
-  }
-}
-const ROOT = path.resolve(arg('root', acharRaiz(__dirname)));
+/* Raiz do repositório por marcadores do app, com --root explícito. */
+const { findRepoRoot } = require('../../cdp/core/repo-root.cjs');
+const ROOT = path.resolve(arg('root', findRepoRoot(__dirname)));
 
-/* Servidor HTTP embutido: o script não depende de python nem de processo
-   externo (ambientes de CI/desktop reiniciam processos em background). */
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8',
-};
-
-function servirEstatico() {
-  return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      let rel;
-      try {
-        rel = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-      } catch {
-        res.writeHead(400, { 'content-type': 'text/plain' }).end('bad request');
-        return;
-      }
-      if (rel.endsWith('/')) rel += 'index.html';
-      const file = path.resolve(ROOT, '.' + rel);
-      /* impede escapar da raiz do repositório (../, caminho absoluto ou
-         irmão com o mesmo prefixo de string) */
-      const caminhoRelativo = path.relative(ROOT, file);
-      if (caminhoRelativo.startsWith('..') || path.isAbsolute(caminhoRelativo)) {
-        res.writeHead(403).end('forbidden');
-        return;
-      }
-      fs.readFile(file, (err, data) => {
-        if (err) {
-          res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
-          return;
-        }
-        res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-        res.end(data);
-      });
-    });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      resolve({ server, url: `http://127.0.0.1:${server.address().port}` });
-    });
-  });
-}
+/* Servidor HTTP embutido extraído para e2e/cdp/core/static-server.cjs. */
 
 let OUT_DIR = path.resolve(ROOT, arg('out', 'e2e/livro-caixa/visual/saida'));
 const SHOT_DIR = path.join(OUT_DIR, 'modais');
@@ -336,7 +249,7 @@ async function limpar() {
     console.warn('[visual] falha ao fechar navegador:', e.message);
   }
   try {
-    if (embutido) embutido.server.close();
+    if (embutido) await embutido.close();
   } catch (e) {
     console.warn('[visual] falha ao fechar servidor:', e.message);
   }
@@ -350,13 +263,11 @@ async function principal() {
     if (f.endsWith('.png')) fs.unlinkSync(path.join(SHOT_DIR, f));
   }
   const externo = arg('url', null);
-  embutido = externo ? null : await servirEstatico();
+  embutido = externo ? null : await startStaticServer({ rootDir: ROOT });
   const baseUrl = externo || embutido.url;
   console.log(`[visual] servidor ${externo ? 'externo' : 'embutido'}: ${baseUrl}`);
 
-  browser = await chromium.launch(EXECUTAVEL_CHROMIUM
-    ? { executablePath: EXECUTAVEL_CHROMIUM, args: ['--no-sandbox', '--disable-dev-shm-usage'] }
-    : {});
+  browser = await chromium.launch(launchOptions(EXECUTAVEL_CHROMIUM));
   const context = await browser.newContext({
     viewport: VIEWPORT,
     deviceScaleFactor: 1,

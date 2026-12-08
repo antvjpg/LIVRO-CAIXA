@@ -55,3 +55,32 @@ export async function screenshotTo(session, outDir, name, clip) {
 export function startScreencast(session, options) {
   return protocolo.startScreencast(session, options);
 }
+
+/* Diretório de artefatos independente da localização do script:
+ * --out <base> > ARTIFACTS_DIR > <cwd>/e2e/.artifacts. */
+export function artifactDir(name, argv = process.argv, env = process.env) {
+  const base = arg('out', argv) || env.ARTIFACTS_DIR || path.resolve(process.cwd(), 'e2e/.artifacts');
+  return path.join(base, name);
+}
+
+/* Conecta, executa e fecha sempre (inclusive em erro). */
+export async function withCdp(fn, options = {}) {
+  if (typeof fn !== 'function') throw new TypeError('withCdp: fn deve ser uma função');
+  const client = await connectCdp(options);
+  try {
+    return await fn(client);
+  } finally {
+    try {
+      await client.close();
+    } catch (e) {
+      console.warn('[cdp] falha ao fechar cliente:', e.message);
+    }
+  }
+}
+
+export const waitForEvent = protocolo.waitForEvent;
+export const collectEvents = protocolo.collectEvents;
+export const navigateAndWait = protocolo.navigateAndWait;
+export const setViewport = protocolo.setViewport;
+export const captureSnapshot = protocolo.captureSnapshot;
+export const recordScreencast = protocolo.recordScreencast;

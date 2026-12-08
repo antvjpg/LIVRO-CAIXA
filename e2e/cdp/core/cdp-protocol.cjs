@@ -1,5 +1,8 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
 /* C.O.D.E. CDP — operações de protocolo compartilhadas.
  *
  * Funciona com qualquer sessão que exponha a forma de baixo nível do CDP:
@@ -143,4 +146,158 @@ async function startScreencast(session, options = {}) {
   };
 }
 
-module.exports = { validateSession, evaluate, captureScreenshot, startScreencast };
+/* Espera um evento CDP. Resolve no primeiro payload que casar com predicate
+ * (quando informado) e sempre remove o ouvinte antes de resolver/rejeitar.
+ * timeoutMs <= 0 desabilita o timeout. */
+function waitForEvent(session, event, options = {}) {
+  validateSession(session, 'waitForEvent');
+  if (typeof event !== 'string' || !event) {
+    throw new TypeError('waitForEvent: event deve ser string não vazia');
+  }
+  const { timeoutMs = 10_000, predicate } = options;
+  return new Promise((resolve, reject) => {
+    let timer = null;
+    let encerrado = false;
+    const encerrar = () => {
+      if (encerrado) return false;
+      encerrado = true;
+      if (timer) clearTimeout(timer);
+      removerOuvinte(session, event, ouvinte);
+      return true;
+    };
+    const ouvinte = (payload) => {
+      if (encerrado) return;
+      try {
+        if (predicate && !predicate(payload)) return;
+      } catch (e) {
+        encerrar();
+        reject(e);
+        return;
+      }
+      encerrar();
+      resolve(payload);
+    };
+    session.on(event, ouvinte);
+    if (timeoutMs > 0) {
+      timer = setTimeout(() => {
+        if (encerrar()) {
+          reject(new Error(`waitForEvent: timeout de ${timeoutMs}ms aguardando "${event}"`));
+        }
+      }, timeoutMs);
+      if (timer.unref) timer.unref();
+    }
+  });
+}
+
+/* Acumula eventos em memória até stop(). O array é vivo e o stop é idempotente. */
+function collectEvents(session, event) {
+  validateSession(session, 'collectEvents');
+  const eventos = [];
+  const ouvinte = (payload) => eventos.push(payload);
+  session.on(event, ouvinte);
+  let parado = false;
+  return {
+    eventos,
+    stop() {
+      if (parado) return eventos;
+      parado = true;
+      removerOuvinte(session, event, ouvinte);
+      return eventos;
+    },
+  };
+}
+
+/* Page.navigate + Page.loadEventFired sem corrida (ouvinte antes do navigate). */
+async function navigateAndWait(session, url, options = {}) {
+  validateSession(session, 'navigateAndWait');
+  if (typeof url !== 'string' || !url) {
+    throw new TypeError('navigateAndWait: url deve ser string não vazia');
+  }
+  const carga = waitForEvent(session, 'Page.loadEventFired', options);
+  try {
+    const resposta = await session.send('Page.navigate', { url });
+    if (resposta && resposta.errorText) {
+      throw new Error(`navigateAndWait: ${resposta.errorText}`);
+    }
+    await carga;
+  } catch (e) {
+    /* a espera ainda pendente rejeitaria sozinha no timeout: evita unhandled */
+    carga.catch(() => {});
+    throw e;
+  }
+}
+
+async function setViewport(session, options = {}) {
+  validateSession(session, 'setViewport');
+  const { width, height, deviceScaleFactor = 1, mobile = false } = options;
+  if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) {
+    throw new TypeError('setViewport: width e height devem ser inteiros positivos');
+  }
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor, mobile,
+  });
+}
+
+/* Page.captureSnapshot → string MHTML. */
+async function captureSnapshot(session) {
+  validateSession(session, 'captureSnapshot');
+  const resposta = await session.send('Page.captureSnapshot', { format: 'mhtml' });
+  if (!resposta || typeof resposta.data !== 'string') {
+    throw new Error('captureSnapshot: resposta do navegador sem data');
+  }
+  return resposta.data;
+}
+
+/* Grava os quadros do screencast como JPEGs numerados em outDir.
+ * maxFrames limita o que é escrito (o stream continua sendo ackado);
+ * maxDurationMs encerra a gravação sozinho. stop() é idempotente e devolve
+ * as estatísticas do screencast + os arquivos gravados.
+ * Codificação de vídeo (webm/mp4/gif) fica no consumidor. */
+async function recordScreencast(session, options = {}) {
+  validateSession(session, 'recordScreencast');
+  const { outDir, maxFrames = 0, maxDurationMs = 0, ...opcoes } = options;
+  if (typeof outDir !== 'string' || !outDir) {
+    throw new TypeError('recordScreencast: outDir é obrigatório');
+  }
+  fs.mkdirSync(outDir, { recursive: true });
+  const arquivos = [];
+  const gravacao = await startScreencast(session, {
+    ...opcoes,
+    onFrame: async ({ data }) => {
+      if (maxFrames && arquivos.length >= maxFrames) return;
+      const arquivo = path.join(outDir, String(arquivos.length + 1).padStart(6, '0') + '.jpg');
+      fs.writeFileSync(arquivo, Buffer.from(data, 'base64'));
+      arquivos.push(arquivo);
+    },
+  });
+  let timer = null;
+  if (maxDurationMs > 0) {
+    timer = setTimeout(() => { gravacao.stop().catch(() => {}); }, maxDurationMs);
+    if (timer.unref) timer.unref();
+  }
+  return {
+    estatisticas: gravacao.estatisticas,
+    arquivos,
+    async stop() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      const estatisticas = await gravacao.stop();
+      return { ...estatisticas, arquivos: [...arquivos] };
+    },
+  };
+}
+
+module.exports = {
+  validateSession,
+  evaluate,
+  captureScreenshot,
+  startScreencast,
+  waitForEvent,
+  collectEvents,
+  navigateAndWait,
+  setViewport,
+  captureSnapshot,
+  recordScreencast,
+};

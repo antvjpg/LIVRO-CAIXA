@@ -3,12 +3,9 @@
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222 */
 
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
+import { connectCdp, appBaseUrl, artifactDir, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(__dirname, '../../.artifacts/verify-invest-total-expand');
+const OUT = artifactDir('verify-invest-total-expand');
 const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }

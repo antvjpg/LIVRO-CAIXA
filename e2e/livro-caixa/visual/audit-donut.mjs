@@ -3,12 +3,9 @@
    se o gráfico é criado e se permanece após troca de tema. */
 
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
+import { connectCdp, appBaseUrl, artifactDir, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(__dirname, '../../.artifacts/audit-invest-donut');
+const OUT = artifactDir('audit-invest-donut');
 const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
