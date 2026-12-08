@@ -213,7 +213,7 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
 | Segurança do C.O.D.E. (escopo, propriedade, cleanup, sanitização) | `security` (89, offline) | — | não precisa |
 | Oráculos unitários | `code:oracles` (116) | — | não precisa |
 | Cartões/faturas (estado da fatura, limite, pagamento) | `integracao/cartao-fatura` | `cartao-fatura`, `card` | **sim (CI)** |
-| Movimentações no dashboard | `integracao/movimentacao-dashboard` | `dashboard-movimento` | **sim (CI)** |
+| Movimentações no dashboard | `integracao/mov-dashboard` | `dashboard-movimento` | **sim (CI)** |
 | Caixinhas | `caixinhas` | `pocket`, `money` | **sim (CI)** |
 | Metas (criação, fontes, progresso, edição, exclusão) | `metas` | `goal`, `money` | **sim (CI)** |
 | Investimentos (agrupamento, CRUD, movimentações, rentabilidade, histórico) | `investimentos*` (3 specs) | `investment`, `money` | **sim (CI)** |
