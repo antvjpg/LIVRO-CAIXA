@@ -50,6 +50,46 @@ function makeFakeBin() {
   return dir;
 }
 
+function makePlaywrightPreload() {
+  const dir = makeTemp('pw-preload');
+  const file = path.join(dir, 'preload.cjs');
+  fs.writeFileSync(
+    file,
+    [
+      "const cp = require('node:child_process');",
+      "const fs = require('node:fs');",
+      "const path = require('node:path');",
+      'const original = cp.spawnSync;',
+      'cp.spawnSync = function (command, args, options) {',
+      '  const isPlaywright = command === process.execPath',
+      '    && Array.isArray(args)',
+      "    && args.some((arg) => String(arg).endsWith(path.join('@playwright', 'test', 'cli.js')));",
+      '  if (!isPlaywright) return original.apply(this, arguments);',
+      '  const env = options && options.env ? options.env : process.env;',
+      '  const marker = env.FAKE_PLAYWRIGHT_MARKER;',
+      '  if (marker) {',
+      "    fs.appendFileSync(marker, 'ARGS: playwright ' + args.slice(1).join(' ') + '\\n');",
+      '    const vars = Object.keys(env)',
+      '      .filter((key) => key.startsWith(\'CODE_EXECUTION_\'))',
+      '      .sort()',
+      "      .map((key) => key + '=' + env[key]);",
+      "    fs.appendFileSync(marker, vars.join('\\n') + (vars.length ? '\\n' : ''));",
+      '  }',
+      "  if (env.FAKE_PLAYWRIGHT_ERROR) return { error: new Error('playwright unavailable'), status: null, stdout: null, stderr: null, pid: 1, output: [] };",
+      "  return { status: Number(env.FAKE_PLAYWRIGHT_EXIT || 0), stdout: null, stderr: null, pid: 1, output: [] };",
+      '};',
+      '',
+    ].join('\n')
+  );
+  return file;
+}
+
+let PW_PRELOAD;
+
+function playwrightEnv(fakeDir, extra = {}) {
+  return wrapperEnv(fakeDir, { NODE_OPTIONS: `--require ${PW_PRELOAD}`, ...extra });
+}
+
 function wrapperEnv(fakeDir, extra = {}) {
   const env = { ...process.env };
   for (const key of [
@@ -141,6 +181,7 @@ before(() => {
   if (fs.existsSync(LOCK_PATH)) {
     throw new Error(`lock pré-existente em ${LOCK_PATH} — recuperação manual necessária antes de rodar a suíte`);
   }
+  PW_PRELOAD = makePlaywrightPreload();
 });
 
 after(() => {
@@ -249,7 +290,7 @@ test('modo A: passa args do Playwright, injeta CODE_EXECUTION_* e libera o lock'
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--config', 'playwright.config.cjs', '--project=smoke'],
-    wrapperEnv(fake, { FAKE_NPX_MARKER: npxMarker, FAKE_NODE_MARKER: nodeMarker })
+    playwrightEnv(fake, { FAKE_PLAYWRIGHT_MARKER: npxMarker, FAKE_NODE_MARKER: nodeMarker })
   );
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /runId=local-/);
@@ -268,9 +309,9 @@ test('modo A: falha do Playwright com --code-report-on-failure executa diagnóst
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--code-report', '--code-report-strict', '--code-report-on-failure'],
-    wrapperEnv(fake, {
-      FAKE_NPX_MARKER: npxMarker,
-      FAKE_NPX_EXIT: '3',
+    playwrightEnv(fake, {
+      FAKE_PLAYWRIGHT_MARKER: npxMarker,
+      FAKE_PLAYWRIGHT_EXIT: '3',
       FAKE_NODE_MARKER: nodeMarker,
       FAKE_NODE_EXIT: '5',
     })
@@ -291,7 +332,7 @@ test('modo A: falha do Playwright sem onFailure não executa diagnósticos', () 
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--code-report', '--code-report-strict'],
-    wrapperEnv(fake, { FAKE_NPX_EXIT: '3', FAKE_NODE_MARKER: nodeMarker })
+    playwrightEnv(fake, { FAKE_PLAYWRIGHT_EXIT: '3', FAKE_NODE_MARKER: nodeMarker })
   );
   assert.equal(res.status, 3, res.stderr);
   assert.ok(!fs.existsSync(nodeMarker), 'diagnósticos não devem rodar sem onFailure nem exit 0');
@@ -300,7 +341,7 @@ test('modo A: falha do Playwright sem onFailure não executa diagnósticos', () 
 test('modo A: sucesso sem flags de relatório não executa o gerador', () => {
   const fake = makeFakeBin();
   const nodeMarker = path.join(fake, 'node.marker');
-  const res = runWrapper([], wrapperEnv(fake, { FAKE_NODE_MARKER: nodeMarker }));
+  const res = runWrapper([], playwrightEnv(fake, { FAKE_NODE_MARKER: nodeMarker }));
   assert.equal(res.status, 0, res.stderr);
   assert.ok(!fs.existsSync(nodeMarker));
 });
@@ -310,7 +351,7 @@ test('modo A: --code-report sozinho gera uma invocação sem --strict', () => {
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--code-report'],
-    wrapperEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
+    playwrightEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
   );
   assert.equal(res.status, 0, res.stderr);
   const lines = fs
@@ -325,7 +366,7 @@ test('modo A: --code-report-strict sozinho gera uma invocação com --strict', (
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--code-report-strict'],
-    wrapperEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
+    playwrightEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
   );
   assert.equal(res.status, 0, res.stderr);
   const lines = fs
@@ -340,7 +381,7 @@ test('modo A: --code-report e --code-report-strict juntos geram uma única invoc
   const nodeMarker = path.join(fake, 'node.marker');
   const res = runWrapper(
     ['--code-report', '--code-report-strict'],
-    wrapperEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
+    playwrightEnv(fake, { FAKE_NODE_MARKER: nodeMarker })
   );
   assert.equal(res.status, 0, res.stderr);
   const lines = fs
@@ -354,7 +395,7 @@ test('modo A: exit do diagnóstico propaga quando o Playwright passou', () => {
   const fake = makeFakeBin();
   const res = runWrapper(
     ['--code-report'],
-    wrapperEnv(fake, { FAKE_NODE_MARKER: path.join(fake, 'node.marker'), FAKE_NODE_EXIT: '2' })
+    playwrightEnv(fake, { FAKE_NODE_MARKER: path.join(fake, 'node.marker'), FAKE_NODE_EXIT: '2' })
   );
   assert.equal(res.status, 2, res.stderr);
 });
@@ -363,9 +404,9 @@ test('modo A: exit do Playwright tem precedência sobre o do diagnóstico', () =
   const fake = makeFakeBin();
   const res = runWrapper(
     ['--code-report', '--code-report-on-failure'],
-    wrapperEnv(fake, {
-      FAKE_NPX_MARKER: path.join(fake, 'npx.marker'),
-      FAKE_NPX_EXIT: '7',
+    playwrightEnv(fake, {
+      FAKE_PLAYWRIGHT_MARKER: path.join(fake, 'npx.marker'),
+      FAKE_PLAYWRIGHT_EXIT: '7',
       FAKE_NODE_MARKER: path.join(fake, 'node.marker'),
       FAKE_NODE_EXIT: '2',
     })
@@ -373,9 +414,8 @@ test('modo A: exit do Playwright tem precedência sobre o do diagnóstico', () =
   assert.equal(res.status, 7, res.stderr);
 });
 
-test('modo A: npx indisponível resulta em exit 127', () => {
-  const empty = makeTemp('empty-path');
-  const res = runWrapper([], wrapperEnv(null, { PATH: empty }));
+test('modo A: erro ao iniciar o CLI do Playwright resulta em exit 127', () => {
+  const res = runWrapper([], playwrightEnv(makeFakeBin(), { FAKE_PLAYWRIGHT_ERROR: '1' }));
   assert.equal(res.status, 127);
 });
 
