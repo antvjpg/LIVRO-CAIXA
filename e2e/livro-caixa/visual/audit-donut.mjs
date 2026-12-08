@@ -2,35 +2,20 @@
    Verifica se o canvas existe, se o Chart.js está disponível,
    se o gráfico é criado e se permanece após troca de tema. */
 
-import CDP from 'chrome-remote-interface';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../../.artifacts/audit-invest-donut');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-async function evalJS(Runtime, expression) {
-  const { result, exceptionDetails } = await Runtime.evaluate({
-    expression, returnByValue: true, awaitPromise: true,
-  });
-  if (exceptionDetails) return { error: exceptionDetails.exception?.description || exceptionDetails.text };
-  return { value: result.value };
-}
-
-async function screenshot(Page, name) {
-  const { data } = await Page.captureScreenshot({ format: 'png' });
-  const file = path.join(OUT, name + '.png');
-  fs.writeFileSync(file, Buffer.from(data, 'base64'));
-  console.log('  shot:', file);
-}
-
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime } = client;
 
   await Page.enable();
@@ -56,10 +41,10 @@ async function main() {
     if (typeof render === "function") render();
   `, awaitPromise: true });
   await sleep(1500);
-  await screenshot(Page, 'audit-01-estado-inicial');
+  await screenshotTo(client, OUT, 'audit-01-estado-inicial');
 
   /* Verifica estado inicial */
-  const r1 = await evalJS(Runtime, `
+  const r1 = await evalJs(client, `
     (() => {
       const canvas = document.getElementById("investTotalDonutChart");
       const box = document.getElementById("investTotalBox");
@@ -83,9 +68,9 @@ async function main() {
   /* Clica no botão Expandir */
   await Runtime.evaluate({ expression: `document.getElementById("btnExpandInvestTotal").click();`, awaitPromise: true });
   await sleep(1000);
-  await screenshot(Page, 'audit-02-após-expandir');
+  await screenshotTo(client, OUT, 'audit-02-após-expandir');
 
-  const r2 = await evalJS(Runtime, `
+  const r2 = await evalJs(client, `
     (() => {
       const canvas = document.getElementById("investTotalDonutChart");
       const box = document.getElementById("investTotalBox");
@@ -109,7 +94,7 @@ async function main() {
     })()
   `);
   console.log("APÓS expandir:", JSON.stringify(r2.value || r2.error));
-  await screenshot(Page, 'audit-03-card-expandido');
+  await screenshotTo(client, OUT, 'audit-03-card-expandido');
 
   /* Troca para tema escuro */
   await Runtime.evaluate({ expression: `
@@ -117,9 +102,9 @@ async function main() {
     if (typeof renderInvestments === "function") renderInvestments();
   `, awaitPromise: true });
   await sleep(1000);
-  await screenshot(Page, 'audit-04-tema-escuro');
+  await screenshotTo(client, OUT, 'audit-04-tema-escuro');
 
-  const r3 = await evalJS(Runtime, `
+  const r3 = await evalJs(client, `
     (() => {
       const canvas = document.getElementById("investTotalDonutChart");
       const box = document.getElementById("investTotalBox");
@@ -140,14 +125,14 @@ async function main() {
     })()
   `);
   console.log("APÓS trocar tema:", JSON.stringify(r3.value || r3.error));
-  await screenshot(Page, 'audit-05-tema-escuro-final');
+  await screenshotTo(client, OUT, 'audit-05-tema-escuro-final');
 
   /* Recolhe e expande novamente */
   await Runtime.evaluate({ expression: `document.getElementById("btnExpandInvestTotal").click();`, awaitPromise: true });
   await sleep(800);
-  await screenshot(Page, 'audit-06-recolhido');
+  await screenshotTo(client, OUT, 'audit-06-recolhido');
 
-  const r4 = await evalJS(Runtime, `
+  const r4 = await evalJs(client, `
     (() => {
       const btn = document.getElementById("btnExpandInvestTotal");
       const box = document.getElementById("investTotalBox");
@@ -164,9 +149,9 @@ async function main() {
 
   await Runtime.evaluate({ expression: `document.getElementById("btnExpandInvestTotal").click();`, awaitPromise: true });
   await sleep(800);
-  await screenshot(Page, 'audit-07-re-expandido');
+  await screenshotTo(client, OUT, 'audit-07-re-expandido');
 
-  const r5 = await evalJS(Runtime, `
+  const r5 = await evalJs(client, `
     (() => {
       const canvas = document.getElementById("investTotalDonutChart");
       const box = document.getElementById("investTotalBox");

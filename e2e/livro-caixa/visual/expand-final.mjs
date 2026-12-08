@@ -1,19 +1,11 @@
 /* Teste final: validar que o card Total investido expande verticalmente */
-import CDP from 'chrome-remote-interface';
+import { connectCdp, appBaseUrl, evalJs } from '../../cdp/core/cdp-client.mjs';
 
-const BASE = 'http://127.0.0.1:8000/index.html?v=final2';
+const BASE = `${appBaseUrl()}/index.html?v=final2`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-async function evalJS(Runtime, expression) {
-  const { result, exceptionDetails } = await Runtime.evaluate({
-    expression, returnByValue: true, awaitPromise: true,
-  });
-  if (exceptionDetails) return { error: exceptionDetails.exception?.description || exceptionDetails.text };
-  return { value: result.value };
-}
-
 async function main() {
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime } = client;
   await Page.enable();
   await Runtime.enable();
@@ -37,7 +29,7 @@ async function main() {
   `, awaitPromise: true });
   await sleep(1500);
 
-  const before = await evalJS(Runtime, `
+  const before = await evalJs(client, `
     (() => {
       const card = document.querySelector("#investBalanceStrip .balance-card.total");
       const box = document.getElementById("investTotalBox");
@@ -56,7 +48,7 @@ async function main() {
   await Runtime.evaluate({ expression: `document.getElementById("btnExpandInvestTotal").click();`, awaitPromise: true });
   await sleep(800);
 
-  const after = await evalJS(Runtime, `
+  const after = await evalJs(client, `
     (() => {
       const card = document.querySelector("#investBalanceStrip .balance-card.total");
       const box = document.getElementById("investTotalBox");

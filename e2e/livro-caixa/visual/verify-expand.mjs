@@ -2,37 +2,20 @@
    Uso: node e2e/livro-caixa/visual/verify-invest-expand.mjs
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222 */
 
-import CDP from 'chrome-remote-interface';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../../.artifacts/verify-invest-expand');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-async function evalJS(Runtime, expression) {
-  try {
-    const { result, exceptionDetails } = await Runtime.evaluate({
-      expression, returnByValue: true, awaitPromise: true,
-    });
-    if (exceptionDetails) return { error: exceptionDetails.exception?.description || exceptionDetails.text };
-    return { value: result.value };
-  } catch (e) { return { error: e.message }; }
-}
-
-async function screenshot(Page, name) {
-  const { data } = await Page.captureScreenshot({ format: 'png' });
-  const file = path.join(OUT, name + '.png');
-  fs.writeFileSync(file, Buffer.from(data, 'base64'));
-  console.log('  shot:', file);
-}
-
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime, Emulation } = client;
 
   await Page.enable();
@@ -65,7 +48,7 @@ async function main() {
     { id: 'cat1', name: 'Investimentos', emoji: '📈' },
   ];
 
-  const r0 = await evalJS(Runtime, `
+  const r0 = await evalJs(client, `
     (() => {
       /* 1. Esconde auth overlay */
       document.getElementById('authOverlay')?.classList.add('hidden');
@@ -99,10 +82,10 @@ async function main() {
   `);
   console.log('1. Bypass auth + render invest:', r0.value || r0.error);
   await sleep(2000);
-  await screenshot(Page, '01-aba-investimentos');
+  await screenshotTo(client, OUT, '01-aba-investimentos');
 
   /* Verifica estrutura da aba investimentos */
-  const r2 = await evalJS(Runtime, `
+  const r2 = await evalJs(client, `
     (() => {
       const container = document.getElementById('investGrid');
       if (!container) return JSON.stringify({ error: 'investGrid-not-found', html: document.body.innerHTML.slice(0, 500) });
@@ -140,7 +123,7 @@ async function main() {
   console.log('2. Estrutura investimentos:', r2.value || r2.error);
 
   /* Testa expansão: clica no primeiro "Ver investimentos" */
-  const r3 = await evalJS(Runtime, `
+  const r3 = await evalJs(client, `
     (() => {
       const btn = document.querySelector('.institution-view-all');
       if (!btn) return 'no-view-all-btn';
@@ -151,10 +134,10 @@ async function main() {
   `);
   console.log('3. Clicar "Ver investimentos":', r3.value || r3.error);
   await sleep(1000);
-  await screenshot(Page, '02-investimentos-expandido');
+  await screenshotTo(client, OUT, '02-investimentos-expandido');
 
   /* Verifica se expandiu */
-  const r4 = await evalJS(Runtime, `
+  const r4 = await evalJs(client, `
     (() => {
       const container = document.getElementById('investGrid');
       if (!container) return JSON.stringify({ error: 'investGrid-not-found' });
@@ -178,7 +161,7 @@ async function main() {
   console.log('4. Após expansão:', r4.value || r4.error);
 
   /* Testa recolhimento: clica "Ver menos" */
-  const r5 = await evalJS(Runtime, `
+  const r5 = await evalJs(client, `
     (() => {
       const btn = document.querySelector('.institution-view-all');
       if (!btn) return 'no-view-all-btn';
@@ -193,7 +176,7 @@ async function main() {
   await sleep(1000);
 
   /* Verifica se recolheu */
-  const r6 = await evalJS(Runtime, `
+  const r6 = await evalJs(client, `
     (() => {
       const container = document.getElementById('investGrid');
       const institutions = container ? container.querySelectorAll('.institution-card') : [];
@@ -207,7 +190,7 @@ async function main() {
   console.log('6. Após recolher:', r6.value || r6.error);
 
   /* Volta para o dashboard e testa o card Invest. */
-  const r7 = await evalJS(Runtime, `
+  const r7 = await evalJs(client, `
     (() => {
       if (typeof window.switchTab === 'function') {
         window.switchTab('dash');
@@ -220,10 +203,10 @@ async function main() {
   `);
   console.log('7. Voltar ao dashboard:', r7.value || r7.error);
   await sleep(1500);
-  await screenshot(Page, '03-dashboard');
+  await screenshotTo(client, OUT, '03-dashboard');
 
   /* Verifica estado inicial do card Invest. */
-  const r8 = await evalJS(Runtime, `
+  const r8 = await evalJs(client, `
     (() => {
       const card = document.querySelector('.invest-summary-card');
       if (!card) return JSON.stringify({ error: 'invest-summary-card-not-found' });
@@ -242,7 +225,7 @@ async function main() {
   console.log('8. Estado inicial card Invest.:', r8.value || r8.error);
 
   /* Clica no card Invest. para expandir */
-  const r9 = await evalJS(Runtime, `
+  const r9 = await evalJs(client, `
     (() => {
       const card = document.querySelector('.invest-summary-card');
       if (!card) return 'no-card';
@@ -252,10 +235,10 @@ async function main() {
   `);
   console.log('9. Clicar card Invest.:', r9.value || r9.error);
   await sleep(1500);
-  await screenshot(Page, '04-dashboard-invest-expandido');
+  await screenshotTo(client, OUT, '04-dashboard-invest-expandido');
 
   /* Verifica se expandiu */
-  const r10 = await evalJS(Runtime, `
+  const r10 = await evalJs(client, `
     (() => {
       const card = document.querySelector('.invest-summary-card');
       if (!card) return JSON.stringify({ error: 'no-card' });
@@ -273,7 +256,7 @@ async function main() {
   console.log('10. Após expandir card Invest.:', r10.value || r10.error);
 
   /* Clica novamente para recolher */
-  const r11 = await evalJS(Runtime, `
+  const r11 = await evalJs(client, `
     (() => {
       const card = document.querySelector('.invest-summary-card');
       if (!card) return 'no-card';
@@ -285,7 +268,7 @@ async function main() {
   await sleep(1000);
 
   /* Verifica se recolheu */
-  const r12 = await evalJS(Runtime, `
+  const r12 = await evalJs(client, `
     (() => {
       const card = document.querySelector('.invest-summary-card');
       if (!card) return JSON.stringify({ error: 'no-card' });

@@ -2,37 +2,20 @@
    Uso: node e2e/livro-caixa/visual/verify-invest-total-expand.mjs
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222 */
 
-import CDP from 'chrome-remote-interface';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../../.artifacts/verify-invest-total-expand');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-async function evalJS(Runtime, expression) {
-  try {
-    const { result, exceptionDetails } = await Runtime.evaluate({
-      expression, returnByValue: true, awaitPromise: true,
-    });
-    if (exceptionDetails) return { error: exceptionDetails.exception?.description || exceptionDetails.text };
-    return { value: result.value };
-  } catch (e) { return { error: e.message }; }
-}
-
-async function screenshot(Page, name) {
-  const { data } = await Page.captureScreenshot({ format: 'png' });
-  const file = path.join(OUT, name + '.png');
-  fs.writeFileSync(file, Buffer.from(data, 'base64'));
-  console.log('  shot:', file);
-}
-
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime, Emulation } = client;
 
   await Page.enable();
@@ -63,7 +46,7 @@ async function main() {
     { id: 'cat1', name: 'Investimentos', emoji: '📈' },
   ];
 
-  const r0 = await evalJS(Runtime, `
+  const r0 = await evalJs(client, `
     (() => {
       document.getElementById('authOverlay')?.classList.add('hidden');
       investments = ${JSON.stringify(mockInvestments)};
@@ -92,9 +75,9 @@ async function main() {
   `);
   console.log('1. Bypass auth + render invest:', r0.value || r0.error);
   await sleep(2000);
-  await screenshot(Page, '01-total-colapsado');
+  await screenshotTo(client, OUT, '01-total-colapsado');
 
-  const r2 = await evalJS(Runtime, `
+  const r2 = await evalJs(client, `
     (() => {
       const box = document.getElementById('investTotalBox');
       const symbol = document.querySelector('#investBalanceStrip .balance-card.total .balance-symbol');
@@ -117,7 +100,7 @@ async function main() {
   `);
   console.log('2. Estado inicial card Total investido:', r2.value || r2.error);
 
-  const r3 = await evalJS(Runtime, `
+  const r3 = await evalJs(client, `
     (() => {
       const symbol = document.querySelector('#investBalanceStrip .balance-card.total .balance-symbol');
       if (!symbol) return 'no-symbol';
@@ -127,9 +110,9 @@ async function main() {
   `);
   console.log('3. Clicar símbolo Total investido:', r3.value || r3.error);
   await sleep(1000);
-  await screenshot(Page, '02-total-expandido');
+  await screenshotTo(client, OUT, '02-total-expandido');
 
-  const r4 = await evalJS(Runtime, `
+  const r4 = await evalJs(client, `
     (() => {
       const box = document.getElementById('investTotalBox');
       const symbol = document.querySelector('#investBalanceStrip .balance-card.total .balance-symbol');
@@ -145,7 +128,7 @@ async function main() {
   `);
   console.log('4. Após expandir:', r4.value || r4.error);
 
-  const r5 = await evalJS(Runtime, `
+  const r5 = await evalJs(client, `
     (() => {
       const symbol = document.querySelector('#investBalanceStrip .balance-card.total .balance-symbol');
       if (!symbol) return 'no-symbol';
@@ -155,9 +138,9 @@ async function main() {
   `);
   console.log('5. Clicar novamente (recolher):', r5.value || r5.error);
   await sleep(1000);
-  await screenshot(Page, '03-total-recolhido');
+  await screenshotTo(client, OUT, '03-total-recolhido');
 
-  const r6 = await evalJS(Runtime, `
+  const r6 = await evalJs(client, `
     (() => {
       const box = document.getElementById('investTotalBox');
       const symbol = document.querySelector('#investBalanceStrip .balance-card.total .balance-symbol');

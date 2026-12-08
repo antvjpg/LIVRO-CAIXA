@@ -22,24 +22,54 @@ const http = require('http');
 const path = require('path');
 
 /* Termux/Android: o Playwright aborta com "Unsupported platform: android" ao
-   resolver o cache de navegadores. Declaramos 'linux' antes de carregá-lo e
-   aceitamos um Chromium do sistema via PW_CHROMIUM_EXECUTABLE. Sem a variável
-   e fora do Android, o comportamento é o mesmo de antes. */
+   resolver o cache de navegadores. Executamos sob 'linux' apenas enquanto o
+   Playwright está ativo e aceitamos um Chromium do sistema via
+   PW_CHROMIUM_EXECUTABLE. Sem a variável e fora do Android, o comportamento é
+   o mesmo de antes. */
+function withPlatform(platform, fn) {
+  const original = process.platform;
+  const aplicar = (valor) => Object.defineProperty(process, 'platform', { value: valor, configurable: true });
+  if (platform !== original) aplicar(platform);
+  const restaurar = () => {
+    if (platform !== original) aplicar(original);
+  };
+  let resultado;
+  try {
+    resultado = fn();
+  } catch (e) {
+    restaurar();
+    throw e;
+  }
+  if (resultado && typeof resultado.then === 'function') return resultado.finally(restaurar);
+  restaurar();
+  return resultado;
+}
 const ANDROID = process.platform === 'android';
-if (ANDROID) Object.defineProperty(process, 'platform', { value: 'linux' });
-const { chromium } = require('@playwright/test');
+const PLATAFORMA_HOST = ANDROID ? 'linux' : process.platform;
+const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 
 const EXECUTAVEL_CHROMIUM = process.env.PW_CHROMIUM_EXECUTABLE
   || (ANDROID && fs.existsSync('/data/data/com.termux/files/usr/bin/chromium-browser')
     ? '/data/data/com.termux/files/usr/bin/chromium-browser'
     : null);
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-
 function arg(nome, fallback) {
   const i = process.argv.indexOf(`--${nome}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
+
+/* Raiz do repositório: marcadores do app (index.html + js/), não a
+   profundidade de __dirname. Permite --root explícito. */
+function acharRaiz(inicio) {
+  let dir = path.resolve(inicio);
+  for (;;) {
+    if (fs.existsSync(path.join(dir, 'index.html')) && fs.existsSync(path.join(dir, 'js'))) return dir;
+    const pai = path.dirname(dir);
+    if (pai === dir) throw new Error('raiz do repositório não encontrada');
+    dir = pai;
+  }
+}
+const ROOT = path.resolve(arg('root', acharRaiz(__dirname)));
 
 /* Servidor HTTP embutido: o script não depende de python nem de processo
    externo (ambientes de CI/desktop reiniciam processos em background). */
@@ -63,12 +93,19 @@ const MIME = {
 function servirEstatico() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
-      const url = new URL(req.url, 'http://127.0.0.1');
-      let rel = decodeURIComponent(url.pathname);
+      let rel;
+      try {
+        rel = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+      } catch {
+        res.writeHead(400, { 'content-type': 'text/plain' }).end('bad request');
+        return;
+      }
       if (rel.endsWith('/')) rel += 'index.html';
       const file = path.resolve(ROOT, '.' + rel);
-      /* impede escapar da raiz do repositório */
-      if (!file.startsWith(ROOT)) {
+      /* impede escapar da raiz do repositório (../, caminho absoluto ou
+         irmão com o mesmo prefixo de string) */
+      const caminhoRelativo = path.relative(ROOT, file);
+      if (caminhoRelativo.startsWith('..') || path.isAbsolute(caminhoRelativo)) {
         res.writeHead(403).end('forbidden');
         return;
       }
@@ -290,7 +327,22 @@ async function medir(page, id) {
   }, id);
 }
 
-(async () => {
+let browser = null;
+let embutido = null;
+async function limpar() {
+  try {
+    if (browser) await browser.close();
+  } catch (e) {
+    console.warn('[visual] falha ao fechar navegador:', e.message);
+  }
+  try {
+    if (embutido) embutido.server.close();
+  } catch (e) {
+    console.warn('[visual] falha ao fechar servidor:', e.message);
+  }
+}
+
+async function principal() {
   fs.mkdirSync(SHOT_DIR, { recursive: true });
   /* Remove capturas da execução anterior: painel bloqueado não gera print, e
      um PNG órfão faria o relatório mostrar um estado que não existe mais. */
@@ -298,11 +350,11 @@ async function medir(page, id) {
     if (f.endsWith('.png')) fs.unlinkSync(path.join(SHOT_DIR, f));
   }
   const externo = arg('url', null);
-  const embutido = externo ? null : await servirEstatico();
+  embutido = externo ? null : await servirEstatico();
   const baseUrl = externo || embutido.url;
   console.log(`[visual] servidor ${externo ? 'externo' : 'embutido'}: ${baseUrl}`);
 
-  const browser = await chromium.launch(EXECUTAVEL_CHROMIUM
+  browser = await chromium.launch(EXECUTAVEL_CHROMIUM
     ? { executablePath: EXECUTAVEL_CHROMIUM, args: ['--no-sandbox', '--disable-dev-shm-usage'] }
     : {});
   const context = await browser.newContext({
@@ -485,9 +537,11 @@ async function medir(page, id) {
 
   console.log(`\n[visual] saida: ${path.relative(ROOT, OUT_DIR)}`);
   console.log(`[visual] modais com achados: ${problemas.length}`);
-  await browser.close();
-  if (embutido) embutido.server.close();
-})().catch((e) => {
+  await limpar();
+}
+
+withPlatform(PLATAFORMA_HOST, principal).catch(async (e) => {
   console.error('[visual] falhou:', e.message);
+  await limpar();
   process.exit(1);
 });

@@ -2,20 +2,20 @@
    Uso: node e2e/livro-caixa/visual/audit-categorias.mjs
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222 */
 
-import CDP from 'chrome-remote-interface';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../../.artifacts/audit-categorias');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime, Emulation, Input } = client;
 
   await Page.enable();
@@ -32,10 +32,10 @@ async function main() {
   await sleep(3000); /* espera app inicializar + Firebase */
 
   /* Screenshot 1: estado inicial (dashboard) */
-  await screenshot(client, '01-dashboard');
+  await screenshotTo(client, OUT, '01-dashboard');
 
   /* Abre o perfil para chegar no botão Categorias */
-  const r1 = await evalJS(Runtime, `
+  const r1 = await evalJs(client, `
     (() => {
       const btn = document.querySelector('[data-tab="profile"]') ||
                   document.querySelector('.nav-tab[data-tab="profile"]');
@@ -47,12 +47,12 @@ async function main() {
       return 'no-tab-found: ' + tabs.map(t => t.dataset.tab || t.className).join(', ');
     })()
   `);
-  console.log('nav perfil:', r1);
+  console.log('nav perfil:', r1.error ?? r1.value);
   await sleep(1000);
-  await screenshot(client, '02-perfil');
+  await screenshotTo(client, OUT, '02-perfil');
 
   /* Clica em #btnCategoria */
-  const r2 = await evalJS(Runtime, `
+  const r2 = await evalJs(client, `
     (() => {
       const btn = document.getElementById('btnCategoria');
       if (!btn) return 'btnCategoria-not-found';
@@ -60,14 +60,14 @@ async function main() {
       return 'clicked-categoria';
     })()
   `);
-  console.log('abrir categoria:', r2);
+  console.log('abrir categoria:', r2.error ?? r2.value);
   await sleep(1500);
 
   /* Screenshot 3: modal de categorias aberto */
-  await screenshot(client, '03-modal-categorias');
+  await screenshotTo(client, OUT, '03-modal-categorias');
 
   /* Verifica estrutura interna */
-  const r3 = await evalJS(Runtime, `
+  const r3 = await evalJs(client, `
     (() => {
       const modal = document.getElementById('panelCategoria');
       if (!modal || !modal.classList.contains('open')) return 'modal-not-open';
@@ -96,10 +96,10 @@ async function main() {
       });
     })()
   `);
-  console.log('estrutura:', r3);
+  console.log('estrutura:', r3.error ?? r3.value);
 
   /* Se houver categorias, clica em "+ sub" da primeira para ver o popover */
-  const r4 = await evalJS(Runtime, `
+  const r4 = await evalJs(client, `
     (() => {
       const addBtn = document.querySelector('#catManageList .cat-list-item .action-btn.add');
       if (!addBtn) return 'no-add-btn';
@@ -107,12 +107,12 @@ async function main() {
       return 'clicked-add-sub';
     })()
   `);
-  console.log('popover:', r4);
+  console.log('popover:', r4.error ?? r4.value);
   await sleep(800);
-  await screenshot(client, '04-popover-subcategoria');
+  await screenshotTo(client, OUT, '04-popover-subcategoria');
 
   /* Fecha o popover se existir */
-  await evalJS(Runtime, `
+  await evalJs(client, `
     (() => {
       const cancel = document.querySelector('#subcat-popover button');
       if (cancel) cancel.click();
@@ -121,38 +121,20 @@ async function main() {
   await sleep(500);
 
   /* Screenshot 5: tema escuro (se suportado) */
-  await evalJS(Runtime, `document.body.classList.add('dark-mode')`);
+  await evalJs(client, `document.body.classList.add('dark-mode')`);
   await sleep(500);
-  await screenshot(client, '05-tema-escuro');
-  await evalJS(Runtime, `document.body.classList.remove('dark-mode')`);
+  await screenshotTo(client, OUT, '05-tema-escuro');
+  await evalJs(client, `document.body.classList.remove('dark-mode')`);
 
   /* Screenshot 6: viewport desktop 1280×800 */
   await Emulation.setDeviceMetricsOverride({
     width: 1280, height: 800, deviceScaleFactor: 1, mobile: false,
   });
   await sleep(500);
-  await screenshot(client, '06-desktop');
+  await screenshotTo(client, OUT, '06-desktop');
 
   await client.close();
   console.log('Screenshots em:', OUT);
-}
-
-async function evalJS(Runtime, expression) {
-  try {
-    const { result, exceptionDetails } = await Runtime.evaluate({
-      expression, returnByValue: true, awaitPromise: true,
-    });
-    if (exceptionDetails) return 'ERR: ' + (exceptionDetails.exception?.description || exceptionDetails.text);
-    return result.value;
-  } catch (e) { return 'ERR: ' + e.message; }
-}
-
-async function screenshot(client, name) {
-  const { Page } = client;
-  const { data } = await Page.captureScreenshot({ format: 'png' });
-  const file = path.join(OUT, name + '.png');
-  fs.writeFileSync(file, Buffer.from(data, 'base64'));
-  console.log('shot:', file);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

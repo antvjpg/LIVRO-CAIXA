@@ -2,33 +2,16 @@
    Uso: node e2e/livro-caixa/visual/audit-invest-total-expand.mjs
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222 */
 
-import CDP from 'chrome-remote-interface';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { connectCdp, appBaseUrl, evalJs, screenshotTo } from '../../cdp/core/cdp-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../../.artifacts/audit-invest-total-expand');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-async function evalJS(Runtime, expression) {
-  const { result, exceptionDetails } = await Runtime.evaluate({
-    expression, returnByValue: true, awaitPromise: true,
-  });
-  if (exceptionDetails) return { error: exceptionDetails.exception?.description || exceptionDetails.text };
-  return { value: result.value };
-}
-
-async function screenshot(Page, name, clip) {
-  const params = { format: 'png' };
-  if (clip) params.clip = clip;
-  const { data } = await Page.captureScreenshot(params);
-  const file = path.join(OUT, name + '.png');
-  fs.writeFileSync(file, Buffer.from(data, 'base64'));
-  console.log('  shot:', file);
-}
 
 async function getBoxModel(Runtime, objectId) {
   const { model } = await Runtime.getBoxModel({ objectId });
@@ -37,7 +20,7 @@ async function getBoxModel(Runtime, objectId) {
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime, DOM, Emulation } = client;
 
   await Page.enable();
@@ -65,10 +48,10 @@ async function main() {
     if (typeof render === "function") render();
   `, awaitPromise: true });
   await sleep(2000);
-  await screenshot(Page, 'audit-01-estado-inicial');
+  await screenshotTo(client, OUT, 'audit-01-estado-inicial');
 
   /* Estado inicial do card */
-  const initial = await evalJS(Runtime, `
+  const initial = await evalJs(client, `
     (() => {
       const card = document.querySelector("#investBalanceStrip .balance-card.total");
       const box = document.getElementById("investTotalBox");
@@ -92,17 +75,17 @@ async function main() {
     })()
   `);
   console.log('ESTADO INICIAL:', initial.value || initial.error);
-  await screenshot(Page, 'audit-02-card-inicial');
+  await screenshotTo(client, OUT, 'audit-02-card-inicial');
 
   /* Clica no botao Expandir */
   await Runtime.evaluate({ expression: `
     document.querySelector("#investBalanceStrip .invest-total-expand-btn").click();
   `, awaitPromise: true });
   await sleep(800);
-  await screenshot(Page, 'audit-03-após-clicar-expandir');
+  await screenshotTo(client, OUT, 'audit-03-após-clicar-expandir');
 
   /* Estado após expandir - inclui box model e rect */
-  const after = await evalJS(Runtime, `
+  const after = await evalJs(client, `
     (() => {
       const card = document.querySelector("#investBalanceStrip .balance-card.total");
       const box = document.getElementById("investTotalBox");
@@ -126,14 +109,14 @@ async function main() {
     })()
   `);
   console.log('APÓS EXPANDIR:', after.value || after.error);
-  await screenshot(Page, 'audit-04-card-expandido');
+  await screenshotTo(client, OUT, 'audit-04-card-expandido');
 
   /* Tenta recolher via teclado no simbolo para confirmar simetria */
   await Runtime.evaluate({ expression: `
     document.querySelector("#investBalanceStrip .balance-symbol").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   `, awaitPromise: true });
   await sleep(800);
-  await screenshot(Page, 'audit-05-recolhido-via-teclado');
+  await screenshotTo(client, OUT, 'audit-05-recolhido-via-teclado');
 
   await client.close();
   console.log('\nScreenshots em:', OUT);
