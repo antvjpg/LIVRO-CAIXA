@@ -19,9 +19,10 @@ o adapter A11Y é consumidor futuro e continua bloqueado por decisões e runtime
 | V-P0-06 | Implementado (2026-12-08) | `limpar()` roda em sucesso e falha; execução forçada a falhar saiu com exit 1 e sem processo chromium órfão. |
 | V-P0-02 | Implementado (2026-12-08) | `cdp-session` consolidado em `e2e/cdp/core/cdp-protocol.cjs` + `cdp-client.mjs`; porta `--port`/`CDP_PORT` e URL `--url`/`APP_URL`; 6 scripts visuais migrados; execução real de `audit-categorias.mjs` com Chromium headless: 6 capturas, exit 0. |
 | V-P0-07 | Pendente | — |
-| V-P1-01..07 | Pendente | — |
+| V-P1-01..06 | Pendente | — |
+| V-P1-07 | Implementado (2026-12-08) | `artifactDir()` em `e2e/cdp/core/cdp-client.mjs` (`--out` > `ARTIFACTS_DIR` > `<cwd>/e2e/.artifacts`). |
 | V-P2-01..06 | Pendente | — |
-| V-P2-07 | Núcleo implementado (2026-12-08) | `startScreencast` em `e2e/cdp/core/cdp-protocol.cjs` (ack por quadro, stop idempotente, estatísticas); 12 testes com sessão fake. |
+| V-P2-07 | Implementado (2026-12-08) | Núcleo `startScreencast`/`recordScreencast` em `e2e/cdp/core/cdp-protocol.cjs`; gravação real no Termux: 20 quadros, 0 falhas de ack, 8 JPEGs 390x400; 21 testes no total. Codificação ffmpeg fica no consumidor. |
 
 ## 1. Princípios
 
