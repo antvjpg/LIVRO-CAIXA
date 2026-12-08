@@ -1454,13 +1454,30 @@
       <div class="form-grid">
         <div style="grid-column:1/-1;">
           <label for="crSaldoReal" id="crSaldoRealLabel">Saldo na corretora (quantidade)</label>
-          <input type="number" id="crSaldoReal" step="0.00000001" min="0" placeholder="Ex: 11.95432727" style="max-width:320px">
+          <input type="number" id="crSaldoReal" step="0.00000001" min="0" placeholder="Ex: 11.95432727" style="max-width:320px" aria-describedby="panelCryptoReconcileHint crPreview">
         </div>
         <div style="grid-column: 1 / -1;">
           <div id="crPreview" class="hint" aria-live="polite">Informe o saldo da corretora para ver a prévia do ajuste.</div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
           <button class="primary" id="crConfirmar" style="width:100%">Aplicar ajuste</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelPocketReconcile">
+      <h3 id="panelPocketReconcileTitle">Conciliar com a instituição <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+      <p class="hint" id="panelPocketReconcileHint" style="margin:0 0 12px;"></p>
+      <div class="form-grid">
+        <div style="grid-column:1/-1;">
+          <label for="pxSaldoReal" id="pxSaldoRealLabel">Saldo atual na instituição (R$)</label>
+          <input type="number" id="pxSaldoReal" step="0.01" min="0" placeholder="Ex: 1234.56" style="max-width:320px" aria-describedby="panelPocketReconcileHint pxPreview">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div id="pxPreview" class="hint" aria-live="polite">Informe o saldo da instituição para ver a prévia do ajuste.</div>
+        </div>
+        <div style="grid-column: 1 / -1; margin-top: 8px;">
+          <button class="primary" id="pxConfirmar" style="width:100%">Aplicar ajuste</button>
         </div>
       </div>
     </div>

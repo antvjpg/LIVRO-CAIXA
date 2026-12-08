@@ -38,7 +38,9 @@ function evaluatePublication({ artifact, sanitized, classification, destination,
   if (sanitized.destination !== destination) return deny('destination_mismatch');
   if (classification !== PUBLIC_CLASS) return deny('classification_not_public');
   if (!validAuthorization(authorization, { destination, policyVersion })) return deny('not_authorized');
-  return Object.freeze({ allowed: true, reason: null, destination, classification, policyVersion, [APPROVED]: true });
+  const approval = { allowed: true, reason: null, destination, classification, policyVersion };
+  Object.defineProperty(approval, APPROVED, { value: true, enumerable: false });
+  return Object.freeze(approval);
 }
 
 function isPublicationApproved(value) {

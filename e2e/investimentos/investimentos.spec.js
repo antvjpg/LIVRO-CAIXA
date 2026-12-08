@@ -374,6 +374,7 @@ function skipSemCredencial() {
       `Diferença: +${AJUSTE_BR} ${NAME_USDT} → Rendimento`
     );
 
+    page.once('dialog', (dialog) => dialog.accept());
     await clickGuarded(page, '#crConfirmar');
     await page.waitForFunction(() => !document.querySelector('#panelCryptoReconcile.open'), null, { timeout: 25_000 });
 

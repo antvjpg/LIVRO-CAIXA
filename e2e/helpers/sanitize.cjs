@@ -49,13 +49,18 @@ function sanitizeValue(value, options = {}) {
     seen.add(v);
     if (Array.isArray(v)) return v.slice(0, maxItems).map((item) => walk(item, depth + 1));
     if (v instanceof Error) return { name: v.name, message: walk(v.message, depth + 1) };
+    let keys;
+    try { keys = Object.keys(v); } catch { return '[unreadable]'; }
     const out = {};
     let count = 0;
-    for (const [key, item] of Object.entries(v)) {
-      if (count >= maxItems) { out['…'] = '[items-truncated]'; break; }
+    for (const key of keys) {
+      if (count >= maxItems) { setOwn(out, '…', '[items-truncated]'); break; }
       count += 1;
-      if (SENSITIVE_KEY.test(key) || SENSITIVE_KEY_PART.test(key)) out[key] = '[REDACTED]';
-      else out[key] = walk(item, depth + 1);
+      let item;
+      try { item = v[key]; } catch { setOwn(out, key, '[unreadable]'); continue; }
+      const matchKey = normalizeKeyForMatch(key);
+      if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, key, '[REDACTED]');
+      else setOwn(out, key, walk(item, depth + 1));
     }
     return out;
   }
@@ -66,6 +71,14 @@ function sanitizeValue(value, options = {}) {
 const POLICY_FIELDS = ['purpose', 'destination', 'classification', 'policyVersion'];
 const SANITIZED = Symbol('sanitized-for-destination');
 const BLOCKED = Symbol('blocked');
+
+function normalizeKeyForMatch(key) {
+  return String(key).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '');
+}
+
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+}
 
 function safeKey(key, index) {
   return /^[A-Za-z0-9_.-]{1,64}$/.test(key) ? key : `field_${index}`;
@@ -90,11 +103,12 @@ function policyString(value, maxString) {
 
 function policyWalk(value, limits, depth, seen) {
   if (value === null || value === undefined) return value;
+  if (depth >= limits.maxDepth) return BLOCKED;
   if (typeof value === 'string') return policyString(value, limits.maxString);
-  if (typeof value === 'number' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : BLOCKED;
+  if (typeof value === 'boolean') return value;
   if (typeof value === 'bigint') return String(value);
   if (typeof value === 'function' || typeof value === 'symbol') return BLOCKED;
-  if (depth >= limits.maxDepth) return BLOCKED;
   if (Buffer.isBuffer(value)) return value.length > limits.maxItems * 64 ? BLOCKED : { type: 'Buffer', bytes: value.length };
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? BLOCKED : value.toISOString();
   if (seen.has(value)) return BLOCKED;
@@ -113,16 +127,22 @@ function policyWalk(value, limits, depth, seen) {
     }
     return out;
   }
-  const keys = Object.keys(value);
+  let keys;
+  try { keys = Object.keys(value); } catch { return BLOCKED; }
   if (keys.length > limits.maxItems) return BLOCKED;
   const out = {};
-  keys.forEach((key, index) => {
+  for (let index = 0; index < keys.length; index += 1) {
+    const key = keys[index];
     const target = safeKey(key, index);
-    if (SENSITIVE_KEY.test(key) || SENSITIVE_KEY_PART.test(key)) { out[target] = '[REDACTED]'; return; }
-    const walked = policyWalk(value[key], limits, depth + 1, seen);
-    out[target] = walked === BLOCKED ? BLOCKED : walked;
-  });
-  return Object.values(out).includes(BLOCKED) ? BLOCKED : out;
+    let item;
+    try { item = value[key]; } catch { return BLOCKED; }
+    const matchKey = normalizeKeyForMatch(key);
+    if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) { setOwn(out, target, '[REDACTED]'); continue; }
+    const walked = policyWalk(item, limits, depth + 1, seen);
+    if (walked === BLOCKED) return BLOCKED;
+    setOwn(out, target, walked);
+  }
+  return out;
 }
 
 function blockedResult(policy, reason) {
