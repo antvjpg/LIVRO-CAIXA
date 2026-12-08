@@ -5,7 +5,7 @@
    Porém o Chromium headless SIM funciona no Termux:
      chromium-browser --headless=new --no-sandbox --screenshot=out.png URL
      chromium-browser --headless=new --no-sandbox --remote-debugging-port=9222
-    Para auditoria visual no Termux, usar CDP direto (ver e2e/visual/audit-categorias.mjs)
+    Para auditoria visual no Termux, usar CDP direto (ver e2e/livro-caixa/visual/audit-categorias.mjs)
     em vez de Playwright. Para executar o C.O.D.E. localmente com o Chromium do sistema,
     definir CODE_CHROMIUM_PATH e PLAYWRIGHT_BROWSERS_PATH. */
 const { defineConfig } = require('@playwright/test');
@@ -13,6 +13,7 @@ const { defineConfig } = require('@playwright/test');
 const PORT = Number(process.env.CODE_PORT || 8000);
 const baseURL = process.env.CODE_BASE_URL || `http://127.0.0.1:${PORT}`;
 const isCI = !!process.env.CI;
+const TIMEZONE = process.env.CODE_TIMEZONE || 'America/Sao_Paulo';
 const STATE = 'e2e/.state/qa-session.json';
 
 module.exports = defineConfig({
@@ -45,7 +46,7 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
     locale: 'pt-BR',
-    timezoneId: 'America/Sao_Paulo',
+    timezoneId: TIMEZONE,
   },
   projects: [
     /* 1) provisiona/reusa a sessão QA e grava storageState.
@@ -53,69 +54,71 @@ module.exports = defineConfig({
        requisição de login (e-mail+senha), que não pode ir para artefatos. */
     {
       name: 'setup',
-      testMatch: /auth\/qa\.setup\.js$/,
+      testMatch: /livro-caixa\/auth\/qa\.setup\.js$/,
       use: { trace: 'off', screenshot: 'off', video: 'off' },
     },
     /* 2) suítes que consomem a sessão */
     {
       name: 'smoke',
       dependencies: ['setup'],
-      testMatch: /smoke\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/smoke\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'movimentacoes',
       dependencies: ['setup'],
-      testMatch: /movimentacoes\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/movimentacoes\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'orcamento',
       dependencies: ['setup'],
-      testMatch: /orcamento\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/orcamento\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'lia',
       dependencies: ['setup'],
-      testMatch: /lia\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/lia\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
+      /* Nome do projeto preservado por compatibilidade com scripts existentes.
+         A infraestrutura atual vive em e2e/cdp/; C4 permanece como nome histórico da fase. */
       name: 'c4-cdp',
       dependencies: ['setup'],
       retries: 0,
-      testMatch: /c4\/.*\.spec\.js$/,
+      testMatch: /cdp\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'seguranca',
       dependencies: ['setup'],
-      testMatch: /seguranca\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/seguranca\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'caixinhas',
       dependencies: ['setup'],
-      testMatch: /caixinhas\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/caixinhas\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'metas',
       dependencies: ['setup'],
-      testMatch: /metas\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/metas\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'categorias',
       dependencies: ['setup'],
-      testMatch: /categorias\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/categorias\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
     {
       name: 'investimentos',
       dependencies: ['setup'],
-      testMatch: /investimentos\/.*\.spec\.js$/,
+      testMatch: /livro-caixa\/investimentos\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
   ],

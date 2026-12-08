@@ -1,7 +1,7 @@
 /* C.O.D.E. — sanitização de texto para relatórios/evidências (FASE 12).
    Regra: nenhum artefato gerado pelo C.O.D.E. pode conter e-mail completo,
    senha ou token. Este módulo é puro (sem rede/arquivo) para ser auditável
-   pelos testes em e2e/security/security.test.mjs. */
+   pelos testes em e2e/livro-caixa/security/security.test.mjs. */
 'use strict';
 
 function maskEmailLike(m) {

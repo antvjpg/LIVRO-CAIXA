@@ -12,7 +12,7 @@ nenhuma alteração em código de produção (`index.html`, dados persistidos ou
 > (artefato `code-e2e-evidencias`), gate `--strict` aprovado. No Termux não há
 > `playwright install` (`Unsupported platform: android`), mas o Chromium do
 > sistema + spoof de plataforma habilita inspeção local — usado pelo harness
-> `e2e/visual/audit-modais.cjs`; o caminho validado da suíte completa
+> `e2e/livro-caixa/visual/audit-modais.cjs`; o caminho validado da suíte completa
 > continua sendo CI/PC.
 >
 > Nota: o histórico de runs 1–7 e do ciclo corretivo (até `42397573276`) está
@@ -27,54 +27,24 @@ nenhuma alteração em código de produção (`index.html`, dados persistidos ou
 package.json               scripts code:* + devDependency @playwright/test (só dev)
 playwright.config.cjs      setup → suítes; globalSetup/globalTeardown
 e2e/
-  visual/                  auditoria visual dos modais (harness local, sem CI)
-    audit-modais.cjs       abre cada modal em Chromium, mede tamanho/overflow
-    saida/                 RELATORIO.md + auditoria-modais.json (gerados)
-  auth/qa.setup.js         provisiona sessão QA (signup + logout/login reais) e
-                           grava storageState (só cookies/localStorage)
-  smoke/smoke.spec.js      aplicação operacional + Visão Geral
-  movimentacoes/           banco → entrada → saída → UI × oracle × Firestore → reload
-  caixinhas/               caixinhas (aporte, resgate, progresso)
-  cartoes/                 cartões (cadastro, limites)
-  categorias/              categorias e subcategorias
-  integracao/cartao-fatura.spec.js      cartão/fatura: total, limite, pagamento
-  integracao/movimentacao-dashboard.spec.js  movimentações agregadas no dashboard
-  investimentos/           agrupamento por instituição, CRUD serial, persistência
-  metas/                   metas (criação, fontes, progresso, edição, exclusão)
-  orcamento/               orçamentos por categoria
-  seguranca/               regras do Firestore em produção
-  helpers/
-    identity.js            identidade efêmera da run (gera, mascara, decide exclusão)
-    cleanup.js             cleanup em 2 camadas (Firestore + Auth) → qa-summary.json
-    global-setup.js        1× por run: gera e-mail/senha efêmeros (só em process.env)
-    global-teardown.js     o "finally": roda sempre, nunca derruba a run
-    qa-account.js          login/criação + logout/login reais + ensureUiSession
-                           (refaz a sessão em cada suíte, com trace pausado)
-    firestore-rest.js      REST somente no escopo livrocaixa/{uid} + deleteOwnAccount
-    env.js                 resolução de credenciais + guarda isQaEmail
-    app.cjs, console-watch.cjs  page object e evidência de erros de console
-    sanitize.js            mascarador de e-mail/senha/token para relatórios
-  fixtures/fixtures.js     dados determinísticos (marcadores CODE_TEST_*)
-  fixtures/v20-01-fixtures.js  documentos sintéticos V.20-01 (CODE_V2001_*)
-  oracles/                 cálculo INDEPENDENTE do app + testes unitários (node:test)
-    document.js            oráculo por LINHA do documento (algoritmo distinto)
-    bank.test.mjs, goal.test.mjs, investment.test.mjs, invoice-cycle.test.mjs,
-    oracle.test.mjs, pin-divergence.test.mjs, pin-protection.test.mjs,
-    pocket.test.mjs, receivable.test.mjs, v20-02-*.test.mjs
-  security/security.test.mjs  garantias auditáveis do próprio C.O.D.E.
-  security/v20-02-budget-status.test.mjs, v20-02-prompt-injection.test.mjs,
-    v20-02-contextual-suggestions.test.mjs
-  seeds/reset.cjs          cleanup manual de dados (só Firestore)
-  seeds/cleanup.cjs        cleanup manual completo (Firestore + Auth efêmera)
-  reports/generate-report.cjs  relatório + QA ENVIRONMENT (gitignored)
-  reports/history.jsonl    histórico persistente de runs (gitignored)
-  scripts/list-tests.cjs   listagem de testes no Termux (shim, sem browser)
-  scripts/syntax-check.cjs sintaxe dos módulos js/ (inclui js/domain e js/legacy),
-                           js/data/emoji-catalog.js e sw.js
-                           (index.html é HTML puro desde 208c0eb)
+  livro-caixa/             testes do aplicativo LIVRO-CAIXA
+    auth/                  sessão QA pela UI real
+    smoke/                 aplicação operacional + Visão Geral
+    movimentacoes/         banco, entradas, saídas, saldo e persistência
+    caixinhas/ cartoes/ categorias/ integracao/ investimentos/
+    metas/ orcamento/ seguranca/
+    oracles/               modelos independentes + testes node:test
+    security/              garantias auditáveis do próprio C.O.D.E.
+    visual/                auditoria visual local; saida/ é gerada
+    seeds/                 reset e cleanup manuais
+  cdp/                     harness CDP (C4 é nome histórico; original/ congelado)
+  a11y/                    extensão/harness A11Y
+  helpers/                 identidade, cleanup, app, console e sanitização
+  fixtures/                dados determinísticos
+  scripts/                 listagem e checagem de sintaxe
+  reports/                 relatório e histórico (gitignored)
   .env.example             contrato do fallback manual (opcional)
-worker/test/               testes do Worker (node:test): financial, financial-client,
-                           audit-trail, simple-log, style-layout
+worker/test/               testes do Worker (node:test)
 .github/workflows/code-e2e.yml  CI sem secrets: sintaxe → oracles → segurança →
                                 chromium → suítes → relatório → limpeza → artefatos
 ```
@@ -136,7 +106,7 @@ processos filhos (o wrapper nunca escreve em `GITHUB_ENV`).
   malformados, flag `--code-*` desconhecida, modo B malformado) · `127`
   execução indisponível (ex.: `npx` ausente) · demais valores = código do
   Playwright, do comando ou do diagnóstico.
-- **Testes:** `e2e/security/run-code-wrapper.test.mjs` (37 casos) roda junto em
+- **Testes:** `e2e/livro-caixa/security/run-code-wrapper.test.mjs` (37 casos) roda junto em
   `npm run code:security`.
 
 ## 3. Identidade QA efêmera (autonomia do ambiente)
@@ -257,7 +227,7 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
 1. Termux: o fluxo padrão do Playwright aborta com `Unsupported platform:
    android` (sem `npx playwright install`) — por isso `code:list` usa shim.
    O Chromium do sistema (`chromium-browser`) + spoof de plataforma já
-   habilita execução local em navegador (harness `e2e/visual/audit-modais.cjs`
+   habilita execução local em navegador (harness `e2e/livro-caixa/visual/audit-modais.cjs`
    e sondas), mas o caminho **validado** da suíte completa é CI/PC.
 2. Reset: máximo de 20 páginas × 300 docs (6.000) por coleção; estourou ⇒ recusa
    ruidosa (nunca reset incompleto silencioso). A recusa carrega a **trilha por
