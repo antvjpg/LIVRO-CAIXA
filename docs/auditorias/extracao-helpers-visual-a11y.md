@@ -1,7 +1,25 @@
 # Extração dos helpers de infraestrutura visual para o A11Y
 
-Status: orientação — nenhum arquivo de código alterado nesta etapa.
+Status: F1/F2 executadas em 2026-12-08; F3 (adapter A11Y) pendente.
 Data: 2026-12-08.
+
+## Status de execução
+
+| Etapa | Estado | Evidência |
+|---|---|---|
+| chromium/launch | Feito | `e2e/cdp/core/browser-launch.cjs` |
+| static-server | Feito | `e2e/cdp/core/static-server.cjs` |
+| repo-root | Feito | `e2e/cdp/core/repo-root.cjs` (descoberta por marcadores) |
+| cdp-session | Feito | `e2e/cdp/core/cdp-protocol.cjs` + `cdp-client.mjs` |
+| readiness | Feito | `e2e/cdp/core/app-readiness.cjs` (condição única; executores CDP e Playwright) |
+| panel-catalog | Feito | `e2e/cdp/core/panel-catalog.cjs` (27 painéis + abridores) |
+| panel-opener | Feito | `e2e/cdp/core/panel-opener.cjs` |
+| visual-measure | Feito | `e2e/cdp/core/visual-measure.cjs` |
+| visual-report | Não extraído | São poucas linhas de `fs` sem segundo consumidor; criar módulo sem reúso contraria a diretriz do projeto. |
+| Migração dos scripts | Feita | `audit-modais.cjs` consome todos os módulos; `app-check.mjs` consome readiness; scripts `visual/c3/*.mjs` usam conexão e URL compartilhadas (`connectCdp`/`appBaseUrl`), validado por execução real de `verificar-paletas.mjs`. |
+| Adapter A11Y | Pendente | `e2e/a11y/adapters/` só tem `fake-adapter.cjs`. |
+| Testes dos helpers | Feito | `e2e/cdp/tests/visual-harness.test.cjs` (6/6) e `cdp-protocol.test.cjs` (21/21). |
+| Validação | Feita | Execução real do `audit-modais` no Termux: mesmos 6 achados + `panelPocketReconcile`. |
 Documento irmão: `docs/auditorias/reaproveitamento-visual-a11y.md`.
 
 ## 1. Objetivo

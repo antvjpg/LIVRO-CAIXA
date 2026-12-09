@@ -24,6 +24,10 @@ const path = require('path');
    e2e/cdp/core/. */
 const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../cdp/core/browser-launch.cjs');
 const { startStaticServer } = require('../../cdp/core/static-server.cjs');
+const { waitForAppPage } = require('../../cdp/core/app-readiness.cjs');
+const { PANELS } = require('../../cdp/core/panel-catalog.cjs');
+const { openPanel } = require('../../cdp/core/panel-opener.cjs');
+const { measurePanel } = require('../../cdp/core/visual-measure.cjs');
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 const EXECUTAVEL_CHROMIUM = resolveChromiumExecutable();
 
@@ -42,203 +46,11 @@ let OUT_DIR = path.resolve(ROOT, arg('out', 'e2e/livro-caixa/visual/saida'));
 const SHOT_DIR = path.join(OUT_DIR, 'modais');
 const VIEWPORT = { width: 1440, height: 900 };
 
-/* Painéis que vivem no index.html (levantados do DOM, não presumidos). */
-const PANELS = [
-  'panelNovo', 'panelBanco', 'panelCategoria', 'panelFiltros', 'panelFeatureProfile',
-  'panelDiagnostico', 'panelTransferencia', 'panelBill', 'panelBillLaunch', 'panelReceivable',
-  'panelBillShare', 'panelCard', 'panelPurchase', 'panelInvest', 'panelPocket',
-  'panelPocketMovement', 'panelInvestMovement', 'panelCryptoReconcile', 'panelExportFormat',
-  'panelEntryHistory', 'panelPaste', 'panelImport', 'panelGoalForm', 'panelAiChat',
-  'panelOcrReview', 'panelCustomPeriod',
-];
+/* Catálogo de painéis e abridores: e2e/cdp/core/panel-catalog.cjs. */
 
-/* Abridores reais do app. Preferi-los à manipulação de classe porque vários
-   painéis só são populados (e às vezes só podem ser abertos) pela função que
-   os abre: openNewEntryModal exige banco, openPurchaseModal exige cartão,
-   btnTransferencia exige dois destinos. Abrir por classe inventaria um estado
-   que o usuário nunca alcança. */
-const ABRIDORES = {
-  panelAiChat: 'openAiChat',
-  panelBanco: 'openBankManagementPanel',
-  panelBill: 'openBillModal',
-  panelCard: 'openCardModal',
-  panelCustomPeriod: 'openCustomPeriodModal',
-  panelDiagnostico: 'openDiagnostics',
-  panelFeatureProfile: 'openFeatureProfile',
-  panelGoalForm: 'openNewGoalModal',
-  panelInvest: 'openNewInvestModal',
-  panelNovo: 'openNewEntryModal',
-  panelPocket: 'openNewPocketModal',
-  panelPurchase: 'openPurchaseModal',
-  panelReceivable: 'openReceivableModal',
-};
+/* Abertura de painéis: e2e/cdp/core/panel-opener.cjs. */
 
-/* Abre o painel. Caminho preferido: função real do app. Fallback: replicar o
-   openModal por classe (js/24-automation-render.js:279), marcado como forçado. */
-async function abrirPainel(page, id) {
-  const funcao = ABRIDORES[id];
-  if (funcao) {
-    const real = await page.evaluate(
-      ({ panelId, fnName }) => {
-        if (typeof window[fnName] !== 'function') return { via: 'sem-funcao' };
-        try {
-          window[fnName]();
-        } catch (e) {
-          return { via: fnName, erro: String(e.message).slice(0, 160) };
-        }
-        const aberto = document.querySelector('.panel.open');
-        const alvo = document.getElementById(panelId);
-        return {
-          via: fnName,
-          abriu: !!alvo && alvo.classList.contains('open'),
-          painelAberto: aberto ? aberto.id : null,
-        };
-      },
-      { panelId: id, fnName: funcao }
-    );
-    if (real.abriu) return { existe: true, via: real.via };
-    return {
-      existe: false,
-      bloqueado: true,
-      via: real.via,
-      motivo: real.erro || (real.painelAberto ? `abriu ${real.painelAberto}` : 'não abriu'),
-    };
-  }
-
-  return page.evaluate((panelId) => {
-    const overlay = document.getElementById('modalOverlay');
-    document.querySelectorAll('.panel.open, .panel').forEach((p) => p.classList.remove('open'));
-    const panel = document.getElementById(panelId);
-    if (!panel) return { existe: false, via: 'ausente' };
-    panel.classList.add('open');
-    if (overlay) overlay.classList.add('open');
-    return { existe: true, via: 'classe-forcada' };
-  }, id);
-}
-
-/* Medições objetivas dentro de um painel aberto. */
-async function medir(page, id) {
-  return page.evaluate((panelId) => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const painel = document.getElementById(panelId);
-    if (!painel) return null;
-    const r = painel.getBoundingClientRect();
-    const visivel = (el) => {
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
-      const b = el.getBoundingClientRect();
-      return b.width > 0 && b.height > 0;
-    };
-
-    const overlay = document.getElementById('modalOverlay');
-    const ocs = overlay ? getComputedStyle(overlay) : null;
-    const pcs = getComputedStyle(painel);
-    const centroX = Math.round(r.x + r.width / 2);
-    const centroY = Math.round(r.y + r.height / 2);
-    const noTopo = document.elementFromPoint(centroX, centroY);
-    const descrever = (el) => el
-      ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : ''}`
-      : null;
-
-    /* Rolagem interna: em painéis com header/rodapé fixos (ex.: metas) quem
-       rola é um filho, não o painel. Medir só o painel esconderia conteúdo
-       inalcançável. */
-    const rolantes = [];
-    for (const el of [painel, ...painel.querySelectorAll('*')]) {
-      const cs = getComputedStyle(el);
-      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
-        rolantes.push({
-          el: descrever(el),
-          scrollH: el.scrollHeight,
-          clientH: el.clientHeight,
-          visivel: Math.round(el.clientHeight),
-        });
-      }
-    }
-
-    /* Controles visíveis + estilos computados: permite comparar a consistência
-       entre campos do mesmo formulário (select vs botão-trigger, por exemplo). */
-    const controles = [...painel.querySelectorAll('input, select, textarea, button')]
-      .filter((el) => {
-        const b = el.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        return b.height > 0 && b.width > 0 && cs.display !== 'none' && !el.classList.contains('modal-close');
-      })
-      .map((el) => {
-        const cs = getComputedStyle(el);
-        const b = el.getBoundingClientRect();
-        return {
-          el: descrever(el),
-          altura: Math.round(b.height),
-          largura: Math.round(b.width),
-          topo: Math.round(b.top),
-          esquerda: Math.round(b.left),
-          raio: cs.borderTopLeftRadius,
-          borda: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`,
-          fundo: cs.backgroundColor,
-          fonte: cs.fontSize,
-          padding: cs.padding,
-        };
-      });
-
-    const foraHorizontal = [];
-    const foraVertical = [];
-    const semAltura = [];
-    const textoIlegivel = [];
-
-    for (const el of painel.querySelectorAll('*')) {
-      if (!visivel(el)) continue;
-      const b = el.getBoundingClientRect();
-      const desc = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}` +
-        `${el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : ''}`;
-      /* tolerância de 1px para arredondamento subpixel */
-      if (b.right > vw + 1 || b.left < -1) {
-        foraHorizontal.push({ el: desc, esquerda: Math.round(b.left), direita: Math.round(b.right) });
-      }
-      if (b.bottom > vh + 1) {
-        foraVertical.push({ el: desc, topo: Math.round(b.top), base: Math.round(b.bottom) });
-      }
-      const interativo = el.matches('button, a, input, select, textarea, [role="button"]');
-      if (interativo && b.height < 1) semAltura.push({ el: desc, largura: Math.round(b.width) });
-      const fs = parseFloat(getComputedStyle(el).fontSize);
-      if (interativo && fs && fs < 11) textoIlegivel.push({ el: desc, fonte: fs });
-    }
-
-    return {
-      painel: {
-        x: Math.round(r.x), y: Math.round(r.y),
-        largura: Math.round(r.width), altura: Math.round(r.height),
-      },
-      /* O modal está de fato apresentado ao usuário? (não basta ter tamanho) */
-      exposto:
-        pcs.display !== 'none' && pcs.visibility !== 'hidden' && Number(pcs.opacity) > 0 &&
-        !!ocs && ocs.display !== 'none' && ocs.visibility !== 'hidden' && Number(ocs.opacity) > 0,
-      overlayEstado: ocs
-        ? { opacity: ocs.opacity, display: ocs.display, visibility: ocs.visibility, zIndex: ocs.zIndex, classe: overlay.className }
-        : null,
-      painelEstado: { display: pcs.display, visibility: pcs.visibility, opacity: pcs.opacity },
-      noTopoNoCentro: descrever(noTopo),
-      centro: { x: centroX, y: centroY },
-      containersRolaveis: rolantes,
-      controles,
-      overflowX: painel.scrollWidth > painel.clientWidth + 1,
-      overflowY: painel.scrollHeight > painel.clientHeight + 1,
-      scrollH: Math.round(painel.scrollHeight),
-      clientH: Math.round(painel.clientHeight),
-      bodyOverflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
-      foraHorizontal: foraHorizontal.slice(0, 8),
-      qtdForaHorizontal: foraHorizontal.length,
-      qtdForaVertical: foraVertical.length,
-      semAltura: semAltura.slice(0, 8),
-      textoIlegivel: textoIlegivel.slice(0, 8),
-      /* conteúdo real? painel sem nenhum texto indica estado vazio */
-      temTexto: (painel.innerText || '').trim().length > 0,
-      qtdCampos: painel.querySelectorAll('input, select, textarea').length,
-      qtdBotoes: painel.querySelectorAll('button, [role="button"]').length,
-    };
-  }, id);
-}
+/* Medições objetivas: e2e/cdp/core/visual-measure.cjs. */
 
 let browser = null;
 let embutido = null;
@@ -290,17 +102,9 @@ async function principal() {
 
   console.log(`[visual] abrindo ${baseUrl}/index.html`);
   await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.querySelectorAll('.panel').length >= 20, null, { timeout: 45_000 });
   /* O init (js/99-init.js) roda DEPOIS do DOM e chama closeAllPanels(); abrir
-     um painel antes disso faz a classe .open ser removida por ele. Esperar o
-     app se declarar pronto (openModal global + body[data-tab]) evita a corrida. */
-  await page
-    .waitForFunction(
-      () => typeof window.openModal === 'function' && !!document.body.dataset.tab,
-      null,
-      { timeout: 45_000 }
-    )
-    .catch(() => console.warn('[visual] aviso: sinal de prontidão não apareceu; seguindo'));
+     um painel antes disso faz a classe .open ser removida por ele. */
+  await waitForAppPage(page).catch((e) => console.warn(`[visual] aviso: ${e.message}; seguindo`));
   await page.waitForTimeout(600);
 
   /* SOMENTE NO NAVEGADOR DE TESTE: esconder overlays de autenticação/sync para
@@ -312,7 +116,7 @@ async function principal() {
   const resultados = [];
   for (const id of PANELS) {
     const antes = errosConsole.length;
-    const aberto = await abrirPainel(page, id);
+    const aberto = await openPanel(page, id);
     if (!aberto.existe) {
       const status = aberto.bloqueado ? 'bloqueado-pelo-app' : 'ausente-no-dom';
       resultados.push({
@@ -344,7 +148,7 @@ async function principal() {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.waitForTimeout(120);
 
-    const m = await medir(page, id);
+    const m = await measurePanel(page, id);
     const arquivo = path.join(SHOT_DIR, `${id}.png`);
     await page.screenshot({ path: arquivo, fullPage: false });
 

@@ -1332,3 +1332,68 @@ Não classificar hipóteses como vulnerabilidades confirmadas.
 ### Princípio final
 
 Não basta provar que cada módulo funciona. É necessário verificar se o LIVRO-CAIXA, como sistema financeiro integrado, produz resultados coerentes em todas as partes que participam de uma mesma operação.
+
+---
+
+## Metodologia complementar de revisão
+
+Referência normativa: `docs/padroes/METODOLOGIA-REVISAO-LIVRO-CAIXA.md`.
+
+A revisão deve cobrir dez eixos, não apenas defeitos:
+
+1. **Correção** — o código faz o que deveria.
+2. **Reutilização** — o que já existe foi reaproveitado antes de criar algo novo.
+3. **Duplicidade** — não há implementações repetidas ou desnecessárias.
+4. **Arquitetura** — a solução respeita as camadas e contratos existentes.
+5. **Organização** — arquivos, funções e responsabilidades estão bem distribuídos.
+6. **Manutenibilidade** — a mudança não cria dependências ocultas ou fragilidade.
+7. **Complexidade** — não há solução mais complexa que o problema exige.
+8. **Compatibilidade** — funciona com as versões e o ambiente do projeto.
+9. **Consistência** — segue os mesmos padrões do restante do aplicativo.
+10. **Comprovação** — há teste, execução e evidência suficiente para a conclusão.
+
+### Gate mínimo de evidência
+
+Para cada achado, separar explicitamente:
+
+- **fato observado:** o que foi visto, medido ou executado;
+- **interpretação:** a análise feita sobre o fato;
+- **hipótese:** suposição ainda não confirmada;
+- **não verificado:** item que deveria ser checado e ainda não foi.
+
+Não classificar hipótese como bug comprovado. Não afirmar que um comportamento foi testado quando apenas o código foi inspecionado.
+
+### Classificação obrigatória
+
+- **Crítico:** compromete segurança, integridade financeira ou funcionamento essencial.
+- **Alto:** compromete funcionalidade ou fluxo relevante.
+- **Médio:** prejudica usabilidade, consistência ou manutenção.
+- **Baixo:** ajuste pontual ou inconsistência de menor impacto.
+- **Atendido:** critério verificado e comprovadamente atendido.
+
+Natureza do achado: bug comprovado, problema identificado, melhoria, risco ou dúvida técnica.
+
+### Regras de encerramento
+
+- Não criar nova implementação sem antes procurar a existente.
+- Não corrigir sintoma sem investigar a causa raiz.
+- Não alterar área não relacionada.
+- Não desfazer commits ou sobrescrever trabalho alheio.
+- Não confundir código implementado com código aprovado.
+- Não apagar ou reescrever documentos históricos; identificar como históricos e registrar retificação.
+- Não converter `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause` ou `secondary` em `PASS`.
+- Manter Notion e GitHub coerentes, registrando divergências em vez de escolher silenciosamente uma das fontes.
+- Decisões que dependem de aprovação humana continuam humanas.
+
+### Checklist de conclusão
+
+- [ ] Funcionalidade compreendida e reproduzida.
+- [ ] Implementação existente procurada e comparada.
+- [ ] Problema reproduzido ou corretamente classificado como não comprovado.
+- [ ] Correção especificada com arquivo, causa e resultado esperado.
+- [ ] Alteração mínima implementada.
+- [ ] Testes pertinentes executados.
+- [ ] Revisão independente realizada quando exigida.
+- [ ] Evidências e limitações registradas.
+- [ ] Documentação e Notion atualizados ou divergência registrada.
+- [ ] Nenhum estado não verificado foi convertido em aprovação.

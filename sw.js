@@ -35,6 +35,7 @@ const APP_SHELL = [
   "./js/domain/card-engine-v3-combined.js",
   "./js/domain/financial-client.js",
   "./js/domain/security-utils.js",
+  "./js/domain/secure-storage.js",
   "./js/domain/diagnostic-log.js",
   "./style/themes.css",
   "./style/base.css",

@@ -1,4 +1,4 @@
-import CDP from 'chrome-remote-interface';
+import { connectCdp, appBaseUrl } from '../../../cdp/core/cdp-client.mjs';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../../../..');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 const HEAD_SHA = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const OUT = path.resolve(__dirname, 'coleta-' + HEAD_SHA.slice(0, 7));
 const CAP = path.join(OUT, 'capturas');
@@ -178,7 +178,7 @@ async function main() {
   let manifest = { meta: { geradoEm: new Date().toISOString(), headSha: HEAD_SHA, publicacaoSha: null, branch: execFileSync('git', ['branch', '--show-current'], { cwd: ROOT, encoding: 'utf8' }).trim(), base: 'http://127.0.0.1:8000/index.html', sourceFiles: sourceFiles() }, capturas: [] };
   try { const old = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')); if (Array.isArray(old.capturas)) manifest = old; } catch (e) {}
   const existing = new Set(manifest.capturas.map(c => c.viewport + '|' + c.tema + '|' + c.tela));
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime } = client;
   await Page.enable();
   await Runtime.enable();

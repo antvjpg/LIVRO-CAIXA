@@ -10,9 +10,9 @@
 
    NÃO modifica fonte do app. Saída: JSON em stdout. */
 
-import CDP from 'chrome-remote-interface';
+import { connectCdp, appBaseUrl } from '../../../cdp/core/cdp-client.mjs';
 
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 
 const THEMES = [
   { name: 'oliva-claro',     modo: 'claro',  temaId: '1', accent: '#5f7a43', paper: '#f7f5ef' },
@@ -38,7 +38,7 @@ async function evalJS(Runtime, expression) {
 }
 
 async function main() {
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime } = client;
   await Page.enable();
   await Runtime.enable();

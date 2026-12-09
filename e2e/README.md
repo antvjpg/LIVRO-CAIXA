@@ -220,7 +220,8 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
 | Orçamentos | `orcamento` | `v20-02-budget-status` | **sim (CI)** |
 | Categorias | `categorias` | — | **sim (CI)** |
 | Cartões (UI) | `cartoes` | `card` | **sim (CI)** |
-| Boletos/contas a pagar, valores a receber, conciliação, notificações | pendente | pendente | — |
+| Valores a receber (criação, reload, status) | `receivables` | `receivable` | **sim (CI)** |
+| Boletos/contas a pagar, conciliação, notificações | pendente | pendente | — |
 
 ## 6. Limitações conhecidas
 

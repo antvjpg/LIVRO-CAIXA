@@ -7,14 +7,14 @@
    Cada captura começa em estado limpo (recarrega index.html).
    Abrange todos os 10 temas: 5 claros + 5 escuros. */
 
-import CDP from 'chrome-remote-interface';
+import { connectCdp, appBaseUrl } from '../../../cdp/core/cdp-client.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, 'evidencias');
-const BASE = 'http://127.0.0.1:8000/index.html';
+const BASE = `${appBaseUrl()}/index.html`;
 const HEAD_SHA = 'ab656b9e7a7d224b4269e598db649fcdce2d41a4';
 /* Commit que publicou as 110 evidências (imagens + manifesto + script). */
 const SHA_PUBLICACAO = 'e172cf40bce2e2eef2ba7db69acea341757747e7';
@@ -405,7 +405,7 @@ async function main() {
     manifestExistente = [];
   }
 
-  const client = await CDP({ port: 9222 });
+  const client = await connectCdp();
   const { Page, Runtime, Emulation } = client;
   await Page.enable();
   await Runtime.enable();

@@ -119,7 +119,8 @@ function buildPushNotificationPlan(options = {}) {
     items.push({
       tag: `recv:${receivable.id || label}:${expected}`,
       title: `A receber ${duePhrase(diff)}: ${label}`,
-      body: [desc, formatBRL(receivable.amount), formatBRDate(expected)].filter(Boolean).join(" · ")
+      body: [desc, formatBRL(receivable.amount), formatBRDate(expected)].filter(Boolean).join(" · "),
+      once: diff < 0
     });
   }
 
@@ -172,14 +173,21 @@ function pruneSentMap(lastSent, today) {
   const result = {};
   for (const tag of Object.keys(source)) {
     const sentOn = source[tag];
-    if (typeof sentOn === "string" && (!cutoff || sentOn >= cutoff)) result[tag] = sentOn;
+    if (typeof sentOn !== "string") continue;
+    /* tags recv: são únicos por (id, vencimento); preserve-os para não
+       renotificar um vencimento antigo após a janela de poda. */
+    if (tag.startsWith("recv:") || !cutoff || sentOn >= cutoff) result[tag] = sentOn;
   }
   return result;
 }
 
 function selectPendingToday(plan, lastSent, today) {
   const sent = lastSent && typeof lastSent === "object" ? lastSent : {};
-  return (Array.isArray(plan) ? plan : []).filter((item) => sent[item.tag] !== today);
+  return (Array.isArray(plan) ? plan : []).filter((item) => {
+    const sentOn = sent[item.tag];
+    if (item.once) return !sentOn;
+    return sentOn !== today;
+  });
 }
 
 module.exports = {

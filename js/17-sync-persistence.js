@@ -1,5 +1,6 @@
 /* LIVRO-CAIXA · js/17-sync-persistence.js — carga, persistência e sincronização (app.js: 1685-2405). Separação por responsabilidade; conteúdo preservado. */
 
+  let lcPersistChain = Promise.resolve();
 
   function setStateArray(name, arr) {
     switch (name) {
@@ -229,7 +230,9 @@ document.body.classList.remove('is-data-loading');
     clearTimeout(saveTimer);
     setSyncDot(true);
     pendingSaveCount++;
-    return commitDiff()
+    const commit = lcPersistChain.then(() => commitDiff());
+    lcPersistChain = commit.catch(() => {});
+    return commit
       .then(() => { setSyncDot(false); })
       .catch(err => { setSyncDot(false); throw err; })
       .finally(() => {

@@ -43,7 +43,7 @@
   }
 
   function sanitizeBackupData(data) {
-    const dropped = { banks: 0, categories: 0, entries: 0, investments: 0, pockets: 0, recurringBills: 0, budgets: 0, cards: 0, purchases: 0 };
+    const dropped = { banks: 0, categories: 0, entries: 0, investments: 0, pockets: 0, recurringBills: 0, receivables: 0, budgets: 0, cards: 0, purchases: 0 };
     const banks = data.banks.filter(b => {
       const ok = b && typeof b === 'object' && typeof b.id === 'string' && b.id && typeof b.name === 'string' && b.name.trim();
       if (!ok) dropped.banks++;
@@ -76,6 +76,26 @@
       return ok;
     });
     const yieldsLog = Array.isArray(data.yieldsLog) ? data.yieldsLog.filter(y => y && typeof y === 'object' && typeof y.id === 'string' && y.id) : [];
+    const receivables = (Array.isArray(data.receivables) ? data.receivables : []).filter(r => {
+      const amount = Number(r?.amount);
+      const registeredAt = String(r?.registeredAt || '').slice(0, 10);
+      const ok = r && typeof r === 'object' && typeof r.id === 'string' && r.id
+        && typeof r.person === 'string' && r.person.trim()
+        && typeof r.desc === 'string' && r.desc.trim()
+        && Number.isFinite(amount) && amount > 0
+        && /^\d{4}-\d{2}-\d{2}$/.test(registeredAt);
+      if (!ok) dropped.receivables++;
+      return ok;
+    }).map(r => ({
+      ...r,
+      person: sanitizeInput(r.person),
+      desc: sanitizeInput(r.desc),
+      notes: typeof r.notes === 'string' ? sanitizeInput(r.notes) : '',
+      amount: Number(r.amount),
+      registeredAt: String(r.registeredAt).slice(0, 10),
+      expectedAt: typeof r.expectedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.expectedAt) ? r.expectedAt : '',
+      status: ['pendente', 'recebido', 'cancelado'].includes(r.status) ? r.status : 'pendente'
+    }));
     const budgets = (Array.isArray(data.budgets) ? data.budgets : []).filter(b => {
       const ok = b && typeof b === 'object' && typeof b.id === 'string' && b.id && typeof b.categoryId === 'string' && b.categoryId && typeof b.month === 'string' && /^\d{4}-\d{2}$/.test(b.month) && Number.isFinite(Number(b.amount)) && Number(b.amount) >= 0;
       if (!ok) dropped.budgets++;
@@ -97,7 +117,7 @@
       if (!ok) dropped.purchases++;
       return ok;
     });
-      return { data: { banks, categories, entries, investments, pockets, yieldsLog, recurringBills, receivables: Array.isArray(data.receivables) ? data.receivables : [], budgets, goals: data.goals || [], invoiceLaunches: Array.isArray(data.invoiceLaunches) ? data.invoiceLaunches : [], cards, purchases, featureSettings: data.featureSettings || null }, dropped };
+      return { data: { banks, categories, entries, investments, pockets, yieldsLog, recurringBills, receivables, budgets, goals: data.goals || [], invoiceLaunches: Array.isArray(data.invoiceLaunches) ? data.invoiceLaunches : [], cards, purchases, featureSettings: data.featureSettings || null }, dropped };
   }
 
   /* Cria o payload completo de backup: todas as coleções do Firebase +

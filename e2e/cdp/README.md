@@ -15,6 +15,10 @@ e2e/cdp/
 │   ├── browser-launch.cjs
 │   ├── static-server.cjs
 │   ├── repo-root.cjs
+│   ├── app-readiness.cjs
+│   ├── panel-catalog.cjs
+│   ├── panel-opener.cjs
+│   ├── visual-measure.cjs
 │   └── qa-session.cjs
 ├── tools/
 │   └── app-check.mjs
@@ -22,6 +26,7 @@ e2e/cdp/
 │   ├── cdp-session.spec.js
 │   ├── cdp-bridge.spec.js
 │   ├── cdp-protocol.test.cjs
+│   ├── visual-harness.test.cjs
 │   └── qa-session.test.cjs
 └── original/          # cópia histórica congelada; não renomear nem editar
 ```

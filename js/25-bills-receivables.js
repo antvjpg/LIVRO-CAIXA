@@ -106,7 +106,7 @@
   // ===== P3.1 — Valores a Receber (independente do Livro-Caixa) =====
   let editingReceivableId;
 
-  let RECV_STATUS_LABEL;
+  let RECV_STATUS_LABEL = { pendente: 'Pendente', recebido: 'Recebido', cancelado: 'Cancelado' };
 
   function normalizeReceivableStatus(s) {
     const v = String(s || 'pendente').toLowerCase();
@@ -150,6 +150,7 @@
     const summary = document.getElementById('receivablesSummary');
     if (!list || !summary) return;
     const filter = document.getElementById('receivableStatusFilter')?.value || '';
+    if (!Array.isArray(receivables)) return;
     const rows = receivables
       .filter(r => !filter || normalizeReceivableStatus(r.status) === filter)
       .slice()
@@ -167,14 +168,13 @@
     list.innerHTML = rows.map(r => {
       const st = normalizeReceivableStatus(r.status);
       const stClass = receivableStatusClass(r);
-      const expected = r.expectedAt ? r.expectedAt.split('-').reverse().join('/') : '—';
-      const registered = r.registeredAt ? r.registeredAt.split('-').reverse().join('/') : '—';
+      const expected = r.expectedAt ? escapeHTML(String(r.expectedAt).split('-').reverse().join('/')) : '—';
+      const registered = r.registeredAt ? escapeHTML(String(r.registeredAt).split('-').reverse().join('/')) : '—';
+      const safeId = escapeHTML(String(r.id || ''));
       const actions = st === 'pendente'
-        ? `<button type="button" onclick="markReceivableReceived('${r.id}')">Marcar recebido</button>
-           <button type="button" onclick="cancelReceivable('${r.id}')">Cancelar</button>`
-        : (st === 'recebido'
-          ? `<button type="button" onclick="reopenReceivable('${r.id}')">Reabrir</button>`
-          : `<button type="button" onclick="reopenReceivable('${r.id}')">Reabrir</button>`);
+        ? `<button type="button" data-recv-action="received" data-recv-id="${safeId}">Marcar recebido</button>
+           <button type="button" data-recv-action="cancel" data-recv-id="${safeId}">Cancelar</button>`
+        : `<button type="button" data-recv-action="reopen" data-recv-id="${safeId}">Reabrir</button>`;
       return `<div class="bill-list-item receivable-item">
         <div>
           <strong>${escapeHTML(r.person || 'Sem pessoa')} · ${escapeHTML(r.desc || 'Sem descrição')}</strong>
@@ -186,7 +186,7 @@
         </div>
         <div class="bill-actions">
           ${actions}
-          <button type="button" onclick="editReceivable('${r.id}')">Editar</button>
+          <button type="button" data-recv-action="edit" data-recv-id="${safeId}">Editar</button>
         </div>
       </div>`;
     }).join('');
@@ -211,6 +211,8 @@
       notes: sanitizeInput(notes),
       updatedAt: new Date().toISOString()
     };
+    const previousReceivables = receivables.slice();
+    const action = editingReceivableId ? 'Editar' : 'Criar';
     if (editingReceivableId) {
       const idx = receivables.findIndex(r => r.id === editingReceivableId);
       if (idx >= 0) {
@@ -226,6 +228,9 @@
         if (prev.status !== status) {
           receivables[idx].history = [...(receivables[idx].history || []), { at: new Date().toISOString(), from: prev.status, to: status }];
         }
+      } else {
+        showToast('Registro não encontrado. Recarregue a página.', 'error');
+        return;
       }
     } else {
       receivables.push({
@@ -240,11 +245,15 @@
     // Não cria lançamento, evento de calendário, nem altera patrimônio
       try {
         await persistAll();
+        window.logEvent?.('INFO', 'Valores a Receber', action, 'Registro salvo.', { status });
         editingReceivableId = null;
         closeAllPanels();
         renderReceivables();
       } catch (err) {
+        receivables = previousReceivables;
+        window.logEvent?.('ERROR', 'Valores a Receber', 'Salvar', err?.message || String(err), null);
         showToast('Não foi possível salvar. Tente novamente.', 'error');
+        renderReceivables();
       }
   }
   async function setReceivableStatus(id, status) {
@@ -263,10 +272,13 @@
     };
       try {
         await persistAll();
+        window.logEvent?.('INFO', 'Valores a Receber', 'Alterar status', `${prev.status} → ${next}`, { id });
         renderReceivables();
       } catch (err) {
         receivables[idx] = prev;
+        window.logEvent?.('ERROR', 'Valores a Receber', 'Alterar status', err?.message || String(err), { id });
         showToast('Não foi possível atualizar o status.', 'error');
+        renderReceivables();
       }
   }
   function populateBillForm(){

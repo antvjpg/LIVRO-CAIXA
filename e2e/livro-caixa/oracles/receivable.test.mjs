@@ -32,11 +32,19 @@ test('receivable: amount retorna o valor numérico', () => {
   assert.strictEqual(receivableAmount({ amount: 0 }), 0);
 });
 
+test('receivable: valores negativos e residuais são 0, como na UI', () => {
+  assert.strictEqual(receivableAmount({ amount: -50 }), 0);
+  assert.strictEqual(receivableAmount({ amount: 0.0049 }), 0);
+  assert.strictEqual(totalPending([{ status: 'pendente', amount: -50 }, { status: 'pendente', amount: 10 }]), 10);
+});
+
 test('receivable: status pendente/recebido/cancelado', () => {
   assert.strictEqual(receivableIsPending({ status: 'pendente' }), true);
   assert.strictEqual(receivableIsPending({ status: 'recebido' }), false);
   assert.strictEqual(receivableIsPending({ status: 'cancelado' }), false);
-  assert.strictEqual(receivableIsPending({}), false);
+  assert.strictEqual(receivableIsPending({}), true);
+  assert.strictEqual(receivableIsPending({ status: 'PENDENTE' }), true);
+  assert.strictEqual(receivableIsPending({ status: 'desconhecido' }), true);
 
   assert.strictEqual(receivableIsReceived({ status: 'recebido' }), true);
   assert.strictEqual(receivableIsReceived({ status: 'pendente' }), false);

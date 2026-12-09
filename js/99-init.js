@@ -2101,6 +2101,16 @@ window.deletePocket = function(id) {
   window.reopenReceivable = id => setReceivableStatus(id, 'pendente');
   document.getElementById('recvSalvar')?.addEventListener('click', () => saveReceivableRecord());
   document.getElementById('receivableStatusFilter')?.addEventListener('change', () => renderReceivables());
+  document.getElementById('receivablesList')?.addEventListener('click', event => {
+    const btn = event.target?.closest?.('[data-recv-action]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-recv-id');
+    const action = btn.getAttribute('data-recv-action');
+    if (action === 'received') window.markReceivableReceived(id);
+    else if (action === 'cancel') window.cancelReceivable(id);
+    else if (action === 'reopen') window.reopenReceivable(id);
+    else if (action === 'edit') window.editReceivable(id);
+  });
   document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
   document.getElementById('billParcelado').addEventListener('change', updateBillInstallmentFieldsVisibility);
   window.editBill = id => openBillModal(id);
@@ -3505,6 +3515,7 @@ document.getElementById('tSalvar').onclick = async () => {
         budgets = clean.budgets || [];
         goals = clean.goals || [];
         invoiceLaunches = clean.invoiceLaunches || [];
+        receivables = clean.receivables || [];
         normalizeGoals();
         cards = clean.cards || [];
         purchases = clean.purchases || [];

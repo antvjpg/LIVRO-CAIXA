@@ -19,6 +19,7 @@ const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions 
 const { startStaticServer } = require('../core/static-server.cjs');
 const { findRepoRoot } = require('../core/repo-root.cjs');
 const protocolo = require('../core/cdp-protocol.cjs');
+const { waitForApp } = require('../core/app-readiness.cjs');
 const qa = require('../core/qa-session.cjs');
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 
@@ -61,22 +62,6 @@ async function capturar(session, nome) {
   relatorio.capturas.push(path.relative(ROOT, arquivo));
 }
 
-async function esperarApp(session) {
-  for (let i = 0; i < 100; i++) {
-    const r = await protocolo.evaluate(session, `(() => ({
-      readyState: document.readyState,
-      paineis: document.querySelectorAll('.panel').length,
-      nav: typeof window.switchTab === 'function',
-      abas: document.querySelectorAll('.nav-tab, [data-tab]').length
-    }))()`);
-    if (!r.error && r.value && r.value.readyState === 'complete' && r.value.paineis >= 20 && r.value.nav) {
-      return r.value;
-    }
-    await dormir(300);
-  }
-  throw new Error('app não ficou pronto em 30s');
-}
-
 async function principal() {
   fs.mkdirSync(OUT, { recursive: true });
   servidor = await startStaticServer({ rootDir: ROOT });
@@ -93,7 +78,7 @@ async function principal() {
   await session.send('Page.enable');
 
   await protocolo.navigateAndWait(session, `${servidor.url}/index.html`, { timeoutMs: 60_000 });
-  relatorio.prontidao = await esperarApp(session);
+  relatorio.prontidao = await waitForApp(session, { timeoutMs: 30_000 });
   await capturar(session, '01-inicial');
 
   if (!SEM_LOGIN) {

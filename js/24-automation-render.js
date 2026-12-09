@@ -107,6 +107,7 @@
     renderPocketBalances();
     renderPockets();
     renderCards();
+    if (typeof renderReceivables === 'function') renderReceivables();
     renderPeriodSummaries();
     renderNotifications();
   }
