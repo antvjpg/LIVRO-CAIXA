@@ -258,18 +258,19 @@ test('sanitização de política é idempotente sobre o valor', () => {
 test('aprovação selada não pode ser forjada por cópia', () => {
   const sanitized = sanitizeForDestination({ ok: true }, policy('C0'));
   const authorization = {
-    approvedBy: 'qa',
-    approvedAt: '2026-12-07T00:00:00Z',
     policyVersion: 'b6/1',
     destination: 'internal-report',
+    reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
+    owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
   const approval = evaluatePublication({
-    artifact: { requestId: 'x' },
+    artifact: sanitized.value,
     sanitized,
     classification: 'C0',
     destination: 'internal-report',
     authorization,
     policyVersion: 'b6/1',
+    purpose: 'non-conventional',
   });
 
   assert.equal(isPublicationApproved(approval), true);
@@ -292,12 +293,12 @@ test('exportação recusa autorização emitida para outro destino', async () =>
     policyVersion: 'b6/1',
   });
   const authorization = {
-    approvedBy: 'qa',
-    approvedAt: '2026-12-07T00:00:00Z',
     policyVersion: 'b6/1',
     destination,
+    reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
+    owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
-  const gate = { sanitized, classification: 'C0', destination, authorization, policyVersion: 'b6/1' };
+  const gate = { sanitized, classification: 'C0', destination, authorization, policyVersion: 'b6/1', purpose: 'publication' };
 
   assert.doesNotThrow(() => exportA11yRecord(record, gate));
   assert.throws(

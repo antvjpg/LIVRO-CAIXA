@@ -10,11 +10,14 @@
 const { sanitizeText } = require('./sanitize.cjs');
 
 function sanitize(text) {
-  let s = String(text).slice(0, 800);
-  s = s.replace(/\b[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, '[REDACTED-JWT]');
-  s = s.replace(/\b(sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\b/g, '[REDACTED-KEY]');
-  s = s.replace(/([?&](key|token|access_token)=)[^&\s]+/gi, '$1[REDACTED]');
-  return sanitizeText(s);
+  const raw = String(text)
+    .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/([?&](?:key|token|access_token|id_token|refresh_token|api_key|apikey|auth|authorization|session|cookie)=)[^&\s#]+/gi, '$1[REDACTED]');
+  return sanitizeText(raw).slice(0, 800);
+}
+
+function sanitizeField(text, fallback, maxLength = 200) {
+  return sanitize(text || fallback).slice(0, maxLength);
 }
 
 function normalizeUrl(value) {
@@ -24,9 +27,9 @@ function normalizeUrl(value) {
     url.password = '';
     url.search = '';
     url.hash = '';
-    return url.origin + url.pathname;
+    return sanitize(url.origin + url.pathname);
   } catch {
-    return sanitize(value);
+    return null;
   }
 }
 
@@ -34,9 +37,9 @@ function sanitizeEvent(entry) {
   try {
     return {
       t: new Date().toISOString(),
-      category: String(entry.category || 'unknown'),
-      level: String(entry.level || 'INFO'),
-      code: String(entry.code || 'UNKNOWN'),
+      category: sanitizeField(entry.category, 'unknown'),
+      level: sanitizeField(entry.level, 'INFO'),
+      code: sanitizeField(entry.code, 'UNKNOWN'),
       origin: entry.origin ? normalizeUrl(entry.origin) : null,
       message: entry.message == null ? null : sanitize(entry.message),
     };
@@ -95,7 +98,14 @@ function watchPage(page) {
     },
     attach(testInfo) {
       if (!events.length) return;
-      const payload = events.map((e) => `[${e.t}] ${e.level} ${e.code}${e.origin ? ` ${e.origin}` : ''}: ${e.message ?? ''}`).join('\n');
+      const payload = events.map((e) => {
+        const timestamp = sanitizeField(e.t, new Date(0).toISOString());
+        const level = sanitizeField(e.level, 'INFO');
+        const code = sanitizeField(e.code, 'UNKNOWN');
+        const origin = e.origin ? normalizeUrl(e.origin) : null;
+        const message = e.message == null ? '' : sanitize(e.message);
+        return `[${timestamp}] ${level} ${code}${origin ? ` ${origin}` : ''}: ${message}`;
+      }).join('\n');
       testInfo.attach('console-evidencia.txt', { body: payload, contentType: 'text/plain' });
     },
   };

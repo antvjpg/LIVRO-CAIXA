@@ -163,12 +163,26 @@ test('export requires a sealed publication approval', async () => {
   const policyVersion = 'b6/1';
   const destination = 'internal-report';
   const sanitized = sanitizeForDestination(record, { purpose: 'publication', destination, classification: 'C0', policyVersion });
-  const authorization = { approvedBy: 'test', approvedAt: '2026-12-07T00:00:00Z', policyVersion, destination };
-  const gate = { sanitized, classification: 'C0', destination, authorization, policyVersion };
-  assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: record })), true);
-  assert.equal(exportA11yRecord(record, gate), serializeA11yRecord(record));
+  const authorization = {
+    policyVersion,
+    destination,
+    reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
+    owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
+  };
+  const gate = {
+    sanitized,
+    classification: 'C0',
+    destination,
+    authorization,
+    policyVersion,
+    purpose: 'publication',
+    contractVersion: record.contractVersion,
+    schemaVersion: record.schemaVersion,
+  };
+  assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: sanitized.value })), true);
+  assert.equal(exportA11yRecord(record, gate), JSON.stringify(sanitized.value));
   assert.throws(
-    () => exportA11yRecord(record, { ...gate, authorization: { ...authorization, approvedBy: '' } }),
+    () => exportA11yRecord(record, { ...gate, authorization: { ...authorization, reviewer: undefined } }),
     /publication denied/
   );
 });

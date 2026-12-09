@@ -5,27 +5,49 @@
 'use strict';
 
 function maskEmailLike(m) {
-  const at = m.indexOf('@');
+  const at = m.lastIndexOf('@');
   const local = m.slice(0, at);
   const keep = local.slice(0, Math.min(8, Math.max(3, local.length - 6)));
   return `${keep}***${m.slice(at)}`;
 }
 
+const SENSITIVE_FIELD_NAMES = [
+  'client-secret', 'client_secret', 'proxy-authorization', 'refresh-token', 'refresh_token',
+  'access-token', 'access_token', 'session-token', 'session_token', 'session-id', 'session_id',
+  'private-key', 'private_key', 'set-cookie', 'x-api-key', 'x_api_key', 'id-token', 'id_token',
+  'idtoken', 'accesstoken', 'refreshtoken', 'api-key', 'api_key', 'apikey', 'password', 'senha',
+  'passwd', 'authorization', 'credential', 'secret', 'session', 'cookie', 'token',
+].join('|');
+
 function sanitizeText(text) {
   let t = String(text == null ? '' : text);
+  t = t.replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
   /* e-mails → local mascarado + domínio preservado */
-  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, maskEmailLike);
-  /* pares chave=valor sensíveis → valor oculto */
-  t = t.replace(
-    /(password|senha|idtoken|accesstoken|refreshtoken|apikey|authorization)(["']?\s*[:=]\s*["']?)[^"'\s,;&)]+/gi,
-    '$1$2***'
-  );
+  t = t.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, maskEmailLike);
+  /* Bearer antes da regra chave=valor. */
+  t = t.replace(/\b(bearer)\s+[^\s,;&)]+/gi, '$1 ***');
+  /* pares chave=valor sensíveis → valor oculto, inclusive valores citados com espaços. */
+  const key = `(?:${SENSITIVE_FIELD_NAMES})`;
+  const separator = `(["']?\\s*[:=]\\s*)`;
+  t = t.replace(new RegExp(`\\b(${key})${separator}"(?:\\\\.|[^"\\\\])*"`, 'gi'), '$1$2"***"');
+  t = t.replace(new RegExp(`\\b(${key})${separator}'(?:\\\\.|[^'\\\\])*'`, 'gi'), "$1$2'***'");
+  t = t.replace(new RegExp(`\\b(${key})${separator}[^"'\\s,;&)]+`, 'gi'), '$1$2***');
+  /* JWT, chaves Google/Firebase */
+  t = t.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, 'eyJ…[jwt]');
+  t = t.replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, 'AIza…[key]');
+  /* CPF formatado e cartão em grupos de 4 */
+  t = t.replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, '***.***.***-**');
+  t = t.replace(/\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/g, '**** **** **** ****');
   /* trechos longos tipo token/senha (base64url, hex) → prefixo…sufixo */
-  t = t.replace(/\b[A-Za-z0-9_-]{30,}\b/g, (m) => `${m.slice(0, 6)}…${m.slice(-4)}`);
+  const uuid = String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}`;
+  const safeUuid = new RegExp(`^(?:[a-z]+-)?${uuid}$`, 'i');
+  t = t.replace(/\b[A-Za-z0-9_-]{30,}\b/g, (m) => safeUuid.test(m) ? m : `${m.slice(0, 6)}…${m.slice(-4)}`);
+  /* bytes de controle (NUL, CR/LF extra etc.), preservando \n e \t */
+  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000D\u000E-\u001F\u007F]/g, '');
   return t;
 }
 
-const SENSITIVE_KEY = /^(password|senha|passwd|secret|token|access_?token|refresh_?token|id_?token|api_?key|apikey|authorization|cookie|set-cookie|session|credential|private_?key|client_?secret)$/i;
+const SENSITIVE_KEY = /^(password|senha|passwd|secret|token|access_?token|refresh_?token|id_?token|api_?key|apikey|x-api-key|authorization|proxy-authorization|cookie|set-cookie|session|session_?id|session_?ref|session_?token|credential|private_?key|client_?secret)$/i;
 const SENSITIVE_KEY_PART = /(token|secret|password|senha|credential|authorization|cookie|session|api[-_]?key|private)/i;
 
 function sanitizeValue(value, options = {}) {
@@ -47,22 +69,27 @@ function sanitizeValue(value, options = {}) {
     if (Buffer.isBuffer(v)) return { type: 'Buffer', bytes: v.length };
     if (seen.has(v)) return '[circular]';
     seen.add(v);
-    if (Array.isArray(v)) return v.slice(0, maxItems).map((item) => walk(item, depth + 1));
-    if (v instanceof Error) return { name: v.name, message: walk(v.message, depth + 1) };
-    let keys;
-    try { keys = Object.keys(v); } catch { return '[unreadable]'; }
-    const out = {};
-    let count = 0;
-    for (const key of keys) {
-      if (count >= maxItems) { setOwn(out, '…', '[items-truncated]'); break; }
-      count += 1;
-      let item;
-      try { item = v[key]; } catch { setOwn(out, key, '[unreadable]'); continue; }
-      const matchKey = normalizeKeyForMatch(key);
-      if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, key, '[REDACTED]');
-      else setOwn(out, key, walk(item, depth + 1));
+    try {
+      if (Array.isArray(v)) return v.slice(0, maxItems).map((item) => walk(item, depth + 1));
+      if (v instanceof Error) return { name: v.name, message: walk(v.message, depth + 1) };
+      if (v instanceof Date) return Number.isNaN(v.getTime()) ? '[invalid-date]' : v.toISOString();
+      let keys;
+      try { keys = Object.keys(v); } catch { return '[unreadable]'; }
+      const out = {};
+      let count = 0;
+      for (const key of keys) {
+        if (count >= maxItems) { setOwn(out, '…', '[items-truncated]'); break; }
+        count += 1;
+        let item;
+        try { item = v[key]; } catch { setOwn(out, key, '[unreadable]'); continue; }
+        const matchKey = normalizeKeyForMatch(key);
+        if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, key, '[REDACTED]');
+        else setOwn(out, key, walk(item, depth + 1));
+      }
+      return out;
+    } finally {
+      seen.delete(v);
     }
-    return out;
   }
 
   return walk(value, 0);
@@ -80,8 +107,17 @@ function setOwn(target, key, value) {
   Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
 }
 
-function safeKey(key, index) {
-  return /^[A-Za-z0-9_.-]{1,64}$/.test(key) ? key : `field_${index}`;
+function safeKey(key, index, used) {
+  const original = String(key);
+  const valid = /^[A-Za-z0-9_.-]{1,64}$/.test(original);
+  let target = valid ? original : `field_${index}`;
+  let suffix = 0;
+  while (used.has(target)) {
+    suffix += 1;
+    target = `field_${index}_${suffix}`;
+  }
+  used.add(target);
+  return target;
 }
 
 function policyString(value, maxString) {
@@ -92,7 +128,7 @@ function policyString(value, maxString) {
       url.password = '';
       url.search = '';
       url.hash = '';
-      return url.origin + url.pathname;
+      return sanitizeText(url.origin + url.pathname);
     } catch {
       return BLOCKED;
     }
@@ -111,38 +147,44 @@ function policyWalk(value, limits, depth, seen) {
   if (typeof value === 'function' || typeof value === 'symbol') return BLOCKED;
   if (Buffer.isBuffer(value)) return value.length > limits.maxItems * 64 ? BLOCKED : { type: 'Buffer', bytes: value.length };
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? BLOCKED : value.toISOString();
+  if (value instanceof Map || value instanceof Set) return BLOCKED;
   if (seen.has(value)) return BLOCKED;
   seen.add(value);
-  if (value instanceof Error) {
-    const name = policyString(value.name || 'Error', limits.maxString);
-    return name === BLOCKED ? BLOCKED : { name, message: '[REDACTED]' };
-  }
-  if (Array.isArray(value)) {
-    if (value.length > limits.maxItems) return BLOCKED;
-    const out = [];
-    for (const item of value) {
+  try {
+    if (value instanceof Error) {
+      const name = policyString(value.name || 'Error', limits.maxString);
+      return name === BLOCKED ? BLOCKED : { name, message: '[REDACTED]' };
+    }
+    if (Array.isArray(value)) {
+      if (value.length > limits.maxItems) return BLOCKED;
+      const out = [];
+      for (const item of value) {
+        const walked = policyWalk(item, limits, depth + 1, seen);
+        if (walked === BLOCKED) return BLOCKED;
+        out.push(walked);
+      }
+      return out;
+    }
+    let keys;
+    try { keys = Object.keys(value); } catch { return BLOCKED; }
+    if (keys.length > limits.maxItems) return BLOCKED;
+    const out = {};
+    const usedTargets = new Set();
+    for (let index = 0; index < keys.length; index += 1) {
+      const key = keys[index];
+      const target = safeKey(key, index, usedTargets);
+      let item;
+      try { item = value[key]; } catch { return BLOCKED; }
+      const matchKey = normalizeKeyForMatch(key);
+      if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) { setOwn(out, target, '[REDACTED]'); continue; }
       const walked = policyWalk(item, limits, depth + 1, seen);
       if (walked === BLOCKED) return BLOCKED;
-      out.push(walked);
+      setOwn(out, target, walked);
     }
     return out;
+  } finally {
+    seen.delete(value);
   }
-  let keys;
-  try { keys = Object.keys(value); } catch { return BLOCKED; }
-  if (keys.length > limits.maxItems) return BLOCKED;
-  const out = {};
-  for (let index = 0; index < keys.length; index += 1) {
-    const key = keys[index];
-    const target = safeKey(key, index);
-    let item;
-    try { item = value[key]; } catch { return BLOCKED; }
-    const matchKey = normalizeKeyForMatch(key);
-    if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) { setOwn(out, target, '[REDACTED]'); continue; }
-    const walked = policyWalk(item, limits, depth + 1, seen);
-    if (walked === BLOCKED) return BLOCKED;
-    setOwn(out, target, walked);
-  }
-  return out;
 }
 
 function blockedResult(policy, reason) {
@@ -181,4 +223,11 @@ function isSanitizedForDestination(result) {
   return Boolean(result && result[SANITIZED] === true && result.blocked === false);
 }
 
-module.exports = { sanitizeText, sanitizeValue, sanitizeForDestination, isSanitizedForDestination };
+/* Contrato central de chave sensível, reutilizado por outros helpers
+   (ex.: e2e/helpers/identity.cjs) para não manter listas divergentes. */
+function isSensitiveKey(key) {
+  const k = normalizeKeyForMatch(key);
+  return SENSITIVE_KEY.test(k) || SENSITIVE_KEY_PART.test(k);
+}
+
+module.exports = { sanitizeText, sanitizeValue, sanitizeForDestination, isSanitizedForDestination, isSensitiveKey };

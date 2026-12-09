@@ -39,11 +39,23 @@ function createArtifactRef({ path: artifactPath, bytes, mediaType } = {}) {
   });
 }
 
+const ARTIFACT_ID = /^artifact:(?:[0-9a-f]{16}|[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+const SHA256 = /^[0-9a-f]{64}$/;
+
+function validDigest(digest) {
+  return digest === null || Boolean(
+    digest && digest.algorithm === 'sha256' && typeof digest.value === 'string' && SHA256.test(digest.value)
+  );
+}
+
 function toExportableArtifactRef(ref) {
   if (ref === null || typeof ref !== 'object' || !isNonEmptyString(ref.artifactId)) {
     throw new EvidenceError('invalid_ref', 'artifact ref must carry an artifactId');
   }
-  return Object.freeze({ artifactId: ref.artifactId, digest: ref.digest ?? null });
+  if (!ARTIFACT_ID.test(ref.artifactId)) throw new EvidenceError('invalid_artifact_id', 'artifactId must be opaque');
+  const digest = ref.digest ?? null;
+  if (!validDigest(digest)) throw new EvidenceError('invalid_digest', 'digest must be sha256 or null');
+  return Object.freeze({ artifactId: ref.artifactId, digest: digest === null ? null : Object.freeze({ algorithm: 'sha256', value: digest.value }) });
 }
 
 function classifyEvidence({

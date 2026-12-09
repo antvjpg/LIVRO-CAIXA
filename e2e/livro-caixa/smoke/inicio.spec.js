@@ -480,9 +480,10 @@ test.describe('Início — navegação e renderização', () => {
 
     await testInfo.attach('diagnostico-inicio.txt', {
       body: [
-        `url=${page.url()}`,
+        `origin=${(() => { try { return new URL(page.url()).origin; } catch { return 'n/d'; } })()}`,
+        `rota=${(() => { try { return new URL(page.url()).pathname; } catch { return 'n/d'; } })()}`,
         `titulo=${await page.title()}`,
-        `usuario=${creds ? creds.email : 'n/d'}`,
+        `usuario=${creds ? 'QA' : 'n/d'}`,
         `aba=inicio`,
         `viewInicioAtiva=${await page.locator('#viewInicio').evaluate((el) => el.classList.contains('active'))}`,
         `dialogos=${dialogs.length}`,

@@ -4,8 +4,8 @@ Registro documental da relação objetiva de correções identificadas pela revi
 
 - **Base de referência:** `feat/code-accessibility` em `794bc28` (último commit publicado antes desta rodada).
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
-- **Decisões aprovadas:** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato).
-- **Aguardando aceite:** Q5–Q12.
+- **Decisões aprovadas:** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes — todas em 08/12/2026.
+- **Pendências de decisão:** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -33,10 +33,10 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 | ID | Alvo | Problema | Evidência | Risco | Correção esperada | Teste necessário | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `B6-C01` | `e2e/a11y/core/core.cjs` | Payload bruto em erro/contexto | `core.cjs:30` mantém `originalCause: request`; `:81` mantém `context: { collected }`. O `context.request` antigo já foi substituído por `validationErrors` em 05/12 | C3/C4/C5 atingindo erro serializável | Impedir payload bruto; manter só diagnóstico permitido | Request/collected com canário sintético e ausência verificada na saída | `PARCIAL` — Core não propaga mais `request`/`collected`; canário cobre os dois |
-| `B6-C02` | `e2e/a11y/core/errors.cjs` | `originalCause`, `context`, `secondary` e `cause` não sanitizados | `errors.cjs:17-28,41-59` | Vazamento por objeto de erro | Schema de erro sanitizado com causalidade preservada | Fixtures aninhadas + canários | `PARCIAL` — `sanitizeValue` aplicado na origem (`errors.cjs`); schema de erro pendente |
+| `B6-C02` | `e2e/a11y/core/errors.cjs` | `originalCause`, `context`, `secondary` e `cause` não sanitizados | `errors.cjs:17-28,41-59` | Vazamento por objeto de erro | Schema de erro sanitizado com causalidade preservada | Fixtures aninhadas + canários | `PARCIAL` — schema de erro Q6 em `errors.cjs` (allowlist, causa preservada, stack segura, `omitted`); pseudonimização de `requestId` pendente |
 | `B6-C03` | `e2e/a11y/core/record.cjs` | `accessibility`, `provenance` e `operationError` copiados direto | `record.cjs:46-51`; `serializeA11yRecord` usa `JSON.stringify` | Registro persistível com bruto | Projeção + sanitização antes de serializar | Registro com campos proibidos | `PARCIAL` — `sanitizeValue` aplicado a `accessibility`/`provenance`/`operationError`; validação por classe pendente |
 | `B6-C04` | `e2e/helpers/sanitize.cjs` | Sanitização textual limitada (3 substituições) | `sanitize.cjs:14-24`; sem recursão nem política por tipo/destino | Objetos aninhados e chaves desconhecidas passam | Contrato recursivo com políticas por tipo e destino | Property/fuzz + estruturas aninhadas | `PARCIAL` — `sanitizeValue` recursivo com limites e máscara de chaves; políticas por destino pendentes |
-| `B6-C05` | `e2e/reports/generate-report.cjs` | Fallback preserva bruto quando a sanitização falha | `generate-report.cjs:62-69` (catch mantém original); `:67` regrava `results.json` | Publicação de bruto por falha | Remover fallback permissivo; falha bloqueia | Teste forçando falha de parse/sanitize | `IMPLEMENTADO` — fallback permissivo removido (fail-closed); teste de integração pendente |
+| `B6-C05` | `e2e/reports/generate-report.cjs` | Fallback preserva bruto quando a sanitização falha | `generate-report.cjs:62-69` (catch mantém original); `:67` regrava `results.json` | Publicação de bruto por falha | Remover fallback permissivo; falha bloqueia | Teste forçando falha de parse/sanitize | `IMPLEMENTADO` — fallback permissivo removido (fail-closed); teste de integração em `e2e/reports/generate-report.test.cjs` |
 | `B6-C06` | `e2e/helpers/console-watch.cjs` | Sanitização parcial antes do anexo | `console-watch.cjs:10-16` (3 regexes, corte 800); `:64-67` anexa `console-evidencia.txt` | Texto/URL sensível em anexo | Sanitizar antes de armazenar/anexar; normalizar URL | Anexo com canário | `PARCIAL` — URL normalizada (sem userinfo/query/fragment); headers não são capturados |
 
 `C01`–`C06` são um conjunto: corrigir só o reporter não resolve se o Core já propagou o bruto.
@@ -63,6 +63,52 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 
 ## Limites
 
-- Este registro não declara nenhuma correção implementada ou validada.
+- Este registro não declara nenhum `PASS` contratual; os incrementos registram correções parciais com evidência.
 - Runtime axe/Playwright/Page/CDP/C4 permanece `NOT RUN`; `Alpha-03` `NOT RUN`.
 - `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause` e `secondary` permanecem preservados.
+
+## Incremento 08/12/2026 — Fase 1 (C01–C06)
+
+- `B6-C02`: schema Q6 em `errors.cjs` (allowlist, causa preservada, stack segura, `omitted`); pseudonimização de `requestId` pendente.
+- `B6-C05`: teste de integração em `e2e/reports/generate-report.test.cjs` (anexo ilegível bloqueia a geração).
+- `B6-C03`: `origin` reduzida à origem pura; `runId`, `workflowId`, `scenario.id` e `profile.mode` preservados só em formato seguro (senão `[REDACTED]`). Validação por classe de dado pendente.
+- `B6-C04`: `sanitizeText` ampliado (JWT, Bearer, chave Google/Firebase, CPF formatado, cartão em grupos de 4, bytes de controle e mais chaves sensíveis). Política por destino ainda não integrada ao registro de evidência.
+- `B6-C06`: `console-watch` herda o `sanitizeText` ampliado; URL continua normalizada e headers não são capturados.
+- `B6-C01`: sem alteração adicional nesta rodada; contexto do Core permanece projetado.
+- `B6-C14`: canário dos novos padrões em `e2e/livro-caixa/security/security.test.mjs`.
+- Testes locais desta rodada: 213 (A11Y/CDP/scripts/relatórios) + 95 (segurança), todos passando. Nenhuma execução de runtime real; `Alpha-03` permanece `NOT RUN`.
+
+## Incremento 08/12/2026 — Fase 2 (C07–C12), parcial
+
+- `B6-C07`: `target.url` agora rejeita query/fragmento (`target_url_has_query_or_fragment`); `configuration.values` já aplicava limite de 200 caracteres, profundidade 4, 20 chaves, rejeição de chave sensível e de URL com query/fragmento.
+- `B6-C11`: `isSensitiveKey()` exportado pelo contrato central (`sanitize.cjs`) e consumido por `identity.scrub` (mantendo `key` isolado como campo de identidade).
+- `B6-C09`/`B6-C12`: `global-teardown.cjs` descarta `qa-session.json` ao final com verificação (`PASS`/`AUSENTE`/`FALHA`) e registra `CLEANUP_WARNING` em falha. Retenção de traces/screenshots/relatórios permanece pendente.
+- `B6-C08`, `B6-C10`, `B6-C15`: sem alteração nesta rodada — dependem de política de retenção (Q8) e do modelo de artefatos em runtime.
+- Testes locais: 308 no total (A11Y 163, segurança 95, CDP 30, scripts 19, relatórios 1), todos passando. O descarte da sessão no teardown foi validado por inspeção e `node --check`, sem teste dedicado; runtime segue `NOT RUN`.
+
+## Incremento 08/12/2026 — Fase 3 (C13–C16) e retenção (Q8/Q9)
+
+- `B6-C16`: `publication-gate.cjs` passou a exigir reviewer independente (`role: reviewer`, parecer) e aprovador final (`role: owner`, decisão), com `reviewer.id ≠ owner.id`, revisão antes da decisão e trilha mínima (identidade/hash do artefato, classificação, propósito, destino, `contractVersion`/`schemaVersion`, `policyVersion`, validações, parecer, decisão, datas). Sem qualquer condição → negação.
+- `B6-C15`: `e2e/helpers/retention.cjs` implementa os prazos aprovados (bruto 7d, derivado 30d, publicado 90d, proveniência 180d, backup 30d), com planejador puro e executor idempotente/verificável; `global-teardown` aplica a retenção em `e2e/.artifacts` e `e2e/reports` (ignorando o estado operacional do cache) e registra `CLEANUP_WARNING` em falha.
+- `B6-C08`/`B6-C10`: sem alteração nesta rodada; permanecem dependentes de runtime e do modelo de artefatos.
+- `B6-C13`: resolvido (CI executa a suíte A11Y).
+- Testes locais: 316 no total, todos passando. Runtime `NOT RUN`; nenhum PASS contratual.
+
+## Revisão e correções incrementais C01–C16 (08/12/2026)
+
+> As linhas anteriores são registro histórico. Este é o estado mais recente: **C01–C16 continuam `PARCIAL`; nenhum gate foi declarado `PASS` contratual.**
+
+- `C04`: referências compartilhadas acíclicas não viram `[circular]`; `Map`/`Set` são bloqueados na política; URL de política perde userinfo/query/fragment e tem pathname sanitizado; ANSI, segredos entre aspas e controles incluindo CR são tratados; UUIDs opacos legítimos são preservados; colisões de chave segura não sobrescrevem valores.
+- `C01`/`C03`: projeção do target mantém `kind` seguro, sanitiza `route` e mascara `requestId`; `serializeA11yRecord` reexecuta a sanitização. Campos arbitrários permitidos ainda podem sobreviver e a validação por classe/destino permanece pendente.
+- `C02`: `safeStack` passa por sanitização textual e por remoção de caminhos locais, preservando `originalCause`, `secondary`, `operationError` e `cleanupError`; `requestId` continua sem pseudonimização completa.
+- `C05`: anexos de texto são percorridos em `suite.suites`; base64 curto e canônico é decodificado; `name`, `path`, `spec.file` e títulos são minimizados; `results.json` sanitizado é sempre regravado; anexos binários/não-texto e casos inválidos adicionais permanecem sem classificação completa.
+- `C06`: ANSI é removido antes do corte; URL inválida vira `null`; query sensível é redigida; `category`, `level`, `code`, `origin` e `message` são sanitizados; `attach` re-sanitiza. Headers continuam não capturados.
+- `C07`: a rejeição de chaves sensíveis inclui `private_key`, `id_token`, `access_token`, `refresh_token`, `client_secret` e variantes. Allowlist por capability, classificação e validação de campos livres continuam pendentes.
+- `C08`: `toExportableArtifactRef` valida `artifactId` opaco e `digest` sha256; output mínimo preserva só `artifactId` + `digest`. Metadados por destino continuam pendentes.
+- `C09`: `qa-session.json` recebe `chmod 0600` após `storageState`; descarte verificado no teardown já existente. Teste dedicado de descarte/isolamento e runtime continuam pendentes.
+- `C11`: `identity.scrub` usa o contrato central e `sanitizeText`, mantendo o e-mail operacional exigido pela verificação de propriedade. Cobertura de valores arbitrários e chaves desconhecidas continua incompleta.
+- `C12`/`C15`: exclusão de retenção agora verifica ausência após `unlink`. Q8 continua sem agenda, limite de tamanho, backups verificados e política completa de artefatos; runtime de teardown não foi executado.
+- `C16`: o gate exige `artifact === sanitized.value`, calcula o digest sobre o valor sanitizado, verifica `sanitized.policyVersion`, `purpose`, versões de contrato/schema e autorização de reviewer independente + owner ordenado; o export retorna `sanitized.value`. Rejeição/conflito ganharam razões explícitas, mas preservação detalhada, policy registry, histórico/incidente e vínculo por classificação/destino continuam pendentes.
+- `C10`: o diagnóstico de Início deixou de emitir e-mail QA cru e URL com query/fragment. Classificação/sanitização de screenshots, traces, HTML e JSON, descarte verificado e CI restrito continuam pendentes.
+- `C13`/`C14`: a suíte local completa passou com **323/323**; o CI continua sem execução para o checkout atual e Q12/fuzzing/versionamento de política/incidente/runtime permanecem pendentes.
+- Nenhuma alteração foi commitada ou publicada. Runtime Playwright, artefatos reais e B7 permanecem `NOT RUN`.

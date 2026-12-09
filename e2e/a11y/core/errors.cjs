@@ -1,7 +1,54 @@
 'use strict';
 
+/* B6/Q6 — schema de erro sanitizado.
+ *
+ * Allowlist de campos: kind, name, code, message, requestId, operation,
+ * context, originalCause, secondary, stack e omitted. A causalidade é
+ * preservada: originalCause nunca desaparece e operationError/cleanupError
+ * permanecem independentes (composeErrors). Sanitizar nunca transforma falha
+ * em sucesso.
+ */
+
 const { isObject } = require('./shared.cjs');
 const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
+
+const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+const CAMPOS_DO_SCHEMA = new Set([
+  'kind', 'name', 'code', 'message', 'requestId', 'operation', 'context',
+  'originalCause', 'cause', 'secondary', 'stack',
+]);
+
+function safeToken(value, fallback = null) {
+  if (typeof value !== 'string') return fallback;
+  const v = value.trim();
+  return SAFE_TOKEN.test(v) ? v : fallback;
+}
+
+/* Mantém apenas frames potencialmente úteis do próprio projeto, limitando
+   tamanho e quantidade. */
+function safeStack(stack) {
+  if (typeof stack !== 'string') return null;
+  const linhas = stack
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => !/node_modules|node:internal/.test(l))
+    .slice(0, 20)
+    .map((l) => sanitizeText(l)
+      .replace(/(?:file:\/\/)?(?:[A-Za-z]:[\\/]|\/)Users[\\/][^\\/\s]+/g, '[local-path]')
+      .replace(/\/home\/[^/\s]+/g, '[local-path]')
+      .replace(/\/data\/data\/com\.termux\/files\/home\S*/g, '[local-path]')
+      .slice(0, 200));
+  return linhas.length ? linhas.join('\n').slice(0, 2000) : null;
+}
+
+/* A causa pode ser um Error: vira objeto plano diagnosticável em vez de {} . */
+function normalizeCause(value) {
+  if (value instanceof Error) {
+    return { name: safeToken(value.name, 'Error'), message: value.message, stack: safeStack(value.stack) };
+  }
+  return value;
+}
 
 function secondaryList(value) {
   if (value == null) return [];
@@ -15,40 +62,58 @@ function contextWithCapabilityRequestId(context, capabilityRequestId) {
   return { ...(base || {}), capabilityRequestId };
 }
 
-function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
-  const source = isObject(value) ? value : { originalCause: value, message: String(value) };
-  const originalCause = source.originalCause !== undefined ? source.originalCause : source.cause !== undefined ? source.cause : null;
+function camposOmitidos(source) {
+  if (!isObject(source)) return [];
+  return Object.keys(source)
+    .filter((k) => !CAMPOS_DO_SCHEMA.has(k))
+    .filter((k) => /^[A-Za-z_][A-Za-z0-9_]{0,40}$/.test(k))
+    .slice(0, 20);
+}
+
+function buildSafeError(source, options = {}) {
+  const s = isObject(source) ? source : { originalCause: source, message: String(source) };
+  const {
+    fallbackName = 'UnknownOperationError',
+    fallbackMessage = 'unknown failure',
+    requestId = null,
+    operation = null,
+    defaultCause = null,
+  } = options;
+  const causa = s.originalCause !== undefined
+    ? s.originalCause
+    : s.cause !== undefined
+      ? s.cause
+      : defaultCause;
+
   return {
-    name: typeof source.name === 'string' ? source.name : fallbackName,
-    message: sanitizeText(typeof source.message === 'string' ? source.message : fallbackMessage),
+    kind: safeToken(s.kind),
+    name: safeToken(s.name, fallbackName),
+    code: safeToken(s.code),
+    message: sanitizeText(typeof s.message === 'string' ? s.message : fallbackMessage),
+    /* Pseudonimização do requestId é item pendente registrado em B6-C02/Q6. */
     requestId,
-    operation: typeof source.operation === 'string' ? source.operation : null,
-    context: sanitizeValue(contextWithCapabilityRequestId(source.context, source.requestId)),
-    originalCause: sanitizeValue(originalCause),
-    secondary: sanitizeValue(secondaryList(source.secondary)),
+    operation: safeToken(s.operation, safeToken(operation)),
+    context: sanitizeValue(contextWithCapabilityRequestId(s.context, s.requestId)),
+    originalCause: sanitizeValue(normalizeCause(causa)),
+    secondary: sanitizeValue(secondaryList(s.secondary)),
+    stack: safeStack(s.stack),
+    omitted: camposOmitidos(s),
   };
 }
 
-function errorOperationError(error, requestId, operation) {
-  const source = error instanceof Error || isObject(error) ? error : {};
-  const name = typeof source.name === 'string' ? source.name : 'UnknownOperationError';
-  const message = typeof source.message === 'string' ? source.message : String(error);
-  const originalCause = source.originalCause !== undefined
-    ? source.originalCause
-    : source.cause !== undefined
-      ? source.cause
-      : error;
-  const secondary = secondaryList(source.secondary);
+function normalizeOperationError(value, fallbackName, fallbackMessage, requestId) {
+  return buildSafeError(value, { fallbackName, fallbackMessage, requestId });
+}
 
-  return {
-    name,
-    message: sanitizeText(message),
+function errorOperationError(error, requestId, operation) {
+  const source = error instanceof Error || isObject(error) ? error : { originalCause: error, message: String(error) };
+  return buildSafeError(source, {
+    fallbackName: 'UnknownOperationError',
+    fallbackMessage: String(error),
     requestId,
     operation,
-    context: sanitizeValue(contextWithCapabilityRequestId(source.context, source.requestId)),
-    originalCause: sanitizeValue(originalCause),
-    secondary: sanitizeValue(secondary),
-  };
+    defaultCause: source,
+  });
 }
 
 function composeErrors({ operationError = null, cleanupError = null } = {}) {

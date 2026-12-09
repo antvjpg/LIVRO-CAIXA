@@ -28,6 +28,13 @@ test('sanitizeValue preserves arrays in order and applies limits', () => {
   assert.deepEqual(limited, [1, 2]);
 });
 
+test('sanitizeValue preserves acyclic shared references', () => {
+  const shared = { value: 'ok' };
+  const out = sanitizeValue({ left: shared, right: shared });
+  assert.deepEqual(out, { left: { value: 'ok' }, right: { value: 'ok' } });
+  assert.notEqual(out.left, '[circular]');
+});
+
 test('sanitizeValue handles cycles, depth and special values without throwing', () => {
   const cyclic = { name: 'x' };
   cyclic.self = cyclic;
@@ -54,6 +61,19 @@ test('sanitizeValue never turns content into PASS', () => {
   const out = sanitizeValue({ state: 'unknown', other: 'not-applicable' });
   assert.deepEqual(out, { state: 'unknown', other: 'not-applicable' });
   assert.notEqual(JSON.stringify(out).includes('PASS'), true);
+});
+
+test('sanitizeText removes quoted secrets, API keys, controls and emits safe CR/LF handling', () => {
+  const input = 'password="simple secret" password=\'simple secret\' X-Api-Key=abc123 Authorization: Bearer simple-secret\u0000\u001b[31m\r\nuser@example.com';
+  const output = sanitizeText(input);
+  assert.ok(!output.includes('simple secret'));
+  assert.ok(!output.includes('simple-secret'));
+  assert.ok(!output.includes('abc123'));
+  assert.ok(!output.includes('\u0000'));
+  assert.ok(!output.includes('\u001b'));
+  assert.ok(!output.includes('[31m'));
+  assert.ok(!output.includes('user@example.com'));
+  assert.ok(!output.includes('\r'));
 });
 
 test('sanitizeText keeps its existing contract', () => {
@@ -98,6 +118,14 @@ test('URLs lose userinfo, query and fragment', () => {
   assert.equal(result.value.url, 'https://example.com/x');
   assert.equal(isSanitizedForDestination(result), true);
   assert.equal(isSanitizedForDestination({ blocked: false, value: {} }), false);
+});
+
+test('sanitizeForDestination preserves acyclic shared references', () => {
+  const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
+  const shared = { value: 'ok' };
+  const result = sanitizeForDestination({ left: shared, right: shared }, policy('C2'));
+  assert.equal(result.blocked, false);
+  assert.deepEqual(result.value.left, result.value.right);
 });
 
 test('policy results redact sensitive keys and never mutate the source', () => {

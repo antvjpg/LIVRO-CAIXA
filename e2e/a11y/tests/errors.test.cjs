@@ -30,7 +30,7 @@ test('normalizeOperationError keeps only the stable fields', () => {
     'run-id'
   );
 
-  assert.deepEqual(Object.keys(normalized).sort(), ['context', 'message', 'name', 'operation', 'originalCause', 'requestId', 'secondary']);
+  assert.deepEqual(Object.keys(normalized).sort(), ['code', 'context', 'kind', 'message', 'name', 'omitted', 'operation', 'originalCause', 'requestId', 'secondary', 'stack']);
   assert.equal(normalized.requestId, 'run-id');
   assert.equal(JSON.stringify(normalized).includes('secret'), false);
 });
@@ -95,4 +95,38 @@ test('composeErrors keeps operation and cleanup errors independent', () => {
 
   const none = composeErrors({});
   assert.equal(none.cleanupWarning, null);
+});
+
+test('Q6: kind/code preservados só quando seguros e campos desconhecidos listados em omitted', () => {
+  const normalized = normalizeOperationError(
+    { name: 'X', kind: 'validation', code: 'E_INVALID', operation: 'coleta ruim!', extra: 1, 'chave estranha': 2 },
+    'n',
+    'm',
+    'r'
+  );
+  assert.equal(normalized.kind, 'validation');
+  assert.equal(normalized.code, 'E_INVALID');
+  assert.equal(normalized.operation, null);
+  assert.deepEqual(normalized.omitted, ['extra']);
+});
+
+test('Q6: stack mantém frames do projeto e descarta node_modules/internos', () => {
+  const normalized = normalizeOperationError(
+    {
+      stack:
+        'Error: x\n    at app (js/00-bootstrap.js:1:1)\n    at y (node_modules/x/y.js:2:2)\n    at z (node:internal/process:3:3)',
+    },
+    'n',
+    'm',
+    'r'
+  );
+  assert.match(normalized.stack, /js\/00-bootstrap\.js/);
+  assert.doesNotMatch(normalized.stack, /node_modules|node:internal/);
+});
+
+test('Q6: causa Error vira objeto diagnosticável (não desaparece)', () => {
+  const causa = new Error('falha original');
+  const normalized = normalizeOperationError({ originalCause: causa }, 'n', 'm', 'r');
+  assert.equal(normalized.originalCause.name, 'Error');
+  assert.equal(normalized.originalCause.message, 'falha original');
 });

@@ -10,17 +10,45 @@ const {
   isPublicationApproved,
 } = require('../core/publication-gate.cjs');
 
+const { CONTRACT_VERSION, SCHEMA_VERSION } = require('../core/versions.cjs');
+
 const policyVersion = 'b6/1';
 const destination = 'internal-report';
-const authorization = { approvedBy: 'test', approvedAt: '2026-12-07T00:00:00Z', policyVersion, destination };
+const reviewer = { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' };
+const owner = { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' };
+const authorization = { policyVersion, destination, reviewer, owner };
 const sanitized = sanitizeForDestination({ ok: true }, { purpose: 'publication', destination, classification: 'C0', policyVersion });
-const base = { artifact: { requestId: 'r1' }, sanitized, classification: 'C0', destination, authorization, policyVersion };
+const base = {
+  artifact: { ok: true },
+  sanitized,
+  classification: 'C0',
+  destination,
+  authorization,
+  policyVersion,
+  purpose: 'publication',
+};
 
 test('only approved C0 content may be published', () => {
   const approval = evaluatePublication(base);
   assert.equal(approval.allowed, true);
   assert.equal(approval.reason, null);
   assert.equal(isPublicationApproved(approval), true);
+});
+
+test('approval carries the Q9 trail', () => {
+  const { trail } = evaluatePublication({ ...base, contractVersion: CONTRACT_VERSION, schemaVersion: SCHEMA_VERSION });
+  assert.match(trail.artifactId, /^artifact:/);
+  assert.match(trail.artifactDigest, /^sha256:[0-9a-f]{64}$/);
+  assert.equal(trail.classification, 'C0');
+  assert.equal(trail.destination, destination);
+  assert.equal(trail.policyVersion, policyVersion);
+  assert.equal(trail.purpose, 'publication');
+  assert.equal(trail.contractVersion, CONTRACT_VERSION);
+  assert.equal(trail.schemaVersion, SCHEMA_VERSION);
+  assert.deepEqual(trail.reviewer, reviewer);
+  assert.deepEqual(trail.owner, owner);
+  assert.equal(trail.decidedAt, owner.decidedAt);
+  assert.ok(trail.validations.includes('review'));
 });
 
 test('C1 to C5 are denied even with valid authorization', () => {
@@ -36,11 +64,22 @@ test('bare booleans and unsealed objects are not proof of sanitization or author
   assert.equal(evaluatePublication({ ...base, sanitized: { ok: true } }).reason, 'not_sanitized');
   assert.equal(evaluatePublication({ ...base, sanitized: true }).reason, 'not_sanitized');
   assert.equal(evaluatePublication({ ...base, authorization: true }).reason, 'not_authorized');
-  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, approvedBy: '' } }).reason, 'not_authorized');
-  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, approvedAt: 'not-a-date' } }).reason, 'not_authorized');
   assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, policyVersion: 'other' } }).reason, 'not_authorized');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, destination: 'public-export' } }).reason, 'not_authorized');
   assert.equal(evaluatePublication({ ...base, policyVersion: '' }).reason, 'policy_version_missing');
   assert.equal(evaluatePublication({ ...base, artifact: null }).reason, 'artifact_missing');
+});
+
+test('reviewer and owner are mandatory, independent and ordered', () => {
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, reviewer: undefined } }).reason, 'reviewer_missing');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, reviewer: { ...reviewer, opinion: 'rejected' } } }).reason, 'reviewer_rejected');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, reviewer: { ...reviewer, opinion: 'EM CONFLITO' } } }).reason, 'conflict');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, reviewer: { ...reviewer, role: 'owner' } } }).reason, 'reviewer_missing');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, owner: undefined } }).reason, 'owner_missing');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, owner: { ...owner, decision: 'rejected' } } }).reason, 'owner_rejected');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, owner: { ...owner, decision: 'EM CONFLITO' } } }).reason, 'conflict');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, owner: { ...owner, id: reviewer.id } } }).reason, 'reviewer_not_independent');
+  assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, owner: { ...owner, decidedAt: '2026-12-08T11:00:00Z' } } }).reason, 'decision_order_invalid');
 });
 
 test('classification and destination must match the sealed sanitization', () => {
@@ -51,6 +90,19 @@ test('classification and destination must match the sealed sanitization', () => 
 test('unknown classification is refused instead of defaulting', () => {
   assert.throws(() => evaluatePublication({ ...base, classification: 'PUBLIC' }), (e) => e instanceof PublicationError && e.code === 'invalid_classification');
   assert.throws(() => evaluatePublication({ ...base, classification: undefined }), (e) => e.code === 'invalid_classification');
+});
+
+test('the approval seal is not forgeable by copy', () => {
+  const approval = evaluatePublication(base);
+  assert.equal(isPublicationApproved({ ...approval }), false);
+});
+
+test('artifact, sanitization policy, purpose and versions must match the sealed sanitization', () => {
+  assert.equal(evaluatePublication({ ...base, artifact: { ok: false } }).reason, 'artifact_mismatch');
+  assert.equal(evaluatePublication({ ...base, sanitized: { ...sanitized, policyVersion: 'other' } }).reason, 'sanitized_policy_version_mismatch');
+  assert.equal(evaluatePublication({ ...base, purpose: 'other' }).reason, 'purpose_mismatch');
+  assert.equal(evaluatePublication({ ...base, contractVersion: '9.9.9' }).reason, 'contract_version_unknown');
+  assert.equal(evaluatePublication({ ...base, schemaVersion: 'a11y-result/999' }).reason, 'schema_version_unknown');
 });
 
 test('no publication decision is PASS', () => {

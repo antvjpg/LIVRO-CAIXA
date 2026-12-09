@@ -57,8 +57,8 @@ jobs:
       - name: Testes A11Y (contrato, sem browser)
         run: node --test "e2e/a11y/tests/*.test.cjs"
 
-      - name: Cache do C.O.D.E. (decisão e workflow)
-        run: node --test "e2e/scripts/*.test.cjs"
+      - name: Cache e relatório do C.O.D.E. (sem browser)
+        run: node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"
 
       - name: Chromium
         run: npx playwright install --with-deps chromium

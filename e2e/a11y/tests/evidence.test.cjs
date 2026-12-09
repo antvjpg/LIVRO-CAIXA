@@ -57,6 +57,15 @@ test('invalid dimensions are refused', () => {
   assert.throws(() => classifyEvidence({ reproduced: 'maybe' }), (e) => e.code === 'invalid_reproduced');
 });
 
+test('toExportableArtifactRef rejects non-opaque IDs and invalid digests', () => {
+  const ref = createArtifactRef({ path: 'artifact.json', bytes: 'abc' });
+  assert.throws(() => toExportableArtifactRef({ ...ref, artifactId: 'artifact:CANARY-PII' }), (e) => e.code === 'invalid_artifact_id');
+  assert.throws(() => toExportableArtifactRef({ ...ref, artifactId: `artifact:${'-'.repeat(36)}` }), (e) => e.code === 'invalid_artifact_id');
+  assert.throws(() => toExportableArtifactRef({ ...ref, artifactId: '/home/alice/secret' }), (e) => e.code === 'invalid_artifact_id');
+  assert.throws(() => toExportableArtifactRef({ ...ref, digest: { algorithm: 'sha256', value: 'not-a-digest' } }), (e) => e.code === 'invalid_digest');
+  assert.throws(() => toExportableArtifactRef({ ...ref, digest: 'CANARY' }), (e) => e.code === 'invalid_digest');
+});
+
 test('artifact paths and names never appear in the internal or exportable manifest', () => {
   const full = '/data/data/com.termux/files/home/LIVRO-CAIXA/artifacts/shot.png';
   const ref = createArtifactRef({ path: full, bytes: 'abc' });

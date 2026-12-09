@@ -70,7 +70,7 @@ function validateConfigurationValues(values, add) {
       const keys = Object.keys(value);
       if (keys.length > CONFIG_VALUE_MAX_KEYS) add(path, 'configuration_value_too_many_keys');
       for (const key of keys) {
-        if (/token|secret|password|senha|credential|session|cookie|authorization|api.?key/i.test(key)) add(`${path}.${key}`, 'configuration_value_sensitive_key');
+        if (/token|secret|password|senha|credential|session|cookie|authorization|api.?key|private.?key|id.?token|access.?token|refresh.?token|client.?secret/i.test(key)) add(`${path}.${key}`, 'configuration_value_sensitive_key');
         else walk(value[key], `${path}.${key}`, depth + 1);
       }
       return;
@@ -110,8 +110,13 @@ function validateTarget(target, add) {
       add('target.url', 'target_url_missing');
     } else {
       const parsed = parseHttpUrl(target.url);
-      if (!parsed.ok) add('target.url', parsed.code);
-      else if (origin !== null && parsed.origin !== origin) add('target.url', 'target_origin_mismatch');
+      if (!parsed.ok) {
+        add('target.url', parsed.code);
+      } else {
+        if (origin !== null && parsed.origin !== origin) add('target.url', 'target_origin_mismatch');
+        const url = new URL(target.url);
+        if (url.search || url.hash) add('target.url', 'target_url_has_query_or_fragment');
+      }
     }
   }
 

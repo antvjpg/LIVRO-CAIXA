@@ -3,20 +3,40 @@
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
-const { sanitizeValue } = require('../../helpers/sanitize.cjs');
+const { sanitizeValue, sanitizeText } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
 function opaqueReference(value) {
   return `ref:${crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 16)}`;
 }
 
+const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+
+/* Preserva identificadores em formato seguro; qualquer outro valor vira marcador. */
+function tokenOrMask(value) {
+  if (value === null || value === undefined) return value ?? null;
+  if (typeof value !== 'string') return '[REDACTED]';
+  const v = value.trim();
+  return SAFE_TOKEN.test(v) ? v : '[REDACTED]';
+}
+
+/* Origin reduzida à origem pura: sem credenciais, path, query ou fragmento. */
+function safeOrigin(origin) {
+  if (typeof origin !== 'string' || !origin) return null;
+  try {
+    return new URL(origin).origin;
+  } catch {
+    return null;
+  }
+}
+
 function copyTarget(target) {
   if (!isObject(target)) return null;
-  const copy = { kind: target.kind ?? null, origin: typeof target.origin === 'string' ? target.origin : null, route: null };
+  const copy = { kind: tokenOrMask(target.kind), origin: safeOrigin(target.origin), route: null };
   if (typeof target.url === 'string') {
     try {
       const url = new URL(target.url);
-      copy.route = url.pathname;
+      copy.route = sanitizeText(url.pathname);
       if (!copy.origin) copy.origin = url.origin;
     } catch {
       copy.route = null;
@@ -30,9 +50,9 @@ function copyTarget(target) {
 function copyExecution(execution) {
   if (!isObject(execution)) return null;
   return {
-    runId: execution.runId,
+    runId: tokenOrMask(execution.runId),
     runAttempt: execution.runAttempt,
-    workflowId: execution.workflowId,
+    workflowId: tokenOrMask(execution.workflowId),
   };
 }
 
@@ -52,12 +72,12 @@ function toA11yRecord(request, result) {
   return {
     contractVersion: CONTRACT_VERSION,
     schemaVersion: SCHEMA_VERSION,
-    requestId: result.requestId,
+    requestId: tokenOrMask(result.requestId),
     execution: copyExecution(request.execution),
     target: copyTarget(request.target),
-    scenario: isObject(request.scenario) ? { id: request.scenario.id } : null,
+    scenario: isObject(request.scenario) ? { id: tokenOrMask(request.scenario.id) } : null,
     viewport: copyViewport(request.viewport),
-    profile: isObject(request.profile) ? { mode: request.profile.mode } : null,
+    profile: isObject(request.profile) ? { mode: tokenOrMask(request.profile.mode) } : null,
     executionStatus: result.executionStatus,
     accessibility: sanitizeValue(result.accessibility),
     provenance: sanitizeValue(result.provenance),
@@ -70,15 +90,17 @@ function toA11yRecord(request, result) {
 }
 
 function serializeA11yRecord(record) {
-  return JSON.stringify(record);
+  return JSON.stringify(sanitizeValue(record));
 }
 
 function exportA11yRecord(record, gateInput = {}) {
-  const approval = evaluatePublication({ ...gateInput, artifact: record });
+  const sanitized = gateInput.sanitized;
+  const artifact = sanitized && sanitized.value;
+  const approval = evaluatePublication({ ...gateInput, artifact });
   if (!isPublicationApproved(approval)) {
     throw new PublicationError('publication_denied', `publication denied: ${approval.reason || 'unknown'}`);
   }
-  return serializeA11yRecord(record);
+  return JSON.stringify(artifact);
 }
 
 module.exports = { toA11yRecord, serializeA11yRecord, exportA11yRecord };

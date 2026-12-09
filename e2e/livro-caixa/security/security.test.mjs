@@ -214,6 +214,18 @@ test('sanitiza: relatório nunca contém e-mail completo, senha ou token longo',
   assert.ok(!saida.includes(token), 'token vazou no texto sanitizado');
 });
 
+test('sanitiza: JWT, Bearer, chave Google, CPF e cartão não vazam', () => {
+  const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.abcdefghijklmnop';
+  const googleKey = 'AIza' + 'A'.repeat(35);
+  const saida = sanitizeText(
+    `jwt=${jwt} Bearer abcdefghijklmnopqrstuvwxyz CPF 123.456.789-01 cartao 4111 1111 1111 1111 chave ${googleKey}`
+  );
+  for (const bruto of [jwt, googleKey, '123.456.789-01', '4111 1111 1111 1111']) {
+    assert.ok(!saida.includes(bruto), `vazou: ${bruto}`);
+  }
+  assert.ok(!/Bearer abcdefghijklmnopqrstuvwxyz/.test(saida), 'bearer vazou');
+});
+
 /* ================= FASE 1/12 — identidade nunca grava segredo ========= */
 test('identidade: senha/token nunca chegam ao disco', () => {
   const antes = fs.existsSync(identity.IDENTITY_PATH) ? fs.readFileSync(identity.IDENTITY_PATH, 'utf8') : null;

@@ -20,45 +20,66 @@ if (!fs.existsSync(resultsPath)) {
 let raw = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
 
 /* Corpos de anexo text/* chegam em base64 no JSON reporter. Decodifica ANTES da
-   sanitização (sanitizeText encurta "palavras" longas e corromperia o base64) e
-   deixa o texto pronto para o relatório embutir a evidência da falha. */
+   sanitização e percorre suítes aninhadas; anexo ilegível bloqueia a geração. */
 function decodeTextBodies(node) {
-  for (const suite of node?.suites || []) {
-    for (const spec of suite.specs || []) {
-      for (const t of spec.tests || []) {
-        for (const r of t.results || []) {
-          for (const a of r.attachments || []) {
-            if (!a.body || typeof a.body !== 'string' || !/^text\//.test(a.contentType || '')) continue;
-            /* só tenta decodificar se realmente parecer base64 (texto puro já
-               decodificado numa leitura anterior é preservado) */
-            if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) continue;
-            const b64 = a.body.replace(/\s+/g, '');
-            if (b64.length < 16 || b64.length % 4 !== 0) continue;
-            const bytes = Buffer.from(b64, 'base64');
-            if (!bytes.length) continue;
-            const texto = bytes.toString('utf8');
-            if (!texto || texto.includes('\uFFFD') || texto.includes('\u0000')) {
-              throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+  const walkSuites = (suites) => {
+    for (const suite of suites || []) {
+      if (suite.title != null) suite.title = sanitizeText(suite.title);
+      walkSuites(suite.suites || []);
+      for (const spec of suite.specs || []) {
+        if (spec.title != null) spec.title = sanitizeText(spec.title);
+        if (spec.file != null) spec.file = repoRelativeOrMasked(spec.file);
+        for (const t of spec.tests || []) {
+          for (const r of t.results || []) {
+            for (const a of r.attachments || []) {
+              if (a.name != null) a.name = sanitizeText(a.name);
+              if (a.path != null && a.path !== '') a.path = repoRelativeOrMasked(a.path);
+              if (!a.body || typeof a.body !== 'string' || !/^text\//.test(a.contentType || '')) continue;
+              if (a.bodyFormat === 'text') continue;
+              /* só tenta decodificar se realmente parecer base64 (texto puro já
+                 decodificado numa leitura anterior é preservado) */
+              if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) continue;
+              const b64 = a.body.replace(/\s+/g, '');
+              if (b64.length % 4 !== 0) continue;
+              const bytes = Buffer.from(b64, 'base64');
+              if (!bytes.length) continue;
+              if (bytes.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) continue;
+              const texto = bytes.toString('utf8');
+              if (!texto || texto.includes('\uFFFD') || texto.includes('\u0000')) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
+              a.body = texto;
+              a.bodyFormat = 'text';
             }
-            a.body = texto;
-            a.bodyFormat = 'text';
           }
         }
       }
     }
+  };
+  walkSuites(node?.suites || []);
+}
+
+function repoRelativeOrMasked(value) {
+  if (value === null || value === undefined || value === '') return value;
+  try {
+    const raw = String(value);
+    const absolute = path.isAbsolute(raw) ? raw : path.resolve(config.root, raw);
+    const relative = path.relative(config.root, absolute);
+    if (relative && !relative.startsWith('..') && !path.isAbsolute(relative)) return sanitizeText(relative);
+    if (relative === '') return sanitizeText(raw);
+    return '[REDACTED]';
+  } catch {
+    return '[REDACTED]';
   }
 }
 decodeTextBodies(raw);
 
-/* O results.json bruto vai para os artefatos: sanitiza-o também (e-mail,
-   senha, token). Se a validação JSON falhar, mantém o original. */
+/* O results.json recebe sanitização de e-mail, senha e token; falha bloqueia. */
 try {
   const bruto = JSON.stringify(raw);
   const limpo = sanitizeText(bruto);
-  if (limpo !== bruto) {
-    raw = JSON.parse(limpo);
-    fs.writeFileSync(resultsPath, JSON.stringify(raw, null, 2) + '\n');
-  }
+  raw = JSON.parse(limpo);
+  fs.writeFileSync(resultsPath, JSON.stringify(raw, null, 2) + '\n');
 } catch (error) {
   throw new Error(`sanitizacao do results.json falhou; geracao bloqueada: ${error.message}`);
 }

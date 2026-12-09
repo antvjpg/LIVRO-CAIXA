@@ -12,6 +12,28 @@ function fakePage() {
   };
 }
 
+test('console watcher scrubs query values and re-sanitizes raw events before attach', () => {
+  const page = fakePage();
+  const watch = watchPage(page);
+  page.emit('console', { type: () => 'error', text: () => 'falhou https://example.com/x?key=simple-secret' });
+  watch.events.push({
+    t: new Date().toISOString(),
+    category: 'password=simple-secret',
+    level: 'password=simple-secret',
+    code: 'password=simple-secret',
+    origin: 'https://user:pass@example.com/private?foo=simple-secret#frag',
+    message: 'password=simple-secret',
+  });
+
+  let payload = '';
+  watch.attach({ attach: (_name, { body }) => { payload = body; } });
+
+  assert.equal(watch.events[0].message.includes('simple-secret'), false);
+  assert.equal(payload.includes('simple-secret'), false);
+  assert.equal(payload.includes('user:pass'), false);
+  assert.equal(payload.includes('foo='), false);
+});
+
 test('console watcher stores only sanitized structured events', () => {
   const page = fakePage();
   const watch = watchPage(page);
