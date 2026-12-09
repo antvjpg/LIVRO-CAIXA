@@ -2,7 +2,7 @@
 
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
-const { isObject, isNonEmptyString } = require('./shared.cjs');
+const { isObject, isNonEmptyString, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
 const { sanitizeValue, sanitizeText } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
@@ -43,7 +43,7 @@ function copyTarget(target) {
     }
   }
   if (isNonEmptyString(target.reference)) copy.reference = opaqueReference(target.reference);
-  if (isObject(target.scope)) copy.scope = sanitizeValue(target.scope);
+  if (isObject(target.scope)) copy.scope = pseudonymizeRequestIds(sanitizeValue(target.scope));
   return copy;
 }
 
@@ -72,30 +72,56 @@ function toA11yRecord(request, result) {
   return {
     contractVersion: CONTRACT_VERSION,
     schemaVersion: SCHEMA_VERSION,
-    requestId: tokenOrMask(result.requestId),
+    requestId: pseudonymizeRequestId(result.requestId),
     execution: copyExecution(request.execution),
     target: copyTarget(request.target),
     scenario: isObject(request.scenario) ? { id: tokenOrMask(request.scenario.id) } : null,
     viewport: copyViewport(request.viewport),
     profile: isObject(request.profile) ? { mode: tokenOrMask(request.profile.mode) } : null,
     executionStatus: result.executionStatus,
-    accessibility: sanitizeValue(result.accessibility),
-    provenance: sanitizeValue(result.provenance),
-    operationError: sanitizeValue(result.operationError),
-    cleanupError: null,
+    accessibility: pseudonymizeRequestIds(sanitizeValue(result.accessibility)),
+    provenance: pseudonymizeRequestIds(sanitizeValue(result.provenance)),
+    operationError: pseudonymizeRequestIds(sanitizeValue(result.operationError)),
+    cleanupError: result.cleanupError == null ? null : pseudonymizeRequestIds(sanitizeValue(result.cleanupError)),
     cleanup: null,
     artifacts: [],
     warnings: [],
   };
 }
 
+const RECORD_FIELDS = new Set([
+  'contractVersion', 'schemaVersion', 'requestId', 'execution', 'target', 'scenario',
+  'viewport', 'profile', 'executionStatus', 'accessibility', 'provenance', 'operationError',
+  'cleanupError', 'cleanup', 'artifacts', 'warnings',
+]);
+const EXECUTION_STATUSES = new Set(['completed', 'incomplete', 'failed', 'rejected']);
+const REQUEST_ID = /^req_[0-9a-f]{20}$/;
+
+function assertRecordShape(record) {
+  if (!isObject(record)) throw new PublicationError('record_shape_invalid', 'record must be an object');
+  for (const key of Object.keys(record)) {
+    if (!RECORD_FIELDS.has(key)) throw new PublicationError('record_shape_invalid', `record field not allowed: ${key}`);
+  }
+  if (!EXECUTION_STATUSES.has(record.executionStatus)) {
+    throw new PublicationError('record_status_invalid', `record executionStatus not allowed: ${String(record.executionStatus)}`);
+  }
+  if (!REQUEST_ID.test(String(record.requestId))) {
+    throw new PublicationError('record_request_id_invalid', 'record requestId must be pseudonymized');
+  }
+  if (record.contractVersion !== CONTRACT_VERSION || record.schemaVersion !== SCHEMA_VERSION) {
+    throw new PublicationError('record_version_invalid', 'record versions are not supported');
+  }
+}
+
 function serializeA11yRecord(record) {
+  assertRecordShape(record);
   return JSON.stringify(sanitizeValue(record));
 }
 
 function exportA11yRecord(record, gateInput = {}) {
   const sanitized = gateInput.sanitized;
   const artifact = sanitized && sanitized.value;
+  assertRecordShape(artifact);
   const approval = evaluatePublication({ ...gateInput, artifact });
   if (!isPublicationApproved(approval)) {
     throw new PublicationError('publication_denied', `publication denied: ${approval.reason || 'unknown'}`);

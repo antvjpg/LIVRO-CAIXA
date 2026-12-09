@@ -16,11 +16,13 @@ async function buildRecord(requestOverrides, outcome) {
 }
 
 test('record carries both versions and the correlation fields', async () => {
-  const { record } = await buildRecord({ requestId: 'rec-1' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const { result, record } = await buildRecord({ requestId: 'rec-1' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
 
   assert.equal(record.contractVersion, '1.0.0');
   assert.equal(record.schemaVersion, 'a11y-result/1.0');
-  assert.equal(record.requestId, 'rec-1');
+  assert.equal(record.requestId, result.requestId);
+  assert.match(record.requestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(record.requestId, 'rec-1');
   assert.deepEqual(record.execution, { runId: 'local-00000000-0000-4000-8000-000000000000', runAttempt: 1, workflowId: 'local' });
   assert.equal(record.target.kind, 'page');
   assert.equal(record.scenario.id, 'fake');

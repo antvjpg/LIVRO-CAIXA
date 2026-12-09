@@ -15,7 +15,7 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
-const { isSupportedContractVersion, isSupportedSchemaVersion } = require('./versions.cjs');
+const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
 
 const PUBLIC_CLASS = 'C0';
 const CLASSES = Object.freeze(['C0', 'C1', 'C2', 'C3', 'C4', 'C5']);
@@ -115,6 +115,7 @@ function evaluatePublication({
     throw new PublicationError('invalid_classification', `unknown classification: ${String(classification)}`);
   }
   if (!isNonEmptyString(policyVersion)) return deny('policy_version_missing');
+  if (!isSupportedPolicyVersion(policyVersion)) return deny('policy_version_unknown');
   if (!isNonEmptyString(destination)) return deny('destination_missing');
   if (artifact === undefined || artifact === null) return deny('artifact_missing');
   if (!isSanitizedForDestination(sanitized)) return deny('not_sanitized');

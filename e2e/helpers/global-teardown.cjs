@@ -7,20 +7,18 @@
    B6/Q8: aplica a retenção aprovada aos artefatos locais gerados. */
 'use strict';
 
-const fs = require('fs');
 const path = require('path');
 const { runCleanup } = require('./cleanup.cjs');
 const { config } = require('./env.cjs');
 const { applyRetention } = require('./retention.cjs');
+const { discardSessionFile } = require('./session-state.cjs');
 
 const RAIZES_COM_RETENCAO = ['e2e/.artifacts', 'e2e/reports'];
 /* Estado operacional do cache seletivo: não é evidência e não expira aqui. */
 const IGNORAR_RETENCAO = ['last-run.json', 'last-run-meta.json'];
 
 function descartarSessao() {
-  if (!fs.existsSync(config.statePath)) return 'AUSENTE';
-  fs.unlinkSync(config.statePath);
-  return fs.existsSync(config.statePath) ? 'FALHA' : 'PASS';
+  return discardSessionFile(config.statePath);
 }
 
 function registrarAviso(mensagem) {

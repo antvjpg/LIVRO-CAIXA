@@ -165,7 +165,10 @@ test('invocações concorrentes não compartilham estado', async () => {
     runCore(validRequest({ requestId: 'nc-c3' }), { async collect() { return { accessibility: { state: 'not-applicable' } }; } }),
   ]);
 
-  assert.deepEqual(results.map((r) => r.requestId), ['nc-c1', 'nc-c2', 'nc-c3']);
+  const requestIds = results.map((r) => r.requestId);
+  assert.equal(new Set(requestIds).size, 3);
+  assert.ok(requestIds.every((id) => /^req_[0-9a-f]{20}$/.test(id)));
+  assert.equal(JSON.stringify(results).includes('nc-c'), false);
   assert.deepEqual(results.map((r) => r.executionStatus), ['completed', 'failed', 'completed']);
   assert.equal(results[0].operationError, null);
   assert.equal(results[2].accessibility.state, 'not-applicable');

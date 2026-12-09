@@ -31,7 +31,8 @@ test('normalizeOperationError keeps only the stable fields', () => {
   );
 
   assert.deepEqual(Object.keys(normalized).sort(), ['code', 'context', 'kind', 'message', 'name', 'omitted', 'operation', 'originalCause', 'requestId', 'secondary', 'stack']);
-  assert.equal(normalized.requestId, 'run-id');
+  assert.match(normalized.requestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(normalized.requestId, 'run-id');
   assert.equal(JSON.stringify(normalized).includes('secret'), false);
 });
 
@@ -51,10 +52,12 @@ test('secondary is normalized to an ordered array', () => {
 });
 
 test('context is preserved only when object and capabilityRequestId never overwrites', () => {
-  assert.deepEqual(contextWithCapabilityRequestId('string', 'cap'), { capabilityRequestId: 'cap' });
+  assert.match(contextWithCapabilityRequestId('string', 'cap').capabilityRequestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(contextWithCapabilityRequestId('string', 'cap').capabilityRequestId, 'cap');
   assert.equal(contextWithCapabilityRequestId('string', ''), null);
-  assert.deepEqual(contextWithCapabilityRequestId({ a: 1 }, 'cap'), { a: 1, capabilityRequestId: 'cap' });
-  assert.deepEqual(contextWithCapabilityRequestId({ capabilityRequestId: 'existing' }, 'cap'), { capabilityRequestId: 'existing' });
+  assert.deepEqual(Object.keys(contextWithCapabilityRequestId({ a: 1 }, 'cap')), ['a', 'capabilityRequestId']);
+  assert.match(contextWithCapabilityRequestId({ a: 1 }, 'cap').capabilityRequestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(contextWithCapabilityRequestId({ capabilityRequestId: 'existing' }, 'cap').capabilityRequestId, 'existing');
   assert.deepEqual(contextWithCapabilityRequestId({ a: 1 }, ''), { a: 1 });
 });
 
@@ -65,7 +68,8 @@ test('errorOperationError preserves cause precedence and stable shape', () => {
   error.secret = 'hidden';
 
   const normalized = errorOperationError(error, 'run-id', 'collect');
-  assert.equal(normalized.requestId, 'run-id');
+  assert.match(normalized.requestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(normalized.requestId, 'run-id');
   assert.equal(normalized.operation, 'collect');
   assert.deepEqual(normalized.originalCause, { root: 'cause' });
   assert.deepEqual(normalized.secondary, ['single']);

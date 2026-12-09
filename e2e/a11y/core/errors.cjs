@@ -9,7 +9,7 @@
  * em sucesso.
  */
 
-const { isObject } = require('./shared.cjs');
+const { isObject, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
 const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
 
 const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
@@ -57,9 +57,11 @@ function secondaryList(value) {
 
 function contextWithCapabilityRequestId(context, capabilityRequestId) {
   const base = isObject(context) ? context : null;
-  if (typeof capabilityRequestId !== 'string' || capabilityRequestId.trim() === '') return base;
-  if (base !== null && Object.prototype.hasOwnProperty.call(base, 'capabilityRequestId')) return base;
-  return { ...(base || {}), capabilityRequestId };
+  const value = base !== null && Object.prototype.hasOwnProperty.call(base, 'capabilityRequestId')
+    ? base.capabilityRequestId
+    : capabilityRequestId;
+  if (typeof value !== 'string' || value.trim() === '') return base;
+  return { ...(base || {}), capabilityRequestId: pseudonymizeRequestId(value) };
 }
 
 function camposOmitidos(source) {
@@ -90,12 +92,11 @@ function buildSafeError(source, options = {}) {
     name: safeToken(s.name, fallbackName),
     code: safeToken(s.code),
     message: sanitizeText(typeof s.message === 'string' ? s.message : fallbackMessage),
-    /* Pseudonimização do requestId é item pendente registrado em B6-C02/Q6. */
-    requestId,
+    requestId: pseudonymizeRequestId(requestId),
     operation: safeToken(s.operation, safeToken(operation)),
-    context: sanitizeValue(contextWithCapabilityRequestId(s.context, s.requestId)),
-    originalCause: sanitizeValue(normalizeCause(causa)),
-    secondary: sanitizeValue(secondaryList(s.secondary)),
+    context: pseudonymizeRequestIds(sanitizeValue(contextWithCapabilityRequestId(s.context, s.requestId))),
+    originalCause: pseudonymizeRequestIds(sanitizeValue(normalizeCause(causa))),
+    secondary: pseudonymizeRequestIds(sanitizeValue(secondaryList(s.secondary))),
     stack: safeStack(s.stack),
     omitted: camposOmitidos(s),
   };

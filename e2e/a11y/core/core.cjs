@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { isObject } = require('./shared.cjs');
+const { isObject, pseudonymizeRequestId } = require('./shared.cjs');
 const { normalizeOperationError, errorOperationError } = require('./errors.cjs');
 const { validateRequest } = require('./request-contract.cjs');
 
@@ -29,7 +29,9 @@ function resultBase(requestId) {
 }
 
 async function runCore(request, capability) {
-  const requestId = isObject(request) && typeof request.requestId === 'string' ? request.requestId : null;
+  const requestId = isObject(request) && typeof request.requestId === 'string'
+    ? pseudonymizeRequestId(request.requestId)
+    : null;
   const validation = validateRequest(request);
 
   if (!validation.ok) {

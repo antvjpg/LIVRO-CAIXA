@@ -21,6 +21,7 @@ const SENSITIVE_FIELD_NAMES = [
 
 function sanitizeText(text) {
   let t = String(text == null ? '' : text);
+  t = t.replace(/\u001B\][^\u0007]*(?:\u0007|\u001B\\)/g, '');
   t = t.replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
   /* e-mails → local mascarado + domínio preservado */
   t = t.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, maskEmailLike);
@@ -38,6 +39,8 @@ function sanitizeText(text) {
   /* CPF formatado e cartão em grupos de 4 */
   t = t.replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, '***.***.***-**');
   t = t.replace(/\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/g, '**** **** **** ****');
+  /* Base64 padrão é tratado como opaco; nunca é decodificado aqui. */
+  t = t.replace(/\b[A-Za-z0-9+/]{30,}={0,2}/g, (m) => `${m.slice(0, 6)}…[base64]`);
   /* trechos longos tipo token/senha (base64url, hex) → prefixo…sufixo */
   const uuid = String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}`;
   const safeUuid = new RegExp(`^(?:[a-z]+-)?${uuid}$`, 'i');
@@ -50,6 +53,11 @@ function sanitizeText(text) {
 const SENSITIVE_KEY = /^(password|senha|passwd|secret|token|access_?token|refresh_?token|id_?token|api_?key|apikey|x-api-key|authorization|proxy-authorization|cookie|set-cookie|session|session_?id|session_?ref|session_?token|credential|private_?key|client_?secret)$/i;
 const SENSITIVE_KEY_PART = /(token|secret|password|senha|credential|authorization|cookie|session|api[-_]?key|private)/i;
 
+function truncateUnicode(text, maxString) {
+  const chars = Array.from(text);
+  return chars.length > maxString ? `${chars.slice(0, maxString).join('')}…[truncated]` : text;
+}
+
 function sanitizeValue(value, options = {}) {
   const maxDepth = options.maxDepth ?? 6;
   const maxString = options.maxString ?? 500;
@@ -60,7 +68,7 @@ function sanitizeValue(value, options = {}) {
     if (v === null || v === undefined) return v;
     if (typeof v === 'string') {
       const t = sanitizeText(v);
-      return t.length > maxString ? `${t.slice(0, maxString)}…[truncated]` : t;
+      return truncateUnicode(t, maxString);
     }
     if (typeof v === 'number' || typeof v === 'boolean') return v;
     if (typeof v === 'bigint') return String(v);

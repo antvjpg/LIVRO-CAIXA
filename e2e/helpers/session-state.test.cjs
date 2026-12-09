@@ -1,0 +1,49 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { secureSessionFile, discardSessionFile } = require('./session-state.cjs');
+
+function tempFile() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'code-session-'));
+  const file = path.join(dir, 'qa-session.json');
+  fs.writeFileSync(file, '{}');
+  return { dir, file };
+}
+
+test('secureSessionFile enforces 0600 on a regular file', () => {
+  const { dir, file } = tempFile();
+  try {
+    fs.chmodSync(file, 0o644);
+    assert.equal(secureSessionFile(file), 0o600);
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('secureSessionFile refuses missing paths and directories', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'code-session-'));
+  try {
+    assert.throws(() => secureSessionFile(path.join(dir, 'absent.json')));
+    assert.throws(() => secureSessionFile(dir), /regular file/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('discardSessionFile reports absence, verified discard and failure', () => {
+  const { dir, file } = tempFile();
+  try {
+    assert.equal(discardSessionFile(file), 'PASS');
+    assert.equal(fs.existsSync(file), false);
+    assert.equal(discardSessionFile(file), 'AUSENTE');
+    assert.equal(discardSessionFile(dir), 'FALHA');
+    assert.equal(fs.existsSync(dir), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

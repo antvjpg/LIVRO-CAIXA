@@ -13,7 +13,7 @@ function sanitize(text) {
   const raw = String(text)
     .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '')
     .replace(/([?&](?:key|token|access_token|id_token|refresh_token|api_key|apikey|auth|authorization|session|cookie)=)[^&\s#]+/gi, '$1[REDACTED]');
-  return sanitizeText(raw).slice(0, 800);
+  return Array.from(sanitizeText(raw)).slice(0, 800).join('');
 }
 
 function sanitizeField(text, fallback, maxLength = 200) {

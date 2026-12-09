@@ -81,6 +81,10 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
                 name: 'curto',
                 contentType: 'text/plain',
                 body: Buffer.from('ok').toString('base64'),
+              }, {
+                name: 'imagem',
+                contentType: 'image/png',
+                body: Buffer.from([1, 2, 3]).toString('base64'),
               }],
             }],
           }],
@@ -95,10 +99,14 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
     const suite = after.suites[0].suites[0];
     const attachment = suite.specs[0].tests[0].results[0].attachments[0];
     const shortAttachment = suite.specs[0].tests[0].results[0].attachments[1];
+    const imageAttachment = suite.specs[0].tests[0].results[0].attachments[2];
     assert.equal(attachment.body, 'hello world');
     assert.equal(attachment.bodyFormat, 'text');
     assert.equal(shortAttachment.body, 'ok');
     assert.equal(shortAttachment.bodyFormat, 'text');
+    assert.equal(imageAttachment.body, '[REDACTED:non-text]');
+    assert.equal(imageAttachment.bodyFormat, 'redacted');
+    assert.equal(imageAttachment.contentType, 'application/octet-stream');
     assert.equal(attachment.name.includes('simple-secret'), false);
     assert.equal(attachment.path, '[REDACTED]');
     assert.equal(suite.specs[0].file, '[REDACTED]');

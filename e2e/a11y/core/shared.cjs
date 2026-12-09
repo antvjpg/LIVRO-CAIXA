@@ -1,5 +1,10 @@
 'use strict';
 
+const crypto = require('node:crypto');
+
+const REQUEST_ID_SALT = crypto.randomBytes(32);
+const emittedRequestIds = new Set();
+
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -8,4 +13,22 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-module.exports = { isObject, isNonEmptyString };
+function pseudonymizeRequestId(value) {
+  if (!isNonEmptyString(value)) return null;
+  if (emittedRequestIds.has(value)) return value;
+  const pseudonym = `req_${crypto.createHmac('sha256', REQUEST_ID_SALT).update(value).digest('hex').slice(0, 20)}`;
+  emittedRequestIds.add(pseudonym);
+  return pseudonym;
+}
+
+function pseudonymizeRequestIds(value) {
+  if (Array.isArray(value)) return value.map(pseudonymizeRequestIds);
+  if (!isObject(value)) return value;
+  const out = {};
+  for (const [key, item] of Object.entries(value)) {
+    out[key] = /request_?id$/i.test(key) ? pseudonymizeRequestId(item) : pseudonymizeRequestIds(item);
+  }
+  return out;
+}
+
+module.exports = { isObject, isNonEmptyString, pseudonymizeRequestId, pseudonymizeRequestIds };

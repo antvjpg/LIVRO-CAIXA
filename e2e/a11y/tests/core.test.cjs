@@ -52,7 +52,9 @@ test('operational failure before evidence is separated from execution state', as
   assert.equal(result.accessibility, null);
   assert.equal(result.operationError.name, 'FakeOperationError');
   assert.equal(result.operationError.message, 'collect failed');
-  assert.equal(result.operationError.requestId, 'fake-error');
+  assert.equal(result.operationError.requestId, result.requestId);
+  assert.match(result.requestId, /^req_[0-9a-f]{20}$/);
+  assert.equal(JSON.stringify(result).includes('fake-error'), false);
   assert.notEqual(result.executionStatus, 'PASS');
   assert.notEqual(result.executionStatus, 'completed');
 });
@@ -123,7 +125,8 @@ test('operationError-only result is preserved without invented accessibility', a
   assert.equal(result.operationError.message, 'no accessibility result');
   assert.deepEqual(result.operationError.originalCause, collected.operationError.originalCause);
   assert.deepEqual(result.operationError.secondary, collected.operationError.secondary);
-  assert.deepEqual(result.operationError.context, collected.operationError.context);
+  assert.deepEqual(result.operationError.context, { requestId: result.requestId });
+  assert.equal(JSON.stringify(result).includes('operation-error-only'), false);
   assert.notEqual(result.operationError.name, 'invalidAccessibilityResult');
   assert.notEqual(result.executionStatus, 'PASS');
 });
@@ -142,7 +145,7 @@ test('original cause and secondary errors are preserved', async () => {
   assert.equal(result.executionStatus, 'failed');
   assert.deepEqual(result.operationError.originalCause, originalCause);
   assert.deepEqual(result.operationError.secondary, [secondary]);
-  assert.deepEqual(result.operationError.context, error.context);
+  assert.deepEqual(result.operationError.context, { requestId: result.requestId });
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
@@ -168,7 +171,7 @@ test('thrown plain object preserves available operation error and evidence field
   assert.equal(result.operationError.message, 'plain object failure');
   assert.deepEqual(result.operationError.originalCause, thrown.originalCause);
   assert.deepEqual(result.operationError.secondary, thrown.secondary);
-  assert.deepEqual(result.operationError.context, thrown.context);
+  assert.deepEqual(result.operationError.context, { requestId: result.requestId });
   assert.notEqual(result.executionStatus, 'PASS');
 });
 
@@ -252,12 +255,13 @@ test('operationError.requestId is the run requestId in both paths', async () => 
     accessibility: {},
     operationError: { name: 'x', message: 'y', requestId: 'capability-id' },
   }));
-  assert.equal(fromReturn.operationError.requestId, 'run-id');
+  assert.equal(fromReturn.operationError.requestId, fromReturn.requestId);
+  assert.match(fromReturn.requestId, /^req_[0-9a-f]{20}$/);
 
   const thrown = new Error('z');
   thrown.requestId = 'capability-id';
   const fromThrow = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter(thrown));
-  assert.equal(fromThrow.operationError.requestId, 'run-id');
+  assert.equal(fromThrow.operationError.requestId, fromThrow.requestId);
 });
 
 test('capability requestId is preserved in context.capabilityRequestId', async () => {
@@ -265,14 +269,18 @@ test('capability requestId is preserved in context.capabilityRequestId', async (
     accessibility: {},
     operationError: { name: 'x', message: 'y', requestId: 'capability-id', context: { foo: 1 } },
   }));
-  assert.equal(fromReturn.operationError.requestId, 'run-id');
-  assert.deepEqual(fromReturn.operationError.context, { foo: 1, capabilityRequestId: 'capability-id' });
+  assert.equal(fromReturn.operationError.requestId, fromReturn.requestId);
+  assert.deepEqual(Object.keys(fromReturn.operationError.context), ['foo', 'capabilityRequestId']);
+  assert.match(fromReturn.operationError.context.capabilityRequestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(fromReturn.operationError.context.capabilityRequestId, 'capability-id');
+  assert.notEqual(fromReturn.operationError.context.capabilityRequestId, fromReturn.requestId);
 
   const thrown = new Error('z');
   thrown.requestId = 'capability-id';
   const fromThrow = await runCore(validRequest({ requestId: 'run-id' }), createFakeAdapter(thrown));
-  assert.equal(fromThrow.operationError.requestId, 'run-id');
-  assert.deepEqual(fromThrow.operationError.context, { capabilityRequestId: 'capability-id' });
+  assert.equal(fromThrow.operationError.requestId, fromThrow.requestId);
+  assert.match(fromThrow.operationError.context.capabilityRequestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(fromThrow.operationError.context.capabilityRequestId, 'capability-id');
 });
 
 test('capability requestId does not overwrite an existing context key', async () => {
@@ -285,8 +293,10 @@ test('capability requestId does not overwrite an existing context key', async ()
       context: { capabilityRequestId: 'context-id' },
     },
   }));
-  assert.equal(result.operationError.requestId, 'run-id');
-  assert.deepEqual(result.operationError.context, { capabilityRequestId: 'context-id' });
+  assert.equal(result.operationError.requestId, result.requestId);
+  assert.match(result.operationError.context.capabilityRequestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(result.operationError.context.capabilityRequestId, 'context-id');
+  assert.notEqual(result.operationError.context.capabilityRequestId, result.requestId);
 });
 
 test('absent capability requestId leaves context unchanged', async () => {
@@ -327,7 +337,8 @@ test('capability top-level requestId does not replace the run requestId', async 
     createFakeAdapter({ requestId: 'capability-forged', accessibility: {}, provenance: { source: 'fake' } })
   );
 
-  assert.equal(result.requestId, 'run-id');
+  assert.match(result.requestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(result.requestId, 'run-id');
   assert.equal(result.operationError, null);
   assert.notEqual(result.requestId, 'capability-forged');
 });
@@ -351,7 +362,8 @@ test('Core does not invent execution or evidence identifiers in the result', asy
   for (const key of ['runId', 'runAttempt', 'workflowId', 'executionId', 'evidenceId']) {
     assert.equal(Object.prototype.hasOwnProperty.call(result, key), false, key);
   }
-  assert.equal(result.requestId, 'no-invented-ids');
+  assert.match(result.requestId, /^req_[0-9a-f]{20}$/);
+  assert.notEqual(result.requestId, 'no-invented-ids');
 });
 
 test('Q3 matrix: accessibility outcome dimensions are never collapsed', async () => {

@@ -473,11 +473,6 @@ test.describe('Início — navegação e renderização', () => {
     expect((await page.locator('main > .inicio-patrimonio').innerText()).trim()).toBe(patrimonioBefore);
     expect((await page.locator('#viewInicio .advanced-dashboard').innerText()).trim()).toBe(healthBefore);
 
-    await testInfo.attach('inicio-redesign.png', {
-      body: await page.screenshot(),
-      contentType: 'image/png',
-    });
-
     await testInfo.attach('diagnostico-inicio.txt', {
       body: [
         `origin=${(() => { try { return new URL(page.url()).origin; } catch { return 'n/d'; } })()}`,

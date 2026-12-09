@@ -76,6 +76,18 @@ test('sanitizeText removes quoted secrets, API keys, controls and emits safe CR/
   assert.ok(!output.includes('\r'));
 });
 
+test('sanitizeText removes ANSI OSC and treats standard Base64 as opaque', () => {
+  assert.equal(sanitizeText('\u001b]0;titulo\u0007texto'), 'texto');
+  const base64 = `${'A'.repeat(20)}+/${'B'.repeat(20)}==`;
+  const output = sanitizeText(base64);
+  assert.notEqual(output, base64);
+  assert.match(output, /\[base64\]$/);
+});
+
+test('string truncation respects Unicode code points', () => {
+  assert.equal(sanitizeValue('😀a', { maxString: 1 }), '😀…[truncated]');
+});
+
 test('sanitizeText keeps its existing contract', () => {
   assert.equal(sanitizeText(null), '');
   assert.equal(typeof sanitizeText('plain'), 'string');

@@ -34,16 +34,27 @@ function decodeTextBodies(node) {
             for (const a of r.attachments || []) {
               if (a.name != null) a.name = sanitizeText(a.name);
               if (a.path != null && a.path !== '') a.path = repoRelativeOrMasked(a.path);
-              if (!a.body || typeof a.body !== 'string' || !/^text\//.test(a.contentType || '')) continue;
+              const rawType = String(a.contentType || '').toLowerCase().split(';')[0].trim();
+              const textual = rawType.startsWith('text/') || rawType === 'application/json' || rawType.endsWith('+json');
+              a.contentType = textual ? rawType : 'application/octet-stream';
+              if (!a.body || typeof a.body !== 'string') continue;
+              if (!textual) {
+                a.body = '[REDACTED:non-text]';
+                a.bodyFormat = 'redacted';
+                continue;
+              }
               if (a.bodyFormat === 'text') continue;
-              /* só tenta decodificar se realmente parecer base64 (texto puro já
-                 decodificado numa leitura anterior é preservado) */
-              if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) continue;
+              if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
               const b64 = a.body.replace(/\s+/g, '');
-              if (b64.length % 4 !== 0) continue;
+              if (b64.length % 4 !== 0) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
               const bytes = Buffer.from(b64, 'base64');
-              if (!bytes.length) continue;
-              if (bytes.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) continue;
+              if (!bytes.length || bytes.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
               const texto = bytes.toString('utf8');
               if (!texto || texto.includes('\uFFFD') || texto.includes('\u0000')) {
                 throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');

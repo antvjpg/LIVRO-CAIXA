@@ -67,6 +67,7 @@ test('bare booleans and unsealed objects are not proof of sanitization or author
   assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, policyVersion: 'other' } }).reason, 'not_authorized');
   assert.equal(evaluatePublication({ ...base, authorization: { ...authorization, destination: 'public-export' } }).reason, 'not_authorized');
   assert.equal(evaluatePublication({ ...base, policyVersion: '' }).reason, 'policy_version_missing');
+  assert.equal(evaluatePublication({ ...base, policyVersion: 'b6/999' }).reason, 'policy_version_unknown');
   assert.equal(evaluatePublication({ ...base, artifact: null }).reason, 'artifact_missing');
 });
 

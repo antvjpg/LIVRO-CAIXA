@@ -112,3 +112,20 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 - `C10`: o diagnóstico de Início deixou de emitir e-mail QA cru e URL com query/fragment. Classificação/sanitização de screenshots, traces, HTML e JSON, descarte verificado e CI restrito continuam pendentes.
 - `C13`/`C14`: a suíte local completa passou com **323/323**; o CI continua sem execução para o checkout atual e Q12/fuzzing/versionamento de política/incidente/runtime permanecem pendentes.
 - Nenhuma alteração foi commitada ou publicada. Runtime Playwright, artefatos reais e B7 permanecem `NOT RUN`.
+
+## Rodada corretiva após revisão independente (09/12/2026)
+
+> Estado mais recente. Este bloco supersede contagens e pendências anteriores desta rodada; **B6 continua NÃO CONCLUÍDA / NÃO APROVADA e nenhum gate recebe PASS contratual**. Q8/Q9 não foram reabertas.
+
+- `C02`: `requestId` pseudonimizado por HMAC com salt por processo em Core, erros, contexto, causa, secundários e registro; campos aninhados com nome de requestId também são pseudonimizados. Original não é reutilizado nos derivados conhecidos.
+- `C03`: o boundary do registro valida allowlist de campos de topo, status sem `PASS`, `requestId` pseudonimizado e versões suportadas; `cleanupError` do resultado é preservado; publicação exige `artifact === sanitized.value`.
+- `C04`: ANSI OSC removido antes do corte; Base64 padrão tratado como opaco, sem decodificação; truncamento por code points sem separar surrogate pairs.
+- `C05`: anexos textuais/JSON/HTML só entram como Base64 canônico decodificável em UTF-8; NUL/UTF-8 inválido bloqueiam; imagem, trace, binário, MIME ausente/falso e desconhecido têm corpo removido e marcado como redigido; suítes aninhadas, `name`, `path`, `spec.file` e títulos são minimizados.
+- `C06`: query sensível redigida; URL inválida vira `null`; campos e `attach` sanitizados. Headers continuam não capturados.
+- `C09`/`C12`: helper compartilhado `session-state.cjs` centraliza `0600` verificado e descarte `AUSENTE`/`PASS`/`FALHA`; testes reais em diretório temporário cobrem permissão, descarte e falha. Integração completa do teardown e runtime continuam pendentes.
+- `C10`: removida a captura de screenshot de sucesso do smoke de Início; capturas automáticas em falha permanecem e não são presumidas seguras.
+- `C14`: harness de fuzz determinístico com 100 seeds, limites, ciclos, chaves hostis, tipos incomuns, determinismo, no-mutation e selo de política. Matriz Q12, aprovações e incidente continuam pendentes.
+- `C16`: registry de `policyVersion` iniciado em `b6/1` com negação fail-closed para versão desconhecida. Classificação/destino por artefato, invalidação de aprovação e incidente continuam pendentes.
+- Estados: `C01`–`C12` e `C14`–`C16` `PARCIAL`; `C13` resolvido apenas para o commit `34f52b6b` (as alterações locais desta rodada não foram ao CI).
+- Testes locais: `node --test` sobre A11Y, segurança, CDP, scripts, relatórios e helpers: **329 testes, 329 pass, 0 fail**. `node --check` e `git diff --check` OK. Runtime A11Y/B7 `NOT RUN`.
+- Pendências de decisão: allowlist por capability, taxonomia por campo, metadados por destino/classe, tipos/retenção/acesso de artefatos, agenda/limites/backups, Q12 matriz/aprovações/incidente e invalidação de aprovação.
