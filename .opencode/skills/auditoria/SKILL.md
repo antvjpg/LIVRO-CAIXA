@@ -5,6 +5,138 @@ description: "Executa auditoria técnica cruzada do LIVRO-CAIXA. Investiga regra
 
 # SKILL — AUDITORIA TÉCNICA CRUZADA DO LIVRO-CAIXA
 
+> **Natureza:** somente leitura. Esta skill investiga, comprova, classifica e recomenda; ela não implementa correções.
+>
+> **Diretrizes-base:** `AGENTS.md`, `docs/padroes/METODOLOGIA-REVISAO-LIVRO-CAIXA.md`, `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`, `docs/padroes/METODOLOGIA-VALIDACAO-NAVEGACAO-CDP.md`, `docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md` e `e2e/README.md`.
+
+## Estrutura do documento
+
+| Bloco | Seções | Conteúdo |
+|---|---|---|
+| Núcleo metodológico | 0–17 | Protocolo de execução, investigação, regras financeiras, persistência, segurança, C.O.D.E., impacto e classificação |
+| Módulos de infraestrutura | Módulos 1–5 | C.O.D.E., E2E, Worker, PWA/Firebase/Pages e integração entre infraestruturas |
+| Apêndice | A | Metodologia complementar de revisão do LIVRO-CAIXA |
+
+## 0. Protocolo de execução (transversal)
+
+Este protocolo vale para toda auditoria, independentemente do tamanho. Os artefatos produzidos aqui alimentam o relatório final (§14).
+
+### 0.1 Manifesto de execução
+
+Registrar, no início e no fim:
+
+- nome da auditoria e natureza (somente leitura, execução controlada ou produção);
+- data e hora de início/término em `America/Sao_Paulo`, no formato `DD/MM/AAAA HH:MM`;
+- repositório, branch e commit-base;
+- commit examinado e estado do working tree;
+- ambiente, ferramenta/harness, navegador e versões;
+- viewports, dispositivos, temas ou datasets examinados;
+- comandos executados e artefatos gerados;
+- hash do artefato quando ele for gerado (ex.: SHA-256 do JSON final).
+
+Campo não aplicável recebe `N/A` com justificativa. Não inventar hashes, métricas ou resultados.
+
+Cabeçalho mínimo do relatório:
+
+```markdown
+# RELATÓRIO TÉCNICO DE AUDITORIA
+
+- **Auditoria:**
+- **Data/hora:** DD/MM/AAAA HH:MM (`America/Sao_Paulo`)
+- **Repositório:**
+- **Branch:**
+- **Commit-base:**
+- **Commit examinado:**
+- **Estado do working tree:**
+- **Ambiente / harness:**
+- **Natureza:** somente leitura
+```
+
+### 0.2 Método de coleta e reprodução
+
+Para cada fonte de evidência, descrever:
+
+- comando, script ou procedimento usado;
+- critérios de inclusão e exclusão da amostra;
+- população inicial, amostra válida e itens descartados com o motivo;
+- forma de observação (leitura estática, execução controlada, teste automatizado, inspeção visual, consulta a dados persistidos);
+- passos de reprodução, resultado esperado e resultado observado.
+
+Leitura de código não é execução de teste. Resultado esperado não é resultado observado. Quando a reprodução não for possível, declarar `NOT RUN`/`BLOCKED` e o motivo.
+
+Ao investigar um problema, localizar o **primeiro ponto de divergência** entre o comportamento esperado e o observado antes de atribuir a causa a um componente. Registrar se a causa está comprovada ou permanece hipótese.
+
+### 0.3 Inventário de evidências e rastreabilidade
+
+Cada evidência recebe um identificador e registra, no mínimo:
+
+- ID;
+- arquivo, fonte ou artefato;
+- finalidade;
+- origem;
+- integridade (quando aplicável: hash, commit, versão);
+- verificação realizada.
+
+Todo achado deve apontar para os IDs de evidência que o sustentam. Evidências com dados sensíveis devem ser sanitizadas antes de serem anexadas.
+
+### 0.4 Comparabilidade entre rodadas
+
+Quando existir auditoria anterior da mesma área, registrar:
+
+- rodada anterior, commit e data;
+- diferenças de população/amostra;
+- diferenças de metodologia;
+- diferenças de classificação;
+- o que mudou nos números;
+- o que permaneceu igual e o que foi descartado.
+
+Diferença de amostra ou de método não é, por si só, regressão. Nunca escolher a contagem mais favorável.
+
+### 0.5 Resumo executivo, veredito e limitações
+
+O relatório deve começar com um resumo executivo curto e terminar com:
+
+- veredito (`APROVADA`, `APROVADA COM RESSALVAS`, `REPROVADA`, `INCONCLUSIVA`);
+- critérios atendidos e não atendidos;
+- prioridade recomendada;
+- condições para nova avaliação;
+- limitações separadas em: remanescentes, confirmadas que permanecem, bloqueadas e não verificadas.
+
+Registrar a cobertura por dimensão como `CONCLUÍDA`, `PARCIAL`, `NÃO INVESTIGADA`, `BLOQUEADA` ou `NÃO APLICÁVEL`, com justificativa. Ausência de evidência nunca é aprovação. Cobertura parcial não sustenta veredito de aprovação plena.
+
+### 0.6 Decisões aprovadas e pontos que devem permanecer intactos
+
+Antes de recomendar mudanças, listar:
+
+- decisões humanas já aprovadas que a auditoria deve preservar;
+- contratos, dados persistidos, regras financeiras, isolamento por UID, autenticação e APIs que não podem ser alterados;
+- funções/estruturas reutilizáveis encontradas;
+- arquivos ou áreas provavelmente afetados por uma correção futura.
+
+Se uma evidência entrar em conflito com uma decisão aprovada, parar e registrar o conflito em vez de escolher silenciosamente um lado.
+
+### 0.7 Convenções de documentação
+
+- Datas e horas em `America/Sao_Paulo`, no formato `DD/MM/AAAA` e `HH:MM`.
+- Valores em ISO 8601 (`AAAA-MM-DD`) só aparecem quando forem dado técnico: código, ID, nome de arquivo, campo persistido, log original ou contrato de API. Nesse caso, indique explicitamente que é ISO.
+- Não converter silenciosamente dados persistidos: a convenção brasileira é de apresentação.
+- Relatórios em português do Brasil; valores monetários no padrão do aplicativo (BRL), sem misturar formatos.
+- Não duplicar o conteúdo de `AGENTS.md` ou de `docs/padroes/`: referenciar o documento e registrar apenas o que a auditoria acrescentar.
+
+### 0.8 Diretrizes do LIVRO-CAIXA aplicáveis
+
+| Diretriz | Como entra na auditoria |
+|---|---|
+| `AGENTS.md` | Precedência de fontes, descoberta antes de conclusões, áreas sensíveis (auth, Firebase, persistência, navegação, domínio financeiro), mudanças mínimas, validação e preservação. |
+| `docs/padroes/METODOLOGIA-REVISAO-LIVRO-CAIXA.md` | Dez eixos (correção, reutilização, duplicidade, arquitetura, organização, manutenibilidade, complexidade, compatibilidade, consistência e comprovação) e critério final de qualidade. |
+| `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` | Estrutura mínima do relatório: identificação, escopo, metodologia, evidências, achados, testes, consistência, limitações, veredito e próximos passos. |
+| `docs/padroes/METODOLOGIA-VALIDACAO-NAVEGACAO-CDP.md` | Validação via CDP no Termux: código real da aplicação, dados sintéticos determinísticos, sem fabricar DOM. |
+| `docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md` | Execução local do C.O.D.E.: wrapper, Chromium do sistema, conta QA efêmera, lock, artefatos e regras de evidência. |
+| `e2e/README.md` | Cobertura real e limitações do C.O.D.E. |
+| `firestore.rules` | Isolamento por UID e validação de escrita; não presumir regras sem consultar o arquivo. |
+
+> Documentos de diretrizes são referência de método, não inventário de caminhos. Verifique o estado atual do repositório antes de usar qualquer caminho citado neles.
+
 ## 1. Missão
 
 Realizar auditorias técnicas profundas do LIVRO-CAIXA, tratando-o como um sistema financeiro integrado, com dados persistentes, regras de domínio, funcionalidades interdependentes e funcionamento online/offline.
@@ -596,6 +728,8 @@ Não transformar uma hipótese em defeito confirmado.
 
 ### Auditoria Técnica Cruzada — LIVRO-CAIXA
 
+> Seguir `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` e registrar os artefatos do §0: manifesto (§0.1), método de coleta (§0.2), inventário de evidências (§0.3), comparabilidade (§0.4), resumo executivo/veredito/limitações (§0.5) e decisões aprovadas/pontos intactos (§0.6). Datas em `DD/MM/AAAA`, `America/Sao_Paulo`; ISO somente para dado técnico.
+
 #### 1. Escopo
 
 - Objetivo;
@@ -657,6 +791,8 @@ Classificar a área como:
 - REPROVADA;
 - INCONCLUSIVA.
 
+Fundamentar com evidências, critérios atendidos/não atendidos, prioridade recomendada, condições para nova avaliação e limitações remanescentes.
+
 Justificar com evidências.
 
 #### 12. Preservação
@@ -696,6 +832,8 @@ Uma auditoria cruzada somente pode ser considerada concluída quando:
 12. O repositório permaneceu intacto.
 
 ## 17. Performance como dimensão do diagnóstico
+
+> Esta seção é uma triagem de performance dentro da auditoria. Medição aprofundada e orientação de otimização pertencem à skill `performance`; não duplicar aqui o diagnóstico detalhado.
 
 A auditoria deve considerar o desempenho como uma dimensão própria da qualidade técnica do LIVRO-CAIXA. Quando encontrar suspeitas de problemas de desempenho, aplicar o seguinte procedimento:
 
@@ -745,8 +883,6 @@ Quando houver suspeita confirmada de problema de desempenho:
 
 ---
 
----
-
 ## Módulo 1 — Auditoria da Infraestrutura C.O.D.E.
 
 O C.O.D.E. (Controle Operacional de Diagnóstico e Execução) é a infraestrutura de QA e diagnóstico do LIVRO-CAIXA. Esta seção instrui a skill a auditar sua implementação real, reconstruindo a arquitetura antes de emitir conclusões.
@@ -757,14 +893,15 @@ Identificar todos os componentes que integram o C.O.D.E.:
 
 - `AGENTS.md` — regras de precedência, prioridade de fontes, regra de estado atual;
 - Documentação do C.O.D.E. — `AGENTS.md`, `docs/auditorias/autenticacao/AUDITORIA-ARQUITETURA-AUTH-PERSISTENCIA.md`, `e2e/README.md`;
-- Oráculos — `e2e/oracles/*.js`, `e2e/oracles/*.test.mjs`, testes de sintaxe;
-- Fixtures — `e2e/fixtures/fixtures.js`, `e2e/fixtures/v20-01-fixtures.js`, `e2e/seeds/`;
-- Testes — `worker/test/*.test.mjs`, `e2e/oracles/*.test.mjs`, `e2e/security/*.test.mjs`;
+- Oráculos — `e2e/livro-caixa/oracles/*.js`, `e2e/livro-caixa/oracles/*.test.mjs`, testes de sintaxe;
+- Fixtures e seeds — `e2e/fixtures/`, `e2e/livro-caixa/seeds/`;
+- Testes do app e do Worker — `e2e/livro-caixa/**/*.test.mjs`, `worker/test/*.test.mjs`;
+- Acessibilidade e CDP — `e2e/a11y/`, `e2e/cdp/`;
 - Scripts de diagnóstico — `e2e/scripts/*.cjs`;
 - Relatórios — `e2e/reports/generate-report.cjs`, `e2e/reports/history.jsonl`;
-- Logs — arquivos `*.backup-*`, `*.bak-*`;
+- Logs e artefatos — arquivos `*.backup-*`, `*.bak-*`, `e2e/.artifacts/`, `e2e/.state/`;
 - Workflows — `.github/workflows/code-e2e.yml`, `.github/workflows/worker.yml`, `.github/workflows/pages.yml`, `.github/workflows/eol-check.yml`, `.github/workflows/firestore.yml`, `.github/workflows/model-failed-alert.yml`;
-- Configurações — `package.json`, `playwright.config.cjs`, `firebase.json`, `wrangler.toml`;
+- Configurações — `package.json`, `playwright.config.cjs`, `firebase.json`, `worker/wrangler.toml`;
 - Ferramentas auxiliares — Chromium headless, CDP, `chrome-remote-interface`, `firebase-tools`.
 
 Mapear responsabilidades, dependências, entradas e saídas de cada componente.
@@ -848,19 +985,19 @@ Audita os testes E2E como camada independente de validação comportamental do L
 Investigar a estrutura real de:
 
 - `playwright.config.cjs` — configuração de projetos, dispositivos, reporters;
-- `e2e/auth/` — testes de autenticação (login, Google, signup, sessão);
-- `e2e/smoke/` — testes smoke (funcionalidades críticas);
-- `e2e/movimentacoes/` — fluxos de lançamentos de entrada/saída/transferência;
-- `e2e/orcamento/` — fluxos de categorias, limites, alertas de orçamento;
-- `e2e/seguranca/` — fluxos de segurança e validação;
-- `e2e/caixinhas/` — fluxos de caixinhas, aportes, progresso;
-- `e2e/metas/` — fluxos de metas financeiras;
-- `e2e/investimentos/` — fluxos de cadastro, aportes, resgates, rentabilidade;
+- `e2e/livro-caixa/auth/` — testes de autenticação (login, Google, signup, sessão);
+- `e2e/livro-caixa/smoke/` — testes smoke (funcionalidades críticas, incluindo Início);
+- `e2e/livro-caixa/movimentacoes/` — fluxos de lançamentos de entrada/saída/transferência;
+- `e2e/livro-caixa/orcamento/` e `e2e/livro-caixa/categorias/` — orçamento e categorias;
+- `e2e/livro-caixa/seguranca/` e `e2e/livro-caixa/security/` — fluxos e testes de segurança;
+- `e2e/livro-caixa/caixinhas/`, `e2e/livro-caixa/metas/`, `e2e/livro-caixa/investimentos/`, `e2e/livro-caixa/cartoes/`, `e2e/livro-caixa/receivables/` e `e2e/livro-caixa/integracao/` — suítes financeiras por funcionalidade;
+- `e2e/livro-caixa/oracles/` — oráculos independentes (`*.js` e `*.test.mjs`);
+- `e2e/livro-caixa/seeds/` — seeds e reset/cleanup;
 - `e2e/helpers/` — utilitários de teste, provisionamento, storageState;
 - `e2e/fixtures/` — fixtures de teste determinísticas;
-- `e2e/oracles/` — scripts de oracle independentes;
-- `e2e/reports/` — geração de relatórios de teste;
-- `e2e/visual/` — auditoria visual (Chromium, CDP, screenshots);
+- `e2e/reports/` e `e2e/scripts/` — geração de relatórios e execução do C.O.D.E.;
+- `e2e/a11y/` — harness e testes de acessibilidade;
+- `e2e/cdp/` — harness CDP/Termux, catálogo de painéis e medição visual;
 - `.github/workflows/code-e2e.yml` — CI para testes E2E.
 
 Não presumir que todos os caminhos continuam iguais. Verificar a existência de cada arquivo.
@@ -1006,7 +1143,7 @@ Investigar:
 - `worker/src/financial/` — gateway financeiro (BCB SGS, Tesouro Nacional);
 - `worker/src/push/` — dispatch de push (Firestore → preferências → FCM);
 - `worker/src/shared/` — utilitários HTTP, validação, rate limit KV/memory;
-- `worker/test/` — testes do Worker (5 arquivos, `node:test`, sem rede);
+- `worker/test/` — testes do Worker (`node:test`, sem rede; contar os arquivos atuais no repositório, não fixar número aqui);
 - `worker/package.json` — dependências (miniflare);
 - `.github/workflows/worker.yml` — CI do Worker (testes, dry-run, deploy, smoke `/health`).
 
@@ -1034,7 +1171,7 @@ Endpoints a auditar (estado atual, ver `worker/src/index.js`):
 |---|---|---|---|---|---|
 | OPTIONS * | OPTIONS | none | Não | Allowlist | Não |
 | GET /health | GET | none | Não | Sim | Não |
-| GET /financial/ | GET | none | Não | Allowlist | Sim |
+| GET /financial, /financial/... | GET | none | Não | Allowlist | Sim |
 
 > Rotas removidas em nov/2026 (`/ai`, `/quota`, `/openrouter-usage`, `/mcp`, OAuth `/.well-known/oauth-*`, `/register`, `/authorize`, `/token`, `/bridge/*`) retornam 404; auditorias futuras devem confirmar a ausência delas, não auditá-las.
 
@@ -1059,7 +1196,7 @@ Verificar:
 
 - URLs (baseUrl configurada, nunca embutir host);
 - Parsing (resposta JSON, validação de contrato);
-- Datas (ISO 8601, fuso horário, windowDays);
+- Datas (ISO 8601 no dado técnico, fuso horário, windowDays; na documentação, `DD/MM/AAAA` em `America/Sao_Paulo`);
 - Unidades (percent_per_day, percent_per_month);
 - Precisão (valores finitos, sem NaN/Infinity);
 - Cache (TTL, backoff após falha, restoreFromPersisted);
@@ -1089,13 +1226,15 @@ Investigar:
 
 `Firestore → preferências → planejamento → FCM → pushMeta`.
 
+A lógica compartilhada do plano de notificações vive em `functions/src/notification-plan.js` e é consumida por `worker/src/push/sender.js`; auditar também os testes do plano.
+
 Verificar:
 
 - Conta de serviço;
 - Escopos;
 - Isolamento por usuário;
 - Preferências de notificação;
-- Duplicidade de envio;
+- Duplicidade de envio (incluindo repetição de itens vencidos);
 - Idempotência;
 - Tokens inválidos (cleanup);
 - Falhas parciais;
@@ -1199,7 +1338,7 @@ Investigar:
 
 Verificar:
 
-- Cache versionado (CACHE_NAME=livro-caixa-shell-v20-56, conforme `sw.js`);
+- Cache versionado (`CACHE_NAME` definido em `sw.js`; verificar o valor atual no arquivo);
 - APP_SHELL (módulos js/, patches, emoji, CSS — `ocr/` removido do projeto em nov/2026);
 - Estratégias de cache (network-first para HTML/JS/CSS);
 - Recursos ausentes (módulos não precacheados);
@@ -1277,7 +1416,7 @@ Investigar:
 
 ---
 
-## Auditoria Cruzada — Integração entre Infraestruturas
+## Módulo 5 — Auditoria cruzada entre infraestruturas
 
 A auditoria cruzada investiga as fronteiras entre as quatro infraestruturas. Cada origem deve ser verificada em relação a cada destino relevante.
 
@@ -1335,7 +1474,7 @@ Não basta provar que cada módulo funciona. É necessário verificar se o LIVRO
 
 ---
 
-## Metodologia complementar de revisão
+## Apêndice A — Metodologia complementar de revisão
 
 Referência normativa: `docs/padroes/METODOLOGIA-REVISAO-LIVRO-CAIXA.md`.
 
@@ -1390,10 +1529,9 @@ Natureza do achado: bug comprovado, problema identificado, melhoria, risco ou d�
 - [ ] Funcionalidade compreendida e reproduzida.
 - [ ] Implementação existente procurada e comparada.
 - [ ] Problema reproduzido ou corretamente classificado como não comprovado.
-- [ ] Correção especificada com arquivo, causa e resultado esperado.
-- [ ] Alteração mínima implementada.
-- [ ] Testes pertinentes executados.
-- [ ] Revisão independente realizada quando exigida.
+- [ ] Correção especificada com arquivo, causa raiz, resultado esperado e critérios de aceitação.
+- [ ] Testes pertinentes executados ou classificados como `BLOCKED`/`NOT RUN`.
+- [ ] Implementação e revisão independente encaminhadas (fora do escopo desta skill).
 - [ ] Evidências e limitações registradas.
 - [ ] Documentação e Notion atualizados ou divergência registrada.
 - [ ] Nenhum estado não verificado foi convertido em aprovação.
