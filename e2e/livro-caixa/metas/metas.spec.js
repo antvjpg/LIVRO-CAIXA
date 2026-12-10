@@ -810,6 +810,8 @@ test.describe.serial('Metas — criação, fontes, progresso, persistência e ex
     const saveButton = page.locator('#btnSaveGoal');
     await expect(saveButton).toBeEnabled({ timeout: 5_000 });
     await clickSaveGoal(page);
+    /* persistAll precisa terminar antes do reload; o painel só fecha após sucesso. */
+    await waitGoalFormClosed(page);
 
     /* goal created with the selected icon */
     await expect(card(page, goalName)).toBeVisible({ timeout: 10_000 });

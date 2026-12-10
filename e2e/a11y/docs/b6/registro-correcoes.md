@@ -311,3 +311,14 @@ Implementado:
 Validação local: A11Y **215/215**; helpers/relatórios **20/20**; segurança serial **95/95**; `code:syntax` OK. Execuções separadas, sem run integral única e sem `PASS` contratual.
 
 Limitação: a prova é estática/testes; runtime A11Y/B7 continua `NOT RUN` e C13 continua sem CI verde no HEAD.
+
+## C13 — execução de CI em 10/12/2026
+
+- Commit desta sessão: `7100d3a2` (`fix(e2e): harden B6 privacy, retention and authorization`), enviado para `origin/feat/code-accessibility`.
+- Workflow: `C.O.D.E. E2E`, run `48603565074`, URL `https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48603565074`.
+- Etapas da B6 observadas como aprovadas no log: Sintaxe, Oracles, Garantias de segurança, Testes A11Y e Cache/relatório.
+- Resultado do workflow: `failure` na etapa “Suítes E2E”.
+- Resultado da suíte E2E: 105 passed, 1 failed (Caixinhas — exclusão após reload), 1 flaky (Metas — seletor de ícone) e 1 did not run.
+- Interpretação: a falha é da suíte E2E do aplicativo, fora do escopo B6, e não foi introduzida por esta rodada; o mesmo par já apareceu na run anterior.
+- **C13 NÃO está concluída**: CI verde no HEAD é requisito e não foi obtido. Nenhum `PASS` contratual.
+- Próximo passo possível: corrigir os dois cenários E2E do app em tarefa separada e reexecutar o workflow; isso está fora da B6.

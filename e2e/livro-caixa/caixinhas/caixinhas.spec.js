@@ -468,6 +468,25 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       .poll(() => stripTotal(page), { timeout: 20_000, message: 'total após exclusão' })
       .toBe(0);
 
+    /* A UI remove o card antes de persistAll terminar; aguardar o Firestore
+       evita reload no meio da exclusão (o dado reapareceria). */
+    const restAntesDoReload = await signIn(creds.email, creds.password);
+    await expect
+      .poll(
+        async () => (await listCollection(restAntesDoReload.uid, restAntesDoReload.idToken, restAntesDoReload.projectId, 'pockets')).length,
+        { timeout: 30_000, message: 'exclusão da caixinha persistida antes do reload' }
+      )
+      .toBe(1);
+    await expect
+      .poll(
+        async () =>
+          (await listCollection(restAntesDoReload.uid, restAntesDoReload.idToken, restAntesDoReload.projectId, 'yieldsLog'))
+            .map((d) => d.fields)
+            .filter((m) => m.targetType === 'pocket').length,
+        { timeout: 30_000, message: 'histórico da caixinha excluído antes do reload' }
+      )
+      .toBe(0);
+
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await openPockets(page);
@@ -477,7 +496,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await app.openTab(page, 'caixa');
     expect(await app.ledgerCount(page), 'lançamento de outro módulo sumiu após reload').toBe(1);
 
-    const rest = await signIn(creds.email, creds.password);
+    const rest = restAntesDoReload;
     await expect
       .poll(
         async () => (await listCollection(rest.uid, rest.idToken, rest.projectId, 'pockets')).length,
