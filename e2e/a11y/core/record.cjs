@@ -12,6 +12,32 @@ function opaqueReference(value) {
 }
 
 const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+const MINIMIZATION = Symbol('a11y-minimization-manifest');
+const MINIMIZATION_ENTRIES = Object.freeze([
+  Object.freeze({ field: 'target.url', action: 'reduced', reason: 'origin-and-path-only' }),
+  Object.freeze({ field: 'target.reference', action: 'replaced', reason: 'opaque-reference' }),
+  Object.freeze({ field: 'target.scope', action: 'sanitized', reason: 'pseudonymized' }),
+  Object.freeze({ field: 'scenario.description', action: 'omitted', reason: 'free-text-not-projected' }),
+  Object.freeze({ field: 'scenario.interactions', action: 'omitted', reason: 'payload-not-projected' }),
+  Object.freeze({ field: 'profile', action: 'reduced', reason: 'mode-only' }),
+  Object.freeze({ field: 'accessibility', action: 'sanitized', reason: 'class-policy' }),
+  Object.freeze({ field: 'provenance', action: 'sanitized', reason: 'class-policy' }),
+  Object.freeze({ field: 'operationError', action: 'sanitized', reason: 'class-policy' }),
+  Object.freeze({ field: 'cleanupError', action: 'sanitized', reason: 'class-policy' }),
+  Object.freeze({ field: 'warnings', action: 'reduced', reason: 'cleanup-warning-only' }),
+  Object.freeze({ field: 'cleanup', action: 'omitted', reason: 'not-owned-by-record' }),
+  Object.freeze({ field: 'artifacts', action: 'omitted', reason: 'artifact-channel-separate' }),
+]);
+
+function attachMinimizationManifest(record) {
+  Object.defineProperty(record, MINIMIZATION, { value: MINIMIZATION_ENTRIES, enumerable: false });
+  return record;
+}
+
+function getMinimizationManifest(record) {
+  if (!isObject(record) || !Array.isArray(record[MINIMIZATION])) return null;
+  return Object.freeze(record[MINIMIZATION].map((entry) => Object.freeze({ ...entry })));
+}
 
 /* Preserva identificadores em formato seguro; qualquer outro valor vira marcador. */
 function tokenOrMask(value) {
@@ -70,7 +96,7 @@ function toA11yRecord(request, result) {
   if (!isObject(request) || !isObject(result)) {
     throw new TypeError('toA11yRecord requires the request and the Core result');
   }
-  return {
+  return attachMinimizationManifest({
     contractVersion: CONTRACT_VERSION,
     schemaVersion: SCHEMA_VERSION,
     requestId: pseudonymizeRequestId(result.requestId),
@@ -87,7 +113,7 @@ function toA11yRecord(request, result) {
     cleanup: null,
     artifacts: [],
     warnings: result.cleanupWarning == null ? [] : sanitizeValue([result.cleanupWarning]),
-  };
+  });
 }
 
 const RECORD_FIELDS = new Set([
@@ -136,4 +162,4 @@ function exportA11yRecord(record, gateInput = {}) {
   return JSON.stringify(artifact);
 }
 
-module.exports = { toA11yRecord, serializeA11yRecord, exportA11yRecord };
+module.exports = { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest };

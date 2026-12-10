@@ -1,7 +1,7 @@
 'use strict';
 
 const { isObject } = require('./shared.cjs');
-const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY } = require('../../helpers/policy-vocabulary.cjs');
+const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, CAPABILITY_POLICIES, capabilityPolicy } = require('../../helpers/policy-vocabulary.cjs');
 
 const CLASS_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3, C4: 4, C5: 5 });
 const REDACTED_PATTERNS = Object.freeze([
@@ -155,11 +155,32 @@ const COMBINATION_RULES = Object.freeze([
   Object.freeze({ id: 'correlation.secret', group: 'secret', minimum: 1, requires: [], classification: 'C4', treatment: 'elevate-on-combination' }),
 ]);
 
-function assertContext({ capability = '*', purpose = 'record', destination = 'local-private' } = {}) {
-  if (typeof capability !== 'string' || capability.trim() === '') throw new ClassificationError('invalid_capability', 'capability must be a non-empty string');
+function assertContext({ capability, purpose = 'record', destination = 'local-private' } = {}) {
   if (!PURPOSES.includes(purpose)) throw new ClassificationError('invalid_purpose', `unknown purpose: ${String(purpose)}`);
   if (!DESTINATIONS.includes(destination)) throw new ClassificationError('invalid_destination', `unknown destination: ${String(destination)}`);
+  if (typeof capability !== 'string' || capability.trim() === '' || capability === '*') {
+    throw new ClassificationError('invalid_capability', 'capability must be a registered non-wildcard string');
+  }
   return { capability, purpose, destination };
+}
+
+function capabilityPolicyDecision({ capability, purpose, destination, classification } = {}) {
+  const policy = capabilityPolicy(capability);
+  const base = {
+    capability: typeof capability === 'string' ? capability : null,
+    purpose: typeof purpose === 'string' ? purpose : null,
+    destination: typeof destination === 'string' ? destination : null,
+    classification: typeof classification === 'string' ? classification : null,
+  };
+  if (!policy) return Object.freeze({ ...base, allowed: false, reason: 'capability_not_allowed' });
+  if (!policy.purposes.includes(base.purpose)) return Object.freeze({ ...base, allowed: false, reason: 'purpose_not_allowed' });
+  const destinations = policy.destinationsByPurpose[base.purpose] || [];
+  if (!destinations.includes(base.destination)) return Object.freeze({ ...base, allowed: false, reason: 'capability_destination_not_allowed' });
+  if (!CLASSES.includes(base.classification)) return Object.freeze({ ...base, allowed: false, reason: 'unknown_classification' });
+  if (CLASS_RANK[base.classification] > CLASS_RANK[policy.maximumClassification]) {
+    return Object.freeze({ ...base, allowed: false, reason: 'capability_classification_exceeded' });
+  }
+  return Object.freeze({ ...base, allowed: true, reason: null });
 }
 
 function classifyField(path, context = {}) {
@@ -304,20 +325,20 @@ function destinationDecision(classification, destination) {
   return Object.freeze({ classification, destination, decision, allowed: decision === 'allowed' });
 }
 
-function evaluatePurposeDestination({ purpose, destination, classification = 'C5' } = {}) {
+function evaluatePurposeDestination({ purpose, destination, classification = 'C5', capability } = {}) {
   const base = {
     purpose: typeof purpose === 'string' ? purpose : 'unknown',
     destination: typeof destination === 'string' ? destination : 'unknown',
     classification: typeof classification === 'string' ? classification : 'C5',
   };
   if (!PURPOSES.includes(base.purpose)) {
-    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_purpose', requirements: Object.freeze([]) });
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, capabilityDecision: null, decision: 'denied', allowed: false, reason: 'unknown_purpose', requirements: Object.freeze([]) });
   }
   if (!DESTINATIONS.includes(base.destination)) {
-    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_destination', requirements: Object.freeze([]) });
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, capabilityDecision: null, decision: 'denied', allowed: false, reason: 'unknown_destination', requirements: Object.freeze([]) });
   }
   if (!CLASSES.includes(base.classification)) {
-    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_classification', requirements: Object.freeze([]) });
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, capabilityDecision: null, decision: 'denied', allowed: false, reason: 'unknown_classification', requirements: Object.freeze([]) });
   }
 
   const matrixDecision = PURPOSE_DESTINATION_POLICY[base.purpose][base.destination];
@@ -338,22 +359,31 @@ function evaluatePurposeDestination({ purpose, destination, classification = 'C5
       ...base,
       matrixDecision,
       classDecision,
+      capabilityDecision: null,
       decision: 'denied',
       allowed: false,
       reason: 'invalid_matrix_decision',
       requirements: Object.freeze([...new Set(requirements)]),
     });
   }
-  const decision = rank[matrixDecision] >= rank[classDecision] ? matrixDecision : classDecision;
-  const reason = decision === 'denied'
+  let decision = rank[matrixDecision] >= rank[classDecision] ? matrixDecision : classDecision;
+  let reason = decision === 'denied'
     ? (classDecision === 'denied' ? 'classification_destination_denied' : 'purpose_destination_denied')
     : decision === 'conditional'
       ? 'conditional_requirements_not_proven'
       : null;
+  const capabilityDecision = capability === undefined
+    ? null
+    : capabilityPolicyDecision({ capability, purpose: base.purpose, destination: base.destination, classification: base.classification });
+  if (capabilityDecision && !capabilityDecision.allowed) {
+    decision = 'denied';
+    reason = capabilityDecision.reason;
+  }
   return Object.freeze({
     ...base,
     matrixDecision,
     classDecision,
+    capabilityDecision,
     decision,
     allowed: decision === 'allowed',
     reason,
@@ -412,11 +442,13 @@ module.exports = {
   DESTINATION_POLICY,
   PURPOSE_DESTINATION_POLICY,
   PURPOSE_DESTINATION_CONDITIONS,
+  CAPABILITY_POLICIES,
   ClassificationError,
   combine,
   classifyField,
   classifyValue,
   destinationDecision,
+  capabilityPolicyDecision,
   evaluatePurposeDestination,
   evaluateDestination,
   matrix,

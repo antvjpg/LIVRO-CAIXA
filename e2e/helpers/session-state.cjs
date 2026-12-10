@@ -21,7 +21,14 @@ function secureSessionFile(file) {
 
 function discardSessionFile(file) {
   try {
-    if (!fs.existsSync(file)) return 'AUSENTE';
+    let stat;
+    try {
+      stat = fs.lstatSync(file);
+    } catch (error) {
+      if (error && error.code === 'ENOENT') return 'AUSENTE';
+      return 'FALHA';
+    }
+    if (stat.isSymbolicLink() || !stat.isFile()) return 'FALHA';
     fs.unlinkSync(file);
     return fs.existsSync(file) ? 'FALHA' : 'PASS';
   } catch {

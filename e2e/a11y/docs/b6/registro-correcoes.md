@@ -235,3 +235,79 @@ Motivo: dependem de decisão humana, schema não aprovado, artefato de runtime o
 - Segurança passa a executar com `--test-concurrency=1` no `package.json` e no workflow; 95/95 isoladamente. Isso elimina a flakiness observada sob concorrência.
 - Validação por grupos: A11Y **198/198**, CDP/scripts/relatórios/helpers **60/60**, segurança serial **95/95**; total **353/353** em execuções separadas. Nenhum `PASS` contratual.
 - Permanecem sem correção por dependerem de decisão/aprovação/runtime: agenda, limite, backups e versão formal da retenção; schema completo de capability e `maximumClassification`; `routePolicyEnabled`; incidente/invalidação/histórico de aprovação; policy registry aprovado; matriz Q12; CI do HEAD; runtime A11Y/B7; decisões de produto; revisão independente e aceite humano.
+
+## Implementação das aprovações de 10/12/2026 (C01/C07/C08/C15/C16)
+
+Implementado:
+
+- `policy-vocabulary.cjs`: `CAPABILITY_POLICIES.collectAccessibility` agora carrega `purposes` (`record`, `error-summary`, `evidence-manifest`, `report`), `destinationsByPurpose` (`memory-only`/`local-private`; `report` só `local-private`), `maximumClassification: C2` e `routePolicyEnabled: false`. `ci-cache`, `log`, `attachment`, `export` e `public` ficam fora da capability.
+- `policy-vocabulary.cjs`: `POLICY_REGISTRY[b6/1]` com status, owner, justificativa, vigência, capabilities, destinos, classes, teto e evidências de revisão. Registry contém somente a política C07 aprovada; publicação/exportação negadas.
+- `classification.cjs`: `capabilityPolicyDecision()` aplica finalidade, destino e teto de classe; `assertContext()` não aceita mais capability ausente ou `*`; `evaluatePurposeDestination()` aplica a política da capability quando recebe `capability`.
+- `publication-gate.cjs`: consulta o registry ativo e aplica a política da capability antes de autorizar; exportação/publicação de `collectAccessibility` são negadas.
+- `request-contract.cjs`: reutiliza a mesma `CAPABILITY_POLICIES`, sem segunda definição.
+- `evidence.cjs`: metadados C08 opacos e allowlisted (`mediaType`, `schemaVersion`, `classification`, `purpose`, `destination`, `policyVersion`, `createdAt`, `expiresAt`); valores inválidos são recusados; exportação continua sem caminho/nome.
+- `retention.cjs`: `B6-RETENTION-1.0.0`, `10 MiB` por artefato e `50 MiB` agregados; `global-teardown` verifica os limites e registra `CLEANUP_WARNING` quando excedidos.
+
+Validação local após a rodada (execuções separadas, sem run integral única): A11Y **202/202**; CDP/helpers/scripts/relatórios/oráculos **212/212**; segurança serial **95/95**. `node --check` OK nos arquivos alterados. Nenhum `PASS` contratual.
+
+Não corrigido nesta rodada:
+
+- C10: política de coleta de artefatos além das capturas já desabilitadas (`trace`/`screenshot`/`video` off e HTML reporter removido); inspeção integral do conteúdo final ainda pendente.
+- C14: máquina de estados operacional de incidente/exceção e integração com revogação de autorização.
+- C15: agenda diária externa, propagação/expurgo de backups e restauração segura.
+- C16: vínculo completo da autorização a digest/capability/finalidade/audiência/classe/schema/validade e histórico de invalidação.
+- C13: CI verde no HEAD; runtime A11Y/B7 `NOT RUN`; revisão independente e aceite humano pendentes.
+
+## Rodada C02–C16 (10/12/2026)
+
+Implementado:
+
+- C02: pseudonimização mantém mapa bruto→pseudônimo e conjunto de pseudônimos emitidos; só um pseudônimo realmente emitido é idempotente, chaves plurais (`requestIds`) são tratadas e colisão falha fechado.
+- C06/C10: evidência de console passa a ser anexada como JSON estruturado; o gerador de relatório filtra anexos por `artifact-policy.cjs`, aceitando somente JSON derivado e descartando imagem, vídeo, HTML, trace, dump, binário e payload bruto.
+- C09: `discardSessionFile` recusa symlink e não remove o alvo; ausência continua `AUSENTE` e falha continua `FALHA`.
+- C10: nova política de artefatos coletáveis com testes de MIME, nome proibido e fail-closed.
+- C14: máquina de incidente com ordem obrigatória, evidência, revogação, revalidação independente e encerramento; exceções exigem três identidades distintas, validade, escopo, justificativa, evidência e rollback; rejeição/conflito são terminais.
+- C15: plano de indisponibilidade/expiração de backups e filtro de restauração que nunca reintroduz artefato expirado.
+- C16: autorização vinculada a digest do artefato, capability, finalidade, classificação, destino, política, schema quando presente, audiência quando presente, validade e estado de incidente/revogação.
+
+Validação local após a rodada: A11Y **210/210**; helpers/relatórios **19/19**; segurança serial **95/95**; `npm run code:syntax` OK. Execuções separadas, sem run integral única e sem `PASS` contratual.
+
+Ainda pendente/limitado:
+
+- C03: registrar transformações/omissões exigiria mudança de schema persistido, sujeita a aprovação; validação atual cobre shape, sanitização e projeção.
+- C04/C05/C11: prova universal por todos os tipos/destinos e inspeção integral de anexos continua limitada.
+- C12: falta teste integrado de teardown real com falha forçada e bloqueio downstream.
+- C15: agenda diária externa e expurgo efetivo do backup dependem de infraestrutura operacional.
+- C13: sem CI verde no HEAD; runtime A11Y/B7 `NOT RUN`; revisão independente e aceite humano pendentes.
+
+## C03 — decisão de implementação (10/12/2026)
+
+Decisão: **não alterar o schema persistido**. As transformações/omissões do registro são expostas por um manifesto em memória, anexado como propriedade simbólica não enumerável (`getMinimizationManifest`). O manifesto contém somente nomes canônicos de campo, ação e motivo; nunca valores, caminhos físicos ou conteúdo removido.
+
+Motivo: registrar a trilha de forma persistida exigiria novo campo de schema e poderia reintroduzir informação sensível por metadado. A forma em memória atende à auditoria da execução sem ampliar o contrato exportável.
+
+Cobertura: `target.url`, `target.reference`, `target.scope`, `scenario.description`, `scenario.interactions`, `profile`, `accessibility`, `provenance`, `operationError`, `cleanupError`, `warnings`, `cleanup` e `artifacts`.
+
+Validação local após a decisão: A11Y **211/211**; helpers/relatórios **19/19**; segurança serial **95/95**; `code:syntax` OK. Nenhum `PASS` contratual.
+
+Permanecem: persistência do manifesto (se aprovada), prova universal C04/C05/C11, teste integrado de teardown C12, CI verde C13, runtime A11Y/B7, revisão independente e aceite humano.
+
+## C12 — teardown testável (10/12/2026)
+
+`global-teardown.cjs` passou a expor `teardownArtifacts({ root, agora })`, que aplica retenção às raízes de artefatos/relatórios, verifica limites e devolve avisos sem engolir falhas. Novo teste integrado cobre remoção de expirados, preservação de `last-run.json` e classificação de HTML como bruto.
+
+Contagem atualizada após este teste: A11Y **211/211**; helpers/relatórios **20/20**; segurança serial **95/95** (a seção C03 anterior registrou 19 antes deste teste). `code:syntax` OK. Nenhum `PASS` contratual.
+
+Permanecem: C04 (prova universal limitada a testes/fuzz; runtime pendente), C13 (CI no HEAD), runtime A11Y/B7, revisão independente e aceite humano.
+
+## C04 — endurecimento da sanitização (10/12/2026)
+
+Implementado:
+
+- `sanitizeText`: remoção de blocos PEM de chave privada; credenciais após esquemas `Basic`/`Digest`/`Negotiate`/`NTLM`; atribuições com separador codificado (`%3D`, `%3A`, entidades HTML); chaves AWS, GitHub, Slack, Stripe e OAuth `ya29.`.
+- `sanitizeValue`: chaves de objetos passam por `sanitizeText` antes de serem expostas, com colisão resolvida sem sobrescrever campos.
+- Testes adversariais: segredo em chave de objeto, bloco PEM, esquema de autorização, token de nuvem, atribuição codificada, determinismo/idempotência e matriz exaustiva classe×destino de `sanitizeForDestination`.
+
+Validação local: A11Y **215/215**; helpers/relatórios **20/20**; segurança serial **95/95**; `code:syntax` OK. Execuções separadas, sem run integral única e sem `PASS` contratual.
+
+Limitação: a prova é estática/testes; runtime A11Y/B7 continua `NOT RUN` e C13 continua sem CI verde no HEAD.

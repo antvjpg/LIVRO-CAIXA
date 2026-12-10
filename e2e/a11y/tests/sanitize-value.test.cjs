@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
+const { DESTINATIONS, DESTINATION_POLICY } = require('../../helpers/policy-vocabulary.cjs');
 
 test('sanitizeValue redacts sensitive keys and keeps benign structure', () => {
   const input = { ok: true, password: 'secret', nested: { idToken: 'abc', label: 'keep' } };
@@ -167,4 +168,58 @@ test('policy results redact sensitive keys and never mutate the source', () => {
   assert.equal(result.value.password, '[REDACTED]');
   assert.deepEqual(result.value.nested, { ok: 'y' });
   assert.deepEqual(input, { password: 'x', nested: { ok: 'y' } });
+});
+
+test('sanitizeText removes private key blocks, auth schemes, cloud tokens and encoded assignments', () => {
+  const pem = '-----BEGIN ' + 'RSA PRIVATE KEY-----\nMIIEcanary\n-----END ' + 'RSA PRIVATE KEY-----';
+  const awsKey = 'AKIA' + 'IOSFODNN7EXAMPLE';
+  const input = `${pem} Authorization: Basic dXNlcjpwYXNz ${awsKey} ghp_${'a'.repeat(36)} token%3Dabc123`;
+  const output = sanitizeText(input);
+  for (const canary of ['MIIEcanary', 'dXNlcjpwYXNz', awsKey, 'ghp_', 'abc123']) {
+    assert.equal(output.includes(canary), false, canary);
+  }
+  assert.ok(output.includes('[REDACTED:private-key]'));
+  assert.ok(output.includes('Authorization: ***'));
+});
+
+test('sanitizeValue sanitizes object keys before exposing them', () => {
+  const out = sanitizeValue({ 'user@example.com': 'ok', 'token=abc': 'x', ok: 1 });
+  const text = JSON.stringify(out);
+  assert.equal(text.includes('user@example.com'), false);
+  assert.equal(text.includes('abc'), false);
+  assert.equal(out.ok, 1);
+  assert.equal(Object.keys(out).includes('user@example.com'), false);
+  assert.equal(Object.keys(out).includes('token=abc'), false);
+});
+
+test('sanitizeForDestination follows the class x destination matrix exhaustively', () => {
+  const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
+  for (const classification of ['C0', 'C1', 'C2', 'C3', 'C4']) {
+    for (const destination of DESTINATIONS) {
+      const policy = { purpose: 'record', destination, classification, policyVersion: 'b6/1' };
+      const result = sanitizeForDestination({ ok: true }, policy);
+      const expected = DESTINATION_POLICY[classification][destination];
+      if (expected === 'denied') {
+        assert.equal(result.blocked, true, `${classification}:${destination}`);
+        assert.equal(result.reason, 'destination_not_allowed', `${classification}:${destination}`);
+      } else {
+        assert.equal(result.blocked, false, `${classification}:${destination}`);
+        assert.equal(result.destinationDecision, expected, `${classification}:${destination}`);
+      }
+    }
+  }
+});
+
+test('sanitizeText is deterministic and idempotent for fixed adversarial inputs', () => {
+  const inputs = [
+    'user@example.com Authorization: Bearer abc123',
+    '-----BEGIN ' + 'PRIVATE KEY-----\nMIIE\n-----END ' + 'PRIVATE KEY-----',
+    'https://example.test/x?token=abc#frag',
+    'token%3Dabc123',
+  ];
+  for (const input of inputs) {
+    const once = sanitizeText(input);
+    assert.equal(sanitizeText(input), once);
+    assert.equal(sanitizeText(once), once, input);
+  }
 });

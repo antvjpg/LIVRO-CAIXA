@@ -2,6 +2,12 @@
 
 const crypto = require('node:crypto');
 const { isNonEmptyString } = require('./shared.cjs');
+const { CLASSES, DESTINATIONS, PURPOSES, isSupportedPolicyVersion } = require('../../helpers/policy-vocabulary.cjs');
+
+const ARTIFACT_METADATA_FIELDS = Object.freeze([
+  'mediaType', 'schemaVersion', 'classification', 'purpose', 'destination',
+  'policyVersion', 'createdAt', 'expiresAt',
+]);
 
 const EVIDENCE_STATES = Object.freeze([
   'PRESENTE E VERIFICÁVEL',
@@ -26,14 +32,58 @@ function sha256Hex(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-function createArtifactRef({ path: artifactPath, bytes, mediaType } = {}) {
+function validInstant(value) {
+  return isNonEmptyString(value)
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    && !Number.isNaN(Date.parse(value));
+}
+
+function artifactMetadata({ mediaType, schemaVersion, classification, purpose, destination, policyVersion, createdAt, expiresAt } = {}) {
+  const out = {};
+  if (mediaType !== undefined) {
+    if (!isNonEmptyString(mediaType)) throw new EvidenceError('invalid_media_type', 'mediaType must be a non-empty string');
+    out.mediaType = mediaType;
+  }
+  if (schemaVersion !== undefined) {
+    if (!isNonEmptyString(schemaVersion)) throw new EvidenceError('invalid_schema_version', 'schemaVersion must be a non-empty string');
+    out.schemaVersion = schemaVersion;
+  }
+  if (classification !== undefined) {
+    if (!CLASSES.includes(classification)) throw new EvidenceError('invalid_classification', 'classification must be C0-C5');
+    out.classification = classification;
+  }
+  if (purpose !== undefined) {
+    if (!PURPOSES.includes(purpose)) throw new EvidenceError('invalid_purpose', 'purpose is not supported');
+    out.purpose = purpose;
+  }
+  if (destination !== undefined) {
+    if (!DESTINATIONS.includes(destination)) throw new EvidenceError('invalid_destination', 'destination is not supported');
+    out.destination = destination;
+  }
+  if (policyVersion !== undefined) {
+    if (!isSupportedPolicyVersion(policyVersion)) throw new EvidenceError('invalid_policy_version', 'policyVersion is not supported');
+    out.policyVersion = policyVersion;
+  }
+  for (const [field, value] of [['createdAt', createdAt], ['expiresAt', expiresAt]]) {
+    if (value === undefined) continue;
+    if (!validInstant(value)) throw new EvidenceError(`invalid_${field}`, `${field} must be an ISO instant`);
+    out[field] = value;
+  }
+  if (out.createdAt && out.expiresAt && Date.parse(out.expiresAt) <= Date.parse(out.createdAt)) {
+    throw new EvidenceError('invalid_expiry', 'expiresAt must be after createdAt');
+  }
+  return Object.freeze(out);
+}
+
+function createArtifactRef({ path: artifactPath, bytes, mediaType, schemaVersion, classification, purpose, destination, policyVersion, createdAt, expiresAt } = {}) {
   if (!isNonEmptyString(artifactPath)) throw new EvidenceError('invalid_path', 'artifact path must be a non-empty string');
   const buffer = bytes === undefined ? null : Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), 'utf8');
   const digest = buffer === null ? null : Object.freeze({ algorithm: 'sha256', value: sha256Hex(buffer) });
   const artifactId = buffer === null ? `artifact:${crypto.randomUUID()}` : `artifact:${sha256Hex(buffer).slice(0, 16)}`;
+  const metadata = artifactMetadata({ mediaType, schemaVersion, classification, purpose, destination, policyVersion, createdAt, expiresAt });
   return Object.freeze({
     artifactId,
-    mediaType: isNonEmptyString(mediaType) ? mediaType : null,
+    ...metadata,
     bytes: buffer === null ? null : buffer.length,
     digest,
   });
@@ -55,7 +105,12 @@ function toExportableArtifactRef(ref) {
   if (!ARTIFACT_ID.test(ref.artifactId)) throw new EvidenceError('invalid_artifact_id', 'artifactId must be opaque');
   const digest = ref.digest ?? null;
   if (!validDigest(digest)) throw new EvidenceError('invalid_digest', 'digest must be sha256 or null');
-  return Object.freeze({ artifactId: ref.artifactId, digest: digest === null ? null : Object.freeze({ algorithm: 'sha256', value: digest.value }) });
+  const metadata = artifactMetadata(ref);
+  return Object.freeze({
+    artifactId: ref.artifactId,
+    ...metadata,
+    digest: digest === null ? null : Object.freeze({ algorithm: 'sha256', value: digest.value }),
+  });
 }
 
 function classifyEvidence({
@@ -84,6 +139,7 @@ function classifyEvidence({
 module.exports = {
   EVIDENCE_STATES,
   REPRODUCIBILITY_STATES,
+  ARTIFACT_METADATA_FIELDS,
   EvidenceError,
   sha256Hex,
   createArtifactRef,

@@ -15,8 +15,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { RETENTION_POLICY_VERSION } = require('./policy-vocabulary.cjs');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
+const MAX_ARTIFACT_BYTES = 10 * 1024 * 1024;
+const MAX_RUN_BYTES = 50 * 1024 * 1024;
 const RETENCAO_MS = Object.freeze({
   'BRUTO-PRIVADO': 7 * DIA_MS,
   'DERIVADO-LOCAL': 30 * DIA_MS,
@@ -72,6 +75,59 @@ function listarArquivos(dir) {
   return saida;
 }
 
+/* C15 aprovado: 10 MiB por artefato e 50 MiB agregados por execução.
+   Não apaga nada; reporta para o chamador transformar em CLEANUP_WARNING. */
+function checkRetentionLimits(entradas, { maxArtifactBytes = MAX_ARTIFACT_BYTES, maxRunBytes = MAX_RUN_BYTES } = {}) {
+  const arquivos = [...(entradas || [])];
+  const oversized = arquivos
+    .filter((entrada) => Number(entrada.bytes || 0) > maxArtifactBytes)
+    .map((entrada) => entrada.caminho);
+  const totalBytes = arquivos.reduce((total, entrada) => total + Number(entrada.bytes || 0), 0);
+  return Object.freeze({
+    ok: oversized.length === 0 && totalBytes <= maxRunBytes,
+    oversized,
+    totalBytes,
+    maxArtifactBytes,
+    maxRunBytes,
+    aggregateExceeded: totalBytes > maxRunBytes,
+  });
+}
+
+/* C15: após a exclusão da origem, o conteúdo do backup fica indisponível
+   operacionalmente imediatamente e é eliminado do ciclo em até 30 dias. */
+function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENCAO_MS.BACKUP } = {}) {
+  return (backups || []).map((backup) => {
+    const origemExpiradaEm = Number(backup.origemExpiradaEm || 0);
+    if (!origemExpiradaEm) {
+      return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null });
+    }
+    const expiraEm = origemExpiradaEm + retencaoBackup;
+    return Object.freeze({
+      ...backup,
+      disponivel: false,
+      expirar: agora >= expiraEm,
+      expiraEm,
+    });
+  });
+}
+
+/* C15: restauração nunca reintroduz artefato expirado em uso. */
+function filterRestorable(entradas, { agora = Date.now(), expirados = [] } = {}) {
+  const expiradosSet = new Set(expirados.map((item) => (typeof item === 'string' ? item : item.caminho)));
+  const restauraveis = [];
+  const bloqueados = [];
+  for (const entrada of entradas || []) {
+    const classe = entrada.classe || classeDoCaminho(entrada.caminho || '');
+    const limite = RETENCAO_MS[classe];
+    const idadeMs = agora - Number(entrada.modificadoEm || 0);
+    const porPrazo = limite ? idadeMs > limite : false;
+    const porLista = expiradosSet.has(entrada.caminho);
+    if (porPrazo || porLista) bloqueados.push(Object.freeze({ ...entrada, motivo: porLista ? 'expirado' : 'prazo' }));
+    else restauraveis.push(Object.freeze({ ...entrada }));
+  }
+  return Object.freeze({ restauraveis: Object.freeze(restauraveis), bloqueados: Object.freeze(bloqueados) });
+}
+
 /* Nunca lança: relatório com `ok` e falhas explícitas; o chamador decide
  * transformar falha em CLEANUP_WARNING. */
 function applyRetention(raiz, { agora = Date.now(), retencao = RETENCAO_MS, dryRun = false, ignorar = [] } = {}) {
@@ -99,7 +155,21 @@ function applyRetention(raiz, { agora = Date.now(), retencao = RETENCAO_MS, dryR
   return relatorio;
 }
 
-module.exports = { DIA_MS, RETENCAO_MS, OPERATIONAL_STATE_FILES, classeDoCaminho, planRetention, listarArquivos, applyRetention };
+module.exports = {
+  DIA_MS,
+  RETENCAO_MS,
+  RETENTION_POLICY_VERSION,
+  MAX_ARTIFACT_BYTES,
+  MAX_RUN_BYTES,
+  OPERATIONAL_STATE_FILES,
+  classeDoCaminho,
+  planRetention,
+  listarArquivos,
+  checkRetentionLimits,
+  planBackupExpiry,
+  filterRestorable,
+  applyRetention,
+};
 
 if (require.main === module) {
   const args = process.argv.slice(2);

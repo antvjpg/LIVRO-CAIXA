@@ -76,3 +76,35 @@ test('artifact paths and names never appear in the internal or exportable manife
   assert.deepEqual(Object.keys(exported).sort(), ['artifactId', 'digest']);
   assert.ok(!JSON.stringify(exported).includes('shot.png'));
 });
+
+test('C08 metadata is optional, allowlisted and exported by field', () => {
+  const ref = createArtifactRef({
+    path: '/tmp/artefato.json',
+    bytes: 'abc',
+    mediaType: 'application/json',
+    schemaVersion: 'a11y-result/1.0',
+    classification: 'C1',
+    purpose: 'evidence-manifest',
+    destination: 'local-private',
+    policyVersion: 'b6/1',
+    createdAt: '2026-12-10T12:00:00Z',
+    expiresAt: '2027-01-09T12:00:00Z',
+  });
+  const exported = toExportableArtifactRef(ref);
+  assert.equal(exported.mediaType, 'application/json');
+  assert.equal(exported.classification, 'C1');
+  assert.equal(exported.purpose, 'evidence-manifest');
+  assert.equal(exported.destination, 'local-private');
+  assert.equal(exported.policyVersion, 'b6/1');
+  assert.ok(!JSON.stringify(exported).includes('artefato.json'));
+  assert.ok(!JSON.stringify(exported).includes('/tmp'));
+});
+
+test('C08 metadata rejects invalid values instead of keeping them', () => {
+  assert.throws(() => createArtifactRef({ path: 'x', classification: 'PUBLIC' }), (e) => e.code === 'invalid_classification');
+  assert.throws(() => createArtifactRef({ path: 'x', purpose: 'other' }), (e) => e.code === 'invalid_purpose');
+  assert.throws(() => createArtifactRef({ path: 'x', destination: 'other' }), (e) => e.code === 'invalid_destination');
+  assert.throws(() => createArtifactRef({ path: 'x', policyVersion: 'b6/999' }), (e) => e.code === 'invalid_policy_version');
+  assert.throws(() => createArtifactRef({ path: 'x', createdAt: '10/12/2026' }), (e) => e.code === 'invalid_createdAt');
+  assert.throws(() => createArtifactRef({ path: 'x', createdAt: '2026-12-10T12:00:00Z', expiresAt: '2026-12-09T12:00:00Z' }), (e) => e.code === 'invalid_expiry');
+});

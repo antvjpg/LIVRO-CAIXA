@@ -9,6 +9,7 @@ const {
   AUTHORIZED_EXTENSION_NAMESPACES,
   CAPABILITY_POLICIES,
 } = require('../core/request-contract.cjs');
+const { POLICY_REGISTRY, POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
 
 const base = validRequest;
 
@@ -129,6 +130,22 @@ test('capability policy is explicit and configuration values are allowlisted', (
   assert.equal(validateRequest(base({ configuration: { values: {} } })).ok, true);
   assert.deepEqual(CAPABILITY_POLICIES.collectAccessibility.configurationValues, []);
   assert.deepEqual(CAPABILITY_POLICIES.collectAccessibility.extensionNamespaces, []);
+});
+
+test('C07 approved capability policy stays restricted', () => {
+  const policy = CAPABILITY_POLICIES.collectAccessibility;
+  assert.deepEqual(policy.purposes, ['record', 'error-summary', 'evidence-manifest', 'report']);
+  assert.deepEqual(policy.destinationsByPurpose.record, ['memory-only', 'local-private']);
+  assert.deepEqual(policy.destinationsByPurpose.report, ['local-private']);
+  assert.equal(policy.maximumClassification, 'C2');
+  assert.equal(policy.routePolicyEnabled, false);
+  assert.equal(Object.keys(CAPABILITY_POLICIES).length, 1);
+  const registry = POLICY_REGISTRY[POLICY_VERSION];
+  assert.equal(registry.status, 'active');
+  assert.deepEqual(registry.capabilities, ['collectAccessibility']);
+  assert.equal(registry.routePolicyEnabled, false);
+  assert.ok(registry.deniedDestinations.includes('public'));
+  assert.ok(registry.deniedDestinations.includes('export'));
 });
 
 test('configuration, theme and accessibilityScope are validated when present', () => {

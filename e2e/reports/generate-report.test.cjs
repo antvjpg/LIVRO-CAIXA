@@ -21,7 +21,7 @@ function prepararArvore(bodyBase64) {
   const base = path.join(tmp, 'e2e');
   fs.mkdirSync(path.join(base, 'reports'), { recursive: true });
   fs.mkdirSync(path.join(base, 'helpers'), { recursive: true });
-  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs']) {
+  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs', 'artifact-policy.cjs']) {
     fs.copyFileSync(path.join(E2E, 'helpers', nome), path.join(base, 'helpers', nome));
   }
   fs.copyFileSync(
@@ -33,7 +33,7 @@ function prepararArvore(bodyBase64) {
       specs: [{
         tests: [{
           results: [{
-            attachments: [{ name: 'console', contentType: 'text/plain', body: bodyBase64 }],
+            attachments: [{ name: 'console', contentType: 'application/json', body: bodyBase64 }],
           }],
         }],
       }],
@@ -75,12 +75,12 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
               attachments: [{
                 name: 'password=simple-secret',
                 path: '/home/alice/simple-secret',
-                contentType: 'text/plain',
-                body: Buffer.from('hello world').toString('base64'),
+                contentType: 'application/json',
+                body: Buffer.from(JSON.stringify({ hello: 'world' })).toString('base64'),
               }, {
                 name: 'curto',
-                contentType: 'text/plain',
-                body: Buffer.from('ok').toString('base64'),
+                contentType: 'application/json',
+                body: Buffer.from(JSON.stringify({ ok: true })).toString('base64'),
               }, {
                 name: 'imagem',
                 contentType: 'image/png',
@@ -99,14 +99,12 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
     const suite = after.suites[0].suites[0];
     const attachment = suite.specs[0].tests[0].results[0].attachments[0];
     const shortAttachment = suite.specs[0].tests[0].results[0].attachments[1];
-    const imageAttachment = suite.specs[0].tests[0].results[0].attachments[2];
-    assert.equal(attachment.body, 'hello world');
+    assert.equal(attachment.body, JSON.stringify({ hello: 'world' }));
     assert.equal(attachment.bodyFormat, 'text');
-    assert.equal(shortAttachment.body, 'ok');
+    assert.equal(shortAttachment.body, JSON.stringify({ ok: true }));
     assert.equal(shortAttachment.bodyFormat, 'text');
-    assert.equal(imageAttachment.body, '[REDACTED:non-text]');
-    assert.equal(imageAttachment.bodyFormat, 'redacted');
-    assert.equal(imageAttachment.contentType, 'application/octet-stream');
+    assert.equal(suite.specs[0].tests[0].results[0].attachments.length, 2);
+    assert.equal(suite.specs[0].tests[0].results[0].attachments[2], undefined);
     assert.equal(attachment.name.includes('simple-secret'), false);
     assert.equal(attachment.path, '[REDACTED]');
     assert.equal(suite.specs[0].file, '[REDACTED]');

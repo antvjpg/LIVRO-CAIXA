@@ -6,6 +6,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 
 const {
   sanitizeValue,
@@ -16,6 +17,7 @@ const { runCore } = require('../core/core.cjs');
 const { toA11yRecord, serializeA11yRecord, exportA11yRecord } = require('../core/record.cjs');
 const { evaluatePublication, isPublicationApproved } = require('../core/publication-gate.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
+const { pseudonymizeRequestId, pseudonymizeRequestIds } = require('../core/shared.cjs');
 
 const policy = (classification = 'C3') => ({
   purpose: 'record',
@@ -260,14 +262,19 @@ test('sanitização de política é idempotente sobre o valor', () => {
 
 test('aprovação selada não pode ser forjada por cópia', () => {
   const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
-    purpose: 'export',
-    destination: 'export',
+    purpose: 'record',
+    destination: 'local-private',
     classification: 'C1',
     policyVersion: 'b6/1',
   });
   const authorization = {
     policyVersion: 'b6/1',
-    destination: 'export',
+    destination: 'local-private',
+    capability: 'collectAccessibility',
+    purpose: 'record',
+    classification: 'C1',
+    artifactDigest: `sha256:${crypto.createHash('sha256').update(JSON.stringify(sanitized.value)).digest('hex')}`,
+    expiresAt: '2099-01-01T00:00:00Z',
     reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
     owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
@@ -275,11 +282,11 @@ test('aprovação selada não pode ser forjada por cópia', () => {
     artifact: sanitized.value,
     sanitized,
     classification: 'C1',
-    destination: 'export',
+    destination: 'local-private',
     capability: 'collectAccessibility',
     authorization,
     policyVersion: 'b6/1',
-    purpose: 'export',
+    purpose: 'record',
   });
 
   assert.equal(isPublicationApproved(approval), true);
@@ -289,9 +296,9 @@ test('aprovação selada não pode ser forjada por cópia', () => {
 });
 
 test('autorização emitida para outro destino é recusada', () => {
-  const destination = 'export';
+  const destination = 'local-private';
   const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
-    purpose: 'export',
+    purpose: 'record',
     destination,
     classification: 'C1',
     policyVersion: 'b6/1',
@@ -299,10 +306,15 @@ test('autorização emitida para outro destino é recusada', () => {
   const authorization = {
     policyVersion: 'b6/1',
     destination,
+    capability: 'collectAccessibility',
+    purpose: 'record',
+    classification: 'C1',
+    artifactDigest: `sha256:${crypto.createHash('sha256').update(JSON.stringify(sanitized.value)).digest('hex')}`,
+    expiresAt: '2099-01-01T00:00:00Z',
     reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
     owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
-  const gate = { sanitized, classification: 'C1', destination, capability: 'collectAccessibility', authorization, policyVersion: 'b6/1', purpose: 'export' };
+  const gate = { sanitized, classification: 'C1', destination, capability: 'collectAccessibility', authorization, policyVersion: 'b6/1', purpose: 'record' };
 
   assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: sanitized.value })), true);
   const denied = evaluatePublication({
@@ -312,4 +324,16 @@ test('autorização emitida para outro destino é recusada', () => {
   });
   assert.equal(denied.allowed, false);
   assert.equal(denied.reason, 'not_authorized');
+});
+
+test('C02 requestId é pseudonimizado e nunca confiado pela aparência', () => {
+  const first = pseudonymizeRequestId('raw-request-1');
+  assert.match(first, /^req_[0-9a-f]{20}$/);
+  assert.equal(pseudonymizeRequestId('raw-request-1'), first);
+  assert.equal(pseudonymizeRequestId(first), first);
+  const forged = `req_${'0'.repeat(20)}`;
+  assert.notEqual(pseudonymizeRequestId(forged), forged);
+  const nested = pseudonymizeRequestIds({ requestIds: ['raw-2', 'raw-3'], requestId: 'raw-4' });
+  assert.equal(nested.requestIds.every((value) => /^req_/.test(value)), true);
+  assert.match(nested.requestId, /^req_/);
 });

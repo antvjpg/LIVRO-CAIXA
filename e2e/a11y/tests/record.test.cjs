@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { runCore } = require('../core/core.cjs');
 const { createFakeAdapter } = require('../adapters/fake-adapter.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
-const { toA11yRecord, serializeA11yRecord, exportA11yRecord } = require('../core/record.cjs');
+const { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest } = require('../core/record.cjs');
 const { evaluatePublication, isPublicationApproved } = require('../core/publication-gate.cjs');
 const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
 
@@ -14,6 +14,18 @@ async function buildRecord(requestOverrides, outcome) {
   const result = await runCore(request, createFakeAdapter(outcome));
   return { request, result, record: toA11yRecord(request, result) };
 }
+
+test('C03 minimization manifest is in-memory, non-enumerable and value-free', async () => {
+  const { record } = await buildRecord({ requestId: 'rec-c03' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const manifest = getMinimizationManifest(record);
+  assert.ok(Array.isArray(manifest) && manifest.length > 0);
+  assert.equal(Object.keys(record).includes('minimization'), false);
+  assert.equal(JSON.stringify(record).includes('origin-and-path-only'), false);
+  assert.equal(serializeA11yRecord(record).includes('origin-and-path-only'), false);
+  assert.ok(manifest.some((entry) => entry.field === 'scenario.description' && entry.action === 'omitted'));
+  for (const entry of manifest) assert.deepEqual(Object.keys(entry).sort(), ['action', 'field', 'reason']);
+  assert.equal(getMinimizationManifest({}), null);
+});
 
 test('record carries both versions and the correlation fields', async () => {
   const { result, record } = await buildRecord({ requestId: 'rec-1' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
@@ -175,7 +187,7 @@ test('target projection drops the full URL and hides the reference', () => {
   assert.match(record.target.reference, /^ref:[0-9a-f]{16}$/);
 });
 
-test('export blocks a C3 record even with valid authorization', async () => {
+test('publication blocks a C3 record even with valid authorization', async () => {
   const { record } = await buildRecord({ requestId: 'rec-export' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
   const policyVersion = 'b6/1';
   const destination = 'local-private';
@@ -199,7 +211,7 @@ test('export blocks a C3 record even with valid authorization', async () => {
   };
   const decision = evaluatePublication({ ...gate, artifact: sanitized.value });
   assert.equal(decision.allowed, false);
-  assert.equal(decision.reason, 'conditional_gate_not_implemented');
+  assert.equal(decision.reason, 'capability_classification_exceeded');
   assert.equal(isPublicationApproved(decision), false);
   assert.throws(() => exportA11yRecord(record, gate), /record_mismatch/);
 });

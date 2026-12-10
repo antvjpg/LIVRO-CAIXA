@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { config } = require('../helpers/env.cjs');
 const { sanitizeText } = require('../helpers/sanitize.cjs');
+const { isCollectableArtifact } = require('../helpers/artifact-policy.cjs');
 const { maskEmail, maskUid } = require('../helpers/identity.cjs');
 
 const rawResultsPath = path.join(config.root, 'e2e', '.artifacts', 'raw', 'results.json');
@@ -33,6 +34,7 @@ function decodeTextBodies(node) {
         if (spec.file != null) spec.file = repoRelativeOrMasked(spec.file);
         for (const t of spec.tests || []) {
           for (const r of t.results || []) {
+            if (Array.isArray(r.attachments)) r.attachments = r.attachments.filter(isCollectableArtifact);
             for (const a of r.attachments || []) {
               if (a.name != null) a.name = sanitizeText(a.name);
               if (a.path != null && a.path !== '') a.path = repoRelativeOrMasked(a.path);

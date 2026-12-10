@@ -10,10 +10,25 @@
 const path = require('path');
 const { runCleanup } = require('./cleanup.cjs');
 const { config } = require('./env.cjs');
-const { applyRetention, OPERATIONAL_STATE_FILES } = require('./retention.cjs');
+const { applyRetention, checkRetentionLimits, listarArquivos, OPERATIONAL_STATE_FILES } = require('./retention.cjs');
 const { discardSessionFile } = require('./session-state.cjs');
 
 const RAIZES_COM_RETENCAO = ['e2e/.artifacts', 'e2e/reports'];
+
+function teardownArtifacts({ root = config.root, agora = Date.now() } = {}) {
+  const resultados = [];
+  const avisos = [];
+  for (const raiz of RAIZES_COM_RETENCAO) {
+    const r = applyRetention(path.join(root, raiz), { ignorar: OPERATIONAL_STATE_FILES, agora });
+    resultados.push({ raiz, ...r });
+    if (!r.ok) avisos.push(`teardown: retenção com falhas em ${raiz}`);
+  }
+  const limites = checkRetentionLimits(
+    RAIZES_COM_RETENCAO.flatMap((raiz) => listarArquivos(path.join(root, raiz)))
+  );
+  if (!limites.ok) avisos.push('teardown: limite de retenção excedido');
+  return Object.freeze({ resultados: Object.freeze(resultados), limites, avisos: Object.freeze(avisos) });
+}
 
 function descartarSessao() {
   return discardSessionFile(config.statePath);
@@ -49,9 +64,14 @@ module.exports = async () => {
     console.warn(`[C.O.D.E.] falha ao descartar a sessão do navegador: ${err.message}`);
     registrarAviso(`teardown: descarte da sessão falhou: ${err.message}`);
   }
-  for (const raiz of RAIZES_COM_RETENCAO) {
-    const r = applyRetention(path.join(config.root, raiz), { ignorar: OPERATIONAL_STATE_FILES });
-    console.log(`[C.O.D.E.] retenção ${raiz}: expirados=${r.expirados} apagados=${r.apagados} falhas=${r.falhas.length}`);
-    if (!r.ok) registrarAviso(`teardown: retenção com falhas em ${raiz}`);
+  const artefatos = teardownArtifacts();
+  for (const r of artefatos.resultados) {
+    console.log(`[C.O.D.E.] retenção ${r.raiz}: expirados=${r.expirados} apagados=${r.apagados} falhas=${r.falhas.length}`);
+  }
+  for (const aviso of artefatos.avisos) {
+    console.warn(`[C.O.D.E.] ${aviso}`);
+    registrarAviso(aviso);
   }
 };
+
+module.exports.teardownArtifacts = teardownArtifacts;

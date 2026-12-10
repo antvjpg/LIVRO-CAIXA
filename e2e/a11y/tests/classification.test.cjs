@@ -12,6 +12,7 @@ const {
   destinationDecision,
   evaluateDestination,
   evaluatePurposeDestination,
+  capabilityPolicyDecision,
   matrix,
 } = require('../core/classification.cjs');
 const { sanitizeValue } = require('../../helpers/sanitize.cjs');
@@ -61,6 +62,8 @@ test('known fields are classified and unknown fields default to C5', () => {
 
 test('invalid capability context is refused instead of guessed', () => {
   assert.throws(() => classifyField('$.requestId', { capability: '' }), (error) => error instanceof ClassificationError && error.code === 'invalid_capability');
+  assert.throws(() => classifyField('$.requestId', { capability: '*' }), (error) => error.code === 'invalid_capability');
+  assert.throws(() => classifyField('$.requestId', { purpose: 'record', destination: 'local-private' }), (error) => error.code === 'invalid_capability');
   assert.throws(() => classifyField('$.requestId', { purpose: 'unknown' }), (error) => error.code === 'invalid_purpose');
   assert.throws(() => classifyField('$.requestId', { destination: 'unknown' }), (error) => error.code === 'invalid_destination');
 });
@@ -204,6 +207,15 @@ test('purpose destination evaluation fails closed for aliases and unknown values
     assert.equal(result.decision, 'denied', JSON.stringify(input));
   }
   assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'export', classification: 'PUBLIC' }).reason, 'unknown_classification');
+});
+
+test('capability policy enforces purpose, destination and maximum classification', () => {
+  const base = { capability: 'collectAccessibility', purpose: 'record', destination: 'local-private', classification: 'C2' };
+  assert.equal(capabilityPolicyDecision(base).allowed, true);
+  assert.equal(capabilityPolicyDecision({ ...base, classification: 'C3' }).reason, 'capability_classification_exceeded');
+  assert.equal(capabilityPolicyDecision({ ...base, purpose: 'report', destination: 'export' }).reason, 'capability_destination_not_allowed');
+  assert.equal(capabilityPolicyDecision({ ...base, purpose: 'export', destination: 'export' }).reason, 'purpose_not_allowed');
+  assert.equal(capabilityPolicyDecision({ ...base, capability: 'outra' }).reason, 'capability_not_allowed');
 });
 
 test('class precedence overrides the purpose destination matrix', () => {

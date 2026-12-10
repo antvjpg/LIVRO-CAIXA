@@ -98,15 +98,14 @@ function watchPage(page) {
     },
     attach(testInfo) {
       if (!events.length) return;
-      const payload = events.map((e) => {
-        const timestamp = sanitizeField(e.t, new Date(0).toISOString());
-        const level = sanitizeField(e.level, 'INFO');
-        const code = sanitizeField(e.code, 'UNKNOWN');
-        const origin = e.origin ? normalizeUrl(e.origin) : null;
-        const message = e.message == null ? '' : sanitize(e.message);
-        return `[${timestamp}] ${level} ${code}${origin ? ` ${origin}` : ''}: ${message}`;
-      }).join('\n');
-      testInfo.attach('console-evidencia.txt', { body: payload, contentType: 'text/plain' });
+      const payload = events.map((e) => ({
+        t: sanitizeField(e.t, new Date(0).toISOString()),
+        level: sanitizeField(e.level, 'INFO'),
+        code: sanitizeField(e.code, 'UNKNOWN'),
+        origin: e.origin ? normalizeUrl(e.origin) : null,
+        message: e.message == null ? null : sanitize(e.message),
+      }));
+      testInfo.attach('console-evidencia.json', { body: JSON.stringify(payload, null, 2), contentType: 'application/json' });
     },
   };
 }

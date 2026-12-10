@@ -10,7 +10,13 @@ const path = require('node:path');
 const {
   DIA_MS,
   RETENCAO_MS,
+  RETENTION_POLICY_VERSION,
+  MAX_ARTIFACT_BYTES,
+  MAX_RUN_BYTES,
   OPERATIONAL_STATE_FILES,
+  checkRetentionLimits,
+  planBackupExpiry,
+  filterRestorable,
   classeDoCaminho,
   planRetention,
   applyRetention,
@@ -115,4 +121,54 @@ test('applyRetention em raiz inexistente não falha', () => {
   const r = applyRetention('/caminho/que/nao/existe', { agora: AGORA });
   assert.equal(r.ok, true);
   assert.equal(r.examinados, 0);
+});
+
+test('C15 formaliza a versão e os limites aprovados', () => {
+  assert.equal(RETENTION_POLICY_VERSION, 'B6-RETENTION-1.0.0');
+  assert.equal(MAX_ARTIFACT_BYTES, 10 * 1024 * 1024);
+  assert.equal(MAX_RUN_BYTES, 50 * 1024 * 1024);
+});
+
+test('C15 limites por artefato e agregado são reportados sem apagar', () => {
+  const ok = checkRetentionLimits([{ caminho: 'a', bytes: 10 }, { caminho: 'b', bytes: 20 }]);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.totalBytes, 30);
+
+  const grande = checkRetentionLimits([{ caminho: 'grande', bytes: MAX_ARTIFACT_BYTES + 1 }]);
+  assert.equal(grande.ok, false);
+  assert.deepEqual(grande.oversized, ['grande']);
+
+  const agregado = checkRetentionLimits(
+    Array.from({ length: 6 }, (_, i) => ({ caminho: `a${i}`, bytes: 9 * 1024 * 1024 }))
+  );
+  assert.equal(agregado.ok, false);
+  assert.equal(agregado.aggregateExceeded, true);
+  assert.deepEqual(agregado.oversized, []);
+});
+
+test('C15 backup fica indisponível com a origem e expira em até 30 dias', () => {
+  const origem = AGORA - 5 * DIA_MS;
+  const antes = planBackupExpiry([{ caminho: 'backup/a', origemExpiradaEm: origem }], { agora: AGORA });
+  assert.equal(antes[0].disponivel, false);
+  assert.equal(antes[0].expirar, false);
+  assert.equal(antes[0].expiraEm, origem + 30 * DIA_MS);
+
+  const depois = planBackupExpiry([{ caminho: 'backup/a', origemExpiradaEm: origem }], { agora: origem + 31 * DIA_MS });
+  assert.equal(depois[0].expirar, true);
+
+  const semOrigem = planBackupExpiry([{ caminho: 'backup/b' }], { agora: AGORA });
+  assert.equal(semOrigem[0].disponivel, true);
+  assert.equal(semOrigem[0].expirar, false);
+});
+
+test('C15 restauração filtra expirados antes de disponibilizar', () => {
+  const entradas = [
+    { caminho: 'a', modificadoEm: AGORA - 1 * DIA_MS },
+    { caminho: 'b', modificadoEm: AGORA - 40 * DIA_MS },
+    { caminho: 'c', modificadoEm: AGORA - 1 * DIA_MS },
+  ];
+  const filtro = filterRestorable(entradas, { agora: AGORA, expirados: ['c'] });
+  assert.deepEqual(filtro.restauraveis.map((e) => e.caminho), ['a']);
+  assert.deepEqual(filtro.bloqueados.map((e) => e.caminho), ['b', 'c']);
+  assert.equal(filtro.bloqueados.every((e) => e.motivo === 'prazo' || e.motivo === 'expirado'), true);
 });

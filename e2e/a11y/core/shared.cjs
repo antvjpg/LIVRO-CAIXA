@@ -3,7 +3,8 @@
 const crypto = require('node:crypto');
 
 const REQUEST_ID_SALT = crypto.randomBytes(32);
-const emittedRequestIds = new Set();
+const emittedRequestIds = new Map();
+const knownPseudonyms = new Set();
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -15,10 +16,19 @@ function isNonEmptyString(value) {
 
 function pseudonymizeRequestId(value) {
   if (!isNonEmptyString(value)) return null;
-  if (emittedRequestIds.has(value)) return value;
+  if (emittedRequestIds.has(value)) return emittedRequestIds.get(value);
+  if (knownPseudonyms.has(value)) return value;
   const pseudonym = `req_${crypto.createHmac('sha256', REQUEST_ID_SALT).update(value).digest('hex').slice(0, 20)}`;
-  emittedRequestIds.add(pseudonym);
+  if (knownPseudonyms.has(pseudonym)) throw new Error('request_id_pseudonym_collision');
+  emittedRequestIds.set(value, pseudonym);
+  knownPseudonyms.add(pseudonym);
   return pseudonym;
+}
+
+function pseudonymizeRequestIdValue(value) {
+  if (Array.isArray(value)) return value.map(pseudonymizeRequestIdValue);
+  if (isObject(value)) return pseudonymizeRequestIds(value);
+  return pseudonymizeRequestId(value);
 }
 
 function pseudonymizeRequestIds(value) {
@@ -26,7 +36,7 @@ function pseudonymizeRequestIds(value) {
   if (!isObject(value)) return value;
   const out = {};
   for (const [key, item] of Object.entries(value)) {
-    out[key] = /request_?id$/i.test(key) ? pseudonymizeRequestId(item) : pseudonymizeRequestIds(item);
+    out[key] = /request_?ids?$/i.test(key) ? pseudonymizeRequestIdValue(item) : pseudonymizeRequestIds(item);
   }
   return out;
 }

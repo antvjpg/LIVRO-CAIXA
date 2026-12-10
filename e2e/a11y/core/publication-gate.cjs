@@ -15,6 +15,7 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
+const { policyRegistryEntry } = require('../../helpers/policy-vocabulary.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
 const { CLASS_RANK, DESTINATIONS, PURPOSES, classifyValue, evaluatePurposeDestination } = require('./classification.cjs');
 
@@ -65,9 +66,21 @@ function isConflict(value) {
   return typeof value === 'string' && /^(conflict|conflito|em conflito)$/i.test(value);
 }
 
-function authorizationProblem(authorization, { destination, policyVersion } = {}) {
+function authorizationProblem(authorization, {
+  destination, policyVersion, capability, purpose, classification, artifactDigest, schemaVersion,
+} = {}) {
   if (!isObject(authorization)) return 'not_authorized';
   if (authorization.policyVersion !== policyVersion || authorization.destination !== destination) return 'not_authorized';
+  if (authorization.capability !== capability) return 'authorization_capability_mismatch';
+  if (authorization.purpose !== purpose) return 'authorization_purpose_mismatch';
+  if (authorization.classification !== classification) return 'authorization_classification_mismatch';
+  if (authorization.artifactDigest !== artifactDigest) return 'authorization_artifact_mismatch';
+  if (schemaVersion != null && authorization.schemaVersion !== undefined && authorization.schemaVersion !== schemaVersion) return 'authorization_schema_mismatch';
+  if (authorization.audience !== undefined && !isNonEmptyString(authorization.audience)) return 'authorization_audience_invalid';
+  if (isNonEmptyString(authorization.revokedAt)) return 'authorization_revoked';
+  if (isNonEmptyString(authorization.incidentRef)) return 'authorization_incident';
+  if (!isNonEmptyString(authorization.expiresAt) || Number.isNaN(Date.parse(authorization.expiresAt))) return 'authorization_expiry_missing';
+  if (Date.parse(authorization.expiresAt) <= Date.now()) return 'authorization_expired';
   if (isObject(authorization.reviewer) && isRejected(authorization.reviewer.opinion)) return 'reviewer_rejected';
   if (isObject(authorization.reviewer) && isConflict(authorization.reviewer.opinion)) return 'conflict';
   if (!validReviewer(authorization.reviewer)) return 'reviewer_missing';
@@ -76,6 +89,7 @@ function authorizationProblem(authorization, { destination, policyVersion } = {}
   if (!validOwner(authorization.owner)) return 'owner_missing';
   if (authorization.reviewer.id === authorization.owner.id) return 'reviewer_not_independent';
   if (Date.parse(authorization.reviewer.reviewedAt) > Date.parse(authorization.owner.decidedAt)) return 'decision_order_invalid';
+  if (Date.parse(authorization.expiresAt) <= Date.parse(authorization.owner.decidedAt)) return 'authorization_expiry_invalid';
   return null;
 }
 
@@ -134,6 +148,8 @@ function evaluatePublication({
   }
   if (!isNonEmptyString(policyVersion)) return deny('policy_version_missing');
   if (!isSupportedPolicyVersion(policyVersion)) return deny('policy_version_unknown');
+  const registryEntry = policyRegistryEntry(policyVersion);
+  if (!registryEntry || registryEntry.status !== 'active') return deny('policy_registry_unavailable');
   if (!isNonEmptyString(destination)) return deny('destination_missing');
   if (artifact === undefined || artifact === null) return deny('artifact_missing');
   if (!isSanitizedForDestination(sanitized)) return deny('not_sanitized');
@@ -167,10 +183,28 @@ function evaluatePublication({
   }
   if (CLASS_RANK[classification] < CLASS_RANK[computedClassification.classification]) return deny('classification_understated');
   if (computedClassification.classification === 'C4' || computedClassification.classification === 'C5') return deny('secret_or_unclassified');
-  const purposeDestination = evaluatePurposeDestination({ purpose, destination, classification });
+  const purposeDestination = evaluatePurposeDestination({ purpose, destination, classification, capability });
+  if (purposeDestination.capabilityDecision && !purposeDestination.capabilityDecision.allowed) {
+    return deny(purposeDestination.capabilityDecision.reason);
+  }
   if (purposeDestination.decision === 'denied') return deny('destination_not_allowed');
 
-  const problema = authorizationProblem(authorization, { destination, policyVersion });
+  let artifactDigest;
+  try {
+    artifactDigest = digestOf(sanitized.value);
+  } catch {
+    return deny('artifact_unserializable');
+  }
+
+  const problema = authorizationProblem(authorization, {
+    destination,
+    policyVersion,
+    capability,
+    purpose,
+    classification,
+    artifactDigest: `sha256:${artifactDigest}`,
+    schemaVersion,
+  });
   if (problema) return deny(problema);
 
   if (purposeDestination.decision === 'conditional') {
@@ -181,13 +215,6 @@ function evaluatePublication({
     if (contractVersion && schemaVersion && isSupportedContractVersion(contractVersion) && isSupportedSchemaVersion(schemaVersion)) proven.add('schema');
     const missing = purposeDestination.requirements.filter((requirement) => !proven.has(requirement));
     if (missing.length) return deny('conditional_gate_not_implemented');
-  }
-
-  let artifactDigest;
-  try {
-    artifactDigest = digestOf(sanitized.value);
-  } catch {
-    return deny('artifact_unserializable');
   }
 
   const approval = {

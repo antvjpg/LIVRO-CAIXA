@@ -25,8 +25,12 @@ function sanitizeText(text) {
   let t = String(text == null ? '' : text);
   t = t.replace(/\u001B\][^\u0007]*(?:\u0007|\u001B\\)/g, '');
   t = t.replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
+  /* blocos PEM de chave privada inteiros */
+  t = t.replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '[REDACTED:private-key]');
   /* e-mails → local mascarado + domínio preservado */
   t = t.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, maskEmailLike);
+  /* esquemas de autorização com credencial opaca */
+  t = t.replace(/\b((?:proxy-)?authorization\s*[:=]\s*)(basic|digest|negotiate|ntlm)\s+[^\s,;]+/gi, '$1[REDACTED]');
   /* Bearer antes da regra chave=valor. */
   t = t.replace(/\b(bearer)\s+[^\s,;&)]+/gi, '$1 ***');
   /* pares chave=valor sensíveis → valor oculto, inclusive valores citados com espaços. */
@@ -35,9 +39,17 @@ function sanitizeText(text) {
   t = t.replace(new RegExp(`\\b(${key})${separator}"(?:\\\\.|[^"\\\\])*"`, 'gi'), '$1$2"***"');
   t = t.replace(new RegExp(`\\b(${key})${separator}'(?:\\\\.|[^'\\\\])*'`, 'gi'), "$1$2'***'");
   t = t.replace(new RegExp(`\\b(${key})${separator}[^"'\\s,;&)]+`, 'gi'), '$1$2***');
+  /* atribuições com separador codificado (URL/HTML) */
+  t = t.replace(/\b(password|senha|token|secret|api_?key|authorization|session|credential)(%3D|%3A|&#0*61;|&#x0*3d;)[^&\s]+/gi, '$1$2[REDACTED]');
   /* JWT, chaves Google/Firebase */
   t = t.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, 'eyJ…[jwt]');
   t = t.replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, 'AIza…[key]');
+  t = t.replace(/\bya29\.[0-9A-Za-z_-]{10,}\b/g, 'ya29…[oauth]');
+  /* credenciais de provedores conhecidos */
+  t = t.replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, '[REDACTED:aws-key]');
+  t = t.replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, '[REDACTED:github-token]');
+  t = t.replace(/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, '[REDACTED:slack-token]');
+  t = t.replace(/\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}\b/g, '[REDACTED:stripe-key]');
   /* CPF formatado e cartão em grupos de 4 */
   t = t.replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, '***.***.***-**');
   t = t.replace(/\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/g, '**** **** **** ****');
@@ -58,6 +70,17 @@ const SENSITIVE_KEY_PART = /(token|secret|password|senha|credential|authorizatio
 function truncateUnicode(text, maxString) {
   const chars = Array.from(text);
   return chars.length > maxString ? `${chars.slice(0, maxString).join('')}…[truncated]` : text;
+}
+
+function uniqueKeyName(out, key, index) {
+  const clean = String(key).slice(0, 100);
+  let candidate = clean || `field_${index}`;
+  let suffix = 0;
+  while (Object.prototype.hasOwnProperty.call(out, candidate)) {
+    suffix += 1;
+    candidate = `field_${index}_${suffix}`;
+  }
+  return candidate;
 }
 
 function sanitizeValue(value, options = {}) {
@@ -115,11 +138,12 @@ function sanitizeValue(value, options = {}) {
       for (const key of keys) {
         if (count >= maxItems) { setOwn(out, '…', '[items-truncated]'); break; }
         count += 1;
+        const keyName = uniqueKeyName(out, sanitizeText(String(key)), count);
         let item;
-        try { item = v[key]; } catch { setOwn(out, key, '[unreadable]'); continue; }
+        try { item = v[key]; } catch { setOwn(out, keyName, '[unreadable]'); continue; }
         const matchKey = normalizeKeyForMatch(key);
-        if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, key, '[REDACTED]');
-        else setOwn(out, key, walk(item, depth + 1));
+        if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, keyName, '[REDACTED]');
+        else setOwn(out, keyName, walk(item, depth + 1));
       }
       return out;
     } finally {

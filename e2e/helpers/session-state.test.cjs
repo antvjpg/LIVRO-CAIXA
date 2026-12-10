@@ -52,3 +52,18 @@ test('discardSessionFile reports absence, verified discard and failure', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('discardSessionFile refuses symlinks without removing the target', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'code-session-'));
+  try {
+    const target = path.join(dir, 'target.json');
+    const link = path.join(dir, 'link.json');
+    fs.writeFileSync(target, '{}');
+    fs.symlinkSync(target, link);
+    assert.equal(discardSessionFile(link), 'FALHA');
+    assert.equal(fs.existsSync(link), true);
+    assert.equal(fs.existsSync(target), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
