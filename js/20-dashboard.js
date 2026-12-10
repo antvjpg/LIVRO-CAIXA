@@ -46,18 +46,18 @@
   }
 
   function monthEndDate(month) { const [year, value] = month.split('-').map(Number); return `${month}-${String(new Date(year, value, 0).getDate()).padStart(2, '0')}`; }
-  function balanceAtDate(bankId, cutoff) {
+  function balanceAtDate(bankId, cutoff, sourceEntries = entries) {
     const bank = banks.find(item => item.id === bankId);
-    return Number(bank?.initial || 0) + entries.filter(entry => entry.bank === bankId && String(entry.date || '') <= cutoff).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);
+    return Number(bank?.initial || 0) + sourceEntries.filter(entry => entry.bank === bankId && String(entry.date || '') <= cutoff).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);
   }
-  function pocketBalanceAtDate(pocket, cutoff) {
+  function pocketBalanceAtDate(pocket, cutoff, sourceYields = yieldsLog) {
     const initial = Number(pocket?.initial ?? pocket?.value ?? 0) || 0;
-    return initial + yieldsLog.filter(item => item.targetType === 'pocket' && item.targetId === pocket.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.amount || 0), 0);
+    return initial + sourceYields.filter(item => item.targetType === 'pocket' && item.targetId === pocket.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.amount || 0), 0);
   }
-  function investmentValueAtDate(inv, cutoff) {
-    if (inv.type === 'Renda Fixa') return Math.max(0, fixedIncomeInitialValue(inv) + yieldsLog.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + movementDelta(item), 0));
+  function investmentValueAtDate(inv, cutoff, sourceYields = yieldsLog) {
+    if (inv.type === 'Renda Fixa') return Math.max(0, fixedIncomeInitialValue(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + movementDelta(item), 0));
     if (isCryptoType(inv.type)) {
-      const units = cryptoInitialUnits(inv) + yieldsLog.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.units || 0), 0);
+      const units = cryptoInitialUnits(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.units || 0), 0);
       const points = Array.isArray(inv.priceHistory) ? inv.priceHistory.filter(item => String(item.date || '') <= cutoff).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))) : [];
       const price = Number(points.at(-1)?.price || inv.price || 0);
       return Math.max(0, cryptoValueFromUnits(inv.type, units, price));
@@ -65,20 +65,33 @@
     return Math.max(0, Number(inv.value ?? 0));
   }
   function dashboardMonthSeries(count = 6) {
+    const entriesByMonth = new Map();
+    const entriesByBank = new Map();
+    for (const entry of entries) {
+      const month = String(entry.date || '').slice(0, 7);
+      if (month) (entriesByMonth.get(month) || entriesByMonth.set(month, []).get(month)).push(entry);
+      if (entry.bank) (entriesByBank.get(entry.bank) || entriesByBank.set(entry.bank, []).get(entry.bank)).push(entry);
+    }
+    const yieldsByTarget = new Map();
+    for (const item of yieldsLog) {
+      const key = `${item.targetType}:${item.targetId}`;
+      (yieldsByTarget.get(key) || yieldsByTarget.set(key, []).get(key)).push(item);
+    }
     return Array.from({ length: count }, (_, index) => {
       const offset = index - count + 1;
       const month = monthKeyOffset(offset);
       const cutoff = monthEndDate(month);
-      const income = entries.filter(entry => entry.type === 'in' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
-      const expense = entries.filter(entry => entry.type === 'out' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
-      const banksAt = banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff), 0);
-      const pocketsAt = pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff), 0);
-      const investmentsAt = investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff), 0);
+      const monthEntries = entriesByMonth.get(month) || [];
+      const income = monthEntries.filter(entry => entry.type === 'in' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const expense = monthEntries.filter(entry => entry.type === 'out' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const banksAt = banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff, entriesByBank.get(bank.id) || []), 0);
+      const pocketsAt = pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff, yieldsByTarget.get(`pocket:${pocket.id}`) || []), 0);
+      const investmentsAt = investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff, yieldsByTarget.get(`invest:${inv.id}`) || []), 0);
       return { month, label: new Date(`${month}-01T00:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), income, expense, net: income - expense, patrimony: banksAt + pocketsAt + investmentsAt };
     });
   }
   /* formatMonthLabel canônica definida acima (mês por extenso); evita sobrescrita duplicada */
-  function renderAdvancedDashboard() {
+  function renderAdvancedDashboard({ budgetRows: precomputedBudgetRows = null } = {}) {
     const wrap = document.getElementById('advancedDashboard');
     const inicioHealthHost = document.querySelector(
       '#viewInicio .advanced-dashboard'
@@ -94,7 +107,7 @@
     const monthNet = monthIncome - monthExpense;
     const series = dashboardMonthSeries(6);
     const current = series.at(-1) || { income: monthIncome, expense: monthExpense, net: monthNet, patrimony: totalBankBalance() + totalPocketBalance() + totalInvestBalance() };
-    const overviewSummary = buildDashboardSummary();
+    const overviewSummary = buildDashboardSummary({ budgetsSummary: precomputedBudgetRows });
     const overviewScope = dashBuildScope(dashRange(false)).map(row => row.entry);
     const overviewIncome = overviewSummary.income;
     const overviewExpense = overviewSummary.expense;
@@ -1167,7 +1180,7 @@
     const committed = committedCards + obligations.committedBills;
     const fixedExpenses = dashFixedExpenses(range);
     const categoriesSummary = dashCategoryRanking(scope, previousScope);
-    const budgetsSummary = dashBudgetRows();
+    const budgetsSummary = options.budgetsSummary || dashBudgetRows();
     const historyAvailable = dashHistoryAvailable(range);
     const overdueBucket = (obligations.buckets || []).find(bucket => bucket.key === 'overdue');
     const overdueCount = overdueBucket && Array.isArray(overdueBucket.rows) ? overdueBucket.rows.length : 0;

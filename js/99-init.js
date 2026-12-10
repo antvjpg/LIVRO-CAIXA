@@ -437,13 +437,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
     if (tabName === 'invest') { renderInvestments(); refreshStaleInvestmentQuotes(); }
+    const inicioBudgetRows = tabName === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
     if (tabName === 'dashboard' || tabName === 'dash') {
       renderDashboardViews();
     } else if (tabName === 'inicio') {
-      renderAdvancedDashboard();
+      renderAdvancedDashboard({ budgetRows: inicioBudgetRows });
     }
     if (tabName === 'inicio' && typeof renderInicioBudgets === 'function') {
-      renderInicioBudgets();
+      renderInicioBudgets(inicioBudgetRows);
     }
     // C6-INICIO-02 — a faixa muda entre Início e Livro-Caixa; reconstruí-la
     // após a troca mantém o card Patrimônio Total apenas em caixa.

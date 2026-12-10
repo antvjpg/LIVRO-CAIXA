@@ -803,6 +803,8 @@ function editInstitution(btn, key) {
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
     if (!strip) return;
+    const tab = document.body.dataset.tab;
+    if (tab !== 'inicio' && tab !== 'caixa') return;
 
     const balancesReady = !!currentUser && !!firstLoadDone;
     const bankTotal = totalBankBalance();
@@ -820,8 +822,11 @@ function editInstitution(btn, key) {
     const investLabel = balancesReady ? fmt(investTotal) : '—';
     const insightValue = balancesReady ? flowInsight.value : '—';
     const insightDetail = balancesReady ? flowInsight.detail : 'Aguardando dados';
-    const previousPatrimonio = dashboardMonthSeries(2)[0]?.patrimony;
-    const patrimonioDeltaHTMLValue = balancesReady ? patrimonioDeltaHTML(totalPatrimonio, previousPatrimonio) : '';
+    const previousPatrimonio = tab === 'inicio' ? dashboardMonthSeries(2)[0]?.patrimony : undefined;
+    const patrimonioForDelta = tab === 'inicio' && typeof dashPatrimonyAt === 'function' && typeof todayISO === 'function'
+      ? dashPatrimonyAt(todayISO())
+      : totalPatrimonio;
+    const patrimonioDeltaHTMLValue = balancesReady ? patrimonioDeltaHTML(patrimonioForDelta, previousPatrimonio) : '';
 
     const totalCardHTML = `
     <div class="balance-card total">
@@ -830,7 +835,7 @@ function editInstitution(btn, key) {
       ${balancesReady ? `<div class="patrimony-spark-box${patrimonySparkVisible ? '' : ' is-collapsed'}" id="patrimonySparkBox" aria-hidden="${!patrimonySparkVisible}"><canvas id="patrimonySparkline" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses"></canvas></div>` : ''}
       
     </div>`;
-    let html = document.body.dataset.tab === 'inicio' ? '' : totalCardHTML;
+    let html = tab === 'inicio' ? '' : totalCardHTML;
     html += `
     <div class="balance-card bank-summary-card" role="button" tabindex="0" aria-label="Ver saldos dos bancos" title="Ver saldos dos bancos">
       <div class="balance-card-head"><span class="label" title="Bancos">Bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div>
@@ -852,7 +857,7 @@ function editInstitution(btn, key) {
     markValueRefresh(strip);
     // C6-INICIO-04 — a Início sempre abre com a evolução visível; a preferência
     // salva continua valendo para o gráfico da faixa do Livro-Caixa.
-    if (document.body.dataset.tab === 'inicio' && !window.__inicioSparkForcedVisible) {
+    if (tab === 'inicio' && !window.__inicioSparkForcedVisible) {
       patrimonySparkVisible = true;
       window.__inicioSparkForcedVisible = true;
     }
@@ -3364,10 +3369,10 @@ function checkLocalPinLock() {
     const { start, end } = financialCycleRangeForKey(cycleKey);
     return entries.filter(entry => entry.type === 'out' && entry.category === categoryId && entry.date >= start && entry.date <= end).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   }
-  function renderInicioBudgets() {
+  function renderInicioBudgets(precomputed = null) {
     const host = document.getElementById('inicioBudgets');
     if (!host) return;
-    const result = typeof dashBudgetRows === 'function' ? dashBudgetRows() : { cycle: currentFinancialCycleKey(), rows: [] };
+    const result = precomputed || (typeof dashBudgetRows === 'function' ? dashBudgetRows() : { cycle: currentFinancialCycleKey(), rows: [] });
     const cycle = result && result.cycle ? result.cycle : currentFinancialCycleKey();
     const cycleHost = document.getElementById('inicioBudgetCycle');
     if (cycleHost) cycleHost.textContent = typeof formatMonthLabel === 'function' ? formatMonthLabel(cycle) : cycle;

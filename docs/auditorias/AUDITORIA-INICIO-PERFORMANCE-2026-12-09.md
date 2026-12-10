@@ -222,3 +222,97 @@ Nenhuma dessas alterações foi implementada: a skill de performance exige autor
 ## 12. Preservação
 
 Nenhum arquivo do aplicativo foi alterado durante a auditoria. Este relatório é o único artefato criado. Nenhum commit, push ou deploy foi realizado. HEAD permanece `6b344d0c`.
+
+## 13. Reprodução CDP e correções aplicadas (09/12/2026)
+
+Método: app real servido localmente e aberto em Chromium headless via CDP/Playwright. Estado sintético injetado somente em memória (`banks`, `entries`, `pockets`, `investments`, `yieldsLog`, `currentUser`, `firstLoadDone`), sem login real, Firestore, persistência ou dados financeiros reais. O script de reprodução ficou fora do repositório.
+
+### 13.1 Evidência antes/depois
+
+| Achado | Antes observado | Depois observado | Classificação |
+|---|---|---|---|
+| **INI-01** | `total atual=1600`, `mês anterior=800`, `até hoje=1300`; delta contra o total daria +100%, contra “hoje” +62,5%. | Card exibe `R$ 1.600,00`; delta exibe `↑ 62,5%`, calculado com cutoff de hoje contra o fim do mês anterior. | **Parcialmente corrigido.** O delta não compara mais total all-time com série; a base canônica do valor do card continua decisão de produto. |
+| **INI-02** | Card Início `92/100`; Visão Geral `100/100`, 5 componentes. | Inalterado: `92` vs `100`, 5 componentes na Visão. | **Regra de produto**, não bug técnico comprovado. |
+| **P-01** | Aba `caixa`: `renderAdvancedDashboard()` chamado 1×. | 0× fora das abas `inicio`/`dashboard`. | **Corrigido.** |
+| **P-02** | 20 mil lançamentos: `dashboardMonthSeries(6)` ≈127,5 ms em CDP. | 43,9–78,6 ms em execuções CDP; saída idêntica ao cálculo legado em 1.000/5.000/20.000. A medição Node original de 579 ms usa outro método. | **Otimizado e verificado por equivalência.** |
+| **P-03** | Aba `caixa`: `series(2)` + `series(6)`. | `series(2)` removida do Livro-Caixa; `series(6)` permanece quando a sparkline está visível. `renderBalances` não roda fora de `inicio`/`caixa`. | **Parcialmente corrigido.** |
+| **P-04** | `dashBudgetRows()` 2× no `render()` da Início. | 1× no `render()`; mesmo resultado reutilizado pelo card de orçamentos. O número 3–4 da estimativa original não foi reproduzido. | **Corrigido no caminho reproduzido.** |
+| **P-05** | Não reproduzido sem sessão/rede real; listeners visíveis 0. | `NOT RUN`. | **Hipótese estática mantida.** |
+| **P-06** | Aba `caixa`: `runFeatureAutomation()` chamou `renderAdvancedDashboard()` 1×. | 0× fora de `inicio`/`dashboard`. Timer real de 60 s não executado. | **Corrigido no caminho direto.** |
+| **P-08** | Custo de Chart.js/layout não medido. | Não medido. | **Não verificado.** |
+
+### 13.2 Alterações de código
+
+- `js/18-render-core.js`: `renderBalances()` sai fora de `inicio`/`caixa`; série(2) só na Início; delta usa cutoff de hoje contra o mês anterior; `renderInicioBudgets(precomputed)` reutiliza o orçamento do render.
+- `js/20-dashboard.js`: índice único de `entries` por mês/banco e de `yieldsLog` por alvo; helpers aceitam fonte pré-indexada sem mudar a semântica; `renderAdvancedDashboard({budgetRows})` reutiliza orçamento.
+- `js/24-automation-render.js`: `renderAdvancedDashboard()` só nas abas Início/Visão Geral; automação também respeita a aba; orçamento calculado uma vez.
+- `js/99-init.js`: troca de aba reutiliza o mesmo resultado de orçamento na Início.
+
+### 13.3 Validação
+
+- CDP: INI-01, P-01, P-02, P-03, P-04 e P-06 reproduzidos/verificados como acima.
+- `npm run code:syntax`: OK, 31 arquivos.
+- Suíte principal: **329/329**.
+- Oráculos: **150/150**.
+- Worker: **100/100**.
+- Playwright E2E real continua `NOT RUN` neste Termux; P-05, P-08, timer real e perfilamento de frame permanecem não verificados.
+
+### 13.4 Estado
+
+- **INI-02 continua decisão de produto pendente.**
+- **INI-01 e P-03 são parciais**: o total canônico do patrimônio e o custo da sparkline visível ainda precisam de decisão/medição.
+- **INI-03/04** são código morto, não bugs funcionais; **INI-05/06/P-07** são lacunas de teste/CI.
+- Nenhuma alteração desta seção recebeu `PASS` contratual.
+- Alterações locais desta rodada não foram commitadas nem publicadas.
+
+
+---
+
+## Retificação da reverificação (09/12/2026)
+
+> Seção aditiva. O relatório original acima foi preservado. Reverificação no commit `18b5fe32`.
+
+### Manifesto
+
+| Campo | Valor |
+|---|---|
+| Auditoria | Reverificação de `AUDITORIA-INICIO-PERFORMANCE-2026-12-09` |
+| Data | 09/12/2026 (`America/Sao_Paulo`); horário exato não cronometrado |
+| Repositório / branch | LIVRO-CAIXA / `feat/code-accessibility` |
+| Commit-base original | `6b344d0c` |
+| Commit examinado | `18b5fe32` |
+| Working tree | limpo no início da reverificação; alterações concorrentes surgiram depois (ver Preservação) |
+| Ambiente / método | Termux/Android; funções reais de `js/20-dashboard.js` em sandbox Node, dados sintéticos, mediana de 3 execuções |
+| Natureza | somente leitura |
+
+### Comparabilidade
+
+- O relatório original foi produzido em `6b344d0c`.
+- `git diff 6b344d0c..18b5fe32 -- js index.html style worker functions sw.js` está vazio: **nenhum código do aplicativo mudou**. Os commits posteriores alteraram apenas documentação/skill.
+- Método, amostra e classificação permanecem os mesmos.
+
+### Medições reverificadas
+
+| Lançamentos | `dashboardMonthSeries(6)` original → atual | `dashPatrimonyAt` original → atual |
+|---|---|---|
+| 1.000 | 32,5 ms → 30,0 ms | 3,8 ms → 3,6 ms |
+| 5.000 | 149,3 ms → 136,5 ms | 17,9 ms → 16,7 ms |
+| 20.000 | 579,3 ms → 551,3 ms | 71,2 ms → 67,8 ms |
+
+As diferenças (aprox. 5–9% menores) estão dentro da variação entre execuções e **não alteram a conclusão**: o custo continua crescendo com meses × lançamentos × entidades.
+
+### Estado dos achados
+
+- INI-01 a INI-06: nenhum recebeu `PASS` contratual. INI-01 está parcial (delta corrigido em rodada posterior; base canônica do total pendente); INI-02 é decisão de produto; INI-03/04 são código morto; INI-05/06 são lacunas de cobertura.
+- P-01 a P-07: confirmados por código. P-01/P-02/P-04/P-06 foram corrigidos em rodada posterior (§13); P-03 é parcial; P-05 tem efeito em runtime `NOT RUN`; P-08 continua hipótese não verificada.
+- E2E e auditoria visual continuam `NOT RUN` (Playwright indisponível no Android e sem sessão QA).
+
+### Cobertura e veredito
+
+- CONCLUÍDA: revalidação das medições dos componentes e confirmação de que o código não mudou.
+- NÃO INVESTIGADA: tempo de frame completo no navegador, testes E2E e visual.
+- **Veredito mantido:** APROVADA COM RESSALVAS na correção funcional; **REPROVADA** no desempenho.
+
+### Preservação
+
+Nenhum código do aplicativo foi alterado por esta reverificação; apenas esta seção foi anexada ao relatório. Observação posterior: durante a tarefa surgiram alterações concorrentes no working tree em `js/18-render-core.js`, `js/20-dashboard.js`, `js/24-automation-render.js`, `js/99-init.js` e documentos; elas não pertencem à reverificação de `18b5fe32` e não foram avaliadas por ela. A seção 13 registra a reprodução CDP posterior de parte dessas alterações.

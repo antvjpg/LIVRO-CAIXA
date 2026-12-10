@@ -81,7 +81,13 @@
     let generated = 0;
     if (featureSettings.autoLaunchRecurring || manual) generated = await autoGenerateRecurringBills();
     if (featureSettings.autoRefreshQuotes || manual) { try { await updateAllInvestmentPrices({ auto: !manual }); } catch (err) {} }
-    renderNotifications(); renderAdvancedDashboard(); if (document.body.dataset.tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(); renderDashboardTab(); return { generated };
+    renderNotifications();
+    const tab = document.body.dataset.tab;
+    const budgetRows = tab === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
+    if (tab === 'inicio' || tab === 'dashboard' || tab === 'dash') renderAdvancedDashboard({ budgetRows });
+    if (tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(budgetRows);
+    renderDashboardTab();
+    return { generated };
   }
   function startFeatureAutomation() {
     if (featureAutomationTimer) { clearInterval(featureAutomationTimer); featureAutomationTimer = null; }
@@ -92,6 +98,7 @@
   }
 
   function render() {
+    const tab = document.body.dataset.tab;
     updatePeriodUI();
     renderBalances();
     renderBankSelects();
@@ -99,8 +106,9 @@
     renderCategorySelect();
     renderCategoryManageList();
     renderCategorySummary();
-    renderAdvancedDashboard();
-    if (document.body.dataset.tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets();
+    const budgetRows = tab === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
+    if (tab === 'inicio' || tab === 'dashboard' || tab === 'dash') renderAdvancedDashboard({ budgetRows });
+    if (tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(budgetRows);
     renderDashboardTab();
     renderLedger();
     renderInvestments();
