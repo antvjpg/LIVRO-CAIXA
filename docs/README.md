@@ -49,6 +49,7 @@ Não existe pasta `historico/`: temporalidade é informação de conteúdo, não
 | [`padroes/METODOLOGIA-VALIDACAO-NAVEGACAO-CDP.md`](padroes/METODOLOGIA-VALIDACAO-NAVEGACAO-CDP.md) | Metodologia de validação visual com Chromium/CDP | Vigente | Padrões |
 | [`padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md`](padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md) | Guia descritivo da execução local do C.O.D.E. no Termux, incluindo wrapper, Playwright, Chromium e CDP | Vigente | Padrões / testes |
 | [`padroes/MODELO-RELATORIO-AUDITORIA.md`](padroes/MODELO-RELATORIO-AUDITORIA.md) | Modelo para relatórios técnicos de auditoria | Vigente | Padrões |
+| [`padroes/DIRETRIZES-DESENVOLVIMENTO.md`](padroes/DIRETRIZES-DESENVOLVIMENTO.md) | Diretrizes consolidadas (Notion) + expansão prática; consulta obrigatória ao criar ou modificar qualquer coisa no app | Vigente | Padrões / diretrizes |
 
 ### Pacote C.4
 
