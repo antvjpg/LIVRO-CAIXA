@@ -25,10 +25,10 @@ test('secureSessionFile enforces 0600 on a regular file', () => {
   }
 });
 
-test('secureSessionFile refuses missing paths and directories', () => {
+test('secureSessionFile reports missing paths and refuses directories/symlinks', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'code-session-'));
   try {
-    assert.throws(() => secureSessionFile(path.join(dir, 'absent.json')));
+    assert.equal(secureSessionFile(path.join(dir, 'absent.json')), 'AUSENTE');
     assert.throws(() => secureSessionFile(dir), /regular file/);
     const target = path.join(dir, 'target.json');
     const link = path.join(dir, 'link.json');

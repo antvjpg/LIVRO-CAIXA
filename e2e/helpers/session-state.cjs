@@ -4,7 +4,13 @@ const fs = require('node:fs');
 
 function secureSessionFile(file) {
   if (typeof file !== 'string' || file === '') throw new Error('session file path is required');
-  const linkStat = fs.lstatSync(file);
+  let linkStat;
+  try {
+    linkStat = fs.lstatSync(file);
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return 'AUSENTE';
+    throw error;
+  }
   if (linkStat.isSymbolicLink()) throw new Error('session path must not be a symbolic link');
   if (!linkStat.isFile()) throw new Error('session path is not a regular file');
   fs.chmodSync(file, 0o600);

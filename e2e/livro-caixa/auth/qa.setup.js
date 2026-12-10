@@ -118,7 +118,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
      refaz o login real — cada refazer consome a cota de verificação de
      senha do projeto Firebase (QUOTA_EXCEEDED em runs longas). */
   await context.storageState({ path: config.statePath, indexedDB: true });
-  secureSessionFile(config.statePath);
+  if (secureSessionFile(config.statePath) !== 0o600) throw new Error('storageState não pôde ser protegido com 0600');
   /* prova sanitizada do que foi gravado (só contagens/origem — nunca valores) */
   let estadoInfo = 'state ilegível';
   try {
