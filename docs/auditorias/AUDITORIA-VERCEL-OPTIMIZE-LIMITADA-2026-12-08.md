@@ -150,3 +150,49 @@ Essas etapas dependem do `signals.json` do pipeline oficial ou de candidates vá
 - Nenhum teste de runtime foi executado.
 - Nenhum `PASS` contratual foi declarado.
 - O resultado desta execução é **não conclusivo** para otimização de performance da aplicação.
+
+---
+
+## Retificação da reverificação (09/12/2026)
+
+> Seção aditiva; o relatório original acima foi preservado. Consultas Vercel via MCP em modo somente leitura.
+
+### Manifesto
+
+| Campo | Valor |
+|---|---|
+| Auditoria | Reverificação de `AUDITORIA-VERCEL-OPTIMIZE-LIMITADA-2026-12-08` |
+| Data | 09/12/2026 (`America/Sao_Paulo`); horário exato não cronometrado |
+| Time / projeto | `antvjpg` / `caixa` (`prj_Lco0zt1OIWnch4gjHqAKenmPp0qo`) |
+| Commit examinado | `18b5fe32` (`feat/code-accessibility`) |
+| Natureza | somente leitura |
+
+### Comparabilidade
+
+- Rodada anterior: 08/12/2026. Agora há 10 deployments `READY`; o mais recente é `dpl_5cayrgGaTSh1ueHmBPFkFFwWUzCh` (commit `18b5fe32`, 09/12/2026). O deployment `dpl_38QwGJmfnqxRCtYBzWHr3tMVBg3P` (`e93acd42`) citado antes agora é o 4º mais recente.
+- Projeto: `framework:null`, Node `24.x`, SSO `all_except_custom_domains`, password protection desligada; sem mudança observada.
+
+### Sinais reverificados
+
+| Sinal | Resultado em 09/12/2026 | Estado |
+|---|---|---|
+| Pageviews (25/11–09/12) | 0 visitantes / 0 pageviews | MANTIDO |
+| Eventos de analytics | `402 payment_required` (requestId `iad1:gru1:iad1:sfo1::xzrb8-1796824861791-e527e4ff34ff`) | BLOQUEADO |
+| Runtime errors (7d) | nenhum | MANTIDO |
+| Runtime logs (30m) | nenhum | MANTIDO |
+| Runtime logs (7d) | `400 bad_request`: retenção Hobby de 1h | BLOQUEADO |
+| Consulta de observabilidade | não reexecutada | NÃO INVESTIGADA |
+| Scanner de código | não reexecutado | NÃO INVESTIGADO |
+
+Pageviews zero continuam sem distinguir ausência de tráfego de ausência de instrumentação.
+
+### Cobertura e veredito
+
+- CONCLUÍDA: projeto, deployments, contagem de pageviews, errors 7d e logs 30m.
+- BLOQUEADA: eventos, logs 7d e Observability Plus.
+- NÃO INVESTIGADA: consulta de observabilidade e scanner.
+- **Veredito:** permanece `LIMITADO`/INCONCLUSIVO para otimização de performance. Nenhuma recomendação por rota foi produzida.
+
+### Preservação
+
+Nenhum código, configuração ou deploy foi alterado; nenhum `PASS` contratual foi declarado.

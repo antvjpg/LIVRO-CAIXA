@@ -239,3 +239,60 @@ Os principais riscos estão em:
 - qualquer teste de runtime no Termux, onde Playwright não roda.
 
 Nenhuma regra foi convertida em aprovação sem evidência. Não houve `PASS` contratual e nenhum arquivo do aplicativo foi modificado nesta auditoria.
+
+---
+
+## Retificação da reverificação (09/12/2026)
+
+> Seção aditiva. O relatório original acima foi preservado. Reverificação estática no commit `18b5fe32`.
+
+### Manifesto
+
+| Campo | Valor |
+|---|---|
+| Auditoria | Reverificação de `AUDITORIA-VERCEL-REACT-BEST-PRACTICES-2026-12-08` |
+| Data | 09/12/2026 (`America/Sao_Paulo`); horário exato não cronometrado |
+| Repositório / branch | LIVRO-CAIXA / `feat/code-accessibility` |
+| Commit-base original | `e93acd42` |
+| Commit examinado | `18b5fe32` |
+| Working tree | limpo |
+| Ambiente / método | Termux/Android; inspeção estática (`git`, `grep`, leitura de arquivos); sem navegador, Playwright ou runtime |
+| Natureza | somente leitura |
+
+### Comparabilidade
+
+- Entre `e93acd42` e `18b5fe32` houve 4 commits de distância. O diff não é apenas documental: fora de `e2e/` e `docs/`, há 9 arquivos alterados — `sw.js` (+1), `js/13-backup.js` (+22/−2), `js/17-sync-persistence.js` (+4/−1), `js/24-automation-render.js` (+1), `js/25-bills-receivables.js` (+21/−9), `js/99-init.js` (+11), `js/domain/security-utils.js` (+6), `functions/src/notification-plan.js` (+11/−3) e `worker/test/notification-plan.test.mjs` (+47).
+- Esses deslocamentos explicam as diferenças de linha em A-02, A-11, A-16 e A-17. Nenhuma das alterações resolveu qualquer achado.
+- Método, amostra e classificação permanecem os mesmos.
+
+### Achados reverificados
+
+| Grupo | Estado em 09/12/2026 | Observação |
+|---|---|---|
+| A-01 | CONFIRMADO | Ressalva: há 3 scripts locais no `<head>` (`index.html:29,30,32`), não 2. |
+| A-02 | CONFIRMADO | `js/domain/diagnostic-log.js` continua ausente, mas segue no precache (`sw.js:39`). |
+| A-03 | CONFIRMADO | `rateBuckets.clear()` em `worker/src/index.js:36`; fallback do KV falha aberto. |
+| A-04 | CONFIRMADO | `purchases.filter` dentro de `cards.map` em `js/27-cards.js:783`, entre outros. |
+| A-05, A-07, A-08, A-09, A-14, A-15, A-18 | CONFIRMADO | Padrões permanecem nos locais indicados. |
+| A-06 | CONFIRMADO com ressalva | Em `js/31-import-export.js:29` o `sort` é reutilizado para primeiro e último item — PARCIAL nessa linha. |
+| A-10 | CONFIRMADO | Log e renderização síncronos em `js/domain/simple-log.js:65-68,121-122`. |
+| A-11 | CONFIRMADO com ressalva | Duas operações assíncronas em série (`js/17-sync-persistence.js:149,155`): `loadProfileSettingsFromCloud()` faz `docRef().get()` em `js/18-render-core.js:2622`; `loadFinancialIndicatorsFromCloud()` é outra operação, não a mesma leitura. |
+| A-12, A-13 | CONFIRMADO no código; efeito HIPÓTESE | Acúmulo de listeners e concorrência real de cotações não reproduzidos. |
+| A-16, A-17 | CONFIRMADO | Linhas deslocadas (+11 em `js/99-init.js`), comportamento igual. |
+
+### Verificação do relatório
+
+- Os 18 IDs (`A-01`…`A-18`) não têm lacunas nem duplicatas.
+- A contagem de 70 regras confere (72 arquivos em `rules/`, menos `_sections.md` e `_template.md`).
+- Todos os caminhos citados existem, exceto `js/domain/diagnostic-log.js` — que é o próprio achado A-02.
+- A conclusão e as prioridades continuam compatíveis com o código atual; nada foi resolvido desde a rodada original.
+
+### Cobertura e veredito
+
+- CONCLUÍDA: verificação estática dos achados.
+- NÃO INVESTIGADA: reprodução de impacto em runtime (tempo de carregamento, LCP, TTI, memória, FPS, A-12/A-13, carga do Worker).
+- **Veredito:** APROVADA COM RESSALVAS. As ressalvas são a contagem de scripts locais em A-01, a imprecisão parcial em A-06 e os deslocamentos de linha explicados por commits posteriores.
+
+### Preservação
+
+Nenhum arquivo do aplicativo foi alterado por esta reverificação; o relatório original permanece intacto. Observação posterior: durante a tarefa surgiram alterações concorrentes no working tree em `js/18-render-core.js`, `js/20-dashboard.js` e `js/24-automation-render.js`; elas não pertencem a esta reverificação e não foram avaliadas aqui.

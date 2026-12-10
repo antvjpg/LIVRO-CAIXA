@@ -380,3 +380,68 @@ Nada foi alterado nesta investigação. Recomenda-se:
 2. Se H1: reportar upstream (o caminho manual em V1 depende de comando não registrado no servidor) e, enquanto isso, usar o painel `/dcp` ou desativar o modo manual (`manualMode.enabled: false`) somente com autorização explícita.
 3. Fixar a versão (`@tarquinen/opencode-dcp@3.2.2`) em vez de `@latest`, para tornar o diagnóstico reprodutível.
 4. Não usar o marcador artificialmente: isso contornaria a proteção e invalidaria o diagnóstico.
+
+---
+
+## Retificação da reverificação (09/12/2026)
+
+> Seção aditiva. O relatório original acima foi preservado. Reverificação somente leitura no commit `18b5fe32`.
+
+### Manifesto
+
+| Campo | Valor |
+|---|---|
+| Auditoria | Reverificação de `AUDITORIA-EXTENSOES-OPENCODE-2026-12-07` |
+| Data/hora | 09/12/2026 10:54 (`America/Sao_Paulo`) |
+| Repositório / branch | LIVRO-CAIXA / `feat/code-accessibility` |
+| Commit examinado | `18b5fe32` |
+| Working tree | limpo |
+| Ambiente | Termux/Android; OpenCode `1.19.6-termux`; Node `v26.14.0` |
+| Natureza | somente leitura |
+
+### Comparabilidade
+
+- Rodada anterior: 07/12/2026 (commit `ed15fe5e`), com inventário de downloads anexado em 08/12/2026.
+- Em `18b5fe32` há 18 commits posteriores; os principais são `e93acd42` (vendorização de 10 skills), `3652f99d`, `34f52b6b`, `cbd86899`, `d99d645a` e `2f04a6b7`.
+- Não houve mudança de método. Mudaram a população (skills locais 4→14; testes A11Y 136→175) e o disco (materiais baixados ausentes).
+
+### Achados reverificados
+
+| Item | Estado em 09/12/2026 | Classificação |
+|---|---|---|
+| Skills locais do projeto | 14 (+ `ORIGENS.md`) | MUDOU |
+| Testes A11Y | 175 pass / 0 fail (`node --test e2e/a11y/tests/*.test.cjs`, 09/12/2026) | MUDOU |
+| README A11Y declara 110 testes | continua 110 | OBSOLETO |
+| `e2e/visual/audit-categorias.mjs` | `e2e/livro-caixa/visual/audit-categorias.mjs` | MUDOU |
+| Playwright MCP global quebrado | mesmo erro de módulo | CONFIRMADO |
+| Chromium headless | funcional | CONFIRMADO |
+| `skills`/`omniroute` com shebang `/usr/bin/env node` e sem `/usr/bin/env` | mecanismo confirmado; binários não executados | PARCIAL |
+| Harness A11Y só com fake adapter | permanece | CONFIRMADO |
+| Logging DCP ausente; `manualMode: true` | permanece | CONFIRMADO |
+| Diagnóstico DCP | exige `/dcp help` ou `/dcp manual on` em sessão nova; não executável por shell | BLOQUEADO (subitem); cobertura PARCIAL; veredito INCONCLUSIVO |
+| 14 clones + 8 skills baixadas | ausentes do disco | BLOQUEADO |
+| Hashes SHA-256 do inventário | não reconferíveis | BLOQUEADO |
+| Versão do Context7 | 4.9.8 (handshake JSON-RPC, 09/12/2026) | CONFIRMADO |
+
+### Recomendações
+
+- Aplicadas: nenhuma.
+- Pendentes (6 itens): plugin `list`, desinstalar pacotes quebrados, `CONTEXT7_API_KEY`, fixar DCP `3.2.2`, adapter axe real, agentes em `.opencode/agents/`.
+- `N/A`: Plannotator (fora do Termux).
+
+### Cobertura e veredito
+
+| Dimensão | Cobertura |
+|---|---|
+| Configurações, MCPs, plugins e versões | CONCLUÍDA |
+| Skills locais/globais e `ORIGENS.md` | CONCLUÍDA |
+| Harness e contagem A11Y | CONCLUÍDA |
+| Playwright MCP / Chromium / CLIs | PARCIAL |
+| Materiais baixados e hashes | BLOQUEADA |
+| Diagnóstico DCP | PARCIAL |
+
+**Veredito:** APROVADA COM RESSALVAS para o núcleo de ambiente/configuração; **INCONCLUSIVA** para downloads/CDP e DCP. Itens `BLOQUEADOS`/`NÃO VERIFICADOS` não foram convertidos em `PASS`.
+
+### Preservação
+
+Nenhuma configuração, skill, plugin ou pacote foi alterado; o relatório original permanece intacto.
