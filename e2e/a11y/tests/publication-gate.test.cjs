@@ -17,18 +17,19 @@ const destination = 'internal-report';
 const reviewer = { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' };
 const owner = { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' };
 const authorization = { policyVersion, destination, reviewer, owner };
-const sanitized = sanitizeForDestination({ ok: true }, { purpose: 'publication', destination, classification: 'C0', policyVersion });
+const artifact = { requestId: 'req_0123456789abcdefabcd' };
+const sanitized = sanitizeForDestination(artifact, { purpose: 'publication', destination, classification: 'C1', policyVersion });
 const base = {
-  artifact: { ok: true },
+  artifact,
   sanitized,
-  classification: 'C0',
+  classification: 'C1',
   destination,
   authorization,
   policyVersion,
   purpose: 'publication',
 };
 
-test('only approved C0 content may be published', () => {
+test('C1 content requires valid authorization for internal export', () => {
   const approval = evaluatePublication(base);
   assert.equal(approval.allowed, true);
   assert.equal(approval.reason, null);
@@ -39,7 +40,10 @@ test('approval carries the Q9 trail', () => {
   const { trail } = evaluatePublication({ ...base, contractVersion: CONTRACT_VERSION, schemaVersion: SCHEMA_VERSION });
   assert.match(trail.artifactId, /^artifact:/);
   assert.match(trail.artifactDigest, /^sha256:[0-9a-f]{64}$/);
-  assert.equal(trail.classification, 'C0');
+  assert.equal(trail.classification, 'C1');
+  assert.equal(trail.computedClassification, 'C1');
+  assert.equal(trail.destinationDecision, 'conditional');
+  assert.deepEqual(trail.classificationContext, { capability: '*', purpose: 'export', destination: 'export' });
   assert.equal(trail.destination, destination);
   assert.equal(trail.policyVersion, policyVersion);
   assert.equal(trail.purpose, 'publication');
@@ -51,13 +55,36 @@ test('approval carries the Q9 trail', () => {
   assert.ok(trail.validations.includes('review'));
 });
 
-test('C1 to C5 are denied even with valid authorization', () => {
-  for (const classification of ['C1', 'C2', 'C3', 'C4', 'C5']) {
-    const sealed = sanitizeForDestination({ ok: true }, { purpose: 'publication', destination, classification, policyVersion });
+test('C1-C2 are conditional; C3-C5 are denied with valid authorization', () => {
+  for (const classification of ['C1', 'C2']) {
+    const sealed = sanitizeForDestination(artifact, { purpose: 'publication', destination, classification, policyVersion });
+    const result = evaluatePublication({ ...base, classification, sanitized: sealed });
+    assert.equal(result.allowed, true, classification);
+    assert.equal(isPublicationApproved(result), true, classification);
+  }
+  for (const classification of ['C3', 'C4', 'C5']) {
+    const sealed = sanitizeForDestination(artifact, { purpose: 'publication', destination, classification, policyVersion });
     const result = evaluatePublication({ ...base, classification, sanitized: sealed });
     assert.equal(result.allowed, false, classification);
-    assert.equal(isPublicationApproved(result), false);
+    assert.equal(isPublicationApproved(result), false, classification);
   }
+});
+
+test('public destination requires C0 while internal export allows conditional C1/C2', () => {
+  const publicSealed = sanitizeForDestination(artifact, { purpose: 'publication', destination: 'public-export', classification: 'C1', policyVersion });
+  const publicAuthorization = { ...authorization, destination: 'public-export' };
+  assert.equal(
+    evaluatePublication({ ...base, destination: 'public-export', authorization: publicAuthorization, sanitized: publicSealed }).reason,
+    'public_requires_c0'
+  );
+});
+
+test('declared classification cannot be less restrictive than the artifact classification', () => {
+  const sealedC0 = sanitizeForDestination(artifact, { purpose: 'publication', destination, classification: 'C0', policyVersion });
+  assert.equal(
+    evaluatePublication({ ...base, classification: 'C0', sanitized: sealedC0 }).reason,
+    'classification_understated'
+  );
 });
 
 test('bare booleans and unsealed objects are not proof of sanitization or authorization', () => {
@@ -85,7 +112,7 @@ test('reviewer and owner are mandatory, independent and ordered', () => {
 
 test('classification and destination must match the sealed sanitization', () => {
   assert.equal(evaluatePublication({ ...base, sanitized: { ...sanitized, destination: 'public-export' } }).reason, 'destination_mismatch');
-  assert.equal(evaluatePublication({ ...base, sanitized: { ...sanitized, classification: 'C1' } }).reason, 'classification_mismatch');
+  assert.equal(evaluatePublication({ ...base, sanitized: { ...sanitized, classification: 'C2' } }).reason, 'classification_mismatch');
 });
 
 test('unknown classification is refused instead of defaulting', () => {

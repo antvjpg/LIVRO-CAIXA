@@ -5,6 +5,12 @@ const RUN_ID_CI = /^\d+$/;
 const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const EXTENSION_NAMESPACE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
 const AUTHORIZED_EXTENSION_NAMESPACES = new Set();
+const CAPABILITY_POLICIES = Object.freeze({
+  collectAccessibility: Object.freeze({
+    configurationValues: Object.freeze([]),
+    extensionNamespaces: Object.freeze([]),
+  }),
+});
 
 const TOP_LEVEL_FIELDS = [
   'contractVersion', 'requestId', 'execution', 'target', 'scenario', 'viewport',
@@ -49,7 +55,8 @@ const CONFIG_VALUE_MAX_STRING = 200;
 const CONFIG_VALUE_MAX_DEPTH = 4;
 const CONFIG_VALUE_MAX_KEYS = 20;
 
-function validateConfigurationValues(values, add) {
+function validateConfigurationValues(values, add, allowedKeys = []) {
+  const allowed = new Set(allowedKeys);
   const walk = (value, path, depth) => {
     if (depth > CONFIG_VALUE_MAX_DEPTH) { add(path, 'configuration_value_too_deep'); return; }
     if (typeof value === 'string') {
@@ -70,8 +77,12 @@ function validateConfigurationValues(values, add) {
       const keys = Object.keys(value);
       if (keys.length > CONFIG_VALUE_MAX_KEYS) add(path, 'configuration_value_too_many_keys');
       for (const key of keys) {
-        if (/token|secret|password|senha|credential|session|cookie|authorization|api.?key|private.?key|id.?token|access.?token|refresh.?token|client.?secret/i.test(key)) add(`${path}.${key}`, 'configuration_value_sensitive_key');
-        else walk(value[key], `${path}.${key}`, depth + 1);
+        if (/token|secret|password|senha|credential|session|cookie|authorization|api.?key|private.?key|id.?token|access.?token|refresh.?token|client.?secret/i.test(key)) {
+          add(`${path}.${key}`, 'configuration_value_sensitive_key');
+          continue;
+        }
+        if (!allowed.has(key)) add(`${path}.${key}`, 'configuration_value_key_not_allowed');
+        walk(value[key], `${path}.${key}`, depth + 1);
       }
       return;
     }
@@ -207,6 +218,7 @@ function validateProfile(profile, add) {
 function validateRequest(request) {
   const errors = [];
   const add = (path, code) => errors.push({ path, code });
+  let capabilityPolicy = null;
 
   if (!isObject(request)) {
     add('$', 'request_not_object');
@@ -239,6 +251,8 @@ function validateRequest(request) {
     add('capability.id', 'capability_id_invalid');
   } else {
     unknownKeys(request.capability, ['id'], 'capability', add);
+    capabilityPolicy = CAPABILITY_POLICIES[request.capability.id] || null;
+    if (!capabilityPolicy) add('capability.id', 'capability_not_allowed');
   }
 
   if (request.configuration !== undefined) {
@@ -247,7 +261,7 @@ function validateRequest(request) {
       add('configuration', 'configuration_invalid');
     } else {
       if (config.values !== undefined && !isObject(config.values)) add('configuration.values', 'configuration_values_invalid');
-      else if (isObject(config.values)) validateConfigurationValues(config.values, add);
+      else if (isObject(config.values)) validateConfigurationValues(config.values, add, capabilityPolicy ? capabilityPolicy.configurationValues : []);
       for (const key of ['source', 'resolution', 'effectiveConfigRef']) {
         if (config[key] !== undefined && !isNonEmptyString(config[key])) add(`configuration.${key}`, `configuration_${key}_invalid`);
       }
@@ -287,7 +301,12 @@ function validateRequest(request) {
     } else {
       for (const key of Object.keys(request.extensions)) {
         if (!EXTENSION_NAMESPACE.test(key)) add(`extensions.${key}`, 'extension_namespace_invalid');
-        else if (!AUTHORIZED_EXTENSION_NAMESPACES.has(key.split('.')[0])) add(`extensions.${key}`, 'extension_namespace_not_authorized');
+        else {
+          const namespace = key.split('.')[0];
+          if (!AUTHORIZED_EXTENSION_NAMESPACES.has(namespace) || !capabilityPolicy || !capabilityPolicy.extensionNamespaces.includes(namespace)) {
+            add(`extensions.${key}`, 'extension_namespace_not_authorized');
+          }
+        }
       }
     }
   }
@@ -299,4 +318,5 @@ module.exports = {
   validateRequest,
   SUPPORTED_CONTRACT_VERSIONS,
   AUTHORIZED_EXTENSION_NAMESPACES,
+  CAPABILITY_POLICIES,
 };

@@ -16,6 +16,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
+const { CLASS_RANK, classifyValue, destinationDecision } = require('./classification.cjs');
 
 const PUBLIC_CLASS = 'C0';
 const CLASSES = Object.freeze(['C0', 'C1', 'C2', 'C3', 'C4', 'C5']);
@@ -32,6 +33,14 @@ class PublicationError extends Error {
 
 function deny(reason) {
   return Object.freeze({ allowed: false, reason });
+}
+
+function mapDestination(destination) {
+  if (destination === 'internal-report') return 'export';
+  if (destination === 'public-export') return 'public';
+  return ['memory-only', 'local-private', 'ci-cache', 'log', 'attachment', 'export', 'public'].includes(destination)
+    ? destination
+    : null;
 }
 
 function digestOf(value) {
@@ -71,13 +80,18 @@ function authorizationProblem(authorization, { destination, policyVersion } = {}
 }
 
 function buildTrail({
-  artifact, artifactDigest, classification, destination, policyVersion,
-  purpose, contractVersion, schemaVersion, authorization,
+  artifact, artifactDigest, classification, computedClassification, destination, mappedDestination,
+  destinationPolicy, capability, policyVersion, purpose, contractVersion, schemaVersion, authorization,
 }) {
+  const ruleIds = [...new Set(computedClassification.entries.map((entry) => entry.ruleId).filter(Boolean))].slice(0, 50);
   return Object.freeze({
     artifactId: isNonEmptyString(artifact.artifactId) ? artifact.artifactId : `artifact:${artifactDigest.slice(0, 16)}`,
     artifactDigest: `sha256:${artifactDigest}`,
     classification,
+    computedClassification: computedClassification.classification,
+    classificationContext: Object.freeze({ capability, purpose: 'export', destination: mappedDestination }),
+    destinationDecision: destinationPolicy.decision,
+    ruleIds: Object.freeze(ruleIds),
     purpose: isNonEmptyString(purpose) ? purpose : null,
     destination,
     contractVersion: isNonEmptyString(contractVersion) ? contractVersion : null,
@@ -110,6 +124,7 @@ function evaluatePublication({
   purpose,
   contractVersion,
   schemaVersion,
+  capability,
 } = {}) {
   if (!CLASSES.includes(classification)) {
     throw new PublicationError('invalid_classification', `unknown classification: ${String(classification)}`);
@@ -121,7 +136,6 @@ function evaluatePublication({
   if (!isSanitizedForDestination(sanitized)) return deny('not_sanitized');
   if (sanitized.classification !== classification) return deny('classification_mismatch');
   if (sanitized.destination !== destination) return deny('destination_mismatch');
-  if (classification !== PUBLIC_CLASS) return deny('classification_not_public');
   if (!isDeepStrictEqual(artifact, sanitized.value)) return deny('artifact_mismatch');
   if (sanitized.policyVersion !== policyVersion) return deny('sanitized_policy_version_mismatch');
   if (sanitized.purpose !== purpose) return deny('purpose_mismatch');
@@ -131,6 +145,27 @@ function evaluatePublication({
   if (schemaVersion != null && schemaVersion !== '' && !isSupportedSchemaVersion(schemaVersion)) return deny('schema_version_unknown');
   if (isObject(artifact) && artifact.contractVersion !== undefined && artifact.contractVersion !== contractVersion) return deny('contract_version_mismatch');
   if (isObject(artifact) && artifact.schemaVersion !== undefined && artifact.schemaVersion !== schemaVersion) return deny('schema_version_mismatch');
+
+  const mappedDestination = mapDestination(destination);
+  if (!mappedDestination) return deny('destination_unknown');
+  const SAFE_CAPABILITY = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+  const capabilityContext = typeof capability === 'string' && SAFE_CAPABILITY.test(capability) ? capability : '*';
+  let computedClassification;
+  try {
+    computedClassification = classifyValue(sanitized.value, {
+      capability: capabilityContext,
+      purpose: 'export',
+      destination: mappedDestination,
+    });
+  } catch {
+    return deny('classification_context_invalid');
+  }
+  if (CLASS_RANK[classification] < CLASS_RANK[computedClassification.classification]) return deny('classification_understated');
+  if (computedClassification.classification === 'C4' || computedClassification.classification === 'C5') return deny('secret_or_unclassified');
+  const destinationPolicy = destinationDecision(classification, mappedDestination);
+  if (mappedDestination === 'public' && classification !== PUBLIC_CLASS) return deny('public_requires_c0');
+  if (destinationPolicy.decision === 'denied') return deny('destination_not_allowed');
+
   const problema = authorizationProblem(authorization, { destination, policyVersion });
   if (problema) return deny(problema);
 
@@ -148,8 +183,8 @@ function evaluatePublication({
     classification,
     policyVersion,
     trail: buildTrail({
-      artifact, artifactDigest, classification, destination, policyVersion,
-      purpose, contractVersion, schemaVersion, authorization,
+      artifact, artifactDigest, classification, computedClassification, destination, mappedDestination,
+      destinationPolicy, capability: capabilityContext, policyVersion, purpose, contractVersion, schemaVersion, authorization,
     }),
   };
   Object.defineProperty(approval, APPROVED, { value: true, enumerable: false });

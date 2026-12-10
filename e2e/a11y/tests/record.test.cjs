@@ -160,11 +160,11 @@ test('target projection drops the full URL and hides the reference', () => {
   assert.match(record.target.reference, /^ref:[0-9a-f]{16}$/);
 });
 
-test('export requires a sealed publication approval', async () => {
+test('export blocks a C3 record even with valid authorization', async () => {
   const { record } = await buildRecord({ requestId: 'rec-export' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
   const policyVersion = 'b6/1';
   const destination = 'internal-report';
-  const sanitized = sanitizeForDestination(record, { purpose: 'publication', destination, classification: 'C0', policyVersion });
+  const sanitized = sanitizeForDestination(record, { purpose: 'publication', destination, classification: 'C3', policyVersion });
   const authorization = {
     policyVersion,
     destination,
@@ -173,7 +173,7 @@ test('export requires a sealed publication approval', async () => {
   };
   const gate = {
     sanitized,
-    classification: 'C0',
+    classification: 'C3',
     destination,
     authorization,
     policyVersion,
@@ -181,10 +181,9 @@ test('export requires a sealed publication approval', async () => {
     contractVersion: record.contractVersion,
     schemaVersion: record.schemaVersion,
   };
-  assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: sanitized.value })), true);
-  assert.equal(exportA11yRecord(record, gate), JSON.stringify(sanitized.value));
-  assert.throws(
-    () => exportA11yRecord(record, { ...gate, authorization: { ...authorization, reviewer: undefined } }),
-    /publication denied/
-  );
+  const decision = evaluatePublication({ ...gate, artifact: sanitized.value });
+  assert.equal(decision.allowed, false);
+  assert.equal(decision.reason, 'destination_not_allowed');
+  assert.equal(isPublicationApproved(decision), false);
+  assert.throws(() => exportA11yRecord(record, gate), /publication denied/);
 });

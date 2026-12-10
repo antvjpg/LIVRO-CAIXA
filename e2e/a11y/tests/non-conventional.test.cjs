@@ -259,7 +259,7 @@ test('sanitização de política é idempotente sobre o valor', () => {
 });
 
 test('aprovação selada não pode ser forjada por cópia', () => {
-  const sanitized = sanitizeForDestination({ ok: true }, policy('C0'));
+  const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, policy('C1'));
   const authorization = {
     policyVersion: 'b6/1',
     destination: 'internal-report',
@@ -269,7 +269,7 @@ test('aprovação selada não pode ser forjada por cópia', () => {
   const approval = evaluatePublication({
     artifact: sanitized.value,
     sanitized,
-    classification: 'C0',
+    classification: 'C1',
     destination: 'internal-report',
     authorization,
     policyVersion: 'b6/1',
@@ -282,17 +282,12 @@ test('aprovação selada não pode ser forjada por cópia', () => {
   assert.equal(Object.isFrozen(approval), true);
 });
 
-test('exportação recusa autorização emitida para outro destino', async () => {
-  const request = validRequest({ requestId: 'nc-export' });
-  const result = await runCore(request, {
-    async collect() { return { accessibility: { state: 'unknown' } }; },
-  });
-  const record = toA11yRecord(request, result);
+test('autorização emitida para outro destino é recusada', () => {
   const destination = 'internal-report';
-  const sanitized = sanitizeForDestination(record, {
+  const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
     purpose: 'publication',
     destination,
-    classification: 'C0',
+    classification: 'C1',
     policyVersion: 'b6/1',
   });
   const authorization = {
@@ -301,11 +296,14 @@ test('exportação recusa autorização emitida para outro destino', async () =>
     reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
     owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
-  const gate = { sanitized, classification: 'C0', destination, authorization, policyVersion: 'b6/1', purpose: 'publication' };
+  const gate = { sanitized, classification: 'C1', destination, authorization, policyVersion: 'b6/1', purpose: 'publication' };
 
-  assert.doesNotThrow(() => exportA11yRecord(record, gate));
-  assert.throws(
-    () => exportA11yRecord(record, { ...gate, authorization: { ...authorization, destination: 'public-export' } }),
-    /publication denied/
-  );
+  assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: sanitized.value })), true);
+  const denied = evaluatePublication({
+    ...gate,
+    artifact: sanitized.value,
+    authorization: { ...authorization, destination: 'public-export' },
+  });
+  assert.equal(denied.allowed, false);
+  assert.equal(denied.reason, 'not_authorized');
 });

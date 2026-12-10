@@ -7,6 +7,7 @@ const {
   validateRequest,
   SUPPORTED_CONTRACT_VERSIONS,
   AUTHORIZED_EXTENSION_NAMESPACES,
+  CAPABILITY_POLICIES,
 } = require('../core/request-contract.cjs');
 
 const base = validRequest;
@@ -26,7 +27,7 @@ test('CI runId and optional fields are accepted', () => {
     scenario: { id: 's', description: 'd', interactions: [{ id: 'i1', ref: 'ref-1' }], setupRef: 'setup', teardownRef: 'td', evidenceRef: 'ev' },
     viewport: { width: 1, height: 1, deviceScaleFactor: 1.5, isMobile: true, hasTouch: false, orientation: 'portrait' },
     profile: { mode: 'authenticated', optIn: true, sessionRef: 'session-1', sessionOwner: 'qa', source: 'provider', invalidSession: 'fail' },
-    configuration: { values: { tags: ['wcag2a'] }, source: 'runner', resolution: 'explicit', effectiveConfigRef: 'cfg-1' },
+    configuration: { values: {}, source: 'runner', resolution: 'explicit', effectiveConfigRef: 'cfg-1' },
     theme: { mode: 'custom', ref: 'theme-1' },
     accessibilityScope: { rulesRef: 'rules-1', tags: ['wcag2a'], include: ['#main'], exclude: ['.skip'] },
     extensions: {},
@@ -120,6 +121,14 @@ test('authenticated session context fields are validated when present', () => {
 test('capability id is required', () => {
   assert.deepEqual(codes(validateRequest(base({ capability: undefined }))), ['capability_id_invalid']);
   assert.deepEqual(codes(validateRequest(base({ capability: { id: '' } }))), ['capability_id_invalid']);
+});
+
+test('capability policy is explicit and configuration values are allowlisted', () => {
+  assert.deepEqual(codes(validateRequest(base({ capability: { id: 'otherCapability' } }))), ['capability_not_allowed']);
+  assert.deepEqual(codes(validateRequest(base({ configuration: { values: { tags: ['wcag2a'] } } }))), ['configuration_value_key_not_allowed']);
+  assert.equal(validateRequest(base({ configuration: { values: {} } })).ok, true);
+  assert.deepEqual(CAPABILITY_POLICIES.collectAccessibility.configurationValues, []);
+  assert.deepEqual(CAPABILITY_POLICIES.collectAccessibility.extensionNamespaces, []);
 });
 
 test('configuration, theme and accessibilityScope are validated when present', () => {

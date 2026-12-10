@@ -129,3 +129,36 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 - Estados: `C01`–`C12` e `C14`–`C16` `PARCIAL`; `C13` resolvido apenas para o commit `34f52b6b` (as alterações locais desta rodada não foram ao CI).
 - Testes locais: `node --test` sobre A11Y, segurança, CDP, scripts, relatórios e helpers: **329 testes, 329 pass, 0 fail**. `node --check` e `git diff --check` OK. Runtime A11Y/B7 `NOT RUN`.
 - Pendências de decisão: allowlist por capability, taxonomia por campo, metadados por destino/classe, tipos/retenção/acesso de artefatos, agenda/limites/backups, Q12 matriz/aprovações/incidente e invalidação de aprovação.
+
+## Incremento C01 (09/12/2026)
+
+- `C01` continua **PARCIAL**. Criado `e2e/a11y/core/classification.cjs` com matriz executável campo→classe→capability→finalidade→destino→tratamento, baseada na taxonomia C0–C5 da B6: classes por caminho, herança do recipiente mais restritivo, placeholders redigidos como metadado C1, combinação de identificadores operacionais elevada a C2, destino por classe e desconhecido em quarentena C5.
+- 8 testes dedicados em `classification.test.cjs`: dimensões da matriz, campos conhecidos/desconhecidos, contexto inválido recusado, agregação de containers, requestId pseudonimizado × identificador bruto, combinação C2, matriz de destinos, determinismo e não mutação.
+- Ainda falta: allowlist explícita por capability (C07), integração da classificação ao registro/gate de publicação (C03/C16), cobertura de todos os formatos/codificações e prova operacional por destino. Runtime A11Y/B7 `NOT RUN`.
+- Suíte local após o incremento: **337 testes, 337 pass, 0 fail**. Nenhum `PASS` contratual.
+
+## Incremento C07/C03/C16 (09/12/2026)
+
+- `C07` continua **PARCIAL**. `request-contract.cjs` agora tem `CAPABILITY_POLICIES` explícita: `collectAccessibility` reconhecida, `configuration.values` sem chaves permitidas e nenhum namespace de extensão. Capability desconhecida é rejeitada (`capability_not_allowed`); chave de configuração não prevista é rejeitada (`configuration_value_key_not_allowed`); extensões exigem autorização global e da capability.
+- `C03`/`C16` continuam **PARCIAL**. O classificador passou a tratar ausência explícita (`null`/`undefined`) como metadado `C1`, não `C5`.
+- `C16`: o gate mapeia `internal-report`→`export` e `public-export`→`public`, calcula a classe do artefato sanitizado, recusa classe declarada inferior à computada (`classification_understated`), recusa C4/C5 (`secret_or_unclassified`), aplica a matriz de destino, exige C0 para destino público e nega C3+ em export. C1/C2 em export interno exigem a autorização existente de reviewer independente + owner. A trilha registra `computedClassification`, `classificationContext`, `destinationDecision` e `ruleIds`.
+- Testes: 46 focados passando; suíte completa **340 testes, 340 pass, 0 fail**. `node --check`, `npm run code:syntax` e `git diff --check` OK.
+- Ainda falta: allowlist de todos os campos livres por capability/destino/classe, taxonomia completa de cada valor, registry de política com conteúdo aprovado, invalidação/histórico de autorização, preservação detalhada de rejeição/conflito e incidente. Runtime A11Y/B7 `NOT RUN`; nenhum `PASS` contratual.
+
+## Continuação C01 (09/12/2026)
+
+- `C01` continua **PARCIAL**. A matriz ganhou regras explícitas para `capability.id`, `profile.optIn`/`invalidSession`, `theme.mode`/`ref`, metadados de `configuration`, `experimental`, `cleanupWarning`, `executionRef`, campos técnicos do contexto e `validationErrors[].path/code`; valores de configuração e estruturas desconhecidas continuam `C5`.
+- Novo controle `evaluateDestination(value, contexto)`: agrega a classe, aplica a matriz de destino e expõe `allowed`/`blocked`, sem converter `conditional` em `allowed`.
+- Prova de minimização com fixture sintética: segredos conhecidos (`password`, `idToken`, contexto, causa e secundários) não reaparecem na saída sanitizada; estruturas desconhecidas permanecem `C5` e são bloqueadas para destino público. Isso não prova detecção universal de reidentificação.
+- Testes dedicados de C01: **11**, todos passando. Suíte completa: **343 testes, 343 pass, 0 fail**. `node --check` e `git diff --check` OK.
+- Ainda falta: classificação de todos os formatos/valores possíveis, allowlist completa de campos livres por capability, integração de `evaluateDestination` a todos os destinos do registro e revisão independente. Runtime A11Y/B7 `NOT RUN`; nenhum `PASS` contratual.
+
+## Continuação C01 (2) (09/12/2026)
+
+- `C01` continua **PARCIAL**. Leitura hostil agora vira `C5` explícito (`unreadable.field`/`unreadable.container`), em vez de ausência `C1`.
+- Marcadores de redação do sanitizer (`[REDACTED...]`, `[local-path]`, `[base64]`, `[jwt]`, `[key]`, `***`, `Bearer ***`, `chave=***`) foram alinhados ao classificador; campo desconhecido mesmo com valor redigido permanece `C5`.
+- Adicionado teste estrutural regra→caminho: a matriz não pode ter IDs duplicados nem regras sombreadas por outra regra.
+- Combinações agora são modeladas em grupos: correlação de execução (`C2`), execução + conteúdo privado (`C3`), identificador pessoal + conteúdo privado (`C3`) e segredo (`C4`); valores redigidos não contam como segredo.
+- `target.kind` recebeu regra explícita `C1`; a suíte completa havia exposto que a restrição das regras genéricas de erro o havia deixado em `C5`.
+- Testes dedicados de C01: **13**, todos passando. Suíte completa: **345 testes, 345 pass, 0 fail**. `node --check` e `git diff --check` OK.
+- Permanece pendente: allowlist por capability e destino definida pelo contrato, taxonomia de todos os valores/formatos, integração de `evaluateDestination` a todos os destinos e revisão independente. Runtime A11Y/B7 `NOT RUN`; nenhum `PASS` contratual.
