@@ -10,12 +10,10 @@
 const path = require('path');
 const { runCleanup } = require('./cleanup.cjs');
 const { config } = require('./env.cjs');
-const { applyRetention } = require('./retention.cjs');
+const { applyRetention, OPERATIONAL_STATE_FILES } = require('./retention.cjs');
 const { discardSessionFile } = require('./session-state.cjs');
 
 const RAIZES_COM_RETENCAO = ['e2e/.artifacts', 'e2e/reports'];
-/* Estado operacional do cache seletivo: não é evidência e não expira aqui. */
-const IGNORAR_RETENCAO = ['last-run.json', 'last-run-meta.json'];
 
 function descartarSessao() {
   return discardSessionFile(config.statePath);
@@ -52,7 +50,7 @@ module.exports = async () => {
     registrarAviso(`teardown: descarte da sessão falhou: ${err.message}`);
   }
   for (const raiz of RAIZES_COM_RETENCAO) {
-    const r = applyRetention(path.join(config.root, raiz), { ignorar: IGNORAR_RETENCAO });
+    const r = applyRetention(path.join(config.root, raiz), { ignorar: OPERATIONAL_STATE_FILES });
     console.log(`[C.O.D.E.] retenção ${raiz}: expirados=${r.expirados} apagados=${r.apagados} falhas=${r.falhas.length}`);
     if (!r.ok) registrarAviso(`teardown: retenção com falhas em ${raiz}`);
   }

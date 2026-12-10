@@ -52,7 +52,7 @@ jobs:
         run: node --test "e2e/livro-caixa/oracles/*.test.mjs"
 
       - name: Garantias de segurança do C.O.D.E. (sem browser)
-        run: node --test "e2e/livro-caixa/security/*.test.mjs"
+        run: node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"
 
       - name: Testes A11Y (contrato, sem browser)
         run: node --test "e2e/a11y/tests/*.test.cjs"
@@ -66,9 +66,7 @@ jobs:
       - name: Verificar modo de execução
         id: modo
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "mode=full" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.inputs.mode }}" = "full" ]; then
+          if [ "${{ github.event.inputs.mode }}" = "full" ]; then
             echo "mode=full" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.inputs.mode }}" = "auto" ]; then
             # Verificação conservadora: se CODE_E2E_MODE não estiver definido,

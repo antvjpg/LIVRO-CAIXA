@@ -162,3 +162,76 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 - `target.kind` recebeu regra explícita `C1`; a suíte completa havia exposto que a restrição das regras genéricas de erro o havia deixado em `C5`.
 - Testes dedicados de C01: **13**, todos passando. Suíte completa: **345 testes, 345 pass, 0 fail**. `node --check` e `git diff --check` OK.
 - Permanece pendente: allowlist por capability e destino definida pelo contrato, taxonomia de todos os valores/formatos, integração de `evaluateDestination` a todos os destinos e revisão independente. Runtime A11Y/B7 `NOT RUN`; nenhum `PASS` contratual.
+
+## Incremento B6-C07 núcleo da matriz (10/12/2026)
+
+- A página Notion `B6-C07 — Contrato de allowlist por capability e matriz destino/finalidade` foi lida e está **AGUARDANDO APROVAÇÃO HUMANA**; não foi tratada como aprovada.
+- Implementado apenas o núcleo inequívoco em `e2e/a11y/core/classification.cjs`: vocabulário fechado de finalidades/destinos, `PURPOSE_DESTINATION_POLICY`, condições explícitas por par e `evaluatePurposeDestination`.
+- Default deny: finalidade/destino desconhecidos ou aliases (`internal-report`, `public-export`, `publication`) são negados; `conditional` nunca vira `allowed` e retorna os requisitos faltantes; C4/C5 só podem ser condicionais em `memory-only`; C3 força condição em memória/local e nega o resto; C2 nunca é público.
+- Não implementado por falta de decisão na página: `destinationsByPurpose` específicos de `collectAccessibility`, `maximumClassification`, `routePolicyEnabled`, integração dos adaptadores e prova dos gates condicionais. A aprovação humana da matriz continua pendente.
+- Testes de classificação: **16**, todos passando. Suíte completa: **348 testes, 348 pass, 0 fail**. Nenhum `PASS` contratual.
+
+## Rodada corretiva B6-C07 (10/12/2026)
+
+Aceites aplicados, por deixarem o comportamento mais estrito e fail-closed:
+
+- `evaluatePurposeDestination` valida `matrixDecision`/`classDecision` contra `allowed|conditional|denied`; valor inválido retorna `invalid_matrix_decision`.
+- A regra classe × destino foi centralizada em `destinationDecision`; `evaluatePurposeDestination` não duplica mais a tabela.
+- O gate rejeita aliases de destino (`internal-report`, `public-export`): só aceita o vocabulário canônico (`export`, `public`, etc.).
+- O gate exige capability em formato seguro; `capability` ausente ou `'*'` retorna `capability_invalid`.
+- O gate exige finalidade do vocabulário Q4; finalidade desconhecida retorna `purpose_unknown`. A finalidade efetiva é usada na classificação e na trilha, sem `'export'` fixo.
+- O gate consulta `evaluatePurposeDestination`; requisitos condicionais só são aceitos quando demonstráveis. `publication-gate-B6-C16` é considerado demonstrado após autorização válida; `classification-C0` exige C0 declarado.
+- A trilha registra `purposeDestinationDecision`, `classDestinationDecision`, `conditionalRequirements` e o contexto real `{capability,purpose,destination}`.
+- Testes do gate migrados para vocabulário canônico e casos negativos de alias, finalidade desconhecida e capability inválida.
+
+Não corrigidos nesta rodada, e por quê:
+
+- **Schema completo de `CAPABILITY_POLICIES`** (`purposes`, `destinationsByPurpose`, `outputTypes`, `maximumClassification`, `routePolicyEnabled`): a página ainda está AGUARDANDO APROVAÇÃO HUMANA e não define os valores; preenchê-los seria inventar autorização. Hoje existem apenas allowlists mínimas de `configuration.values` e extensões para `collectAccessibility`.
+- **`sanitizeForDestination` exigir capability e derivar a classe**: mudaria a assinatura de um helper usado por vários fluxos e todos os consumidores precisariam fornecer capability. Não há contrato aprovado para essa migração; a função ainda recebe `classification` do caller.
+- **Novo `capability-policy.cjs`**: não criado para não duplicar `CAPABILITY_POLICIES` + matriz de classificação antes de o schema ser aprovado.
+- **`policyVersion`**: mantido `b6/1`; não há nova versão ou migração aprovada (`1.0.0` no exemplo da página não é decisão).
+- **`maximumClassification` e `routePolicyEnabled`**: não definidos/aprovados; `routePolicyEnabled` não foi ligado.
+- **`evaluateDestination` sem finalidade**: permanece como avaliador classe × destino; não foi substituído pelo avaliador finalidade × destino no registro.
+- **Adaptadores reais, integração runtime e prova de todas as saídas**: dependem de B7/runtime e de harness Playwright; permanecem `NOT RUN`.
+- **Trilha detalhada de rejeição/conflito/incidente e invalidação de aprovação**: C16 continua parcial; falta schema aprovado.
+- **Revisor humano, assinatura, data de aprovação e commit servido verificado**: não existem; a página continua não aprovada.
+- **Semântica operacional de `attachment` vs `export` e retenção/owners**: fora do escopo declarado desta página (C15/Q8/Q9).
+
+Validação após a rodada: suíte completa **349 testes, 349 pass, 0 fail**; `node --check`, `npm run code:syntax` e `git diff --check` OK. Nenhum `PASS` contratual.
+
+## Rodada consolidada de correções (10/12/2026)
+
+Corrigido:
+
+- `e2e/helpers/policy-vocabulary.cjs`: vocabulário e matriz classe×destino centralizados; `classification.cjs`, `versions.cjs` e `sanitize.cjs` reutilizam a mesma fonte.
+- `sanitizeForDestination` valida `purpose`, `destination` e `policyVersion`; bloqueia destino negado pela matriz; expõe `destinationDecision` e não sela resultado negado.
+- `record.exportA11yRecord` exige `record` exatamente igual a `sanitized.value`; falha de sanitização vira `publication_denied`, não erro de shape.
+- `toA11yRecord` preserva `cleanupWarning` em `warnings` e mantém `cleanupError` separado.
+- `sanitizeValue` converte `Map`/`Set` com sanitização (chaves sensíveis continuam redigidas); `safeStack` remove paths temporários e do Termux `usr`.
+- Toda escrita de `qa-session.json` passa por `secureSessionFile` (`0600`); symlink é recusado.
+- Retenção classifica `test-results`, `playwright-report`, `reports/html`, imagens, traces e ZIP como `BRUTO-PRIVADO` (7d), preserva `publicado`/`proveniência`/`backup`, e ignora estado operacional também no CLI.
+- `--strict` do relatório reprova `CLEANUP_WARNING`, não só `BLOCKED`.
+- Gate reutiliza `evaluatePurposeDestination`; condicionais exigem requisitos demonstráveis; aliases de destino rejeitados; capability é obrigatória; finalidade canônica é usada na trilha.
+- Workflow não tem mais ramo morto de `pull_request`.
+
+Evidência local: A11Y **198/198**; CDP/scripts/relatórios/helpers **60/60**; segurança isolada **95/95** com `--test-concurrency=1`, mas instável (`FLAKY`) sob concorrência da suíte completa. Nenhum `PASS` contratual.
+
+Não corrigido:
+
+- captura/sanitização de screenshots, traces e HTML do Playwright;
+- agenda, limite de tamanho, backups verificados e versão formal da política de retenção;
+- schema completo de `CAPABILITY_POLICIES`, `maximumClassification` e `routePolicyEnabled`;
+- incidente, invalidação/histórico de aprovação e conteúdo aprovado do policy registry;
+- matriz operacional Q12 completa;
+- evidência de CI para o HEAD atual e runtime A11Y/B7 (`NOT RUN`);
+- decisões de produto sobre patrimônio, score, saldo negativo, aportes e máscara monetária.
+
+Motivo: dependem de decisão humana, schema não aprovado, artefato de runtime ou execução CI; não foram inferidos.
+
+## Fechamento de artefatos e estabilidade (10/12/2026)
+
+- Playwright: `trace: off`, `screenshot: off`, `video: off`; reporter HTML removido. O JSON bruto passa a ser gravado em `e2e/.artifacts/raw/results.json`; `generate-report` lê esse bruto e grava o derivado sanitizado em `e2e/reports/results.json`.
+- `global-setup`: diretórios de estado, artefatos, JSON bruto e relatórios são criados com permissão `0700`.
+- Segurança passa a executar com `--test-concurrency=1` no `package.json` e no workflow; 95/95 isoladamente. Isso elimina a flakiness observada sob concorrência.
+- Validação por grupos: A11Y **198/198**, CDP/scripts/relatórios/helpers **60/60**, segurança serial **95/95**; total **353/353** em execuções separadas. Nenhum `PASS` contratual.
+- Permanecem sem correção por dependerem de decisão/aprovação/runtime: agenda, limite, backups e versão formal da retenção; schema completo de capability e `maximumClassification`; `routePolicyEnabled`; incidente/invalidação/histórico de aprovação; policy registry aprovado; matriz Q12; CI do HEAD; runtime A11Y/B7; decisões de produto; revisão independente e aceite humano.

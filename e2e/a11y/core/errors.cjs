@@ -35,9 +35,10 @@ function safeStack(stack) {
     .filter((l) => !/node_modules|node:internal/.test(l))
     .slice(0, 20)
     .map((l) => sanitizeText(l)
+      .replace(/\/data\/data\/com\.termux\/files\/(?:home|usr)\S*/g, '[local-path]')
       .replace(/(?:file:\/\/)?(?:[A-Za-z]:[\\/]|\/)Users[\\/][^\\/\s]+/g, '[local-path]')
       .replace(/\/home\/[^/\s]+/g, '[local-path]')
-      .replace(/\/data\/data\/com\.termux\/files\/home\S*/g, '[local-path]')
+      .replace(/\/(?:tmp|var\/tmp|private\/var\/folders|var\/folders)\/\S*/g, '[local-path]')
       .slice(0, 200));
   return linhas.length ? linhas.join('\n').slice(0, 2000) : null;
 }

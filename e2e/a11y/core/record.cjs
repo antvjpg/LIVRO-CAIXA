@@ -2,8 +2,9 @@
 
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
-const { sanitizeValue, sanitizeText } = require('../../helpers/sanitize.cjs');
+const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
 function opaqueReference(value) {
@@ -85,7 +86,7 @@ function toA11yRecord(request, result) {
     cleanupError: result.cleanupError == null ? null : pseudonymizeRequestIds(sanitizeValue(result.cleanupError)),
     cleanup: null,
     artifacts: [],
-    warnings: [],
+    warnings: result.cleanupWarning == null ? [] : sanitizeValue([result.cleanupWarning]),
   };
 }
 
@@ -120,7 +121,13 @@ function serializeA11yRecord(record) {
 
 function exportA11yRecord(record, gateInput = {}) {
   const sanitized = gateInput.sanitized;
-  const artifact = sanitized && sanitized.value;
+  if (!isSanitizedForDestination(sanitized)) {
+    throw new PublicationError('publication_denied', `publication denied: ${sanitized?.reason || 'not_sanitized'}`);
+  }
+  const artifact = sanitized.value;
+  if (!isDeepStrictEqual(record, artifact)) {
+    throw new PublicationError('publication_denied', 'publication denied: record_mismatch');
+  }
   assertRecordShape(artifact);
   const approval = evaluatePublication({ ...gateInput, artifact });
   if (!isPublicationApproved(approval)) {

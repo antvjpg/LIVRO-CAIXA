@@ -2,11 +2,10 @@
 
 const CONTRACT_VERSION = '1.0.0';
 const SCHEMA_VERSION = 'a11y-result/1.0';
-const POLICY_VERSION = 'b6/1';
+const { POLICY_VERSION, SUPPORTED_POLICY_VERSIONS, isSupportedPolicyVersion } = require('../../helpers/policy-vocabulary.cjs');
 
 const SUPPORTED_CONTRACT_VERSIONS = new Set([CONTRACT_VERSION]);
 const SUPPORTED_SCHEMA_VERSIONS = new Set([SCHEMA_VERSION]);
-const SUPPORTED_POLICY_VERSIONS = new Set([POLICY_VERSION]);
 
 const CHANGE_CLASSIFICATION = Object.freeze({
   editorial: 'no-new-version',
@@ -35,10 +34,6 @@ function isSupportedContractVersion(value) {
 
 function isSupportedSchemaVersion(value) {
   return typeof value === 'string' && SUPPORTED_SCHEMA_VERSIONS.has(value);
-}
-
-function isSupportedPolicyVersion(value) {
-  return typeof value === 'string' && SUPPORTED_POLICY_VERSIONS.has(value);
 }
 
 function assertSupportedContractVersion(value) {

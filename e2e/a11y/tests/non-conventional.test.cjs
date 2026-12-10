@@ -18,8 +18,8 @@ const { evaluatePublication, isPublicationApproved } = require('../core/publicat
 const { validRequest } = require('./support/valid-request.cjs');
 
 const policy = (classification = 'C3') => ({
-  purpose: 'non-conventional',
-  destination: 'internal-report',
+  purpose: 'record',
+  destination: 'local-private',
   classification,
   policyVersion: 'b6/1',
 });
@@ -259,10 +259,15 @@ test('sanitização de política é idempotente sobre o valor', () => {
 });
 
 test('aprovação selada não pode ser forjada por cópia', () => {
-  const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, policy('C1'));
+  const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
+    purpose: 'export',
+    destination: 'export',
+    classification: 'C1',
+    policyVersion: 'b6/1',
+  });
   const authorization = {
     policyVersion: 'b6/1',
-    destination: 'internal-report',
+    destination: 'export',
     reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
     owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
@@ -270,10 +275,11 @@ test('aprovação selada não pode ser forjada por cópia', () => {
     artifact: sanitized.value,
     sanitized,
     classification: 'C1',
-    destination: 'internal-report',
+    destination: 'export',
+    capability: 'collectAccessibility',
     authorization,
     policyVersion: 'b6/1',
-    purpose: 'non-conventional',
+    purpose: 'export',
   });
 
   assert.equal(isPublicationApproved(approval), true);
@@ -283,9 +289,9 @@ test('aprovação selada não pode ser forjada por cópia', () => {
 });
 
 test('autorização emitida para outro destino é recusada', () => {
-  const destination = 'internal-report';
+  const destination = 'export';
   const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
-    purpose: 'publication',
+    purpose: 'export',
     destination,
     classification: 'C1',
     policyVersion: 'b6/1',
@@ -296,13 +302,13 @@ test('autorização emitida para outro destino é recusada', () => {
     reviewer: { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', reviewedAt: '2026-12-08T12:00:00Z' },
     owner: { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' },
   };
-  const gate = { sanitized, classification: 'C1', destination, authorization, policyVersion: 'b6/1', purpose: 'publication' };
+  const gate = { sanitized, classification: 'C1', destination, capability: 'collectAccessibility', authorization, policyVersion: 'b6/1', purpose: 'export' };
 
   assert.equal(isPublicationApproved(evaluatePublication({ ...gate, artifact: sanitized.value })), true);
   const denied = evaluatePublication({
     ...gate,
     artifact: sanitized.value,
-    authorization: { ...authorization, destination: 'public-export' },
+    authorization: { ...authorization, destination: 'public' },
   });
   assert.equal(denied.allowed, false);
   assert.equal(denied.reason, 'not_authorized');

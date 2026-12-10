@@ -59,6 +59,21 @@ test('record keeps error dimensions separate and cleanup not owned', async () =>
   assert.notEqual(record.executionStatus, 'PASS');
 });
 
+test('record preserves cleanup warning as warning, never as PASS', () => {
+  const request = validRequest({ requestId: 'rec-cleanup' });
+  const record = toA11yRecord(request, {
+    requestId: 'rec-cleanup',
+    executionStatus: 'incomplete',
+    accessibility: null,
+    provenance: null,
+    operationError: null,
+    cleanupError: null,
+    cleanupWarning: 'CLEANUP_WARNING',
+  });
+  assert.deepEqual(record.warnings, ['CLEANUP_WARNING']);
+  assert.notEqual(record.executionStatus, 'PASS');
+});
+
 test('record for a rejected request keeps the rejection without calling the capability', async () => {
   const request = validRequest({ contractVersion: '9.9.9' });
   let called = false;
@@ -163,8 +178,8 @@ test('target projection drops the full URL and hides the reference', () => {
 test('export blocks a C3 record even with valid authorization', async () => {
   const { record } = await buildRecord({ requestId: 'rec-export' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
   const policyVersion = 'b6/1';
-  const destination = 'internal-report';
-  const sanitized = sanitizeForDestination(record, { purpose: 'publication', destination, classification: 'C3', policyVersion });
+  const destination = 'local-private';
+  const sanitized = sanitizeForDestination(record, { purpose: 'record', destination, classification: 'C3', policyVersion });
   const authorization = {
     policyVersion,
     destination,
@@ -177,13 +192,14 @@ test('export blocks a C3 record even with valid authorization', async () => {
     destination,
     authorization,
     policyVersion,
-    purpose: 'publication',
+    purpose: 'record',
+    capability: 'collectAccessibility',
     contractVersion: record.contractVersion,
     schemaVersion: record.schemaVersion,
   };
   const decision = evaluatePublication({ ...gate, artifact: sanitized.value });
   assert.equal(decision.allowed, false);
-  assert.equal(decision.reason, 'destination_not_allowed');
+  assert.equal(decision.reason, 'conditional_gate_not_implemented');
   assert.equal(isPublicationApproved(decision), false);
-  assert.throws(() => exportA11yRecord(record, gate), /publication denied/);
+  assert.throws(() => exportA11yRecord(record, gate), /record_mismatch/);
 });

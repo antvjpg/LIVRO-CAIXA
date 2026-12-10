@@ -11,7 +11,9 @@ const { config } = require('../helpers/env.cjs');
 const { sanitizeText } = require('../helpers/sanitize.cjs');
 const { maskEmail, maskUid } = require('../helpers/identity.cjs');
 
-const resultsPath = path.join(config.reportsDir, 'results.json');
+const rawResultsPath = path.join(config.root, 'e2e', '.artifacts', 'raw', 'results.json');
+const sanitizedResultsPath = path.join(config.reportsDir, 'results.json');
+const resultsPath = fs.existsSync(rawResultsPath) ? rawResultsPath : sanitizedResultsPath;
 if (!fs.existsSync(resultsPath)) {
   console.error('BLOCKED: e2e/reports/results.json não existe — rode os testes antes (npm run code:test).');
   process.exit(2);
@@ -90,7 +92,7 @@ try {
   const bruto = JSON.stringify(raw);
   const limpo = sanitizeText(bruto);
   raw = JSON.parse(limpo);
-  fs.writeFileSync(resultsPath, JSON.stringify(raw, null, 2) + '\n');
+  fs.writeFileSync(sanitizedResultsPath, JSON.stringify(raw, null, 2) + '\n');
 } catch (error) {
   throw new Error(`sanitizacao do results.json falhou; geracao bloqueada: ${error.message}`);
 }
@@ -493,7 +495,7 @@ console.log(`Metadado last-run: ${metaPath} (mode=${meta.mode})`);
 if (process.argv.includes('--strict')) {
   const problemas = counts.FAIL + counts.BLOCKED + counts.FLAKY;
   const semSpecs = tests.length === 0;
-  const cleanupBloqueado = !!summary && summary.severity === 'BLOCKED';
+  const cleanupBloqueado = !!summary && (summary.severity === 'BLOCKED' || summary.severity === 'CLEANUP_WARNING');
   const identidadeOrfa = identityLeftover;
   if (problemas > 0 || semSpecs || cleanupBloqueado || identidadeOrfa) {
     const motivos = [
@@ -501,7 +503,7 @@ if (process.argv.includes('--strict')) {
       `${counts.BLOCKED} bloqueio(s)`,
       `${counts.FLAKY} instável(eis)`,
       semSpecs ? 'nenhum teste no results.json' : '',
-      cleanupBloqueado ? 'cleanup BLOCKED (sobras possíveis)' : '',
+      cleanupBloqueado ? `cleanup ${summary.severity} (sobras possíveis)` : '',
       identidadeOrfa ? 'identidade efêmera não excluída (e2e/.state/qa-identity.json)' : '',
     ].filter(Boolean);
     console.error(`C.O.D.E.: ${motivos.join(', ')} — ver relatório.`);

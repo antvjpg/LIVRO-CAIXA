@@ -128,6 +128,17 @@ test('Q6: stack mantém frames do projeto e descarta node_modules/internos', () 
   assert.doesNotMatch(normalized.stack, /node_modules|node:internal/);
 });
 
+test('Q6: stack removes local temp and Termux paths', () => {
+  const normalized = normalizeOperationError(
+    { stack: 'Error: x\n at a (/tmp/alice/secret.js:1:1)\n at b (/data/data/com.termux/files/usr/tmp/x.js:2:2)' },
+    'n',
+    'm',
+    'r'
+  );
+  assert.doesNotMatch(normalized.stack, /\/tmp\/alice|\/usr\/tmp/);
+  assert.match(normalized.stack, /\[local-path\]/);
+});
+
 test('Q6: causa Error vira objeto diagnosticável (não desaparece)', () => {
   const causa = new Error('falha original');
   const normalized = normalizeOperationError({ originalCause: causa }, 'n', 'm', 'r');

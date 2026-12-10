@@ -45,6 +45,8 @@ test('sanitizeValue handles cycles, depth and special values without throwing', 
 
   assert.deepEqual(sanitizeValue(new Error('boom')), { name: 'Error', message: 'boom' });
   assert.deepEqual(sanitizeValue(Buffer.from('abc')), { type: 'Buffer', bytes: 3 });
+  assert.deepEqual(sanitizeValue(new Map([['password', 'x'], ['ok', 'y']])), { password: '[REDACTED]', ok: 'y' });
+  assert.deepEqual(sanitizeValue(new Set(['a', 'b'])), ['a', 'b']);
   assert.equal(sanitizeValue(() => 1), '[omitted]');
   assert.equal(sanitizeValue(null), null);
   assert.equal(sanitizeValue(undefined), undefined);
@@ -93,12 +95,15 @@ test('sanitizeText keeps its existing contract', () => {
   assert.equal(typeof sanitizeText('plain'), 'string');
 });
 
-const policy = (classification) => ({ purpose: 'test', destination: 'internal-report', classification, policyVersion: 'b6/1' });
+const policy = (classification) => ({ purpose: 'record', destination: 'local-private', classification, policyVersion: 'b6/1' });
 
 test('sanitizeForDestination requires the full policy', () => {
   const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
   assert.throws(() => sanitizeForDestination({ a: 1 }, {}), /purpose/);
-  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'p', destination: 'd', classification: 'C1' }), /policyVersion/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'local-private', classification: 'C1' }), /policyVersion/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'unknown', destination: 'local-private', classification: 'C1', policyVersion: 'b6/1' }), /supported purpose/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'internal-report', classification: 'C1', policyVersion: 'b6/1' }), /supported destination/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'local-private', classification: 'C1', policyVersion: 'b6/999' }), /supported policyVersion/);
 });
 
 test('C5 and invalid classifications are blocked, never allowed', () => {
@@ -138,6 +143,21 @@ test('sanitizeForDestination preserves acyclic shared references', () => {
   const result = sanitizeForDestination({ left: shared, right: shared }, policy('C2'));
   assert.equal(result.blocked, false);
   assert.deepEqual(result.value.left, result.value.right);
+});
+
+test('sanitizeForDestination blocks destinations denied for the class', () => {
+  const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
+  for (const classification of ['C2', 'C3', 'C4']) {
+    const result = sanitizeForDestination({ a: 1 }, { ...policy(classification), destination: 'public' });
+    assert.equal(result.blocked, true, classification);
+    assert.equal(result.reason, 'destination_not_allowed', classification);
+  }
+  const c1 = sanitizeForDestination({ a: 1 }, { ...policy('C1'), destination: 'public' });
+  assert.equal(c1.blocked, false);
+  assert.equal(c1.destinationDecision, 'conditional');
+  const c4Memory = sanitizeForDestination({ a: 1 }, { ...policy('C4'), destination: 'memory-only' });
+  assert.equal(c4Memory.blocked, false);
+  assert.equal(c4Memory.destinationDecision, 'conditional');
 });
 
 test('policy results redact sensitive keys and never mutate the source', () => {

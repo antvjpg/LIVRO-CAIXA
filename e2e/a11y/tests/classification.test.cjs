@@ -4,11 +4,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   CLASSES,
+  DESTINATIONS,
+  PURPOSES,
   ClassificationError,
   classifyField,
   classifyValue,
   destinationDecision,
   evaluateDestination,
+  evaluatePurposeDestination,
   matrix,
 } = require('../core/classification.cjs');
 const { sanitizeValue } = require('../../helpers/sanitize.cjs');
@@ -165,6 +168,51 @@ test('minimization removes known secrets and unknown structures remain quarantin
   const after = classifyValue(minimized, context);
   assert.equal(after.classification, 'C5');
   assert.equal(evaluateDestination(minimized, { ...context, destination: 'public' }).blocked, true);
+});
+
+test('purpose x destination matrix is exhaustive and never treats conditional as allowed', () => {
+  for (const purpose of PURPOSES) {
+    for (const destination of DESTINATIONS) {
+      const result = evaluatePurposeDestination({ purpose, destination, classification: 'C0' });
+      assert.ok(['allowed', 'conditional', 'denied'].includes(result.decision), `${purpose}:${destination}`);
+      assert.notEqual(result.decision, 'PASS');
+      if (result.decision === 'conditional') {
+        assert.equal(result.allowed, false, `${purpose}:${destination}`);
+        assert.equal(result.reason, 'conditional_requirements_not_proven');
+      }
+    }
+  }
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'local-private', classification: 'C0' }).allowed, true);
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'export', classification: 'C0' }).decision, 'denied');
+  const reportPublic = evaluatePurposeDestination({ purpose: 'report', destination: 'public', classification: 'C0' });
+  assert.equal(reportPublic.decision, 'conditional');
+  assert.equal(reportPublic.allowed, false);
+  assert.deepEqual(reportPublic.requirements, ['classification-C0', 'reviewer', 'owner']);
+  assert.equal(evaluatePurposeDestination({ purpose: 'export', destination: 'export', classification: 'C0' }).decision, 'conditional');
+});
+
+test('purpose destination evaluation fails closed for aliases and unknown values', () => {
+  for (const input of [
+    { purpose: 'publication', destination: 'export' },
+    { purpose: 'record', destination: 'internal-report' },
+    { purpose: 'record', destination: 'public-export' },
+    { purpose: 'desconhecido', destination: 'export' },
+    { purpose: 'record', destination: 'desconhecido' },
+  ]) {
+    const result = evaluatePurposeDestination({ ...input, classification: 'C0' });
+    assert.equal(result.allowed, false, JSON.stringify(input));
+    assert.equal(result.decision, 'denied', JSON.stringify(input));
+  }
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'export', classification: 'PUBLIC' }).reason, 'unknown_classification');
+});
+
+test('class precedence overrides the purpose destination matrix', () => {
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'memory-only', classification: 'C4' }).decision, 'conditional');
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'local-private', classification: 'C4' }).decision, 'denied');
+  assert.equal(evaluatePurposeDestination({ purpose: 'record', destination: 'local-private', classification: 'C3' }).decision, 'conditional');
+  assert.equal(evaluatePurposeDestination({ purpose: 'report', destination: 'public', classification: 'C2' }).decision, 'denied');
+  assert.equal(evaluatePurposeDestination({ purpose: 'export', destination: 'export', classification: 'C1' }).decision, 'conditional');
+  assert.equal(evaluatePurposeDestination({ purpose: 'evidence-manifest', destination: 'memory-only', classification: 'C5' }).decision, 'conditional');
 });
 
 test('classification is deterministic and does not mutate input', () => {

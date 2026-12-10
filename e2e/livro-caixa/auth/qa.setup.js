@@ -23,6 +23,7 @@ const { secureSessionFile } = require('../../helpers/session-state.cjs');
 function writeEmptyState() {
   fs.mkdirSync(path.dirname(config.statePath), { recursive: true });
   fs.writeFileSync(config.statePath, JSON.stringify({ cookies: [], origins: [] }));
+  secureSessionFile(config.statePath);
 }
 
 test('provisiona sessão QA (login/criação autônoma)', async ({ page, context }, testInfo) => {

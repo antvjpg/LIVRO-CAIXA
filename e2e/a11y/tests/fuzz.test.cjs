@@ -9,8 +9,8 @@ const {
 } = require('../../helpers/sanitize.cjs');
 
 const policy = {
-  purpose: 'fuzz',
-  destination: 'internal-report',
+  purpose: 'record',
+  destination: 'local-private',
   classification: 'C2',
   policyVersion: 'b6/1',
 };

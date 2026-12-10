@@ -1,11 +1,9 @@
 'use strict';
 
 const { isObject } = require('./shared.cjs');
+const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY } = require('../../helpers/policy-vocabulary.cjs');
 
-const CLASSES = Object.freeze(['C0', 'C1', 'C2', 'C3', 'C4', 'C5']);
 const CLASS_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3, C4: 4, C5: 5 });
-const DESTINATIONS = Object.freeze(['memory-only', 'local-private', 'ci-cache', 'log', 'attachment', 'export', 'public']);
-const PURPOSES = Object.freeze(['record', 'error-summary', 'console-event', 'report', 'evidence-manifest', 'export']);
 const REDACTED_PATTERNS = Object.freeze([
   /^\[REDACTED(?::[^\]]+)?\]$/,
   /^\[(?:circular|depth-limit|items-truncated|omitted|unreadable|invalid-date|local-path)\]$/,
@@ -15,13 +13,26 @@ const REDACTED_PATTERNS = Object.freeze([
   /^[A-Za-z0-9+/]{1,10}…\[(?:base64|jwt|key)\]$/,
 ]);
 
-const DESTINATION_POLICY = Object.freeze({
-  C0: Object.freeze({ 'memory-only': 'allowed', 'local-private': 'allowed', 'ci-cache': 'allowed', log: 'allowed', attachment: 'allowed', export: 'allowed', public: 'allowed' }),
-  C1: Object.freeze({ 'memory-only': 'allowed', 'local-private': 'conditional', 'ci-cache': 'conditional', log: 'conditional', attachment: 'conditional', export: 'conditional', public: 'conditional' }),
-  C2: Object.freeze({ 'memory-only': 'allowed', 'local-private': 'conditional', 'ci-cache': 'conditional', log: 'conditional', attachment: 'conditional', export: 'conditional', public: 'denied' }),
-  C3: Object.freeze({ 'memory-only': 'conditional', 'local-private': 'conditional', 'ci-cache': 'denied', log: 'denied', attachment: 'denied', export: 'denied', public: 'denied' }),
-  C4: Object.freeze({ 'memory-only': 'conditional', 'local-private': 'denied', 'ci-cache': 'denied', log: 'denied', attachment: 'denied', export: 'denied', public: 'denied' }),
-  C5: Object.freeze({ 'memory-only': 'conditional', 'local-private': 'denied', 'ci-cache': 'denied', log: 'denied', attachment: 'denied', export: 'denied', public: 'denied' }),
+const PURPOSE_DESTINATION_POLICY = Object.freeze({
+  record: Object.freeze({ 'memory-only': 'allowed', 'local-private': 'allowed', 'ci-cache': 'denied', log: 'denied', attachment: 'denied', export: 'denied', public: 'denied' }),
+  'error-summary': Object.freeze({ 'memory-only': 'allowed', 'local-private': 'allowed', 'ci-cache': 'denied', log: 'conditional', attachment: 'denied', export: 'denied', public: 'denied' }),
+  'console-event': Object.freeze({ 'memory-only': 'allowed', 'local-private': 'allowed', 'ci-cache': 'denied', log: 'conditional', attachment: 'denied', export: 'denied', public: 'denied' }),
+  report: Object.freeze({ 'memory-only': 'denied', 'local-private': 'allowed', 'ci-cache': 'denied', log: 'denied', attachment: 'conditional', export: 'conditional', public: 'conditional' }),
+  'evidence-manifest': Object.freeze({ 'memory-only': 'allowed', 'local-private': 'allowed', 'ci-cache': 'conditional', log: 'denied', attachment: 'conditional', export: 'conditional', public: 'denied' }),
+  export: Object.freeze({ 'memory-only': 'denied', 'local-private': 'denied', 'ci-cache': 'denied', log: 'denied', attachment: 'denied', export: 'conditional', public: 'conditional' }),
+});
+
+const PURPOSE_DESTINATION_CONDITIONS = Object.freeze({
+  'error-summary:log': Object.freeze(['classification-C0-C1-C2-sanitized', 'no-free-text-PII-stack-URL']),
+  'console-event:log': Object.freeze(['normalized-event']),
+  'report:attachment': Object.freeze(['derived-validated-minimized']),
+  'report:export': Object.freeze(['classification', 'sanitization', 'schema', 'audience', 'reviewer', 'owner']),
+  'report:public': Object.freeze(['classification-C0', 'reviewer', 'owner']),
+  'evidence-manifest:ci-cache': Object.freeze(['minimal-metadata', 'no-absolute-path-session', 'retention-proven']),
+  'evidence-manifest:attachment': Object.freeze(['opaque-references']),
+  'evidence-manifest:export': Object.freeze(['opaque-references']),
+  'export:export': Object.freeze(['publication-gate-B6-C16']),
+  'export:public': Object.freeze(['publication-gate-B6-C16', 'classification-C0']),
 });
 
 class ClassificationError extends Error {
@@ -293,6 +304,63 @@ function destinationDecision(classification, destination) {
   return Object.freeze({ classification, destination, decision, allowed: decision === 'allowed' });
 }
 
+function evaluatePurposeDestination({ purpose, destination, classification = 'C5' } = {}) {
+  const base = {
+    purpose: typeof purpose === 'string' ? purpose : 'unknown',
+    destination: typeof destination === 'string' ? destination : 'unknown',
+    classification: typeof classification === 'string' ? classification : 'C5',
+  };
+  if (!PURPOSES.includes(base.purpose)) {
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_purpose', requirements: Object.freeze([]) });
+  }
+  if (!DESTINATIONS.includes(base.destination)) {
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_destination', requirements: Object.freeze([]) });
+  }
+  if (!CLASSES.includes(base.classification)) {
+    return Object.freeze({ ...base, matrixDecision: null, classDecision: null, decision: 'denied', allowed: false, reason: 'unknown_classification', requirements: Object.freeze([]) });
+  }
+
+  const matrixDecision = PURPOSE_DESTINATION_POLICY[base.purpose][base.destination];
+  const requirements = [...(PURPOSE_DESTINATION_CONDITIONS[`${base.purpose}:${base.destination}`] || [])];
+  const classPolicy = destinationDecision(base.classification, base.destination);
+  const classDecision = classPolicy.decision;
+  if (classDecision === 'conditional') {
+    if (base.classification === 'C4' || base.classification === 'C5') {
+      requirements.push(base.classification === 'C4' ? 'transient-use-only' : 'quarantine-inspection-only');
+    } else if (base.classification === 'C3') {
+      requirements.push('explicit-purpose-authorization', 'access-control', 'retention-defined');
+    }
+  }
+
+  const rank = { allowed: 0, conditional: 1, denied: 2 };
+  if (!Object.hasOwn(rank, matrixDecision) || !Object.hasOwn(rank, classDecision)) {
+    return Object.freeze({
+      ...base,
+      matrixDecision,
+      classDecision,
+      decision: 'denied',
+      allowed: false,
+      reason: 'invalid_matrix_decision',
+      requirements: Object.freeze([...new Set(requirements)]),
+    });
+  }
+  const decision = rank[matrixDecision] >= rank[classDecision] ? matrixDecision : classDecision;
+  const reason = decision === 'denied'
+    ? (classDecision === 'denied' ? 'classification_destination_denied' : 'purpose_destination_denied')
+    : decision === 'conditional'
+      ? 'conditional_requirements_not_proven'
+      : null;
+  return Object.freeze({
+    ...base,
+    matrixDecision,
+    classDecision,
+    decision,
+    allowed: decision === 'allowed',
+    reason,
+    requirements: Object.freeze([...new Set(requirements)]),
+  });
+}
+
 function evaluateDestination(value, context = {}) {
   const ctx = assertContext(context);
   const classified = classifyValue(value, ctx);
@@ -342,11 +410,14 @@ module.exports = {
   DESTINATIONS,
   PURPOSES,
   DESTINATION_POLICY,
+  PURPOSE_DESTINATION_POLICY,
+  PURPOSE_DESTINATION_CONDITIONS,
   ClassificationError,
   combine,
   classifyField,
   classifyValue,
   destinationDecision,
+  evaluatePurposeDestination,
   evaluateDestination,
   matrix,
 };

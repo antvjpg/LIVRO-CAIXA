@@ -32,8 +32,7 @@ module.exports = defineConfig({
   globalTeardown: require.resolve('./e2e/helpers/global-teardown.cjs'),
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'e2e/reports/html', open: 'never' }],
-    ['json', { outputFile: 'e2e/reports/results.json' }],
+    ['json', { outputFile: 'e2e/.artifacts/raw/results.json' }],
   ],
   use: {
     baseURL,
@@ -42,8 +41,8 @@ module.exports = defineConfig({
       : {},
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: 'off',
+    screenshot: 'off',
     video: 'off',
     locale: 'pt-BR',
     timezoneId: TIMEZONE,

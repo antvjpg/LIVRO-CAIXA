@@ -28,12 +28,16 @@ const RETENCAO_MS = Object.freeze({
 /* Subpasta decide a classe; o padrão é derivado local. */
 function classeDoCaminho(caminho) {
   const p = String(caminho).split(path.sep).join('/');
-  if (p.includes('/bruto/') || p.includes('/raw/')) return 'BRUTO-PRIVADO';
+  const base = path.posix.basename(p).toLowerCase();
+  if (p.includes('/backup/') || p.includes('/backups/')) return 'BACKUP';
+  if (p.includes('/bruto/') || p.includes('/raw/') || p.includes('/test-results/') || p.includes('/playwright-report/') || p.includes('/reports/html/')) return 'BRUTO-PRIVADO';
   if (p.includes('/publicado/') || p.includes('/published/')) return 'PUBLICAVEL-SANITIZADO';
   if (p.includes('/proveniencia/') || p.includes('/provenance/')) return 'PROVENIENCIA';
-  if (p.includes('/backup/') || p.includes('/backups/')) return 'BACKUP';
+  if (/\.(zip|png|jpe?g|webp|webm|mp4|html)$/.test(base)) return 'BRUTO-PRIVADO';
   return 'DERIVADO-LOCAL';
 }
+
+const OPERATIONAL_STATE_FILES = Object.freeze(['last-run.json', 'last-run-meta.json', '.last-run.json']);
 
 function planRetention(entradas, { agora = Date.now(), retencao = RETENCAO_MS } = {}) {
   const expirar = [];
@@ -95,14 +99,14 @@ function applyRetention(raiz, { agora = Date.now(), retencao = RETENCAO_MS, dryR
   return relatorio;
 }
 
-module.exports = { DIA_MS, RETENCAO_MS, classeDoCaminho, planRetention, listarArquivos, applyRetention };
+module.exports = { DIA_MS, RETENCAO_MS, OPERATIONAL_STATE_FILES, classeDoCaminho, planRetention, listarArquivos, applyRetention };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
   const dryRun = !args.includes('--apply');
   const raizes = args.filter((a) => !a.startsWith('--'));
   for (const raiz of raizes.length ? raizes : ['e2e/.artifacts', 'e2e/reports']) {
-    const r = applyRetention(raiz, { dryRun });
+    const r = applyRetention(raiz, { dryRun, ignorar: OPERATIONAL_STATE_FILES });
     console.log(
       `[retencao] ${raiz}: examinados=${r.examinados} expirados=${r.expirados} apagados=${r.apagados} ` +
       `bytes=${r.bytesLiberados} falhas=${r.falhas.length}${dryRun ? ' (dry-run)' : ''}`

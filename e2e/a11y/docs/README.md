@@ -2,10 +2,10 @@
 
 ## Estado atual (09/12/2026) — retificação
 
-- Testes: **175 testes Node, 175 pass, 0 fail** (`node --test e2e/a11y/tests/*.test.cjs`). `19/19`, `22/22` e `25/25` são snapshots históricos.
+- Testes: **198 testes Node, 198 pass, 0 fail** (`node --test e2e/a11y/tests/*.test.cjs`). `19/19`, `22/22` e `25/25` são snapshots históricos.
 - B4 e B5 concluídas documentalmente com ressalvas; B6 em andamento documental; B7 não iniciada.
 - Runtime axe/Playwright/Page/CDP/C4 `NÃO VERIFICADO`; `Alpha-03 NOT RUN`. Nenhum `PASS` contratual.
-- Módulos do Core: `core.cjs`, `request-contract.cjs`, `errors.cjs`, `shared.cjs`, `ownership.cjs`, `cleanup.cjs`, `lifecycle.cjs`, `versions.cjs`, `record.cjs`, `publication-gate.cjs`, `evidence.cjs`, `field-levels.cjs`, `closure.cjs`; ferramenta em `tools/`.
+- Módulos do Core: `core.cjs`, `request-contract.cjs`, `errors.cjs`, `shared.cjs`, `classification.cjs`, `ownership.cjs`, `cleanup.cjs`, `lifecycle.cjs`, `versions.cjs`, `record.cjs`, `publication-gate.cjs`, `evidence.cjs`, `field-levels.cjs`, `closure.cjs`; ferramenta em `tools/`.
 
 Experimental C.O.D.E. Accessibility Audit module. Current scope is minimal Core + Caller + fake adapter + unit tests; no real axe-core/Playwright/CDP/Firebase integration. `e2e/accessibility` was renamed to `e2e/a11y`; `accessibility` output key is preserved. `.cjs` CommonJS under `e2e/package.json type=commonjs`; root `package.json type=module` unchanged.
 

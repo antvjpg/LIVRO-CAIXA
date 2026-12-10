@@ -30,6 +30,11 @@ test('secureSessionFile refuses missing paths and directories', () => {
   try {
     assert.throws(() => secureSessionFile(path.join(dir, 'absent.json')));
     assert.throws(() => secureSessionFile(dir), /regular file/);
+    const target = path.join(dir, 'target.json');
+    const link = path.join(dir, 'link.json');
+    fs.writeFileSync(target, '{}');
+    fs.symlinkSync(target, link);
+    assert.throws(() => secureSessionFile(link), /symbolic link/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -10,16 +10,21 @@
 const fs = require('fs');
 const path = require('path');
 const identity = require('./identity.cjs');
+const { secureSessionFile } = require('./session-state.cjs');
 const { config, env } = require('./env.cjs');
 
 function writeEmptyState() {
   fs.mkdirSync(path.dirname(config.statePath), { recursive: true });
   fs.writeFileSync(config.statePath, JSON.stringify({ cookies: [], origins: [] }));
+  secureSessionFile(config.statePath);
 }
 
 module.exports = async () => {
-  fs.mkdirSync(path.dirname(config.statePath), { recursive: true });
-  fs.mkdirSync(config.reportsDir, { recursive: true });
+  const artifactsDir = path.join(config.root, 'e2e', '.artifacts');
+  for (const dir of [path.dirname(config.statePath), artifactsDir, path.join(artifactsDir, 'raw'), config.reportsDir]) {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.chmodSync(dir, 0o700);
+  }
 
   /* 1) run anterior que abortou após criar conta: registrar aviso (sem senha;
         sem ela não há como excluir — fica visível no relatório). */

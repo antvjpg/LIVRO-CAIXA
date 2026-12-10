@@ -21,7 +21,7 @@ function prepararArvore(bodyBase64) {
   const base = path.join(tmp, 'e2e');
   fs.mkdirSync(path.join(base, 'reports'), { recursive: true });
   fs.mkdirSync(path.join(base, 'helpers'), { recursive: true });
-  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs']) {
+  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs']) {
     fs.copyFileSync(path.join(E2E, 'helpers', nome), path.join(base, 'helpers', nome));
   }
   fs.copyFileSync(

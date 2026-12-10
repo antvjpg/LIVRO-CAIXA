@@ -4,6 +4,8 @@
    pelos testes em e2e/livro-caixa/security/security.test.mjs. */
 'use strict';
 
+const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, isSupportedPolicyVersion } = require('./policy-vocabulary.cjs');
+
 function maskEmailLike(m) {
   const at = m.lastIndexOf('@');
   const local = m.slice(0, at);
@@ -81,6 +83,31 @@ function sanitizeValue(value, options = {}) {
       if (Array.isArray(v)) return v.slice(0, maxItems).map((item) => walk(item, depth + 1));
       if (v instanceof Error) return { name: v.name, message: walk(v.message, depth + 1) };
       if (v instanceof Date) return Number.isNaN(v.getTime()) ? '[invalid-date]' : v.toISOString();
+      if (v instanceof Map) {
+        const out = {};
+        let count = 0;
+        for (const [key, item] of v) {
+          if (count >= maxItems) { setOwn(out, '…', '[items-truncated]'); break; }
+          count += 1;
+          const rawKey = String(key);
+          const matchKey = normalizeKeyForMatch(rawKey);
+          let keyName = sanitizeText(rawKey).slice(0, 100) || `field_${count}`;
+          let suffix = 0;
+          while (Object.prototype.hasOwnProperty.call(out, keyName)) {
+            suffix += 1;
+            keyName = `field_${count}_${suffix}`;
+          }
+          if (SENSITIVE_KEY.test(matchKey) || SENSITIVE_KEY_PART.test(matchKey)) setOwn(out, keyName, '[REDACTED]');
+          else setOwn(out, keyName, walk(item, depth + 1));
+        }
+        return out;
+      }
+      if (v instanceof Set) {
+        const values = [...v];
+        const out = values.slice(0, maxItems).map((item) => walk(item, depth + 1));
+        if (values.length > maxItems) out.push('[items-truncated]');
+        return out;
+      }
       let keys;
       try { keys = Object.keys(v); } catch { return '[unreadable]'; }
       const out = {};
@@ -195,13 +222,14 @@ function policyWalk(value, limits, depth, seen) {
   }
 }
 
-function blockedResult(policy, reason) {
+function blockedResult(policy, reason, destinationDecision = null) {
   return Object.freeze({
     blocked: true, reason,
     classification: null,
     destination: typeof policy.destination === 'string' ? policy.destination : null,
     purpose: typeof policy.purpose === 'string' ? policy.purpose : null,
     policyVersion: typeof policy.policyVersion === 'string' ? policy.policyVersion : null,
+    destinationDecision,
     value: null,
   });
 }
@@ -212,8 +240,13 @@ function sanitizeForDestination(value, policy = {}) {
       throw new Error(`sanitizeForDestination requires ${field}`);
     }
   }
-  if (!/^C[0-5]$/.test(policy.classification)) return blockedResult(policy, 'invalid_classification');
+  if (!PURPOSES.includes(policy.purpose)) throw new Error(`sanitizeForDestination requires a supported purpose: ${policy.purpose}`);
+  if (!DESTINATIONS.includes(policy.destination)) throw new Error(`sanitizeForDestination requires a supported destination: ${policy.destination}`);
+  if (!isSupportedPolicyVersion(policy.policyVersion)) throw new Error(`sanitizeForDestination requires a supported policyVersion: ${policy.policyVersion}`);
+  if (!CLASSES.includes(policy.classification)) return blockedResult(policy, 'invalid_classification');
   if (policy.classification === 'C5') return blockedResult(policy, 'unclassified');
+  const classDestination = DESTINATION_POLICY[policy.classification][policy.destination];
+  if (classDestination === 'denied') return blockedResult(policy, 'destination_not_allowed', classDestination);
   const walked = policyWalk(value, { maxDepth: 6, maxString: 500, maxItems: 50 }, 0, new WeakSet());
   if (walked === BLOCKED) return blockedResult(policy, 'limit_cycle_or_unsupported_type');
   return Object.freeze({
@@ -222,13 +255,14 @@ function sanitizeForDestination(value, policy = {}) {
     destination: policy.destination,
     purpose: policy.purpose,
     policyVersion: policy.policyVersion,
+    destinationDecision: classDestination,
     value: walked,
     [SANITIZED]: true,
   });
 }
 
 function isSanitizedForDestination(result) {
-  return Boolean(result && result[SANITIZED] === true && result.blocked === false);
+  return Boolean(result && result[SANITIZED] === true && result.blocked === false && result.destinationDecision !== 'denied');
 }
 
 /* Contrato central de chave sensível, reutilizado por outros helpers

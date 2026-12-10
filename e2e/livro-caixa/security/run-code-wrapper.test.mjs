@@ -811,7 +811,7 @@ test('wiring: os scripts intactos do package.json permanecem sem wrapper', () =>
     'code:cleanup': 'node e2e/livro-caixa/seeds/cleanup.cjs',
     'code:list': 'node e2e/scripts/list-tests.cjs',
     'code:serve': 'python3 -m http.server 8000 --bind 127.0.0.1',
-    'code:security': 'node --test "e2e/livro-caixa/security/*.test.mjs"',
+    'code:security': 'node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"',
     'code:syntax': 'node e2e/scripts/syntax-check.cjs',
     'code:v20': 'node --test "worker/test/v20-01-*.test.mjs" "e2e/livro-caixa/oracles/v20-01-*.test.mjs" "e2e/livro-caixa/security/v20-01-*.test.mjs"',
     'code:v20-02': 'node --test "e2e/livro-caixa/oracles/v20-02-*.test.mjs" "e2e/livro-caixa/security/v20-02-*.test.mjs"',

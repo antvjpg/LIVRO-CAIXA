@@ -10,6 +10,7 @@ const path = require('node:path');
 const {
   DIA_MS,
   RETENCAO_MS,
+  OPERATIONAL_STATE_FILES,
   classeDoCaminho,
   planRetention,
   applyRetention,
@@ -36,6 +37,11 @@ test('classeDoCaminho usa a subpasta e cai em derivado por padrão', () => {
   assert.equal(classeDoCaminho('e2e/.artifacts/proveniencia/m.json'), 'PROVENIENCIA');
   assert.equal(classeDoCaminho('e2e/.artifacts/backups/b.zip'), 'BACKUP');
   assert.equal(classeDoCaminho('e2e/reports/CODE-relatorio.md'), 'DERIVADO-LOCAL');
+  assert.equal(classeDoCaminho('e2e/.artifacts/test-results/trace.zip'), 'BRUTO-PRIVADO');
+  assert.equal(classeDoCaminho('e2e/.artifacts/test-results/shot.png'), 'BRUTO-PRIVADO');
+  assert.equal(classeDoCaminho('e2e/reports/html/index.html'), 'BRUTO-PRIVADO');
+  assert.equal(classeDoCaminho('e2e/reports/results.json'), 'DERIVADO-LOCAL');
+  assert.equal(classeDoCaminho('e2e/.artifacts/backups/run.zip'), 'BACKUP');
 });
 
 test('planRetention respeita o prazo de cada classe', () => {
@@ -80,6 +86,26 @@ test('applyRetention apaga só o expirado, é idempotente e não lança', () => 
     const denovo = applyRetention(raiz, { agora: AGORA });
     assert.equal(denovo.apagados, 0);
     assert.equal(denovo.expirados, 0);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('applyRetention preserves operational cache files when requested', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-cache-'));
+  try {
+    const cache = path.join(raiz, 'last-run.json');
+    const trace = path.join(raiz, 'test-results', 'trace.zip');
+    fs.mkdirSync(path.dirname(trace), { recursive: true });
+    fs.writeFileSync(cache, '{}');
+    fs.writeFileSync(trace, 'trace');
+    const antigo = new Date(AGORA - 40 * DIA_MS);
+    fs.utimesSync(cache, antigo, antigo);
+    fs.utimesSync(trace, antigo, antigo);
+    const r = applyRetention(raiz, { agora: AGORA, ignorar: OPERATIONAL_STATE_FILES });
+    assert.equal(r.apagados, 1);
+    assert.equal(fs.existsSync(cache), true);
+    assert.equal(fs.existsSync(trace), false);
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
   }
