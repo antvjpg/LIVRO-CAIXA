@@ -1,11 +1,11 @@
 ---
 name: auditoria
-description: "Executa auditoria técnica cruzada do LIVRO-CAIXA. Investiga regras financeiras, fluxos de dados, dependências entre funcionalidades, persistência, sincronização, segurança, interface e infraestrutura. Utilizar em auditorias completas, auditorias de funcionalidades, investigação de bugs, análise de regressões e revisão técnica antes de implementar correções. Somente leitura: não implementa alterações."
+description: "Executa auditoria técnica cruzada do LIVRO-CAIXA e investigação adaptativa de defeitos por BugHunter. Investiga regras financeiras, fluxos de dados, dependências entre funcionalidades, persistência, sincronização, segurança, interface e infraestrutura. Utilizar em auditorias completas ou direcionadas, investigação de bugs, regressões, análise de riscos e revisão técnica antes de implementar correções. Investiga, comprova, classifica e recomenda; não implementa correções."
 ---
 
 # SKILL — AUDITORIA TÉCNICA CRUZADA DO LIVRO-CAIXA
 
-> **Natureza:** somente leitura. Esta skill investiga, comprova, classifica e recomenda; ela não implementa correções.
+> **Natureza:** investigação e diagnóstico. Esta skill pode ler código, documentação e evidências e executar validações controladas autorizadas, registradas no §0.1. Ela não implementa correções nem altera o comportamento do produto. O BugHunter (§18) é a modalidade investigativa adaptativa integrada.
 >
 > **Diretrizes-base:** `AGENTS.md`, `docs/padroes/METODOLOGIA-REVISAO-LIVRO-CAIXA.md`, `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`, `docs/padroes/METODOLOGIA-VALIDACAO-NAVEGACAO-CDP.md`, `docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md` e `e2e/README.md`.
 
@@ -13,7 +13,7 @@ description: "Executa auditoria técnica cruzada do LIVRO-CAIXA. Investiga regra
 
 | Bloco | Seções | Conteúdo |
 |---|---|---|
-| Núcleo metodológico | 0–17 | Protocolo de execução, investigação, regras financeiras, persistência, segurança, C.O.D.E., impacto e classificação |
+| Núcleo metodológico | 0–18 | Protocolo de execução, investigação, regras financeiras, persistência, segurança, C.O.D.E., impacto, classificação e BugHunter |
 | Módulos de infraestrutura | Módulos 1–5 | C.O.D.E., E2E, Worker, PWA/Firebase/Pages e integração entre infraestruturas |
 | Apêndice | A | Metodologia complementar de revisão do LIVRO-CAIXA |
 
@@ -32,9 +32,20 @@ Registrar, no início e no fim:
 - ambiente, ferramenta/harness, navegador e versões;
 - viewports, dispositivos, temas ou datasets examinados;
 - comandos executados e artefatos gerados;
-- hash do artefato quando ele for gerado (ex.: SHA-256 do JSON final).
+- hash do artefato quando ele for gerado (ex.: SHA-256 do JSON final);
+- intensidade BugHunter (I1–I4) e justificativa, quando houver;
+- operações permitidas e proibidas;
+- instrumentos temporários criados e seu destino de limpeza.
 
 Campo não aplicável recebe `N/A` com justificativa. Não inventar hashes, métricas ou resultados.
+
+Distinguir três naturezas de atividade:
+
+1. **Observacional:** leitura de código, documentação, histórico, configuração e evidências existentes.
+2. **Execução controlada:** execução de testes ou experimentos em ambiente autorizado, sem alterar o produto ou dados reais.
+3. **Observação de produção:** somente leitura de evidências e comportamento já disponibilizados, sem executar experimentos, modificar dados ou provocar falhas.
+
+A classificação "somente leitura" não deve ocultar que houve execução de testes. Registrar a natureza real de cada atividade.
 
 Cabeçalho mínimo do relatório:
 
@@ -49,7 +60,7 @@ Cabeçalho mínimo do relatório:
 - **Commit examinado:**
 - **Estado do working tree:**
 - **Ambiente / harness:**
-- **Natureza:** somente leitura
+- **Natureza:** observacional | execução controlada | produção (BugHunter: I1–I4 quando aplicável)
 ```
 
 ### 0.2 Método de coleta e reprodução
@@ -64,7 +75,7 @@ Para cada fonte de evidência, descrever:
 
 Leitura de código não é execução de teste. Resultado esperado não é resultado observado. Quando a reprodução não for possível, declarar `NOT RUN`/`BLOCKED` e o motivo.
 
-Ao investigar um problema, localizar o **primeiro ponto de divergência** entre o comportamento esperado e o observado antes de atribuir a causa a um componente. Registrar se a causa está comprovada ou permanece hipótese.
+Ao investigar um problema, localizar o **primeiro ponto de divergência** entre o comportamento esperado e o observado antes de atribuir a causa a um componente. Registrar se a causa está comprovada, provável ou desconhecida.
 
 ### 0.3 Inventário de evidências e rastreabilidade
 
@@ -343,6 +354,8 @@ Não executar:
 - deploy.
 
 Não sobrescrever alterações locais.
+
+Testes e experimentos controlados autorizados são permitidos desde que não alterem o produto nem dados reais; instrumentos temporários seguem o §18.6 e devem ser limpos ao final.
 
 ## 5. Fase 1 — Reconstrução da arquitetura real
 
@@ -697,6 +710,19 @@ Não considerar uma alteração isolada quando ela modifica uma fonte compartilh
 
 Nunca confundir severidade com confiança.
 
+### Dimensões independentes do achado
+
+Além de severidade e confiança, registrar quando aplicável:
+
+| Dimensão | Valores |
+|---|---|
+| Natureza | bug funcional/financeiro/integridade/persistência/sincronização/integração/interface/performance/segurança; risco; melhoria; lacuna; dúvida técnica |
+| Estado da hipótese | CONFIRMADA, PROVÁVEL, HIPÓTESE, DESCARTADA, NÃO REPRODUZIDA |
+| Estado da investigação | ABERTA, EM ANDAMENTO, BLOQUEADA, ENCERRADA |
+| Estado do teste | PASS, FAIL, BLOCKED, SKIPPED, FLAKY, NOT RUN |
+
+`NÃO REPRODUZIDA` não equivale a `DESCARTADA`: a falta de reprodução não é evidência contrária por si só.
+
 ## 13. Evidências obrigatórias
 
 Todo achado deve apresentar:
@@ -713,6 +739,11 @@ Todo achado deve apresentar:
 10. Funcionalidades relacionadas.
 11. Teste ou reprodução.
 12. Correção recomendada.
+13. Primeira divergência comprovada.
+14. Causa confirmada, provável ou desconhecida.
+15. Critérios de aceitação para validação futura.
+16. O que não deve ser alterado.
+17. Limitações e decisões humanas pendentes.
 
 Separar claramente:
 
@@ -797,7 +828,7 @@ Justificar com evidências.
 
 #### 12. Preservação
 
-Confirmar que não houve alterações no repositório, dados, commits, push ou deploy.
+Confirmar que não houve alterações permanentes no repositório, dados, commits, push ou deploy; instrumentos temporários criados durante a investigação foram limpos (ou a pendência de limpeza foi registrada).
 
 ## 15. Eficiência
 
@@ -880,6 +911,148 @@ Quando houver suspeita confirmada de problema de desempenho:
 2. Classificar impacto e prioridade;
 3. Encaminhar a investigação aprofundada à skill de performance (`performance`);
 4. Não executar medições destrutivas nem alterar o código sem autorização explícita.
+
+---
+
+## 18. BugHunter — modalidade investigativa adaptativa
+
+### 18.1 Finalidade
+
+BugHunter é a modalidade investigativa adaptativa desta skill. Procura, testa e delimita defeitos reais ou hipóteses de defeito por raciocínio adversarial, experimentos controlados, rastreamento de fluxos e correlação de evidências.
+
+Não é skill independente, scanner automático, pentest nem substituto da auditoria completa. Compartilha o núcleo metodológico, o inventário de evidências (§0.3), a classificação (§12), a ficha de achado (§13), o modelo de relatório (§14) e os instrumentos do C.O.D.E. (§10).
+
+### 18.2 Acionamento
+
+Durante a auditoria convencional, o BugHunter pode ser acionado automaticamente quando surgirem indícios técnicos relevantes. O acionamento abre uma investigação; não confirma o defeito.
+
+Indícios incluem: divergência entre valor exibido e persistido, estado diferente após reload, duplicidade, registros órfãos, comportamento dependente de sequência, inconsistência entre funcionalidades, falha intermitente ou teste que não corresponde ao comportamento observado.
+
+### 18.3 Estratégias
+
+- **Targeted:** investigar uma funcionalidade, fluxo ou suspeita delimitada.
+- **Cross-Feature:** acompanhar uma operação por funcionalidades e camadas que compartilham dados, regras, contratos ou mecanismos.
+- **Exploratory:** procurar comportamentos inesperados sem depender de suspeita inicial.
+
+As estratégias podem ser combinadas. Targeted pode revelar dependência que justifique Cross-Feature. Exploratory deve manter hipótese, cenário e evidência rastreáveis.
+
+### 18.4 Intensidade adaptativa
+
+O auditor escolhe a intensidade conforme risco, impacto, complexidade, evidência, ambiente e possibilidade de validação segura:
+
+| Nível | Nome | Profundidade |
+|---|---|---|
+| I1 | Observacional | Inspeção estática, contratos, histórico e testes existentes |
+| I2 | Experimental | Reprodução controlada e testes seguros |
+| I3 | Adversarial | Cenários extremos, repetição, concorrência e falhas simuladas em ambiente isolado |
+| I4 | Intensivo | Combinações complexas, ciclos repetidos e experimentação aprofundada em ambiente isolado |
+
+Intensidade não é abrangência. A abrangência é classificada separadamente como local, transversal ou sistêmica. Uma investigação pode ser I1 sistêmica ou I3 local.
+
+Registrar nível, justificativa, ambiente, operações permitidas, proibições e critérios de interrupção. Intensidade não concede autorização adicional.
+
+### 18.5 Ciclo investigativo
+
+1. **Identificar indício:** registrar origem e comportamento suspeito.
+2. **Reconstruir contrato:** determinar o comportamento esperado a partir de regras, código, documentação e decisões válidas.
+3. **Formular hipóteses:** descrever mecanismo possível, condições e evidência capaz de confirmar ou refutar.
+4. **Construir cenários:** selecionar casos normais, alternativos, extremos e adversos pertinentes.
+5. **Experimentar:** executar testes existentes ou instrumentos temporários autorizados (§18.6).
+6. **Rastrear fluxo:** acompanhar entrada, validação, regra, estado, persistência, sincronização e efeitos.
+7. **Confrontar fontes:** comparar evidências independentes e explicações alternativas.
+8. **Localizar causa:** identificar a primeira divergência; se não comprovada, declarar o limite.
+9. **Expandir:** avaliar dependências demonstradas e registrar cada expansão (§18.7).
+10. **Consolidar:** classificar, documentar cobertura, evidências, impacto e limitações.
+
+O ciclo não é linear. Evidência nova pode exigir revisão de hipótese ou cenário.
+
+### 18.6 Experimentação e testes temporários
+
+É permitido criar testes, scripts e instrumentação temporários exclusivamente em ambiente isolado e autorizado, sem alterar produto, dados reais ou configurações permanentes.
+
+Condições obrigatórias:
+
+- identificar arquivos e comandos temporários;
+- registrar ambiente, versão, dados sintéticos e condições;
+- manter instrumentos separados dos testes oficiais;
+- evitar chamadas externas ou efeitos persistentes não autorizados;
+- preservar evidências antes da limpeza;
+- verificar a limpeza ao encerrar;
+- não fazer commit, push, deploy ou publicação sem autorização específica.
+
+Não corrigir código durante a investigação, não alterar contratos para fazer teste passar, não apagar evidência contraditória e não executar operações destrutivas sem autorização específica.
+
+Se o ambiente não puder ser isolado ou a operação não puder ser controlada: reduzir a intensidade, limitar à observação ou bloquear o experimento.
+
+### 18.7 Expansão Cross-Feature
+
+A expansão automática é permitida quando a evidência demonstra relação técnica: função compartilhada, serviço comum, documento persistido, contrato, estado, cálculo ou dependência real.
+
+Registrar:
+
+- funcionalidade de origem e funcionalidade alcançada;
+- dependência comprovada e evidência da relação;
+- motivo e hipótese de impacto;
+- verificações adicionais;
+- resultado e limitações.
+
+A expansão pode gerar nova expansão somente se os mesmos requisitos forem atendidos. Proximidade de diretório não é justificativa suficiente. A expansão nunca amplia autorização de ambiente ou de operação.
+
+### 18.8 Correlação de falhas
+
+Procurar causas compartilhadas quando vários sintomas apontarem para o mesmo mecanismo. Correlacionar achados, deduplicar relatos da mesma causa e testar generalização somente onde houver dependência demonstrada.
+
+Manter separados: defeito confirmado; sintoma relacionado ainda não confirmado; possível causa compartilhada; hipótese de propagação; recomendação de investigação adicional.
+
+Não multiplicar achados independentes quando houver uma causa única comprovada, mas registrar os impactos distintos.
+
+### 18.9 Limite de segurança
+
+O BugHunter pode identificar e documentar indícios de exposição, permissão inconsistente, validação ausente, dado sensível em logs, configuração insegura ou possível falha de isolamento, usando apenas evidência obtida legitimamente.
+
+Não realizar exploração ativa, bypass, tentativa de acesso, enumeração, escalada, exfiltração, manipulação de controles ou teste invasivo. Não acessar dados de outros usuários. Não simular ataque contra produção.
+
+Registrar indício, componente, evidência, impacto potencial qualificado, limitações e encaminhamento para avaliação especializada. Indício não equivale a vulnerabilidade confirmada.
+
+### 18.10 Estados da investigação
+
+- **CONFIRMADO:** defeito demonstrado por evidência suficiente.
+- **PROVÁVEL:** evidência forte, mas falta confirmação.
+- **HIPÓTESE:** possibilidade ainda não investigada suficientemente.
+- **NÃO REPRODUZIDO:** cenário executado sem reproduzir o comportamento.
+- **DESCARTADO:** evidência contradiz a hipótese.
+- **BLOQUEADO:** impedimento identificado.
+- **INCONCLUSIVO:** evidência ou cobertura insuficiente.
+
+Esses estados descrevem hipótese/investigação e não substituem severidade, confiança ou estado do teste (§12).
+
+### 18.11 Encerramento
+
+Uma investigação individual pode ser encerrada quando: alvo e escopo estão identificados; hipóteses relevantes foram avaliadas ou bloqueadas justificadamente; evidências foram registradas; achados classificados; dependências relevantes consideradas; cobertura e limitações explícitas; instrumentos temporários limpos ou com pendência formalmente bloqueada.
+
+Resultados de encerramento:
+
+- **CONCLUÍDA:** escopo investigado com evidência suficiente;
+- **CONCLUÍDA COM RESSALVAS:** escopo cumprido com limitações relevantes;
+- **INCONCLUSIVA:** evidência insuficiente;
+- **BLOQUEADA:** impedimento impediu avançar.
+
+Concluir a investigação não significa corrigir o defeito. Correção e validação independente pertencem a etapas posteriores.
+
+### 18.12 Integração com recursos especializados
+
+- A auditoria reconstrói e avalia o sistema.
+- O BugHunter aprofunda hipóteses e defeitos.
+- O C.O.D.E. fornece infraestrutura e rastreabilidade de QA.
+- E2E verifica fluxos observáveis.
+- Testes unitários verificam regras isoladas.
+- Testes de integração verificam contratos entre componentes.
+- A skill `performance` recebe suspeitas de desempenho (§17).
+- Acessibilidade e segurança especializadas recebem os achados pertinentes.
+
+BugHunter não substitui nem duplica essas responsabilidades.
+
+> **Regras transversais nos Módulos 1–5:** toda execução declara ambiente e natureza no manifesto (§0.1); testes temporários seguem o §18.6; achados usam a ficha e as classificações dos §§12–13; expansões entre módulos seguem o §15 e o §18.7; indícios de segurança seguem o §18.9; mocks e testes isolados não comprovam integração real; limitações de ambiente são registradas sem serem classificadas como defeito do produto; a auditoria diagnostica e recomenda, não implementa.
 
 ---
 
@@ -1523,15 +1696,19 @@ Natureza do achado: bug comprovado, problema identificado, melhoria, risco ou d�
 - Não converter `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause` ou `secondary` em `PASS`.
 - Manter Notion e GitHub coerentes, registrando divergências em vez de escolher silenciosamente uma das fontes.
 - Decisões que dependem de aprovação humana continuam humanas.
+- Implementação e revisão independente são etapas posteriores, fora do escopo de execução desta skill.
 
 ### Checklist de conclusão
 
+- [ ] Escopo, ambiente e commit identificados.
 - [ ] Funcionalidade compreendida e reproduzida.
 - [ ] Implementação existente procurada e comparada.
 - [ ] Problema reproduzido ou corretamente classificado como não comprovado.
+- [ ] Dependências e impactos avaliados.
 - [ ] Correção especificada com arquivo, causa raiz, resultado esperado e critérios de aceitação.
 - [ ] Testes pertinentes executados ou classificados como `BLOCKED`/`NOT RUN`.
 - [ ] Implementação e revisão independente encaminhadas (fora do escopo desta skill).
 - [ ] Evidências e limitações registradas.
+- [ ] Instrumentos temporários limpos ou pendência explicitada.
 - [ ] Documentação e Notion atualizados ou divergência registrada.
 - [ ] Nenhum estado não verificado foi convertido em aprovação.
