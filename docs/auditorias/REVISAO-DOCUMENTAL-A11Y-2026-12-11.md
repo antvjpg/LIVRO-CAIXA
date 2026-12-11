@@ -116,7 +116,7 @@ A B6 registra C01/C07/C08/C10/C14/C15/C16 "aprovados" em 10/12 "por delegação 
 
 ## 7. Consistência e integridade
 
-- Contagens vigentes derivadas de execução real: A11Y **251/251**; helpers/relatórios **45/45**.
+- Contagens **no recorte de abertura** (`df19bb01`): A11Y **251/251**; helpers/relatórios **45/45**. O HEAD evoluiu depois da abertura; a contagem atual está no registro B6 (266/266 após as correções de 11/12).
 - Divergências documentais explicitadas na matriz da §3, sem escolher o número mais favorável.
 - Fontes históricas preservadas; nenhuma removida.
 - O relatório não emite `PASS` contratual, não é aprovação independente e não é aceite humano.

@@ -473,7 +473,7 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 
 - As aprovações de 10/12 registradas como "por delegação explícita do proprietário" não têm, nas fontes documentais disponíveis, a mensagem ou registro literal da delegação. Até que o proprietário a apresente, devem ser lidas como **proposta técnica aprovada pelo assistente**, não como decisão humana definitiva. Nenhuma decisão Q1–Q12 é reaberta por esta ressalva.
 - Sessão local `qa-session.json` descartada pelo mecanismo existente (`discardSessionFile`): resultado `REMOVIDO`; arquivo ausente em 11/12/2026.
-- Contagem A11Y: **259/259** (snapshot datado; a fonte vigente continua sendo a última seção deste registro).
+- Contagem A11Y: **259/259** (snapshot datado daquele momento; a seção de revisão por subagentes, posterior, registra **266/266**).
 - Evidência operacional anterior (run `48840355049`): `qa-session.json: REMOVIDO` e `cleanup | firestore=OK | auth=OK`.
 
 ## Decisões do proprietário (11/12/2026) e compatibilidade com o código
@@ -498,7 +498,7 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 |---|---|---|---|
 | C03 | Manifesto em memória (símbolo não enumerável em `record.cjs`); `RECORD_FIELDS` fechado; nenhuma persistência. | Sim, por artefato separado. | Criar schema versionado + validador + gravador. Persistir como JSON separado no diretório da execução evita alterar o registro fechado. `versions.CHANGE_CLASSIFICATION.optional_field = additive` se um dia entrar no registro. |
 | C15 | `runDailyRetention` existe; sem agendador/storage reais. | Sim. | Nada a implementar sem infraestrutura. |
-| C07/C10 | Runtime grava em caminho escolhido pelo chamador (`--json-out`/`--md-out`); resumo axe do E2E é C5 e descartado; E2E publica só o relatório sanitizado. | Parcial. | Criar store por `runId` sob `e2e/.artifacts/a11y/<runId>/` (a retenção classifica como `DERIVADO-LOCAL`, 30d, se não houver subpasta `raw/` nem HTML/imagem). Referências cruzadas com SHA-256. Upload do diretório como artifact do GitHub não está mapeado no vocabulário C07/C10: **não implementado por suposição**. |
+| C07/C10 | Runtime grava em caminho escolhido pelo chamador (`--json-out`/`--md-out`); resumo axe do E2E é C5 e descartado; E2E publica só o relatório sanitizado. | Parcial. | Criar store por `runId` sob `e2e/.artifacts/a11y/<runId>/` (a retenção classifica como `DERIVADO-LOCAL`, 30d, se não houver subpasta `raw/` nem HTML/imagem). Referências cruzadas com SHA-256. Upload do diretório como artifact do GitHub não estava mapeado no vocabulário C07/C10. **Correção posterior (11/12/2026):** o proprietário autorizou o destino físico; o upload foi implementado em `7786bf2c` com caminho restrito ao diretório da execução, action pinada e retenção de 30 dias. Os 180 dias valem para a classe local `PROVENIENCIA`. |
 | P07 | Usa `axe-core` diretamente; `@axe-core/playwright` não instalado. | Sim. | Nenhuma. |
 | Revisão/aceite | Pendentes. | Não aplicável a código. | Processo humano. |
 
