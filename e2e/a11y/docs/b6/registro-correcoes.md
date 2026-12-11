@@ -322,3 +322,47 @@ Limitação: a prova é estática/testes; runtime A11Y/B7 continua `NOT RUN` e C
 - Interpretação: a falha é da suíte E2E do aplicativo, fora do escopo B6, e não foi introduzida por esta rodada; o mesmo par já apareceu na run anterior.
 - **C13 NÃO está concluída**: CI verde no HEAD é requisito e não foi obtido. Nenhum `PASS` contratual.
 - Próximo passo possível: corrigir os dois cenários E2E do app em tarefa separada e reexecutar o workflow; isso está fora da B6.
+
+## Reconciliação pós-revisão independente (10/12/2026)
+
+> Registros anteriores desta página são históricos. Esta seção descreve o estado vigente desta rodada corretiva e não concede `PASS` final, aprovação independente ou aceite humano.
+
+### Achados
+
+| Achado | Situação inicial reproduzida | Correção | Testes locais | Resultado |
+|---|---|---|---|---|
+| 01 — C05/C10 | `artifact-policy` aceitava JSON só por MIME/nome, sem validar conteúdo | Parse JSON + classificação recursiva + teto C2 + sanitização estrutural + limites; anexos recusados são removidos do relatório | `artifact-policy.test.cjs`: 9/9; `generate-report.test.cjs`: 2/2 | CORRIGIDO E VERIFICADO localmente |
+| 02 — C01/C07 | capability validada de forma pontual; `outputTypes` ausente; sanitização sem capability | `CAPABILITY_POLICIES.outputTypes`; `sanitizeForDestination` exige capability e deriva outputType; gate cruza capability/outputType; wildcard/ausente/desconhecida negados | A11Y completo: 221/221 | CORRIGIDO E VERIFICADO localmente |
+| 03 — C14 | aprovação de exceção não exigia parecer formal; validade expirada não era recusada na solicitação | Parecer imutável do revisor, exigido antes da aprovação; validação ISO e de expiração | `incident.test.cjs`: 8/8 | CORRIGIDO E VERIFICADO localmente |
+| 04 — C15 | havia plano de expiração, mas não executor de backup | `applyBackupRetention` com confirmação obrigatória, idempotência, falha explícita e `CLEANUP_WARNING` | `retention.test.cjs`: 13/13 | PARCIAL: executor implementado; agenda diária/armazenamento externo pendentes |
+| 05 — C16 | autorização não exigia `contractVersion`/`schemaVersion` do artefato | Vínculo obrigatório quando aplicável; ausência e divergência negam; audiência validada | `publication-gate.test.cjs`: 16/16 | CORRIGIDO E VERIFICADO localmente |
+| 06 — C08 | metadados allowlisted aceitavam strings livres | MIME em vocabulário fechado; schema no registry; limite de tamanho; rejeição de formatos inválidos | `evidence.test.cjs`: 12/12 | CORRIGIDO E VERIFICADO localmente |
+
+### Estado de C01–C16
+
+| Gate | Estado vigente |
+|---|---|
+| C01 | implementado e testado; revisão independente pendente |
+| C02 | parcial |
+| C03 | parcial: manifesto em memória |
+| C04 | parcial: testes estáticos/adversariais; runtime é B7 |
+| C05 | parcial |
+| C06 | parcial |
+| C07 | implementado no escopo aprovado; revisão independente pendente |
+| C08 | parcial |
+| C09 | parcial |
+| C10 | parcial |
+| C11 | parcial |
+| C12 | parcial |
+| C13 | satisfeita em `acfb9bbc` (run `48677377559`); esta rodada cria novo HEAD e exige nova execução |
+| C14 | parcial: máquina de exceção/incidente; integração com revogação de autorização pendente |
+| C15 | parcial: executor e limites; agenda diária e armazenamento externo pendentes |
+| C16 | parcial: vínculo de versões; histórico de invalidação/incidente pendente |
+
+### Evidências desta rodada
+
+Commits locais desta sessão: `ec1d6f6c`, `2fa2cbbc`, `ecd3c689`, `5a13b9b2`, `e0ab8066`, `f111b04e`.
+
+Execuções locais finais: A11Y **221/221**; helpers/relatórios **29/29**; segurança serial **95/95**; `code:syntax` OK. Execuções separadas, sem run integral única. Evidência de CI desta rodada será registrada no Notion após a execução.
+
+Runtime A11Y pertence à **B7** e permanece `NOT RUN` nesta fase.
