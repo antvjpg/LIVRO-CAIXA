@@ -14,6 +14,13 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
+/* Token seguro: começa com letra e só usa caracteres operacionais. */
+const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+
+function isSafeToken(value) {
+  return typeof value === 'string' && SAFE_TOKEN.test(value.trim());
+}
+
 function pseudonymizeRequestId(value) {
   if (!isNonEmptyString(value)) return null;
   if (emittedRequestIds.has(value)) return emittedRequestIds.get(value);
@@ -41,4 +48,4 @@ function pseudonymizeRequestIds(value) {
   return out;
 }
 
-module.exports = { isObject, isNonEmptyString, pseudonymizeRequestId, pseudonymizeRequestIds };
+module.exports = { isObject, isNonEmptyString, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds };

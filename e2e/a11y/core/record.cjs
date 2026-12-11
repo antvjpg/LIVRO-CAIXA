@@ -3,7 +3,7 @@
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { isObject, isNonEmptyString, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { isObject, isNonEmptyString, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
 const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
@@ -11,7 +11,6 @@ function opaqueReference(value) {
   return `ref:${crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 16)}`;
 }
 
-const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
 const MINIMIZATION = Symbol('a11y-minimization-manifest');
 const MINIMIZATION_ENTRIES = Object.freeze([
   Object.freeze({ field: 'target.url', action: 'reduced', reason: 'origin-and-path-only' }),
@@ -43,8 +42,7 @@ function getMinimizationManifest(record) {
 function tokenOrMask(value) {
   if (value === null || value === undefined) return value ?? null;
   if (typeof value !== 'string') return '[REDACTED]';
-  const v = value.trim();
-  return SAFE_TOKEN.test(v) ? v : '[REDACTED]';
+  return isSafeToken(value) ? value.trim() : '[REDACTED]';
 }
 
 /* Origin reduzida à origem pura: sem credenciais, path, query ou fragmento. */

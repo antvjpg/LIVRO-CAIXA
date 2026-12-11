@@ -4,8 +4,9 @@ Registro documental da relação objetiva de correções identificadas pela revi
 
 - **Base de referência:** `feat/code-accessibility` em `794bc28` (último commit publicado antes desta rodada).
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
-- **Decisões aprovadas:** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes — todas em 08/12/2026.
-- **Pendências de decisão:** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
+- **Decisões aprovadas (08/12/2026, registro histórico):** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes.
+- **Pendências de decisão (08/12/2026, registro histórico):** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
+- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (atualmente a de 11/12/2026, C15), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -392,3 +393,17 @@ Reutilização da infraestrutura existente (11/12/2026): antes de criar qualquer
 Correção adicional em `planBackupExpiry`: backup com `origemExpiradaEm` no futuro permanece `disponivel: true`; antes era marcado como indisponível antes da expiração da origem. Caso de teste adicionado.
 
 Ainda pendente para conclusão operacional da C15: evidência de execução diária contínua e de que a retenção de 14 dias dos artifacts atende integralmente à política no ambiente real. Nenhum agendador ou storage externo foi criado nesta rodada; a infraestrutura existente é a fonte de verdade. Runtime A11Y pertence à B7 e segue `NOT RUN`.
+
+## Conformidade documental e centralização de helpers (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` final, aprovação independente ou aceite humano.
+
+Achados da auditoria de conformidade do A11Y e correções:
+
+- `A11Y-01`: `e2e/a11y/docs/README.md` fixava "198 testes" como estado atual. Agora declara snapshot datado (222 após esta rodada) e aponta o registro como fonte vigente.
+- `A11Y-02`: o cabeçalho deste registro tratava decisões de 08/12 como estado atual. Agora marca essas linhas como históricas e aponta a seção vigente.
+- `A11Y-03`: lista de transições proibidas no README reescrita com rótulo explícito, sem `PASS` solto no fim.
+- `A11Y-04`: `SAFE_TOKEN`/`isSafeToken` centralizado em `core/shared.cjs`, consumido por `record.cjs`, `errors.cjs` e `publication-gate.cjs`; `request-contract.cjs` importa `isObject`/`isNonEmptyString` de `shared.cjs`.
+- `A11Y-05`: o digest do gate passou a usar serialização canônica (chaves ordenadas, ordem de array preservada) em vez de `JSON.stringify`; novo teste prova que a ordem de chaves não muda a decisão e que digest divergente continua negando.
+
+Validação local: A11Y **222/222**; helpers/relatórios **44/44**; `node --check` OK nos arquivos alterados. Runtime A11Y/B7 segue `NOT RUN`; nenhum `PASS` contratual.

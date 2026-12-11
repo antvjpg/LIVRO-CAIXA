@@ -9,6 +9,7 @@ const {
   PublicationError,
   evaluatePublication,
   isPublicationApproved,
+  canonicalStringify,
 } = require('../core/publication-gate.cjs');
 
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('../core/versions.cjs');
@@ -19,7 +20,7 @@ const reviewer = { id: 'reviewer-1', role: 'reviewer', opinion: 'approved', revi
 const owner = { id: 'owner-1', role: 'owner', decision: 'approved', decidedAt: '2026-12-08T12:10:00Z' };
 const artifact = { requestId: 'req_0123456789abcdefabcd' };
 const sanitized = sanitizeForDestination(artifact, { capability: 'collectAccessibility', purpose: 'record', destination, classification: 'C1', policyVersion });
-const artifactDigest = `sha256:${crypto.createHash('sha256').update(JSON.stringify(sanitized.value)).digest('hex')}`;
+const artifactDigest = `sha256:${crypto.createHash('sha256').update(canonicalStringify(sanitized.value)).digest('hex')}`;
 const authorization = {
   policyVersion,
   destination,
@@ -231,4 +232,31 @@ test('C07 capability and output type cannot be swapped after sanitization', () =
   const errorSanitized = sanitizeForDestination(artifact, { capability: 'collectAccessibility', purpose: 'error-summary', destination, classification: 'C1', policyVersion });
   const errorAuthorization = { ...authorization, purpose: 'error-summary' };
   assert.equal(isPublicationApproved(evaluatePublication({ ...base, purpose: 'error-summary', sanitized: errorSanitized, authorization: errorAuthorization })), true);
+});
+
+test('artifact digest is canonical: key order does not change the decision', () => {
+  const ordered = { experimental: true, requestId: 'req_0123456789abcdefabcd' };
+  const reordered = { requestId: 'req_0123456789abcdefabcd', experimental: true };
+  assert.notEqual(JSON.stringify(ordered), JSON.stringify(reordered));
+  assert.equal(canonicalStringify(ordered), canonicalStringify(reordered));
+
+  const sealed = sanitizeForDestination(ordered, { capability: 'collectAccessibility', purpose: 'record', destination, classification: 'C1', policyVersion });
+  const digest = `sha256:${crypto.createHash('sha256').update(canonicalStringify(sealed.value)).digest('hex')}`;
+  const approval = evaluatePublication({
+    ...base,
+    artifact: reordered,
+    sanitized: sealed,
+    authorization: { ...authorization, artifactDigest: digest },
+  });
+  assert.equal(approval.allowed, true);
+  assert.equal(isPublicationApproved(approval), true);
+
+  const wrongDigest = evaluatePublication({
+    ...base,
+    artifact: reordered,
+    sanitized: sealed,
+    authorization: { ...authorization, artifactDigest: `sha256:${'0'.repeat(64)}` },
+  });
+  assert.equal(wrongDigest.allowed, false);
+  assert.equal(wrongDigest.reason, 'authorization_artifact_mismatch');
 });

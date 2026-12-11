@@ -13,7 +13,7 @@
 
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { isObject, isNonEmptyString } = require('./shared.cjs');
+const { isObject, isNonEmptyString, isSafeToken } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { policyRegistryEntry, capabilityOutputType } = require('../../helpers/policy-vocabulary.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
@@ -36,8 +36,25 @@ function deny(reason) {
   return Object.freeze({ allowed: false, reason });
 }
 
+/* Serialização canônica: chaves de objeto ordenadas, para que a mesma
+   estrutura semântica produza o mesmo digest independente da ordem de inserção.
+   A ordem de arrays é preservada (é significativa). */
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (isObject(value)) {
+    const out = {};
+    for (const key of Object.keys(value).sort()) out[key] = canonicalize(value[key]);
+    return out;
+  }
+  return value;
+}
+
+function canonicalStringify(value) {
+  return JSON.stringify(canonicalize(value));
+}
+
 function digestOf(value) {
-  return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  return crypto.createHash('sha256').update(canonicalStringify(value)).digest('hex');
 }
 
 function validReviewer(reviewer) {
@@ -172,8 +189,7 @@ function evaluatePublication({
   if (!isNonEmptyString(purpose)) return deny('purpose_missing');
   if (!PURPOSES.includes(purpose)) return deny('purpose_unknown');
   if (!DESTINATIONS.includes(destination)) return deny('destination_unknown');
-  const SAFE_CAPABILITY = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
-  if (typeof capability !== 'string' || !SAFE_CAPABILITY.test(capability)) return deny('capability_invalid');
+  if (!isSafeToken(capability)) return deny('capability_invalid');
   if (sanitized.capability !== capability) return deny('capability_mismatch');
   const expectedOutputType = capabilityOutputType(capability, purpose);
   if (!expectedOutputType) return deny('output_type_not_allowed');
@@ -246,4 +262,4 @@ function isPublicationApproved(value) {
   return Boolean(isObject(value) && value.allowed === true && value[APPROVED] === true);
 }
 
-module.exports = { PUBLIC_CLASS, CLASSES, ROLES, PublicationError, evaluatePublication, isPublicationApproved };
+module.exports = { PUBLIC_CLASS, CLASSES, ROLES, PublicationError, evaluatePublication, isPublicationApproved, canonicalStringify };

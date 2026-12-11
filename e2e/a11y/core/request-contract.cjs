@@ -2,6 +2,7 @@
 
 const { SUPPORTED_CONTRACT_VERSIONS } = require('./versions.cjs');
 const { CAPABILITY_POLICIES } = require('../../helpers/policy-vocabulary.cjs');
+const { isObject, isNonEmptyString } = require('./shared.cjs');
 const RUN_ID_CI = /^\d+$/;
 const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const EXTENSION_NAMESPACE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
@@ -11,14 +12,6 @@ const TOP_LEVEL_FIELDS = [
   'contractVersion', 'requestId', 'execution', 'target', 'scenario', 'viewport',
   'profile', 'capability', 'configuration', 'theme', 'accessibilityScope', 'extensions',
 ];
-
-function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isNonEmptyString(value) {
-  return typeof value === 'string' && value.trim() !== '';
-}
 
 function isPositiveInteger(value) {
   return Number.isInteger(value) && value > 0;

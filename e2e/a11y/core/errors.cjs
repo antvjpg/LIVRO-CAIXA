@@ -9,10 +9,9 @@
  * em sucesso.
  */
 
-const { isObject, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { isObject, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
 const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
 
-const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
 const CAMPOS_DO_SCHEMA = new Set([
   'kind', 'name', 'code', 'message', 'requestId', 'operation', 'context',
   'originalCause', 'cause', 'secondary', 'stack',
@@ -20,8 +19,7 @@ const CAMPOS_DO_SCHEMA = new Set([
 
 function safeToken(value, fallback = null) {
   if (typeof value !== 'string') return fallback;
-  const v = value.trim();
-  return SAFE_TOKEN.test(v) ? v : fallback;
+  return isSafeToken(value) ? value.trim() : fallback;
 }
 
 /* Mantém apenas frames potencialmente úteis do próprio projeto, limitando
