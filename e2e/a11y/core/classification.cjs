@@ -426,6 +426,7 @@ module.exports = {
   CAPABILITY_POLICIES,
   ClassificationError,
   combine,
+  contentClass,
   classifyField,
   classifyValue,
   destinationDecision,

@@ -4,7 +4,7 @@
  *
  * Uso:
  *   node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
- *     [--tags wcag2a,wcag2aa] [--json-out caminho.json]
+ *     [--tags wcag2a,wcag2aa] [--json-out caminho.json] [--md-out caminho.md]
  *
  * Não roda no Termux (Playwright: Unsupported platform: android); a execução
  * real ocorre no CI ubuntu do workflow C.O.D.E. A11Y. Saída é estruturada e
@@ -16,15 +16,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { runAlpha02 } = require('../caller.cjs');
 const { createAxeAdapter, DEFAULT_TAGS } = require('../adapters/axe-adapter.cjs');
+const { renderA11yReport } = require('../core/render-report.cjs');
 
 function parseArgs(argv) {
-  const args = { url: null, tags: null, jsonOut: null };
+  const args = { url: null, tags: null, jsonOut: null, mdOut: null };
   for (let i = 0; i < argv.length; i += 1) {
     const item = argv[i];
     const next = argv[i + 1];
     if (item === '--url' && next) { args.url = next; i += 1; }
     else if (item === '--tags' && next) { args.tags = next.split(',').map((t) => t.trim()).filter(Boolean); i += 1; }
     else if (item === '--json-out' && next) { args.jsonOut = next; i += 1; }
+    else if (item === '--md-out' && next) { args.mdOut = next; i += 1; }
     else if (item === '--help' || item === '-h') { args.help = true; }
     else throw new Error(`argumento desconhecido: ${item}`);
   }
@@ -66,13 +68,18 @@ function resumo(result) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || !args.url) {
-    process.stdout.write('uso: node e2e/a11y/runtime/run-axe.cjs --url <http(s)://...> [--tags a,b] [--json-out arquivo]\n');
+    process.stdout.write('uso: node e2e/a11y/runtime/run-axe.cjs --url <http(s)://...> [--tags a,b] [--json-out arquivo] [--md-out arquivo]\n');
     return args.help ? 0 : 1;
   }
   const request = buildRequest(args.url, args.tags);
   const result = await runAlpha02(request, createAxeAdapter({ tags: args.tags || DEFAULT_TAGS }));
   const summary = resumo(result);
   process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
+  if (args.mdOut) {
+    const relatorio = renderA11yReport({ request, result });
+    fs.mkdirSync(path.dirname(path.resolve(args.mdOut)), { recursive: true });
+    fs.writeFileSync(args.mdOut, `${relatorio.markdown}\n`, { mode: 0o600 });
+  }
   if (args.jsonOut) {
     fs.mkdirSync(path.dirname(path.resolve(args.jsonOut)), { recursive: true });
     fs.writeFileSync(args.jsonOut, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600 });
