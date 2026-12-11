@@ -117,3 +117,22 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+/* C01/C07 de integração: o consumidor REAL da política central é o pipeline do
+   relatório (artifact-policy → sanitizeForDestination). Um segredo aninhado num
+   anexo precisa ser recusado pela política e nunca chegar ao derivado. */
+test('C01/C07: anexo com segredo é recusado pela política central e não sobrevive ao relatório', () => {
+  const canary = 'CANARY-C01-SECRET';
+  const tmp = prepararArvore(Buffer.from(JSON.stringify({ accessibility: { meta: { sessionToken: canary } } })).toString('base64'));
+  try {
+    const resultsPath = path.join(tmp, 'e2e', 'reports', 'results.json');
+    const r = spawnSync(process.execPath, [path.join(tmp, 'e2e', 'reports', 'generate-report.cjs')], { encoding: 'utf8' });
+    assert.equal(r.status, 0, String(r.stderr));
+    const after = fs.readFileSync(resultsPath, 'utf8');
+    assert.equal(after.includes(canary), false, 'segredo não pode sobreviver ao relatório derivado');
+    const parsed = JSON.parse(after);
+    assert.equal(parsed.suites[0].specs[0].tests[0].results[0].attachments.length, 0, 'anexo recusado deve ser removido');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
