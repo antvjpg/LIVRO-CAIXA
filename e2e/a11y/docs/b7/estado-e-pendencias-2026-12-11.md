@@ -49,3 +49,11 @@
 - Runtime no Termux é indisponível para Playwright; a execução real ocorre no CI ubuntu.
 - Medições de contraste no estado público com o overlay de login oculto apenas no diagnóstico.
 - Nenhum estado `BLOCKED`, `NOT RUN` ou parcial foi convertido em `PASS`.
+
+## 5. Atualização após reexecução (11/12/2026)
+
+- **E2E reexecutado:** run `48848782403` no commit `7f93aae4`: **success**.
+  - A falha de Investimentos da run `48845498958` **não se reproduziu**. Classificação: provável `FLAKY`; a causa não foi determinada e a falha não é declarada resolvida.
+  - Varredura axe das 9 abas autenticadas (`inicio`, `caixa`, `dashboard`, `pockets`, `cards`, `invest`, `goals`, `receivables`, `profile`): aprovada, sem violações graves/sérias.
+- **CI A11Y:** run `48848738978` no commit `7f93aae4`: aprovada.
+- **Pendente ainda:** causa raiz do teste de Investimentos; varredura das demais interações/estados dentro de cada aba; C03/C15; revisão independente; aceite humano.
