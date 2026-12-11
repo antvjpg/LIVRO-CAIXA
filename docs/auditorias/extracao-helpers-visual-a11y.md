@@ -1,3 +1,5 @@
+> **Recorte histórico:** este documento registra o estado na data original. Afirmações de que o adapter A11Y não existia foram superadas pelo runtime real em `e2e/a11y/adapters/axe-adapter.cjs`; o estado vigente está em `e2e/a11y/docs/b7/` e no registro da B6 no Notion. Conteúdo original preservado.
+
 # Extração dos helpers de infraestrutura visual para o A11Y
 
 Status: F1/F2 executadas em 2026-12-08; F3 (adapter A11Y) pendente.

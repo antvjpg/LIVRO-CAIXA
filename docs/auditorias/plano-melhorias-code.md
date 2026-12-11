@@ -1,3 +1,5 @@
+> **Recorte histórico:** este documento registra o estado na data original. Afirmações de que o adapter A11Y não existia foram superadas pelo runtime real em `e2e/a11y/adapters/axe-adapter.cjs`; o estado vigente está em `e2e/a11y/docs/b7/` e no registro da B6 no Notion. Conteúdo original preservado.
+
 # Melhorias do C.O.D.E. E2E
 
 **Data:** 2026-12-08  
