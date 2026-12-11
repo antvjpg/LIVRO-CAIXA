@@ -4,10 +4,10 @@
 
 > Fonte vigente de contagem e estado: `docs/b6/registro-correcoes.md` (seção mais recente). As contagens abaixo são snapshots datados e não substituem o registro.
 
-- Testes (snapshot de 11/12/2026): **222 testes Node, 222 pass, 0 fail** (`node --test e2e/a11y/tests/*.test.cjs`). `19/19`, `22/22`, `25/25`, `136/136`, `198/198` e `221/221` são snapshots históricos.
+- Testes (snapshot de 11/12/2026): **237 testes Node, 237 pass, 0 fail** (`node --test e2e/a11y/tests/*.test.cjs`). `19/19`, `22/22`, `25/25`, `136/136`, `198/198`, `221/221` e `222/222` são snapshots históricos.
 - B4 e B5 concluídas documentalmente com ressalvas; B6 em andamento documental, **não concluída**; B7 não iniciada.
 - Runtime axe/Playwright/Page/CDP/C4 `NÃO VERIFICADO`; `Alpha-03 NOT RUN`. Nenhum `PASS` contratual.
-- Módulos do Core: `core.cjs`, `request-contract.cjs`, `errors.cjs`, `shared.cjs`, `classification.cjs`, `ownership.cjs`, `cleanup.cjs`, `lifecycle.cjs`, `versions.cjs`, `record.cjs`, `publication-gate.cjs`, `evidence.cjs`, `field-levels.cjs`, `closure.cjs`; ferramenta em `tools/`.
+- Módulos do Core: `core.cjs`, `request-contract.cjs`, `errors.cjs`, `shared.cjs`, `classification.cjs`, `ownership.cjs`, `cleanup.cjs`, `lifecycle.cjs`, `versions.cjs`, `record.cjs`, `publication-gate.cjs`, `artifact-contract.cjs`, `authorization-ledger.cjs`, `evidence.cjs`, `field-levels.cjs`, `closure.cjs`; ferramenta em `tools/`.
 - Cancelamento lógico registrado; interrupção física não provada (`NOT VERIFIED` até a B7).
 
 Experimental C.O.D.E. Accessibility Audit module. Current scope is minimal Core + Caller + fake adapter + unit tests; no real axe-core/Playwright/CDP/Firebase integration. `e2e/accessibility` was renamed to `e2e/a11y`; `accessibility` output key is preserved. `.cjs` CommonJS under `e2e/package.json type=commonjs`; root `package.json type=module` unchanged.

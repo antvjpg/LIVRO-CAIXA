@@ -6,6 +6,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
 const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
+const { assertArtifactOfType } = require('./artifact-contract.cjs');
 
 function opaqueReference(value) {
   return `ref:${crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 16)}`;
@@ -153,6 +154,10 @@ function exportA11yRecord(record, gateInput = {}) {
     throw new PublicationError('publication_denied', 'publication denied: record_mismatch');
   }
   assertRecordShape(artifact);
+  if (gateInput.outputType !== undefined && gateInput.outputType !== 'a11y-record') {
+    throw new PublicationError('publication_denied', `publication denied: output_type_mismatch`);
+  }
+  assertArtifactOfType('a11y-record', artifact, { assertRecordShape });
   const approval = evaluatePublication({ ...gateInput, artifact });
   if (!isPublicationApproved(approval)) {
     throw new PublicationError('publication_denied', `publication denied: ${approval.reason || 'unknown'}`);
@@ -160,4 +165,4 @@ function exportA11yRecord(record, gateInput = {}) {
   return JSON.stringify(artifact);
 }
 
-module.exports = { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest };
+module.exports = { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest, assertRecordShape };

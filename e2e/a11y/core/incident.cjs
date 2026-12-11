@@ -142,6 +142,10 @@ function registerReview(exception, { reviewer, decision, at, reason } = {}) {
   });
 }
 
+function isExceptionExpired(exception, at) {
+  return !exception || Date.parse(exception.expiresAt) <= Date.parse(at);
+}
+
 function decideException(exception, { decision, actor, at, reason, rule, evidenceRef } = {}) {
   if (!exception || !EXCEPTION_STATUSES.includes(exception.status)) throw new IncidentError('invalid_exception', 'invalid exception');
   if (exception.status === 'rejected' || exception.status === 'conflict') {
@@ -151,6 +155,9 @@ function decideException(exception, { decision, actor, at, reason, rule, evidenc
   instant(at, 'at');
   if (decision === 'approved') {
     if (actor !== exception.approver) throw new IncidentError('not_approver', 'only the designated approver can approve');
+    /* Revalidação imediata antes da aprovação: a autorização pode ter vencido
+       entre a solicitação e a decisão. Expirada é definitivamente inválida. */
+    if (isExceptionExpired(exception, at)) throw new IncidentError('exception_expired', 'exception expired before the decision');
     if (!exception.review) throw new IncidentError('review_missing', 'approval requires a formal reviewer opinion');
     if (exception.review.decision !== 'approved') throw new IncidentError('review_not_approved', 'reviewer opinion is not favorable');
     if (Date.parse(exception.review.at) > Date.parse(at)) throw new IncidentError('review_after_decision', 'review must precede the owner decision');
@@ -179,4 +186,5 @@ module.exports = {
   requestException,
   registerReview,
   decideException,
+  isExceptionExpired,
 };

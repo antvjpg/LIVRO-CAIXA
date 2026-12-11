@@ -1,0 +1,155 @@
+'use strict';
+
+/* B6/C16 (11/12/2026) — ciclo de vida da autorização de publicação.
+ *
+ * O gate (publication-gate.cjs) valida o CONTEÚDO da autorização no momento
+ * do uso. Este ledger cobre o que o gate puro não pode representar: a
+ * autorização nasce, é revisada/aprovada, expira, é revogada e só pode ser
+ * consumida uma vez. A consulta ao estado atual acontece imediatamente antes
+ * da liberação e o consumo é atômico (síncrono, sem await entre checagem e
+ * marcação), impedindo reutilização (replay) e dupla aprovação concorrente.
+ *
+ * Reutiliza: isUtcInstant de core/shared.cjs e evaluatePublication/
+ * isPublicationApproved de publication-gate.cjs. Não duplica regras do gate.
+ */
+
+const { isObject, isNonEmptyString, isUtcInstant } = require('./shared.cjs');
+const { evaluatePublication, isPublicationApproved } = require('./publication-gate.cjs');
+
+const AUTHORIZATION_STATES = Object.freeze(['active', 'consumed', 'revoked', 'expired']);
+
+class AuthorizationLedgerError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'AuthorizationLedgerError';
+    this.code = code;
+  }
+}
+
+function requireInstant(at) {
+  if (!isUtcInstant(at)) throw new AuthorizationLedgerError('invalid_at', 'at must be an ISO instant');
+}
+
+function requireId(id) {
+  if (!isNonEmptyString(id) || id.length > 120) throw new AuthorizationLedgerError('invalid_id', 'authorization id must be a non-empty string');
+}
+
+/* Um ledger por processo; estado em memória, nunca persistido. */
+function createAuthorizationLedger() {
+  const entries = new Map();
+
+  function view(entry, at) {
+    const expired = entry.state === 'active' && Date.parse(entry.expiresAt) <= Date.parse(at);
+    return Object.freeze({ ...entry, state: expired ? 'expired' : entry.state, effectiveState: expired ? 'expired' : entry.state });
+  }
+
+  function issue({
+    id, capability, purpose, classification, destination, policyVersion,
+    artifactDigest, contractVersion = null, schemaVersion = null, expiresAt, incidentRef = null, at,
+  } = {}) {
+    requireId(id);
+    requireInstant(at);
+    requireInstant(expiresAt);
+    if (Date.parse(expiresAt) <= Date.parse(at)) throw new AuthorizationLedgerError('expired_at_issue', 'authorization must expire after issuance');
+    if (entries.has(id)) throw new AuthorizationLedgerError('duplicate_authorization', `authorization already exists: ${id}`);
+    for (const [field, value] of Object.entries({ capability, purpose, classification, destination, policyVersion, artifactDigest })) {
+      if (!isNonEmptyString(value)) throw new AuthorizationLedgerError('invalid_field', `${field} is required`);
+    }
+    const entry = {
+      id,
+      state: 'active',
+      capability,
+      purpose,
+      classification,
+      destination,
+      policyVersion,
+      artifactDigest,
+      contractVersion: contractVersion || null,
+      schemaVersion: schemaVersion || null,
+      incidentRef: incidentRef || null,
+      issuedAt: at,
+      expiresAt,
+      consumedAt: null,
+      revokedAt: null,
+      revokeReason: null,
+    };
+    entries.set(id, entry);
+    return view(entry, at);
+  }
+
+  function get(id) {
+    requireId(id);
+    const entry = entries.get(id);
+    return entry ? Object.freeze({ ...entry }) : null;
+  }
+
+  function revoke(id, { at, reason } = {}) {
+    requireId(id);
+    requireInstant(at);
+    if (!isNonEmptyString(reason)) throw new AuthorizationLedgerError('missing_reason', 'revocation requires a reason');
+    const entry = entries.get(id);
+    if (!entry) throw new AuthorizationLedgerError('unknown_authorization', `unknown authorization: ${id}`);
+    if (entry.state === 'consumed') throw new AuthorizationLedgerError('already_consumed', 'consumed authorization cannot be revoked retroactively');
+    if (entry.state === 'revoked') return Object.freeze({ ...entry });
+    entries.set(id, { ...entry, state: 'revoked', revokedAt: at, revokeReason: reason });
+    return Object.freeze({ ...entries.get(id) });
+  }
+
+  function revokeByIncident(incidentRef, { at, reason } = {}) {
+    if (!isNonEmptyString(incidentRef)) throw new AuthorizationLedgerError('invalid_incident', 'incidentRef is required');
+    const revoked = [];
+    for (const entry of entries.values()) {
+      if (entry.incidentRef === incidentRef && entry.state === 'active') {
+        revoked.push(revoke(entry.id, { at, reason }));
+      }
+    }
+    return Object.freeze(revoked);
+  }
+
+  /* Somente leitura: o gate consulta o estado ATUAL antes de liberar. */
+  function check(id, { at, artifactDigest } = {}) {
+    requireId(id);
+    requireInstant(at);
+    const entry = entries.get(id);
+    if (!entry) return Object.freeze({ ok: false, reason: 'unknown_authorization' });
+    const current = view(entry, at);
+    if (current.effectiveState === 'revoked') return Object.freeze({ ok: false, reason: 'authorization_revoked' });
+    if (current.effectiveState === 'consumed') return Object.freeze({ ok: false, reason: 'authorization_replayed' });
+    if (current.effectiveState === 'expired') return Object.freeze({ ok: false, reason: 'authorization_expired' });
+    if (artifactDigest !== undefined && entry.artifactDigest !== artifactDigest) {
+      return Object.freeze({ ok: false, reason: 'authorization_artifact_mismatch' });
+    }
+    return Object.freeze({ ok: true, reason: null });
+  }
+
+  /* Consumo atômico: checa e marca sem qualquer ponto de suspensão. */
+  function consume(id, { at, artifactDigest } = {}) {
+    const status = check(id, { at, artifactDigest });
+    if (!status.ok) throw new AuthorizationLedgerError(status.reason, `authorization cannot be consumed: ${status.reason}`);
+    const entry = entries.get(id);
+    entries.set(id, { ...entry, state: 'consumed', consumedAt: at });
+    return Object.freeze({ ...entries.get(id) });
+  }
+
+  /* Integração com o gate: consulta o ledger, avalia o gate puro e só então
+     consome. Nenhuma liberação ocorre se o gate negar. */
+  function authorizePublication({ authorizationId, gateInput, at } = {}) {
+    requireInstant(at);
+    const pre = check(authorizationId, { at, artifactDigest: gateInput && gateInput.authorization && gateInput.authorization.artifactDigest });
+    if (!pre.ok) return Object.freeze({ allowed: false, reason: pre.reason, approval: null });
+    const approval = evaluatePublication({ ...gateInput, now: Date.parse(at) });
+    if (!isPublicationApproved(approval)) {
+      return Object.freeze({ allowed: false, reason: approval.reason || 'not_approved', approval });
+    }
+    consume(authorizationId, { at, artifactDigest: gateInput.authorization.artifactDigest });
+    return Object.freeze({ allowed: true, reason: null, approval });
+  }
+
+  return Object.freeze({ issue, get, revoke, revokeByIncident, check, consume, authorizePublication });
+}
+
+module.exports = {
+  AUTHORIZATION_STATES,
+  AuthorizationLedgerError,
+  createAuthorizationLedger,
+};

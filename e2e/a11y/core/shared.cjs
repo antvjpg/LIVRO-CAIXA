@@ -21,6 +21,25 @@ function isSafeToken(value) {
   return typeof value === 'string' && SAFE_TOKEN.test(value.trim());
 }
 
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const OPAQUE_REF = /^ref:[0-9a-f]{16}$/;
+const UTC_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/* Instante ISO aceito no contrato de evidência: data UTC ou com offset. */
+function isUtcInstant(value) {
+  return isNonEmptyString(value)
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    && !Number.isNaN(Date.parse(value));
+}
+
+/* Classificação semântica de um valor de campo: nunca inventa um tipo. */
+function valueKind(value) {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  if (typeof value === 'object') return 'object';
+  return typeof value;
+}
+
 function pseudonymizeRequestId(value) {
   if (!isNonEmptyString(value)) return null;
   if (emittedRequestIds.has(value)) return emittedRequestIds.get(value);
@@ -48,4 +67,8 @@ function pseudonymizeRequestIds(value) {
   return out;
 }
 
-module.exports = { isObject, isNonEmptyString, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds };
+module.exports = {
+  isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind,
+  SHA256_HEX, OPAQUE_REF, UTC_DAY,
+  pseudonymizeRequestId, pseudonymizeRequestIds,
+};

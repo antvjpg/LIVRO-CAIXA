@@ -407,3 +407,14 @@ Achados da auditoria de conformidade do A11Y e correções:
 - `A11Y-05`: o digest do gate passou a usar serialização canônica (chaves ordenadas, ordem de array preservada) em vez de `JSON.stringify`; novo teste prova que a ordem de chaves não muda a decisão e que digest divergente continua negando.
 
 Validação local: A11Y **222/222**; helpers/relatórios **44/44**; `node --check` OK nos arquivos alterados. Runtime A11Y/B7 segue `NOT RUN`; nenhum `PASS` contratual.
+
+## Schemas por outputType, ciclo de vida da autorização e CI dedicada (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` final, aprovação independente ou aceite humano.
+
+- `C05/C10`: novo `core/artifact-contract.cjs` fecha o schema semântico por `outputType` por composição: `a11y-record` delega ao contrato canônico do registro; `error-summary`, `evidence-manifest` e `derived-report` têm campos, tipos, enums, limites e objetos aninhados validados; campo desconhecido, tipo inválido ou enum fora do contrato é recusado. `assertOutputTypeFor` vincula `outputType` à capability/finalidade da política aprovada. `exportA11yRecord` aplica o contrato antes do gate.
+- `C14/Q12`: `decideException()` revalida `expiresAt` imediatamente antes da aprovação; exceção vencida entre pedido e decisão é definitivamente inválida e não pode ser reativada.
+- `C16`: novo `core/authorization-ledger.cjs` registra o ciclo de vida da autorização (emissão, expiração, revogação, incidente) e consome o gate puro com verificação imediatamente antes do uso e marcação atômica (sem `await` entre checagem e consumo), impedindo replay e dupla aprovação. O gate aceita `now` injetável (default `Date.now()`), permitindo revalidação determinística no instante da decisão.
+- `C13`: novo workflow dedicado `.github/workflows/a11y.yml` (sem browser, sem segredos, sem dependências externas) executa `node --check` dos `.cjs` do A11Y, a suíte de contrato A11Y e a camada de helpers/relatórios. O workflow C.O.D.E. E2E permanece inalterado.
+
+Validação local: A11Y **237/237**; helpers/relatórios **44/44**; `node --check` OK. Runtime A11Y/B7 segue `NOT RUN`; nenhum `PASS` contratual.

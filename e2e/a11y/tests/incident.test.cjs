@@ -10,6 +10,7 @@ const {
   requestException,
   registerReview,
   decideException,
+  isExceptionExpired,
 } = require('../core/incident.cjs');
 
 const AT = '2026-12-10T12:00:00Z';
@@ -95,6 +96,18 @@ test('C14 exception requires distinct requester, reviewer and approver', () => {
 test('C14 exception rejects invalid or expired validity at request time', () => {
   assert.throws(() => requestException(exceptionBase({ expiresAt: '10/12/2026' })), (error) => error.code === 'invalid_expiresAt');
   assert.throws(() => requestException(exceptionBase({ expiresAt: '2026-12-09T12:00:00Z' })), (error) => error.code === 'exception_expired');
+});
+
+test('C14 exception expiring between request and approval is definitively invalid', () => {
+  const exception = requestException(exceptionBase({ expiresAt: '2026-12-10T12:05:00Z' }));
+  const reviewed = registerReview(exception, { reviewer: 'bia', decision: 'approved', at: AT });
+  assert.equal(isExceptionExpired(reviewed, '2026-12-10T12:04:59Z'), false);
+  assert.equal(isExceptionExpired(reviewed, '2026-12-10T12:05:00Z'), true);
+  const deny = (at) => decideException(reviewed, { decision: 'approved', actor: 'caio', at, evidenceRef: 'ev:2' });
+  assert.throws(() => deny('2026-12-10T12:05:00Z'), (error) => error.code === 'exception_expired');
+  assert.throws(() => deny('2026-12-10T12:30:00Z'), (error) => error.code === 'exception_expired');
+  assert.equal(reviewed.status, 'requested');
+  assert.equal(decideException(reviewed, { decision: 'approved', actor: 'caio', at: '2026-12-10T12:04:00Z', evidenceRef: 'ev:2' }).status, 'approved');
 });
 
 test('C14 reviewer opinion is formal, immutable and required before approval', () => {

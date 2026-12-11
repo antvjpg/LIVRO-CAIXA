@@ -85,7 +85,7 @@ function isConflict(value) {
 
 function authorizationProblem(authorization, {
   destination, policyVersion, capability, purpose, classification, artifactDigest,
-  contractVersion, schemaVersion, audience,
+  contractVersion, schemaVersion, audience, now = Date.now(),
 } = {}) {
   if (!isObject(authorization)) return 'not_authorized';
   if (authorization.policyVersion !== policyVersion || authorization.destination !== destination) return 'not_authorized';
@@ -100,7 +100,7 @@ function authorizationProblem(authorization, {
   if (isNonEmptyString(authorization.revokedAt)) return 'authorization_revoked';
   if (isNonEmptyString(authorization.incidentRef)) return 'authorization_incident';
   if (!isNonEmptyString(authorization.expiresAt) || Number.isNaN(Date.parse(authorization.expiresAt))) return 'authorization_expiry_missing';
-  if (Date.parse(authorization.expiresAt) <= Date.now()) return 'authorization_expired';
+  if (Date.parse(authorization.expiresAt) <= Number(now)) return 'authorization_expired';
   if (isObject(authorization.reviewer) && isRejected(authorization.reviewer.opinion)) return 'reviewer_rejected';
   if (isObject(authorization.reviewer) && isConflict(authorization.reviewer.opinion)) return 'conflict';
   if (!validReviewer(authorization.reviewer)) return 'reviewer_missing';
@@ -163,6 +163,7 @@ function evaluatePublication({
   contractVersion,
   schemaVersion,
   capability,
+  now = Date.now(),
 } = {}) {
   if (!CLASSES.includes(classification)) {
     throw new PublicationError('invalid_classification', `unknown classification: ${String(classification)}`);
@@ -230,6 +231,7 @@ function evaluatePublication({
     contractVersion,
     schemaVersion,
     audience: isObject(artifact) ? artifact.audience : undefined,
+    now,
   });
   if (problema) return deny(problema);
 
