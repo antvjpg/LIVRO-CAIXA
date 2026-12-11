@@ -162,6 +162,162 @@ function filterRestorable(entradas, { agora = Date.now(), expirados = [] } = {})
   return Object.freeze({ restauraveis: Object.freeze(restauraveis), bloqueados: Object.freeze(bloqueados) });
 }
 
+function mensagemErro(error) {
+  if (error === undefined || error === null) return 'erro sem mensagem';
+  return String(error && error.message ? error.message : error);
+}
+
+function utcDay(agora) {
+  let timestamp;
+  if (typeof agora === 'number' && Number.isFinite(agora)) timestamp = agora;
+  else if (typeof agora === 'string' && agora.trim()) timestamp = Date.parse(agora);
+  if (timestamp === undefined || !Number.isFinite(timestamp)) throw new Error('agora must be a valid timestamp');
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function storageExternoValido(storage) {
+  return Boolean(
+    storage &&
+    typeof storage.listBackups === 'function' &&
+    typeof storage.removeBackup === 'function'
+  );
+}
+
+/* C15: ponto de entrada para agenda diária externa. Não persiste estado:
+ * idempotência decorre da exclusão verificada. `day` é informativo. */
+function runDailyRetention({
+  agora = Date.now(),
+  raizes = [],
+  storage = null,
+  ignorar = OPERATIONAL_STATE_FILES,
+  dryRun = false,
+} = {}) {
+  let day;
+  try {
+    day = utcDay(agora);
+  } catch (error) {
+    return Object.freeze({
+      policyVersion: RETENTION_POLICY_VERSION,
+      day: null,
+      executedAt: null,
+      executionStatus: 'rejected',
+      operationError: mensagemErro(error),
+      retention: Object.freeze([]),
+      limits: null,
+      backupRetention: null,
+      warnings: Object.freeze([]),
+      cleanupState: 'CLEANUP_WARNING',
+    });
+  }
+
+  const raizesValidas = Array.isArray(raizes) && raizes.length > 0 &&
+    raizes.every((raiz) => typeof raiz === 'string' && raiz.length > 0);
+  if (!raizesValidas) {
+    return Object.freeze({
+      policyVersion: RETENTION_POLICY_VERSION,
+      day,
+      executedAt: new Date(agora).toISOString(),
+      executionStatus: 'rejected',
+      operationError: 'raizes-invalidas',
+      retention: Object.freeze([]),
+      limits: null,
+      backupRetention: null,
+      warnings: Object.freeze([]),
+      cleanupState: 'CLEANUP_WARNING',
+    });
+  }
+
+  for (const raiz of raizes) {
+    let st;
+    try {
+      st = fs.statSync(raiz);
+    } catch {
+      st = null;
+    }
+    if (!st || !st.isDirectory()) {
+      return Object.freeze({
+        policyVersion: RETENTION_POLICY_VERSION,
+        day,
+        executedAt: new Date(agora).toISOString(),
+        executionStatus: 'rejected',
+        operationError: 'raiz-inexistente-ou-nao-diretorio',
+        retention: Object.freeze([]),
+        limits: null,
+        backupRetention: null,
+        warnings: Object.freeze([]),
+        cleanupState: 'CLEANUP_WARNING',
+      });
+    }
+  }
+
+  const avisos = [];
+  const retention = [];
+  let falhas = 0;
+  for (const raiz of raizes) {
+    const r = applyRetention(raiz, { agora, dryRun, ignorar });
+    retention.push(Object.freeze({ raiz, ...r }));
+    if (!r.ok) {
+      falhas += r.falhas.length;
+      avisos.push(`retencao: falhas em ${raiz}`);
+    }
+  }
+
+  let arquivos = [];
+  try {
+    arquivos = raizes.flatMap((raiz) => listarArquivos(raiz));
+  } catch (error) {
+    falhas += 1;
+    avisos.push(`retencao: falha ao listar: ${mensagemErro(error)}`);
+  }
+  const limites = checkRetentionLimits(arquivos);
+  if (!limites.ok) avisos.push('retencao: limite de retenção excedido');
+
+  let backupRetention = null;
+  let storageFalhou = false;
+  if (!storageExternoValido(storage)) {
+    avisos.push('backup: armazenamento externo indisponível');
+  } else {
+    let backups;
+    try {
+      backups = storage.listBackups();
+    } catch (error) {
+      backups = null;
+      avisos.push(`backup: listagem falhou: ${mensagemErro(error)}`);
+      storageFalhou = true;
+    }
+    if (!storageFalhou && !Array.isArray(backups)) {
+      avisos.push('backup: listagem não retornou uma lista');
+      storageFalhou = true;
+    }
+    if (!storageFalhou) {
+      backupRetention = applyBackupRetention(backups, { agora, dryRun, remove: storage.removeBackup });
+      if (!backupRetention.ok) {
+        falhas += backupRetention.falhas.length;
+        avisos.push('backup: falhas no descarte');
+      }
+    }
+  }
+
+  const executionStatus = falhas || storageFalhou
+    ? 'failed'
+    : dryRun || !backupRetention || !limites.ok
+      ? 'incomplete'
+      : 'completed';
+
+  return Object.freeze({
+    policyVersion: RETENTION_POLICY_VERSION,
+    day,
+    executedAt: new Date(agora).toISOString(),
+    executionStatus,
+    operationError: null,
+    retention: Object.freeze(retention),
+    limits: limites,
+    backupRetention,
+    warnings: Object.freeze(avisos),
+    cleanupState: avisos.length ? 'CLEANUP_WARNING' : 'SEM_AVISOS',
+  });
+}
+
 /* Nunca lança: relatório com `ok` e falhas explícitas; o chamador decide
  * transformar falha em CLEANUP_WARNING. */
 function applyRetention(raiz, { agora = Date.now(), retencao = RETENCAO_MS, dryRun = false, ignorar = [] } = {}) {
@@ -204,18 +360,31 @@ module.exports = {
   applyBackupRetention,
   filterRestorable,
   applyRetention,
+  utcDay,
+  storageExternoValido,
+  runDailyRetention,
 };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
   const dryRun = !args.includes('--apply');
   const raizes = args.filter((a) => !a.startsWith('--'));
-  for (const raiz of raizes.length ? raizes : ['e2e/.artifacts', 'e2e/reports']) {
-    const r = applyRetention(raiz, { dryRun, ignorar: OPERATIONAL_STATE_FILES });
-    console.log(
-      `[retencao] ${raiz}: examinados=${r.examinados} expirados=${r.expirados} apagados=${r.apagados} ` +
-      `bytes=${r.bytesLiberados} falhas=${r.falhas.length}${dryRun ? ' (dry-run)' : ''}`
-    );
-    for (const f of r.falhas) console.warn(`[retencao] falha: ${f}`);
+  const destinos = raizes.length ? raizes : ['e2e/.artifacts', 'e2e/reports'];
+  if (args.includes('--daily')) {
+    const relatorio = runDailyRetention({
+      raizes: destinos.map((raiz) => path.resolve(raiz)),
+      dryRun,
+    });
+    console.log(JSON.stringify(relatorio, null, 2));
+    if (relatorio.executionStatus === 'failed') process.exitCode = 1;
+  } else {
+    for (const raiz of destinos) {
+      const r = applyRetention(raiz, { dryRun, ignorar: OPERATIONAL_STATE_FILES });
+      console.log(
+        `[retencao] ${raiz}: examinados=${r.examinados} expirados=${r.expirados} apagados=${r.apagados} ` +
+        `bytes=${r.bytesLiberados} falhas=${r.falhas.length}${dryRun ? ' (dry-run)' : ''}`
+      );
+      for (const f of r.falhas) console.warn(`[retencao] falha: ${f}`);
+    }
   }
 }

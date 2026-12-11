@@ -21,6 +21,9 @@ const {
   classeDoCaminho,
   planRetention,
   applyRetention,
+  utcDay,
+  storageExternoValido,
+  runDailyRetention,
 } = require('./retention.cjs');
 
 const AGORA = Date.parse('2026-12-08T12:00:00Z');
@@ -228,4 +231,241 @@ test('C15 restauração não reintroduz backup expirado', () => {
   const filtro = filterRestorable([{ caminho: 'backup/a', classe: 'BACKUP', modificadoEm: AGORA - 40 * DIA_MS }], { agora: AGORA });
   assert.deepEqual(filtro.restauraveis, []);
   assert.equal(filtro.bloqueados[0].motivo, 'prazo');
+});
+
+test('C15 agenda diária usa chave UTC estável e rejeita timestamp inválido', () => {
+  assert.equal(utcDay(Date.parse('2026-12-08T23:59:00Z')), '2026-12-08');
+  assert.equal(utcDay(Date.parse('2026-12-09T00:01:00Z')), '2026-12-09');
+  assert.equal(utcDay(Date.parse('2026-12-08T20:00:00-03:00')), '2026-12-08');
+  assert.throws(() => utcDay('não-data'));
+});
+
+test('C15 storage externo é fail-closed', () => {
+  assert.equal(storageExternoValido(null), false);
+  assert.equal(storageExternoValido({ listBackups: () => [] }), false);
+  assert.equal(storageExternoValido({ removeBackup: () => true }), false);
+  assert.equal(storageExternoValido({ listBackups: () => [], removeBackup: () => true }), true);
+});
+
+test('C15 executor diário aceita entradas inválidas sem virar sucesso', () => {
+  const invalido = runDailyRetention({ agora: 'não-data', raizes: ['x'] });
+  assert.equal(invalido.executionStatus, 'rejected');
+  assert.equal(invalido.cleanupState, 'CLEANUP_WARNING');
+  assert.notEqual(invalido.executionStatus, 'PASS');
+
+  const semRaizes = runDailyRetention({ agora: AGORA, raizes: [] });
+  assert.equal(semRaizes.executionStatus, 'rejected');
+  assert.equal(semRaizes.operationError, 'raizes-invalidas');
+});
+
+function prepararRaizDiaria() {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-daily-'));
+  const velho = path.join(raiz, 'derivado', 'velho.txt');
+  const novo = path.join(raiz, 'derivado', 'novo.txt');
+  fs.mkdirSync(path.dirname(velho), { recursive: true });
+  fs.writeFileSync(velho, 'velho');
+  fs.writeFileSync(novo, 'novo');
+  const antigo = new Date(AGORA - 40 * DIA_MS);
+  fs.utimesSync(velho, antigo, antigo);
+  return { raiz, velho, novo };
+}
+
+function storageExterno() {
+  const store = new Map([
+    ['backup-expirado', true],
+    ['backup-valido', true],
+  ]);
+  const metadata = {
+    'backup-expirado': AGORA - 31 * DIA_MS,
+    'backup-valido': AGORA - DIA_MS,
+  };
+  return {
+    store,
+    listBackups: () => [...store.keys()].map((caminho) => ({ caminho, origemExpiradaEm: metadata[caminho] })),
+    removeBackup: (item) => {
+      if (!store.has(item.caminho)) return false;
+      store.delete(item.caminho);
+      return true;
+    },
+  };
+}
+
+test('C15 executor diário expira local ebackup externo com verificação', () => {
+  const { raiz, velho, novo } = prepararRaizDiaria();
+  const storage = storageExterno();
+  try {
+    const r = runDailyRetention({ agora: AGORA, raizes: [raiz], storage });
+    assert.equal(r.day, '2026-12-08');
+    assert.equal(r.executionStatus, 'completed');
+    assert.equal(r.cleanupState, 'SEM_AVISOS');
+    assert.notEqual(r.executionStatus, 'PASS');
+    assert.equal(r.retention[0].apagados, 1);
+    assert.equal(fs.existsSync(velho), false);
+    assert.equal(fs.existsSync(novo), true);
+    assert.deepEqual(r.backupRetention.resultados.map((x) => x.resultado), ['removido', 'preservado']);
+    assert.equal(storage.store.has('backup-expirado'), false);
+    assert.equal(storage.store.has('backup-valido'), true);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15 executor diário é idempotente no mesmo dia', () => {
+  const { raiz } = prepararRaizDiaria();
+  const storage = storageExterno();
+  try {
+    const primeiro = runDailyRetention({ agora: AGORA, raizes: [raiz], storage });
+    const segundo = runDailyRetention({ agora: AGORA, raizes: [raiz], storage });
+    assert.equal(segundo.day, primeiro.day);
+    assert.equal(segundo.retention[0].apagados, 0);
+    assert.equal(segundo.retention[0].expirados, 0);
+    assert.deepEqual(segundo.backupRetention.resultados.map((x) => x.resultado), ['preservado']);
+    assert.equal(segundo.executionStatus, 'completed');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15 sem storage externo permanece incomplete com CLEANUP_WARNING', () => {
+  const { raiz, velho } = prepararRaizDiaria();
+  try {
+    const r = runDailyRetention({ agora: AGORA, raizes: [raiz] });
+    assert.equal(r.executionStatus, 'incomplete');
+    assert.equal(r.cleanupState, 'CLEANUP_WARNING');
+    assert.equal(r.backupRetention, null);
+    assert.equal(r.warnings.some((w) => w.includes('armazenamento externo indisponível')), true);
+    assert.equal(fs.existsSync(velho), false);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15 dry-run não apaga e não conclui', () => {
+  const { raiz, velho } = prepararRaizDiaria();
+  const storage = storageExterno();
+  try {
+    const r = runDailyRetention({ agora: AGORA, raizes: [raiz], storage, dryRun: true });
+    assert.equal(r.executionStatus, 'incomplete');
+    assert.equal(r.retention[0].apagados, 0);
+    assert.equal(fs.existsSync(velho), true);
+    assert.deepEqual(r.backupRetention.resultados.map((x) => x.resultado), ['planejado', 'preservado']);
+    assert.equal(storage.store.has('backup-expirado'), true);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15 falha de listagem ou descarte externo vira failed', () => {
+  const { raiz } = prepararRaizDiaria();
+  try {
+    const listagem = runDailyRetention({
+      agora: AGORA,
+      raizes: [raiz],
+      storage: { listBackups: () => { throw new Error('storage offline'); }, removeBackup: () => true },
+    });
+    assert.equal(listagem.executionStatus, 'failed');
+    assert.equal(listagem.cleanupState, 'CLEANUP_WARNING');
+    assert.equal(listagem.backupRetention, null);
+
+    const descarte = runDailyRetention({
+      agora: AGORA,
+      raizes: [raiz],
+      storage: {
+        listBackups: () => [{ caminho: 'backup-expirado', origemExpiradaEm: AGORA - 31 * DIA_MS }],
+        removeBackup: () => false,
+      },
+    });
+    assert.equal(descarte.executionStatus, 'failed');
+    assert.equal(descarte.backupRetention.ok, false);
+    assert.equal(descarte.backupRetention.state, 'CLEANUP_WARNING');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15 limite excedido impede conclusão mesmo sem falha de exclusão', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-limite-'));
+  try {
+    fs.writeFileSync(path.join(raiz, 'grande.bin'), Buffer.alloc(MAX_ARTIFACT_BYTES + 1));
+    const r = runDailyRetention({ agora: AGORA, raizes: [raiz], storage: storageExterno() });
+    assert.equal(r.executionStatus, 'incomplete');
+    assert.equal(r.cleanupState, 'CLEANUP_WARNING');
+    assert.equal(r.limits.ok, false);
+    assert.notEqual(r.executionStatus, 'PASS');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A1 raiz inexistente é rejeitada, nunca concluída', () => {
+  const r = runDailyRetention({
+    agora: AGORA,
+    raizes: [path.join(os.tmpdir(), `nao-existe-c15-${Date.now()}`)],
+    storage: storageExterno(),
+  });
+  assert.equal(r.executionStatus, 'rejected');
+  assert.equal(r.operationError, 'raiz-inexistente-ou-nao-diretorio');
+  assert.equal(r.cleanupState, 'CLEANUP_WARNING');
+  assert.equal(r.limits, null);
+  assert.notEqual(r.executionStatus, 'PASS');
+});
+
+test('C15-A2 falha de listagem é relatada sem lançar stack trace', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-acesso-'));
+  try {
+    fs.chmodSync(raiz, 0);
+    const r = runDailyRetention({ agora: AGORA, raizes: [raiz], storage: storageExterno() });
+    assert.equal(r.executionStatus, 'failed');
+    assert.equal(r.cleanupState, 'CLEANUP_WARNING');
+    assert.equal(r.warnings.some((w) => w.includes('falha ao listar')), true);
+  } finally {
+    fs.chmodSync(raiz, 0o700);
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A3 utcDay recusa null, boolean e vazio', () => {
+  for (const valor of [null, false, true, '', '   ']) {
+    assert.throws(() => utcDay(valor));
+  }
+  assert.equal(utcDay('2026-12-08T20:00:00-03:00'), '2026-12-08');
+  const r = runDailyRetention({ agora: null, raizes: ['x'] });
+  assert.equal(r.executionStatus, 'rejected');
+  assert.equal(r.limits, null);
+});
+
+test('C15-A5 e A6 contrato de rejected é uniforme e erro sem message é legível', () => {
+  const invalido = runDailyRetention({ agora: AGORA, raizes: [] });
+  assert.equal('limits' in invalido, true);
+  assert.equal(invalido.limits, null);
+
+  const { raiz } = prepararRaizDiaria();
+  try {
+    const r = runDailyRetention({
+      agora: AGORA,
+      raizes: [raiz],
+      storage: { listBackups: () => { throw 'falha sem message'; }, removeBackup: () => true },
+    });
+    assert.equal(r.executionStatus, 'failed');
+    assert.equal(r.warnings.some((w) => w.includes('falha sem message')), true);
+    assert.equal(r.warnings.some((w) => w.includes('undefined')), false);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A6 erro undefined não produz a string undefined', () => {
+  const { raiz } = prepararRaizDiaria();
+  try {
+    const r = runDailyRetention({
+      agora: AGORA,
+      raizes: [raiz],
+      storage: { listBackups: () => { throw undefined; }, removeBackup: () => true },
+    });
+    assert.equal(r.executionStatus, 'failed');
+    assert.equal(r.warnings.some((w) => w.includes('erro sem mensagem')), true);
+    assert.equal(r.warnings.some((w) => w.includes('undefined')), false);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
 });

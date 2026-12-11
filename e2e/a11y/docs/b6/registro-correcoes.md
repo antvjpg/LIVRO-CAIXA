@@ -354,9 +354,9 @@ Limitação: a prova é estática/testes; runtime A11Y/B7 continua `NOT RUN` e C
 | C10 | parcial |
 | C11 | parcial |
 | C12 | parcial |
-| C13 | satisfeita em `acfb9bbc` (run `48677377559`); esta rodada cria novo HEAD e exige nova execução |
+| C13 | satisfeita em `acfb9bbc` (run `48677377559`) e no HEAD `b4078087` (run `48687683030`); próximo HEAD exige nova execução |
 | C14 | parcial: máquina de exceção/incidente; integração com revogação de autorização pendente |
-| C15 | parcial: executor e limites; agenda diária e armazenamento externo pendentes |
+| C15 | parcial: executor, limites, agenda e contrato de storage prontos; agendador real e storage externo pendentes |
 | C16 | parcial: vínculo de versões; histórico de invalidação/incidente pendente |
 
 ### Evidências desta rodada
@@ -366,3 +366,25 @@ Commits locais desta sessão: `ec1d6f6c`, `2fa2cbbc`, `ecd3c689`, `5a13b9b2`, `e
 Execuções locais finais: A11Y **221/221**; helpers/relatórios **29/29**; segurança serial **95/95**; `code:syntax` OK. Execuções separadas, sem run integral única. Evidência de CI desta rodada será registrada no Notion após a execução.
 
 Runtime A11Y pertence à **B7** e permanece `NOT RUN` nesta fase.
+
+## C15 — ponto de entrada diário (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` final, aprovação independente ou aceite humano.
+
+Implementado em `e2e/helpers/retention.cjs`:
+
+- `utcDay(agora)` produz a chave UTC do dia; timestamp inválido é recusado.
+- `storageExternoValido(storage)` exige `listBackups()` e `removeBackup()`; ausência ou interface parcial falha fechado.
+- `runDailyRetention({ agora, raizes, storage, ignorar, dryRun })` executa retenção local, verifica limites e aplica `applyBackupRetention` ao storage injetado. Não persiste estado nem cria novo schema: a idempotência decorre da exclusão verificada. `day` é apenas a chave UTC informativa do relatório; a execução não a utiliza para autorizar ou bloquear reaplicação.
+- `executionStatus` usa somente `completed`, `incomplete`, `failed` ou `rejected`. `incomplete` quando há dry-run, storage ausente ou limite excedido; `failed` quando há falha de listagem/descarte; `rejected` para entradas inválidas. `cleanupState` é `CLEANUP_WARNING` quando há aviso. Nenhum resultado é `PASS` contratual.
+- CLI `node e2e/helpers/retention.cjs --daily [--apply]` imprime o relatório JSON; `executionStatus: failed` define `exitCode 1`. Sem `--apply` nada é apagado.
+
+O teardown por execução (`global-teardown.cjs`) permanece como caminho separado; não foi duplicado nem substituído.
+
+Auditoria técnica independente (somente leitura) encontrou seis pontos, todos tratados nesta seção: A1 raiz inexistente virava `completed` (agora `rejected`); A2 `listarArquivos` lançava em `EACCES` (agora aviso + `failed`); A3 `utcDay(null/false)` aceitava 1970-01-01 (agora recusado); A4 descrição imprecisa da idempotência (texto corrigido); A5 retornos `rejected` sem `limits` (agora `limits: null`); A6 erro sem `message` virava `"undefined"` (agora mensagem legível).
+
+Segunda auditoria verificou A1–A5 como corrigidos e apontou um residual de A6 (`throw undefined` produzia a string `"undefined"`) e um comentário desatualizado sobre a chave do dia; ambos corrigidos, com caso de teste adicional.
+
+Validação local: `retention.test.cjs` **27/27**; helpers/relatórios **43/43**; A11Y **221/221**; segurança serial **95/95**; `code:syntax` OK. CLI `--daily` em modo dry-run reportou `executionStatus: incomplete` e `CLEANUP_WARNING` — coerente com a ausência de storage externo neste ambiente.
+
+Ainda pendente para conclusão operacional da C15: agendador externo real (cron/workflow agendado), storage externo real com `listBackups`/`removeBackup`, e evidência de execução diária contínua. Estes itens dependem de infraestrutura e permanecem `BLOCKED`; o código fornece o contrato, não a infraestrutura.
