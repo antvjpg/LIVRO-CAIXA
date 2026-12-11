@@ -50,7 +50,12 @@ test('C1 content requires valid authorization for the approved local purpose', (
 });
 
 test('approval carries the Q9 trail', () => {
-  const { trail } = evaluatePublication({ ...base, contractVersion: CONTRACT_VERSION, schemaVersion: SCHEMA_VERSION });
+  const { trail } = evaluatePublication({
+    ...base,
+    contractVersion: CONTRACT_VERSION,
+    schemaVersion: SCHEMA_VERSION,
+    authorization: { ...authorization, contractVersion: CONTRACT_VERSION, schemaVersion: SCHEMA_VERSION },
+  });
   assert.match(trail.artifactId, /^artifact:/);
   assert.match(trail.artifactDigest, /^sha256:[0-9a-f]{64}$/);
   assert.equal(trail.classification, 'C1');
@@ -192,6 +197,25 @@ test('C16 authorization is bound to artifact, capability, purpose, class and val
   ];
   for (const [patch, reason] of cases) {
     const result = evaluatePublication({ ...base, authorization: { ...authorization, ...patch } });
+    assert.equal(result.allowed, false, JSON.stringify(patch));
+    assert.equal(result.reason, reason, JSON.stringify(patch));
+  }
+});
+
+test('C16 authorization binds contract and schema versions when applicable', () => {
+  const versions = { contractVersion: CONTRACT_VERSION, schemaVersion: SCHEMA_VERSION };
+  const bound = { ...authorization, ...versions };
+  const approval = evaluatePublication({ ...base, ...versions, authorization: bound });
+  assert.equal(isPublicationApproved(approval), true);
+
+  const cases = [
+    [{ contractVersion: '9.9.9' }, 'authorization_contract_mismatch'],
+    [{ contractVersion: undefined }, 'authorization_contract_mismatch'],
+    [{ schemaVersion: 'a11y-result/999' }, 'authorization_schema_mismatch'],
+    [{ schemaVersion: undefined }, 'authorization_schema_mismatch'],
+  ];
+  for (const [patch, reason] of cases) {
+    const result = evaluatePublication({ ...base, ...versions, authorization: { ...bound, ...patch } });
     assert.equal(result.allowed, false, JSON.stringify(patch));
     assert.equal(result.reason, reason, JSON.stringify(patch));
   }

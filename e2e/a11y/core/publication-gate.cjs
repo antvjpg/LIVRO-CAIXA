@@ -67,7 +67,8 @@ function isConflict(value) {
 }
 
 function authorizationProblem(authorization, {
-  destination, policyVersion, capability, purpose, classification, artifactDigest, schemaVersion,
+  destination, policyVersion, capability, purpose, classification, artifactDigest,
+  contractVersion, schemaVersion, audience,
 } = {}) {
   if (!isObject(authorization)) return 'not_authorized';
   if (authorization.policyVersion !== policyVersion || authorization.destination !== destination) return 'not_authorized';
@@ -75,8 +76,10 @@ function authorizationProblem(authorization, {
   if (authorization.purpose !== purpose) return 'authorization_purpose_mismatch';
   if (authorization.classification !== classification) return 'authorization_classification_mismatch';
   if (authorization.artifactDigest !== artifactDigest) return 'authorization_artifact_mismatch';
-  if (schemaVersion != null && authorization.schemaVersion !== undefined && authorization.schemaVersion !== schemaVersion) return 'authorization_schema_mismatch';
+  if (contractVersion != null && contractVersion !== '' && authorization.contractVersion !== contractVersion) return 'authorization_contract_mismatch';
+  if (schemaVersion != null && schemaVersion !== '' && authorization.schemaVersion !== schemaVersion) return 'authorization_schema_mismatch';
   if (authorization.audience !== undefined && !isNonEmptyString(authorization.audience)) return 'authorization_audience_invalid';
+  if (audience !== undefined && authorization.audience !== audience) return 'authorization_audience_mismatch';
   if (isNonEmptyString(authorization.revokedAt)) return 'authorization_revoked';
   if (isNonEmptyString(authorization.incidentRef)) return 'authorization_incident';
   if (!isNonEmptyString(authorization.expiresAt) || Number.isNaN(Date.parse(authorization.expiresAt))) return 'authorization_expiry_missing';
@@ -203,7 +206,9 @@ function evaluatePublication({
     purpose,
     classification,
     artifactDigest: `sha256:${artifactDigest}`,
+    contractVersion,
     schemaVersion,
+    audience: isObject(artifact) ? artifact.audience : undefined,
   });
   if (problema) return deny(problema);
 
