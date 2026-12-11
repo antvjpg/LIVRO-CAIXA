@@ -520,3 +520,12 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - Registro com atribuição: é uma declaração do proprietário, não uma conclusão do agente.
 - A revisão independente por terceiro **permanece pendente** e não foi dispensada por esta declaração.
 - Permanecem bloqueados: C15 operacional (infraestrutura externa) e C03 (decisão de schema já registrada, implementação parcial).
+
+## Revisão por subagentes aceita pelo proprietário (11/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual.
+
+- O proprietário aceitou subagentes como revisão independente (11/12/2026). Duas revisões read-only do intervalo `df19bb01..HEAD` foram executadas: código (**APROVADA COM RESSALVAS**) e documentação (**PARCIAL**). São subagentes do OpenCode, não terceiros externos; a aceitação é do proprietário.
+- **Corrigido nesta rodada:** liberação falsa de ownership quando o launch falha (nenhum registro é fabricado); segundo erro de `close` composto em vez de descartado; o manifesto do store agora registra `executionStatus`, `operationError`, `cleanupError` e `CLEANUP_WARNING`; documentação de ownership, gate, multiaba e C15 reconciliada.
+- **Registrado para decisão (não alterado):** contraste nos demais temas claros (layout, outra branch); `Core` pode retornar `completed` com `accessibility: null` sem erro (ambiguidade pré-existente de contrato); referência resumo→manifesto sem hash (circular por natureza); atribuição de contagem histórica a commit posterior.
+- Contagem vigente: **266/266** (o registro anterior citava 259 como snapshot daquele momento).

@@ -24,7 +24,7 @@
 
 1. Storage externo real que implemente `listBackups`/`removeBackup` com credencial e acesso controlados.
 2. Agendador real (fora do agente) que invoque `runDailyRetention` diariamente.
-3. Acesso ao histórico de artifacts do GitHub para conferir os 14 dias atuais contra os prazos Q8.
+3. Acesso ao histórico de artifacts do GitHub para conferir os prazos atuais (14 dias em code-e2e/c4-r26; 30 dias no A11Y) contra os prazos Q8.
 4. Evidência de execução: sucesso, falha, repetição e tratamento de `CLEANUP_WARNING`.
 
 Nada disso pode ser simulado. Sem esses itens, C15 continua `BLOQUEADA`.
@@ -33,7 +33,7 @@ Nada disso pode ser simulado. Sem esses itens, C15 continua `BLOQUEADA`.
 
 1. **Ensaio (dry-run):** `node e2e/helpers/retention.cjs --daily` (sem `--apply`). Nada é apagado.
 2. **Conferência:** `executionStatus` deve ser `completed`; `incomplete` indica storage ausente ou limite excedido; `failed` indica erro de listagem/descarte; `rejected` indica entrada inválida.
-3. **Aplicação:** `node e2e/helpers/retention.cjs --daily --apply`. Exige storage válido.
+3. **Aplicação:** `node e2e/helpers/retention.cjs --daily --apply`. O CLI não recebe storage: a exclusão local prossegue e o resultado volta `incomplete` com `CLEANUP_WARNING` quando não há storage externo; com storage injetado programaticamente, os backups são aplicados.
 4. **Verificação:** conferir `warnings`, `backupRetention`, `limits` e a ausência dos itens expirados.
 5. **Registro:** guardar a saída JSON no diretório de proveniência da execução, sem conteúdo de backup.
 

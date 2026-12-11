@@ -37,7 +37,7 @@
 | Pendência | Motivo / dependência |
 |---|---|
 | Reexecutar o E2E no HEAD atual e classificar a falha de Investimentos | Pode ser flaky ou regressão; sem conclusão até nova execução |
-| B7: varrer as demais abas autenticadas | Hoje só a Início autenticada é coberta |
+| B7: varrer estados internos de cada aba | As 9 abas principais são percorridas pelo spec versionado (run 48885289513 aprovada); interações/estados internos e demais páginas seguem não cobertos |
 | B7: manter runtime e gate de violações | Infra pronta no workflow A11Y |
 | C03: persistência do manifesto | Exige decisão do proprietário sobre schema persistido |
 | C15: retenção operacional | Agendador e storage externos reais não existem no ambiente |

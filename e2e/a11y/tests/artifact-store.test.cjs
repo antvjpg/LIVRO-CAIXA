@@ -122,3 +122,22 @@ test('B7 storage is deterministic and refuses unsafe runIds', async () => {
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
+
+test('B7 stored manifest keeps the execution state', async () => {
+  const base = tmpBase();
+  try {
+    const request = validRequest({ requestId: 'store-fail' });
+    const result = await runCore(request, createFakeAdapter({ accessibility: null, operationError: { name: 'collectFailed', code: 'collect_failed', message: 'x' } }));
+    result.cleanupWarning = 'CLEANUP_WARNING';
+    result.cleanupError = { name: 'CleanupError', code: 'close_failed', message: 'close' };
+    const record = toA11yRecord(request, result);
+    const out = storeRunArtifacts({ baseDir: base, runId: RUN_ID, record, result });
+    const manifest = JSON.parse(fs.readFileSync(out.manifestPath, 'utf8'));
+    assert.equal(manifest.execution.executionStatus, 'failed');
+    assert.deepEqual(manifest.execution.operationError, { name: 'collectFailed', code: 'collect_failed' });
+    assert.equal(manifest.execution.cleanupWarning, 'CLEANUP_WARNING');
+    assert.equal(manifest.execution.cleanupError.code, 'close_failed');
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});

@@ -4,7 +4,7 @@ Incremento inicial de 11/12/2026. Não concede `PASS` contratual, aprovação in
 
 ## Escopo deste incremento
 
-- Adaptador real `adapters/axe-adapter.cjs`: axe-core + Chromium via Playwright, dono do ciclo de vida de Browser/BrowserContext/Page (fecha sempre).
+- Adaptador real `adapters/axe-adapter.cjs`: axe-core, recebe uma Page emprestada; o runner (`runtime/axe-runner.cjs`) é dono do ciclo de vida de Browser/BrowserContext/Page e o libera com registro de ownership/cleanup.
 - Executor `runtime/run-axe.cjs`: monta um request válido do B5, chama o Caller/Core reais e imprime resumo estruturado.
 - Job `Runtime A11Y (axe + Chromium)` no workflow `.github/workflows/a11y.yml`.
 - Testes puros do mapeamento em `tests/axe-adapter.test.cjs`.
@@ -15,7 +15,7 @@ Incremento inicial de 11/12/2026. Não concede `PASS` contratual, aprovação in
 - Violações e incompletos são preservados como achados brutos; nenhum estado é normalizado.
 - Saída minimizada: apenas id de regra, impacto e contagem. Nenhum HTML, texto de nó ou seletor sai do adaptador.
 - `executionStatus` continua `completed|incomplete|failed|rejected`; o executor sai 0 somente com `completed`.
-- C10: o JSON de runtime não é publicado como artefato; fica no runner (`$RUNNER_TEMP`, modo 0600).
+- C10: o diretório da execução (`e2e/.artifacts/a11y/<runId>/`) é publicado como artifact do GitHub com retenção de 30 dias; o JSON do registro também pode ir para `$RUNNER_TEMP` (modo 0600). Nenhum dado bruto é publicado.
 
 ## Como executar
 
@@ -55,9 +55,9 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 
 - **Implementação:** `e2e/livro-caixa/smoke/a11y-runtime.spec.js` reutiliza a sessão QA efêmera do fluxo E2E existente (conta criada pela UI, sem GitHub Secrets, excluída no teardown) e o axe-core já declarado.
 - **Minimização:** o resultado é reduzido dentro do navegador; somente id de regra, impacto e contagem saem da página.
-- **Gate:** falha em violações `serious`/`critical`; ausência de violações não é aprovação.
+- **Gate:** falha em qualquer violação; ausência de violações não é aprovação.
 - **Evidência real:** `C.O.D.E. E2E` run `48840355049` no commit `53dd70cb`: `success`; o spec aparece no `results.json` e no relatório sanitizado publicado.
-- **Limites:** cobre a aba Início autenticada; as demais abas não foram varridas. Os 5 itens de contraste seguem `incomplete` (inspeção visual manual indisponível no Termux).
+- **Limites:** a versão versionada percorre as 9 abas principais; o run 48885289513 passou sem violações. Estados/interações internos e demais páginas seguem não cobertos. Os 5 itens de contraste seguem `incomplete` (inspeção visual manual indisponível no Termux).
 
 ## Contraste verificado por amostragem de pixels (11/12/2026)
 

@@ -92,12 +92,19 @@ function buildManifest(record, summarySha) {
   const entradas = (getMinimizationManifest(record) || [])
     .map((entry) => ({ field: String(entry.field), action: String(entry.action), reason: String(entry.reason) }))
     .sort((a, b) => (a.field === b.field ? a.action.localeCompare(b.action) : a.field.localeCompare(b.field)));
+  const token = (v) => (isSafeToken(v) ? v.trim() : 'unknown');
   return {
     schemaVersion: MANIFEST_SCHEMA,
     contractVersion: record.contractVersion,
     recordSchemaVersion: record.schemaVersion,
     requestId: record.requestId,
     entries: entradas,
+    execution: {
+      executionStatus: record.executionStatus,
+      operationError: record.operationError ? { name: token(record.operationError.name), code: token(record.operationError.code) } : null,
+      cleanupError: record.cleanupError ? { name: token(record.cleanupError.name), code: token(record.cleanupError.code) } : null,
+      cleanupWarning: (record.warnings || []).some((w) => String(w).includes('CLEANUP_WARNING')) ? 'CLEANUP_WARNING' : null,
+    },
     references: { axeSummary: { file: SUMMARY_REL, sha256: summarySha } },
   };
 }

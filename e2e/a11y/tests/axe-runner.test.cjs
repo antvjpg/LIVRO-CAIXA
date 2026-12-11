@@ -100,3 +100,11 @@ test('B7 runtime evidence is the validated B5 record, not the raw Core result', 
   assert.deepEqual(record.provenance, { source: 'axe-core' });
   assert.equal(Object.prototype.hasOwnProperty.call(record, 'accessibility'), true);
 });
+
+test('B7 runner does not fabricate an ownership release when launch fails', async () => {
+  const engine = { async launch() { throw new Error('launch failed'); } };
+  const out = await runAxe({ url: URL_OK, browserType: engine });
+  assert.match(out.error.message, /launch failed/);
+  assert.equal(out.ownership, null);
+  assert.equal(out.cleanup, null);
+});

@@ -63,3 +63,7 @@ resulta em 5,70 sobre `#f7f5ef`.
 
 Preencher a partir de execução real (CI ou CDP local). Sem execução, registrar
 `NÃO VERIFICADO` com o motivo.
+
+## 6. Hipótese pendente: contraste nos demais temas claros
+
+A correção de contraste foi medida no tema claro 1. Cálculo estático (mesma fórmula WCAG) sugere reprovação em outros temas claros: `.dashboard-period` ≈4,03 no tema 4; `.goals-v2-intro` ≈3,71 no tema 3; `#dashFilterShell .dash-filter-range` ≈4,43/4,24/4,47 nos temas 3/4/5. **Não medido em navegador** — hipótese a confirmar com axe em cada tema. Correção em outra branch.

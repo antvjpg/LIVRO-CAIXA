@@ -46,8 +46,8 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
   const engine = browserType || require('@playwright/test').chromium;
   const resource = 'browser:a11y-runtime';
-  const ownership = createOwnership({ resource, owner: OWNER });
-  let cleanup = createCleanup({ resource, owner: OWNER, required: true });
+  let ownership = null;
+  let cleanup = null;
   let browser = null;
   let context = null;
   let result = null;
@@ -55,6 +55,8 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
 
   try {
     browser = await engine.launch({ headless: true, ...launch });
+    ownership = createOwnership({ resource, owner: OWNER });
+    cleanup = createCleanup({ resource, owner: OWNER, required: true });
     context = await browser.newContext({ viewport: request.viewport, serviceWorkers: 'block' });
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
@@ -71,6 +73,9 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     error = caught;
   }
 
+  /* Sem Browser criado (falha de launch) não há recurso a liberar: nenhum
+     registro de release é fabricado. */
+  if (browser === null) return Object.freeze({ request, result, error, ownership, cleanup });
   cleanup = recordAttempt(cleanup);
   try {
     let closeError = null;
@@ -78,7 +83,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
       try { await context.close(); } catch (caught) { closeError = caught; }
     }
     if (browser) {
-      try { await browser.close(); } catch (caught) { closeError = closeError || caught; }
+      try { await browser.close(); } catch (caught) { closeError = closeError ? new Error(closeError.message + '; ' + caught.message) : caught; }
     }
     if (closeError) throw closeError;
     const releasedOwnership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
