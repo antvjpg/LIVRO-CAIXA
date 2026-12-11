@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
+const { sanitizeText, sanitizeValue, isSensitiveKey } = require('../../helpers/sanitize.cjs');
 const { DESTINATIONS, DESTINATION_POLICY } = require('../../helpers/policy-vocabulary.cjs');
 
 test('sanitizeValue redacts sensitive keys and keeps benign structure', () => {
@@ -245,4 +245,15 @@ test('C07 capability, output type and approved limits are bound to the sealed re
   assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), destination: 'export' }).reason, 'capability_destination_not_allowed');
   assert.equal(sanitizeForDestination({ a: 1 }, policy('C3')).reason, 'capability_classification_exceeded');
   assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), outputType: 'error-summary' }).reason, 'output_type_mismatch');
+});
+
+test('C11 sensitive-key contract is centralized and case/format aware', () => {
+  for (const key of ['password', 'idToken', 'access_token', 'refreshToken', 'clientSecret', 'apiKey', 'api_key', 'Authorization', 'cookie', 'session', 'private_key', 'credential']) {
+    assert.equal(isSensitiveKey(key), true, key);
+  }
+  for (const key of ['label', 'amount', 'title', 'requestId', 'classification', 'destination']) {
+    assert.equal(isSensitiveKey(key), false, key);
+  }
+  assert.equal(isSensitiveKey('SENHA'), true);
+  assert.equal(isSensitiveKey(42), false);
 });

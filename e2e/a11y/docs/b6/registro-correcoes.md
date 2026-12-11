@@ -442,3 +442,17 @@ Evidência de CI desta rodada: workflow `C.O.D.E. A11Y` (`.github/workflows/a11y
 - **Evidência real:** run `48827734200` (`workflow_dispatch`, HEAD `5cff20fd`, `success`); artefato `code-e2e-report-48827734200-1` baixado e inspecionado: exatamente 2 arquivos, sem JWT/chave Google/Bearer/chave privada; 24 e-mails no JSON e 1 no MD, todos mascarados.
 - **Commits:** `0e94661f` (relatório A11Y minimizado), `5cff20fd` (publicação E2E restrita).
 - **Limitações:** a inspeção é da amostra publicada nesta run; conteúdo autenticado e demais páginas seguem cobertos apenas pela suíte E2E existente.
+
+## Etapa 3.5 — auditoria transversal C02/C04/C06/C08/C09/C11/C12 (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` contratual.
+
+- `C02` **PARCIAL** — pseudonimização HMAC por processo aplicada em Core/erros/registro e coberta por testes; não há prova de cobertura de todos os identificadores possíveis.
+- `C04` **PARCIAL** — `sanitizeText`/`sanitizeValue` adversariais + fuzz determinístico (100 seeds); prova universal de formatos/codificações é inviável por teste.
+- `C06` **PARCIAL** — console-watch sanitiza mensagens/URLs e re-sanitiza no anexo; headers e corpos de resposta não são capturados por decisão de minimização; integração real depende de runtime.
+- `C08` **PARCIAL** — metadados allowlisted, IDs opacos e digest sha256 testados; sem produtor/consumidor de produção além dos testes.
+- `C09` **PARCIAL** — permissão 0600 verificada, symlink recusado, descarte verificado e testado; integração de teardown real não exercitada neste ambiente.
+- `C11` **PARCIAL** — contrato central `isSensitiveKey` agora com teste direto (chaves sensíveis, caso/formato e benignas); falsos negativos em texto livre não podem ser provados universalmente.
+- `C12` **PARCIAL** — `teardownArtifacts` com retenção, limites, avisos e teste integrado; execução real do teardown e falhas parciais no fluxo completo permanecem não verificadas.
+- Nenhuma lacuna de código executável nova foi confirmada nesta etapa além do contrato C11 testado; as demais dependem de runtime externo, prova universal impossível ou decisão humana.
+- Testes: A11Y **250/250**; `code:syntax` OK.
