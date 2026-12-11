@@ -399,8 +399,8 @@ test('cleanup: apaga só livrocaixa/{uid-qa} e exclui a conta só com idToken pr
     }
 
     assert.equal(summary.createdByCode, true);
-    assert.equal(summary.firestoreCleanup, 'PASS');
-    assert.equal(summary.authCleanup, 'PASS');
+    assert.equal(summary.firestoreCleanup, 'OK');
+    assert.equal(summary.authCleanup, 'OK');
     assert.equal(summary.severity, null);
 
     /* nenhum segredo em logs nem no resumo (que vira relatório) */
@@ -449,7 +449,7 @@ test('cleanup: conta preexistente é limpa no Firestore mas NUNCA excluída', as
   });
   try {
     const summary = await runCleanup();
-    assert.equal(summary.firestoreCleanup, 'PASS');
+    assert.equal(summary.firestoreCleanup, 'OK');
     assert.equal(summary.authCleanup, 'SKIP-PREEXISTENTE');
     assert.equal(summary.severity, null);
     assert.equal(

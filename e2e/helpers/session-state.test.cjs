@@ -43,7 +43,7 @@ test('secureSessionFile reports missing paths and refuses directories/symlinks',
 test('discardSessionFile reports absence, verified discard and failure', () => {
   const { dir, file } = tempFile();
   try {
-    assert.equal(discardSessionFile(file), 'PASS');
+    assert.equal(discardSessionFile(file), 'REMOVIDO');
     assert.equal(fs.existsSync(file), false);
     assert.equal(discardSessionFile(file), 'AUSENTE');
     assert.equal(discardSessionFile(dir), 'FALHA');

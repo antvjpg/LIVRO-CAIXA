@@ -83,7 +83,7 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 
 - `B6-C07`: `target.url` agora rejeita query/fragmento (`target_url_has_query_or_fragment`); `configuration.values` já aplicava limite de 200 caracteres, profundidade 4, 20 chaves, rejeição de chave sensível e de URL com query/fragmento.
 - `B6-C11`: `isSensitiveKey()` exportado pelo contrato central (`sanitize.cjs`) e consumido por `identity.scrub` (mantendo `key` isolado como campo de identidade).
-- `B6-C09`/`B6-C12`: `global-teardown.cjs` descarta `qa-session.json` ao final com verificação (`PASS`/`AUSENTE`/`FALHA`) e registra `CLEANUP_WARNING` em falha. Retenção de traces/screenshots/relatórios permanece pendente.
+- `B6-C09`/`B6-C12`: `global-teardown.cjs` descarta `qa-session.json` ao final com verificação (`REMOVIDO`/`AUSENTE`/`FALHA`) e registra `CLEANUP_WARNING` em falha. Retenção de traces/screenshots/relatórios permanece pendente.
 - `B6-C08`, `B6-C10`, `B6-C15`: sem alteração nesta rodada — dependem de política de retenção (Q8) e do modelo de artefatos em runtime.
 - Testes locais: 308 no total (A11Y 163, segurança 95, CDP 30, scripts 19, relatórios 1), todos passando. O descarte da sessão no teardown foi validado por inspeção e `node --check`, sem teste dedicado; runtime segue `NOT RUN`.
 

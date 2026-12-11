@@ -96,7 +96,7 @@ async function runCleanup({ log = () => {} } = {}) {
     /* --- camada 1: Firestore (escopo exato livrocaixa/{uid}) --- */
     try {
       const r = await rest.resetWithSession(session);
-      summary.firestoreCleanup = 'PASS';
+      summary.firestoreCleanup = 'OK';
       summary.deletedDocs = r.deleted;
       log(`[C.O.D.E.] cleanup Firestore: ${r.deleted} documento(s)`);
     } catch (err) {
@@ -113,7 +113,7 @@ async function runCleanup({ log = () => {} } = {}) {
     if (own.ok) {
       try {
         const gone = await rest.deleteOwnAccount(session.idToken);
-        summary.authCleanup = gone ? 'PASS' : 'PASS (já excluída)';
+        summary.authCleanup = gone ? 'OK' : 'OK (já excluída)';
         log('[C.O.D.E.] conta Auth efêmera excluída');
       } catch (err) {
         summary.authCleanup = 'FAIL';

@@ -30,7 +30,7 @@ function discardSessionFile(file) {
     }
     if (stat.isSymbolicLink() || !stat.isFile()) return 'FALHA';
     fs.unlinkSync(file);
-    return fs.existsSync(file) ? 'FALHA' : 'PASS';
+    return fs.existsSync(file) ? 'FALHA' : 'REMOVIDO';
   } catch {
     return 'FALHA';
   }
