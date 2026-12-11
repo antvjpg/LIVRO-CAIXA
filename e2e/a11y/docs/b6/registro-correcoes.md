@@ -418,3 +418,5 @@ Validação local: A11Y **222/222**; helpers/relatórios **44/44**; `node --chec
 - `C13`: novo workflow dedicado `.github/workflows/a11y.yml` (sem browser, sem segredos, sem dependências externas) executa `node --check` dos `.cjs` do A11Y, a suíte de contrato A11Y e a camada de helpers/relatórios. O workflow C.O.D.E. E2E permanece inalterado.
 
 Validação local: A11Y **237/237**; helpers/relatórios **44/44**; `node --check` OK. Runtime A11Y/B7 segue `NOT RUN`; nenhum `PASS` contratual.
+
+Evidência de CI desta rodada: workflow `C.O.D.E. A11Y` (`.github/workflows/a11y.yml`), run `48812885536`, concluída com sucesso em `b196a10d` (11/12/2026): sintaxe dos `.cjs`, suíte A11Y e helpers/relatórios aprovados. A satisfação de C13 continua limitada a este commit; novo HEAD exige nova execução.
