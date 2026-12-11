@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { config } = require('../helpers/env.cjs');
 const { sanitizeText } = require('../helpers/sanitize.cjs');
-const { isCollectableArtifact } = require('../helpers/artifact-policy.cjs');
+const { isCollectableArtifact, validateCollectableArtifact } = require('../helpers/artifact-policy.cjs');
 const { maskEmail, maskUid } = require('../helpers/identity.cjs');
 
 const rawResultsPath = path.join(config.root, 'e2e', '.artifacts', 'raw', 'results.json');
@@ -65,6 +65,16 @@ function decodeTextBodies(node) {
               }
               a.body = texto;
               a.bodyFormat = 'text';
+            }
+            if (Array.isArray(r.attachments)) {
+              r.attachments = r.attachments.filter((a) => {
+                const validated = validateCollectableArtifact(a);
+                if (!validated.ok) return false;
+                a.body = JSON.stringify(validated.value);
+                a.bodyFormat = 'text';
+                a.contentType = 'application/json';
+                return true;
+              });
             }
           }
         }

@@ -21,8 +21,12 @@ function prepararArvore(bodyBase64) {
   const base = path.join(tmp, 'e2e');
   fs.mkdirSync(path.join(base, 'reports'), { recursive: true });
   fs.mkdirSync(path.join(base, 'helpers'), { recursive: true });
-  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs', 'artifact-policy.cjs']) {
+  fs.mkdirSync(path.join(base, 'a11y', 'core'), { recursive: true });
+  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs', 'artifact-policy.cjs', 'retention.cjs']) {
     fs.copyFileSync(path.join(E2E, 'helpers', nome), path.join(base, 'helpers', nome));
+  }
+  for (const nome of ['shared.cjs', 'classification.cjs']) {
+    fs.copyFileSync(path.join(E2E, 'a11y', 'core', nome), path.join(base, 'a11y', 'core', nome));
   }
   fs.copyFileSync(
     path.join(E2E, 'reports', 'generate-report.cjs'),
@@ -76,11 +80,11 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
                 name: 'password=simple-secret',
                 path: '/home/alice/simple-secret',
                 contentType: 'application/json',
-                body: Buffer.from(JSON.stringify({ hello: 'world' })).toString('base64'),
+                body: Buffer.from(JSON.stringify({ requestId: 'req_0123456789abcdefabcd' })).toString('base64'),
               }, {
                 name: 'curto',
                 contentType: 'application/json',
-                body: Buffer.from(JSON.stringify({ ok: true })).toString('base64'),
+                body: Buffer.from(JSON.stringify({ requestId: 'req_fedcba9876543210fedc' })).toString('base64'),
               }, {
                 name: 'imagem',
                 contentType: 'image/png',
@@ -99,9 +103,9 @@ test('suítes aninhadas: anexos de texto são decodificados recursivamente e loc
     const suite = after.suites[0].suites[0];
     const attachment = suite.specs[0].tests[0].results[0].attachments[0];
     const shortAttachment = suite.specs[0].tests[0].results[0].attachments[1];
-    assert.equal(attachment.body, JSON.stringify({ hello: 'world' }));
+    assert.equal(attachment.body, JSON.stringify({ requestId: 'req_0123456789abcdefabcd' }));
     assert.equal(attachment.bodyFormat, 'text');
-    assert.equal(shortAttachment.body, JSON.stringify({ ok: true }));
+    assert.equal(shortAttachment.body, JSON.stringify({ requestId: 'req_fedcba9876543210fedc' }));
     assert.equal(shortAttachment.bodyFormat, 'text');
     assert.equal(suite.specs[0].tests[0].results[0].attachments.length, 2);
     assert.equal(suite.specs[0].tests[0].results[0].attachments[2], undefined);
