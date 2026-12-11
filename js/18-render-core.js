@@ -830,7 +830,7 @@ function editInstitution(btn, key) {
 
     const totalCardHTML = `
     <div class="balance-card total">
-      <div class="balance-card-head"><span class="label">Patrimônio Total</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${patrimonySparkVisible}" aria-controls="patrimonySparkBox" aria-label="${patrimonySparkVisible ? 'Recolher gráfico do patrimônio' : 'Mostrar gráfico do patrimônio'}"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span></div>
+      <div class="balance-card-head"><span class="label">Patrimônio Total</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${patrimonySparkVisible}" ${balancesReady ? 'aria-controls="patrimonySparkBox"' : ''} aria-label="${patrimonySparkVisible ? 'Recolher gráfico do patrimônio' : 'Mostrar gráfico do patrimônio'}"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span></div>
       <span class="amount ${balancesReady && totalPatrimonio < 0 ? 'neg' : ''}">${totalLabel}</span>
       ${balancesReady ? `<div class="patrimony-spark-box${patrimonySparkVisible ? '' : ' is-collapsed'}" id="patrimonySparkBox" aria-hidden="${!patrimonySparkVisible}"><canvas id="patrimonySparkline" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses"></canvas></div>` : ''}
       
@@ -847,7 +847,7 @@ function editInstitution(btn, key) {
       <span class="amount ${balancesReady && pocketTotal < 0 ? 'neg' : ''}">${pocketLabel}</span>
       ${pocketShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(pocketShare, 1)} do patrimônio</span>`}
     </div>
-    <div class="balance-card invest-summary-card" role="button" tabindex="0" aria-label="Ver investimentos" title="Ver investimentos">
+    <div class="balance-card invest-summary-card" role="group" aria-label="Investimentos" title="Ver investimentos">
       <div class="balance-card-head"><span class="label" title="Investimentos">Investimentos</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${investBreakdownVisible}" aria-controls="investBreakdownBox" aria-label="${investBreakdownVisible ? 'Recolher gráfico de investimentos' : 'Mostrar gráfico de investimentos'}"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span></div>
       <span class="amount">${investLabel}</span>
       ${investShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(investShare, 1)} do patrimônio</span>`}
@@ -903,12 +903,6 @@ function editInstitution(btn, key) {
     const investSummaryCard = strip.querySelector('.invest-summary-card');
     const openInvestTab = () => window.switchTab('invest');
     investSummaryCard?.addEventListener('click', openInvestTab);
-    investSummaryCard?.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openInvestTab();
-      }
-    });
     // C6-INICIO-02 — o detalhamento não deve navegar pelo card pai.
     const investToggleSymbol = investSummaryCard?.querySelector('.balance-symbol');
     investToggleSymbol?.addEventListener('click', (event) => {
