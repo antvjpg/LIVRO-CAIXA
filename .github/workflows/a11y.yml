@@ -1,0 +1,49 @@
+name: C.O.D.E. A11Y
+
+# Workflow dedicado ao contrato A11Y: sem browser, sem segredos e sem
+# dependências externas (o módulo usa apenas builtins do Node).
+# Não substitui o C.O.D.E. E2E; cobre apenas o A11Y e a camada de helpers
+# que ele reutiliza, para que o HEAD de trabalho tenha CI própria.
+on:
+  push:
+    paths:
+      - 'e2e/a11y/**'
+      - 'e2e/helpers/**'
+      - 'e2e/reports/**'
+      - '.github/workflows/a11y.yml'
+  pull_request:
+    paths:
+      - 'e2e/a11y/**'
+      - 'e2e/helpers/**'
+      - 'e2e/reports/**'
+      - '.github/workflows/a11y.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Contrato A11Y (Node, sem browser)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Sintaxe (.cjs do módulo A11Y)
+        run: find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
+
+      - name: Testes A11Y (contrato, sem browser)
+        run: node --test "e2e/a11y/tests/*.test.cjs"
+
+      - name: Helpers e relatórios (camada compartilhada)
+        run: node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
