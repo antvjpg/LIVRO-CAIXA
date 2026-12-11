@@ -469,3 +469,11 @@ test('C15-A6 erro undefined não produz a string undefined', () => {
     fs.rmSync(raiz, { recursive: true, force: true });
   }
 });
+
+test('C15 origem com expiração futura mantém backup disponível', () => {
+  const futuro = AGORA + 5 * DIA_MS;
+  const plano = planBackupExpiry([{ caminho: 'backup/futuro', origemExpiradaEm: futuro }], { agora: AGORA });
+  assert.equal(plano[0].disponivel, true);
+  assert.equal(plano[0].expirar, false);
+  assert.equal(plano[0].expiraEm, futuro + RETENCAO_MS.BACKUP);
+});

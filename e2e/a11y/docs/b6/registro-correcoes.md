@@ -385,6 +385,10 @@ Auditoria técnica independente (somente leitura) encontrou seis pontos, todos t
 
 Segunda auditoria verificou A1–A5 como corrigidos e apontou um residual de A6 (`throw undefined` produzia a string `"undefined"`) e um comentário desatualizado sobre a chave do dia; ambos corrigidos, com caso de teste adicional.
 
-Validação local: `retention.test.cjs` **27/27**; helpers/relatórios **43/43**; A11Y **221/221**; segurança serial **95/95**; `code:syntax` OK. CLI `--daily` em modo dry-run reportou `executionStatus: incomplete` e `CLEANUP_WARNING` — coerente com a ausência de storage externo neste ambiente.
+Validação local: `retention.test.cjs` **28/28**; helpers/relatórios **44/44**; A11Y **221/221**; segurança serial **95/95**; `code:syntax` OK. CLI `--daily` em modo dry-run reportou `executionStatus: incomplete` e `CLEANUP_WARNING` — coerente com a ausência de storage externo neste ambiente.
 
-Ainda pendente para conclusão operacional da C15: agendador externo real (cron/workflow agendado), storage externo real com `listBackups`/`removeBackup`, e evidência de execução diária contínua. Estes itens dependem de infraestrutura e permanecem `BLOCKED`; o código fornece o contrato, não a infraestrutura.
+Reutilização da infraestrutura existente (11/12/2026): antes de criar qualquer estrutura nova, verificou-se que `global-teardown.cjs` já aplica a retenção local em cada execução, `.github/workflows/c4-r26.yml` já publica evidências com `upload-artifact` e `retention-days: 14` (dentro do limite Q8 de 30 dias), e os workflows `eol-check.yml` e `model-failed-alert.yml` já possuem `schedule`. Um workflow diário próprio e um adaptador de storage foram criados durante a investigação e **removidos** por violarem a diretriz de reutilizar primeiro; nenhum workflow existente foi alterado. `runDailyRetention` permanece como ponto de entrada programático opcional, sem agendador novo.
+
+Correção adicional em `planBackupExpiry`: backup com `origemExpiradaEm` no futuro permanece `disponivel: true`; antes era marcado como indisponível antes da expiração da origem. Caso de teste adicionado.
+
+Ainda pendente para conclusão operacional da C15: evidência de execução diária contínua e de que a retenção de 14 dias dos artifacts atende integralmente à política no ambiente real. Nenhum agendador ou storage externo foi criado nesta rodada; a infraestrutura existente é a fonte de verdade. Runtime A11Y pertence à B7 e segue `NOT RUN`.

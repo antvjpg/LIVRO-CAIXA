@@ -102,10 +102,11 @@ function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENC
       return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null });
     }
     const expiraEm = origemExpiradaEm + retencaoBackup;
+    const origemExpirada = origemExpiradaEm <= agora;
     return Object.freeze({
       ...backup,
-      disponivel: false,
-      expirar: agora >= expiraEm,
+      disponivel: !origemExpirada,
+      expirar: origemExpirada && agora >= expiraEm,
       expiraEm,
     });
   });
