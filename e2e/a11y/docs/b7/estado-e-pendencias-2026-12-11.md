@@ -30,13 +30,13 @@
 - **Local (última validação completa antes da correção de CSS):** A11Y 250/250; helpers/relatórios 45/45; segurança serial 95/95; `code:syntax` OK.
 - **Contraste (CDP + amostragem de pixels):** h1 10,55; saudação 6,87; data 7,82; label do card total 8,24; chevron 15,90. Limite WCAG: 3 (texto grande) e 4,5 (demais).
 - **CI nos respectivos SHAs:** `48823477928`, `48827679695`, `48827734200`, `48832692835`, `48832743291`, `48837186260`, `48837403939`, `48840355049` — aprovados.
-- **Não observado:** run `48845498958` (commit `ecb5042e`) foi disparada; no momento deste registro estava `in_progress` e a observação foi interrompida. **Não é contada como aprovada.**
+- **Falha observada:** run `48845498958` (commit `ecb5042e`): `failure` no teste `[investimentos] › crud.spec.js:444 › 2. movimentações (crypto e RF), validações, rentabilidade e histórico auditário`, por timeout de 25 s esperando `#panelInvestMovement` fechar. A regra de CSS alterada não tem relação plausível; a causa ainda não foi determinada. **Não é contada como aprovada.**
 
 ## 3. Pendências posteriores
 
 | Pendência | Motivo / dependência |
 |---|---|
-| Confirmar o resultado da run `48845498958` | Observação interrompida; verificar no GitHub |
+| Reexecutar o E2E no HEAD atual e classificar a falha de Investimentos | Pode ser flaky ou regressão; sem conclusão até nova execução |
 | B7: varrer as demais abas autenticadas | Hoje só a Início autenticada é coberta |
 | B7: manter runtime e gate de violações | Infra pronta no workflow A11Y |
 | C03: persistência do manifesto | Exige decisão do proprietário sobre schema persistido |
