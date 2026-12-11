@@ -511,3 +511,12 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 1. O manifesto é artefato separado (proposta) ou campo opcional do registro B5?
 2. Retenção do manifesto: `DERIVADO-LOCAL` (30d) ou `PROVENIENCIA` (180d)?
 3. O diretório por execução deve ser enviado como artifact do GitHub no CI? Se sim, o destino físico precisa ser mapeado na matriz C07/C10.
+
+## Aceite humano (11/12/2026)
+
+> Registro atribuído. Não concede `PASS` contratual.
+
+- O proprietário declarou: "o aceite humano, considere como aceito" (11/12/2026), no escopo do estado técnico consolidado até o limite do ambiente.
+- Registro com atribuição: é uma declaração do proprietário, não uma conclusão do agente.
+- A revisão independente por terceiro **permanece pendente** e não foi dispensada por esta declaração.
+- Permanecem bloqueados: C15 operacional (infraestrutura externa) e C03 (decisão de schema já registrada, implementação parcial).
