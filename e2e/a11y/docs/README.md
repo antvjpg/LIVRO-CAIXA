@@ -5,7 +5,7 @@
 > Fonte vigente de contagem e estado: `docs/b6/registro-correcoes.md` (seção mais recente). As contagens abaixo são snapshots datados e não substituem o registro.
 
 - Testes (snapshot de 11/12/2026): **239 testes Node, 239 pass, 0 fail** (`node --test e2e/a11y/tests/*.test.cjs`). `19/19`, `22/22`, `25/25`, `136/136`, `198/198`, `221/221`, `222/222` e `237/237` são snapshots históricos.
-- B4 e B5 concluídas documentalmente com ressalvas; B6 em andamento documental, **não concluída**; B7 não iniciada.
+- B4 e B5 concluídas documentalmente com ressalvas; B6 em andamento documental, **não concluída**; B7 **iniciada** (runtime axe + Chromium no CI; no Termux segue `NOT RUN` por incompatibilidade de plataforma).
 - Runtime axe/Playwright/Page/CDP/C4 `NÃO VERIFICADO`; `Alpha-03 NOT RUN`. Nenhum `PASS` contratual.
 - Módulos do Core: `core.cjs`, `request-contract.cjs`, `errors.cjs`, `shared.cjs`, `classification.cjs`, `ownership.cjs`, `cleanup.cjs`, `lifecycle.cjs`, `versions.cjs`, `record.cjs`, `publication-gate.cjs`, `artifact-contract.cjs`, `authorization-ledger.cjs`, `evidence.cjs`, `field-levels.cjs`, `closure.cjs`; ferramenta em `tools/`.
 - Cancelamento lógico registrado; interrupção física não provada (`NOT VERIFIED` até a B7).

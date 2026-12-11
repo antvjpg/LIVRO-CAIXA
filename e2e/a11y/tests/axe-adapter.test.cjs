@@ -1,0 +1,43 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility } = require('../adapters/axe-adapter.cjs');
+
+function raw({ violations = [], incomplete = [], inapplicable = [], passes = [] } = {}) {
+  return { violations, incomplete, inapplicable, passes };
+}
+
+test('B7 axe results are preserved as findings and never converted to PASS', () => {
+  const result = toAccessibility(raw({
+    violations: [{ id: 'color-contrast', impact: 'serious', nodes: [{ html: '<p>SENHA=canary</p>' }, { html: '<a>x</a>' }] }],
+    incomplete: [{ id: 'label', impact: 'moderate', nodes: [{}] }],
+    inapplicable: [{ id: 'video-caption' }],
+    passes: [{ id: 'document-title' }],
+  }), DEFAULT_TAGS);
+  assert.equal(result.state, 'violations');
+  assert.notEqual(result.state, 'PASS');
+  assert.deepEqual(result.violations, [{ id: 'color-contrast', impact: 'serious', count: 2 }]);
+  assert.deepEqual(result.incomplete, [{ id: 'label', impact: 'moderate', count: 1 }]);
+  assert.deepEqual(result.counts, { violations: 1, incomplete: 1, inapplicable: 1, passes: 1 });
+  assert.equal(JSON.stringify(result).includes('canary'), false, 'nós (html/texto) não podem sair do adaptador');
+  assert.equal(JSON.stringify(result).includes('<p>'), false);
+});
+
+test('B7 absence of violations remains unknown, not approval', () => {
+  const result = toAccessibility(raw({ passes: [{ id: 'document-title' }] }), DEFAULT_TAGS);
+  assert.equal(result.state, 'unknown');
+  assert.deepEqual(result.violations, []);
+  assert.equal(result.engine, 'axe-core');
+  assert.equal(result.engineVersion, ENGINE_VERSION);
+});
+
+test('B7 malformed axe payload degrades to empty findings without inventing data', () => {
+  for (const value of [null, undefined, {}, { violations: 'x', incomplete: 42 }]) {
+    const result = toAccessibility(value, DEFAULT_TAGS);
+    assert.equal(result.state, 'unknown');
+    assert.deepEqual(result.violations, []);
+    assert.deepEqual(result.incomplete, []);
+    assert.deepEqual(countByRule(value && value.violations), []);
+  }
+});

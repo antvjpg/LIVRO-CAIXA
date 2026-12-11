@@ -1,0 +1,35 @@
+# B7 — Runtime A11Y real
+
+Incremento inicial de 11/12/2026. Não concede `PASS` contratual, aprovação independente ou aceite humano.
+
+## Escopo deste incremento
+
+- Adaptador real `adapters/axe-adapter.cjs`: axe-core + Chromium via Playwright, dono do ciclo de vida de Browser/BrowserContext/Page (fecha sempre).
+- Executor `runtime/run-axe.cjs`: monta um request válido do B5, chama o Caller/Core reais e imprime resumo estruturado.
+- Job `Runtime A11Y (axe + Chromium)` no workflow `.github/workflows/a11y.yml`.
+- Testes puros do mapeamento em `tests/axe-adapter.test.cjs`.
+
+## Regras preservadas
+
+- Sem violações **não** é `PASS`: o estado permanece `unknown`; axe cobre apenas as regras executadas no escopo.
+- Violações e incompletos são preservados como achados brutos; nenhum estado é normalizado.
+- Saída minimizada: apenas id de regra, impacto e contagem. Nenhum HTML, texto de nó ou seletor sai do adaptador.
+- `executionStatus` continua `completed|incomplete|failed|rejected`; o executor sai 0 somente com `completed`.
+- C10: o JSON de runtime não é publicado como artefato; fica no runner (`$RUNNER_TEMP`, modo 0600).
+
+## Como executar
+
+```
+node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
+  [--tags wcag2a,wcag2aa] [--json-out arquivo.json]
+```
+
+- **Termux/Android:** `NOT RUN` — Playwright aborta com `Unsupported platform: android`. Não simular execução.
+- **CI (ubuntu):** job do workflow `C.O.D.E. A11Y`, com servidor estático local e Chromium instalado.
+
+## O que este incremento NÃO prova
+
+- Cobertura de todas as páginas/estados do aplicativo.
+- Conformidade WCAG (ausência de violações não é conformidade).
+- Interrupção física, cancelamento em runtime ou cleanup de sessão real.
+- Retenção operacional dos artefatos de runtime (C15).
