@@ -173,7 +173,10 @@ test('playwright: setup não grava trace/screenshot (senha no corpo do login)', 
   /* leitura textual: exigir o módulo @playwright/test aborta no Termux
      ("Unsupported platform") e este teste precisa rodar em qualquer lugar. */
   const cfgText = fs.readFileSync(path.join(ROOT, 'playwright.config.cjs'), 'utf8');
-  const blocoSetup = cfgText.slice(cfgText.indexOf("name: 'setup'"), cfgText.indexOf("name: 'smoke'"));
+  const iSetup = cfgText.indexOf("name: 'setup'");
+  const iSmoke = cfgText.indexOf("name: 'smoke'");
+  assert.ok(iSetup >= 0 && iSmoke > iSetup, 'projetos setup e smoke devem existir nesta ordem');
+  const blocoSetup = cfgText.slice(iSetup, iSmoke);
   assert.ok(blocoSetup.includes("trace: 'off'"), 'setup deve ter trace: off');
   assert.ok(blocoSetup.includes("screenshot: 'off'"), 'setup deve ter screenshot: off');
   assert.ok(blocoSetup.includes("video: 'off'"), 'setup deve ter video: off');
@@ -522,11 +525,48 @@ test('workflow: zero GitHub Secrets, zero environment, sem credencial em texto',
 
 test('workflow: evidências nunca incluem e2e/.state (estado de sessão/identidade)', () => {
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'code-e2e.yml'), 'utf8');
-  const bloco = wf.slice(wf.indexOf('name: Evidências'));
-  assert.ok(bloco.length > 0, 'passo de evidências ausente');
-  assert.ok(!bloco.includes('.state'), 'e2e/.state não pode ir para artefatos');
-  assert.ok(!bloco.includes('.env'), 'arquivo de env não pode ir para artefatos');
-  assert.ok(!bloco.includes('node_modules'), 'node_modules não deve ser artefato');
+
+  /* Retorna os problemas encontrados (lista vazia = conforme).
+     Passos são blocos YAML iniciados por "- name:"; cada bloco termina no
+     próximo passo com indentação menor ou igual. Sem parser YAML externo. */
+  const problemas = (textoWf) => {
+    const encontrados = [];
+    const linhas = textoWf.split('\n');
+    const inicios = [];
+    linhas.forEach((linha, i) => {
+      const m = linha.match(/^(\s*)- name:\s*(.+)$/);
+      if (m) inicios.push({ i, indent: m[1].length, nome: m[2].trim() });
+    });
+    const blocos = inicios.map((inicio, k) => {
+      const fim = inicios.slice(k + 1).find((proximo) => proximo.indent <= inicio.indent);
+      return { nome: inicio.nome, texto: linhas.slice(inicio.i, fim ? fim.i : linhas.length).join('\n') };
+    });
+    const evidencias = blocos.filter((bloco) => bloco.texto.includes('GITHUB_STEP_SUMMARY'));
+    if (evidencias.length !== 1) encontrados.push(`esperado 1 passo de resumo de evidências, encontrado ${evidencias.length}`);
+    for (const bloco of evidencias) {
+      if (!/evid/i.test(bloco.nome)) encontrados.push(`passo de evidências com nome inesperado: ${bloco.nome}`);
+      for (const proibido of ['.state', '.env', 'node_modules']) {
+        if (bloco.texto.includes(proibido)) encontrados.push(`passo de evidências referencia ${proibido}`);
+      }
+      if (!/suspens/i.test(bloco.texto)) encontrados.push('passo de evidências deve declarar a suspensão da publicação');
+    }
+    if (/uses:\s*actions\/upload-artifact/.test(textoWf)) encontrados.push('workflow não pode publicar artefatos durante a contenção');
+    return encontrados;
+  };
+
+  assert.deepEqual(problemas(wf), []);
+
+  /* Prova de mutação: a mesma checagem precisa FALHAR quando a garantia some.
+     Um teste que só passa com o seletor corrigido ainda seria uma garantia falsa. */
+  assert.notDeepEqual(problemas(wf.replace('Status de publicação das evidências', 'Publicar artefatos')), [], 'nome do passo alterado');
+  assert.notDeepEqual(problemas(wf.replace('GITHUB_STEP_SUMMARY', 'OUTRO_DESTINO')), [], 'passo de evidências removido');
+  assert.notDeepEqual(problemas(wf.replace('temporariamente suspensa', 'ativa')), [], 'suspensão removida');
+  assert.notDeepEqual(problemas(`${wf}\n      - name: Subir\n        uses: actions/upload-artifact@v4\n`), [], 'publicação adicionada');
+  assert.notDeepEqual(
+    problemas(wf.replace('Status de publicação das evidências', 'Status de publicação das evidências\n            path: e2e/.state/qa-session.json')),
+    [],
+    'estado de sessão adicionado ao passo'
+  );
 });
 
 test('workflow: nenhuma falha é mascarada e o runner fica pinado', () => {
