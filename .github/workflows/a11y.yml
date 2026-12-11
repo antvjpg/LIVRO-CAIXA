@@ -80,4 +80,4 @@ jobs:
           SERVER=$!
           trap "kill $SERVER" EXIT
           sleep 1
-          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md"
+          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --fail-on-violations
