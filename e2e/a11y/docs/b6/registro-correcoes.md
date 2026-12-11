@@ -431,3 +431,14 @@ Evidência de CI desta rodada: workflow `C.O.D.E. A11Y` (`.github/workflows/a11y
 - **Testes:** `artifact-contract.test.cjs` 9/9 (campos obrigatórios, cardinalidade, enum, tipo, aninhamento, vínculo com a política). A11Y **239/239**; helpers/relatórios **45/45**; segurança serial **95/95**; `code:syntax` OK.
 - **Limitações:** prova universal de formatos e runtime A11Y/B7 seguem `NOT RUN`; revisão independente e aceite humano pendentes.
 - **Situação:** C05 `PARCIAL`; C10 `PARCIAL`.
+
+## Publicação do relatório C.O.D.E. E2E liberada (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` contratual.
+
+- **Motivo:** a contenção que suspendia a publicação foi encerrada por solicitação do proprietário; a sanitização fail-closed do gerador é pré-requisito.
+- **Workflow:** `code-e2e.yml` publica com `actions/upload-artifact` v6.0.0 pinado por SHA (`b7c566a7…`), somente `e2e/reports/results.json` e `e2e/reports/CODE-relatorio-*.md`, retenção de 14 dias. Bruto, sessão/identidade, forense, configuração local e dependências não são publicados.
+- **Teste de segurança:** valida caminhos allowlisted, pin, retenção ≤ 30 dias, upload único e nome do passo, com cenários de mutação (sem proibição genérica de publicação).
+- **Evidência real:** run `48827734200` (`workflow_dispatch`, HEAD `5cff20fd`, `success`); artefato `code-e2e-report-48827734200-1` baixado e inspecionado: exatamente 2 arquivos, sem JWT/chave Google/Bearer/chave privada; 24 e-mails no JSON e 1 no MD, todos mascarados.
+- **Commits:** `0e94661f` (relatório A11Y minimizado), `5cff20fd` (publicação E2E restrita).
+- **Limitações:** a inspeção é da amostra publicada nesta run; conteúdo autenticado e demais páginas seguem cobertos apenas pela suíte E2E existente.
