@@ -65,3 +65,9 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 - **Razões medidas (com o overlay de login oculto apenas no diagnóstico):** h1 10,55; saudação 6,87; data 7,82; label do card total 8,24; chevron 15,90 — todos acima do limite (3 para texto grande, 4,5 para os demais).
 - **Defeito real corrigido:** `.balance-card.total .label` era escuro sobre card escuro em larguras acima de 680px, porque a regra de cor clara estava presa ao `@media (max-width:680px)`. A regra equivalente passou a valer em qualquer largura (`style/layout.css`).
 - **Limites:** medição no estado público com o overlay oculto; o estado autenticado é coberto pela varredura axe do E2E; demais abas não amostradas.
+
+## Registro B5 no runtime (11/12/2026)
+
+- `--json-out` passa a gravar o **registro B5** (`toRuntimeRecord` → `toA11yRecord` + `assertArtifactOfType('a11y-record')`), não o resultado bruto do Core.
+- O registro é projetado e validado antes da persistência; proveniência só entra como `provenance.source` permitido.
+- Testes: `axe-runner.test.cjs` 7/7; A11Y **260/260**. Runtime A11Y/B7 segue `NOT RUN` no Termux; a execução real é a do CI.

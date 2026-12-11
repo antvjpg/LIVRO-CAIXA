@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CONFIRMATION, OWNER, buildRequest, runAxe } = require('../runtime/axe-runner.cjs');
+const { CONFIRMATION, OWNER, buildRequest, runAxe, toRuntimeRecord } = require('../runtime/axe-runner.cjs');
 
 function fakeEngine({ gotoError = null, closeError = null, finalUrl = null } = {}) {
   const calls = { launch: 0, contextClose: 0, browserClose: 0 };
@@ -85,4 +85,18 @@ test('B7 invalid target is rejected by the contract instead of silently normaliz
   assert.deepEqual(request.accessibilityScope, { tags: ['wcag2a'] });
   assert.match(request.execution.runId, /^local-[0-9a-f-]{36}$/);
   assert.equal(OWNER.type, 'caller');
+});
+
+test('B7 runtime evidence is the validated B5 record, not the raw Core result', async () => {
+  const fake = fakeEngine();
+  const out = await runAxe({ url: URL_OK, browserType: fake.engine, tags: ['wcag2a'] });
+  const record = toRuntimeRecord(out.request, out.result);
+  assert.equal(record.contractVersion, '1.0.0');
+  assert.equal(record.schemaVersion, 'a11y-result/1.0');
+  assert.match(record.requestId, /^req_[0-9a-f]{20}$/);
+  assert.equal(record.executionStatus, 'completed');
+  assert.equal(record.cleanup, null);
+  assert.deepEqual(record.artifacts, []);
+  assert.deepEqual(record.provenance, { source: 'axe-core' });
+  assert.equal(Object.prototype.hasOwnProperty.call(record, 'accessibility'), true);
 });

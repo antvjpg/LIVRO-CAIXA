@@ -16,6 +16,8 @@ const { createAxeAdapter, DEFAULT_TAGS } = require('../adapters/axe-adapter.cjs'
 const { createOwnership, release } = require('../core/ownership.cjs');
 const { createCleanup, recordAttempt, recordRelease, recordFailure } = require('../core/cleanup.cjs');
 const { validateRequest } = require('../core/request-contract.cjs');
+const { toA11yRecord, assertRecordShape } = require('../core/record.cjs');
+const { assertArtifactOfType } = require('../core/artifact-contract.cjs');
 
 const OWNER = Object.freeze({ type: 'caller', id: 'a11y-runtime' });
 const CONFIRMATION = 'browser.closed';
@@ -94,4 +96,12 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   }
 }
 
-module.exports = { OWNER, CONFIRMATION, buildRequest, runAxe };
+/* Registro B5 do runtime: projetado e validado antes de ser persistido.
+   O JSON bruto do Core não é gravado como evidência. */
+function toRuntimeRecord(request, result) {
+  const record = toA11yRecord(request, result);
+  assertArtifactOfType('a11y-record', record, { assertRecordShape });
+  return record;
+}
+
+module.exports = { OWNER, CONFIRMATION, buildRequest, runAxe, toRuntimeRecord };

@@ -14,7 +14,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { runAxe } = require('./axe-runner.cjs');
+const { runAxe, toRuntimeRecord } = require('./axe-runner.cjs');
 const { renderA11yReport } = require('../core/render-report.cjs');
 
 function parseArgs(argv) {
@@ -71,8 +71,9 @@ async function main() {
     fs.writeFileSync(args.mdOut, `${relatorio.markdown}\n`, { mode: 0o600 });
   }
   if (args.jsonOut) {
+    const record = toRuntimeRecord(execucao.request, result);
     fs.mkdirSync(path.dirname(path.resolve(args.jsonOut)), { recursive: true });
-    fs.writeFileSync(args.jsonOut, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600 });
+    fs.writeFileSync(args.jsonOut, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
   }
   if (result.executionStatus !== 'completed') return 1;
   if (execucao.cleanup.state !== 'released') return 1;
