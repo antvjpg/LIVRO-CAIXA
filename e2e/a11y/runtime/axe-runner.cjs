@@ -1,0 +1,97 @@
+'use strict';
+
+/* B7 (11/12/2026) — runner do runtime A11Y.
+ *
+ * Fronteira B3/B7: este runner é o Caller/lado do chamador. Ele cria e encerra
+ * Browser, BrowserContext e Page, registra ownership/cleanup pelos modelos
+ * existentes do Core e injeta no adaptador apenas a Page emprestada.
+ *
+ * Regras preservadas: só HTTP(S); origem final após redirect precisa ser a
+ * mesma solicitada; nenhuma falha de navegação/limpeza é convertida em sucesso;
+ * a limpeza registra tentativa e liberação (ou falha), sem PASS contratual. */
+
+const crypto = require('node:crypto');
+const { runAlpha02 } = require('../caller.cjs');
+const { createAxeAdapter, DEFAULT_TAGS } = require('../adapters/axe-adapter.cjs');
+const { createOwnership, release } = require('../core/ownership.cjs');
+const { createCleanup, recordAttempt, recordRelease, recordFailure } = require('../core/cleanup.cjs');
+const { validateRequest } = require('../core/request-contract.cjs');
+
+const OWNER = Object.freeze({ type: 'caller', id: 'a11y-runtime' });
+const CONFIRMATION = 'browser.closed';
+
+function buildRequest(url, tags) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('--url deve ser http(s)');
+  return {
+    contractVersion: '1.0.0',
+    requestId: `a11y-runtime-${Date.now()}`,
+    execution: { runId: `local-${crypto.randomUUID()}`, runAttempt: 1, workflowId: 'local' },
+    target: { kind: 'page', origin: parsed.origin, url: parsed.href },
+    scenario: { id: 'axe-runtime' },
+    viewport: { width: 1280, height: 800 },
+    profile: { mode: 'public' },
+    capability: { id: 'collectAccessibility' },
+    ...(tags && tags.length ? { accessibilityScope: { tags } } : {}),
+  };
+}
+
+/* Executa o runtime e devolve resultado e registros de lifecycle.
+   Nunca lança por falha de navegação ou limpeza: devolve `error`/`cleanup`. */
+async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000 } = {}) {
+  const request = buildRequest(url, tags);
+  const validacao = validateRequest(request);
+  if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
+  const engine = browserType || require('@playwright/test').chromium;
+  const resource = 'browser:a11y-runtime';
+  const ownership = createOwnership({ resource, owner: OWNER });
+  let cleanup = createCleanup({ resource, owner: OWNER, required: true });
+  let browser = null;
+  let context = null;
+  let result = null;
+  let error = null;
+
+  try {
+    browser = await engine.launch({ headless: true, ...launch });
+    context = await browser.newContext({ viewport: request.viewport, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(timeoutMs);
+    await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+
+    const finalUrl = typeof page.url === 'function' ? page.url() : url;
+    const expected = new URL(url).origin;
+    let observed = null;
+    try { observed = new URL(finalUrl).origin; } catch { observed = null; }
+    if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
+
+    result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS }));
+  } catch (caught) {
+    error = caught;
+  }
+
+  cleanup = recordAttempt(cleanup);
+  try {
+    let closeError = null;
+    if (context) {
+      try { await context.close(); } catch (caught) { closeError = caught; }
+    }
+    if (browser) {
+      try { await browser.close(); } catch (caught) { closeError = closeError || caught; }
+    }
+    if (closeError) throw closeError;
+    const releasedOwnership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
+    cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
+    return Object.freeze({ request, result, error, ownership: releasedOwnership, cleanup });
+  } catch (cleanupError) {
+    cleanup = recordFailure(cleanup, {
+      error: { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) },
+    });
+    if (result !== null) {
+      result.cleanupWarning = 'CLEANUP_WARNING';
+      result.cleanupError = cleanup.error;
+    }
+    return Object.freeze({ request, result, error: error || cleanupError, ownership, cleanup });
+  }
+}
+
+module.exports = { OWNER, CONFIRMATION, buildRequest, runAxe };

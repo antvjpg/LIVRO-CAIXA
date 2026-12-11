@@ -519,3 +519,13 @@ test('nested canaries in request and collected payloads are absent from serializ
   assert.equal(failed.operationError.context.stage, 'collect');
   assert.equal(failed.operationError.context.capabilityId, 'collectAccessibility');
 });
+
+test('Q3: null accessibility plus operational error is failed, not incomplete', async () => {
+  const result = await runCore(
+    validRequest({ requestId: 'null-with-error' }),
+    createFakeAdapter({ accessibility: null, operationError: { name: 'collectFailed', message: 'falha' } })
+  );
+  assert.equal(result.executionStatus, 'failed');
+  assert.equal(result.accessibility, null);
+  assert.equal(result.operationError.name, 'collectFailed');
+});

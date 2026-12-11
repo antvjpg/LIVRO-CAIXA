@@ -1,0 +1,88 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { CONFIRMATION, OWNER, buildRequest, runAxe } = require('../runtime/axe-runner.cjs');
+
+function fakeEngine({ gotoError = null, closeError = null, finalUrl = null } = {}) {
+  const calls = { launch: 0, contextClose: 0, browserClose: 0 };
+  const browser = {
+    async newContext() {
+      return {
+        async newPage() {
+          return {
+            setDefaultTimeout() {},
+            async goto() { if (gotoError) throw gotoError; },
+            url() { return finalUrl || 'http://127.0.0.1:8000/index.html'; },
+            async addScriptTag() {},
+            async evaluate() { return { violations: [], incomplete: [], inapplicable: [], passes: [] }; },
+          };
+        },
+        async close() { calls.contextClose += 1; if (closeError) throw closeError; },
+      };
+    },
+    async close() { calls.browserClose += 1; if (closeError) throw closeError; },
+  };
+  return { engine: { async launch() { calls.launch += 1; return browser; } }, calls };
+}
+
+const URL_OK = 'http://127.0.0.1:8000/index.html';
+
+test('B7 runner owns the browser lifecycle and records ownership release', async () => {
+  const fake = fakeEngine();
+  const out = await runAxe({ url: URL_OK, browserType: fake.engine, tags: ['wcag2a'] });
+  assert.equal(out.result.executionStatus, 'completed');
+  assert.equal(out.error, null);
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.cleanup.attempts, 1);
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(out.ownership.release.confirmationRef, CONFIRMATION);
+  assert.deepEqual(fake.calls, { launch: 1, contextClose: 1, browserClose: 1 });
+});
+
+test('B7 runner still releases resources when navigation fails', async () => {
+  const fake = fakeEngine({ gotoError: new Error('navigation failed') });
+  const out = await runAxe({ url: URL_OK, browserType: fake.engine });
+  assert.equal(out.result, null);
+  assert.match(out.error.message, /navigation failed/);
+  assert.equal(out.cleanup.state, 'released');
+  assert.deepEqual(fake.calls, { launch: 1, contextClose: 1, browserClose: 1 });
+});
+
+test('B7 runner refuses a cross-origin redirect', async () => {
+  const fake = fakeEngine({ finalUrl: 'https://evil.test/index.html' });
+  const out = await runAxe({ url: URL_OK, browserType: fake.engine });
+  assert.equal(out.result, null);
+  assert.match(out.error.message, /origem final não autorizada/);
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(fake.calls.browserClose, 1);
+});
+
+test('B7 runner records cleanup failure instead of hiding it', async () => {
+  const fake = fakeEngine({ closeError: new Error('close failed') });
+  const out = await runAxe({ url: URL_OK, browserType: fake.engine });
+  assert.notEqual(out.result, null);
+  assert.equal(out.result.cleanupWarning, 'CLEANUP_WARNING');
+  assert.equal(out.cleanup.state, 'failed');
+  assert.match(out.cleanup.error.message, /close failed/);
+  assert.equal(fake.calls.browserClose, 1, 'browser.close é tentado mesmo se context.close falhar');
+});
+
+test('B7 runner rejects an unauthorized URL before launching anything', async () => {
+  const fake = fakeEngine();
+  await assert.rejects(runAxe({ url: 'ftp://example.test/', browserType: fake.engine }), /http\(s\)/);
+  await assert.rejects(runAxe({ url: 'https://user:pass@example.test/', browserType: fake.engine }), /url_has_credentials/);
+  assert.equal(fake.calls.launch, 0);
+});
+
+test('B7 invalid target is rejected by the contract instead of silently normalized', async () => {
+  const request = buildRequest('https://example.test/app?token=x#y', ['wcag2a']);
+  assert.equal(request.target.origin, 'https://example.test');
+  assert.equal(request.target.url, 'https://example.test/app?token=x#y');
+  const fake = fakeEngine();
+  await assert.rejects(runAxe({ url: 'https://example.test/app?token=x#y', browserType: fake.engine }), /target_url_has_query_or_fragment/);
+  assert.equal(fake.calls.launch, 0, 'request inválido não pode lançar navegador');
+  assert.deepEqual(request.accessibilityScope, { tags: ['wcag2a'] });
+  assert.match(request.execution.runId, /^local-[0-9a-f-]{36}$/);
+  assert.equal(OWNER.type, 'caller');
+});

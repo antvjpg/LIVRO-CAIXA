@@ -113,7 +113,7 @@ async function runCore(request, capability) {
 
     return {
       ...resultBase(requestId),
-      executionStatus: capabilityError ? (hasAccessibility(collected) ? 'incomplete' : 'failed') : 'completed',
+      executionStatus: capabilityError ? (accessibility !== null ? 'incomplete' : 'failed') : 'completed',
       accessibility,
       provenance,
       operationError: capabilityError,

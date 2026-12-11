@@ -67,14 +67,16 @@ function decodeTextBodies(node) {
               a.bodyFormat = 'text';
             }
             if (Array.isArray(r.attachments)) {
+              let recusados = 0;
               r.attachments = r.attachments.filter((a) => {
                 const validated = validateCollectableArtifact(a);
-                if (!validated.ok) return false;
+                if (!validated.ok) { recusados += 1; return false; }
                 a.body = JSON.stringify(validated.value);
                 a.bodyFormat = 'text';
                 a.contentType = 'application/json';
                 return true;
               });
+              if (recusados > 0) console.warn(`[C.O.D.E.] anexos recusados pela política: ${recusados}`);
             }
           }
         }

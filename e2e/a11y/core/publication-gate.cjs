@@ -15,12 +15,11 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString, isSafeToken } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
-const { policyRegistryEntry, capabilityOutputType } = require('../../helpers/policy-vocabulary.cjs');
+const { policyRegistryEntry, capabilityOutputType, CLASSES } = require('../../helpers/policy-vocabulary.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
 const { CLASS_RANK, DESTINATIONS, PURPOSES, classifyValue, evaluatePurposeDestination } = require('./classification.cjs');
 
 const PUBLIC_CLASS = 'C0';
-const CLASSES = Object.freeze(['C0', 'C1', 'C2', 'C3', 'C4', 'C5']);
 const ROLES = Object.freeze({ REVIEWER: 'reviewer', OWNER: 'owner' });
 const APPROVED = Symbol('publication-approved');
 

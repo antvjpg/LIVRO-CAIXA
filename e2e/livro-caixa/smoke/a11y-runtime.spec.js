@@ -45,7 +45,6 @@ test('B7: abas autenticadas sem violações críticas/sérias de axe', async ({ 
   await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
 
   const graves = Object.entries(resumos).flatMap(([aba, resumo]) => resumo.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => ({ aba, ...v })));
-  expect(graves, `violações graves: ${JSON.stringify(graves)}`).toEqual([]);
+  expect(graves, `violações: ${JSON.stringify(graves)}`).toEqual([]);
 });

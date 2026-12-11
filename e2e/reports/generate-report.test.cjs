@@ -128,6 +128,7 @@ test('C01/C07: anexo com segredo é recusado pela política central e não sobre
     const resultsPath = path.join(tmp, 'e2e', 'reports', 'results.json');
     const r = spawnSync(process.execPath, [path.join(tmp, 'e2e', 'reports', 'generate-report.cjs')], { encoding: 'utf8' });
     assert.equal(r.status, 0, String(r.stderr));
+    assert.match(String(r.stderr), /anexos recusados pela política: 1/);
     const after = fs.readFileSync(resultsPath, 'utf8');
     assert.equal(after.includes(canary), false, 'segredo não pode sobreviver ao relatório derivado');
     const parsed = JSON.parse(after);

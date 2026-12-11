@@ -1,22 +1,18 @@
 'use strict';
 
-/* B7 (11/12/2026) — adaptador real de acessibilidade com axe-core + Playwright.
+/* B7 (11/12/2026) — adaptador real de acessibilidade com axe-core.
  *
- * Fronteiras: o adaptador é dono de Browser/BrowserContext/Page e do seu ciclo
- * de vida (fecha sempre). Não converte ausência de violações em PASS: sem
- * violações o estado continua `unknown`, porque axe cobre apenas as regras
- * executadas no escopo declarado. A saída é minimizada: nenhum HTML, texto de
- * nó ou seletor sai do adaptador. */
+ * Fronteira B3/B7: o Caller/fixture é dono de Browser, BrowserContext, Page,
+ * sessão e ciclo de vida. O adaptador recebe uma Page emprestada e apenas
+ * executa a coleta: injeta o axe-core e avalia o documento. Não lança nem
+ * fecha navegador, contexto ou página.
+ *
+ * Não converte ausência de violações em PASS: sem violações o estado continua
+ * `unknown`, porque axe cobre apenas as regras executadas no escopo declarado.
+ * A saída é minimizada: nenhum HTML, texto de nó ou seletor sai do adaptador. */
 
 const axePath = require.resolve('axe-core/axe.min.js');
 const ENGINE_VERSION = require('axe-core/package.json').version;
-
-/* Playwright é carregado apenas no lançamento: no Termux ele aborta na
-   importação ("Unsupported platform: android"), mas o mapeamento puro e o
-   contrato continuam utilizáveis em qualquer ambiente. */
-function browserEngine(browserType) {
-  return browserType || require('@playwright/test').chromium;
-}
 
 const DEFAULT_TAGS = Object.freeze(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
 
@@ -48,7 +44,27 @@ function toAccessibility(raw, tags = DEFAULT_TAGS) {
   });
 }
 
-function createAxeAdapter({ browserType = null, launch = {}, tags = DEFAULT_TAGS } = {}) {
+function assertBorrowedPage(page) {
+  if (!page || typeof page.addScriptTag !== 'function' || typeof page.evaluate !== 'function') {
+    throw new Error('axe adapter requires a Caller-owned Page (addScriptTag/evaluate)');
+  }
+}
+
+/* Escopo declarado no request é o escopo executado: inclui accessibilityScope
+   include/exclude e target.scope.scopeSelector, sem alargar para o documento. */
+function axeContext(accessibilityScope = {}, target = {}) {
+  const include = [];
+  const exclude = [];
+  if (accessibilityScope && Array.isArray(accessibilityScope.include)) include.push(...accessibilityScope.include);
+  if (accessibilityScope && Array.isArray(accessibilityScope.exclude)) exclude.push(...accessibilityScope.exclude);
+  if (target && target.scope && typeof target.scope.scopeSelector === 'string' && target.scope.scopeSelector.trim() !== '') {
+    include.push(target.scope.scopeSelector);
+  }
+  return Object.freeze({ include: Object.freeze(include), exclude: Object.freeze(exclude) });
+}
+
+function createAxeAdapter({ page, tags = DEFAULT_TAGS } = {}) {
+  assertBorrowedPage(page);
   return {
     id: 'collectAccessibility',
     async collect(request) {
@@ -56,35 +72,28 @@ function createAxeAdapter({ browserType = null, launch = {}, tags = DEFAULT_TAGS
       if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
         throw new Error('axe adapter requires an http(s) target.url');
       }
-      const viewport = request && request.viewport
-        ? { width: request.viewport.width, height: request.viewport.height }
-        : undefined;
       const scopeTags = request && request.accessibilityScope && Array.isArray(request.accessibilityScope.tags)
         && request.accessibilityScope.tags.length
         ? request.accessibilityScope.tags.map(String)
         : [...tags];
+      if (scopeTags.length === 0) throw new Error('axe adapter requires at least one tag');
 
-      const browser = await browserEngine(browserType).launch({ headless: true, ...launch });
-      try {
-        const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
-        try {
-          const page = await context.newPage();
-          page.setDefaultTimeout(30000);
-          await page.goto(url, { waitUntil: 'load', timeout: 30000 });
-          await page.addScriptTag({ path: axePath });
-          const raw = await page.evaluate(
-            async (runOnly) => window.axe.run(document, { runOnly: { type: 'tag', values: runOnly } }),
-            scopeTags
-          );
-          return { accessibility: toAccessibility(raw, scopeTags), provenance: { source: 'axe-core' } };
-        } finally {
-          await context.close();
-        }
-      } finally {
-        await browser.close();
-      }
+      await page.addScriptTag({ path: axePath });
+      const contexto = axeContext(request.accessibilityScope, request.target);
+      const raw = await page.evaluate(
+        async ({ runOnly, ctx }) => {
+          const alvo = ctx.include.length && ctx.exclude.length
+            ? { include: ctx.include, exclude: ctx.exclude }
+            : ctx.include.length ? { include: ctx.include }
+              : ctx.exclude.length ? { exclude: ctx.exclude }
+                : document;
+          return window.axe.run(alvo, { runOnly: { type: 'tag', values: runOnly } });
+        },
+        { runOnly: scopeTags, ctx: contexto }
+      );
+      return { accessibility: toAccessibility(raw, scopeTags), provenance: { source: 'axe-core' } };
     },
   };
 }
 
-module.exports = { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, createAxeAdapter };
+module.exports = { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, axeContext, createAxeAdapter };
