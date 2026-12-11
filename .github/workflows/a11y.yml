@@ -43,6 +43,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Dependências
+        run: npm ci
+
       - name: Sintaxe (.cjs do módulo A11Y)
         run: find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
 
