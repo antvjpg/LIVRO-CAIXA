@@ -1,0 +1,59 @@
+# C15 — Operação, recuperação e requisitos de desbloqueio da retenção
+
+> Registro de 11/12/2026. **C15 permanece BLOQUEADA/PARCIAL**. Este documento prepara a operação; não declara retenção concluída, não simula storage e não substitui evidência real.
+
+## 1. Política aprovada (Q8)
+
+| Classe | Prazo |
+|---|---|
+| Credenciais, tokens e sessões | apenas durante a execução necessária |
+| Dados brutos privados temporários | até o fim da investigação ou 7 dias |
+| Artefatos derivados sanitizados | 30 dias |
+| Artefatos aprovados para publicação | 90 dias |
+| Metadados mínimos de proveniência | 180 dias |
+| Backups de artefatos excluídos | até 30 dias após exclusão do original |
+
+## 2. O que já existe (implementação local)
+
+- `e2e/helpers/retention.cjs`: classificação por caminho, prazos, limites por artefato/agregado, planejador puro, exclusão verificada e idempotente, `applyBackupRetention`, `filterRestorable`, `utcDay`, `storageExternoValido` e `runDailyRetention`.
+- `e2e/helpers/global-teardown.cjs`: aplica a retenção local ao fim de cada execução e registra `CLEANUP_WARNING` em falha.
+- Interface de storage externo: `{ listBackups(), removeBackup() }` injetada; ausência ou interface parcial falha fechado.
+- Testes locais com storage controlado: `retention.test.cjs` (28/28).
+
+## 3. O que falta para concluir (dependente de infraestrutura real)
+
+1. Storage externo real que implemente `listBackups`/`removeBackup` com credencial e acesso controlados.
+2. Agendador real (fora do agente) que invoque `runDailyRetention` diariamente.
+3. Acesso ao histórico de artifacts do GitHub para conferir os 14 dias atuais contra os prazos Q8.
+4. Evidência de execução: sucesso, falha, repetição e tratamento de `CLEANUP_WARNING`.
+
+Nada disso pode ser simulado. Sem esses itens, C15 continua `BLOQUEADA`.
+
+## 4. Procedimento operacional (quando a infraestrutura existir)
+
+1. **Ensaio (dry-run):** `node e2e/helpers/retention.cjs --daily` (sem `--apply`). Nada é apagado.
+2. **Conferência:** `executionStatus` deve ser `completed`; `incomplete` indica storage ausente ou limite excedido; `failed` indica erro de listagem/descarte; `rejected` indica entrada inválida.
+3. **Aplicação:** `node e2e/helpers/retention.cjs --daily --apply`. Exige storage válido.
+4. **Verificação:** conferir `warnings`, `backupRetention`, `limits` e a ausência dos itens expirados.
+5. **Registro:** guardar a saída JSON no diretório de proveniência da execução, sem conteúdo de backup.
+
+## 5. Recuperação segura
+
+- Restaurar somente via `filterRestorable`: nunca reintroduzir artefato expirado.
+- Antes de restaurar: `dry-run`, conferir o filtro e validar o hash do conteúdo restaurado.
+- Nunca apagar backup manualmente fora do mecanismo; nunca apagar durante uma execução em andamento.
+- Em falha parcial: registrar `CLEANUP_WARNING`, inspecionar `warnings`, não repetir às cegas.
+
+## 6. Critérios de evidência para encerrar C15 (quando desbloqueada)
+
+- [ ] Storage externo real configurado e identificado (sem segredo no repositório).
+- [ ] Agendador real executando `runDailyRetention` diariamente.
+- [ ] Execução bem-sucedida com exclusão efetiva comprovada.
+- [ ] Execução com falha forçada gerando `CLEANUP_WARNING` e `failed`/`incomplete` corretos.
+- [ ] Repetição provando idempotência.
+- [ ] Backups verificados quanto à expiração relativa à origem.
+- [ ] Artefatos de CI conferidos contra os prazos Q8.
+- [ ] Evidência registrada no Notion e no repositório.
+- [ ] Revisão independente e aceite humano do proprietário.
+
+Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
