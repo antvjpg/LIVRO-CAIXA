@@ -33,3 +33,11 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 - Conformidade WCAG (ausência de violações não é conformidade).
 - Interrupção física, cancelamento em runtime ou cleanup de sessão real.
 - Retenção operacional dos artefatos de runtime (C15).
+
+## Evidência de CI (11/12/2026)
+
+- Workflow `C.O.D.E. A11Y`, run `48823477928` no commit `b03001c8`, branch `feat/code-accessibility`: **ambos os jobs aprovados** (`Contrato A11Y` e `Runtime A11Y (axe + Chromium)`).
+- Resultado do runtime contra `index.html` servido localmente: `executionStatus: completed`, `accessibilityState: violations`, `operationError: null`.
+- Violações observadas (1 nó cada): `aria-prohibited-attr` (serious), `aria-valid-attr-value` (critical), `nested-interactive` (serious).
+- Interpretação: o encanamento de runtime funciona; as violações são achados reais de acessibilidade a tratar numa rodada corretiva da B7. **Não são PASS e não são conformidade WCAG.**
+- Cobertura limitada à tela inicial pública; estados autenticados e demais páginas permanecem `NOT RUN`.
