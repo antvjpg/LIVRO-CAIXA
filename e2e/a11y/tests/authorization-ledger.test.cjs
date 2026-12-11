@@ -10,6 +10,9 @@ const {
   AuthorizationLedgerError,
   createAuthorizationLedger,
 } = require('../core/authorization-ledger.cjs');
+const {
+  INCIDENT_STEPS, createIncident, advanceIncident, requestException, registerReview, decideException,
+} = require('../core/incident.cjs');
 
 const AT = '2026-12-11T12:00:00Z';
 const LATER = '2026-12-11T12:10:00Z';
@@ -108,4 +111,64 @@ test('C16 gate integration consumes only after an approved publication', () => {
   const replay = ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: AT });
   assert.equal(replay.allowed, false);
   assert.equal(replay.reason, 'authorization_replayed');
+});
+
+test('C16 ledger entry is bound to the gate context, not only to the digest', () => {
+  const ledger = issuedLedger();
+  const cases = [
+    [{ capability: 'otherCapability' }, 'authorization_capability_mismatch'],
+    [{ purpose: 'report' }, 'authorization_purpose_mismatch'],
+    [{ classification: 'C2' }, 'authorization_classification_mismatch'],
+    [{ destination: 'memory-only' }, 'authorization_destination_mismatch'],
+    [{ policyVersion: 'b6/999' }, 'authorization_policyVersion_mismatch'],
+  ];
+  for (const [patch, reason] of cases) {
+    const r = ledger.authorizePublication({ authorizationId: 'auth-1', gateInput: { ...gateInput, ...patch }, at: AT });
+    assert.equal(r.allowed, false, JSON.stringify(patch));
+    assert.equal(r.reason, reason, JSON.stringify(patch));
+    assert.equal(ledger.get('auth-1').state, 'active', 'negativa não pode consumir a autorização');
+  }
+  const outroFluxo = issuedLedger({ id: 'auth-2', purpose: 'error-summary' });
+  assert.equal(outroFluxo.authorizePublication({ authorizationId: 'auth-2', gateInput, at: AT }).reason, 'authorization_purpose_mismatch');
+});
+
+test('C16 incident revocation invalidates the linked authorization', () => {
+  const revokedRef = 'auth:revoked:incident-1';
+  let incident = createIncident({ id: 'inc-1', detectedAt: AT, actor: 'detector', reason: 'exposição suspeita' });
+  for (const step of INCIDENT_STEPS.slice(1)) {
+    incident = advanceIncident(incident, {
+      step, actor: 'operador', at: AT,
+      evidenceRef: step === 'evidence-preserved' ? 'evidence:1' : undefined,
+      revokedRef: step === 'authorization-revoked' ? revokedRef : undefined,
+      reviewerId: step === 'revalidated' ? 'revisor' : undefined,
+    });
+  }
+  assert.equal(incident.state, 'closed');
+  const ledger = issuedLedger({ incidentRef: revokedRef });
+  const revogadas = ledger.revokeByIncident(revokedRef, { at: LATER, reason: `incidente ${incident.id}` });
+  assert.equal(revogadas.length, 1);
+  assert.equal(ledger.check('auth-1', { at: LATER, artifactDigest }).reason, 'authorization_revoked');
+  assert.equal(ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: LATER }).reason, 'authorization_revoked');
+});
+
+test('C14 an approved exception grants nothing in the ledger and never revives after expiry', () => {
+  const base = {
+    requester: 'ana', reviewer: 'bia', approver: 'caio', justification: 'teste controlado',
+    scope: 'um artefato', purpose: 'error-summary', destination: 'local-private',
+    classification: 'C2', evidenceRef: 'ev:1', rollbackPlan: 'apagar artefato', agora: Date.parse(AT),
+  };
+  const valida = requestException({ ...base, id: 'ex-1', expiresAt: '2026-12-11T12:30:00Z' });
+  const aprovada = decideException(registerReview(valida, { reviewer: 'bia', decision: 'approved', at: AT }), {
+    decision: 'approved', actor: 'caio', at: LATER, evidenceRef: 'ev:2',
+  });
+  assert.equal(aprovada.status, 'approved');
+  const ledger = issuedLedger();
+  assert.equal(ledger.get('auth-1').state, 'active', 'exceção aprovada não autoriza nem consome o ledger');
+
+  const vencida = requestException({ ...base, id: 'ex-2', expiresAt: '2026-12-11T12:05:00Z' });
+  const revisada = registerReview(vencida, { reviewer: 'bia', decision: 'approved', at: AT });
+  assert.throws(
+    () => decideException(revisada, { decision: 'approved', actor: 'caio', at: LATER, evidenceRef: 'ev:2' }),
+    (error) => error.code === 'exception_expired'
+  );
 });

@@ -131,12 +131,23 @@ function createAuthorizationLedger() {
     return Object.freeze({ ...entries.get(id) });
   }
 
-  /* Integração com o gate: consulta o ledger, avalia o gate puro e só então
-     consome. Nenhuma liberação ocorre se o gate negar. */
+  /* Campos que a entrada do ledger precisa compartilhar com o contexto do gate:
+     uma autorização emitida para outro fluxo não pode liberar este. */
+  const CONTEXT_FIELDS = Object.freeze(['capability', 'purpose', 'classification', 'destination', 'policyVersion']);
+
+  /* Integração com o gate: consulta o ledger, confere o contexto, avalia o
+     gate puro e só então consome. Nenhuma liberação ocorre se algo divergir. */
   function authorizePublication({ authorizationId, gateInput, at } = {}) {
     requireInstant(at);
+    const entrada = entries.get(authorizationId);
+    if (!entrada) return Object.freeze({ allowed: false, reason: 'unknown_authorization', approval: null });
     const pre = check(authorizationId, { at, artifactDigest: gateInput && gateInput.authorization && gateInput.authorization.artifactDigest });
     if (!pre.ok) return Object.freeze({ allowed: false, reason: pre.reason, approval: null });
+    for (const campo of CONTEXT_FIELDS) {
+      if (entrada[campo] !== (gateInput ? gateInput[campo] : undefined)) {
+        return Object.freeze({ allowed: false, reason: `authorization_${campo}_mismatch`, approval: null });
+      }
+    }
     const approval = evaluatePublication({ ...gateInput, now: Date.parse(at) });
     if (!isPublicationApproved(approval)) {
       return Object.freeze({ allowed: false, reason: approval.reason || 'not_approved', approval });
