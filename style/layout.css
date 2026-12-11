@@ -786,3 +786,5 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 
 #panelBanco .manage-item-copy strong,
 #panelBanco .manage-item-value{color:var(--ink);}
+
+.balance-card.total .label { color: color-mix(in srgb, var(--header-foreground) 72%, transparent); opacity: 1; }
