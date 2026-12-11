@@ -523,13 +523,13 @@
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Define quando começa seu mês financeiro (apenas para orçamentos).</span></span>
-              <input type="number" id="inputFinancialCycleDay" min="1" max="28" inputmode="numeric">
+              <input type="number" id="inputFinancialCycleDay" aria-label="Dia do ciclo financeiro" min="1" max="28" inputmode="numeric">
             </div>
-            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div>
+            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div>
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Moeda do app</strong><span>BRL · USD · BTC — afeta apenas a exibição de valores.</span></span>
-              <select id="profileCurrency" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;">
+              <select id="profileCurrency" aria-label="Moeda do app" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;">
                 <option value="BRL">BRL</option>
                 <option value="USD">USD</option>
                 <option value="BTC">BTC</option>
@@ -538,7 +538,7 @@
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Fonte do app</strong><span>Escolha a tipografia usada nas telas.</span></span>
-              <select id="profileFont" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
+              <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
                 <option value="plus-jakarta">Plus Jakarta Sans</option>
                 <option value="inter">Inter</option>
                 <option value="roboto">Roboto</option>
@@ -689,7 +689,7 @@
           <!-- BLOCO 4: Bloqueio automático -->
           <div class="block-auto-lock">
             <h4>Bloqueio automático</h4>
-            <select class="block-select" id="block4-select">
+            <select class="block-select" id="block4-select" aria-label="Intervalo do bloqueio automático">
               <option value="">Selecione o intervalo</option>
               <option value="0">Sem tolerância</option>
               <option value="1">1 minuto</option>
