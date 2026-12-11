@@ -21,6 +21,7 @@ const {
   isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind,
   SHA256_HEX, UTC_DAY,
 } = require('./shared.cjs');
+const { evaluatePurposeDestination } = require('./classification.cjs');
 
 const OUTPUT_KINDS = Object.freeze(['a11y-record', 'error-summary', 'evidence-manifest', 'derived-report']);
 const EXECUTION_STATUSES = Object.freeze(['completed', 'incomplete', 'failed', 'rejected']);
@@ -193,6 +194,7 @@ const EVIDENCE_MANIFEST_FIELDS = Object.freeze({
   capability: { kind: 'token' },
   purpose: { kind: 'enum', values: PURPOSES },
   destination: { kind: 'enum', values: DESTINATIONS },
+  classification: { kind: 'enum', values: CLASSES },
   generatedAt: { kind: 'instant' },
   entries: {
     kind: 'array',
@@ -235,6 +237,7 @@ const DERIVED_REPORT_FIELDS = Object.freeze({
   capability: { kind: 'token' },
   purpose: { kind: 'enum', values: Object.freeze(['report']) },
   destination: { kind: 'enum', values: Object.freeze(['local-private']) },
+  classification: { kind: 'enum', values: CLASSES },
   sourceManifest: { kind: 'string', max: 80, pattern: /^artifact:(?:[0-9a-f]{16}|[0-9a-f-]{36})$/i },
   executionStatus: { kind: 'enum', values: EXECUTION_STATUSES },
   totals: {
@@ -262,6 +265,20 @@ const DERIVED_REPORT_FIELDS = Object.freeze({
   warnings: { kind: 'array', max: LIMITS.maxWarnings, items: { kind: 'string', max: 300 } },
 });
 
+function assertPolicyBinding(path, value) {
+  if (!isObject(value)) return;
+  if (!['capability', 'purpose', 'destination', 'classification'].every((field) => isNonEmptyString(value[field]))) return;
+  const decision = evaluatePurposeDestination({
+    capability: value.capability,
+    purpose: value.purpose,
+    destination: value.destination,
+    classification: value.classification,
+  });
+  if (decision.decision === 'denied') {
+    fail(path, `capability/purpose/destination denied: ${decision.reason}`, 'schema_policy');
+  }
+}
+
 function assertA11yRecord(path, value, assertRecordShape) {
   try {
     assertRecordShape(value);
@@ -288,6 +305,7 @@ function assertArtifactOfType(outputType, value, deps = {}) {
     fail('$', 'a11y-record validation requires the canonical record contract', 'schema_internal');
   }
   spec('$', value, deps);
+  assertPolicyBinding('$', value);
   return Object.freeze({ ok: true, outputType });
 }
 

@@ -420,3 +420,14 @@ Validação local: A11Y **222/222**; helpers/relatórios **44/44**; `node --chec
 Validação local: A11Y **237/237**; helpers/relatórios **44/44**; `node --check` OK. Runtime A11Y/B7 segue `NOT RUN`; nenhum `PASS` contratual.
 
 Evidência de CI desta rodada: workflow `C.O.D.E. A11Y` (`.github/workflows/a11y.yml`), run `48812885536`, concluída com sucesso em `b196a10d` (11/12/2026): sintaxe dos `.cjs`, suíte A11Y e helpers/relatórios aprovados. A satisfação de C13 continua limitada a este commit; novo HEAD exige nova execução.
+
+## Etapa 3.3 — C05/C10: produtores, consumidores e vínculo com a política (11/12/2026)
+
+> Registro local desta etapa. Não concede `PASS` contratual.
+
+- **Fluxo real mapeado:** `a11y-record` é o único tipo com produtor (`toA11yRecord`) e consumidor (`serializeA11yRecord`/`exportA11yRecord`). `error-summary`, `evidence-manifest` e `derived-report` não têm produtor nem consumidor no repositório; não foi criado produtor artificial.
+- **Aplicação do schema:** `artifact-contract.cjs` é aplicado em `record.exportA11yRecord`; `serializeA11yRecord` reutiliza `assertRecordShape`. Os demais tipos são validados por contrato e testes, sem fluxo operacional.
+- **Lacuna corrigida:** os schemas validavam campos isolados, mas não vinculavam `capability` × `purpose` × `destination` × `classification` à política central. `assertPolicyBinding` agora reutiliza `evaluatePurposeDestination` (sem duplicar regras) e nega combinações proibidas; `classification` passou a ser obrigatório no manifesto e no relatório derivado.
+- **Testes:** `artifact-contract.test.cjs` 9/9 (campos obrigatórios, cardinalidade, enum, tipo, aninhamento, vínculo com a política). A11Y **239/239**; helpers/relatórios **45/45**; segurança serial **95/95**; `code:syntax` OK.
+- **Limitações:** prova universal de formatos e runtime A11Y/B7 seguem `NOT RUN`; revisão independente e aceite humano pendentes.
+- **Situação:** C05 `PARCIAL`; C10 `PARCIAL`.

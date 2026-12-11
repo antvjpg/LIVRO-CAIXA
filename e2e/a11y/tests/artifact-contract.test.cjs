@@ -41,6 +41,7 @@ const MANIFEST = Object.freeze({
   capability: 'collectAccessibility',
   purpose: 'evidence-manifest',
   destination: 'local-private',
+  classification: 'C1',
   generatedAt: '2026-12-11T12:00:00Z',
   entries: [{
     artifactId: 'artifact:0123456789abcdef',
@@ -62,6 +63,7 @@ const REPORT = Object.freeze({
   capability: 'collectAccessibility',
   purpose: 'report',
   destination: 'local-private',
+  classification: 'C1',
   sourceManifest: 'artifact:0123456789abcdef',
   executionStatus: 'completed',
   totals: { runs: 2, passed: 1, failed: 1, skipped: 0, blocked: 0 },
@@ -102,6 +104,31 @@ test('types, enums and limits are enforced', () => {
   rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, generatedAt: '11/12/2026' }), 'schema_format');
   rejects(() => assertArtifactOfType('derived-report', { ...REPORT, destination: 'public' }), 'schema_enum');
   rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, requestId: 'raw-id' }), 'schema_format');
+});
+
+test('required fields and cardinality are enforced per type', () => {
+  const { errors: _omitErrors, ...semErros } = ERROR_SUMMARY;
+  rejects(() => assertArtifactOfType('error-summary', semErros), 'schema_missing_field');
+  const { entries: _omitEntries, ...semEntradas } = MANIFEST;
+  rejects(() => assertArtifactOfType('evidence-manifest', semEntradas), 'schema_missing_field');
+  const { totals: _omitTotals, ...semTotais } = REPORT;
+  rejects(() => assertArtifactOfType('derived-report', semTotais), 'schema_missing_field');
+  rejects(() => assertArtifactOfType('derived-report', {
+    ...REPORT,
+    sections: Array.from({ length: 21 }, () => ({ title: 'x', state: 'INCOMPLETO', count: 1 })),
+  }), 'schema_limit');
+  rejects(() => assertArtifactOfType('derived-report', { ...REPORT, warnings: Array.from({ length: 21 }, () => 'w') }), 'schema_limit');
+});
+
+test('capability/purpose/destination/classification are bound to the central policy', () => {
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, destination: 'ci-cache' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, destination: 'public' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, purpose: 'export' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, classification: 'C3' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('derived-report', { ...REPORT, capability: 'otherCapability' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('derived-report', { ...REPORT, classification: 'C3' }), 'schema_policy');
+  assert.equal(assertArtifactOfType('evidence-manifest', MANIFEST).ok, true);
+  assert.equal(assertArtifactOfType('derived-report', REPORT).ok, true);
 });
 
 test('unknown output type is refused instead of defaulted', () => {
