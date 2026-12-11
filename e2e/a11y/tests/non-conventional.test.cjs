@@ -19,7 +19,8 @@ const { evaluatePublication, isPublicationApproved } = require('../core/publicat
 const { validRequest } = require('./support/valid-request.cjs');
 const { pseudonymizeRequestId, pseudonymizeRequestIds } = require('../core/shared.cjs');
 
-const policy = (classification = 'C3') => ({
+const policy = (classification = 'C2') => ({
+  capability: 'collectAccessibility',
   purpose: 'record',
   destination: 'local-private',
   classification,
@@ -262,6 +263,7 @@ test('sanitização de política é idempotente sobre o valor', () => {
 
 test('aprovação selada não pode ser forjada por cópia', () => {
   const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
+    capability: 'collectAccessibility',
     purpose: 'record',
     destination: 'local-private',
     classification: 'C1',
@@ -298,6 +300,7 @@ test('aprovação selada não pode ser forjada por cópia', () => {
 test('autorização emitida para outro destino é recusada', () => {
   const destination = 'local-private';
   const sanitized = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, {
+    capability: 'collectAccessibility',
     purpose: 'record',
     destination,
     classification: 'C1',

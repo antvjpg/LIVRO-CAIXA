@@ -1,6 +1,7 @@
 'use strict';
 
 const CLASSES = Object.freeze(['C0', 'C1', 'C2', 'C3', 'C4', 'C5']);
+const CLASS_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3, C4: 4, C5: 5 });
 const DESTINATIONS = Object.freeze(['memory-only', 'local-private', 'ci-cache', 'log', 'attachment', 'export', 'public']);
 const PURPOSES = Object.freeze(['record', 'error-summary', 'console-event', 'report', 'evidence-manifest', 'export']);
 const POLICY_VERSION = 'b6/1';
@@ -32,6 +33,12 @@ const CAPABILITY_POLICIES = Object.freeze({
     }),
     maximumClassification: 'C2',
     routePolicyEnabled: false,
+    outputTypes: Object.freeze({
+      record: 'a11y-record',
+      'error-summary': 'error-summary',
+      'evidence-manifest': 'evidence-manifest',
+      report: 'derived-report',
+    }),
   }),
 });
 
@@ -67,8 +74,34 @@ function policyRegistryEntry(version = POLICY_VERSION) {
   return Object.prototype.hasOwnProperty.call(POLICY_REGISTRY, version) ? POLICY_REGISTRY[version] : null;
 }
 
+function capabilityOutputType(capability, purpose) {
+  const policy = capabilityPolicy(capability);
+  if (!policy || !Object.prototype.hasOwnProperty.call(policy.outputTypes, purpose)) return null;
+  return policy.outputTypes[purpose];
+}
+
+function capabilityPolicyDecision({ capability, purpose, destination, classification } = {}) {
+  const policy = capabilityPolicy(capability);
+  const base = {
+    capability: typeof capability === 'string' ? capability : null,
+    purpose: typeof purpose === 'string' ? purpose : null,
+    destination: typeof destination === 'string' ? destination : null,
+    classification: typeof classification === 'string' ? classification : null,
+  };
+  if (!policy) return Object.freeze({ ...base, allowed: false, reason: 'capability_not_allowed' });
+  if (!policy.purposes.includes(base.purpose)) return Object.freeze({ ...base, allowed: false, reason: 'purpose_not_allowed' });
+  const destinations = policy.destinationsByPurpose[base.purpose] || [];
+  if (!destinations.includes(base.destination)) return Object.freeze({ ...base, allowed: false, reason: 'capability_destination_not_allowed' });
+  if (!CLASSES.includes(base.classification)) return Object.freeze({ ...base, allowed: false, reason: 'unknown_classification' });
+  if (CLASS_RANK[base.classification] > CLASS_RANK[policy.maximumClassification]) {
+    return Object.freeze({ ...base, allowed: false, reason: 'capability_classification_exceeded' });
+  }
+  return Object.freeze({ ...base, allowed: true, reason: null });
+}
+
 module.exports = {
   CLASSES,
+  CLASS_RANK,
   DESTINATIONS,
   PURPOSES,
   POLICY_VERSION,
@@ -79,5 +112,7 @@ module.exports = {
   POLICY_REGISTRY,
   isSupportedPolicyVersion,
   capabilityPolicy,
+  capabilityOutputType,
+  capabilityPolicyDecision,
   policyRegistryEntry,
 };

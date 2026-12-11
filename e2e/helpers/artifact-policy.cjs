@@ -14,7 +14,7 @@ const COLLECTABLE_MEDIA_TYPES = Object.freeze(['application/json']);
 const DENIED_MEDIA_PATTERN = /^(?:image|video|audio|font)\/|html|xml|zip|gzip|octet-stream|trace|har|multipart/i;
 const DENIED_NAME_PATTERN = /\.(?:png|jpe?g|webp|gif|bmp|svg|webm|mp4|mov|zip|gz|tar|trace|har|html?|mht|mhtml)$/i;
 const ARTIFACT_CONTEXT = Object.freeze({ capability: 'collectAccessibility', purpose: 'report', destination: 'local-private' });
-const ARTIFACT_SANITIZE_POLICY = Object.freeze({ purpose: 'report', destination: 'local-private', policyVersion: POLICY_VERSION });
+const ARTIFACT_SANITIZE_POLICY = Object.freeze({ capability: 'collectAccessibility', purpose: 'report', destination: 'local-private', policyVersion: POLICY_VERSION });
 
 function normalizeMediaType(value) {
   return String(value || '').toLowerCase().split(';')[0].trim();

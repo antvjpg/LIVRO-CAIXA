@@ -4,7 +4,7 @@
    pelos testes em e2e/livro-caixa/security/security.test.mjs. */
 'use strict';
 
-const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, isSupportedPolicyVersion } = require('./policy-vocabulary.cjs');
+const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, isSupportedPolicyVersion, capabilityPolicyDecision, capabilityOutputType } = require('./policy-vocabulary.cjs');
 
 function maskEmailLike(m) {
   const at = m.lastIndexOf('@');
@@ -154,7 +154,7 @@ function sanitizeValue(value, options = {}) {
   return walk(value, 0);
 }
 
-const POLICY_FIELDS = ['purpose', 'destination', 'classification', 'policyVersion'];
+const POLICY_FIELDS = ['capability', 'purpose', 'destination', 'classification', 'policyVersion'];
 const SANITIZED = Symbol('sanitized-for-destination');
 const BLOCKED = Symbol('blocked');
 
@@ -250,6 +250,7 @@ function blockedResult(policy, reason, destinationDecision = null) {
   return Object.freeze({
     blocked: true, reason,
     classification: null,
+    capability: typeof policy.capability === 'string' ? policy.capability : null,
     destination: typeof policy.destination === 'string' ? policy.destination : null,
     purpose: typeof policy.purpose === 'string' ? policy.purpose : null,
     policyVersion: typeof policy.policyVersion === 'string' ? policy.policyVersion : null,
@@ -269,15 +270,22 @@ function sanitizeForDestination(value, policy = {}) {
   if (!isSupportedPolicyVersion(policy.policyVersion)) throw new Error(`sanitizeForDestination requires a supported policyVersion: ${policy.policyVersion}`);
   if (!CLASSES.includes(policy.classification)) return blockedResult(policy, 'invalid_classification');
   if (policy.classification === 'C5') return blockedResult(policy, 'unclassified');
+  const capabilityDecision = capabilityPolicyDecision(policy);
+  if (!capabilityDecision.allowed) return blockedResult(policy, capabilityDecision.reason);
+  const outputType = capabilityOutputType(policy.capability, policy.purpose);
+  if (!outputType) return blockedResult(policy, 'output_type_not_allowed');
+  if (policy.outputType !== undefined && policy.outputType !== outputType) return blockedResult(policy, 'output_type_mismatch');
   const classDestination = DESTINATION_POLICY[policy.classification][policy.destination];
   if (classDestination === 'denied') return blockedResult(policy, 'destination_not_allowed', classDestination);
   const walked = policyWalk(value, { maxDepth: 6, maxString: 500, maxItems: 50 }, 0, new WeakSet());
   if (walked === BLOCKED) return blockedResult(policy, 'limit_cycle_or_unsupported_type');
   return Object.freeze({
     blocked: false, reason: null,
+    capability: policy.capability,
     classification: policy.classification,
     destination: policy.destination,
     purpose: policy.purpose,
+    outputType,
     policyVersion: policy.policyVersion,
     destinationDecision: classDestination,
     value: walked,
@@ -286,7 +294,7 @@ function sanitizeForDestination(value, policy = {}) {
 }
 
 function isSanitizedForDestination(result) {
-  return Boolean(result && result[SANITIZED] === true && result.blocked === false && result.destinationDecision !== 'denied');
+  return Boolean(result && result[SANITIZED] === true && result.blocked === false && result.destinationDecision !== 'denied' && typeof result.capability === 'string' && typeof result.outputType === 'string');
 }
 
 /* Contrato central de chave sensível, reutilizado por outros helpers

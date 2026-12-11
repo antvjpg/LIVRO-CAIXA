@@ -191,7 +191,9 @@ test('publication blocks a C3 record even with valid authorization', async () =>
   const { record } = await buildRecord({ requestId: 'rec-export' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
   const policyVersion = 'b6/1';
   const destination = 'local-private';
-  const sanitized = sanitizeForDestination(record, { purpose: 'record', destination, classification: 'C3', policyVersion });
+  const sanitized = sanitizeForDestination(record, { capability: 'collectAccessibility', purpose: 'record', destination, classification: 'C3', policyVersion });
+  assert.equal(sanitized.blocked, true);
+  assert.equal(sanitized.reason, 'capability_classification_exceeded');
   const authorization = {
     policyVersion,
     destination,
@@ -209,9 +211,9 @@ test('publication blocks a C3 record even with valid authorization', async () =>
     contractVersion: record.contractVersion,
     schemaVersion: record.schemaVersion,
   };
-  const decision = evaluatePublication({ ...gate, artifact: sanitized.value });
+  const decision = evaluatePublication({ ...gate, artifact: record });
   assert.equal(decision.allowed, false);
-  assert.equal(decision.reason, 'capability_classification_exceeded');
+  assert.equal(decision.reason, 'not_sanitized');
   assert.equal(isPublicationApproved(decision), false);
-  assert.throws(() => exportA11yRecord(record, gate), /record_mismatch/);
+  assert.throws(() => exportA11yRecord(record, gate), /publication denied: capability_classification_exceeded/);
 });

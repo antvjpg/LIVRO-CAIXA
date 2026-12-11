@@ -15,7 +15,7 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
-const { policyRegistryEntry } = require('../../helpers/policy-vocabulary.cjs');
+const { policyRegistryEntry, capabilityOutputType } = require('../../helpers/policy-vocabulary.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
 const { CLASS_RANK, DESTINATIONS, PURPOSES, classifyValue, evaluatePurposeDestination } = require('./classification.cjs');
 
@@ -98,7 +98,7 @@ function authorizationProblem(authorization, {
 
 function buildTrail({
   artifact, artifactDigest, classification, computedClassification, destination,
-  purposeDestination, capability, policyVersion, purpose, contractVersion, schemaVersion, authorization,
+  purposeDestination, capability, policyVersion, purpose, contractVersion, schemaVersion, authorization, outputType,
 }) {
   const ruleIds = [...new Set(computedClassification.entries.map((entry) => entry.ruleId).filter(Boolean))].slice(0, 50);
   return Object.freeze({
@@ -113,6 +113,7 @@ function buildTrail({
     conditionalRequirements: purposeDestination.requirements,
     ruleIds: Object.freeze(ruleIds),
     purpose: isNonEmptyString(purpose) ? purpose : null,
+    outputType: isNonEmptyString(outputType) ? outputType : null,
     destination,
     contractVersion: isNonEmptyString(contractVersion) ? contractVersion : null,
     schemaVersion: isNonEmptyString(schemaVersion) ? schemaVersion : null,
@@ -173,6 +174,10 @@ function evaluatePublication({
   if (!DESTINATIONS.includes(destination)) return deny('destination_unknown');
   const SAFE_CAPABILITY = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
   if (typeof capability !== 'string' || !SAFE_CAPABILITY.test(capability)) return deny('capability_invalid');
+  if (sanitized.capability !== capability) return deny('capability_mismatch');
+  const expectedOutputType = capabilityOutputType(capability, purpose);
+  if (!expectedOutputType) return deny('output_type_not_allowed');
+  if (sanitized.outputType !== expectedOutputType) return deny('output_type_mismatch');
 
   let computedClassification;
   try {
@@ -230,7 +235,7 @@ function evaluatePublication({
     policyVersion,
     trail: buildTrail({
       artifact, artifactDigest, classification, computedClassification, destination,
-      purposeDestination, capability, policyVersion, purpose, contractVersion, schemaVersion, authorization,
+      purposeDestination, capability, policyVersion, purpose, contractVersion, schemaVersion, authorization, outputType: expectedOutputType,
     }),
   };
   Object.defineProperty(approval, APPROVED, { value: true, enumerable: false });

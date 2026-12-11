@@ -9,6 +9,7 @@ const {
 } = require('../../helpers/sanitize.cjs');
 
 const policy = {
+  capability: 'collectAccessibility',
   purpose: 'record',
   destination: 'local-private',
   classification: 'C2',

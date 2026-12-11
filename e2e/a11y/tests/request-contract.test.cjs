@@ -139,6 +139,7 @@ test('C07 approved capability policy stays restricted', () => {
   assert.deepEqual(policy.destinationsByPurpose.report, ['local-private']);
   assert.equal(policy.maximumClassification, 'C2');
   assert.equal(policy.routePolicyEnabled, false);
+  assert.deepEqual(policy.outputTypes, { record: 'a11y-record', 'error-summary': 'error-summary', 'evidence-manifest': 'evidence-manifest', report: 'derived-report' });
   assert.equal(Object.keys(CAPABILITY_POLICIES).length, 1);
   const registry = POLICY_REGISTRY[POLICY_VERSION];
   assert.equal(registry.status, 'active');

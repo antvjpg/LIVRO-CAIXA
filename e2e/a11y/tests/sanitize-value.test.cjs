@@ -96,15 +96,16 @@ test('sanitizeText keeps its existing contract', () => {
   assert.equal(typeof sanitizeText('plain'), 'string');
 });
 
-const policy = (classification) => ({ purpose: 'record', destination: 'local-private', classification, policyVersion: 'b6/1' });
+const policy = (classification) => ({ capability: 'collectAccessibility', purpose: 'record', destination: 'local-private', classification, policyVersion: 'b6/1' });
 
 test('sanitizeForDestination requires the full policy', () => {
   const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
-  assert.throws(() => sanitizeForDestination({ a: 1 }, {}), /purpose/);
-  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'local-private', classification: 'C1' }), /policyVersion/);
-  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'unknown', destination: 'local-private', classification: 'C1', policyVersion: 'b6/1' }), /supported purpose/);
-  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'internal-report', classification: 'C1', policyVersion: 'b6/1' }), /supported destination/);
-  assert.throws(() => sanitizeForDestination({ a: 1 }, { purpose: 'record', destination: 'local-private', classification: 'C1', policyVersion: 'b6/999' }), /supported policyVersion/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, {}), /capability/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { capability: 'collectAccessibility', purpose: 'record', destination: 'local-private', classification: 'C1' }), /policyVersion/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { capability: 'collectAccessibility', purpose: 'unknown', destination: 'local-private', classification: 'C1', policyVersion: 'b6/1' }), /supported purpose/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { capability: 'collectAccessibility', purpose: 'record', destination: 'internal-report', classification: 'C1', policyVersion: 'b6/1' }), /supported destination/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { capability: 'collectAccessibility', purpose: 'record', destination: 'local-private', classification: 'C1', policyVersion: 'b6/999' }), /supported policyVersion/);
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), capability: 'outra' }).reason, 'capability_not_allowed');
 });
 
 test('C5 and invalid classifications are blocked, never allowed', () => {
@@ -146,25 +147,23 @@ test('sanitizeForDestination preserves acyclic shared references', () => {
   assert.deepEqual(result.value.left, result.value.right);
 });
 
-test('sanitizeForDestination blocks destinations denied for the class', () => {
+test('capability policy blocks before the class x destination matrix', () => {
   const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
-  for (const classification of ['C2', 'C3', 'C4']) {
-    const result = sanitizeForDestination({ a: 1 }, { ...policy(classification), destination: 'public' });
-    assert.equal(result.blocked, true, classification);
-    assert.equal(result.reason, 'destination_not_allowed', classification);
-  }
-  const c1 = sanitizeForDestination({ a: 1 }, { ...policy('C1'), destination: 'public' });
-  assert.equal(c1.blocked, false);
-  assert.equal(c1.destinationDecision, 'conditional');
+  const publicC1 = sanitizeForDestination({ a: 1 }, { ...policy('C1'), destination: 'public' });
+  assert.equal(publicC1.blocked, true);
+  assert.equal(publicC1.reason, 'capability_destination_not_allowed');
   const c4Memory = sanitizeForDestination({ a: 1 }, { ...policy('C4'), destination: 'memory-only' });
-  assert.equal(c4Memory.blocked, false);
-  assert.equal(c4Memory.destinationDecision, 'conditional');
+  assert.equal(c4Memory.blocked, true);
+  assert.equal(c4Memory.reason, 'capability_classification_exceeded');
+  const c2Local = sanitizeForDestination({ a: 1 }, { ...policy('C2'), destination: 'local-private' });
+  assert.equal(c2Local.blocked, false);
+  assert.equal(c2Local.destinationDecision, 'conditional');
 });
 
 test('policy results redact sensitive keys and never mutate the source', () => {
   const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
   const input = { password: 'x', nested: { ok: 'y' } };
-  const result = sanitizeForDestination(input, policy('C3'));
+  const result = sanitizeForDestination(input, policy('C1'));
   assert.equal(result.value.password, '[REDACTED]');
   assert.deepEqual(result.value.nested, { ok: 'y' });
   assert.deepEqual(input, { password: 'x', nested: { ok: 'y' } });
@@ -192,22 +191,30 @@ test('sanitizeValue sanitizes object keys before exposing them', () => {
   assert.equal(Object.keys(out).includes('token=abc'), false);
 });
 
-test('sanitizeForDestination follows the class x destination matrix exhaustively', () => {
+test('sanitizeForDestination applies capability scope exhaustively', () => {
   const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
-  for (const classification of ['C0', 'C1', 'C2', 'C3', 'C4']) {
-    for (const destination of DESTINATIONS) {
-      const policy = { purpose: 'record', destination, classification, policyVersion: 'b6/1' };
-      const result = sanitizeForDestination({ ok: true }, policy);
-      const expected = DESTINATION_POLICY[classification][destination];
-      if (expected === 'denied') {
-        assert.equal(result.blocked, true, `${classification}:${destination}`);
-        assert.equal(result.reason, 'destination_not_allowed', `${classification}:${destination}`);
-      } else {
-        assert.equal(result.blocked, false, `${classification}:${destination}`);
-        assert.equal(result.destinationDecision, expected, `${classification}:${destination}`);
-      }
+  for (const classification of ['C0', 'C1', 'C2']) {
+    for (const destination of ['memory-only', 'local-private']) {
+      const result = sanitizeForDestination({ ok: true }, { ...policy(classification), destination });
+      assert.equal(result.blocked, false, `${classification}:${destination}`);
+      assert.equal(result.destinationDecision, DESTINATION_POLICY[classification][destination], `${classification}:${destination}`);
     }
   }
+  for (const classification of ['C0', 'C1', 'C2', 'C3', 'C4']) {
+    for (const destination of ['ci-cache', 'log', 'attachment', 'export', 'public']) {
+      const result = sanitizeForDestination({ ok: true }, { ...policy(classification), destination });
+      assert.equal(result.blocked, true, `${classification}:${destination}`);
+      assert.equal(result.reason, 'capability_destination_not_allowed', `${classification}:${destination}`);
+    }
+  }
+  for (const classification of ['C3', 'C4']) {
+    for (const destination of ['memory-only', 'local-private']) {
+      const result = sanitizeForDestination({ ok: true }, { ...policy(classification), destination });
+      assert.equal(result.blocked, true, `${classification}:${destination}`);
+      assert.equal(result.reason, 'capability_classification_exceeded', `${classification}:${destination}`);
+    }
+  }
+  assert.equal(sanitizeForDestination({ ok: true }, policy('C5')).reason, 'unclassified');
 });
 
 test('sanitizeText is deterministic and idempotent for fixed adversarial inputs', () => {
@@ -222,4 +229,20 @@ test('sanitizeText is deterministic and idempotent for fixed adversarial inputs'
     assert.equal(sanitizeText(input), once);
     assert.equal(sanitizeText(once), once, input);
   }
+});
+
+test('C07 capability, output type and approved limits are bound to the sealed result', () => {
+  const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
+  const sealed = sanitizeForDestination({ requestId: 'req_0123456789abcdefabcd' }, policy('C1'));
+  assert.equal(sealed.capability, 'collectAccessibility');
+  assert.equal(sealed.outputType, 'a11y-record');
+
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { ...policy('C1'), capability: undefined }), /capability/);
+  assert.throws(() => sanitizeForDestination({ a: 1 }, { ...policy('C1'), capability: '' }), /capability/);
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), capability: '*' }).reason, 'capability_not_allowed');
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), capability: 'outra' }).reason, 'capability_not_allowed');
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), purpose: 'export' }).reason, 'purpose_not_allowed');
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), destination: 'export' }).reason, 'capability_destination_not_allowed');
+  assert.equal(sanitizeForDestination({ a: 1 }, policy('C3')).reason, 'capability_classification_exceeded');
+  assert.equal(sanitizeForDestination({ a: 1 }, { ...policy('C1'), outputType: 'error-summary' }).reason, 'output_type_mismatch');
 });

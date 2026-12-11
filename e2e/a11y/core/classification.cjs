@@ -1,9 +1,8 @@
 'use strict';
 
 const { isObject } = require('./shared.cjs');
-const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, CAPABILITY_POLICIES, capabilityPolicy } = require('../../helpers/policy-vocabulary.cjs');
+const { CLASSES, CLASS_RANK, DESTINATIONS, PURPOSES, DESTINATION_POLICY, CAPABILITY_POLICIES, capabilityPolicyDecision } = require('../../helpers/policy-vocabulary.cjs');
 
-const CLASS_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3, C4: 4, C5: 5 });
 const REDACTED_PATTERNS = Object.freeze([
   /^\[REDACTED(?::[^\]]+)?\]$/,
   /^\[(?:circular|depth-limit|items-truncated|omitted|unreadable|invalid-date|local-path)\]$/,
@@ -164,24 +163,6 @@ function assertContext({ capability, purpose = 'record', destination = 'local-pr
   return { capability, purpose, destination };
 }
 
-function capabilityPolicyDecision({ capability, purpose, destination, classification } = {}) {
-  const policy = capabilityPolicy(capability);
-  const base = {
-    capability: typeof capability === 'string' ? capability : null,
-    purpose: typeof purpose === 'string' ? purpose : null,
-    destination: typeof destination === 'string' ? destination : null,
-    classification: typeof classification === 'string' ? classification : null,
-  };
-  if (!policy) return Object.freeze({ ...base, allowed: false, reason: 'capability_not_allowed' });
-  if (!policy.purposes.includes(base.purpose)) return Object.freeze({ ...base, allowed: false, reason: 'purpose_not_allowed' });
-  const destinations = policy.destinationsByPurpose[base.purpose] || [];
-  if (!destinations.includes(base.destination)) return Object.freeze({ ...base, allowed: false, reason: 'capability_destination_not_allowed' });
-  if (!CLASSES.includes(base.classification)) return Object.freeze({ ...base, allowed: false, reason: 'unknown_classification' });
-  if (CLASS_RANK[base.classification] > CLASS_RANK[policy.maximumClassification]) {
-    return Object.freeze({ ...base, allowed: false, reason: 'capability_classification_exceeded' });
-  }
-  return Object.freeze({ ...base, allowed: true, reason: null });
-}
 
 function classifyField(path, context = {}) {
   const ctx = assertContext(context);
