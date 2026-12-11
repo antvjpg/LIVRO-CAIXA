@@ -456,3 +456,13 @@ Evidência de CI desta rodada: workflow `C.O.D.E. A11Y` (`.github/workflows/a11y
 - `C12` **PARCIAL** — `teardownArtifacts` com retenção, limites, avisos e teste integrado; execução real do teardown e falhas parciais no fluxo completo permanecem não verificadas.
 - Nenhuma lacuna de código executável nova foi confirmada nesta etapa além do contrato C11 testado; as demais dependem de runtime externo, prova universal impossível ou decisão humana.
 - Testes: A11Y **250/250**; `code:syntax` OK.
+
+## Evidência operacional de sessão e limpeza (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` contratual.
+
+Log da run `48840355049` (C.O.D.E. E2E, commit `53dd70cb`):
+- `[C.O.D.E.] descarte da sessão do navegador (qa-session.json): REMOVIDO` — exercita `discardSessionFile` no teardown real.
+- `cleanup | created=SIM | firestore=OK | auth=OK` — limpeza da conta efêmera confirmada no fluxo real.
+
+Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em teste isolado), mas não encerra os gates: artefatos binários fora do fluxo automático e prova universal de inspeção continuam pendentes. Runtime A11Y/B7 segue `NOT RUN` no Termux.
