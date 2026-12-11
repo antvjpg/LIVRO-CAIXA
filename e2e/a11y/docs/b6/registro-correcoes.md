@@ -475,3 +475,39 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - Sessão local `qa-session.json` descartada pelo mecanismo existente (`discardSessionFile`): resultado `REMOVIDO`; arquivo ausente em 11/12/2026.
 - Contagem A11Y: **259/259** (snapshot datado; a fonte vigente continua sendo a última seção deste registro).
 - Evidência operacional anterior (run `48840355049`): `qa-session.json: REMOVIDO` e `cleanup | firestore=OK | auth=OK`.
+
+## Decisões do proprietário (11/12/2026) e compatibilidade com o código
+
+> Registro vigente. As decisões abaixo são do proprietário; elas não equivalem a implementação, comprovação ou aprovação final. Nenhum `PASS` contratual.
+
+### Decisões
+
+| Pendência | Decisão |
+|---|---|
+| C03 | Aprovar schema JSON versionado, mínimo e determinístico para o manifesto; reutilizar identificadores/proveniência existentes; não duplicar dados nem persistir informação sensível desnecessária. |
+| C15 | Manter Q8. Não simular agendador/storage. Pendente até infraestrutura real e evidência. |
+| C07/C10 | Armazenamento por execução em diretório próprio isolado por `runId`; manifesto e resumo axe com referências rastreáveis entre si; artefatos fora do código-fonte. |
+| P07 | Não adicionar `@axe-core/playwright`; manter axe-core 4.14.1. |
+| Revisão | Exigir terceiro independente. |
+| Aceite | Obrigatório; não declarar em nome do proprietário. |
+| Documentação | Reconciliar Notion, GitHub, contrato e evidências, preservando histórico. |
+
+### Compatibilidade verificada no código atual
+
+| Decisão | Estado atual | Compatível? | Mudança necessária / observação |
+|---|---|---|---|
+| C03 | Manifesto em memória (símbolo não enumerável em `record.cjs`); `RECORD_FIELDS` fechado; nenhuma persistência. | Sim, por artefato separado. | Criar schema versionado + validador + gravador. Persistir como JSON separado no diretório da execução evita alterar o registro fechado. `versions.CHANGE_CLASSIFICATION.optional_field = additive` se um dia entrar no registro. |
+| C15 | `runDailyRetention` existe; sem agendador/storage reais. | Sim. | Nada a implementar sem infraestrutura. |
+| C07/C10 | Runtime grava em caminho escolhido pelo chamador (`--json-out`/`--md-out`); resumo axe do E2E é C5 e descartado; E2E publica só o relatório sanitizado. | Parcial. | Criar store por `runId` sob `e2e/.artifacts/a11y/<runId>/` (a retenção classifica como `DERIVADO-LOCAL`, 30d, se não houver subpasta `raw/` nem HTML/imagem). Referências cruzadas com SHA-256. Upload do diretório como artifact do GitHub não está mapeado no vocabulário C07/C10: **não implementado por suposição**. |
+| P07 | Usa `axe-core` diretamente; `@axe-core/playwright` não instalado. | Sim. | Nenhuma. |
+| Revisão/aceite | Pendentes. | Não aplicável a código. | Processo humano. |
+
+### Compatibilidade de retenção
+
+`classeDoCaminho` (`retention.cjs`) classifica por subpasta: `raw/`, `bruto/`, `test-results/`, `playwright-report/`, `reports/html/`, ZIP/imagem/HTML → `BRUTO-PRIVADO` (7d); `backup/` → `BACKUP`; `publicado/` → `PUBLICAVEL-SANITIZADO`; `proveniencia/` → `PROVENIENCIA` (180d); demais → `DERIVADO-LOCAL` (30d). O diretório proposto (`a11y/<runId>/` com JSON) cai em `DERIVADO-LOCAL`. O manifesto só seria `PROVENIENCIA` se armazenado em subpasta `proveniencia/`; essa atribuição precisa de decisão.
+
+### Itens aguardando confirmação (não implementar por suposição)
+
+1. O manifesto é artefato separado (proposta) ou campo opcional do registro B5?
+2. Retenção do manifesto: `DERIVADO-LOCAL` (30d) ou `PROVENIENCIA` (180d)?
+3. O diretório por execução deve ser enviado como artifact do GitHub no CI? Se sim, o destino físico precisa ser mapeado na matriz C07/C10.
