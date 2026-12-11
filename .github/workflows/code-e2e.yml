@@ -151,10 +151,21 @@ jobs:
           {
             echo "## C.O.D.E. — evidências"
             echo ""
-            echo "A publicação de artefatos e relatórios detalhados está temporariamente suspensa por contenção de segurança."
-            echo "Os arquivos de diagnóstico permanecem restritos ao runner desta execução."
-            echo "A publicação será reavaliada após a implementação e validação da sanitização fail-closed."
+            echo "Publicado: somente o relatório sanitizado (e2e/reports/results.json e e2e/reports/CODE-relatorio-*.md), retido por 14 dias."
+            echo "Não publicado: bruto, sessão/identidade, forense, dependências e configuração local."
+            echo "A sanitização fail-closed do gerador de relatório é pré-requisito; anexos recusados são removidos."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatório sanitizado
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: code-e2e-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/reports/results.json
+            e2e/reports/CODE-relatorio-*.md
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Salvar estado atual no cache
         if: always() && github.event_name != 'pull_request'

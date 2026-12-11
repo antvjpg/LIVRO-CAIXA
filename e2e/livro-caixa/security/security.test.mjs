@@ -523,34 +523,50 @@ test('workflow: zero GitHub Secrets, zero environment, sem credencial em texto',
   }
 });
 
-test('workflow: evidências nunca incluem e2e/.state (estado de sessão/identidade)', () => {
+test('workflow: publicação de evidências é restrita ao relatório sanitizado', () => {
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'code-e2e.yml'), 'utf8');
+  const PERMITIDOS = ['e2e/reports/results.json', 'e2e/reports/CODE-relatorio-*.md'];
+  const PROIBIDOS = ['.state', '.env', 'node_modules', '.artifacts', 'evidencia', 'raw/'];
 
   /* Retorna os problemas encontrados (lista vazia = conforme).
-     Passos são blocos YAML iniciados por "- name:"; cada bloco termina no
-     próximo passo com indentação menor ou igual. Sem parser YAML externo. */
+     Passos são blocos YAML iniciados por "- name:" ou "- uses:"; cada bloco
+     termina no próximo passo com indentação menor ou igual. Sem parser YAML. */
   const problemas = (textoWf) => {
     const encontrados = [];
     const linhas = textoWf.split('\n');
     const inicios = [];
     linhas.forEach((linha, i) => {
-      const m = linha.match(/^(\s*)- name:\s*(.+)$/);
-      if (m) inicios.push({ i, indent: m[1].length, nome: m[2].trim() });
+      const m = linha.match(/^(\s*)- (?:name|uses):/);
+      if (m) inicios.push({ i, indent: m[1].length });
     });
     const blocos = inicios.map((inicio, k) => {
       const fim = inicios.slice(k + 1).find((proximo) => proximo.indent <= inicio.indent);
-      return { nome: inicio.nome, texto: linhas.slice(inicio.i, fim ? fim.i : linhas.length).join('\n') };
+      return linhas.slice(inicio.i, fim ? fim.i : linhas.length).join('\n');
     });
-    const evidencias = blocos.filter((bloco) => bloco.texto.includes('GITHUB_STEP_SUMMARY'));
-    if (evidencias.length !== 1) encontrados.push(`esperado 1 passo de resumo de evidências, encontrado ${evidencias.length}`);
-    for (const bloco of evidencias) {
-      if (!/evid/i.test(bloco.nome)) encontrados.push(`passo de evidências com nome inesperado: ${bloco.nome}`);
-      for (const proibido of ['.state', '.env', 'node_modules']) {
-        if (bloco.texto.includes(proibido)) encontrados.push(`passo de evidências referencia ${proibido}`);
-      }
-      if (!/suspens/i.test(bloco.texto)) encontrados.push('passo de evidências deve declarar a suspensão da publicação');
+
+    const resumos = blocos.filter((bloco) => bloco.includes('GITHUB_STEP_SUMMARY'));
+    if (resumos.length !== 1) encontrados.push(`esperado 1 passo de resumo de evidências, encontrado ${resumos.length}`);
+    for (const bloco of resumos) {
+      const nome = (bloco.match(/- name:\s*(.+)/) || [])[1] || '';
+      if (!/evid/i.test(nome)) encontrados.push(`passo de resumo com nome inesperado: ${nome}`);
+      for (const proibido of PROIBIDOS) if (bloco.includes(proibido)) encontrados.push(`resumo referencia ${proibido}`);
+      if (!/publicado:/i.test(bloco)) encontrados.push('resumo deve declarar o que é publicado');
+      if (!/não publicado:/i.test(bloco)) encontrados.push('resumo deve declarar o que NÃO é publicado');
     }
-    if (/uses:\s*actions\/upload-artifact/.test(textoWf)) encontrados.push('workflow não pode publicar artefatos durante a contenção');
+
+    const uploads = blocos.filter((bloco) => /uses:\s*actions\/upload-artifact@/.test(bloco));
+    if (uploads.length !== 1) encontrados.push(`esperado 1 upload de artefato, encontrado ${uploads.length}`);
+    for (const bloco of uploads) {
+      if (!/upload-artifact@[0-9a-f]{40} # v6\.\d+\.\d+/.test(bloco)) encontrados.push('upload-artifact deve ser pinado por SHA na v6');
+      if (!/(^|\n)\s*- name:.*relat/i.test(bloco)) encontrados.push('passo de upload deve se chamar relatório');
+      for (const proibido of PROIBIDOS) if (bloco.includes(proibido)) encontrados.push(`upload referencia ${proibido}`);
+      const caminhos = [...bloco.matchAll(/^\s+(e2e\/\S+)$/gm)].map((m) => m[1]);
+      if (JSON.stringify([...caminhos].sort()) !== JSON.stringify([...PERMITIDOS].sort())) {
+        encontrados.push(`caminhos publicados fora da allowlist: ${caminhos.join(',')}`);
+      }
+      const retencao = bloco.match(/retention-days:\s*(\d+)/);
+      if (!retencao || Number(retencao[1]) > 30) encontrados.push('retenção do artefato deve ser numérica e <= 30 dias');
+    }
     return encontrados;
   };
 
@@ -558,15 +574,14 @@ test('workflow: evidências nunca incluem e2e/.state (estado de sessão/identida
 
   /* Prova de mutação: a mesma checagem precisa FALHAR quando a garantia some.
      Um teste que só passa com o seletor corrigido ainda seria uma garantia falsa. */
-  assert.notDeepEqual(problemas(wf.replace('Status de publicação das evidências', 'Publicar artefatos')), [], 'nome do passo alterado');
-  assert.notDeepEqual(problemas(wf.replace('GITHUB_STEP_SUMMARY', 'OUTRO_DESTINO')), [], 'passo de evidências removido');
-  assert.notDeepEqual(problemas(wf.replace('temporariamente suspensa', 'ativa')), [], 'suspensão removida');
-  assert.notDeepEqual(problemas(`${wf}\n      - name: Subir\n        uses: actions/upload-artifact@v4\n`), [], 'publicação adicionada');
-  assert.notDeepEqual(
-    problemas(wf.replace('Status de publicação das evidências', 'Status de publicação das evidências\n            path: e2e/.state/qa-session.json')),
-    [],
-    'estado de sessão adicionado ao passo'
-  );
+  assert.notDeepEqual(problemas(wf.replace('Status de publicação das evidências', 'Resumo')), [], 'nome do resumo alterado');
+  assert.notDeepEqual(problemas(wf.replace('GITHUB_STEP_SUMMARY', 'OUTRO_DESTINO')), [], 'passo de resumo removido');
+  assert.notDeepEqual(problemas(wf.replace('Não publicado:', 'Também publicado:')), [], 'declaração do que não é publicado removida');
+  assert.notDeepEqual(problemas(wf.replace('Publicar relatório sanitizado', 'Subir')), [], 'nome do upload alterado');
+  assert.notDeepEqual(problemas(wf.replace('e2e/reports/results.json', 'e2e/.state/qa-session.json')), [], 'estado de sessão adicionado');
+  assert.notDeepEqual(problemas(wf.replace('retention-days: 14', 'retention-days: 90')), [], 'retenção excessiva');
+  assert.notDeepEqual(problemas(wf.replace(/uses: actions\/upload-artifact@[^\n]*/, 'uses: actions/upload-artifact@v6')), [], 'pin removido');
+  assert.notDeepEqual(problemas(`${wf}\n      - name: Subir 2\n        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0\n`), [], 'segundo upload adicionado');
 });
 
 test('workflow: nenhuma falha é mascarada e o runner fica pinado', () => {
@@ -595,9 +610,10 @@ test('workflow: versões das actions rodam em runtime Node 24', () => {
     assert.ok(wf.includes('node-version: 24'), `${arquivo}: CI deve usar a mesma faixa do dev local (Node 24)`);
   }
   const e2e = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'code-e2e.yml'), 'utf8');
-  assert.ok(
-    !/uses:\s*actions\/upload-artifact@/m.test(e2e),
-    'code-e2e.yml não pode publicar artefatos enquanto a contenção de segurança estiver ativa'
+  assert.match(
+    e2e,
+    /uses:\s*actions\/upload-artifact@[0-9a-f]{40} # v6\.\d+\.\d+/,
+    'code-e2e.yml deve publicar somente o relatório sanitizado com upload-artifact pinado na v6'
   );
 });
 
