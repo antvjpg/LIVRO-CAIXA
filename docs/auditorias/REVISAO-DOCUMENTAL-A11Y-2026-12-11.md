@@ -138,3 +138,11 @@ A B6 registra C01/C07/C08/C10/C14/C15/C16 "aprovados" em 10/12 "por delegação 
 9. Atualizar contagens/estados e rotular documentos históricos.
 
 Nenhuma ação foi executada além do commit do spec já existente (`aaf3c726`).
+
+## 10. Revisão por subagentes (aceita pelo proprietário como independente)
+
+O proprietário aceitou subagentes como revisão independente em 11/12/2026. Duas revisões somente leitura do intervalo `df19bb01..HEAD` foram executadas: código (**APROVADA COM RESSALVAS**) e documentação (**PARCIAL**). São subagentes do OpenCode, não terceiros externos; a independência é uma definição de processo do proprietário.
+
+Corrigidos após a revisão: liberação falsa de ownership em falha de launch; segundo erro de `close` descartado; manifesto do store sem estado de execução; documentação de ownership, gate e multiaba contraditória.
+
+Permanecem registrados, sem alteração por suposição: contraste não medido nos demais temas claros (layout, outra branch); `completed` com `accessibility: null` sem erro (ambiguidade pré-existente); referência resumo→manifesto sem hash (circular por natureza); contagem histórica atribuída a commit posterior. Contagem vigente após as correções: A11Y 266/266.
