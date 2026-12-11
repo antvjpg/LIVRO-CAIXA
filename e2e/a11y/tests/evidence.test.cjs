@@ -108,3 +108,18 @@ test('C08 metadata rejects invalid values instead of keeping them', () => {
   assert.throws(() => createArtifactRef({ path: 'x', createdAt: '10/12/2026' }), (e) => e.code === 'invalid_createdAt');
   assert.throws(() => createArtifactRef({ path: 'x', createdAt: '2026-12-10T12:00:00Z', expiresAt: '2026-12-09T12:00:00Z' }), (e) => e.code === 'invalid_expiry');
 });
+
+test('C08 metadata values are vocabulary-bound, not free strings', () => {
+  assert.equal(createArtifactRef({ path: 'x', mediaType: 'APPLICATION/JSON' }).mediaType, 'application/json');
+  for (const mediaType of ['image/png', 'application/<script>', 'application/json; charset=utf-8', '', 'x'.repeat(129)]) {
+    assert.throws(() => createArtifactRef({ path: 'x', mediaType }), (e) => e.code === 'invalid_media_type', mediaType);
+  }
+  for (const schemaVersion of ['a11y-result/999', '', '../segredo', 'x'.repeat(129)]) {
+    assert.throws(() => createArtifactRef({ path: 'x', schemaVersion }), (e) => e.code === 'invalid_schema_version', schemaVersion);
+  }
+  const valid = createArtifactRef({ path: 'x', mediaType: 'application/json', schemaVersion: 'a11y-result/1.0' });
+  assert.throws(
+    () => toExportableArtifactRef({ ...valid, mediaType: 'image/png' }),
+    (e) => e.code === 'invalid_media_type'
+  );
+});

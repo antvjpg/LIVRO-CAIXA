@@ -3,11 +3,14 @@
 const crypto = require('node:crypto');
 const { isNonEmptyString } = require('./shared.cjs');
 const { CLASSES, DESTINATIONS, PURPOSES, isSupportedPolicyVersion } = require('../../helpers/policy-vocabulary.cjs');
+const { isSupportedSchemaVersion } = require('./versions.cjs');
 
 const ARTIFACT_METADATA_FIELDS = Object.freeze([
   'mediaType', 'schemaVersion', 'classification', 'purpose', 'destination',
   'policyVersion', 'createdAt', 'expiresAt',
 ]);
+const ARTIFACT_MEDIA_TYPES = Object.freeze(['application/json']);
+const MAX_METADATA_LENGTH = 128;
 
 const EVIDENCE_STATES = Object.freeze([
   'PRESENTE E VERIFICÁVEL',
@@ -41,11 +44,18 @@ function validInstant(value) {
 function artifactMetadata({ mediaType, schemaVersion, classification, purpose, destination, policyVersion, createdAt, expiresAt } = {}) {
   const out = {};
   if (mediaType !== undefined) {
-    if (!isNonEmptyString(mediaType)) throw new EvidenceError('invalid_media_type', 'mediaType must be a non-empty string');
-    out.mediaType = mediaType;
+    const normalized = typeof mediaType === 'string' ? mediaType.toLowerCase() : '';
+    if (!isNonEmptyString(mediaType) || mediaType.length > MAX_METADATA_LENGTH
+      || !/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(mediaType)
+      || !ARTIFACT_MEDIA_TYPES.includes(normalized)) {
+      throw new EvidenceError('invalid_media_type', 'mediaType is not in the approved vocabulary');
+    }
+    out.mediaType = normalized;
   }
   if (schemaVersion !== undefined) {
-    if (!isNonEmptyString(schemaVersion)) throw new EvidenceError('invalid_schema_version', 'schemaVersion must be a non-empty string');
+    if (!isNonEmptyString(schemaVersion) || schemaVersion.length > MAX_METADATA_LENGTH || !isSupportedSchemaVersion(schemaVersion)) {
+      throw new EvidenceError('invalid_schema_version', 'schemaVersion is not supported');
+    }
     out.schemaVersion = schemaVersion;
   }
   if (classification !== undefined) {
@@ -140,6 +150,8 @@ module.exports = {
   EVIDENCE_STATES,
   REPRODUCIBILITY_STATES,
   ARTIFACT_METADATA_FIELDS,
+  ARTIFACT_MEDIA_TYPES,
+  MAX_METADATA_LENGTH,
   EvidenceError,
   sha256Hex,
   createArtifactRef,
