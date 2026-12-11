@@ -16,6 +16,7 @@ const {
   OPERATIONAL_STATE_FILES,
   checkRetentionLimits,
   planBackupExpiry,
+  applyBackupRetention,
   filterRestorable,
   classeDoCaminho,
   planRetention,
@@ -171,4 +172,60 @@ test('C15 restauração filtra expirados antes de disponibilizar', () => {
   assert.deepEqual(filtro.restauraveis.map((e) => e.caminho), ['a']);
   assert.deepEqual(filtro.bloqueados.map((e) => e.caminho), ['b', 'c']);
   assert.equal(filtro.bloqueados.every((e) => e.motivo === 'prazo' || e.motivo === 'expirado'), true);
+});
+
+test('C15 executor remove backup expirado, preserva válido e é idempotente', () => {
+  const backups = [
+    { caminho: 'a', origemExpiradaEm: AGORA - 31 * DIA_MS },
+    { caminho: 'b', origemExpiradaEm: AGORA - 1 * DIA_MS },
+    { caminho: 'c' },
+  ];
+  const store = new Set(['a', 'b', 'c']);
+  const remove = (item) => {
+    store.delete(item.caminho);
+    return !store.has(item.caminho);
+  };
+  const first = applyBackupRetention(backups, { agora: AGORA, remove });
+  assert.equal(first.ok, true);
+  assert.equal(first.state, 'COMPLETO');
+  assert.deepEqual(first.resultados.map((r) => r.resultado), ['removido', 'preservado', 'preservado']);
+  assert.equal(store.has('a'), false);
+  assert.equal(store.has('b'), true);
+  const second = applyBackupRetention(backups, { agora: AGORA, remove });
+  assert.equal(second.ok, true);
+  assert.equal(store.has('b'), true);
+});
+
+test('C15 executor nunca declara sucesso sem confirmação', () => {
+  const backups = [{ caminho: 'a', origemExpiradaEm: AGORA - 31 * DIA_MS }];
+  const indisponivel = applyBackupRetention(backups, { agora: AGORA, remove: () => { throw new Error('storage offline'); } });
+  assert.equal(indisponivel.ok, false);
+  assert.equal(indisponivel.state, 'CLEANUP_WARNING');
+  assert.equal(indisponivel.falhas[0].erro, 'storage offline');
+
+  const negado = applyBackupRetention(backups, { agora: AGORA, remove: () => false });
+  assert.equal(negado.ok, false);
+  assert.match(negado.falhas[0].erro, /não confirmada/);
+
+  const parcial = applyBackupRetention(
+    [{ caminho: 'a', origemExpiradaEm: AGORA - 31 * DIA_MS }, { caminho: 'b', origemExpiradaEm: AGORA - 31 * DIA_MS }],
+    { agora: AGORA, remove: (item) => item.caminho === 'a' }
+  );
+  assert.equal(parcial.ok, false);
+  assert.equal(parcial.resultados.filter((r) => r.resultado === 'falha').length, 1);
+
+  let tentativa = 0;
+  const retryRemove = () => {
+    tentativa += 1;
+    if (tentativa === 1) throw new Error('falha transitória');
+    return true;
+  };
+  assert.equal(applyBackupRetention(backups, { agora: AGORA, remove: retryRemove }).ok, false);
+  assert.equal(applyBackupRetention(backups, { agora: AGORA, remove: retryRemove }).ok, true);
+});
+
+test('C15 restauração não reintroduz backup expirado', () => {
+  const filtro = filterRestorable([{ caminho: 'backup/a', classe: 'BACKUP', modificadoEm: AGORA - 40 * DIA_MS }], { agora: AGORA });
+  assert.deepEqual(filtro.restauraveis, []);
+  assert.equal(filtro.bloqueados[0].motivo, 'prazo');
 });

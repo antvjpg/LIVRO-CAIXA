@@ -111,6 +111,40 @@ function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENC
   });
 }
 
+/* C15: executor de expiração de backups. O armazenamento externo é injetado;
+   ausência de confirmação vira falha explícita, nunca sucesso. */
+function applyBackupRetention(backups, { agora = Date.now(), dryRun = false, remove } = {}) {
+  if (!dryRun && typeof remove !== 'function') throw new Error('remove must be a function when dryRun is false');
+  const plano = planBackupExpiry(backups, { agora });
+  const resultados = [];
+  const falhas = [];
+  for (const item of plano) {
+    if (!item.expirar) {
+      resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'preservado' }));
+      continue;
+    }
+    if (dryRun) {
+      resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'planejado' }));
+      continue;
+    }
+    try {
+      const confirmado = remove(item);
+      if (confirmado !== true) throw new Error('exclusão não confirmada');
+      resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido' }));
+    } catch (error) {
+      const falha = Object.freeze({ caminho: item.caminho, resultado: 'falha', erro: String(error && error.message ? error.message : error) });
+      resultados.push(falha);
+      falhas.push(falha);
+    }
+  }
+  return Object.freeze({
+    ok: falhas.length === 0,
+    state: falhas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
+    resultados: Object.freeze(resultados),
+    falhas: Object.freeze(falhas),
+  });
+}
+
 /* C15: restauração nunca reintroduz artefato expirado em uso. */
 function filterRestorable(entradas, { agora = Date.now(), expirados = [] } = {}) {
   const expiradosSet = new Set(expirados.map((item) => (typeof item === 'string' ? item : item.caminho)));
@@ -167,6 +201,7 @@ module.exports = {
   listarArquivos,
   checkRetentionLimits,
   planBackupExpiry,
+  applyBackupRetention,
   filterRestorable,
   applyRetention,
 };
