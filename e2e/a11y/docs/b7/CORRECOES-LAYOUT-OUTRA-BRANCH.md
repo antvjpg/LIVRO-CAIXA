@@ -14,10 +14,14 @@
 - Nunca registrar texto de página, HTML de nó ou dado pessoal: somente
   seletor, cores, razões e tamanho de fonte.
 
-## 2. Em verificação
+## 2. Execuções observadas
 
-- Run `48882420232` (HEAD `4144e01a`, workflow `C.O.D.E. E2E`): resultado não
-  observado até este registro. Não contar como aprovada.
+- Run `48882420232` (`4144e01a`): **failure** no setup de autenticação (`#userBar`
+  sem o e-mail em 20 s), antes do spec A11Y. Causa não determinada.
+- Run `48885289513` (`879d4e80`): **success**. A falha de setup não se
+  reproduziu; o spec multiaba passou com zero violações nas 9 abas.
+- Classificação: provável flakiness de autenticação, não defeito de layout.
+  Não é `PASS` contratual.
 
 ## 3. Diagnóstico mais recente com dados medidos
 
