@@ -50,3 +50,11 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 - **CI:** `C.O.D.E. A11Y` run `48832692835` no commit `fe56d9b5` aprovada com `--fail-on-violations`; `C.O.D.E. E2E` run `48832743291` no mesmo commit aprovada (sem regressão da suíte do app).
 - **Commits:** `313730b5` (correção), `fe56d9b5` (gate de violações no runtime).
 - **Limites:** a verificação cobre a tela inicial pública; itens de contraste seguem sem inspeção manual; cobertura de estados autenticados permanece `NOT RUN`.
+
+## Varredura autenticada com credenciais efêmeras (11/12/2026)
+
+- **Implementação:** `e2e/livro-caixa/smoke/a11y-runtime.spec.js` reutiliza a sessão QA efêmera do fluxo E2E existente (conta criada pela UI, sem GitHub Secrets, excluída no teardown) e o axe-core já declarado.
+- **Minimização:** o resultado é reduzido dentro do navegador; somente id de regra, impacto e contagem saem da página.
+- **Gate:** falha em violações `serious`/`critical`; ausência de violações não é aprovação.
+- **Evidência real:** `C.O.D.E. E2E` run `48840355049` no commit `53dd70cb`: `success`; o spec aparece no `results.json` e no relatório sanitizado publicado.
+- **Limites:** cobre a aba Início autenticada; as demais abas não foram varridas. Os 5 itens de contraste seguem `incomplete` (inspeção visual manual indisponível no Termux).
