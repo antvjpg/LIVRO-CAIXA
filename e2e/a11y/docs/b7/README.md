@@ -41,3 +41,12 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 - Violações observadas (1 nó cada): `aria-prohibited-attr` (serious), `aria-valid-attr-value` (critical), `nested-interactive` (serious).
 - Interpretação: o encanamento de runtime funciona; as violações são achados reais de acessibilidade a tratar numa rodada corretiva da B7. **Não são PASS e não são conformidade WCAG.**
 - Cobertura limitada à tela inicial pública; estados autenticados e demais páginas permanecem `NOT RUN`.
+
+## Correção das violações axe da Início (11/12/2026)
+
+- **Diagnóstico local** (Chromium headless + CDP + axe no Termux, imprimindo somente seletores): `#caixaPeriodSummary` (`aria-prohibited-attr`), `span[aria-controls="patrimonySparkBox"]` (`aria-valid-attr-value`), `.invest-summary-card` (`nested-interactive`).
+- **Correções:** `role="group"` em `#caixaPeriodSummary`; `aria-controls` somente quando a caixa controlada é renderizada; card de investimentos vira `group` (sem botão aninhado) e o toggle de detalhamento mantém suporte a teclado.
+- **Verificação local real:** violações 0 (antes 3). Permanecem 5 itens `color-contrast` como `incomplete` (inspeção necessária, não são violações).
+- **CI:** `C.O.D.E. A11Y` run `48832692835` no commit `fe56d9b5` aprovada com `--fail-on-violations`; `C.O.D.E. E2E` run `48832743291` no mesmo commit aprovada (sem regressão da suíte do app).
+- **Commits:** `313730b5` (correção), `fe56d9b5` (gate de violações no runtime).
+- **Limites:** a verificação cobre a tela inicial pública; itens de contraste seguem sem inspeção manual; cobertura de estados autenticados permanece `NOT RUN`.
