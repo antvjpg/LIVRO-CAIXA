@@ -35,7 +35,11 @@ function nonEmpty(value, field) {
 }
 
 function instant(value, field) {
-  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) throw new IncidentError(`invalid_${field}`, `${field} must be an ISO instant`);
+  if (typeof value !== 'string'
+    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    || Number.isNaN(Date.parse(value))) {
+    throw new IncidentError(`invalid_${field}`, `${field} must be an ISO instant`);
+  }
   return value;
 }
 
@@ -87,7 +91,7 @@ const EXCEPTION_DENIED_CLASSES = new Set(['C4', 'C5']);
 
 function requestException({
   id, requester, reviewer, approver, justification, scope, purpose, destination,
-  classification, expiresAt, evidenceRef, rollbackPlan,
+  classification, expiresAt, evidenceRef, rollbackPlan, agora = Date.now(),
 } = {}) {
   nonEmpty(id, 'id');
   nonEmpty(requester, 'requester');
@@ -102,6 +106,7 @@ function requestException({
   instant(expiresAt, 'expiresAt');
   if (new Set([requester, reviewer, approver]).size !== 3) throw new IncidentError('roles_not_independent', 'requester, reviewer and approver must be distinct');
   if (EXCEPTION_DENIED_CLASSES.has(classification)) throw new IncidentError('exception_class_denied', 'exception never allows C4/C5');
+  if (Date.parse(expiresAt) <= Number(agora)) throw new IncidentError('exception_expired', 'exception is already expired');
   return Object.freeze({
     id,
     status: 'requested',
@@ -116,7 +121,24 @@ function requestException({
     expiresAt,
     evidenceRef,
     rollbackPlan,
+    review: null,
     decision: null,
+  });
+}
+
+function registerReview(exception, { reviewer, decision, at, reason } = {}) {
+  if (!exception || !EXCEPTION_STATUSES.includes(exception.status)) throw new IncidentError('invalid_exception', 'invalid exception');
+  if (exception.review) throw new IncidentError('review_already_recorded', 'reviewer opinion is immutable');
+  if (exception.status === 'rejected' || exception.status === 'conflict') throw new IncidentError('terminal_state', 'terminal exception cannot be reviewed for approval');
+  nonEmpty(reviewer, 'reviewer');
+  instant(at, 'at');
+  if (reviewer !== exception.reviewer) throw new IncidentError('not_reviewer', 'only the designated reviewer can issue the opinion');
+  if (!['approved', 'rejected', 'conflict'].includes(decision)) throw new IncidentError('invalid_review', 'review must be approved, rejected or conflict');
+  if (decision !== 'approved') nonEmpty(reason, 'reason');
+  return Object.freeze({
+    ...exception,
+    status: decision === 'approved' ? exception.status : decision,
+    review: Object.freeze({ reviewer, decision, at, reason: reason || null }),
   });
 }
 
@@ -129,6 +151,9 @@ function decideException(exception, { decision, actor, at, reason, rule, evidenc
   instant(at, 'at');
   if (decision === 'approved') {
     if (actor !== exception.approver) throw new IncidentError('not_approver', 'only the designated approver can approve');
+    if (!exception.review) throw new IncidentError('review_missing', 'approval requires a formal reviewer opinion');
+    if (exception.review.decision !== 'approved') throw new IncidentError('review_not_approved', 'reviewer opinion is not favorable');
+    if (Date.parse(exception.review.at) > Date.parse(at)) throw new IncidentError('review_after_decision', 'review must precede the owner decision');
     nonEmpty(evidenceRef, 'evidenceRef');
   } else if (decision === 'rejected') {
     nonEmpty(reason, 'reason');
@@ -152,5 +177,6 @@ module.exports = {
   createIncident,
   advanceIncident,
   requestException,
+  registerReview,
   decideException,
 };

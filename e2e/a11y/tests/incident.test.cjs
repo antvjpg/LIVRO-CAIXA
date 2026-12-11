@@ -8,6 +8,7 @@ const {
   createIncident,
   advanceIncident,
   requestException,
+  registerReview,
   decideException,
 } = require('../core/incident.cjs');
 
@@ -73,45 +74,65 @@ test('C14 revalidation requires independent reviewer and preserved evidence', ()
   assert.deepEqual(revalidated.steps.slice(-1), ['revalidated']);
 });
 
+const exceptionBase = (overrides = {}) => ({
+  id: 'ex-1', requester: 'ana', reviewer: 'bia', approver: 'caio',
+  justification: 'teste controlado', scope: 'um artefato', purpose: 'error-summary',
+  destination: 'local-private', classification: 'C2', expiresAt: '2099-01-01T12:00:00Z',
+  evidenceRef: 'ev:1', rollbackPlan: 'apagar artefato',
+  agora: Date.parse(AT),
+  ...overrides,
+});
+
 test('C14 exception requires distinct requester, reviewer and approver', () => {
-  const base = {
-    id: 'ex-1', requester: 'ana', reviewer: 'bia', approver: 'caio',
-    justification: 'teste controlado', scope: 'um artefato', purpose: 'error-summary',
-    destination: 'local-private', classification: 'C2', expiresAt: '2026-12-11T12:00:00Z',
-    evidenceRef: 'ev:1', rollbackPlan: 'apagar artefato',
-  };
-  assert.throws(() => requestException({ ...base, reviewer: 'ana' }), (error) => error.code === 'roles_not_independent');
-  assert.throws(() => requestException({ ...base, approver: 'bia' }), (error) => error.code === 'roles_not_independent');
-  assert.throws(() => requestException({ ...base, classification: 'C4' }), (error) => error.code === 'exception_class_denied');
-  assert.throws(() => requestException({ ...base, classification: 'C5' }), (error) => error.code === 'exception_class_denied');
-  assert.equal(requestException(base).status, 'requested');
+  assert.throws(() => requestException(exceptionBase({ reviewer: 'ana' })), (error) => error.code === 'roles_not_independent');
+  assert.throws(() => requestException(exceptionBase({ approver: 'bia' })), (error) => error.code === 'roles_not_independent');
+  assert.throws(() => requestException(exceptionBase({ approver: 'ana' })), (error) => error.code === 'roles_not_independent');
+  assert.throws(() => requestException(exceptionBase({ classification: 'C4' })), (error) => error.code === 'exception_class_denied');
+  assert.throws(() => requestException(exceptionBase({ classification: 'C5' })), (error) => error.code === 'exception_class_denied');
+  assert.equal(requestException(exceptionBase()).status, 'requested');
+});
+
+test('C14 exception rejects invalid or expired validity at request time', () => {
+  assert.throws(() => requestException(exceptionBase({ expiresAt: '10/12/2026' })), (error) => error.code === 'invalid_expiresAt');
+  assert.throws(() => requestException(exceptionBase({ expiresAt: '2026-12-09T12:00:00Z' })), (error) => error.code === 'exception_expired');
+});
+
+test('C14 reviewer opinion is formal, immutable and required before approval', () => {
+  const exception = requestException(exceptionBase());
+  assert.throws(() => decideException(exception, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'review_missing');
+  assert.throws(() => registerReview(exception, { reviewer: 'ana', decision: 'approved', at: AT }), (error) => error.code === 'not_reviewer');
+  assert.throws(() => registerReview(exception, { reviewer: 'bia', decision: 'maybe', at: AT }), (error) => error.code === 'invalid_review');
+
+  const reviewed = registerReview(exception, { reviewer: 'bia', decision: 'approved', at: AT });
+  assert.equal(reviewed.review.reviewer, 'bia');
+  assert.equal(reviewed.review.decision, 'approved');
+  assert.equal(reviewed.review.at, AT);
+  assert.throws(() => registerReview(reviewed, { reviewer: 'bia', decision: 'rejected', at: AT, reason: 'mudou' }), (error) => error.code === 'review_already_recorded');
+
+  assert.throws(() => decideException(reviewed, { decision: 'approved', actor: 'caio', at: '2026-12-10T11:00:00Z', evidenceRef: 'ev:2' }), (error) => error.code === 'review_after_decision');
+  assert.throws(() => decideException(reviewed, { decision: 'approved', actor: 'caio', at: AT }), (error) => error.code === 'invalid_evidenceRef');
+  const approved = decideException(reviewed, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' });
+  assert.equal(approved.status, 'approved');
+  assert.equal(approved.decision.actor, 'caio');
+  assert.throws(() => registerReview(approved, { reviewer: 'bia', decision: 'rejected', at: AT, reason: 'retroativo' }), (error) => error.code === 'review_already_recorded');
+});
+
+test('C14 unfavorable or conflicting review never becomes approval', () => {
+  const rejectedReview = registerReview(requestException(exceptionBase()), { reviewer: 'bia', decision: 'rejected', at: AT, reason: 'risco' });
+  assert.equal(rejectedReview.status, 'rejected');
+  assert.throws(() => decideException(rejectedReview, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'terminal_state');
+
+  const conflictReview = registerReview(requestException(exceptionBase()), { reviewer: 'bia', decision: 'conflict', at: AT, reason: 'evidência divergente' });
+  assert.equal(conflictReview.status, 'conflict');
+  assert.throws(() => decideException(conflictReview, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'terminal_state');
 });
 
 test('C14 exception rejection and conflict are terminal and cannot become approval', () => {
-  const exception = requestException({
-    id: 'ex-2', requester: 'ana', reviewer: 'bia', approver: 'caio',
-    justification: 'teste', scope: 'um artefato', purpose: 'error-summary',
-    destination: 'local-private', classification: 'C2', expiresAt: '2026-12-11T12:00:00Z',
-    evidenceRef: 'ev:1', rollbackPlan: 'apagar',
-  });
+  const exception = requestException(exceptionBase());
   const rejected = decideException(exception, { decision: 'rejected', actor: 'bia', at: AT, reason: 'risco', rule: 'C14' });
   assert.equal(rejected.status, 'rejected');
   assert.throws(() => decideException(rejected, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'terminal_state');
   const conflict = decideException(exception, { decision: 'conflict', actor: 'bia', at: AT, reason: 'evidência divergente' });
   assert.equal(conflict.status, 'conflict');
   assert.throws(() => decideException(conflict, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'terminal_state');
-});
-
-test('C14 approval requires designated approver and evidence', () => {
-  const exception = requestException({
-    id: 'ex-3', requester: 'ana', reviewer: 'bia', approver: 'caio',
-    justification: 'teste', scope: 'um artefato', purpose: 'error-summary',
-    destination: 'local-private', classification: 'C2', expiresAt: '2026-12-11T12:00:00Z',
-    evidenceRef: 'ev:1', rollbackPlan: 'apagar',
-  });
-  assert.throws(() => decideException(exception, { decision: 'approved', actor: 'bia', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'not_approver');
-  assert.throws(() => decideException(exception, { decision: 'approved', actor: 'caio', at: AT }), (error) => error.code === 'invalid_evidenceRef');
-  const approved = decideException(exception, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' });
-  assert.equal(approved.status, 'approved');
-  assert.equal(approved.decision.actor, 'caio');
 });
