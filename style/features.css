@@ -7942,3 +7942,13 @@ body[data-tab="dashboard"] #viewDashboard.active {
   }
 }
 
+
+body:not(.dark-mode) .dashboard-period,
+body:not(.dark-mode) #dashFilterShell .dash-filter-range,
+body:not(.dark-mode) #viewInvest .invest-total-expand-btn,
+body:not(.dark-mode) .goals-v2-kicker {
+  color: color-mix(in srgb, var(--accent) 80%, #1A2417);
+}
+body:not(.dark-mode) .goals-v2-intro {
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}

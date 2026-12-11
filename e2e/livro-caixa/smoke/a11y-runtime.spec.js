@@ -32,8 +32,7 @@ test('B7: abas autenticadas sem violações críticas/sérias de axe', async ({ 
        atravessa para o processo Node ou para o artefato. */
     resumos[aba] = await page.evaluate(async () => {
       const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-      // DIAGNÓSTICO TEMPORÁRIO (remover após localizar os nós): inclui alvos.
-      const regras = (itens) => itens.map((v) => ({ id: String(v.id), impact: v.impact || null, count: (v.nodes || []).length, targets: (v.nodes || []).map((n) => n.target) }));
+      const regras = (itens) => itens.map((v) => ({ id: String(v.id), impact: v.impact || null, count: (v.nodes || []).length }));
       return {
         violations: regras(r.violations),
         incomplete: regras(r.incomplete),
