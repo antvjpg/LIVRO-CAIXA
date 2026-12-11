@@ -71,3 +71,14 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 - `--json-out` passa a gravar o **registro B5** (`toRuntimeRecord` → `toA11yRecord` + `assertArtifactOfType('a11y-record')`), não o resultado bruto do Core.
 - O registro é projetado e validado antes da persistência; proveniência só entra como `provenance.source` permitido.
 - Testes: `axe-runner.test.cjs` 7/7; A11Y **260/260**. Runtime A11Y/B7 segue `NOT RUN` no Termux; a execução real é a do CI.
+
+## Armazenamento por execução (11/12/2026)
+
+Decisão do proprietário: manifesto e resumo axe em diretório isolado por `runId`, referências cruzadas e destino físico autorizado.
+
+- `runtime/artifact-store.cjs` grava em `e2e/.artifacts/a11y/<runId>/`:
+  - `proveniencia/minimization-manifest.json` — schema `a11y-minimization-manifest/1.0`, determinístico, só campo/ação/motivo, com SHA-256 do resumo. Retenção: classe `PROVENIENCIA` (180 dias).
+  - `axe-summary.json` — schema `axe-summary/1.0`, só id de regra, impacto, contagens e tags; nenhum nó/HTML/texto. Retenção: `DERIVADO-LOCAL` (30 dias).
+- O runner usa `--store`; o CI publica `e2e/.artifacts/a11y/` como artifact do GitHub (retenção de 30 dias, limite operacional do CI; os 180 dias aplicam-se à classe local de proveniência).
+- `runId` é validado como segmento de caminho seguro (sem `..`/separadores).
+- Testes: `artifact-store.test.cjs` 4/4; A11Y **264/264**.

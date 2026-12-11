@@ -80,4 +80,13 @@ jobs:
           SERVER=$!
           trap "kill $SERVER" EXIT
           sleep 1
-          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --fail-on-violations
+          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --store --fail-on-violations
+
+      - name: Publicar evidências da execução
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: a11y-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e/.artifacts/a11y/
+          if-no-files-found: warn
+          retention-days: 30
