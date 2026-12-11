@@ -466,3 +466,12 @@ Log da run `48840355049` (C.O.D.E. E2E, commit `53dd70cb`):
 - `cleanup | created=SIM | firestore=OK | auth=OK` — limpeza da conta efêmera confirmada no fluxo real.
 
 Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em teste isolado), mas não encerra os gates: artefatos binários fora do fluxo automático e prova universal de inspeção continuam pendentes. Runtime A11Y/B7 segue `NOT RUN` no Termux.
+
+## Ressalva de autoridade e estado atual (11/12/2026)
+
+> Registro vigente desta atualização. Não concede `PASS` contratual.
+
+- As aprovações de 10/12 registradas como "por delegação explícita do proprietário" não têm, nas fontes documentais disponíveis, a mensagem ou registro literal da delegação. Até que o proprietário a apresente, devem ser lidas como **proposta técnica aprovada pelo assistente**, não como decisão humana definitiva. Nenhuma decisão Q1–Q12 é reaberta por esta ressalva.
+- Sessão local `qa-session.json` descartada pelo mecanismo existente (`discardSessionFile`): resultado `REMOVIDO`; arquivo ausente em 11/12/2026.
+- Contagem A11Y: **259/259** (snapshot datado; a fonte vigente continua sendo a última seção deste registro).
+- Evidência operacional anterior (run `48840355049`): `qa-session.json: REMOVIDO` e `cleanup | firestore=OK | auth=OK`.
