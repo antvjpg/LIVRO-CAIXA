@@ -100,3 +100,9 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
 | Backups | storage externo | 30 dias após exclusão da origem |
 
 - **Proveniência (item 4):** decisão registrada em 12/12/2026 — o store local é a fonte dos 180 dias; a cópia no GitHub tem 30 dias porque o plano limita o repositório a 90. Um storage durável adicional continua sendo decisão futura.
+
+## Exercício do workflow e do alerta na branch (12/12/2026)
+
+- O `cron` não pode rodar fora da branch padrão (limitação do GitHub), mas **push** roda: o `retention.yml` ganhou gatilho de push restrito aos arquivos da retenção e executou com sucesso na branch (run `48980813040`).
+- O alerta foi exercitado com uma falha controlada temporária (token inválido): a run `48980921478` falhou e criou a issue #11, depois fechada como teste. O token real foi restaurado no commit `35e0d7f4`.
+- Conclusão: o corpo do workflow e o alerta estão comprovados; somente a periodicidade do `cron` depende da branch padrão.
