@@ -94,12 +94,18 @@ function checkRetentionLimits(entradas, { maxArtifactBytes = MAX_ARTIFACT_BYTES,
 }
 
 /* C15: após a exclusão da origem, o conteúdo do backup fica indisponível
-   operacionalmente imediatamente e é eliminado do ciclo em até 30 dias. */
+   operacionalmente imediatamente e é eliminado do ciclo em até 30 dias.
+   Data inválida (NaN, Infinity, texto não numérico) NÃO é ausência de data:
+   o backup é preservado, marcado `invalido` e os executores alertam. */
 function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENCAO_MS.BACKUP } = {}) {
   return (backups || []).map((backup) => {
-    const origemExpiradaEm = Number(backup.origemExpiradaEm || 0);
-    if (!origemExpiradaEm) {
+    const bruto = backup.origemExpiradaEm;
+    if (bruto === undefined || bruto === null || bruto === 0) {
       return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null });
+    }
+    const origemExpiradaEm = Number(bruto);
+    if (!Number.isFinite(origemExpiradaEm)) {
+      return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null, invalido: true, motivo: `data de expiração inválida: ${String(bruto)}` });
     }
     const expiraEm = origemExpiradaEm + retencaoBackup;
     const origemExpirada = origemExpiradaEm <= agora;
@@ -113,13 +119,22 @@ function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENC
 }
 
 /* C15: executor de expiração de backups. O armazenamento externo é injetado;
-   ausência de confirmação vira falha explícita, nunca sucesso. */
-function applyBackupRetention(backups, { agora = Date.now(), dryRun = false, remove } = {}) {
+   ausência de confirmação vira falha explícita, nunca sucesso.
+   Semântica única com retention-async.cjs: `remove=false` (já ausente) só conta
+   como removido se `verify` posterior confirmar ausência; data inválida alerta. */
+function applyBackupRetention(backups, { agora = Date.now(), dryRun = false, remove, verify } = {}) {
   if (!dryRun && typeof remove !== 'function') throw new Error('remove must be a function when dryRun is false');
   const plano = planBackupExpiry(backups, { agora });
   const resultados = [];
   const falhas = [];
+  const alertas = [];
   for (const item of plano) {
+    if (item.invalido) {
+      const alerta = Object.freeze({ caminho: item.caminho, resultado: 'alerta', erro: item.motivo });
+      resultados.push(alerta);
+      alertas.push(alerta);
+      continue;
+    }
     if (!item.expirar) {
       resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'preservado' }));
       continue;
@@ -130,7 +145,14 @@ function applyBackupRetention(backups, { agora = Date.now(), dryRun = false, rem
     }
     try {
       const confirmado = remove(item);
-      if (confirmado !== true) throw new Error('exclusão não confirmada');
+      if (typeof confirmado !== 'boolean') throw new Error('resposta de exclusão inválida');
+      if (typeof verify === 'function') {
+        const presente = verify(item);
+        if (presente === true) throw new Error('exclusão não verificada');
+        if (presente !== false) throw new Error('verificação de exclusão inválida');
+      } else if (confirmado !== true) {
+        throw new Error('exclusão não confirmada');
+      }
       resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido' }));
     } catch (error) {
       const falha = Object.freeze({ caminho: item.caminho, resultado: 'falha', erro: String(error && error.message ? error.message : error) });
@@ -140,9 +162,10 @@ function applyBackupRetention(backups, { agora = Date.now(), dryRun = false, rem
   }
   return Object.freeze({
     ok: falhas.length === 0,
-    state: falhas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
+    state: falhas.length ? 'CLEANUP_WARNING' : alertas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
     resultados: Object.freeze(resultados),
     falhas: Object.freeze(falhas),
+    alertas: Object.freeze(alertas),
   });
 }
 
@@ -292,7 +315,7 @@ function runDailyRetention({
       storageFalhou = true;
     }
     if (!storageFalhou) {
-      backupRetention = applyBackupRetention(backups, { agora, dryRun, remove: storage.removeBackup });
+      backupRetention = applyBackupRetention(backups, { agora, dryRun, remove: storage.removeBackup, verify: storage.verifyRemoval });
       /* Exclusão solicitada não é exclusão comprovada: confirma no storage.
          O executor é síncrono; um storage assíncrono exigirá mudança própria. */
       if (!dryRun && backupRetention.resultados.some((item) => item.resultado === 'removido')) {
@@ -320,18 +343,21 @@ function runDailyRetention({
           state: falhas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
           resultados: Object.freeze(resultados),
           falhas: Object.freeze(falhas),
+          alertas: backupRetention.alertas,
         });
       }
       if (!backupRetention.ok) {
         falhas += backupRetention.falhas.length;
         avisos.push('backup: falhas no descarte');
+      } else if (backupRetention.alertas.length) {
+        avisos.push(`backup: ${backupRetention.alertas.length} registro(s) não avaliável(is) por data inválida`);
       }
     }
   }
 
   const executionStatus = falhas || storageFalhou
     ? 'failed'
-    : dryRun || !backupRetention || !limites.ok
+    : dryRun || !backupRetention || !limites.ok || backupRetention.alertas.length
       ? 'incomplete'
       : 'completed';
 

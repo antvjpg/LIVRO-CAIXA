@@ -73,6 +73,45 @@ test('C15 GitHub client paginates the whole artifact set', async () => {
   await assert.rejects(createGithubArtifactsClient({ fetchImpl: invalida, token: 't', repository: 'o/r' }).listarArtifacts(), /resposta inválida/);
 });
 
+test('C15 GitHub client reconciles total_count instead of stopping on a short page', async () => {
+  const pagina = (ids, total) => ({ ok: true, status: 200, json: async () => ({ total_count: total, artifacts: ids.map((id) => ({ id, name: `n${id}`, created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 1 })) }) });
+  const urls = [];
+  const curta = async (url) => {
+    urls.push(url);
+    /* 99 na página 1, mas a API informa 101: não pode encerrar. */
+    if (url.endsWith('page=1')) return pagina(Array.from({ length: 99 }, (_, i) => i + 1), 101);
+    return pagina([100, 101], 101);
+  };
+  const lista = await createGithubArtifactsClient({ fetchImpl: curta, token: 't', repository: 'o/r' }).listarArtifacts();
+  assert.equal(lista.length, 101);
+  assert.equal(urls.length, 2);
+
+  /* Duplicados entre páginas não inflam a contagem nem encerram por engano. */
+  const duplicado = async (url) => (url.endsWith('page=1') ? pagina([1, 2, 3], 4) : pagina([2, 3, 4], 4));
+  assert.equal((await createGithubArtifactsClient({ fetchImpl: duplicado, token: 't', repository: 'o/r' }).listarArtifacts()).length, 4);
+
+  /* Página vazia antes do total é contradição. */
+  const vaziaCedo = async (url) => (url.endsWith('page=1') ? pagina([1, 2], 3) : pagina([], 3));
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: vaziaCedo, token: 't', repository: 'o/r' }).listarArtifacts(), /vazia/);
+
+  /* total_count incompatível com a listagem. */
+  const inalcancavel = async (url) => (url.endsWith('page=1') ? pagina([1, 2], 5) : pagina([3], 4));
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: inalcancavel, token: 't', repository: 'o/r' }).listarArtifacts(), /inconsistente/);
+
+  /* Sem total_count confiável, encerra apenas com página incompleta. */
+  const semTotal = async () => ({ ok: true, status: 200, json: async () => ({ artifacts: [{ id: 1, name: 'a', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z' }] }) });
+  assert.equal((await createGithubArtifactsClient({ fetchImpl: semTotal, token: 't', repository: 'o/r' }).listarArtifacts()).length, 1);
+});
+
+test('C15 GitHub client fails when the page limit is exhausted before reconciliation', async () => {
+  const sempreCheia = async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ total_count: 1e6, artifacts: Array.from({ length: 100 }, (_, i) => ({ id: Number(String(url).split('page=')[1]) * 1000 + i, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z' })) }),
+  });
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: sempreCheia, token: 't', repository: 'o/r' }).listarArtifacts(), /paginação excedeu/);
+});
+
 test('C15 evaluation never conforms with invalid retention dates', () => {
   for (const invalido of [artifact({ criadoEm: 'x' }), artifact({ expiraEm: null }), artifact({ criadoEm: '2026-12-31T00:00:00Z', expiraEm: '2026-12-01T00:00:00Z' })]) {
     const out = avaliarRetencao([invalido], { agora: AGORA });

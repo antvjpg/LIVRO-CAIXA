@@ -1,7 +1,14 @@
 {
-  "total": 41,
-  "maxDias": 30,
-  "acimaDoLimite": [],
-  "expiradosPresentes": [],
+  "generatedAt": "2026-12-12T17:30:05.284Z",
+  "repository": "antvjpg/LIVRO-CAIXA",
+  "branch": "feat/code-accessibility",
+  "commit": "04240edd1c4c4d31bc3a12ef4dc3d428ad60609b",
+  "workflowRun": null,
+  "totalInformadoPelaApi": null,
+  "paginasExaminadas": null,
+  "idsUnicos": 45,
+  "invalidos": 0,
+  "acimaDoLimite": 0,
+  "expiradosPresentes": 0,
   "conforme": true
 }

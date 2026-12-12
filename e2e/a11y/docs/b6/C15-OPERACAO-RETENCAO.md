@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 29/29, `retention-async.test.cjs` 12/12, `retention-github.test.cjs` 10/10.
+- Testes: `retention.test.cjs` 31/31, `retention-async.test.cjs` 10/10, `retention-github.test.cjs` 11/11 (pós-R01–R04).
 
 ## 2. Política Q8 vigente
 
@@ -39,8 +39,8 @@
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 29/29; `retention-async.test.cjs` 12/12; `retention-github.test.cjs` 10/10.
-- Helpers/relatórios completos: 64/64.
+- `retention.test.cjs` 31/31; `retention-async.test.cjs` 10/10; `retention-github.test.cjs` 11/11.
+- Helpers/relatórios completos: 69/69; A11Y: 281/281.
 
 ## 6. Correções desta revisão (12/12/2026)
 
@@ -49,6 +49,12 @@
 - **C15-03 (datas):** artifacts com datas ausentes/inválidas/incoerentes entram em `invalidos` e forçam `conforme=false`; comparação em milissegundos (sem arredondamento).
 - **C15-04 (timeout):** após timeout do DELETE, reconsulta o estado em vez de repetir; ausência confirmada vira `removido` `indeterminado`, presença vira falha.
 
+## 6.1 Correções finais R01–R04 (12/12/2026, pós-`04240edd`)
+
+- **C15-R01:** a paginação reconcilia o `total_count` da API com os IDs únicos; página curta não encerra a consulta e contradições (total inconsistente, página vazia prematura, limite de páginas) falham.
+- **C15-R02:** data de origem inválida (`NaN`, `Infinity`, texto) não é mais tratada como ausência: o backup é preservado, marcado `alerta` e o executor sai `CLEANUP_WARNING`/`incomplete`. Nunca exclui por data inválida.
+- **C15-R03:** semântica única entre os executores: `remove=false` só conta como removido se `verifyRemoval` posterior confirmar ausência; verificação inválida é falha nos dois.
+- **C15-R04:** o resultado do timeout distingue `requisicao: "indeterminada"`, `estadoFinal: "ausente"` e o motivo, sem esconder o timeout e sem repetir o DELETE.
 ## 7. Pendências técnicas
 
 - Cancelamento real de requisição (`AbortSignal`) não avaliado: o `fetch` do Node moderno o suporta, mas o cliente atual não o usa; mitigado pela reconsulta pós-timeout.

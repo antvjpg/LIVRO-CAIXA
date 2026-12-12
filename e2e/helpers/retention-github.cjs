@@ -71,30 +71,41 @@ function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repo
   }
 
   /* Paginação completa: uma auditoria parcial nunca pode concluir
-     conformidade do conjunto. Qualquer falha de página propaga (fail-closed). */
+     conformidade do conjunto. `total_count` da API é reconciliado com os IDs
+     únicos; página curta não encerra a consulta se o total não foi alcançado.
+     Qualquer contradição ou falha de página propaga (fail-closed). */
   const MAX_PAGINAS = 100;
   async function listarArtifacts() {
     const porId = new Map();
+    let totalInformado = null;
     for (let pagina = 1; pagina <= MAX_PAGINAS; pagina += 1) {
       const dados = await pedir(`${apiBase}/repos/${repository}/actions/artifacts?per_page=100&page=${pagina}`);
       if (!dados || !Array.isArray(dados.artifacts)) throw new Error(`resposta inválida da API (página ${pagina})`);
-      for (const a of dados.artifacts) {
-        if (!porId.has(a.id)) {
-          porId.set(a.id, Object.freeze({
-            id: a.id,
-            nome: a.name,
-            criadoEm: a.created_at,
-            expiraEm: a.expires_at,
-            expirado: a.expired === true,
-            bytes: a.size_in_bytes,
-          }));
-        }
-      }
       const total = Number(dados.total_count);
-      const terminou = dados.artifacts.length < 100 || (Number.isFinite(total) && porId.size >= total);
-      if (terminou) return [...porId.values()];
+      if (Number.isFinite(total) && total >= 0) {
+        if (totalInformado !== null && total !== totalInformado) throw new Error(`total_count inconsistente entre páginas (${totalInformado} → ${total})`);
+        totalInformado = total;
+      }
+      if (dados.artifacts.length === 0) {
+        /* Página vazia antes de reconciliar o total é contradição, não fim. */
+        if (totalInformado === null || porId.size >= totalInformado) return [...porId.values()];
+        throw new Error(`página ${pagina} vazia com total_count=${totalInformado} e ${porId.size} ids únicos`);
+      }
+      for (const a of dados.artifacts) {
+        if (porId.has(a.id)) continue;
+        porId.set(a.id, Object.freeze({
+          id: a.id,
+          nome: a.name,
+          criadoEm: a.created_at,
+          expiraEm: a.expires_at,
+          expirado: a.expired === true,
+          bytes: a.size_in_bytes,
+        }));
+      }
+      if (totalInformado !== null && porId.size >= totalInformado) return [...porId.values()];
+      if (totalInformado === null && dados.artifacts.length < 100) return [...porId.values()];
     }
-    throw new Error(`paginação excedeu ${MAX_PAGINAS} páginas`);
+    throw new Error(`paginação excedeu ${MAX_PAGINAS} páginas sem reconciliar o total${totalInformado === null ? '' : ` (${totalInformado})`}`);
   }
 
   /* Exclusão real: 204 = excluído; 404 = já ausente (idempotente); demais = falha. */

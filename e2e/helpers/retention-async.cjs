@@ -37,18 +37,20 @@ function storageValido(storage) {
   );
 }
 
-function relatar(resultados, falhas) {
+function relatar(resultados, falhas, alertas = []) {
   return Object.freeze({
     ok: falhas.length === 0,
-    state: falhas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
+    state: falhas.length || alertas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
     resultados: Object.freeze(resultados),
     falhas: Object.freeze(falhas),
+    alertas: Object.freeze(alertas),
   });
 }
 
 async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = false, limiteMs = DEFAULT_TIMEOUT_MS, backups } = {}) {
   const resultados = [];
   const falhas = [];
+  const alertas = [];
   const falhar = (caminho, erro) => {
     const falha = Object.freeze({ caminho, resultado: 'falha', erro: String(erro && erro.message ? erro.message : erro) });
     resultados.push(falha);
@@ -75,6 +77,14 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
   }
 
   for (const item of planBackupExpiry(lista, { agora })) {
+    if (item.invalido) {
+      /* Preserva o backup (nunca exclui por data inválida) e alerta: o estado
+         não pode ser COMPLETO quando algo relevante não pôde ser avaliado. */
+      const alerta = Object.freeze({ caminho: item.caminho, resultado: 'alerta', erro: item.motivo });
+      resultados.push(alerta);
+      alertas.push(alerta);
+      continue;
+    }
     if (!item.expirar) {
       resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'preservado' }));
       continue;
@@ -93,9 +103,16 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
         if (String(error && error.message).startsWith('timeout:')) {
           const presenteAgora = await withTimeout(storage.verifyRemoval(item), limiteMs, 'verifyRemoval');
           if (presenteAgora === false) {
-            resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido', indeterminado: true }));
+            resultados.push(Object.freeze({
+              caminho: item.caminho,
+              resultado: 'removido',
+              requisicao: 'indeterminada',
+              estadoFinal: 'ausente',
+              motivo: error.message,
+            }));
             continue;
           }
+          if (presenteAgora !== true) throw new Error(`operação indeterminada após timeout: verificação inválida (${String(presenteAgora)})`);
           throw new Error(`operação indeterminada após timeout e artifact ainda presente: ${error.message}`);
         }
         throw error;
@@ -104,12 +121,12 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
       const presente = await withTimeout(storage.verifyRemoval(item), limiteMs, 'verifyRemoval');
       /* Só é removido com prova booleana de ausência; qualquer outro valor é falha. */
       if (presente !== false) throw new Error(presente === true ? 'exclusão não verificada' : 'verificação de exclusão inválida');
-      resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido' }));
+      resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido', requisicao: solicitado ? 'confirmada' : 'ja-ausente', estadoFinal: 'ausente' }));
     } catch (error) {
       falhar(item.caminho, error);
     }
   }
-  return relatar(resultados, falhas);
+  return relatar(resultados, falhas, alertas);
 }
 
 module.exports = { DEFAULT_TIMEOUT_MS, storageValido, withTimeout, runBackupRetentionAsync };

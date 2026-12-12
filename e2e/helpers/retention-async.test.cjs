@@ -81,7 +81,9 @@ test('C15 async executor rechecks state after a timeout instead of repeating the
   const api = storage({ remover: () => { remocoes += 1; return new Promise(() => {}); }, verificar: async () => false });
   const out = await runBackupRetentionAsync({ storage: api, agora: AGORA, limiteMs: 25 });
   assert.equal(out.ok, true, 'DELETE pendente mas artifact ausente = removido indeterminado');
-  assert.equal(out.resultados[0].indeterminado, true);
+  assert.equal(out.resultados[0].requisicao, 'indeterminada', 'o timeout não é escondido');
+  assert.equal(out.resultados[0].estadoFinal, 'ausente', 'a ausência foi confirmada depois');
+  assert.equal(out.resultados[0].indeterminado, undefined, 'sem campo ambíguo legado');
   assert.equal(remocoes, 1, 'não repete a exclusão após timeout');
 
   const aindaPresente = storage({ remover: () => new Promise(() => {}), verificar: async () => true });
@@ -107,4 +109,16 @@ test('C15 async executor keeps dry-run side-effect free and rejects partial stor
   assert.equal(storageValido({ listBackups: () => [], removeBackup: () => true }), false);
   const parcial = await runBackupRetentionAsync({ storage: { listBackups: () => [] }, agora: AGORA });
   assert.equal(parcial.state, 'CLEANUP_WARNING');
+});
+
+test('C15-R04 consulta inválida ou com falha após timeout não vira sucesso', async () => {
+  const semConfirmacao = storage({ remover: () => new Promise(() => {}), verificar: async () => undefined });
+  const invalida = await runBackupRetentionAsync({ storage: semConfirmacao, agora: AGORA, limiteMs: 25 });
+  assert.equal(invalida.ok, false);
+  assert.match(invalida.falhas[0].erro, /verificação inválida/);
+
+  const consultaFalha = storage({ remover: () => new Promise(() => {}), verificar: async () => { throw new Error('API offline'); } });
+  const falha = await runBackupRetentionAsync({ storage: consultaFalha, agora: AGORA, limiteMs: 25 });
+  assert.equal(falha.ok, false);
+  assert.match(falha.falhas[0].erro, /API offline/);
 });

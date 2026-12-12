@@ -377,7 +377,7 @@ test('C15 falha de listagem ou descarte externo vira failed', () => {
       raizes: [raiz],
       storage: {
         listBackups: () => [{ caminho: 'backup-expirado', origemExpiradaEm: AGORA - 31 * DIA_MS }],
-        removeBackup: () => false,
+        removeBackup: () => { throw new Error('HTTP 500'); },
         verifyRemoval: () => false,
       },
     });
@@ -506,5 +506,68 @@ test('C15 exclusão não confirmada pelo storage externo vira CLEANUP_WARNING', 
     }
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-R02 data inválida de origem é preservada e alertada, nunca excluída', () => {
+  const expirado = AGORA - 40 * DIA_MS;
+  const plano = planBackupExpiry([
+    { caminho: 'ausente', origemExpiradaEm: 0 },
+    { caminho: 'valido', origemExpiradaEm: expirado },
+    { caminho: 'nan', origemExpiradaEm: NaN },
+    { caminho: 'texto', origemExpiradaEm: 'x' },
+    { caminho: 'infinito', origemExpiradaEm: Infinity },
+    { caminho: 'negativo', origemExpiradaEm: -1 },
+    { caminho: 'nulo', origemExpiradaEm: null },
+  ], { agora: AGORA });
+  const porCaminho = Object.fromEntries(plano.map((p) => [p.caminho, p]));
+  assert.equal(porCaminho.ausente.expirar, false, 'ausência legítima é preservada sem alerta');
+  assert.equal(porCaminho.ausente.invalido, undefined);
+  assert.equal(porCaminho.valido.expirar, true);
+  for (const caminho of ['nan', 'texto', 'infinito']) {
+    assert.equal(porCaminho[caminho].invalido, true, `${caminho} não pode virar ausência`);
+    assert.equal(porCaminho[caminho].expirar, false);
+  }
+  assert.equal(porCaminho.negativo.expirar, true, 'timestamp negativo é uma data numérica antiga');
+
+  let removidos = 0;
+  const out = applyBackupRetention(
+    [{ caminho: 'expirado', origemExpiradaEm: expirado }, { caminho: 'nan', origemExpiradaEm: NaN }],
+    { agora: AGORA, remove: () => { removidos += 1; return true; }, verify: () => false }
+  );
+  assert.equal(removidos, 1, 'nunca exclui com base em data inválida');
+  assert.equal(out.state, 'CLEANUP_WARNING', 'alerta impede COMPLETO');
+  assert.equal(out.alertas.length, 1);
+  assert.match(out.alertas[0].erro, /inválida/);
+
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-r02-'));
+  try {
+    const diario = runDailyRetention({ agora: AGORA, raizes: [raiz], storage: { listBackups: () => [{ caminho: 'nan', origemExpiradaEm: NaN }], removeBackup: () => true, verifyRemoval: () => false } });
+    assert.equal(diario.executionStatus, 'incomplete');
+    assert.equal(diario.cleanupState, 'CLEANUP_WARNING');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-R03 os dois executores apresentam o mesmo resultado para os mesmos estados', async () => {
+  const expirado = AGORA - 40 * DIA_MS;
+  const { runBackupRetentionAsync } = require('./retention-async.cjs');
+  const cenarios = [
+    ['exclusão nova', async () => ({ remover: () => true, verificar: () => false }), 'removido'],
+    ['já ausente', async () => ({ remover: () => false, verificar: () => false }), 'removido'],
+    ['falha real', async () => ({ remover: () => { throw new Error('HTTP 500'); }, verificar: () => false }), 'falha'],
+    ['remove=false e continua presente', async () => ({ remover: () => false, verificar: () => true }), 'falha'],
+    ['remove=true mas presente', async () => ({ remover: () => true, verificar: () => true }), 'falha'],
+    ['verificação inválida', async () => ({ remover: () => true, verificar: () => undefined }), 'falha'],
+    ['resposta de exclusão inválida', async () => ({ remover: () => 'ok', verificar: () => false }), 'falha'],
+  ];
+  for (const [nome, estado, esperado] of cenarios) {
+    const { remover, verificar } = await estado();
+    const item = { caminho: 'backup', origemExpiradaEm: expirado };
+    const sincrono = applyBackupRetention([item], { agora: AGORA, remove: remover, verify: verificar });
+    const assincrono = await runBackupRetentionAsync({ storage: { listBackups: async () => [item], removeBackup: async () => remover(), verifyRemoval: async () => verificar() }, agora: AGORA });
+    assert.equal(sincrono.resultados[0].resultado, esperado, `síncrono: ${nome}`);
+    assert.equal(assincrono.resultados[0].resultado, esperado, `assíncrono: ${nome}`);
   }
 });
