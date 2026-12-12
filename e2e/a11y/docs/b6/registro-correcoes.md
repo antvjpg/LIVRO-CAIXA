@@ -542,3 +542,12 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - `C15`: `BLOQUEADO` por infraestrutura externa real.
 - Revisão independente externa: `PENDENTE`; a revisão por subagentes não a substitui automaticamente.
 - Aceite humano: concedido pelo proprietário em 11/12/2026, distinto das validações que continuam pendentes.
+
+## Fronteira de publicação C07/C10 corrigida (11/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual.
+
+- **Achado (revisão de `f634b011`):** o registry autorizava dois arquivos, mas `a11y.yml` publicava o diretório inteiro `e2e/.artifacts/a11y/`.
+- **Correção:** o upload passou a listar somente `e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json` e `e2e/.artifacts/a11y/*/axe-summary.json`. O passo `verify-run-artifacts.cjs` roda antes e lê a allowlist do próprio registry (sem segunda lista): recusa arquivo extra, arquivo obrigatório ausente e nome de execução inseguro.
+- **Testes:** `verify-run-artifacts.test.cjs` 5/5, incluindo terceiro arquivo não autorizado, ausência de um obrigatório e fronteira textual do workflow; A11Y **271/271**.
+- **Limite:** o teste unitário prova o verificador e a configuração; a execução real do passo é validada pelo CI.
