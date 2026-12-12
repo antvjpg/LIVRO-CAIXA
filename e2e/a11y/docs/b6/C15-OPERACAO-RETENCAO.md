@@ -64,6 +64,7 @@
 - **Exclusão no CI (Opção A do proprietário):** a retenção efetiva é a expiração nativa do GitHub + auditoria diária; o executor de exclusão é manual/local e o workflow não recebe `actions: write`.
 - **Cancelamento:** `signal` no executor; após abort, nenhuma exclusão nova inicia, os itens restantes ficam `nao-processado` e o estado é `CANCELADO` (nunca sucesso silencioso).
 - **Workflow:** grupo de concorrência `retention-a11y` e registro da execução (data, run, SHA, JSON) no step summary.
+- **A06 (retenção dos artifacts do C.O.D.E.):** 14 dias mantidos em `code-e2e.yml` e `c4-r26.yml` (30 no A11Y). Q8 é limite máximo: 14 ≤ 30 é conforme e reduz exposição; a rastreabilidade de auditoria não depende do artifact. Elevar para 30 só se o proprietário precisar de perícia por artifact pelo mês inteiro.
 
 ## 7. Pendências técnicas
 
