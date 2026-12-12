@@ -1,0 +1,160 @@
+# Q12 — Matriz operacional de aprovações, exceções e incidentes
+
+> Proposta técnica de 11/12/2026 para aprovação do proprietário. **Não é decisão aprovada** nem `PASS` contratual. Cada linha com "PENDENTE" exige decisão humana; o agente não presume.
+>
+> Estados auxiliares (não contratuais): `IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING` (`core/status-taxonomy.cjs`).
+
+## Regra padrão (proposta)
+
+Negar a operação quando: autorização ausente; contexto divergente (capability, finalidade, destino, classe, política, digest); validade expirada; autorização revogada; incidente que invalide a autorização; consumo já realizado; revisão ausente ou não favorável; aprovador diferente do designado; decisão anterior à revisão.
+
+Implementação atual que já aplica essas negações: `publication-gate.cjs` (`authorizationProblem`), `authorization-ledger.cjs` (`check`/`consume`) e `incident.cjs` (`decideException`). Aprovação humana deve ser explícita, rastreável e vinculada ao contexto.
+
+## Campos obrigatórios por cenário
+
+`Identificador · Evento · Risco · Condição de entrada · Ação automática · Aprovação humana · Responsável · Expiração · Revogação · Evidência · Recuperação`
+
+### S01 — Solicitação de autorização válida
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Pedido de exceção/autorização com contexto completo. |
+| Risco | Concessão indevida se os papéis ou a validade não forem verificados. |
+| Condição de entrada | `requester`, `reviewer` e `approver` distintos; `expiresAt` futuro; classe ≠ C4/C5; justificativa, escopo, finalidade, destino, evidência e rollback preenchidos. |
+| Ação automática | `requestException` cria `requested`; `registerReview` registra parecer imutável; `decideException` só aprova com parecer favorável e validade revalidada. |
+| Aprovação humana | Obrigatória pelo `approver` designado. **Responsável designado: PENDENTE de decisão.** |
+| Responsável | `approver` do pedido (papel), não uma pessoa presumida. |
+| Expiração | Definida no pedido; **valor máximo: PENDENTE**. |
+| Revogação | Via ledger (`revoke`) ou incidente (`revokeByIncident`). |
+| Evidência | Pedido, parecer, decisão, datas, `evidenceRef` e `rollbackPlan`. |
+| Recuperação | Reverter a operação e revalidar; nova solicitação exige novo pedido. |
+
+### S02 — Autorização expirada
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Uso ou aprovação depois de `expiresAt`. |
+| Risco | Aprovação tardia de algo vencido. |
+| Condição de entrada | `Date.parse(expiresAt) <= at`. |
+| Ação automática | `decideException` lança `exception_expired`; ledger retorna `authorization_expired`; gate nega `authorization_expired`. |
+| Aprovação humana | Não reativa; exige novo pedido. |
+| Responsável | Sistema; novo pedido pelo `requester`. |
+| Expiração | Definitiva. |
+| Revogação | Implícita (expirada). |
+| Evidência | Teste `C14 exception expiring between request and approval...`. |
+| Recuperação | Nova solicitação com validade futura. |
+
+### S03 — Revogação voluntária
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Proprietário/operador revoga antes do uso. |
+| Risco | Uso após revogação. |
+| Condição de entrada | `revoke(id, {at, reason})`. |
+| Ação automática | Estado `revoked`; `check` retorna `authorization_revoked`; consumo recusado. |
+| Aprovação humana | Motivo obrigatório; **quem pode revogar: PENDENTE**. |
+| Responsável | Operador autorizado. |
+| Expiração | Mantida para registro. |
+| Revogação | Final para aquela autorização. |
+| Evidência | Registro de `revokedAt`/`revokeReason` e testes do ledger. |
+| Recuperação | Nova autorização. |
+
+### S04 — Incidente de segurança
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Incidente que invalida autorizações relacionadas. |
+| Risco | Reutilização após incidente. |
+| Condição de entrada | `incidentRef` vinculado à entrada; `revokeByIncident`. |
+| Ação automática | Revoga as ativas do incidente; gate nega `authorization_incident`; incidente segue passos obrigatórios. |
+| Aprovação humana | Revalidação e encerramento por revisor independente (já no modelo de incidente). |
+| Responsável | Operador do incidente e revisor. |
+| Expiração | Autorizações revogadas não expiram para uso. |
+| Revogação | Imediata. |
+| Evidência | Histórico do incidente e teste de integração com o ledger. |
+| Recuperação | Após encerramento, novo pedido de autorização. |
+
+### S05 — Tentativa de consumo repetido
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Segunda tentativa de consumo da mesma autorização. |
+| Risco | Replay/efeito duplicado. |
+| Condição de entrada | Entrada já `consumed`. |
+| Ação automática | `check` retorna `authorization_replayed`; `consume` falha; sem marcação nova. |
+| Aprovação humana | Não aplicável; exige nova autorização. |
+| Responsável | Sistema. |
+| Expiração | N/A. |
+| Revogação | N/A. |
+| Evidência | Teste "consumed authorization can never be replayed" e "two competing uses". |
+| Recuperação | Nova autorização. |
+
+### S06 — Mudança de contexto
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Uso com capability/finalidade/destino/classe/política/digest diferentes dos autorizados. |
+| Risco | Autorização de um fluxo liberar outro. |
+| Condição de entrada | Divergência em qualquer campo vinculado. |
+| Ação automática | Ledger nega com `authorization_<campo>_mismatch`; gate nega com motivo específico; sem consumo. |
+| Aprovação humana | N/A; exige autorização correta. |
+| Responsável | Sistema. |
+| Expiração | N/A. |
+| Revogação | N/A. |
+| Evidência | Teste "ledger entry is bound to the gate context". |
+| Recuperação | Emitir autorização para o contexto correto. |
+
+### S07 — Aprovação pendente
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Decisão antes do parecer ou por pessoa não designada. |
+| Risco | Aprovação sem revisão. |
+| Condição de entrada | `review` ausente, não aprovada, ou `actor !== approver`. |
+| Ação automática | `review_missing`, `review_not_approved`, `not_approver`, `review_after_decision`. |
+| Aprovação humana | Obrigatória e formal. |
+| Responsável | `reviewer` e `approver` designados. |
+| Expiração | A do pedido. |
+| Revogação | Normal. |
+| Evidência | Testes do incidente e do gate. |
+| Recuperação | Completar a revisão e decidir dentro da validade. |
+
+### S08 — Falha durante operação autorizada
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Erro na navegação, coleta ou limpeza após a autorização. |
+| Risco | Perda de causa primária ou estado limpo falso. |
+| Condição de entrada | `error` no runner ou falha de cleanup. |
+| Ação automática | Resultado preserva `operationError`; falha de limpeza vira `CLEANUP_WARNING`; nenhum sucesso inventado. |
+| Aprovação humana | A do contexto; falha não a consome indevidamente. |
+| Responsável | Operador que investiga. |
+| Expiração | A do pedido. |
+| Revogação | Recomendada se houver exposição. |
+| Evidência: | Registro de execução e `cleanupError`. |
+| Recuperação | Repetir após limpeza confirmada. |
+
+### S09 — Reutilização após incidente
+
+| Campo | Conteúdo |
+|---|---|
+| Evento | Tentar usar autorização revogada por incidente. |
+| Risco | Bypass do incidente. |
+| Condição de entrada | Entrada `revoked` ou `incidentRef` ativo. |
+| Ação automática | `authorization_revoked`/`authorization_incident`; nunca consome. |
+| Aprovação humana | Nova autorização após encerramento do incidente. |
+| Responsável | Operador do incidente. |
+| Expiração | N/A. |
+| Revogação | Definitiva para a autorização. |
+| Evidência | Teste "incident revocation invalidates the linked authorization". |
+| Recuperação | Novo pedido após revalidação. |
+
+## Aprovações humanas necessárias (não presumidas)
+
+- [ ] Responsável por aprovar exceções (papel/pessoa).
+- [ ] Validade máxima de uma autorização.
+- [ ] Quem pode revogar e sob quais condições.
+- [ ] Política de escalonamento quando o `approver` está indisponível.
+- [ ] Aceite da regra de negação padrão acima.
+
+Enquanto os itens acima estiverem abertos: `VALIDATION_PENDING`.

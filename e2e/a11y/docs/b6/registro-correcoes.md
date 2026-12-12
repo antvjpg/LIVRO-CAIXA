@@ -553,3 +553,13 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - **Limite:** o teste unitário prova o verificador e a configuração; a execução real do passo é validada pelo CI.
 
 Evidência da correção: CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c584` aprovada; artifact `a11y-runtime-48909983566-1` baixado e inspecionado com exatamente `axe-summary.json` e `proveniencia/minimization-manifest.json`, nenhum arquivo adicional.
+
+## Etapa 1 da consolidação B6/B7 (11/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual.
+
+- **Taxonomia auxiliar:** `core/status-taxonomy.cjs` define `IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY` e `PRODUCT_FLOW_PENDING`, disjuntos dos estados contratuais (`PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `PARCIAL`, `EM CONFLITO` etc.), com teste que impede substituição do status contratual.
+- **Q12 operacional:** `docs/b6/Q12-MATRIZ-OPERACIONAL.md` propõe nove cenários (S01–S09) com os campos obrigatórios, a regra de negação padrão e cinco aprovações humanas ainda pendentes. É proposta para decisão do proprietário, não decisão aprovada.
+- **Rastreabilidade:** `docs/b6/RASTREABILIDADE.md` consolida critério → Notion → arquivo GitHub → teste → evidência → estado auxiliar → situação contratual, e formaliza o procedimento permanente de reconciliação.
+- **Nada foi reaberto:** C03, C07/C10, ownership, gate, multiaba e violações axe corrigidas permanecem. C15 segue `BLOQUEADO`; C16 segue dependente de fluxo de produto; revisão externa independente segue `PENDENTE`.
+- Testes: A11Y **272/272**; helpers/relatórios 45/45; segurança 95/95; `code:syntax` OK.
