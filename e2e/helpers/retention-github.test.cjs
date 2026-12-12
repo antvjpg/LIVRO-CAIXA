@@ -1,0 +1,58 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient } = require('./retention-github.cjs');
+
+const AGORA = Date.parse('2026-12-12T12:00:00Z');
+
+function artifact({ id = 1, nome = 'a', criadoEm = '2026-12-01T00:00:00Z', expiraEm = '2026-12-31T00:00:00Z', expirado = false } = {}) {
+  return { id, nome, criadoEm, expiraEm, expirado, bytes: 10 };
+}
+
+test('C15 retention days come from the artifact window', () => {
+  assert.equal(diasDeRetencao(artifact()), 30);
+  assert.equal(diasDeRetencao(artifact({ criadoEm: 'x' })), null);
+  assert.equal(diasDeRetencao(artifact({ criadoEm: '2026-12-31T00:00:00Z', expiraEm: '2026-12-01T00:00:00Z' })), null);
+});
+
+test('C15 evaluation flags over-limit and still-present expired artifacts', () => {
+  const ok = avaliarRetencao([artifact()], { agora: AGORA });
+  assert.equal(ok.conforme, true);
+  assert.equal(ok.maxDias, MAX_DIAS_CI);
+
+  const excessivo = avaliarRetencao([artifact({ id: 2, nome: 'longo', expiraEm: '2027-02-01T00:00:00Z' })], { agora: AGORA });
+  assert.equal(excessivo.conforme, false);
+  assert.deepEqual(excessivo.acimaDoLimite, [{ id: 2, nome: 'longo', dias: 62 }]);
+
+  const expirado = avaliarRetencao([artifact({ id: 3, nome: 'velho', expiraEm: '2026-12-01T00:00:00Z' })], { agora: AGORA });
+  assert.equal(expirado.conforme, false);
+  assert.deepEqual(expirado.expiradosPresentes, [{ id: 3, nome: 'velho' }]);
+});
+
+test('C15 evaluation is empty and conforming without artifacts', () => {
+  const vazio = avaliarRetencao([], { agora: AGORA });
+  assert.equal(vazio.total, 0);
+  assert.equal(vazio.conforme, true);
+  assert.deepEqual(avaliarRetencao(null, { agora: AGORA }).acimaDoLimite, []);
+});
+
+test('C15 GitHub client lists artifacts through the injected API', async () => {
+  const chamadas = [];
+  const fetchImpl = async (url, options) => {
+    chamadas.push({ url, headers: options.headers });
+    return { ok: true, status: 200, json: async () => ({ artifacts: [{ id: 9, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 5 }] }) };
+  };
+  const client = createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' });
+  const lista = await client.listarArtifacts();
+  assert.deepEqual(lista, [{ id: 9, nome: 'n', criadoEm: '2026-12-01T00:00:00Z', expiraEm: '2026-12-31T00:00:00Z', expirado: false, bytes: 5 }]);
+  assert.match(chamadas[0].url, /\/repos\/o\/r\/actions\/artifacts\?per_page=100$/);
+  assert.equal(chamadas[0].headers.Authorization, 'Bearer t');
+});
+
+test('C15 GitHub client is fail-closed for HTTP errors and missing configuration', async () => {
+  const erro = createGithubArtifactsClient({ fetchImpl: async () => ({ ok: false, status: 403 }), token: 't', repository: 'o/r' });
+  await assert.rejects(erro.listarArtifacts(), /HTTP 403/);
+  assert.throws(() => createGithubArtifactsClient({ token: 't' }), /token e repository/);
+  assert.throws(() => createGithubArtifactsClient({ token: 't', repository: 'o/r', fetchImpl: null }), /fetch/);
+});

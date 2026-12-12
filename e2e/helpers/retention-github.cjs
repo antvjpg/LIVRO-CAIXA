@@ -1,0 +1,91 @@
+'use strict';
+
+/* B6/C15 (12/12/2026) — auditoria de retenção dos artifacts do GitHub.
+ *
+ * Reutiliza a política Q8 (limite de CI) e não apaga nada por padrão: a
+ * exclusão é uma operação destrutiva que exige autorização explícita. Este
+ * módulo lista os artifacts reais, calcula a retenção configurada e sinaliza
+ * (a) artifact acima do limite e (b) artifact já expirado mas ainda presente.
+ *
+ * API injetável (`fetchImpl`) para testes locais determinísticos. Saída
+ * minimizada: id, nome e dias; nenhum conteúdo de artifact.
+ */
+
+const MAX_DIAS_CI = 30;
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+function diasDeRetencao(artifact) {
+  const criado = Date.parse(artifact.criadoEm);
+  const expira = Date.parse(artifact.expiraEm);
+  if (!Number.isFinite(criado) || !Number.isFinite(expira) || expira < criado) return null;
+  return Math.round(((expira - criado) / DIA_MS) * 100) / 100;
+}
+
+function avaliarRetencao(artifacts, { maxDias = MAX_DIAS_CI, agora = Date.now() } = {}) {
+  const lista = Array.isArray(artifacts) ? artifacts : [];
+  const acimaDoLimite = [];
+  const expiradosPresentes = [];
+  for (const artifact of lista) {
+    const dias = diasDeRetencao(artifact);
+    if (dias !== null && dias > maxDias) acimaDoLimite.push(Object.freeze({ id: artifact.id, nome: artifact.nome, dias }));
+    const expira = Date.parse(artifact.expiraEm);
+    if (artifact.expirado === true || (Number.isFinite(expira) && expira <= agora)) {
+      expiradosPresentes.push(Object.freeze({ id: artifact.id, nome: artifact.nome }));
+    }
+  }
+  return Object.freeze({
+    total: lista.length,
+    maxDias,
+    acimaDoLimite: Object.freeze(acimaDoLimite),
+    expiradosPresentes: Object.freeze(expiradosPresentes),
+    conforme: acimaDoLimite.length === 0 && expiradosPresentes.length === 0,
+  });
+}
+
+function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repository, apiBase = 'https://api.github.com' } = {}) {
+  if (typeof fetchImpl !== 'function') throw new Error('fetch indisponível');
+  if (!token || !repository) throw new Error('token e repository são obrigatórios');
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${token}`,
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+
+  async function pedir(url, options = {}) {
+    const resposta = await fetchImpl(url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status} em ${String(url).replace(apiBase, '')}`);
+    return resposta.status === 204 ? null : resposta.json();
+  }
+
+  async function listarArtifacts() {
+    const dados = await pedir(`${apiBase}/repos/${repository}/actions/artifacts?per_page=100`);
+    return (dados.artifacts || []).map((a) => Object.freeze({
+      id: a.id,
+      nome: a.name,
+      criadoEm: a.created_at,
+      expiraEm: a.expires_at,
+      expirado: a.expired === true,
+      bytes: a.size_in_bytes,
+    }));
+  }
+
+  return Object.freeze({ listarArtifacts });
+}
+
+if (require.main === module) {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  createGithubArtifactsClient({ token, repository })
+    .listarArtifacts()
+    .then((artifacts) => {
+      const avaliacao = avaliarRetencao(artifacts);
+      console.log(JSON.stringify(avaliacao, null, 2));
+      if (!avaliacao.conforme) process.exitCode = 1;
+    })
+    .catch((error) => {
+      console.error(`FALHA: ${error.message}`);
+      process.exitCode = 1;
+    });
+}
+
+module.exports = { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient };
