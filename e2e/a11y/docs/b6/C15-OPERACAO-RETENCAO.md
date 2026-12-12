@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 17/17, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–05 e cancelamento).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 19/19, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–07 e cancelamento).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -40,8 +40,8 @@
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 34/34; `retention-async.test.cjs` 17/17; `retention-github.test.cjs` 13/13.
-- Helpers/relatórios completos: 81/81; A11Y: 281/281.
+- `retention.test.cjs` 34/34; `retention-async.test.cjs` 19/19; `retention-github.test.cjs` 13/13.
+- Helpers/relatórios completos: 83/83; A11Y: 281/281.
 - Agregado 57/57 (`node --test` nos três arquivos de retenção): é a contagem de testes do `node:test` (top-level), não de assertions. O 32/32 anterior é contagem histórica.
 
 ## 6. Correções desta revisão (12/12/2026)

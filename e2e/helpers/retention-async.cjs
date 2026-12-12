@@ -107,7 +107,11 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
   );
 
   /* Toma posse atômica do diretório (rename). `esperado` null = esperávamos um
-     lock sem dono válido. Se o lock renomeado não for o esperado, devolve. */
+     lock sem dono válido. Se o lock renomeado não for o esperado, devolve.
+     LCK-07: se a devolução falhar (caminho ocupado por outro lock), a quarentena
+     NÃO é apagada (pode conter lock válido); é registrada para varredura
+     posterior, que só remove quarentenas com dono expirado há mais de um TTL. */
+  const quarentenasOrfas = [];
   function tomarInstancia(esperado, sufixo) {
     const quarentena = `${dir}.${sufixo}-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
     try {
@@ -121,7 +125,7 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       try {
         fs.renameSync(quarentena, dir);
       } catch {
-        /* Um lock novo já ocupa o lugar: ele prevalece; a quarentena fica órfã. */
+        quarentenasOrfas.push(quarentena);
       }
       return false;
     }
@@ -129,8 +133,34 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     return true;
   }
 
+  /* LCK-07: varredura limitada. Só remove quarentena cujo dono está expirado há
+     mais de um TTL (nunca um lock válido) e que o caminho original já não usa. */
+  function varrerQuarentenas() {
+    let entradas = [];
+    try {
+      entradas = fs.readdirSync(path.dirname(dir));
+    } catch {
+      return;
+    }
+    const prefixo = `${path.basename(dir)}.`;
+    for (const nome of entradas) {
+      if (!nome.startsWith(prefixo)) continue;
+      const alvo = path.join(path.dirname(dir), nome);
+      const dono = lerDonoDe(alvo);
+      const mtime = mtimeDe(alvo);
+      const expirada = donoValido(dono) ? dono.expiraEm + ttlMs < agora() : mtime !== null && agora() - mtime > ttlMs;
+      if (!expirada) continue;
+      try {
+        fs.rmSync(alvo, { recursive: true, force: true });
+      } catch {
+        /* Preserva em caso de dúvida. */
+      }
+    }
+  }
+
   function acquire({ tentativas = 3 } = {}) {
     fs.mkdirSync(path.dirname(dir), { recursive: true });
+    varrerQuarentenas();
     for (let tentativa = 0; tentativa < tentativas; tentativa += 1) {
       try {
         fs.mkdirSync(dir);
@@ -157,14 +187,44 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     return Object.freeze({ adquirido: false, dono: lerDonoDe(dir) });
   }
 
-  /* Renovação só vale se ainda somos o dono exato; nunca renova lock alheio. */
+  /* LCK-06: renovação vinculada à instância física. Toma posse por rename,
+     confere a identidade exata no diretório tomado e só então renova; se a
+     instância foi substituída, devolve e falha sem tocar no lock novo. */
   function renovar() {
     if (!meuDono) return false;
     const atual = lerDonoDe(dir);
-    if (!donoValido(atual) || atual.ownerId !== meuDono.ownerId || atual.criadoEm !== meuDono.criadoEm) return false;
+    if (!donoValido(atual) || atual.ownerId !== meuDono.ownerId || atual.criadoEm !== meuDono.criadoEm) {
+      meuDono = null;
+      return false;
+    }
+    const quarentena = `${dir}.renew-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+    try {
+      fs.renameSync(dir, quarentena);
+    } catch {
+      meuDono = null;
+      return false;
+    }
+    const dono = lerDonoDe(quarentena);
+    if (!mesmaIdentidade(dono, atual)) {
+      try {
+        fs.renameSync(quarentena, dir);
+      } catch {
+        quarentenasOrfas.push(quarentena);
+      }
+      meuDono = null;
+      return false;
+    }
     const instante = agora();
-    const novo = Object.freeze({ ...atual, atualizadoEm: instante, expiraEm: instante + ttlMs });
-    escreverDono(dir, novo);
+    const novo = Object.freeze({ ...dono, atualizadoEm: instante, expiraEm: instante + ttlMs });
+    escreverDono(quarentena, novo);
+    try {
+      fs.renameSync(quarentena, dir);
+    } catch {
+      /* Caminho ocupado por um novo dono: nunca o sobrescreve. */
+      quarentenasOrfas.push(quarentena);
+      meuDono = null;
+      return false;
+    }
     meuDono = novo;
     return true;
   }

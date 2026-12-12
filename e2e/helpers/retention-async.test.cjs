@@ -328,3 +328,48 @@ test('C15-A02 LCK-02/03/04: liberação, renovação e metadados inválidos', ()
     fs.rmSync(raiz, { recursive: true, force: true });
   }
 });
+
+test('C15-A02 LCK-06 renovação nunca sobrescreve o lock substituto', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-06-'));
+  const dir = path.join(raiz, 'lock');
+  let relogio = AGORA;
+  const agora = () => relogio;
+  try {
+    const a = createFileLock({ dir, ownerId: 'a', agora });
+    assert.equal(a.acquire().adquirido, true);
+    relogio += 16 * 60 * 1000;
+    const b = createFileLock({ dir, ownerId: 'b', agora });
+    assert.equal(b.acquire().adquirido, true, 'expirado é recuperado');
+    const antes = fs.readFileSync(path.join(dir, 'owner.json'), 'utf8');
+    assert.equal(a.renovar(), false, 'dono antigo identifica a perda de posse');
+    assert.equal(fs.readFileSync(path.join(dir, 'owner.json'), 'utf8'), antes, 'owner.json do novo dono intacto');
+    assert.equal(a.release(), false);
+    assert.equal(JSON.parse(antes).ownerId, 'b');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A02 LCK-07 quarentena órfã: lock válido preservado, expirado varrido', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-07-'));
+  const dir = path.join(raiz, 'lock');
+  let relogio = AGORA;
+  const agora = () => relogio;
+  const criarQuarentena = (nome, expiraEm) => {
+    const q = path.join(raiz, nome);
+    fs.mkdirSync(q);
+    fs.writeFileSync(path.join(q, 'owner.json'), JSON.stringify({ ownerId: nome, criadoEm: AGORA, atualizadoEm: AGORA, expiraEm }));
+    return q;
+  };
+  try {
+    const valida = criarQuarentena('lock.stale-1-aaaa', AGORA + 60 * 60 * 1000);
+    const expirada = criarQuarentena('lock.release-2-bbbb', AGORA - 2 * 60 * 60 * 1000);
+    const lock = createFileLock({ dir, ownerId: 'x', agora });
+    assert.equal(lock.acquire().adquirido, true);
+    assert.equal(fs.existsSync(valida), true, 'quarentena com lock válido nunca é apagada');
+    assert.equal(fs.existsSync(expirada), false, 'quarentena expirada é varrida');
+    lock.release();
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
