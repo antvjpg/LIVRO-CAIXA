@@ -158,3 +158,8 @@ Implementação atual que já aplica essas negações: `publication-gate.cjs` (`
 - [ ] Aceite da regra de negação padrão acima.
 
 Enquanto os itens acima estiverem abertos: `VALIDATION_PENDING`.
+
+## Cobertura executável (12/12/2026)
+
+- `e2e/a11y/tests/c16-conformance.test.cjs` executa S01–S09 sobre os módulos reais (gate, ledger, incidente): **9/9**.
+- Isso comprova o comportamento técnico dos cenários, **não** aprova as decisões de política: as cinco aprovações humanas da seção anterior continuam pendentes.

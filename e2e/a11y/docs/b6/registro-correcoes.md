@@ -565,3 +565,7 @@ Evidência da correção: CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c5
 - Testes: A11Y **272/272**; helpers/relatórios 45/45; segurança 95/95; `code:syntax` OK.
 
 Correção de registro (11/12/2026): a inspeção do artifact na run `48909983566` comprovou apenas que existiam dois arquivos no diretório, **não** que o upload estava restrito — o workflow modificado ainda não havia sido commitado. O upload restrito e o verificador foram enviados no commit seguinte; a evidência válida é a da nova run.
+
+## Conformidade Q12 executável (12/12/2026)
+
+- `c16-conformance.test.cjs` cobre S01–S09 da matriz Q12 sobre gate, ledger e incidente reais: **9/9**. Nenhum consumidor de produto foi criado; as aprovações humanas de Q12 seguem pendentes. C16 permanece `PARCIAL` (`PRODUCT_FLOW_PENDING`).
