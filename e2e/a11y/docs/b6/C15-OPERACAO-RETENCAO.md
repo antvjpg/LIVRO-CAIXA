@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 19/19, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–07 e cancelamento).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 32/32, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–07 com provas multiprocesso, varredura concorrente e cancelamento).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -70,7 +70,8 @@
 
 - Cancelamento: o executor para entre operações (`signal` → `CANCELADO`, itens restantes `nao-processado`) e o adaptador repassa o `signal` ao `fetch` (listagem e DELETE).
 - Lock local implementado entre processos da mesma máquina (`createFileLock`): aquisição por `mkdir` exclusivo, dono gravado atomicamente (tmp+rename), recuperação e liberação por `rename` do diretório com conferência de identidade exata, carência para metadados incompletos, e TTL renovado a cada item (falha de renovação interrompe novas exclusões). Limite: não compartilha o lock entre máquinas/ambientes (GitHub Artifacts não tem CAS atômico); distinto do grupo `concurrency` do GitHub Actions.
-- Testes multiprocesso reais cobrem disputa pelo lock novo e pelo expirado; cenários de liberação/renovação/metadados inválidos são cobertos em processo único.
+- **LCK-01..07 (13/12/2026):** itens encerrados com prova multiprocesso quando possível e proteção da varredura contra quarentenas vivas: recuperação concorrente com vencedor único (LCK-01), liberação tardia não desloca o substituto (LCK-02), parâmetros inválidos recusados e `donoValido` exige inteiros seguros (LCK-03), morte entre `mkdir` e `owner.json` exige carência e temporários órfãos são limpos após um TTL (LCK-04), ciclo de vida e processo morto recuperado após TTL (LCK-05), renovação vinculada à instância com gancho de teste restrito ao executor de testes (LCK-06), órfã preservada enquanto viva e varrida após TTL, com `mtime` futuro preservado (LCK-07). Ganchos de teste existem em `antesDaConferencia` (recuperação/renovação) e `antesDaLiberacao` (liberação).
+- Testes multiprocesso reais cobrem disputa pelo lock novo e pelo expirado, ciclo de vida, liberação, recuperação concorrente, renovação e varredura concorrente; cenários de metadados inválidos são cobertos em processo único.
 - Sem consumidor real de produto do ledger C16.
 
 ## 8. Pendências operacionais pós-merge

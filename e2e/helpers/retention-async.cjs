@@ -70,18 +70,28 @@ function donoValido(dono) {
     dono &&
     typeof dono === 'object' &&
     typeof dono.ownerId === 'string' &&
-    Number.isFinite(dono.criadoEm) &&
-    Number.isFinite(dono.atualizadoEm) &&
-    Number.isFinite(dono.expiraEm)
+    Number.isSafeInteger(dono.criadoEm) &&
+    Number.isSafeInteger(dono.atualizadoEm) &&
+    Number.isSafeInteger(dono.expiraEm)
   );
 }
 
-function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, agora = Date.now, ownerId = `${os.hostname()}:${process.pid}:${crypto.randomUUID()}` } = {}) {
+function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, agora = Date.now, hooks = {}, ownerId = `${os.hostname()}:${process.pid}:${crypto.randomUUID()}` } = {}) {
   if (typeof dir !== 'string' || !dir) throw new Error('dir do lock é obrigatório');
   for (const [nome, valor] of [['ttlMs', ttlMs], ['graceMs', graceMs]]) {
     if (!Number.isSafeInteger(valor) || valor <= 0) throw new Error(`${nome} deve ser inteiro positivo seguro`);
   }
-  const ownerFile = path.join(dir, 'owner.json');
+  if (typeof agora !== 'function') throw new Error('agora deve ser função');
+  /* LCK-06: ganchos existem só para testes; fora do executor de testes são ignorados. */
+  const ganchosDeTeste = Boolean(process.env.NODE_TEST_CONTEXT) && hooks && typeof hooks === 'object';
+  const gancho = (nome, dados) => {
+    if (!ganchosDeTeste) return;
+    const fn = Object.prototype.hasOwnProperty.call(hooks, nome) ? hooks[nome] : null;
+    if (typeof fn !== 'function') return;
+    /* Cópias congeladas: o gancho observa, não altera o estado do lock. */
+    const congelar = (valor) => (valor && typeof valor === 'object' ? Object.freeze({ ...valor }) : valor);
+    fn(Object.freeze({ ...dados, dono: congelar(dados.dono), esperado: congelar(dados.esperado) }));
+  };
   let meuDono = null;
 
   const lerDonoDe = (d) => {
@@ -96,6 +106,16 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       return fs.statSync(d).mtimeMs;
     } catch {
       return null;
+    }
+  };
+  /* LCK-06: pid do dono está vivo nesta máquina? (erro conservador = vivo). */
+  const pidVivo = (pid) => {
+    if (!Number.isInteger(pid) || pid <= 0) return true;
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (error) {
+      return error.code === 'EPERM';
     }
   };
   /* Gravação atômica: um leitor vê owner.json completo ou o anterior. */
@@ -123,6 +143,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       return false;
     }
     const dono = lerDonoDe(quarentena);
+    /* LCK-01: gancho de teste na janela entre a posse e a conferência, também
+       para a recuperação de instância expirada/sem dono. */
+    gancho('antesDaConferencia', { quarentena, dono, esperado });
     const mesmo = esperado === null ? !donoValido(dono) : mesmaIdentidade(dono, esperado);
     if (!mesmo) {
       try {
@@ -154,7 +177,15 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       const alvo = path.join(path.dirname(dir), nome);
       const dono = lerDonoDe(alvo);
       const mtime = mtimeDe(alvo);
-      const expirada = donoValido(dono) ? dono.expiraEm + ttlMs < agora() : mtime !== null && agora() - mtime > ttlMs;
+      /* LCK-06: quarentena de renovação em andamento só é varrida quando o
+         dono está expirado há mais de um TTL, o diretório está parado há mais
+         de um TTL E o dono não está vivo (mesma máquina, pid ativo). Assim uma
+         renovação pausada/escrevendo nunca perde a quarentena debaixo dela. */
+      const emRenovacao = /^renew-/.test(nome.slice(base.length + 1));
+      const donoVivo = emRenovacao && donoValido(dono) && dono.hostname === os.hostname() && pidVivo(dono.pid);
+      const expirada = donoValido(dono)
+        ? dono.expiraEm + ttlMs < agora() && (!emRenovacao || (!donoVivo && mtime !== null && agora() - mtime > ttlMs))
+        : mtime !== null && agora() - mtime > ttlMs;
       if (!expirada) continue;
       try {
         fs.rmSync(alvo, { recursive: true, force: true });
@@ -167,11 +198,38 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
   function acquire({ tentativas = 3 } = {}) {
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     varrerQuarentenas();
+    /* LCK-04: temporários de escrita atômica abandonados dentro do lock
+       (processo morto entre escrever o tmp e renomear). Não são lock; só o
+       `owner.json` final vale. Removidos apenas após um TTL parados. */
+    try {
+      for (const nome of fs.readdirSync(dir)) {
+        if (!/^owner\.json\.tmp-\d+-[0-9a-f]+$/.test(nome)) continue;
+        const alvo = path.join(dir, nome);
+        const mtime = mtimeDe(alvo);
+        if (mtime !== null && agora() - mtime > ttlMs) {
+          try {
+            fs.rmSync(alvo, { force: true });
+          } catch {
+            /* Preserva em caso de dúvida. */
+          }
+        }
+      }
+    } catch {
+      /* diretório ainda não existe ou ilegível: nada a limpar */
+    }
     for (let tentativa = 0; tentativa < tentativas; tentativa += 1) {
       try {
         fs.mkdirSync(dir);
       } catch (error) {
         if (error.code !== 'EEXIST') throw error;
+        /* LCK-06: caminho ocupado por algo que não é diretório não é lock. */
+        let info = null;
+        try {
+          info = fs.lstatSync(dir);
+        } catch {
+          info = null;
+        }
+        if (info && !info.isDirectory()) throw new Error(`caminho do lock ocupado por não-diretório: ${dir}`);
         const dono = lerDonoDe(dir);
         if (donoValido(dono)) {
           if (!podeRecuperar(dono, agora())) return Object.freeze({ adquirido: false, dono });
@@ -211,6 +269,10 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       return false;
     }
     const dono = lerDonoDe(quarentena);
+    /* Gancho exclusivo de teste: permite provocar a disputa exata entre a
+       leitura da identidade e a posse, sem atrasos arbitrários. Produção não
+       passa `hooks` (e ganchos são ignorados fora do executor de testes). */
+    gancho('antesDaConferencia', { quarentena, dono, esperado: atual });
     if (!mesmaIdentidade(dono, atual)) {
       try {
         fs.renameSync(quarentena, dir);
@@ -222,7 +284,13 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     }
     const instante = agora();
     const novo = Object.freeze({ ...dono, atualizadoEm: instante, expiraEm: instante + ttlMs });
-    escreverDono(quarentena, novo);
+    try {
+      /* LCK-06: se a quarentena sumir (varredura concorrente), falha sem lançar. */
+      escreverDono(quarentena, novo);
+    } catch {
+      meuDono = null;
+      return false;
+    }
     try {
       fs.renameSync(quarentena, dir);
     } catch {
@@ -239,9 +307,26 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     if (!meuDono) return false;
     const atual = lerDonoDe(dir);
     if (!donoValido(atual) || atual.ownerId !== meuDono.ownerId || atual.criadoEm !== meuDono.criadoEm) return false;
-    const liberado = tomarInstancia(meuDono, 'release');
-    if (liberado) meuDono = null;
-    return liberado;
+    const quarentena = `${dir}.release-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+    try {
+      fs.renameSync(dir, quarentena);
+    } catch {
+      return false;
+    }
+    const dono = lerDonoDe(quarentena);
+    /* LCK-02: mesmo gancho de teste do LCK-06, agora na janela de liberação. */
+    gancho('antesDaLiberacao', { quarentena, dono, esperado: atual });
+    if (!mesmaIdentidade(dono, atual)) {
+      try {
+        fs.renameSync(quarentena, dir);
+      } catch {
+        quarentenasOrfas.push(quarentena);
+      }
+      return false;
+    }
+    fs.rmSync(quarentena, { recursive: true, force: true });
+    meuDono = null;
+    return true;
   }
 
   return Object.freeze({ ownerId, acquire, renovar, release });
