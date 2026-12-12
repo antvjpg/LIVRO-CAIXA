@@ -551,3 +551,5 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - **Correção:** o upload passou a listar somente `e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json` e `e2e/.artifacts/a11y/*/axe-summary.json`. O passo `verify-run-artifacts.cjs` roda antes e lê a allowlist do próprio registry (sem segunda lista): recusa arquivo extra, arquivo obrigatório ausente e nome de execução inseguro.
 - **Testes:** `verify-run-artifacts.test.cjs` 5/5, incluindo terceiro arquivo não autorizado, ausência de um obrigatório e fronteira textual do workflow; A11Y **271/271**.
 - **Limite:** o teste unitário prova o verificador e a configuração; a execução real do passo é validada pelo CI.
+
+Evidência da correção: CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c584` aprovada; artifact `a11y-runtime-48909983566-1` baixado e inspecionado com exatamente `axe-summary.json` e `proveniencia/minimization-manifest.json`, nenhum arquivo adicional.
