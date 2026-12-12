@@ -145,9 +145,12 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     } catch {
       return;
     }
+    const base = path.basename(dir);
     for (const nome of entradas) {
-      /* Padrão inequívoco: apenas quarentenas produzidas por este protocolo. */
-      if (!new RegExp(`^${path.basename(dir)}\\.(stale|release|renew)-\\d+-[0-9a-f]{8}$`).test(nome)) continue;
+      /* Comparação literal do basename (sem regex dinâmica) + sufixo fixo do
+         protocolo: nomes externos/ambíguos nunca são considerados. */
+      if (!nome.startsWith(`${base}.`)) continue;
+      if (!/^(stale|release|renew)-\d+-[0-9a-f]{8}$/.test(nome.slice(base.length + 1))) continue;
       const alvo = path.join(path.dirname(dir), nome);
       const dono = lerDonoDe(alvo);
       const mtime = mtimeDe(alvo);
