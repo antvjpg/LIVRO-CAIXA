@@ -19,6 +19,8 @@
 - `e2e/helpers/global-teardown.cjs`: aplica a retenção local ao fim de cada execução e registra `CLEANUP_WARNING` em falha.
 - Interface de storage externo: `{ listBackups(), removeBackup(), verifyRemoval() }` injetada; ausência ou interface parcial falha fechado. Exclusão solicitada só conta como removida após `verifyRemoval()` confirmar que o item não existe mais; executor síncrono (um storage assíncrono exigirá mudança própria).
 - Testes locais com storage controlado: `retention.test.cjs` (29/29), incluindo exclusão não confirmada e falha de verificação.
+- **Executor assíncrono de compatibilidade:** `retention-async.cjs` reutiliza `planBackupExpiry` (sem nova interpretação de Q8), aguarda storage externo com limite por operação (timeout), confirma ausência por `verifyRemoval` e trata remoção já efetuada de forma idempotente. Falha de API nunca vira exclusão confirmada. Testes: `retention-async.test.cjs` (6/6). O executor síncrono permanece inalterado.
+- **Ainda pendente (etapas 4–7):** adaptador GitHub Artifacts, agendador, verificação no serviço externo, lock/claim para execuções concorrentes, retentativas com backoff e alertas operacionais.
 
 ## 3. O que falta para concluir (dependente de infraestrutura real)
 
