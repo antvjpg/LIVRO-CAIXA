@@ -57,3 +57,8 @@
   - **Correção de 11/12/2026:** esta run executou o spec versionado de UMA aba (`inicio`). A versão multiaba existia apenas no working tree e não foi commitada até `aaf3c726`. A alegação anterior de "9 abas aprovadas" é retirada; a validação multiaba depende de nova run.
 - **CI A11Y:** run `48848738978` no commit `7f93aae4`: aprovada.
 - **Pendente ainda:** causa raiz do teste de Investimentos; validação CI do spec multiaba commitado em `aaf3c726`; demais interações/estados dentro de cada aba; C03/C15; revisão independente; aceite humano.
+
+## Regressão de timing na varredura axe (12/12/2026)
+
+- A remoção da espera fixa de 400 ms fez a run  (`83eba0b4`) acusar 1 violação transitória de contraste no dashboard. A espera foi restaurada como mitigação; a substituição por condição observável segue pendente (REV-21).
+- A mesma run voltou a falhar no CRUD de Investimentos, já intermitente; causa não determinada.
