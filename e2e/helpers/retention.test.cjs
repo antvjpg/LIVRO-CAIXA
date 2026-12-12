@@ -614,3 +614,18 @@ test('C15-R02 v3 só timestamps decimais são aceitos como data', () => {
   const [hex] = planBackupExpiry([{ caminho: 'h', origemExpiradaEm: '0x10' }], { agora: AGORA });
   assert.equal(hex.expirar, false, 'hexadecimal nunca autoriza exclusão');
 });
+
+test('C15-R02 v4 números não inteiros ou fora do intervalo de Date são inválidos', () => {
+  for (const valor of [1.5, -1.5, 8.64e15 + 1, -8.64e15 - 1, 1e300, Number.MAX_SAFE_INTEGER + 2]) {
+    const { tipo } = validarOrigemExpiradaEm(valor);
+    assert.equal(tipo, 'invalido', `número ${valor} deve ser inválido`);
+  }
+  for (const valor of ['999999999999999999999', '8640000000000001', '-8640000000000001']) {
+    const { tipo } = validarOrigemExpiradaEm(valor);
+    assert.equal(tipo, 'invalido', `string ${valor} deve ser inválida`);
+  }
+  const [fracao] = planBackupExpiry([{ caminho: 'f', origemExpiradaEm: 1.5 }], { agora: AGORA });
+  assert.equal(fracao.expirar, false, 'fração nunca autoriza exclusão');
+  assert.equal(validarOrigemExpiradaEm(8.64e15).tipo, 'valido', 'limite de Date é aceito');
+  assert.equal(validarOrigemExpiradaEm(-1000).tipo, 'valido', 'data pré-1970 real é aceita');
+});

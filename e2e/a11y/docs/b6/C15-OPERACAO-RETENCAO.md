@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 33/33, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2 e R01/R02 v3).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2 e R01/R02 v3).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -41,7 +41,7 @@
 ## 5. Testes automatizados
 
 - `retention.test.cjs` 32/32; `retention-async.test.cjs` 11/11; `retention-github.test.cjs` 12/12.
-- Helpers/relatórios completos: 72/72; A11Y: 281/281.
+- Helpers/relatórios completos: 74/74; A11Y: 281/281.
 
 ## 6. Correções desta revisão (12/12/2026)
 

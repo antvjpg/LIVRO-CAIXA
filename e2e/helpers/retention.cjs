@@ -99,11 +99,18 @@ function checkRetentionLimits(entradas, { maxArtifactBytes = MAX_ARTIFACT_BYTES,
    validado antes da conversão: string vazia/só espaços, booleano, texto
    arbitrário e número não finito são INVÁLIDOS (nunca viram timestamp 0).
    O backup inválido é preservado, marcado `invalido` e os executores alertam. */
+/* Intervalo válido de timestamp do ECMAScript Date (±8,64×10^15 ms). Fora dele
+   a data é inválida; inteiro seguro evita frações e precisão perdida. */
+const MAX_TIMESTAMP_MS = 8.64e15;
+function timestampValido(numero) {
+  return Number.isSafeInteger(numero) && Math.abs(numero) <= MAX_TIMESTAMP_MS;
+}
+
 function validarOrigemExpiradaEm(valor) {
   if (valor === undefined || valor === null) return { tipo: 'ausente' };
   if (typeof valor === 'number') {
     if (valor === 0) return { tipo: 'ausente' };
-    if (!Number.isFinite(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${String(valor)}` };
+    if (!Number.isFinite(valor) || !timestampValido(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${String(valor)}` };
     return { tipo: 'valido', valor };
   }
   /* Contrato: timestamp decimal (epoch ms). `Number()` aceitaria hex, expoente
@@ -111,7 +118,7 @@ function validarOrigemExpiradaEm(valor) {
   if (typeof valor === 'string') {
     if (!/^-?\d+$/.test(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${JSON.stringify(valor)}` };
     const numero = Number(valor);
-    if (!Number.isFinite(numero)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${valor}` };
+    if (!Number.isFinite(numero) || !timestampValido(numero)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${valor}` };
     if (numero === 0) return { tipo: 'ausente' };
     return { tipo: 'valido', valor: numero };
   }
