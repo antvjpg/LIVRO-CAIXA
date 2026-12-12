@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2, R01 v3 e R02 v4).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 14/14, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock e cancelamento).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -40,8 +40,8 @@
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 34/34; `retention-async.test.cjs` 11/11; `retention-github.test.cjs` 12/12.
-- Helpers/relatórios completos: 74/74; A11Y: 281/281.
+- `retention.test.cjs` 34/34; `retention-async.test.cjs` 14/14; `retention-github.test.cjs` 12/12.
+- Helpers/relatórios completos: 77/77; A11Y: 281/281.
 - Agregado 57/57 (`node --test` nos três arquivos de retenção): é a contagem de testes do `node:test` (top-level), não de assertions. O 32/32 anterior é contagem histórica.
 
 ## 6. Correções desta revisão (12/12/2026)
@@ -57,6 +57,13 @@
 - **C15-R02 (v4):** datas de origem exigem inteiro seguro dentro do intervalo válido de `Date` (±8,64 × 10^15 ms), tanto para números quanto para strings decimais. Frações, valores extremos, strings gigantes, hex, expoente e espaços são inválidos; timestamps reais pré-1970 (ex.: `-1000`) permanecem válidos. Entrada inválida preserva o backup, gera alerta e `CLEANUP_WARNING`, com a mesma regra nos executores síncrono e assíncrono. Nunca exclui por data inválida.
 - **C15-R03:** semântica única entre os executores: `remove=false` só conta como removido se `verifyRemoval` posterior confirmar ausência; verificação inválida é falha nos dois.
 - **C15-R04:** o resultado do timeout distingue `requisicao: "indeterminada"`, `estadoFinal: "ausente"` e o motivo, sem esconder o timeout e sem repetir o DELETE.
+
+## 6.2 Decisões e correções de concorrência/cancelamento (12/12/2026)
+
+- **Lock:** somente local, entre processos da mesma máquina (`createFileLock` em `retention-async.cjs`). Motivo: o GitHub Artifacts não oferece CAS atômico de arquivo; lock entre ambientes exigiria serviço adicional, não aprovado. Decisão do proprietário.
+- **Exclusão no CI (Opção A do proprietário):** a retenção efetiva é a expiração nativa do GitHub + auditoria diária; o executor de exclusão é manual/local e o workflow não recebe `actions: write`.
+- **Cancelamento:** `signal` no executor; após abort, nenhuma exclusão nova inicia, os itens restantes ficam `nao-processado` e o estado é `CANCELADO` (nunca sucesso silencioso).
+- **Workflow:** grupo de concorrência `retention-a11y` e registro da execução (data, run, SHA, JSON) no step summary.
 
 ## 7. Pendências técnicas
 

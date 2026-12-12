@@ -146,10 +146,12 @@ if (require.main === module) {
     /* Caminho operacional do executor assíncrono. Com artifacts do GitHub,
        a expiração nativa costuma tornar a lista inelegível; o executor apenas
        confirma o estado e nunca presume exclusão.
-       O executor é síncrono no módulo de retenção; aqui ele é assíncrono. */
-    const { runBackupRetentionAsync } = require('./retention-async.cjs');
+       Lock local entre processos (decisão do proprietário, 12/12/2026). */
+    const path = require('node:path');
+    const { runBackupRetentionAsync, createFileLock } = require('./retention-async.cjs');
     const storage = createGithubArtifactsStorage({ token, repository });
-    runBackupRetentionAsync({ storage })
+    const lock = createFileLock({ dir: path.resolve('e2e/.state/retention.lock') });
+    runBackupRetentionAsync({ storage, lock })
       .then((relatorio) => {
         console.log(JSON.stringify(relatorio, null, 2));
         if (!relatorio.ok) process.exitCode = 1;

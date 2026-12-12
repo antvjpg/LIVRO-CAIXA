@@ -2,6 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { runBackupRetentionAsync, storageValido } = require('./retention-async.cjs');
 
 const AGORA = Date.parse('2026-12-11T12:00:00Z');
@@ -131,4 +134,75 @@ test('C15-R02 v2 assíncrono preserva e alerta backups com data vazia ou boolean
   assert.equal(out.resultados.find((r) => r.caminho === 'vazio').resultado, 'alerta');
   assert.equal(out.resultados.find((r) => r.caminho === 'bool').resultado, 'alerta');
   assert.equal(api.chamadas.remover, 1, 'só o backup realmente expirado é excluído');
+});
+
+test('C15-A02 lock local impede concorrência e é liberado pelo dono', () => {
+  const { createFileLock } = require('./retention-async.cjs');
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-a11y-'));
+  const dir = path.join(raiz, 'lock');
+  try {
+    const um = createFileLock({ dir, ownerId: 'um', agora: () => AGORA });
+    const dois = createFileLock({ dir, ownerId: 'dois', agora: () => AGORA });
+    assert.equal(um.acquire().adquirido, true);
+    const negado = dois.acquire();
+    assert.equal(negado.adquirido, false);
+    assert.equal(negado.dono.ownerId, 'um');
+    assert.equal(dois.release(), false, 'não libera lock de outro dono');
+    assert.equal(um.release(), true);
+    assert.equal(dois.acquire().adquirido, true);
+    dois.release();
+
+    const velho = createFileLock({ dir, ownerId: 'velho', ttlMs: 1, agora: () => AGORA });
+    velho.acquire();
+    const novo = createFileLock({ dir, ownerId: 'novo', agora: () => AGORA + 10 });
+    assert.equal(novo.acquire().adquirido, true, 'lock expirado é recuperado');
+    assert.equal(novo.release(), true);
+
+    const preso = createFileLock({ dir, ownerId: 'vivo', agora: () => AGORA });
+    preso.acquire();
+    assert.equal(createFileLock({ dir, ownerId: 'outro', agora: () => AGORA + 1 }).acquire().adquirido, false, 'lock válido não é recuperado');
+    preso.release();
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A02 lock é liberado mesmo quando a execução lança', async () => {
+  const { createFileLock } = require('./retention-async.cjs');
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-a11y-'));
+  const dir = path.join(raiz, 'lock');
+  try {
+    const lock = createFileLock({ dir, ownerId: 'x' });
+    const api = storage({ remover: () => { throw new Error('boom'); } });
+    const out = await runBackupRetentionAsync({ storage: api, agora: AGORA, lock });
+    assert.equal(out.state, 'CLEANUP_WARNING');
+    assert.equal(createFileLock({ dir, ownerId: 'y' }).acquire().adquirido, true, 'lock liberado no finally');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A01 cancelamento preserva backups não processados e é explícito', async () => {
+  const controller = new AbortController();
+  const api = storage({
+    backups: [
+      { caminho: 'a', origemExpiradaEm: AGORA - 40 * DIA },
+      { caminho: 'b', origemExpiradaEm: AGORA - 40 * DIA },
+      { caminho: 'c', origemExpiradaEm: AGORA - 40 * DIA },
+    ],
+    remover: async () => { controller.abort(); return true; },
+    verificar: async () => false,
+  });
+  const out = await runBackupRetentionAsync({ storage: api, agora: AGORA, signal: controller.signal });
+  assert.equal(out.state, 'CANCELADO');
+  assert.equal(out.cancelado, true);
+  assert.equal(out.ok, false, 'cancelamento não é sucesso silencioso');
+  assert.equal(out.resultados.filter((r) => r.resultado === 'nao-processado').length, 2);
+  assert.equal(api.chamadas.remover, 1, 'nada novo é excluído após o abort');
+
+  const antes = new AbortController();
+  antes.abort();
+  const segundo = await runBackupRetentionAsync({ storage: storage(), agora: AGORA, signal: antes.signal });
+  assert.equal(segundo.state, 'CANCELADO');
+  assert.equal(segundo.resultados.every((r) => r.resultado === 'nao-processado'), true);
 });
