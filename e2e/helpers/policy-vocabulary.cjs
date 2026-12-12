@@ -58,6 +58,19 @@ const POLICY_REGISTRY = Object.freeze({
     maximumClassification: 'C2',
     routePolicyEnabled: false,
     reviewEvidence: Object.freeze(['página B6 do Notion, decisões de 10/12/2026', 'revisão independente pendente', 'aceite final pendente']),
+    /* Exceção delimitada autorizada pelo proprietário em 11/12/2026: publica
+       somente as evidências minimizadas da execução A11Y no GitHub Actions.
+       Não adiciona destino ao vocabulário geral nem habilita export/publicação. */
+    ciArtifactException: Object.freeze({
+      destination: 'github-actions-artifact',
+      scope: 'a11y-runtime-evidence',
+      files: Object.freeze(['proveniencia/minimization-manifest.json', 'axe-summary.json']),
+      maxRetentionDays: 30,
+      workflow: '.github/workflows/a11y.yml',
+      authorizedBy: 'proprietário do projeto LIVRO-CAIXA',
+      authorizedAt: '2026-12-11',
+      note: 'Exceção delimitada; não habilita exportação ou publicação geral.',
+    }),
   }),
 });
 

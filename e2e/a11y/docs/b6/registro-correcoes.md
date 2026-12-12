@@ -529,3 +529,16 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - **Corrigido nesta rodada:** liberação falsa de ownership quando o launch falha (nenhum registro é fabricado); segundo erro de `close` composto em vez de descartado; o manifesto do store agora registra `executionStatus`, `operationError`, `cleanupError` e `CLEANUP_WARNING`; documentação de ownership, gate, multiaba e C15 reconciliada.
 - **Registrado para decisão (não alterado):** contraste nos demais temas claros (layout, outra branch); `Core` pode retornar `completed` com `accessibility: null` sem erro (ambiguidade pré-existente de contrato); referência resumo→manifesto sem hash (circular por natureza); atribuição de contagem histórica a commit posterior.
 - Contagem vigente: **266/266** (o registro anterior citava 259 como snapshot daquele momento).
+
+## Reconciliação C07/C10, C03 e status (11/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual.
+
+- `C07/C10`: exceção delimitada registrada no `POLICY_REGISTRY` (`github-actions-artifact`, somente `proveniencia/minimization-manifest.json` e `axe-summary.json` da execução A11Y, workflow `a11y.yml`, retenção ≤ 30 dias, autorizada pelo proprietário em 11/12/2026). O vocabulário geral de destinos **não** foi ampliado; `report` continua restrito a `local-private`.
+- `C03`: schema `a11y-minimization-manifest/1.0` implementado no store por execução; a persistência em memória dentro do registro B5 permanece conforme decisão anterior.
+- `C05/C10`: contratos semânticos por `outputType` fechados; para 3 dos 4 tipos não existe produtor real → `PARCIAL`.
+- `C14`: expiração revalidada antes da aprovação; matriz operacional Q12 pendente.
+- `C16`: ledger integrado ao gate, com revogação por incidente e consumo único; sem consumidor de produção → `PARCIAL`.
+- `C15`: `BLOQUEADO` por infraestrutura externa real.
+- Revisão independente externa: `PENDENTE`; a revisão por subagentes não a substitui automaticamente.
+- Aceite humano: concedido pelo proprietário em 11/12/2026, distinto das validações que continuam pendentes.

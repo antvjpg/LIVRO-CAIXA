@@ -9,7 +9,7 @@ const {
   AUTHORIZED_EXTENSION_NAMESPACES,
   CAPABILITY_POLICIES,
 } = require('../core/request-contract.cjs');
-const { POLICY_REGISTRY, POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
+const { POLICY_REGISTRY, POLICY_VERSION, DESTINATIONS } = require('../../helpers/policy-vocabulary.cjs');
 
 const base = validRequest;
 
@@ -147,6 +147,17 @@ test('C07 approved capability policy stays restricted', () => {
   assert.equal(registry.routePolicyEnabled, false);
   assert.ok(registry.deniedDestinations.includes('public'));
   assert.ok(registry.deniedDestinations.includes('export'));
+  /* Exceção delimitada de 11/12/2026: só as evidências minimizadas da execução
+     A11Y, com retenção limitada. Não é destino geral nem publicação. */
+  const excecao = registry.ciArtifactException;
+  assert.equal(excecao.destination, 'github-actions-artifact');
+  assert.equal(excecao.scope, 'a11y-runtime-evidence');
+  assert.deepEqual(excecao.files, ['proveniencia/minimization-manifest.json', 'axe-summary.json']);
+  assert.ok(excecao.maxRetentionDays <= 30);
+  assert.equal(excecao.workflow, '.github/workflows/a11y.yml');
+  assert.equal(excecao.authorizedAt, '2026-12-11');
+  assert.equal(DESTINATIONS.includes('github-actions-artifact'), false, 'a exceção não pode virar destino geral');
+  assert.deepEqual(policy.destinationsByPurpose.report, ['local-private'], 'publicação geral continua restrita');
 });
 
 test('configuration, theme and accessibilityScope are validated when present', () => {
