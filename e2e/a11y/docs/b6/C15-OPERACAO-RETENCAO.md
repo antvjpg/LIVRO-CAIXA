@@ -10,7 +10,7 @@
 | Dados brutos privados temporários | até o fim da investigação ou 7 dias |
 | Artefatos derivados sanitizados | 30 dias |
 | Artefatos aprovados para publicação | 90 dias |
-| Metadados mínimos de proveniência | 180 dias |
+| Metadados mínimos de proveniência | 180 dias (histórico; vigente: 30 dias desde 12/12/2026) |
 | Backups de artefatos excluídos | até 30 dias após exclusão do original |
 
 ## 2. O que já existe (implementação local)
@@ -58,7 +58,7 @@ Nada disso pode ser simulado. Sem esses itens, C15 continua `BLOQUEADA`.
 - [ ] Evidência registrada no Notion e no repositório.
 - [ ] Revisão independente e aceite humano do proprietário.
 
-Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
+Nenhum critério acima foi marcado na criação (11/12/2026). Atualização 12/12/2026: as seções posteriores registram idempotência real, falha 401 com recuperação, retenção de 30 dias e alerta exercitado. Nenhum `PASS` contratual.
 
 ## Execução real da auditoria de artifacts (12/12/2026)
 
@@ -83,7 +83,7 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
   - Falha: token inválido → `FALHA: HTTP 401` e `exit 1`.
   - Repetição: duas execuções reais consecutivas produziram saída **idêntica**, `exit 0`, `total=38`, `conforme=true`, `acimaDoLimite=0`, `expiradosPresentes=0`.
   - Idempotência de exclusão: não reexercitada (exigiria excluir outro artifact; sem autorização).
-- **Retenção de proveniência (item 4):** o GitHub limita a retenção do repositório a 90 dias (máximo do plano), e o limite operacional de CI adotado é 30. Portanto o artifact do GitHub **não pode** ser o registro de proveniência de 180 dias do Q8. Decisão registrada: a classe `PROVENIENCIA` (180 dias) vale para o store local; o artifact do GitHub é cópia operacional de 30 dias. Manter 180 dias exigiria outro armazenamento durável no futuro.
+- **Retenção de proveniência (item 4):** o GitHub limita a retenção do repositório a 90 dias (máximo do plano), e o limite operacional de CI adotado é 30. Portanto o artifact do GitHub não pode ser o registro de proveniência do Q8. Decisão registrada: a classe `PROVENIENCIA` vale para o store local; o artifact do GitHub é cópia operacional de 30 dias.
 
 ## Complemento (12/12/2026): idempotência real e mapeamento Q8
 
@@ -96,10 +96,10 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
 | Bruto privado | `e2e/.artifacts` (sem subpasta pública) | 7 dias local; não publicado |
 | Derivado sanitizado | `e2e/reports` e store A11Y | 30 dias; artifact GitHub 30 dias |
 | Publicado | relatórios aprovados | 90 dias (quando houver) |
-| Proveniência | `a11y/<runId>/proveniencia` | 180 dias local; cópia GitHub 30 dias (limite aceito) |
+| Proveniência | `a11y/<runId>/proveniencia` | 30 dias local e 30 dias no GitHub (a partir de 12/12/2026) |
 | Backups | storage externo | 30 dias após exclusão da origem |
 
-- **Proveniência (item 4):** decisão registrada em 12/12/2026 — o store local é a fonte dos 180 dias; a cópia no GitHub tem 30 dias porque o plano limita o repositório a 90. Um storage durável adicional continua sendo decisão futura.
+- **Proveniência (item 4):** decisão registrada em 12/12/2026 — a retenção de proveniência passou a 30 dias (mesma da cópia no GitHub); storage durável adicional deixou de ser necessário para Q8.
 
 ## Exercício do workflow e do alerta na branch (12/12/2026)
 

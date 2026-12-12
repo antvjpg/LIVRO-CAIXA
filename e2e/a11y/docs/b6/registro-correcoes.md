@@ -6,7 +6,7 @@ Registro documental da relação objetiva de correções identificadas pela revi
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
 - **Decisões aprovadas (08/12/2026, registro histórico):** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes.
 - **Pendências de decisão (08/12/2026, registro histórico):** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
-- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (atualmente a de 11/12/2026, C15), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
+- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção mais recente, de 12/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -578,3 +578,7 @@ Correção de registro (11/12/2026): a inspeção do artifact na run `4890998356
 - **Fundamento:** a publicação de evidências A11Y já é coberta pela exceção delimitada; autorização humana por execução travaria o CI, e um aprovador automatizado esvaziaria o controle.
 - **Consequência:** C16 permanece `PARCIAL` / `PRODUCT_FLOW_PENDING`, com contrato de integração e conformidade Q12 (S01–S09) prontos. O ledger será integrado quando existir um uso real (ex.: restauração de backup fora da janela, dependente da C15).
 - Nenhum consumidor fictício foi criado.
+
+Retificação de evidência (12/12/2026): a run `48909983566` terminou em `failure` no job de contrato; não é evidência de sucesso. Evidências válidas: `48908386865` (`f634b011`), `48914309697` (`31853de4`) e `48912247282` (`908b6442`). A linha 555 é histórica.
+Contagem: `266/266` era snapshot daquele momento; a execução atual é **281/281** (A11Y) e **59/59** (helpers/relatórios).
+Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); menções anteriores a 180 dias são históricas.

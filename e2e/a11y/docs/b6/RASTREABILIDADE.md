@@ -10,17 +10,17 @@
 |---|---|---|---|---|---|---|
 | C01 | B6 §C01 | `e2e/a11y/core/classification.cjs`, `request-contract.cjs` | `classification.test.cjs`, `request-contract.test.cjs` | CI A11Y (runs por SHA) | `VALIDATION_PENDING` | `PARCIAL` |
 | C02 | B6 §C02 | `core/shared.cjs`, `core/errors.cjs`, `core/record.cjs` | `errors.test.cjs`, `core.test.cjs`, `record.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
-| C03 | B6 §C03 | `core/record.cjs`, `runtime/artifact-store.cjs` | `record.test.cjs`, `artifact-store.test.cjs` | Run `48909983566` (artifact inspecionado) | `IMPLEMENTATION_COMPLETE` (decisão aprovada) | `PARCIAL` |
+| C03 | B6 §C03 | `core/record.cjs`, `runtime/artifact-store.cjs` | `record.test.cjs`, `artifact-store.test.cjs` | Run `48912247282` (artifact inspecionado) | `IMPLEMENTATION_COMPLETE` (decisão aprovada) | `PARCIAL` |
 | C04 | B6 §C04 | `e2e/helpers/sanitize.cjs` | `sanitize-value.test.cjs`, `fuzz.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C05 | B6 §C05 | `core/artifact-contract.cjs` | `artifact-contract.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C06 | B6 §C06 | `e2e/helpers/console-watch.cjs`, `reports/generate-report.cjs` | `console-watch.test.cjs`, `generate-report.test.cjs` | CI A11Y + E2E | `VALIDATION_PENDING` | `PARCIAL` |
 | C07 | B6 §C07 | `e2e/helpers/policy-vocabulary.cjs`, `core/publication-gate.cjs` | `request-contract.test.cjs`, `publication-gate.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C08 | B6 §C08 | `core/evidence.cjs` | `evidence.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C09 | B6 §C09 | `e2e/helpers/session-state.cjs`, `global-teardown.cjs` | `session-state.test.cjs` | Run E2E `48885289513` (teardown real) | `VALIDATION_PENDING` | `PARCIAL` |
-| C10 | B6 §C10 | `e2e/helpers/artifact-policy.cjs`, `core/render-report.cjs`, `runtime/artifact-store.cjs` | `artifact-policy.test.cjs`, `render-report.test.cjs`, `artifact-store.test.cjs` | Run `48909983566` | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
+| C10 | B6 §C10 | `e2e/helpers/artifact-policy.cjs`, `core/render-report.cjs`, `runtime/artifact-store.cjs` | `artifact-policy.test.cjs`, `render-report.test.cjs`, `artifact-store.test.cjs` | Run `48912247282` | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C11 | B6 §C11 | `e2e/helpers/sanitize.cjs`, `identity.cjs` | `sanitize-value.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C12 | B6 §C12 | `e2e/helpers/global-teardown.cjs`, `retention.cjs` | `global-teardown.test.cjs`, `retention.test.cjs` | Run E2E `48885289513` | `VALIDATION_PENDING` | `PARCIAL` |
-| C13 | B6 §C13 | `.github/workflows/a11y.yml` | CI | Runs `48909983566` e `48908386865` (success) | `IMPLEMENTATION_COMPLETE` | `COMPROVADO` no SHA |
+| C13 | B6 §C13 | `.github/workflows/a11y.yml` | CI | Runs `48908386865` (f634b011), `48914309697` (31853de4) e `48912247282` (908b6442) — success; a run 48909983566 falhou no job de contrato e não é evidência | `IMPLEMENTATION_COMPLETE` | `COMPROVADO` no SHA |
 | C14 | B6 §C14 | `core/incident.cjs` | `incident.test.cjs` | CI A11Y | `VALIDATION_PENDING` (Q12) | `PARCIAL` |
 | C15 | B6 §C15 | `e2e/helpers/retention.cjs`, `docs/b6/C15-OPERACAO-RETENCAO.md` | `retention.test.cjs` (28) | Dry-run `incomplete` + `CLEANUP_WARNING` | `EXTERNAL_DEPENDENCY` | `BLOQUEADO` |
 | C16 | B6 §C16 | `core/authorization-ledger.cjs`, `core/publication-gate.cjs` | `authorization-ledger.test.cjs`, `publication-gate.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |

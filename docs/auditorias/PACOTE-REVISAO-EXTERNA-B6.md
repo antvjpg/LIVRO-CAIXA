@@ -40,7 +40,7 @@ Detalhe por critério: `e2e/a11y/docs/b6/RASTREABILIDADE.md`.
 ## 3. Decisões do proprietário (não reabrir sem contradição técnica)
 
 - Q1–Q12 registradas na B6; Q8 (retenção) e Q9 (publicação) com limites definidos.
-- 11/12/2026: manifesto C03 como JSON separado no diretório da execução, retenção de 180 dias para a classe de proveniência; destino físico do artifact A11Y autorizado; P07 mantido sem `@axe-core/playwright`; revisão externa exigida; aceite humano concedido.
+- 11/12/2026: manifesto C03 como JSON separado no diretório da execução, retenção de 180 dias para a classe de proveniência (alterada para 30 em 12/12/2026); destino físico do artifact A11Y autorizado; P07 mantido sem `@axe-core/playwright`; revisão externa exigida; aceite humano concedido.
 
 ## 4. Evidência de CI (por SHA, não transferível)
 

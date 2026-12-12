@@ -77,8 +77,8 @@ node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
 Decisão do proprietário: manifesto e resumo axe em diretório isolado por `runId`, referências cruzadas e destino físico autorizado.
 
 - `runtime/artifact-store.cjs` grava em `e2e/.artifacts/a11y/<runId>/`:
-  - `proveniencia/minimization-manifest.json` — schema `a11y-minimization-manifest/1.0`, determinístico, só campo/ação/motivo, com SHA-256 do resumo. Retenção: classe `PROVENIENCIA` (180 dias).
+  - `proveniencia/minimization-manifest.json` — schema `a11y-minimization-manifest/1.0`, determinístico, só campo/ação/motivo, com SHA-256 do resumo. Retenção: classe `PROVENIENCIA` (30 dias).
   - `axe-summary.json` — schema `axe-summary/1.0`, só id de regra, impacto, contagens e tags; nenhum nó/HTML/texto. Retenção: `DERIVADO-LOCAL` (30 dias).
-- O runner usa `--store`; o CI publica `e2e/.artifacts/a11y/` como artifact do GitHub (retenção de 30 dias, limite operacional do CI; os 180 dias aplicam-se à classe local de proveniência).
+- O runner usa `--store`; o CI publica somente `proveniencia/minimization-manifest.json` e `axe-summary.json` (allowlist do registry) como artifact do GitHub, com retenção de 30 dias.
 - `runId` é validado como segmento de caminho seguro (sem `..`/separadores).
-- Testes: `artifact-store.test.cjs` 4/4; A11Y **264/264**.
+- Testes: `artifact-store.test.cjs` 5/5; A11Y **281/281**.

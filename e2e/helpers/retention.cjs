@@ -6,7 +6,7 @@
  *   BRUTO-PRIVADO            7 dias
  *   DERIVADO-LOCAL          30 dias
  *   PUBLICAVEL-SANITIZADO   90 dias
- *   PROVENIENCIA           180 dias
+ *   PROVENIENCIA           30 dias
  *   BACKUP                  30 dias (após expiração do original)
  *
  * O planejador é puro; o executor apaga apenas o que expirou, é idempotente e

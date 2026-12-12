@@ -14,7 +14,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 - Não alterar estruturas que dependam do merge do redesign.
 - Preservar soluções existentes que estejam corretas.
 - Não remover achados sem justificativa e histórico.
-- Não declarar correção validada sem evidência de teste.
+- Não declarar correção validada sem evidência de teste. Status `Validado` significa correção implementada com evidência; achado apenas confirmado permanece `Identificado`.
 - Registrar dependências e decisões humanas necessárias.
 
 ## 3. Resumo dos achados
@@ -48,7 +48,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
 | A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Validado |
 | A11Y-027 | Workflow agendado novo não pode ser despachado antes da branch padrão | Lacuna | Baixa | Identificado |
-| A11Y-028 | Artifact do GitHub limitado a 90 dias não atende à classe de proveniência de 180 | Risco | Média | Validado |
+| A11Y-028 | Artifact do GitHub limitado a 90 dias não atendia à classe de proveniência | Risco | Média | Validado |
 
 ## 4. Achados detalhados
 
@@ -89,7 +89,7 @@ Redesign: não. Outro achado: A11Y-004. Infra: não. Decisão humana: não.
 Adapter sem `launch`/`close`; runner libera com `confirmationRef`; testes de falha de navegação e de `close`.
 
 #### 4.10. Validação
-- Implementada: sim. Testes: axe-adapter 4/4, axe-runner 7/7. Resultado: aprovado.
+- Implementada: sim. Testes: axe-adapter 5/5, axe-runner 8/8. Resultado: aprovado.
 - Commit: `c57884a0`. Revisão independente: por subagente, aceita pelo proprietário.
 
 #### 4.11. Histórico
@@ -622,7 +622,7 @@ Contorno: execução local contra a API real (ver A11Y-026).
 **Classificação:** Risco  **Prioridade:** Média  **Status:** Aguardando decisão
 
 #### 4.1. Descrição
-A classe de proveniência do Q8 exige 180 dias, mas o GitHub limita a retenção do repositório a 90 dias (máximo do plano) e o CI adota 30.
+A classe de proveniência do Q8 exigia 180 dias, mas o GitHub limita a retenção do repositório a 90 dias (máximo do plano) e o CI adota 30. Em 12/12/2026 o proprietário alterou a classe para 30 dias.
 
 #### 4.2. Evidência
 - Resultado observado: endpoint de retenção retornou máximo de 90 dias; configuração atual 30.
@@ -635,13 +635,13 @@ A classe de proveniência do Q8 exige 180 dias, mas o GitHub limita a retenção
 Cada classe do Q8 guardada pelo prazo aprovado.
 
 #### 4.5. Avaliação técnica
-**Correto:** store local classificado como proveniência. **Incorreto:** cópia no GitHub não alcança 180 dias. **Investigar:** armazenamento durável alternativo.
+**Correto:** store local classificado como proveniência. **Incorreto (resolvido):** a classe foi reduzida para 30 dias, igual à cópia do GitHub. **Investigar:** armazenamento durável alternativo.
 
 #### 4.6. Impacto e risco
-Evidência de proveniência pode expirar no CI antes dos 180 dias.
+Evidência de proveniência segue o prazo da classe (30 dias).
 
 #### 4.7. Correção recomendada
-Aceitar formalmente o limite para a cópia de CI (feito no registro) e manter o store local como fonte de 180 dias; se necessário, definir storage durável futuro. Não elevar a retenção do GitHub acima do limite Q8 de CI.
+Classe alterada para 30 dias em 12/12/2026 por instrução do proprietário; não elevar a retenção do GitHub acima do limite Q8 de CI.
 
 #### 4.8. Dependências
 Decisão do proprietário; infraestrutura futura.
@@ -650,7 +650,7 @@ Decisão do proprietário; infraestrutura futura.
 Decisão registrada e, se exigido, storage durável definido.
 
 #### 4.10. Validação
-- Limite aceito formalmente em 12/12/2026: o store local é a fonte dos 180 dias e a cópia no GitHub tem 30 dias (máximo do plano: 90).
+- Limite aceito formalmente em 12/12/2026: a classe passou a 30 dias (o máximo do plano é 90), alinhada ao store local e ao GitHub.
 - Storage durável adicional permanece decisão futura.
 
 #### 4.11. Histórico
