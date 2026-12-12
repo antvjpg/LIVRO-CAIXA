@@ -32,7 +32,7 @@ jobs:
 
       - name: Auditar artifacts
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: token-invalido-teste
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node e2e/helpers/retention-github.cjs
 
