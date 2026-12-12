@@ -37,7 +37,7 @@ test('prazos aprovados na Q8', () => {
   assert.equal(RETENCAO_MS['BRUTO-PRIVADO'], 7 * DIA_MS);
   assert.equal(RETENCAO_MS['DERIVADO-LOCAL'], 30 * DIA_MS);
   assert.equal(RETENCAO_MS['PUBLICAVEL-SANITIZADO'], 90 * DIA_MS);
-  assert.equal(RETENCAO_MS['PROVENIENCIA'], 180 * DIA_MS);
+  assert.equal(RETENCAO_MS['PROVENIENCIA'], 30 * DIA_MS);
   assert.equal(RETENCAO_MS.BACKUP, 30 * DIA_MS);
 });
 
@@ -61,13 +61,16 @@ test('planRetention respeita o prazo de cada classe', () => {
       entrada('bruto/novo', 6, 'BRUTO-PRIVADO'),
       entrada('derivado/velho', 31, 'DERIVADO-LOCAL'),
       entrada('derivado/novo', 29, 'DERIVADO-LOCAL'),
-      entrada('proveniencia/velho', 200, 'PROVENIENCIA'),
+      entrada('proveniencia/velho', 31, 'PROVENIENCIA'),
+      entrada('proveniencia/novo', 29, 'PROVENIENCIA'),
+      entrada('publicado/velho', 91, 'PUBLICAVEL-SANITIZADO'),
+      entrada('publicado/novo', 89, 'PUBLICAVEL-SANITIZADO'),
       entrada('desconhecido', 999, 'CLASSE-QUE-NAO-EXISTE'),
     ],
     { agora: AGORA }
   );
-  assert.deepEqual(plano.expirar.map((e) => e.caminho), ['bruto/velho', 'derivado/velho', 'proveniencia/velho']);
-  assert.deepEqual(plano.manter.map((e) => e.caminho), ['bruto/novo', 'derivado/novo', 'desconhecido']);
+  assert.deepEqual(plano.expirar.map((e) => e.caminho), ['bruto/velho', 'derivado/velho', 'proveniencia/velho', 'publicado/velho']);
+  assert.deepEqual(plano.manter.map((e) => e.caminho), ['bruto/novo', 'derivado/novo', 'proveniencia/novo', 'publicado/novo', 'desconhecido']);
   assert.equal(plano.manter.find((e) => e.caminho === 'desconhecido').motivo, 'classe-desconhecida');
 });
 

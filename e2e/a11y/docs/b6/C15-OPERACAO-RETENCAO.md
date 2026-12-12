@@ -106,3 +106,15 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
 - O `cron` não pode rodar fora da branch padrão (limitação do GitHub), mas **push** roda: o `retention.yml` ganhou gatilho de push restrito aos arquivos da retenção e executou com sucesso na branch (run `48980813040`).
 - O alerta foi exercitado com uma falha controlada temporária (token inválido): a run `48980921478` falhou e criou a issue #11, depois fechada como teste. O token real foi restaurado no commit `35e0d7f4`.
 - Conclusão: o corpo do workflow e o alerta estão comprovados; somente a periodicidade do `cron` depende da branch padrão.
+
+## Limitação do cron na branch (12/12/2026)
+
+**NÃO EXECUTÁVEL NA BRANCH:** o `schedule` do GitHub Actions só roda na branch padrão (`main`). Contornos comprovados na branch: gatilho de push restrito aos arquivos da retenção (run `48980813040`) e alerta exercitado com falha controlada (issue #11). Após o merge, o cron passa a valer sem alteração de código.
+
+## Atualização de proveniência (12/12/2026)
+
+O proprietário alterou a classe de proveniência de **180 para 30 dias** (`RETENCAO_MS.PROVENIENCIA`), eliminando a divergência com o limite do GitHub. A tabela Q8 no topo deste documento é o registro histórico da decisão anterior; esta linha é o estado vigente. Testes de retenção atualizados (29/29).
+
+## Executor no CLI (12/12/2026)
+
+`retention-github.cjs --apply` usa `createGithubArtifactsStorage` + `runBackupRetentionAsync`. Execução real: 40 artifacts avaliados, todos `preservado`, `ok=true`, nenhuma exclusão (a expiração nativa do GitHub já os remove). O modo padrão continua sendo a auditoria somente leitura.

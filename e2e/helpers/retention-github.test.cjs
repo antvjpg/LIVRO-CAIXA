@@ -76,3 +76,22 @@ test('C15 GitHub storage maps artifacts and verifies removal idempotently', asyn
   assert.equal(await storage.removeBackup(backup), false, 'já ausente é idempotente');
   await assert.rejects(storage.removeBackup({ caminho: 'invalido' }), /id de artifact inválido/);
 });
+
+test('C15 GitHub storage reports a delete failure and recovers on retry', async () => {
+  let falhar = true;
+  const presente = new Map([[9, { id: 9, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 1 }]]);
+  const fetchImpl = async (url, options = {}) => {
+    if (options.method === 'DELETE') {
+      if (falhar) { falhar = false; return { ok: false, status: 500 }; }
+      presente.delete(9);
+      return { ok: true, status: 204 };
+    }
+    return { ok: true, status: 200, json: async () => ({ artifacts: [...presente.values()] }) };
+  };
+  const storage = createGithubArtifactsStorage({ fetchImpl, token: 't', repository: 'o/r' });
+  const [backup] = await storage.listBackups();
+  await assert.rejects(storage.removeBackup(backup), /HTTP 500/);
+  assert.equal(await storage.verifyRemoval(backup), true, 'falha não pode remover');
+  assert.equal(await storage.removeBackup(backup), true, 'nova tentativa recupera');
+  assert.equal(await storage.verifyRemoval(backup), false);
+});

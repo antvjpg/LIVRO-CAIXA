@@ -48,7 +48,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
 | A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Validado |
 | A11Y-027 | Workflow agendado novo não pode ser despachado antes da branch padrão | Lacuna | Baixa | Identificado |
-| A11Y-028 | Artifact do GitHub limitado a 90 dias não atende à classe de proveniência de 180 | Risco | Média | Aguardando decisão |
+| A11Y-028 | Artifact do GitHub limitado a 90 dias não atende à classe de proveniência de 180 | Risco | Média | Validado |
 
 ## 4. Achados detalhados
 
@@ -694,6 +694,6 @@ Total de achados: 28
 - Em investigação: nenhum
 - Correções locais: A11Y-003, A11Y-004, A11Y-006, A11Y-011, A11Y-012, A11Y-023
 - Dependentes do redesign: A11Y-017, A11Y-018
-- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022, A11Y-028
-- Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025, A11Y-026
+- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022
+- Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025, A11Y-026, A11Y-028
 - Descartados com justificativa: nenhum

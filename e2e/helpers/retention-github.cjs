@@ -98,19 +98,38 @@ function createGithubArtifactsStorage(options = {}) {
 }
 
 if (require.main === module) {
+  const aplicar = process.argv.includes('--apply');
   const token = process.env.GITHUB_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
-  createGithubArtifactsClient({ token, repository })
-    .listarArtifacts()
-    .then((artifacts) => {
-      const avaliacao = avaliarRetencao(artifacts);
-      console.log(JSON.stringify(avaliacao, null, 2));
-      if (!avaliacao.conforme) process.exitCode = 1;
-    })
-    .catch((error) => {
-      console.error(`FALHA: ${error.message}`);
-      process.exitCode = 1;
-    });
+  if (aplicar) {
+    /* Caminho operacional do executor assíncrono. Com artifacts do GitHub,
+       a expiração nativa costuma tornar a lista inelegível; o executor apenas
+       confirma o estado e nunca presume exclusão.
+       O executor é síncrono no módulo de retenção; aqui ele é assíncrono. */
+    const { runBackupRetentionAsync } = require('./retention-async.cjs');
+    const storage = createGithubArtifactsStorage({ token, repository });
+    runBackupRetentionAsync({ storage })
+      .then((relatorio) => {
+        console.log(JSON.stringify(relatorio, null, 2));
+        if (!relatorio.ok) process.exitCode = 1;
+      })
+      .catch((error) => {
+        console.error(`FALHA: ${error.message}`);
+        process.exitCode = 1;
+      });
+  } else {
+    createGithubArtifactsClient({ token, repository })
+      .listarArtifacts()
+      .then((artifacts) => {
+        const avaliacao = avaliarRetencao(artifacts);
+        console.log(JSON.stringify(avaliacao, null, 2));
+        if (!avaliacao.conforme) process.exitCode = 1;
+      })
+      .catch((error) => {
+        console.error(`FALHA: ${error.message}`);
+        process.exitCode = 1;
+      });
+  }
 }
 
 module.exports = { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient, createGithubArtifactsStorage };
