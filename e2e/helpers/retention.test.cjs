@@ -16,6 +16,7 @@ const {
   OPERATIONAL_STATE_FILES,
   checkRetentionLimits,
   planBackupExpiry,
+  validarOrigemExpiradaEm,
   applyBackupRetention,
   filterRestorable,
   classeDoCaminho,
@@ -596,4 +597,20 @@ test('C15-R02 v2 entradas vazias e tipos inesperados nunca viram timestamp', () 
   assert.equal(removidos, 1, 'só o backup com data válida é excluído');
   assert.equal(out.alertas.length, 2);
   assert.equal(out.state, 'CLEANUP_WARNING');
+});
+
+test('C15-R02 v3 só timestamps decimais são aceitos como data', () => {
+  const invalidos = ['0x10', '1e3', '1.5', ' 123', '123 ', ' 1793577600000 ', '-0x1', 'Infinity', 'NaN'];
+  for (const valor of invalidos) {
+    const { tipo } = validarOrigemExpiradaEm(valor);
+    assert.equal(tipo, 'invalido', `formato ${JSON.stringify(valor)} deve ser inválido`);
+  }
+  const validos = ['1793577600000', '-1000', String(AGORA - 40 * DIA_MS)];
+  for (const valor of validos) {
+    const { tipo } = validarOrigemExpiradaEm(valor);
+    assert.equal(tipo, 'valido', `timestamp decimal ${valor} deve ser válido`);
+  }
+  assert.equal(validarOrigemExpiradaEm('0').tipo, 'ausente', 'zero numérico é ausência pelo contrato');
+  const [hex] = planBackupExpiry([{ caminho: 'h', origemExpiradaEm: '0x10' }], { agora: AGORA });
+  assert.equal(hex.expirar, false, 'hexadecimal nunca autoriza exclusão');
 });

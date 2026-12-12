@@ -41,7 +41,7 @@ test('C15 GitHub client lists artifacts through the injected API', async () => {
   const chamadas = [];
   const fetchImpl = async (url, options) => {
     chamadas.push({ url, headers: options.headers });
-    return { ok: true, status: 200, json: async () => ({ artifacts: [{ id: 9, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 5 }] }) };
+    return { ok: true, status: 200, json: async () => ({ total_count: 1, artifacts: [{ id: 9, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 5 }] }) };
   };
   const client = createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' });
   const lista = await client.listarArtifacts();
@@ -98,9 +98,9 @@ test('C15 GitHub client reconciles total_count instead of stopping on a short pa
   const inalcancavel = async (url) => (url.endsWith('page=1') ? pagina([1, 2], 5) : pagina([3], 4));
   await assert.rejects(createGithubArtifactsClient({ fetchImpl: inalcancavel, token: 't', repository: 'o/r' }).listarArtifacts(), /inconsistente/);
 
-  /* Sem total_count confiável, encerra apenas com página incompleta. */
+  /* Sem total_count não há completude demonstrada: rejeita. */
   const semTotal = async () => ({ ok: true, status: 200, json: async () => ({ artifacts: [{ id: 1, name: 'a', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z' }] }) });
-  assert.equal((await createGithubArtifactsClient({ fetchImpl: semTotal, token: 't', repository: 'o/r' }).listarArtifacts()).length, 1);
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: semTotal, token: 't', repository: 'o/r' }).listarArtifacts(), /total_count ausente ou inválido/);
 });
 
 test('C15 GitHub client fails when the page limit is exhausted before reconciliation', async () => {
@@ -142,7 +142,7 @@ test('C15 GitHub storage maps artifacts and verifies removal idempotently', asyn
       if (!store.delete(id)) return { ok: false, status: 404 };
       return { ok: true, status: 204 };
     }
-    return { ok: true, status: 200, json: async () => ({ artifacts: [...store.values()] }) };
+    return { ok: true, status: 200, json: async () => ({ total_count: store.size, artifacts: [...store.values()] }) };
   };
   const storage = createGithubArtifactsStorage({ fetchImpl, token: 't', repository: 'o/r' });
   const [backup] = await storage.listBackups();
@@ -163,7 +163,7 @@ test('C15 GitHub storage reports a delete failure and recovers on retry', async 
       presente.delete(9);
       return { ok: true, status: 204 };
     }
-    return { ok: true, status: 200, json: async () => ({ artifacts: [...presente.values()] }) };
+    return { ok: true, status: 200, json: async () => ({ total_count: presente.size, artifacts: [...presente.values()] }) };
   };
   const storage = createGithubArtifactsStorage({ fetchImpl, token: 't', repository: 'o/r' });
   const [backup] = await storage.listBackups();
@@ -201,7 +201,7 @@ test('C15-R01 v2 total_count exige igualdade exata com os ids únicos', async ()
   /* total_count inválido: rejeitar sem converter. */
   for (const total of [-1, 1.5, '10', 'abc', true, null]) {
     const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ total_count: total, artifacts: art([1]) }) });
-    await assert.rejects(createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' }).listarArtifacts(), /total_count inválido/, `total ${JSON.stringify(total)}`);
+    await assert.rejects(createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' }).listarArtifacts(), /total_count ausente ou inválido/, `total ${JSON.stringify(total)}`);
   }
   /* Duplicados entre páginas reconciliam pelo conjunto único. */
   const duplicado = [[1, 2], [2, 3]];

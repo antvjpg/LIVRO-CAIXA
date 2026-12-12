@@ -106,11 +106,13 @@ function validarOrigemExpiradaEm(valor) {
     if (!Number.isFinite(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${String(valor)}` };
     return { tipo: 'valido', valor };
   }
+  /* Contrato: timestamp decimal (epoch ms). `Number()` aceitaria hex, expoente
+     e espaços; aqui só dígitos decimais com sinal opcional são aceitos. */
   if (typeof valor === 'string') {
-    const texto = valor.trim();
-    if (!texto) return { tipo: 'invalido', motivo: 'data de expiração vazia' };
-    const numero = Number(texto);
-    if (!Number.isFinite(numero)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${texto}` };
+    if (!/^-?\d+$/.test(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${JSON.stringify(valor)}` };
+    const numero = Number(valor);
+    if (!Number.isFinite(numero)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${valor}` };
+    if (numero === 0) return { tipo: 'ausente' };
     return { tipo: 'valido', valor: numero };
   }
   return { tipo: 'invalido', motivo: `tipo de data inesperado: ${typeof valor}` };

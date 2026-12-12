@@ -1,6 +1,6 @@
 # C15 — Operação, recuperação e requisitos de desbloqueio da retenção
 
-> **Estado vigente (12/12/2026): C15 tecnicamente concluída na branch, SEM PASS contratual.** Auditoria real `conforme=true` (41 artifacts, 0 acima do limite, 0 expirados, 0 inválidos), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). A revisão independente continua pendente. O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
+> **Estado vigente (12/12/2026): C15 tecnicamente concluída na branch, SEM PASS contratual.** Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). A revisão independente continua pendente. O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
 
 ## 1. Estado atual
 
@@ -8,7 +8,8 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 32/32, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04 e R01/R02 v2).
+- Testes: `retention.test.cjs` 33/33, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2 e R01/R02 v3).
+- Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
 
@@ -74,7 +75,7 @@
 - [x] Execução com falha forçada gerando alerta e estado correto (HTTP 401; issue #11).
 - [x] Repetição provando idempotência.
 - [x] Backups verificados quanto à expiração relativa à origem.
-- [x] Artefatos de CI conferidos contra os prazos Q8 (41 artifacts, conforme).
+- [x] Artefatos de CI conferidos contra os prazos Q8 (conforme; 46 na fotografia versionada de `47d666ea`; 41 é registro histórico).
 - [ ] Evidência registrada no Notion (GitHub registrado; Notion pendente nesta sessão).
 - [ ] Revisão independente e aceite humano do proprietário (aceite registrado em 11/12/2026; revisão independente pendente).
 
