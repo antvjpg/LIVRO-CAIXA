@@ -569,3 +569,12 @@ Correção de registro (11/12/2026): a inspeção do artifact na run `4890998356
 ## Conformidade Q12 executável (12/12/2026)
 
 - `c16-conformance.test.cjs` cobre S01–S09 da matriz Q12 sobre gate, ledger e incidente reais: **9/9**. Nenhum consumidor de produto foi criado; as aprovações humanas de Q12 seguem pendentes. C16 permanece `PARCIAL` (`PRODUCT_FLOW_PENDING`).
+
+## Decisão sobre consumidor do ledger (12/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual.
+
+- **Decisão do proprietário:** aprovar a recomendação de **não criar consumidor artificial** para C16.
+- **Fundamento:** a publicação de evidências A11Y já é coberta pela exceção delimitada; autorização humana por execução travaria o CI, e um aprovador automatizado esvaziaria o controle.
+- **Consequência:** C16 permanece `PARCIAL` / `PRODUCT_FLOW_PENDING`, com contrato de integração e conformidade Q12 (S01–S09) prontos. O ledger será integrado quando existir um uso real (ex.: restauração de backup fora da janela, dependente da C15).
+- Nenhum consumidor fictício foi criado.
