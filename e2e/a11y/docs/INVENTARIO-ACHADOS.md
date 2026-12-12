@@ -650,7 +650,8 @@ Decisão do proprietário; infraestrutura futura.
 Decisão registrada e, se exigido, storage durável definido.
 
 #### 4.10. Validação
-Não resolvido; limite documentado.
+- Limite aceito formalmente em 12/12/2026: o store local é a fonte dos 180 dias e a cópia no GitHub tem 30 dias (máximo do plano: 90).
+- Storage durável adicional permanece decisão futura.
 
 #### 4.11. Histórico
 12/12/2026: identificado.

@@ -84,3 +84,19 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
   - Repetição: duas execuções reais consecutivas produziram saída **idêntica**, `exit 0`, `total=38`, `conforme=true`, `acimaDoLimite=0`, `expiradosPresentes=0`.
   - Idempotência de exclusão: não reexercitada (exigiria excluir outro artifact; sem autorização).
 - **Retenção de proveniência (item 4):** o GitHub limita a retenção do repositório a 90 dias (máximo do plano), e o limite operacional de CI adotado é 30. Portanto o artifact do GitHub **não pode** ser o registro de proveniência de 180 dias do Q8. Decisão registrada: a classe `PROVENIENCIA` (180 dias) vale para o store local; o artifact do GitHub é cópia operacional de 30 dias. Manter 180 dias exigiria outro armazenamento durável no futuro.
+
+## Complemento (12/12/2026): idempotência real e mapeamento Q8
+
+- **Idempotência de exclusão comprovada no serviço real:** artifact `a11y-runtime-48896072120-1` (id `16580257492`), antigo e não referenciado: primeira exclusão `true`; segunda `false` (HTTP 404); `verifyRemoval` `false`. Executado pelo próprio módulo `retention-github.cjs`.
+- **Mapeamento das classes Q8:**
+
+| Classe | Onde vive | Prazo efetivo |
+|---|---|---|
+| Credenciais/sessão | `e2e/.state` (descartado no teardown) | durante a execução |
+| Bruto privado | `e2e/.artifacts` (sem subpasta pública) | 7 dias local; não publicado |
+| Derivado sanitizado | `e2e/reports` e store A11Y | 30 dias; artifact GitHub 30 dias |
+| Publicado | relatórios aprovados | 90 dias (quando houver) |
+| Proveniência | `a11y/<runId>/proveniencia` | 180 dias local; cópia GitHub 30 dias (limite aceito) |
+| Backups | storage externo | 30 dias após exclusão da origem |
+
+- **Proveniência (item 4):** decisão registrada em 12/12/2026 — o store local é a fonte dos 180 dias; a cópia no GitHub tem 30 dias porque o plano limita o repositório a 90. Um storage durável adicional continua sendo decisão futura.
