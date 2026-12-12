@@ -208,3 +208,18 @@ test('C15-R01 v2 total_count exige igualdade exata com os ids únicos', async ()
   duplicado.total = 3;
   assert.equal((await rodar(duplicado)).length, 3);
 });
+
+test('C15-A01 signal é propagado ao fetch (listagem e exclusão)', async () => {
+  const sinais = [];
+  const fetchImpl = async (url, options = {}) => {
+    sinais.push(options.signal);
+    if (options.method === 'DELETE') return { ok: true, status: 204 };
+    return { ok: true, status: 200, json: async () => ({ total_count: 1, artifacts: [{ id: 1, name: 'a', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z' }] }) };
+  };
+  const controller = new AbortController();
+  const client = createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r', signal: controller.signal });
+  await client.listarArtifacts();
+  await client.excluirArtifact(1);
+  assert.equal(sinais.length, 2);
+  assert.equal(sinais.every((s) => s === controller.signal), true);
+});

@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 14/14, `retention-github.test.cjs` 12/12 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock e cancelamento).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 17/17, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–05 e cancelamento).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -40,8 +40,8 @@
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 34/34; `retention-async.test.cjs` 14/14; `retention-github.test.cjs` 12/12.
-- Helpers/relatórios completos: 77/77; A11Y: 281/281.
+- `retention.test.cjs` 34/34; `retention-async.test.cjs` 17/17; `retention-github.test.cjs` 13/13.
+- Helpers/relatórios completos: 81/81; A11Y: 281/281.
 - Agregado 57/57 (`node --test` nos três arquivos de retenção): é a contagem de testes do `node:test` (top-level), não de assertions. O 32/32 anterior é contagem histórica.
 
 ## 6. Correções desta revisão (12/12/2026)
@@ -68,8 +68,9 @@
 
 ## 7. Pendências técnicas
 
-- Cancelamento real de requisição (`AbortSignal`) não avaliado: o `fetch` do Node moderno o suporta, mas o cliente atual não o usa; mitigado pela reconsulta pós-timeout.
-- Concorrência entre processos (lock/claim) pertence ao agendador, não implementada.
+- Cancelamento: o executor para entre operações (`signal` → `CANCELADO`, itens restantes `nao-processado`) e o adaptador repassa o `signal` ao `fetch` (listagem e DELETE).
+- Lock local implementado entre processos da mesma máquina (`createFileLock`): aquisição por `mkdir` exclusivo, dono gravado atomicamente (tmp+rename), recuperação e liberação por `rename` do diretório com conferência de identidade exata, carência para metadados incompletos, e TTL renovado a cada item (falha de renovação interrompe novas exclusões). Limite: não compartilha o lock entre máquinas/ambientes (GitHub Artifacts não tem CAS atômico); distinto do grupo `concurrency` do GitHub Actions.
+- Testes multiprocesso reais cobrem disputa pelo lock novo e pelo expirado; cenários de liberação/renovação/metadados inválidos são cobertos em processo único.
 - Sem consumidor real de produto do ledger C16.
 
 ## 8. Pendências operacionais pós-merge

@@ -55,7 +55,7 @@ function avaliarRetencao(artifacts, { maxDias = MAX_DIAS_CI, agora = Date.now() 
   });
 }
 
-function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repository, apiBase = 'https://api.github.com' } = {}) {
+function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repository, apiBase = 'https://api.github.com', signal } = {}) {
   if (typeof fetchImpl !== 'function') throw new Error('fetch indisponível');
   if (!token || !repository) throw new Error('token e repository são obrigatórios');
   const headers = {
@@ -65,7 +65,7 @@ function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repo
   };
 
   async function pedir(url, options = {}) {
-    const resposta = await fetchImpl(url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+    const resposta = await fetchImpl(url, { ...options, signal, headers: { ...headers, ...(options.headers || {}) } });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status} em ${String(url).replace(apiBase, '')}`);
     return resposta.status === 204 ? null : resposta.json();
   }
@@ -114,7 +114,7 @@ function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repo
   async function excluirArtifact(id) {
     const numero = Number(id);
     if (!Number.isInteger(numero) || numero <= 0) throw new Error('id de artifact inválido');
-    const resposta = await fetchImpl(`${apiBase}/repos/${repository}/actions/artifacts/${numero}`, { method: 'DELETE', headers });
+    const resposta = await fetchImpl(`${apiBase}/repos/${repository}/actions/artifacts/${numero}`, { method: 'DELETE', headers, signal });
     if (resposta.status === 204) return true;
     if (resposta.status === 404) return false;
     throw new Error(`HTTP ${resposta.status} ao excluir artifact`);

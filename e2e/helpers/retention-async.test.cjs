@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { runBackupRetentionAsync, storageValido } = require('./retention-async.cjs');
+const { runBackupRetentionAsync, storageValido, createFileLock } = require('./retention-async.cjs');
 
 const AGORA = Date.parse('2026-12-11T12:00:00Z');
 const DIA = 24 * 60 * 60 * 1000;
@@ -205,4 +205,126 @@ test('C15-A01 cancelamento preserva backups não processados e é explícito', a
   const segundo = await runBackupRetentionAsync({ storage: storage(), agora: AGORA, signal: antes.signal });
   assert.equal(segundo.state, 'CANCELADO');
   assert.equal(segundo.resultados.every((r) => r.resultado === 'nao-processado'), true);
+});
+
+/* LCK-05: processos reais disputando o mesmo lock, sincronizados por stdin
+   (barreira), sem atrasos arbitrários. O vencedor mantém o lock até sair. */
+const { spawn } = require('node:child_process');
+
+function filhoComLock({ dir, ownerId }) {
+  const code = `
+    const { createFileLock } = require(process.env.LOCK_MODULE);
+    const readline = require('node:readline');
+    const rl = readline.createInterface({ input: process.stdin });
+    rl.once('line', () => {
+      const lock = createFileLock({ dir: process.env.LOCK_DIR, ownerId: process.env.OWNER_ID });
+      const r = lock.acquire();
+      process.stdout.write(JSON.stringify({ adquirido: r.adquirido }) + '\\n', () => { rl.close(); process.exit(0); });
+    });
+  `;
+  const filho = spawn(process.execPath, ['-e', code], {
+    env: { ...process.env, LOCK_MODULE: require.resolve('./retention-async.cjs'), LOCK_DIR: dir, OWNER_ID: ownerId },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  let saida = '';
+  filho.stdout.on('data', (d) => { saida += d; });
+  return { filho, saida: () => saida };
+}
+
+function esperar(filho) {
+  return new Promise((resolve) => filho.on('exit', resolve));
+}
+
+async function disputar(dir, rodadas = 3) {
+  for (let rodada = 0; rodada < rodadas; rodada += 1) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    const a = filhoComLock({ dir, ownerId: `a-${rodada}` });
+    const b = filhoComLock({ dir, ownerId: `b-${rodada}` });
+    a.filho.stdin.write('go\n');
+    b.filho.stdin.write('go\n');
+    await Promise.all([esperar(a.filho), esperar(b.filho)]);
+    const resultados = [a.saida(), b.saida()].map((s) => JSON.parse(s.trim().split('\n')[0]));
+    assert.equal(resultados.filter((r) => r.adquirido).length, 1, `rodada ${rodada}: exatamente um vence`);
+  }
+}
+
+test('C15-A02 LCK-05 multiprocesso: exatamente um processo adquire o lock', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-mp-'));
+  try {
+    await disputar(path.join(raiz, 'lock'));
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A02 LCK-01 multiprocesso: exatamente um processo recupera o lock expirado', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-mp-'));
+  const dir = path.join(raiz, 'lock');
+  try {
+    for (let rodada = 0; rodada < 3; rodada += 1) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      const velho = createFileLock({ dir, agora: () => Date.now() - 20 * 60 * 1000 });
+      assert.equal(velho.acquire().adquirido, true);
+      const a = filhoComLock({ dir, ownerId: `a-${rodada}` });
+      const b = filhoComLock({ dir, ownerId: `b-${rodada}` });
+      a.filho.stdin.write('go\n');
+      b.filho.stdin.write('go\n');
+      await Promise.all([esperar(a.filho), esperar(b.filho)]);
+      const resultados = [a.saida(), b.saida()].map((s) => JSON.parse(s.trim().split('\n')[0]));
+      assert.equal(resultados.filter((r) => r.adquirido).length, 1, `rodada ${rodada}: exatamente um recupera`);
+    }
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A02 LCK-02/03/04: liberação, renovação e metadados inválidos', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-unit-'));
+  const dir = path.join(raiz, 'lock');
+  let relogio = AGORA;
+  const agora = () => relogio;
+  try {
+    /* Renovação mantém a posse além do TTL; sem renovar, expira. */
+    const dono = createFileLock({ dir, ownerId: 'dono', agora });
+    assert.equal(dono.acquire().adquirido, true);
+    relogio += 10 * 60 * 1000;
+    assert.equal(dono.renovar(), true);
+    assert.equal(createFileLock({ dir, ownerId: 'outro', agora }).acquire().adquirido, false);
+    relogio += 10 * 60 * 1000;
+    assert.equal(dono.renovar(), true);
+    assert.equal(createFileLock({ dir, ownerId: 'outro', agora }).acquire().adquirido, false, 'renovado continua ocupado');
+    relogio += 16 * 60 * 1000;
+    assert.equal(createFileLock({ dir, ownerId: 'outro', agora }).acquire().adquirido, true, 'abandonado (sem renovação) é recuperável');
+
+    /* Dono antigo não renova nem libera um lock substituto. */
+    const antigo = createFileLock({ dir, ownerId: 'antigo', agora });
+    fs.rmSync(dir, { recursive: true, force: true });
+    assert.equal(antigo.acquire().adquirido, true);
+    relogio += 16 * 60 * 1000;
+    const novo = createFileLock({ dir, ownerId: 'novo', agora });
+    assert.equal(novo.acquire().adquirido, true);
+    assert.equal(antigo.renovar(), false, 'não renova lock alheio');
+    assert.equal(antigo.release(), false, 'não libera lock substituído');
+    assert.equal(novo.release(), true);
+    assert.equal(novo.release(), false, 'segunda liberação é inócua');
+    assert.equal(antigo.release(), false, 'sem efeito colateral');
+
+    /* Diretório sem owner.json: recente = aquisição em andamento (nega);
+       antigo além da carência = interrupção comprovada (recupera). */
+    fs.mkdirSync(dir, { recursive: true });
+    assert.equal(createFileLock({ dir, ownerId: 'x', agora }).acquire().adquirido, false);
+    const passado = new Date(relogio - 5 * 60 * 1000);
+    fs.utimesSync(dir, passado, passado);
+    assert.equal(createFileLock({ dir, ownerId: 'x', agora }).acquire().adquirido, true, 'sem owner + antigo recupera');
+    fs.rmSync(dir, { recursive: true, force: true });
+
+    /* owner.json truncado segue a mesma regra de carência. */
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'owner.json'), '{"ownerId":"tr');
+    assert.equal(createFileLock({ dir, ownerId: 'y', agora }).acquire().adquirido, false);
+    fs.utimesSync(dir, passado, passado);
+    assert.equal(createFileLock({ dir, ownerId: 'y', agora }).acquire().adquirido, true, 'JSON inválido + antigo recupera');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
 });

@@ -17,6 +17,19 @@
  * processos da mesma máquina (`createFileLock`). O GitHub Artifacts não tem CAS
  * atômico de arquivo, então um lock entre ambientes exigiria serviço adicional,
  * não aprovado. O lock é opcional e injetado; o CLI o usa com diretório local.
+ *
+ * Protocolo do lock (LCK-01..05):
+ *   - aquisição: `mkdir` exclusivo; dono gravado de forma atômica (tmp+rename);
+ *   - recuperação de expirado: `rename` do diretório inteiro para quarentena
+ *     única (atômico) e conferência da identidade exata (ownerId, criadoEm,
+ *     atualizadoEm, expiraEm); se não for o mesmo lock, devolve; só um
+ *     processo consegue renomear, então só um recupera;
+ *   - diretório sem dono válido: recuperável apenas após `graceMs` desde o
+ *     mtime (interrupção comprovada pelo tempo), nunca imediatamente;
+ *   - liberação: mesma posse atômica por rename; o dono antigo não remove um
+ *     lock substituto;
+ *   - TTL: renovado (`renovar`) durante a execução; falha de renovação
+ *     interrompe novas exclusões.
  */
 
 const fs = require('node:fs');
@@ -27,6 +40,7 @@ const { planBackupExpiry } = require('./retention.cjs');
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const LOCK_TTL_MS = 15 * 60 * 1000;
+const LOCK_GRACE_MS = 60 * 1000;
 
 function withTimeout(value, ms, rotulo) {
   if (!Number.isFinite(ms) || ms <= 0) return Promise.resolve(value);
@@ -46,55 +60,131 @@ function storageValido(storage) {
   );
 }
 
-/* Lock abandonado só pode ser recuperado quando a expiração registrada passou. */
+/* Lock abandonado com dono válido só pode ser recuperado quando expirou. */
 function podeRecuperar(dono, agora = Date.now()) {
   return Boolean(dono && typeof dono === 'object' && Number.isFinite(dono.expiraEm) && dono.expiraEm <= agora);
 }
 
-function createFileLock({ dir, ttlMs = LOCK_TTL_MS, agora = Date.now, ownerId = `${os.hostname()}:${process.pid}:${crypto.randomUUID()}` } = {}) {
+function donoValido(dono) {
+  return Boolean(
+    dono &&
+    typeof dono === 'object' &&
+    typeof dono.ownerId === 'string' &&
+    Number.isFinite(dono.criadoEm) &&
+    Number.isFinite(dono.atualizadoEm) &&
+    Number.isFinite(dono.expiraEm)
+  );
+}
+
+function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, agora = Date.now, ownerId = `${os.hostname()}:${process.pid}:${crypto.randomUUID()}` } = {}) {
   if (typeof dir !== 'string' || !dir) throw new Error('dir do lock é obrigatório');
   const ownerFile = path.join(dir, 'owner.json');
-  const lerDono = () => {
+  let meuDono = null;
+
+  const lerDonoDe = (d) => {
     try {
-      return JSON.parse(fs.readFileSync(ownerFile, 'utf8'));
+      return JSON.parse(fs.readFileSync(path.join(d, 'owner.json'), 'utf8'));
     } catch {
       return null;
     }
   };
-  function acquire() {
-    fs.mkdirSync(path.dirname(dir), { recursive: true });
+  const mtimeDe = (d) => {
     try {
-      fs.mkdirSync(dir);
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      const dono = lerDono();
-      if (!podeRecuperar(dono, agora())) return Object.freeze({ adquirido: false, dono });
-      /* Recuperação comprovada por expiração; uma única nova tentativa. */
-      fs.rmSync(dir, { recursive: true, force: true });
-      try {
-        fs.mkdirSync(dir);
-      } catch {
-        return Object.freeze({ adquirido: false, dono: lerDono() });
-      }
+      return fs.statSync(d).mtimeMs;
+    } catch {
+      return null;
     }
-    const instante = agora();
-    const dono = Object.freeze({ ownerId, pid: process.pid, hostname: os.hostname(), criadoEm: instante, expiraEm: instante + ttlMs });
-    fs.writeFileSync(ownerFile, JSON.stringify(dono));
-    return Object.freeze({ adquirido: true, dono });
-  }
-  function release() {
-    const dono = lerDono();
-    if (!dono || dono.ownerId !== ownerId) return false;
-    fs.rmSync(dir, { recursive: true, force: true });
+  };
+  /* Gravação atômica: um leitor vê owner.json completo ou o anterior. */
+  const escreverDono = (d, dono) => {
+    const tmp = path.join(d, `owner.json.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`);
+    fs.writeFileSync(tmp, JSON.stringify(dono));
+    fs.renameSync(tmp, path.join(d, 'owner.json'));
+  };
+  const mesmaIdentidade = (a, b) => Boolean(
+    donoValido(a) && donoValido(b) &&
+    a.ownerId === b.ownerId && a.criadoEm === b.criadoEm && a.atualizadoEm === b.atualizadoEm && a.expiraEm === b.expiraEm
+  );
+
+  /* Toma posse atômica do diretório (rename). `esperado` null = esperávamos um
+     lock sem dono válido. Se o lock renomeado não for o esperado, devolve. */
+  function tomarInstancia(esperado, sufixo) {
+    const quarentena = `${dir}.${sufixo}-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+    try {
+      fs.renameSync(dir, quarentena);
+    } catch {
+      return false;
+    }
+    const dono = lerDonoDe(quarentena);
+    const mesmo = esperado === null ? !donoValido(dono) : mesmaIdentidade(dono, esperado);
+    if (!mesmo) {
+      try {
+        fs.renameSync(quarentena, dir);
+      } catch {
+        /* Um lock novo já ocupa o lugar: ele prevalece; a quarentena fica órfã. */
+      }
+      return false;
+    }
+    fs.rmSync(quarentena, { recursive: true, force: true });
     return true;
   }
-  return Object.freeze({ ownerId, acquire, release });
+
+  function acquire({ tentativas = 3 } = {}) {
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    for (let tentativa = 0; tentativa < tentativas; tentativa += 1) {
+      try {
+        fs.mkdirSync(dir);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        const dono = lerDonoDe(dir);
+        if (donoValido(dono)) {
+          if (!podeRecuperar(dono, agora())) return Object.freeze({ adquirido: false, dono });
+          if (tomarInstancia(dono, 'stale')) continue;
+          continue;
+        }
+        /* Metadados ausentes/truncados: só após a carência, nunca imediato. */
+        const mtime = mtimeDe(dir);
+        if (mtime === null || agora() - mtime < graceMs) return Object.freeze({ adquirido: false, dono: dono || null });
+        if (tomarInstancia(null, 'stale')) continue;
+        continue;
+      }
+      const instante = agora();
+      const dono = Object.freeze({ ownerId, pid: process.pid, hostname: os.hostname(), criadoEm: instante, atualizadoEm: instante, expiraEm: instante + ttlMs });
+      escreverDono(dir, dono);
+      meuDono = dono;
+      return Object.freeze({ adquirido: true, dono });
+    }
+    return Object.freeze({ adquirido: false, dono: lerDonoDe(dir) });
+  }
+
+  /* Renovação só vale se ainda somos o dono exato; nunca renova lock alheio. */
+  function renovar() {
+    if (!meuDono) return false;
+    const atual = lerDonoDe(dir);
+    if (!donoValido(atual) || atual.ownerId !== meuDono.ownerId || atual.criadoEm !== meuDono.criadoEm) return false;
+    const instante = agora();
+    const novo = Object.freeze({ ...atual, atualizadoEm: instante, expiraEm: instante + ttlMs });
+    escreverDono(dir, novo);
+    meuDono = novo;
+    return true;
+  }
+
+  function release() {
+    if (!meuDono) return false;
+    const atual = lerDonoDe(dir);
+    if (!donoValido(atual) || atual.ownerId !== meuDono.ownerId || atual.criadoEm !== meuDono.criadoEm) return false;
+    const liberado = tomarInstancia(meuDono, 'release');
+    if (liberado) meuDono = null;
+    return liberado;
+  }
+
+  return Object.freeze({ ownerId, acquire, renovar, release });
 }
 
 function relatar(resultados, falhas, alertas = [], cancelado = false) {
   return Object.freeze({
     ok: falhas.length === 0 && !cancelado,
-    state: cancelado ? 'CANCELADO' : falhas.length || alertas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
+    state: cancelado && falhas.length === 0 ? 'CANCELADO' : falhas.length || alertas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
     cancelado,
     resultados: Object.freeze(resultados),
     falhas: Object.freeze(falhas),
@@ -142,9 +232,11 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
       return relatar(resultados, falhas, alertas);
     }
 
+    let parada = null;
     for (const item of planBackupExpiry(lista, { agora })) {
       if (signal && signal.aborted) cancelado = true;
-      if (cancelado) {
+      if (cancelado) parada = 'cancelado';
+      if (parada) {
         resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'nao-processado' }));
         continue;
       }
@@ -195,6 +287,12 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
         resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido', requisicao: solicitado ? 'confirmada' : 'ja-ausente', estadoFinal: 'ausente' }));
       } catch (error) {
         falhar(item.caminho, error);
+      } finally {
+        /* Posse precisa durar a execução inteira: renovação falhou = parar. */
+        if (lock && typeof lock.renovar === 'function' && !lock.renovar()) {
+          falhar('lock', 'renovação falhou: posse do lock perdida');
+          parada = 'lock';
+        }
       }
     }
     return relatar(resultados, falhas, alertas, cancelado);
@@ -203,4 +301,4 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
   }
 }
 
-module.exports = { DEFAULT_TIMEOUT_MS, LOCK_TTL_MS, storageValido, withTimeout, podeRecuperar, createFileLock, runBackupRetentionAsync };
+module.exports = { DEFAULT_TIMEOUT_MS, LOCK_TTL_MS, LOCK_GRACE_MS, storageValido, withTimeout, podeRecuperar, donoValido, createFileLock, runBackupRetentionAsync };
