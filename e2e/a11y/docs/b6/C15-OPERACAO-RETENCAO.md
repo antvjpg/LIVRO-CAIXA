@@ -67,3 +67,11 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
 - Nada foi excluído: a exclusão é destrutiva e exige autorização explícita.
 - O workflow agendado `retention.yml` não pode ser despachado nem agendado antes de existir na branch padrão (`main`): o GitHub respondeu HTTP 404. Contorno aplicado: execução local contra a API real; o agendamento passa a valer após merge.
 - Pendente: ajustar a retenção dos artifacts na origem (90 → ≤30 dias) ou autorizar a exclusão; decidir quem opera e como as falhas são alertadas.
+
+## Exclusão e ajuste de retenção executados (12/12/2026)
+
+- Autorizado pelo proprietário: exclusão dos dois artifacts, ajuste de retenção e definição do GitHub como storage externo.
+- Excluídos os artifacts `14923303998` e `14920318426` pela API do GitHub (DELETE), com confirmação.
+- Retenção de artifacts e logs do repositório ajustada de 90 para 30 dias (máximo permitido pelo plano: 90).
+- Reauditoria real após as ações: **37 artifacts, `conforme=true`, `acimaDoLimite=0`, `expiradosPresentes=0`**.
+- O `retention.yml` continua sem poder ser agendado/despachado antes de existir na branch padrão.

@@ -46,7 +46,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-023 | Espera fixa de 400 ms no spec autenticado | Melhoria | Baixa | Correção local |
 | A11Y-024 | Referência resumo→manifesto sem hash | Melhoria | Baixa | Identificado |
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
-| A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Aguardando decisão |
+| A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Validado |
 | A11Y-027 | Workflow agendado novo não pode ser despachado antes da branch padrão | Lacuna | Baixa | Identificado |
 
 ## 4. Achados detalhados
@@ -570,7 +570,10 @@ Decisão humana; identificação do workflow de origem.
 Nova auditoria com `acimaDoLimite=0` e `conforme=true`, sem exclusão não autorizada.
 
 #### 4.10. Validação
-Não corrigido. Auditoria executada; relatório registrado.
+- Correção implementada: sim, autorizada pelo proprietário.
+- Ações: exclusão dos artifacts 14923303998 e 14920318426; retenção do repositório de 90 para 30 dias.
+- Reauditoria: 37 artifacts, conforme=true, acimaDoLimite=0, expiradosPresentes=0.
+- Data: 12/12/2026.
 
 #### 4.11. Histórico
 12/12/2026: identificado por execução real.
@@ -651,6 +654,6 @@ Total de achados: 27
 - Em investigação: nenhum
 - Correções locais: A11Y-003, A11Y-004, A11Y-006, A11Y-011, A11Y-012, A11Y-023
 - Dependentes do redesign: A11Y-017, A11Y-018
-- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022, A11Y-026
-- Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025
+- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022
+- Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025, A11Y-026
 - Descartados com justificativa: nenhum
