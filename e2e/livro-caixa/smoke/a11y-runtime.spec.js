@@ -27,7 +27,6 @@ test('B7: abas autenticadas sem violações críticas/sérias de axe', async ({ 
   const resumos = {};
   for (const aba of ABAS) {
     await app.openTab(page, aba);
-    await page.waitForTimeout(400);
     /* Minimização dentro do navegador: nenhum HTML, texto de nó ou seletor
        atravessa para o processo Node ou para o artefato. */
     resumos[aba] = await page.evaluate(async () => {

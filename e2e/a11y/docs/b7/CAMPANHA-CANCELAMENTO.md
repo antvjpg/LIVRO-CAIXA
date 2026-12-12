@@ -39,3 +39,9 @@ Em ambiente com navegador (CI ubuntu), criar um spec dedicado que:
 ## 5. Limite atual
 
 O runtime no Termux é indisponível; nenhum cenário foi executado. O executor A11Y registra cancelamento lógico, mas a interrupção física continua não demonstrada.
+
+## Implementação inicial (11/12/2026)
+
+- `e2e/livro-caixa/smoke/cancelamento-fisico.spec.js` cobre `CAN-02` (interrupção durante operação longa) e a ausência de continuação em segundo plano: fecha o contexto, exige que a operação seja interrompida e que um novo contexto funcione sem herdar estado.
+- `CAN-01`, `CAN-03`–`CAN-07` permanecem `NOT VERIFIED`.
+- Evidência depende de execução no CI; no Termux é `NOT RUN`.
