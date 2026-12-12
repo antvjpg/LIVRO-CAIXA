@@ -46,8 +46,46 @@ test('C15 GitHub client lists artifacts through the injected API', async () => {
   const client = createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' });
   const lista = await client.listarArtifacts();
   assert.deepEqual(lista, [{ id: 9, nome: 'n', criadoEm: '2026-12-01T00:00:00Z', expiraEm: '2026-12-31T00:00:00Z', expirado: false, bytes: 5 }]);
-  assert.match(chamadas[0].url, /\/repos\/o\/r\/actions\/artifacts\?per_page=100$/);
+  assert.match(chamadas[0].url, /\/repos\/o\/r\/actions\/artifacts\?per_page=100&page=1$/);
   assert.equal(chamadas[0].headers.Authorization, 'Bearer t');
+});
+
+test('C15 GitHub client paginates the whole artifact set', async () => {
+  const pagina = (ids, total) => ({ ok: true, status: 200, json: async () => ({ total_count: total, artifacts: ids.map((id) => ({ id, name: `n${id}`, created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 1 })) }) });
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(url);
+    if (url.endsWith('page=1')) return pagina(Array.from({ length: 100 }, (_, i) => i + 1), 101);
+    return pagina([101], 101);
+  };
+  const client = createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' });
+  const lista = await client.listarArtifacts();
+  assert.equal(lista.length, 101);
+  assert.equal(urls.length, 2, 'para exatamente quando a página não está cheia');
+
+  const duplicado = async (url) => (url.endsWith('page=1') ? pagina([1, 2], 2) : pagina([1, 2], 2));
+  assert.equal((await createGithubArtifactsClient({ fetchImpl: duplicado, token: 't', repository: 'o/r' }).listarArtifacts()).length, 2, 'sem duplicar entre páginas');
+
+  const falhaMeio = async (url) => (url.endsWith('page=1') ? pagina(Array.from({ length: 100 }, (_, i) => i + 1), 101) : { ok: false, status: 502 });
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: falhaMeio, token: 't', repository: 'o/r' }).listarArtifacts(), /HTTP 502/);
+
+  const invalida = async () => ({ ok: true, status: 200, json: async () => ({ artifacts: null }) });
+  await assert.rejects(createGithubArtifactsClient({ fetchImpl: invalida, token: 't', repository: 'o/r' }).listarArtifacts(), /resposta inválida/);
+});
+
+test('C15 evaluation never conforms with invalid retention dates', () => {
+  for (const invalido of [artifact({ criadoEm: 'x' }), artifact({ expiraEm: null }), artifact({ criadoEm: '2026-12-31T00:00:00Z', expiraEm: '2026-12-01T00:00:00Z' })]) {
+    const out = avaliarRetencao([invalido], { agora: AGORA });
+    assert.equal(out.conforme, false);
+    assert.equal(out.invalidos.length, 1);
+  }
+  /* Limite é comparado em milissegundos, sem arredondamento prévio. */
+  assert.equal(avaliarRetencao([artifact({ expiraEm: '2026-12-31T00:00:00Z' })], { agora: AGORA }).conforme, true);
+  assert.equal(avaliarRetencao([artifact({ expiraEm: '2026-12-31T00:00:00.001Z' })], { agora: AGORA }).conforme, false);
+  /* Diferença inferior a um dia não vira arredondamento para dias. */
+  assert.equal(diasDeRetencao(artifact({ criadoEm: '2026-12-01T00:00:00Z', expiraEm: '2026-12-30T12:00:00Z' })), 29.5);
+  /* Datas com fuso diferente representam o mesmo instante. */
+  assert.equal(diasDeRetencao(artifact({ criadoEm: '2026-12-01T00:00:00-03:00', expiraEm: '2026-12-31T03:00:00Z' })), 30);
 });
 
 test('C15 GitHub client is fail-closed for HTTP errors and missing configuration', async () => {

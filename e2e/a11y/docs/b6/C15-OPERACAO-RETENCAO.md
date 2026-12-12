@@ -1,6 +1,82 @@
 # C15 — Operação, recuperação e requisitos de desbloqueio da retenção
 
-> Registro de 11/12/2026. **C15 permanece BLOQUEADA/PARCIAL**. Este documento prepara a operação; não declara retenção concluída, não simula storage e não substitui evidência real.
+> **Estado vigente (12/12/2026): C15 tecnicamente concluída na branch, SEM PASS contratual.** Auditoria real `conforme=true` (41 artifacts, 0 acima do limite, 0 expirados, 0 inválidos), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). A revisão independente continua pendente. O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
+
+## 1. Estado atual
+
+- Implementação: `retention.cjs` (núcleo síncrono), `retention-async.cjs` (compatibilidade assíncrona), `retention-github.cjs` (adaptador real de artifacts do GitHub) e `.github/workflows/retention.yml` (auditoria por push/cron/dispatch, com alerta).
+- Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
+- Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
+- Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
+- Testes: `retention.test.cjs` 29/29, `retention-async.test.cjs` 12/12, `retention-github.test.cjs` 10/10.
+
+## 2. Política Q8 vigente
+
+| Classe | Prazo vigente |
+|---|---|
+| Credenciais, tokens e sessões | apenas durante a execução necessária |
+| Dados brutos privados temporários | até o fim da investigação ou 7 dias |
+| Artefatos derivados sanitizados | 30 dias |
+| Artefatos aprovados para publicação | 90 dias |
+| Metadados mínimos de proveniência | **30 dias** (era 180; decisão do proprietário em 12/12/2026) |
+| Backups de artefatos excluídos | até 30 dias após exclusão do original |
+
+## 3. Implementações comprovadas
+
+- Planejador puro `planRetention`/`planBackupExpiry`, classificação por caminho e limites por artefato/agregado.
+- Executor síncrono (`applyBackupRetention`/`runDailyRetention`) e assíncrono (`runBackupRetentionAsync`) compartilhando as mesmas regras.
+- Interface de storage externo `{ listBackups(), removeBackup(), verifyRemoval() }` injetada; interface parcial falha fechado.
+- Adaptador GitHub: listagem paginada, exclusão com 204/404/erro, verificação posterior e execução por CLI (`--apply` opcional).
+- Workflow de auditoria (não executa exclusão), com alerta `if: failure()` que abre issue.
+
+## 4. Evidências reais
+
+- Idempotência: artifact `a11y-runtime-48896072120-1`: 1ª exclusão `true`, 2ª `false` (HTTP 404), `verifyRemoval` `false`.
+- Falha real: DELETE com token inválido → HTTP 401; artifact permaneceu presente; nova tentativa com credencial válida confirmou a exclusão.
+- Workflow na branch (push): run `48980813040` com sucesso; alerta exercitado criou a issue #11 (fechada como teste).
+- Auditoria atual: 41 artifacts, todos dentro de 30 dias (JSON versionado em `evidencias/retencao-2026-12-12.json`).
+- Snapshot histórico do Notion: 40; consulta posterior: 44. São momentos diferentes, não erro.
+
+## 5. Testes automatizados
+
+- `retention.test.cjs` 29/29; `retention-async.test.cjs` 12/12; `retention-github.test.cjs` 10/10.
+- Helpers/relatórios completos: 64/64.
+
+## 6. Correções desta revisão (12/12/2026)
+
+- **C15-01 (confirmação de exclusão):** executores exigem `verifyRemoval === false`; `undefined`/`null`/texto/inteiro viram falha; resposta de exclusão não booleana vira falha.
+- **C15-02 (paginação):** a listagem percorre todas as páginas, deduplica por id e falha em página intermediária; conformidade só com listagem completa.
+- **C15-03 (datas):** artifacts com datas ausentes/inválidas/incoerentes entram em `invalidos` e forçam `conforme=false`; comparação em milissegundos (sem arredondamento).
+- **C15-04 (timeout):** após timeout do DELETE, reconsulta o estado em vez de repetir; ausência confirmada vira `removido` `indeterminado`, presença vira falha.
+
+## 7. Pendências técnicas
+
+- Cancelamento real de requisição (`AbortSignal`) não avaliado: o `fetch` do Node moderno o suporta, mas o cliente atual não o usa; mitigado pela reconsulta pós-timeout.
+- Concorrência entre processos (lock/claim) pertence ao agendador, não implementada.
+- Sem consumidor real de produto do ledger C16.
+
+## 8. Pendências operacionais pós-merge
+
+- `cron` do `retention.yml` só roda na branch padrão (`main`): após o merge. **Decisão do proprietário: não bloqueia o encerramento técnico.**
+- Após merge, conferir a primeira execução agendada.
+
+## 9. Critérios de aceite (estado real)
+
+- [x] Storage externo real configurado (GitHub Artifacts, por token) e usado.
+- [ ] Agendador real rodando diariamente (**pós-merge**; decisão do proprietário: ignorado como bloqueio).
+- [x] Execução bem-sucedida com exclusão efetiva comprovada (idempotência + recuperação).
+- [x] Execução com falha forçada gerando alerta e estado correto (HTTP 401; issue #11).
+- [x] Repetição provando idempotência.
+- [x] Backups verificados quanto à expiração relativa à origem.
+- [x] Artefatos de CI conferidos contra os prazos Q8 (41 artifacts, conforme).
+- [ ] Evidência registrada no Notion (GitHub registrado; Notion pendente nesta sessão).
+- [ ] Revisão independente e aceite humano do proprietário (aceite registrado em 11/12/2026; revisão independente pendente).
+
+Nenhum `PASS` contratual.
+
+## Histórico (11–12/12/2026)
+
+> Seções abaixo preservadas como registro histórico. Tabelas e contagens antigas (por exemplo 180 dias de proveniência, 29/29 ou 6/6) refletem o momento em que foram escritas.
 
 ## 1. Política aprovada (Q8)
 

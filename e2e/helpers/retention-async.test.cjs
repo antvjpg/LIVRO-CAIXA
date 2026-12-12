@@ -64,6 +64,39 @@ test('C15 async executor times out a hanging operation', async () => {
   assert.match(out.falhas[0].erro, /timeout: verifyRemoval/);
 });
 
+test('C15 async executor rejects non-boolean verification results', async () => {
+  for (const invalido of [undefined, null, 'presente', 0]) {
+    const api = storage({ remover: async () => true, verificar: async () => invalido });
+    const out = await runBackupRetentionAsync({ storage: api, agora: AGORA });
+    assert.equal(out.ok, false, `verificação ${String(invalido)} não pode virar removido`);
+    assert.equal(out.resultados.some((r) => r.resultado === 'removido'), false);
+  }
+  const remocaoInvalida = storage({ remover: async () => undefined, verificar: async () => false });
+  const out = await runBackupRetentionAsync({ storage: remocaoInvalida, agora: AGORA });
+  assert.equal(out.ok, false);
+});
+
+test('C15 async executor rechecks state after a timeout instead of repeating the delete', async () => {
+  let remocoes = 0;
+  const api = storage({ remover: () => { remocoes += 1; return new Promise(() => {}); }, verificar: async () => false });
+  const out = await runBackupRetentionAsync({ storage: api, agora: AGORA, limiteMs: 25 });
+  assert.equal(out.ok, true, 'DELETE pendente mas artifact ausente = removido indeterminado');
+  assert.equal(out.resultados[0].indeterminado, true);
+  assert.equal(remocoes, 1, 'não repete a exclusão após timeout');
+
+  const aindaPresente = storage({ remover: () => new Promise(() => {}), verificar: async () => true });
+  const segundo = await runBackupRetentionAsync({ storage: aindaPresente, agora: AGORA, limiteMs: 25 });
+  assert.equal(segundo.ok, false);
+  assert.match(segundo.falhas[0].erro, /indeterminada/);
+});
+
+test('C15 async executor fails closed when verification throws after a successful delete', async () => {
+  const api = storage({ remover: async () => true, verificar: async () => { throw new Error('API offline'); } });
+  const out = await runBackupRetentionAsync({ storage: api, agora: AGORA });
+  assert.equal(out.ok, false);
+  assert.match(out.falhas[0].erro, /API offline/);
+});
+
 test('C15 async executor keeps dry-run side-effect free and rejects partial storage', async () => {
   const api = storage();
   const out = await runBackupRetentionAsync({ storage: api, agora: AGORA, dryRun: true });

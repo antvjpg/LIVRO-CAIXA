@@ -14,22 +14,34 @@
 const MAX_DIAS_CI = 30;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-function diasDeRetencao(artifact) {
+function janelaMs(artifact) {
   const criado = Date.parse(artifact.criadoEm);
   const expira = Date.parse(artifact.expiraEm);
   if (!Number.isFinite(criado) || !Number.isFinite(expira) || expira < criado) return null;
-  return Math.round(((expira - criado) / DIA_MS) * 100) / 100;
+  return { criado, expira, janela: expira - criado };
+}
+
+function diasDeRetencao(artifact) {
+  const janela = janelaMs(artifact);
+  if (!janela) return null;
+  return Math.round((janela.janela / DIA_MS) * 100) / 100;
 }
 
 function avaliarRetencao(artifacts, { maxDias = MAX_DIAS_CI, agora = Date.now() } = {}) {
   const lista = Array.isArray(artifacts) ? artifacts : [];
   const acimaDoLimite = [];
   const expiradosPresentes = [];
+  const invalidos = [];
+  const limiteMs = maxDias * DIA_MS;
   for (const artifact of lista) {
-    const dias = diasDeRetencao(artifact);
-    if (dias !== null && dias > maxDias) acimaDoLimite.push(Object.freeze({ id: artifact.id, nome: artifact.nome, dias }));
-    const expira = Date.parse(artifact.expiraEm);
-    if (artifact.expirado === true || (Number.isFinite(expira) && expira <= agora)) {
+    const janela = janelaMs(artifact);
+    if (!janela) {
+      /* Sem datas válidas não é possível provar conformidade: registro explícito. */
+      invalidos.push(Object.freeze({ id: artifact.id, nome: artifact.nome, criadoEm: artifact.criadoEm ?? null, expiraEm: artifact.expiraEm ?? null }));
+      continue;
+    }
+    if (janela.janela > limiteMs) acimaDoLimite.push(Object.freeze({ id: artifact.id, nome: artifact.nome, dias: Math.round((janela.janela / DIA_MS) * 100) / 100 }));
+    if (artifact.expirado === true || janela.expira <= agora) {
       expiradosPresentes.push(Object.freeze({ id: artifact.id, nome: artifact.nome }));
     }
   }
@@ -38,7 +50,8 @@ function avaliarRetencao(artifacts, { maxDias = MAX_DIAS_CI, agora = Date.now() 
     maxDias,
     acimaDoLimite: Object.freeze(acimaDoLimite),
     expiradosPresentes: Object.freeze(expiradosPresentes),
-    conforme: acimaDoLimite.length === 0 && expiradosPresentes.length === 0,
+    invalidos: Object.freeze(invalidos),
+    conforme: acimaDoLimite.length === 0 && expiradosPresentes.length === 0 && invalidos.length === 0,
   });
 }
 
@@ -57,16 +70,31 @@ function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repo
     return resposta.status === 204 ? null : resposta.json();
   }
 
+  /* Paginação completa: uma auditoria parcial nunca pode concluir
+     conformidade do conjunto. Qualquer falha de página propaga (fail-closed). */
+  const MAX_PAGINAS = 100;
   async function listarArtifacts() {
-    const dados = await pedir(`${apiBase}/repos/${repository}/actions/artifacts?per_page=100`);
-    return (dados.artifacts || []).map((a) => Object.freeze({
-      id: a.id,
-      nome: a.name,
-      criadoEm: a.created_at,
-      expiraEm: a.expires_at,
-      expirado: a.expired === true,
-      bytes: a.size_in_bytes,
-    }));
+    const porId = new Map();
+    for (let pagina = 1; pagina <= MAX_PAGINAS; pagina += 1) {
+      const dados = await pedir(`${apiBase}/repos/${repository}/actions/artifacts?per_page=100&page=${pagina}`);
+      if (!dados || !Array.isArray(dados.artifacts)) throw new Error(`resposta inválida da API (página ${pagina})`);
+      for (const a of dados.artifacts) {
+        if (!porId.has(a.id)) {
+          porId.set(a.id, Object.freeze({
+            id: a.id,
+            nome: a.name,
+            criadoEm: a.created_at,
+            expiraEm: a.expires_at,
+            expirado: a.expired === true,
+            bytes: a.size_in_bytes,
+          }));
+        }
+      }
+      const total = Number(dados.total_count);
+      const terminou = dados.artifacts.length < 100 || (Number.isFinite(total) && porId.size >= total);
+      if (terminou) return [...porId.values()];
+    }
+    throw new Error(`paginação excedeu ${MAX_PAGINAS} páginas`);
   }
 
   /* Exclusão real: 204 = excluído; 404 = já ausente (idempotente); demais = falha. */

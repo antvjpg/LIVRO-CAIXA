@@ -84,10 +84,26 @@ async function runBackupRetentionAsync({ storage, agora = Date.now(), dryRun = f
       continue;
     }
     try {
-      const solicitado = await withTimeout(storage.removeBackup(item), limiteMs, 'removeBackup');
+      let solicitado;
+      try {
+        solicitado = await withTimeout(storage.removeBackup(item), limiteMs, 'removeBackup');
+      } catch (error) {
+        /* Timeout não prova falha nem sucesso: o DELETE pode ter prosseguido.
+           Reconsulta o estado real antes de classificar; nunca repete a exclusão. */
+        if (String(error && error.message).startsWith('timeout:')) {
+          const presenteAgora = await withTimeout(storage.verifyRemoval(item), limiteMs, 'verifyRemoval');
+          if (presenteAgora === false) {
+            resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido', indeterminado: true }));
+            continue;
+          }
+          throw new Error(`operação indeterminada após timeout e artifact ainda presente: ${error.message}`);
+        }
+        throw error;
+      }
+      if (typeof solicitado !== 'boolean') throw new Error('resposta de exclusão inválida');
       const presente = await withTimeout(storage.verifyRemoval(item), limiteMs, 'verifyRemoval');
-      if (presente === true) throw new Error('exclusão não verificada');
-      if (solicitado !== true && presente !== false) throw new Error('exclusão não confirmada');
+      /* Só é removido com prova booleana de ausência; qualquer outro valor é falha. */
+      if (presente !== false) throw new Error(presente === true ? 'exclusão não verificada' : 'verificação de exclusão inválida');
       resultados.push(Object.freeze({ caminho: item.caminho, resultado: 'removido' }));
     } catch (error) {
       falhar(item.caminho, error);

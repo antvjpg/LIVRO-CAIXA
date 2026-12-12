@@ -302,7 +302,10 @@ function runDailyRetention({
           if (resultados[i].resultado !== 'removido') continue;
           let motivo = null;
           try {
-            if (storage.verifyRemoval({ caminho: resultados[i].caminho }) === true) motivo = 'exclusão não verificada';
+            const presente = storage.verifyRemoval({ caminho: resultados[i].caminho });
+            /* Só ausência booleana comprova exclusão; qualquer outro valor falha. */
+            if (presente === true) motivo = 'exclusão não verificada';
+            else if (presente !== false) motivo = 'verificação de exclusão inválida';
           } catch (error) {
             motivo = `verificação falhou: ${mensagemErro(error)}`;
           }
