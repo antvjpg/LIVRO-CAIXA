@@ -563,3 +563,5 @@ Evidência da correção: CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c5
 - **Rastreabilidade:** `docs/b6/RASTREABILIDADE.md` consolida critério → Notion → arquivo GitHub → teste → evidência → estado auxiliar → situação contratual, e formaliza o procedimento permanente de reconciliação.
 - **Nada foi reaberto:** C03, C07/C10, ownership, gate, multiaba e violações axe corrigidas permanecem. C15 segue `BLOQUEADO`; C16 segue dependente de fluxo de produto; revisão externa independente segue `PENDENTE`.
 - Testes: A11Y **272/272**; helpers/relatórios 45/45; segurança 95/95; `code:syntax` OK.
+
+Correção de registro (11/12/2026): a inspeção do artifact na run `48909983566` comprovou apenas que existiam dois arquivos no diretório, **não** que o upload estava restrito — o workflow modificado ainda não havia sido commitado. O upload restrito e o verificador foram enviados no commit seguinte; a evidência válida é a da nova run.
