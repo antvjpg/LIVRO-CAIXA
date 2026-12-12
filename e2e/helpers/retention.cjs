@@ -95,20 +95,38 @@ function checkRetentionLimits(entradas, { maxArtifactBytes = MAX_ARTIFACT_BYTES,
 
 /* C15: após a exclusão da origem, o conteúdo do backup fica indisponível
    operacionalmente imediatamente e é eliminado do ciclo em até 30 dias.
-   Data inválida (NaN, Infinity, texto não numérico) NÃO é ausência de data:
-   o backup é preservado, marcado `invalido` e os executores alertam. */
+   Ausência legítima = undefined/null/0 numérico. Qualquer outro tipo é
+   validado antes da conversão: string vazia/só espaços, booleano, texto
+   arbitrário e número não finito são INVÁLIDOS (nunca viram timestamp 0).
+   O backup inválido é preservado, marcado `invalido` e os executores alertam. */
+function validarOrigemExpiradaEm(valor) {
+  if (valor === undefined || valor === null) return { tipo: 'ausente' };
+  if (typeof valor === 'number') {
+    if (valor === 0) return { tipo: 'ausente' };
+    if (!Number.isFinite(valor)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${String(valor)}` };
+    return { tipo: 'valido', valor };
+  }
+  if (typeof valor === 'string') {
+    const texto = valor.trim();
+    if (!texto) return { tipo: 'invalido', motivo: 'data de expiração vazia' };
+    const numero = Number(texto);
+    if (!Number.isFinite(numero)) return { tipo: 'invalido', motivo: `data de expiração inválida: ${texto}` };
+    return { tipo: 'valido', valor: numero };
+  }
+  return { tipo: 'invalido', motivo: `tipo de data inesperado: ${typeof valor}` };
+}
+
 function planBackupExpiry(backups, { agora = Date.now(), retencaoBackup = RETENCAO_MS.BACKUP } = {}) {
   return (backups || []).map((backup) => {
-    const bruto = backup.origemExpiradaEm;
-    if (bruto === undefined || bruto === null || bruto === 0) {
+    const origem = validarOrigemExpiradaEm(backup.origemExpiradaEm);
+    if (origem.tipo === 'ausente') {
       return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null });
     }
-    const origemExpiradaEm = Number(bruto);
-    if (!Number.isFinite(origemExpiradaEm)) {
-      return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null, invalido: true, motivo: `data de expiração inválida: ${String(bruto)}` });
+    if (origem.tipo === 'invalido') {
+      return Object.freeze({ ...backup, disponivel: true, expirar: false, expiraEm: null, invalido: true, motivo: origem.motivo });
     }
-    const expiraEm = origemExpiradaEm + retencaoBackup;
-    const origemExpirada = origemExpiradaEm <= agora;
+    const expiraEm = origem.valor + retencaoBackup;
+    const origemExpirada = origem.valor <= agora;
     return Object.freeze({
       ...backup,
       disponivel: !origemExpirada,
@@ -414,6 +432,7 @@ module.exports = {
   listarArquivos,
   checkRetentionLimits,
   planBackupExpiry,
+  validarOrigemExpiradaEm,
   applyBackupRetention,
   filterRestorable,
   applyRetention,

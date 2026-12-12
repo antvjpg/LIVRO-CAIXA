@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 31/31, `retention-async.test.cjs` 10/10, `retention-github.test.cjs` 11/11 (pós-R01–R04).
+- Testes: `retention.test.cjs` 32/32, `retention-async.test.cjs` 11/11, `retention-github.test.cjs` 12/12 (pós-R01–R04 e R01/R02 v2).
 
 ## 2. Política Q8 vigente
 
@@ -34,13 +34,13 @@
 - Idempotência: artifact `a11y-runtime-48896072120-1`: 1ª exclusão `true`, 2ª `false` (HTTP 404), `verifyRemoval` `false`.
 - Falha real: DELETE com token inválido → HTTP 401; artifact permaneceu presente; nova tentativa com credencial válida confirmou a exclusão.
 - Workflow na branch (push): run `48980813040` com sucesso; alerta exercitado criou a issue #11 (fechada como teste).
-- Auditoria atual: 41 artifacts, todos dentro de 30 dias (JSON versionado em `evidencias/retencao-2026-12-12.json`).
-- Snapshot histórico do Notion: 40; consulta posterior: 44. São momentos diferentes, não erro.
+- Auditoria atual (12/12/2026, 17:45 UTC, commit `47d666ea`, 1 página, `total_count`=46 reconciliado): **46 artifacts**, todos dentro de 30 dias, `conforme=true` (JSON em `evidencias/retencao-2026-12-12.json`). O JSON anterior registrava 45 no commit `04240edd`; 40, 41, 45 e 46 são fotografias de momentos diferentes, não a mesma execução.
+- Histórico de contagens: Notion 40; consulta posterior 44; JSON em `04240edd`: 45; JSON em `47d666ea`: 46. São momentos diferentes, não erro.
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 31/31; `retention-async.test.cjs` 10/10; `retention-github.test.cjs` 11/11.
-- Helpers/relatórios completos: 69/69; A11Y: 281/281.
+- `retention.test.cjs` 32/32; `retention-async.test.cjs` 11/11; `retention-github.test.cjs` 12/12.
+- Helpers/relatórios completos: 72/72; A11Y: 281/281.
 
 ## 6. Correções desta revisão (12/12/2026)
 

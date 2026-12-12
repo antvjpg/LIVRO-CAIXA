@@ -172,3 +172,39 @@ test('C15 GitHub storage reports a delete failure and recovers on retry', async 
   assert.equal(await storage.removeBackup(backup), true, 'nova tentativa recupera');
   assert.equal(await storage.verifyRemoval(backup), false);
 });
+
+test('C15-R01 v2 total_count exige igualdade exata com os ids únicos', async () => {
+  const art = (ids) => ids.map((id) => ({ id, name: `n${id}`, created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 1 }));
+  const respostas = (paginas) => {
+    let i = 0;
+    return async (url) => {
+      const p = Number(String(url).split('&page=')[1]);
+      const r = paginas[p - 1];
+      if (!r) return { ok: true, status: 200, json: async () => ({ total_count: paginas.total, artifacts: [] }) };
+      return { ok: true, status: 200, json: async () => ({ total_count: paginas.total, artifacts: art(r) }) };
+    };
+  };
+  const rodar = (paginas) => createGithubArtifactsClient({ fetchImpl: respostas(paginas), token: 't', repository: 'o/r' }).listarArtifacts();
+
+  /* Aceitos: igualdade exata. */
+  assert.equal((await rodar(Object.assign([[1, 2, 3]], { total: 3 }))).length, 3);
+  assert.equal((await rodar(Object.assign([[], []], { total: 0 }))).length, 0);
+  /* Mais ids que o total: contradição, mesmo acima de 100. */
+  await assert.rejects(rodar(Object.assign([[1, 2, 3]], { total: 2 })), /mais artifacts únicos/);
+  await assert.rejects(rodar(Object.assign([Array.from({ length: 100 }, (_, i) => i + 1)], { total: 99 })), /mais artifacts únicos/);
+  /* Menos ids que o total: continua paginando. */
+  const duasPaginas = [[1, 2, 3], [4, 5]];
+  duasPaginas.total = 5;
+  assert.equal((await rodar(duasPaginas)).length, 5);
+  /* total_count = 0 com artifacts recebidos: rejeitar. */
+  await assert.rejects(rodar(Object.assign([[1]], { total: 0 })), /mais artifacts únicos/);
+  /* total_count inválido: rejeitar sem converter. */
+  for (const total of [-1, 1.5, '10', 'abc', true, null]) {
+    const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ total_count: total, artifacts: art([1]) }) });
+    await assert.rejects(createGithubArtifactsClient({ fetchImpl, token: 't', repository: 'o/r' }).listarArtifacts(), /total_count inválido/, `total ${JSON.stringify(total)}`);
+  }
+  /* Duplicados entre páginas reconciliam pelo conjunto único. */
+  const duplicado = [[1, 2], [2, 3]];
+  duplicado.total = 3;
+  assert.equal((await rodar(duplicado)).length, 3);
+});

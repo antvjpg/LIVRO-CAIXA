@@ -122,3 +122,13 @@ test('C15-R04 consulta inválida ou com falha após timeout não vira sucesso', 
   assert.equal(falha.ok, false);
   assert.match(falha.falhas[0].erro, /API offline/);
 });
+
+test('C15-R02 v2 assíncrono preserva e alerta backups com data vazia ou booleana', async () => {
+  const api = storage({ backups: [{ caminho: 'vazio', origemExpiradaEm: '' }, { caminho: 'bool', origemExpiradaEm: true }, EXPIRADO] });
+  const out = await runBackupRetentionAsync({ storage: api, agora: AGORA });
+  assert.equal(out.state, 'CLEANUP_WARNING');
+  assert.equal(out.alertas.length, 2);
+  assert.equal(out.resultados.find((r) => r.caminho === 'vazio').resultado, 'alerta');
+  assert.equal(out.resultados.find((r) => r.caminho === 'bool').resultado, 'alerta');
+  assert.equal(api.chamadas.remover, 1, 'só o backup realmente expirado é excluído');
+});

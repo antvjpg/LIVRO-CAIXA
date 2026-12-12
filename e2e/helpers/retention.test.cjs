@@ -571,3 +571,29 @@ test('C15-R03 os dois executores apresentam o mesmo resultado para os mesmos est
     assert.equal(assincrono.resultados[0].resultado, esperado, `assíncrono: ${nome}`);
   }
 });
+
+test('C15-R02 v2 entradas vazias e tipos inesperados nunca viram timestamp', () => {
+  const expirado = AGORA - 40 * DIA_MS;
+  const invalidas = ['', ' ', '   ', false, true, 'abc', NaN, Infinity, -Infinity, {}, []];
+  for (const valor of invalidas) {
+    const [item] = planBackupExpiry([{ caminho: 'x', origemExpiradaEm: valor }], { agora: AGORA });
+    assert.equal(item.invalido, true, `entrada ${JSON.stringify(valor)} deve ser inválida`);
+    assert.equal(item.expirar, false, `entrada ${JSON.stringify(valor)} não pode autorizar exclusão`);
+  }
+  for (const valor of [null, undefined, 0]) {
+    const [item] = planBackupExpiry([{ caminho: 'x', origemExpiradaEm: valor }], { agora: AGORA });
+    assert.equal(item.invalido, undefined, `ausência legítima: ${String(valor)}`);
+    assert.equal(item.expirar, false);
+  }
+  const [valido] = planBackupExpiry([{ caminho: 'x', origemExpiradaEm: String(expirado) }], { agora: AGORA });
+  assert.equal(valido.expirar, true, 'timestamp numérico em string é aceito');
+
+  let removidos = 0;
+  const out = applyBackupRetention(
+    [{ caminho: 'valido', origemExpiradaEm: expirado }, { caminho: 'vazio', origemExpiradaEm: '' }, { caminho: 'bool', origemExpiradaEm: false }],
+    { agora: AGORA, remove: () => { removidos += 1; return true; }, verify: () => false }
+  );
+  assert.equal(removidos, 1, 'só o backup com data válida é excluído');
+  assert.equal(out.alertas.length, 2);
+  assert.equal(out.state, 'CLEANUP_WARNING');
+});
