@@ -75,3 +75,12 @@ Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
 - Retenção de artifacts e logs do repositório ajustada de 90 para 30 dias (máximo permitido pelo plano: 90).
 - Reauditoria real após as ações: **37 artifacts, `conforme=true`, `acimaDoLimite=0`, `expiradosPresentes=0`**.
 - O `retention.yml` continua sem poder ser agendado/despachado antes de existir na branch padrão.
+
+## Itens 2–4 (12/12/2026)
+
+- **Alerta de falha:** `retention.yml` ganhou o passo "Alerta de falha" (`if: failure()`), que abre issue com o link da run; permissão `issues: write`. Só executará após o workflow existir na branch padrão.
+- **Evidência de falha e repetição (serviço real):**
+  - Falha: token inválido → `FALHA: HTTP 401` e `exit 1`.
+  - Repetição: duas execuções reais consecutivas produziram saída **idêntica**, `exit 0`, `total=38`, `conforme=true`, `acimaDoLimite=0`, `expiradosPresentes=0`.
+  - Idempotência de exclusão: não reexercitada (exigiria excluir outro artifact; sem autorização).
+- **Retenção de proveniência (item 4):** o GitHub limita a retenção do repositório a 90 dias (máximo do plano), e o limite operacional de CI adotado é 30. Portanto o artifact do GitHub **não pode** ser o registro de proveniência de 180 dias do Q8. Decisão registrada: a classe `PROVENIENCIA` (180 dias) vale para o store local; o artifact do GitHub é cópia operacional de 30 dias. Manter 180 dias exigiria outro armazenamento durável no futuro.

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient } = require('./retention-github.cjs');
+const { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient, createGithubArtifactsStorage } = require('./retention-github.cjs');
 
 const AGORA = Date.parse('2026-12-12T12:00:00Z');
 
@@ -55,4 +55,24 @@ test('C15 GitHub client is fail-closed for HTTP errors and missing configuration
   await assert.rejects(erro.listarArtifacts(), /HTTP 403/);
   assert.throws(() => createGithubArtifactsClient({ token: 't' }), /token e repository/);
   assert.throws(() => createGithubArtifactsClient({ token: 't', repository: 'o/r', fetchImpl: null }), /fetch/);
+});
+
+test('C15 GitHub storage maps artifacts and verifies removal idempotently', async () => {
+  const store = new Map([[7, { id: 7, name: 'n', created_at: '2026-12-01T00:00:00Z', expires_at: '2026-12-31T00:00:00Z', expired: false, size_in_bytes: 1 }]]);
+  const fetchImpl = async (url, options = {}) => {
+    if (options.method === 'DELETE') {
+      const id = Number(String(url).split('/').pop());
+      if (!store.delete(id)) return { ok: false, status: 404 };
+      return { ok: true, status: 204 };
+    }
+    return { ok: true, status: 200, json: async () => ({ artifacts: [...store.values()] }) };
+  };
+  const storage = createGithubArtifactsStorage({ fetchImpl, token: 't', repository: 'o/r' });
+  const [backup] = await storage.listBackups();
+  assert.equal(backup.caminho, 'artifact:7');
+  assert.equal(await storage.verifyRemoval(backup), true);
+  assert.equal(await storage.removeBackup(backup), true);
+  assert.equal(await storage.verifyRemoval(backup), false);
+  assert.equal(await storage.removeBackup(backup), false, 'já ausente é idempotente');
+  await assert.rejects(storage.removeBackup({ caminho: 'invalido' }), /id de artifact inválido/);
 });

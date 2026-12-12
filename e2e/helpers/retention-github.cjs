@@ -69,7 +69,32 @@ function createGithubArtifactsClient({ fetchImpl = globalThis.fetch, token, repo
     }));
   }
 
-  return Object.freeze({ listarArtifacts });
+  /* Exclusão real: 204 = excluído; 404 = já ausente (idempotente); demais = falha. */
+  async function excluirArtifact(id) {
+    const numero = Number(id);
+    if (!Number.isInteger(numero) || numero <= 0) throw new Error('id de artifact inválido');
+    const resposta = await fetchImpl(`${apiBase}/repos/${repository}/actions/artifacts/${numero}`, { method: 'DELETE', headers });
+    if (resposta.status === 204) return true;
+    if (resposta.status === 404) return false;
+    throw new Error(`HTTP ${resposta.status} ao excluir artifact`);
+  }
+
+  return Object.freeze({ listarArtifacts, excluirArtifact });
+}
+
+/* Storage no contrato esperado pelo executor assíncrono (retention-async.cjs). */
+function createGithubArtifactsStorage(options = {}) {
+  const client = createGithubArtifactsClient(options);
+  const idDe = (item) => Number(String(item && item.caminho ? item.caminho : '').split(':')[1]);
+  return Object.freeze({
+    listBackups: async () => (await client.listarArtifacts()).map((a) => Object.freeze({ caminho: `artifact:${a.id}`, nome: a.nome, origemExpiradaEm: Date.parse(a.expiraEm) })),
+    removeBackup: async (item) => client.excluirArtifact(idDe(item)),
+    verifyRemoval: async (item) => {
+      const id = idDe(item);
+      const lista = await client.listarArtifacts();
+      return lista.some((a) => a.id === id);
+    },
+  });
 }
 
 if (require.main === module) {
@@ -88,4 +113,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient };
+module.exports = { MAX_DIAS_CI, diasDeRetencao, avaliarRetencao, createGithubArtifactsClient, createGithubArtifactsStorage };

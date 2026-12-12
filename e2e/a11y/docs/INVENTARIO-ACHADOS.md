@@ -48,6 +48,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
 | A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Validado |
 | A11Y-027 | Workflow agendado novo não pode ser despachado antes da branch padrão | Lacuna | Baixa | Identificado |
+| A11Y-028 | Artifact do GitHub limitado a 90 dias não atende à classe de proveniência de 180 | Risco | Média | Aguardando decisão |
 
 ## 4. Achados detalhados
 
@@ -616,6 +617,44 @@ Contorno: execução local contra a API real (ver A11Y-026).
 #### 4.11. Histórico
 12/12/2026.
 
+### A11Y-028 — Retenção de proveniência x limite do GitHub
+
+**Classificação:** Risco  **Prioridade:** Média  **Status:** Aguardando decisão
+
+#### 4.1. Descrição
+A classe de proveniência do Q8 exige 180 dias, mas o GitHub limita a retenção do repositório a 90 dias (máximo do plano) e o CI adota 30.
+
+#### 4.2. Evidência
+- Resultado observado: endpoint de retenção retornou máximo de 90 dias; configuração atual 30.
+- Data: 12/12/2026.
+
+#### 4.3. Localização técnica
+- `.github/workflows/retention.yml`, `e2e/helpers/retention-github.cjs`, `e2e/a11y/docs/b6/C15-OPERACAO-RETENCAO.md`.
+
+#### 4.4. Comportamento esperado
+Cada classe do Q8 guardada pelo prazo aprovado.
+
+#### 4.5. Avaliação técnica
+**Correto:** store local classificado como proveniência. **Incorreto:** cópia no GitHub não alcança 180 dias. **Investigar:** armazenamento durável alternativo.
+
+#### 4.6. Impacto e risco
+Evidência de proveniência pode expirar no CI antes dos 180 dias.
+
+#### 4.7. Correção recomendada
+Aceitar formalmente o limite para a cópia de CI (feito no registro) e manter o store local como fonte de 180 dias; se necessário, definir storage durável futuro. Não elevar a retenção do GitHub acima do limite Q8 de CI.
+
+#### 4.8. Dependências
+Decisão do proprietário; infraestrutura futura.
+
+#### 4.9. Critérios de aceite
+Decisão registrada e, se exigido, storage durável definido.
+
+#### 4.10. Validação
+Não resolvido; limite documentado.
+
+#### 4.11. Histórico
+12/12/2026: identificado.
+
 ## 5. Oportunidades de reutilização
 
 - `planBackupExpiry` já compartilhado entre executor síncrono e assíncrono (sem regra duplicada).
@@ -649,11 +688,11 @@ Reservado. Nenhuma consolidação pós-merge registrada até aqui.
 
 ## 9. Resumo final
 
-Total de achados: 27
+Total de achados: 28
 - Identificados: A11Y-013, A11Y-024, A11Y-027
 - Em investigação: nenhum
 - Correções locais: A11Y-003, A11Y-004, A11Y-006, A11Y-011, A11Y-012, A11Y-023
 - Dependentes do redesign: A11Y-017, A11Y-018
-- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022
+- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022, A11Y-028
 - Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025, A11Y-026
 - Descartados com justificativa: nenhum
