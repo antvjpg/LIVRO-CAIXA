@@ -118,3 +118,10 @@ O proprietário alterou a classe de proveniência de **180 para 30 dias** (`RETE
 ## Executor no CLI (12/12/2026)
 
 `retention-github.cjs --apply` usa `createGithubArtifactsStorage` + `runBackupRetentionAsync`. Execução real: 40 artifacts avaliados, todos `preservado`, `ok=true`, nenhuma exclusão (a expiração nativa do GitHub já os remove). O modo padrão continua sendo a auditoria somente leitura.
+
+## Falha real do DELETE e recuperação (12/12/2026)
+
+- Alvo: `a11y-runtime-48896218016-1` (id `16581300197`), antigo e não referenciado.
+- DELETE com token inválido: **HTTP 401** (falha real do serviço); o artifact **permaneceu presente**.
+- Nova tentativa com token válido: **exclusão confirmada**; `verifyRemoval` final `false`.
+- Executado pelo próprio módulo `retention-github.cjs`.
