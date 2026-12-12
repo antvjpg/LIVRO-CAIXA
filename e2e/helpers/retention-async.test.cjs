@@ -362,8 +362,8 @@ test('C15-A02 LCK-07 quarentena órfã: lock válido preservado, expirado varrid
     return q;
   };
   try {
-    const valida = criarQuarentena('lock.stale-1-aaaa', AGORA + 60 * 60 * 1000);
-    const expirada = criarQuarentena('lock.release-2-bbbb', AGORA - 2 * 60 * 60 * 1000);
+    const valida = criarQuarentena('lock.stale-1-aaaaaaaa', AGORA + 60 * 60 * 1000);
+    const expirada = criarQuarentena('lock.release-2-bbbbbbbb', AGORA - 2 * 60 * 60 * 1000);
     const lock = createFileLock({ dir, ownerId: 'x', agora });
     assert.equal(lock.acquire().adquirido, true);
     assert.equal(fs.existsSync(valida), true, 'quarentena com lock válido nunca é apagada');

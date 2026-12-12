@@ -78,6 +78,9 @@ function donoValido(dono) {
 
 function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, agora = Date.now, ownerId = `${os.hostname()}:${process.pid}:${crypto.randomUUID()}` } = {}) {
   if (typeof dir !== 'string' || !dir) throw new Error('dir do lock é obrigatório');
+  for (const [nome, valor] of [['ttlMs', ttlMs], ['graceMs', graceMs]]) {
+    if (!Number.isSafeInteger(valor) || valor <= 0) throw new Error(`${nome} deve ser inteiro positivo seguro`);
+  }
   const ownerFile = path.join(dir, 'owner.json');
   let meuDono = null;
 
@@ -142,9 +145,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     } catch {
       return;
     }
-    const prefixo = `${path.basename(dir)}.`;
     for (const nome of entradas) {
-      if (!nome.startsWith(prefixo)) continue;
+      /* Padrão inequívoco: apenas quarentenas produzidas por este protocolo. */
+      if (!new RegExp(`^${path.basename(dir)}\\.(stale|release|renew)-\\d+-[0-9a-f]{8}$`).test(nome)) continue;
       const alvo = path.join(path.dirname(dir), nome);
       const dono = lerDonoDe(alvo);
       const mtime = mtimeDe(alvo);
