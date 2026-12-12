@@ -1,6 +1,6 @@
 # C15 — Operação, recuperação e requisitos de desbloqueio da retenção
 
-> **Estado vigente (12/12/2026): implementação corretiva R01–R04 concluída na branch e revisada tecnicamente, SEM PASS contratual.** Evolução do lock: `16f4bae8` (parcial) → `db64bb70` (LCK-01..06 provados; LCK-07 incompleto segundo revisão independente) → `d913b4a2` (LCK-07 resolvido com marcador de origem; `esperarArquivo()` com timeout). A revisão independente de `db64bb70` reconheceu LCK-01..06 e apontou LCK-07, a espera dos testes e a documentação; este documento registra a correção, não substitui o histórico anterior. A revisão independente e o aceite contratual permanecem pendentes. A conclusão da implementação não equivale ao encerramento da C15. Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
+> **Estado vigente (12/12/2026): implementação corretiva R01–R04 concluída na branch e revisada tecnicamente, SEM PASS contratual.** Evolução do lock: `16f4bae8` (parcial) → `db64bb70` (LCK-01..06 provados; LCK-07 incompleto segundo revisão independente) → `d913b4a2` (LCK-07 resolvido com marcador de origem; `esperarArquivo()` com timeout). → `bf52469b` (LCK-07 reaberto pela revisão: marcador vinculado à identidade do lock movido; `esperarArquivo()` detecta filho já encerrado). Avaliação vigente de LCK-07: **PARCIAL** (ver seção final). A revisão independente de `db64bb70` reconheceu LCK-01..06 e apontou LCK-07, a espera dos testes e a documentação; este documento registra a correção, não substitui o histórico anterior. A revisão independente e o aceite contratual permanecem pendentes. A conclusão da implementação não equivale ao encerramento da C15. Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
 
 ## 1. Estado atual
 
@@ -8,7 +8,7 @@
 - Auditoria real: listagem paginada completa; datas validadas; artifact sem dados temporais válidos nunca conta como conforme.
 - Exclusão: só é registrada como `removido` com `verifyRemoval` retornando ausência booleana (`false`); retorno `undefined`/`null`/texto/inteiro é falha.
 - Timeout: não repete DELETE; reconsulta o estado e marca `indeterminado` quando o artifact sumiu, ou falha quando continua presente.
-- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 31/31, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–07 com provas multiprocesso, varredura concorrente e cancelamento).
+- Testes: `retention.test.cjs` 34/34, `retention-async.test.cjs` 30/30, `retention-github.test.cjs` 13/13 (pós-R01–R04, R01/R02 v2, R01 v3, R02 v4, lock LCK-01–07 com provas multiprocesso, varredura concorrente e cancelamento).
 - Evidência JSON: `evidencias/retencao-2026-12-12.json` é fotografia histórica do commit `47d666ea` (workflowRun nulo, execução local); não representa o código atual e não é substituída artificialmente.
 
 ## 2. Política Q8 vigente
@@ -226,3 +226,42 @@ O proprietário alterou a classe de proveniência de **180 para 30 dias** (`RETE
 ## Decisão sobre o cron (12/12/2026)
 
 O proprietário determinou que o cron, documentado como **não executável nesta branch**, seja ignorado como bloqueio: é pendência operacional pós-merge e não impede o encerramento técnico da C15 na branch.
+
+
+## LCK-07 — correção da prova de identidade (12/12/2026)
+
+> Rodada corretiva após revisão independente de `df413bbf`. **Nenhum PASS contratual; C15 e B6 não concluídas.**
+
+### Identificação
+
+- SHA revisado (implementação): `d913b4a2` (`d913b4a297ea38da666ba4e57d618f92250fad3a`); documento: `df413bbf`.
+- Correção: `bf52469b`; SHA final publicado desta rodada: registrado ao final.
+- Arquivos: `e2e/helpers/retention-async.cjs`, `e2e/helpers/retention-async.test.cjs`.
+
+### Problema original (revisão independente)
+
+O marcador `.quarentena.json` era um JSON previsível (versão, ownerId, pid, hostname, instante) sem relação verificável com o `owner.json` da quarentena, e o teste de quarentena legítima fabricava manualmente o diretório, o `owner.json` e o próprio marcador antes de verificar a varredura. Prova circular: demonstrava que a rotina aceitava o formato, não que a origem era legítima.
+
+### Correção
+
+- O marcador agora registra a identidade exata da instância movida (`lock`: ownerId, criadoEm, atualizadoEm, expiraEm; `null` quando não havia dono válido) e é regravado após a renovação quando a identidade muda.
+- A varredura só remove quando o `owner.json` da quarentena é válido **e** confere exatamente com a identidade do marcador, além de dono expirado há mais de um TTL e (em `renew-`) diretório parado há mais de um TTL sem dono vivo.
+- `owner.json` ausente, corrompido ou divergente do marcador: preservado sempre.
+
+### Testes
+
+- **Legítima por execução real:** o filho do protocolo pausa na renovação, B ocupa o caminho original, a restauração falha e a quarentena órfã é preservada com marcador conferindo exatamente com o `owner.json` gravado pelo próprio protocolo; após expiração, TTL e `mtime` antigos, a varredura a remove. Lock válido de B permanece intacto.
+- **Adversariais:** marcador estruturalmente válido com `owner.json` ausente, corrompido ou de identidade divergente; marcador ausente, corrompido, com versão inválida, sem `lock`; nomes semelhantes/fora do padrão; `mtime` futuro; falha de restauração. Todos preservados.
+- **Regressão LCK-01..06:** sem regressão.
+
+### Limitação e decisão do proprietário
+
+Sem segredo compartilhado, o marcador prova **consistência entre os dois arquivos**, não **autenticidade contra fabricação deliberada**: uma pasta externa que forje `owner.json` e marcador coerentes entre si ainda seria removida quando expirada. Impedir isso exigiria um segredo (ex.: HMAC com chave local), o que amplia o escopo aprovado. **LCK-07 permanece PARCIAL até decisão humana** entre: (a) aceitar consistência como critério para o lock local de máquina única; ou (b) autorizar um segredo compartilhado para autenticar o marcador.
+
+### `esperarArquivo()`
+
+Resíduo corrigido: se o filho já encerrou antes da chamada, a espera falha imediatamente (sem aguardar o timeout). Testes cobrem sucesso, timeout, encerramento antecipado, filho já encerrado, arquivo simultâneo ao encerramento, sinal seguido de saída normal e ausência de listeners/timers residuais.
+
+### Testes locais
+
+`retention-async.test.cjs` **30/30** (três rodadas), `retention.test.cjs` **34/34**, `retention-github.test.cjs` **13/13**; `code:syntax` OK.
