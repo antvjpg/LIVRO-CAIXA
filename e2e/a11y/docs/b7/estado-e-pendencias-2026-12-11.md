@@ -60,5 +60,5 @@
 
 ## Regressão de timing na varredura axe (12/12/2026)
 
-- A remoção da espera fixa de 400 ms fez a run  (`83eba0b4`) acusar 1 violação transitória de contraste no dashboard. A espera foi restaurada como mitigação; a substituição por condição observável segue pendente (REV-21).
+- A remoção da espera fixa de 400 ms fez a run 48915114587 (`83eba0b4`) acusar 1 violação transitória de contraste no dashboard. A espera foi restaurada como mitigação; a substituição por condição observável segue pendente (REV-21).
 - A mesma run voltou a falhar no CRUD de Investimentos, já intermitente; causa não determinada.

@@ -45,3 +45,9 @@ O runtime no Termux é indisponível; nenhum cenário foi executado. O executor 
 - `e2e/livro-caixa/smoke/cancelamento-fisico.spec.js` cobre `CAN-02` (interrupção durante operação longa) e a ausência de continuação em segundo plano: fecha o contexto, exige que a operação seja interrompida e que um novo contexto funcione sem herdar estado.
 - `CAN-01`, `CAN-03`–`CAN-07` permanecem `NOT VERIFIED`.
 - Evidência depende de execução no CI; no Termux é `NOT RUN`.
+
+## Evidência de execução (12/12/2026)
+
+- Run `48916429014` (commit `ce65e699`): `cancelamento-fisico.spec.js` **aprovado** (490 ms) e `a11y-runtime.spec.js` multiaba **aprovado** (zero violações).
+- `CAN-02` passa a `VERIFICADO EM CI` com esta run; `CAN-01` e `CAN-03`–`CAN-07` permanecem `NOT VERIFIED`.
+- A run geral terminou em `failure` por testes do app fora do A11Y (Caixinhas, Metas, Categorias, Investimentos), intermitentes e não classificados aqui. Isso não converte os testes A11Y aprovados em reprovados, nem o contrário.
