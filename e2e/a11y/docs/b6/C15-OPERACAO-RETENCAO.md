@@ -125,3 +125,7 @@ O proprietário alterou a classe de proveniência de **180 para 30 dias** (`RETE
 - DELETE com token inválido: **HTTP 401** (falha real do serviço); o artifact **permaneceu presente**.
 - Nova tentativa com token válido: **exclusão confirmada**; `verifyRemoval` final `false`.
 - Executado pelo próprio módulo `retention-github.cjs`.
+
+## Decisão sobre o cron (12/12/2026)
+
+O proprietário determinou que o cron, documentado como **não executável nesta branch**, seja ignorado como bloqueio: é pendência operacional pós-merge e não impede o encerramento técnico da C15 na branch.
