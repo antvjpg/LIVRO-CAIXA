@@ -1,6 +1,6 @@
 # C15 — Operação, recuperação e requisitos de desbloqueio da retenção
 
-> **Estado vigente (12/12/2026): implementação corretiva R01–R04 concluída na branch e revisada tecnicamente, SEM PASS contratual.** Evolução do lock: `16f4bae8` (parcial) → `db64bb70` (LCK-01..06 provados; LCK-07 incompleto segundo revisão independente) → `d913b4a2` (LCK-07 resolvido com marcador de origem; `esperarArquivo()` com timeout). → `bf52469b` (LCK-07 reaberto pela revisão: marcador vinculado à identidade do lock movido; `esperarArquivo()` detecta filho já encerrado). Avaliação vigente de LCK-07: **PARCIAL** (ver seção final). A revisão independente de `db64bb70` reconheceu LCK-01..06 e apontou LCK-07, a espera dos testes e a documentação; este documento registra a correção, não substitui o histórico anterior. A revisão independente e o aceite contratual permanecem pendentes. A conclusão da implementação não equivale ao encerramento da C15. Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
+> **Estado vigente (12/12/2026): implementação corretiva R01–R04 concluída na branch e revisada tecnicamente, SEM PASS contratual.** Evolução do lock: `16f4bae8` (parcial) → `db64bb70` (LCK-01..06 provados; LCK-07 incompleto segundo revisão independente) → `d913b4a2` (LCK-07 resolvido com marcador de origem; `esperarArquivo()` com timeout). → `bf52469b` (LCK-07 reaberto pela revisão: marcador vinculado à identidade do lock movido; `esperarArquivo()` detecta filho já encerrado). Avaliação vigente de LCK-07: **ACEITO COM LIMITAÇÃO DOCUMENTADA** (decisão humana de 12/12/2026; a avaliação PARCIAL anterior fica preservada como histórica abaixo). A revisão independente de `db64bb70` reconheceu LCK-01..06 e apontou LCK-07, a espera dos testes e a documentação; este documento registra a correção, não substitui o histórico anterior. A revisão independente e o aceite contratual permanecem pendentes. A conclusão da implementação não equivale ao encerramento da C15. Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
 
 ## 1. Estado atual
 
@@ -266,3 +266,47 @@ Resíduo corrigido: se o filho já encerrou antes da chamada, a espera falha ime
 ### Testes locais
 
 `retention-async.test.cjs` **30/30** (três rodadas), `retention.test.cjs` **34/34**, `retention-github.test.cjs` **13/13**; `code:syntax` OK.
+
+
+## Consolidação LCK-01..07 e decisão humana sobre LCK-07 (12/12/2026)
+
+> Consolidação documental sobre `0e0e9023` (HEAD verificado igual ao remoto). **Nenhum PASS contratual; C15 e B6 não concluídas.**
+
+### Decisão humana LCK-07
+
+- **LCK-07: ACEITO COM LIMITAÇÃO DOCUMENTADA** (opção A, decisão do proprietário em 12/12/2026).
+- A consistência entre `.quarentena.json` e `owner.json` é a garantia adotada para o Lock local.
+- A solução protege contra colisões acidentais, inconsistências e adulterações parciais contempladas pelos testes.
+- **Não há garantia contra fabricação deliberada dos dois arquivos por outro processo com acesso de escrita ao diretório.**
+- A limitação é conhecida, explícita e aceita pelo proprietário; não é exigida autenticação criptográfica nem infraestrutura adicional para o escopo atual.
+- Qualquer ampliação futura dessa garantia depende de nova decisão humana.
+- Distinções preservadas: consistência dos dados ≠ identificação da quarentena ≠ proteção contra colisões acidentais ≠ resistência à fabricação deliberada.
+
+### Estado consolidado
+
+| Item | Estado | Evidência | Ressalva |
+| --- | --- | --- | --- |
+| LCK-01 | RESOLVIDO COM EVIDÊNCIA | recuperação concorrente multiprocesso (vencedor único) | — |
+| LCK-02 | RESOLVIDO COM EVIDÊNCIA | liberação tardia multiprocesso; substituto intacto | — |
+| LCK-03 | RESOLVIDO COM EVIDÊNCIA | parâmetros inválidos recusados; `donoValido` com inteiros seguros | — |
+| LCK-04 | RESOLVIDO COM EVIDÊNCIA | morte entre `mkdir` e `owner.json`; temporários órfãos limpos após TTL | cenários locais; não cobre todo filesystem |
+| LCK-05 | RESOLVIDO COM EVIDÊNCIA | ciclo de vida e processo morto recuperado após TTL | — |
+| LCK-06 | RESOLVIDO COM EVIDÊNCIA | renovação × substituição multiprocesso; varredura concorrente | durante a renovação o caminho pode ficar temporariamente livre; o executor respeita a falha de renovação e não inicia novas exclusões |
+| LCK-07 | ACEITO COM LIMITAÇÃO DOCUMENTADA | marcador vinculado à identidade do dono; quarentena legítima produzida pelo protocolo; adversariais preservados | sem garantia contra fabricação deliberada de par consistente (aceita pelo proprietário) |
+
+### `esperarArquivo()`
+
+Mantido o estado corrigido (`bf52469b`, preservado): filho já encerrado antes da chamada é detectado imediatamente, timeout e encerramento antecipado têm mensagens claras, a corrida arquivo×encerramento é coberta pela última checagem, e listeners/timers são sempre limpos (teste próprio).
+
+### Verificação desta consolidação
+
+- Execução local em `0e0e9023`: `retention-async` 30/30, `retention` 34/34, `retention-github` 13/13; `node --check` OK.
+- CI já registrada para este SHA: C.O.D.E. A11Y run `49039273714` (1ª tentativa cancelada por timeout do runner; reexecução success) e Retenção A11Y run `49039096857` em `7766b6dc` (mesmo código; o commit documental não dispara o workflow por filtro de `paths`).
+- Regressão: aquisição, dono, renovação, liberação, recuperação, proteção contra substituição, quarentena, restauração, exclusão, arquivos ausentes/corrompidos, concorrência e limpeza de temporários são cobertos pela suíte executada; R01–R04 não foram reabertos.
+
+### Pendências da C15/B6
+
+- **Técnicas:** nenhuma aberta na LCK. A C15 mantém pendências contratuais de evidência de execução contínua da política.
+- **Operacionais:** `cron` do `retention.yml` só roda em `main` após merge; conferir a primeira execução agendada; instabilidade do runner observada em um run (cancelamento por timeout, reexecutado com sucesso).
+- **Contratuais/documentais:** revisão independente desta consolidação; aceite humano; nenhum PASS contratual declarado.
+- **Humanas:** somente a avaliação final e o aceite do proprietário.
