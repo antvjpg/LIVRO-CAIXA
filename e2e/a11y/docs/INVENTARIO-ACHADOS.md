@@ -46,6 +46,8 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-023 | Espera fixa de 400 ms no spec autenticado | Melhoria | Baixa | Correção local |
 | A11Y-024 | Referência resumo→manifesto sem hash | Melhoria | Baixa | Identificado |
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
+| A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Aguardando decisão |
+| A11Y-027 | Workflow agendado novo não pode ser despachado antes da branch padrão | Lacuna | Baixa | Identificado |
 
 ## 4. Achados detalhados
 
@@ -533,6 +535,84 @@ Decisão do proprietário em `a048def3`: manter sem consumidor artificial.
 #### 4.11. Histórico
 11–12/12/2026.
 
+### A11Y-026 — Artifacts acima do limite Q8
+
+**Classificação:** Risco  **Prioridade:** Média  **Status:** Aguardando decisão
+
+#### 4.1. Descrição
+Dois artifacts `testes-evidencias` têm retenção configurada de 90 dias, acima do limite de 30 dias adotado para CI.
+
+#### 4.2. Evidência
+- Resultado observado: `total=38, acimaDoLimite=2` (ids 14923303998 e 14920318426, 90 dias), `expiradosPresentes=0`.
+- Procedimento: `GITHUB_TOKEN=$(gh auth token) node e2e/helpers/retention-github.cjs`.
+- Data: 12/12/2026.
+
+#### 4.3. Localização técnica
+- Arquivo: origem do artifact `testes-evidencias` (workflow não identificado).
+- Módulo: `e2e/helpers/retention-github.cjs`.
+
+#### 4.4. Comportamento esperado
+Retenção de CI ≤ 30 dias (Q8), salvo classe superior justificada.
+
+#### 4.5. Avaliação técnica
+**Correto:** a auditoria detecta o desvio. **Incorreto:** retenção configurada acima do limite. **Investigar:** qual workflow define 90 dias.
+
+#### 4.6. Impacto e risco
+Dados mantidos além do prazo; exposição prolongada.
+
+#### 4.7. Correção recomendada
+Ajustar `retention-days` na origem para ≤30; se houver cópia histórica, excluir somente após autorização. Preservar o auditor.
+
+#### 4.8. Dependências
+Decisão humana; identificação do workflow de origem.
+
+#### 4.9. Critérios de aceite
+Nova auditoria com `acimaDoLimite=0` e `conforme=true`, sem exclusão não autorizada.
+
+#### 4.10. Validação
+Não corrigido. Auditoria executada; relatório registrado.
+
+#### 4.11. Histórico
+12/12/2026: identificado por execução real.
+
+### A11Y-027 — Workflow agendado novo exige a branch padrão
+
+**Classificação:** Lacuna  **Prioridade:** Baixa  **Status:** Identificado
+
+#### 4.1. Descrição
+`gh workflow run retention.yml` falhou com HTTP 404 porque o workflow não existe na branch padrão; o `schedule` também só roda nela.
+
+#### 4.2. Evidência
+- Resultado observado: `HTTP 404: workflow retention.yml not found on the default branch`.
+- Data: 12/12/2026.
+
+#### 4.3. Localização técnica
+- Arquivo: `.github/workflows/retention.yml`.
+
+#### 4.4. Comportamento esperado
+Agendamento diário após a consolidação na branch padrão.
+
+#### 4.5. Avaliação técnica
+**Correto:** workflow criado e testado localmente. **Investigar:** operação após merge.
+
+#### 4.6. Impacto e risco
+Agendador não ativo antes do merge.
+
+#### 4.7. Correção recomendada
+Após merge em `main`, verificar execução agendada. Não criar workflow duplicado.
+
+#### 4.8. Dependências
+Merge na branch padrão.
+
+#### 4.9. Critérios de aceite
+Run agendada observada na branch padrão.
+
+#### 4.10. Validação
+Contorno: execução local contra a API real (ver A11Y-026).
+
+#### 4.11. Histórico
+12/12/2026.
+
 ## 5. Oportunidades de reutilização
 
 - `planBackupExpiry` já compartilhado entre executor síncrono e assíncrono (sem regra duplicada).
@@ -566,11 +646,11 @@ Reservado. Nenhuma consolidação pós-merge registrada até aqui.
 
 ## 9. Resumo final
 
-Total de achados: 25
-- Identificados: A11Y-013, A11Y-024
+Total de achados: 27
+- Identificados: A11Y-013, A11Y-024, A11Y-027
 - Em investigação: nenhum
 - Correções locais: A11Y-003, A11Y-004, A11Y-006, A11Y-011, A11Y-012, A11Y-023
 - Dependentes do redesign: A11Y-017, A11Y-018
-- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022
+- Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022, A11Y-026
 - Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025
 - Descartados com justificativa: nenhum

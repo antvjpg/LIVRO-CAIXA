@@ -59,3 +59,11 @@ Nada disso pode ser simulado. Sem esses itens, C15 continua `BLOQUEADA`.
 - [ ] Revisão independente e aceite humano do proprietário.
 
 Nenhum critério acima foi marcado. Nenhum `PASS` contratual.
+
+## Execução real da auditoria de artifacts (12/12/2026)
+
+- `retention-github.cjs` foi executado contra a API real do GitHub (token autenticado, sem impressão do token) no repositório `antvjpg/LIVRO-CAIXA`.
+- Resultado: **38 artifacts**; **2 acima do limite Q8 de CI (30 dias)**, ambos `testes-evidencias` com retenção configurada de **90 dias**; nenhum artifact expirado ainda presente.
+- Nada foi excluído: a exclusão é destrutiva e exige autorização explícita.
+- O workflow agendado `retention.yml` não pode ser despachado nem agendado antes de existir na branch padrão (`main`): o GitHub respondeu HTTP 404. Contorno aplicado: execução local contra a API real; o agendamento passa a valer após merge.
+- Pendente: ajustar a retenção dos artifacts na origem (90 → ≤30 dias) ou autorizar a exclusão; decidir quem opera e como as falhas são alertadas.
