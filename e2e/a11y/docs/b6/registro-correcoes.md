@@ -90,7 +90,7 @@ O primeiro grupo define as fronteiras de segurança que os demais precisam respe
 ## Incremento 08/12/2026 — Fase 3 (C13–C16) e retenção (Q8/Q9)
 
 - `B6-C16`: `publication-gate.cjs` passou a exigir reviewer independente (`role: reviewer`, parecer) e aprovador final (`role: owner`, decisão), com `reviewer.id ≠ owner.id`, revisão antes da decisão e trilha mínima (identidade/hash do artefato, classificação, propósito, destino, `contractVersion`/`schemaVersion`, `policyVersion`, validações, parecer, decisão, datas). Sem qualquer condição → negação.
-- `B6-C15`: `e2e/helpers/retention.cjs` implementa os prazos aprovados (bruto 7d, derivado 30d, publicado 90d, proveniência 180d, backup 30d), com planejador puro e executor idempotente/verificável; `global-teardown` aplica a retenção em `e2e/.artifacts` e `e2e/reports` (ignorando o estado operacional do cache) e registra `CLEANUP_WARNING` em falha.
+- `B6-C15` (estado de 11/12/2026; proveniência agora 30d): `e2e/helpers/retention.cjs` implementava (bruto 7d, derivado 30d, publicado 90d, proveniência 180d, backup 30d), com planejador puro e executor idempotente/verificável; `global-teardown` aplica a retenção em `e2e/.artifacts` e `e2e/reports` (ignorando o estado operacional do cache) e registra `CLEANUP_WARNING` em falha.
 - `B6-C08`/`B6-C10`: sem alteração nesta rodada; permanecem dependentes de runtime e do modelo de artefatos.
 - `B6-C13`: resolvido (CI executa a suíte A11Y).
 - Testes locais: 316 no total, todos passando. Runtime `NOT RUN`; nenhum PASS contratual.
@@ -498,18 +498,18 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 |---|---|---|---|
 | C03 | Manifesto em memória (símbolo não enumerável em `record.cjs`); `RECORD_FIELDS` fechado; nenhuma persistência. | Sim, por artefato separado. | Criar schema versionado + validador + gravador. Persistir como JSON separado no diretório da execução evita alterar o registro fechado. `versions.CHANGE_CLASSIFICATION.optional_field = additive` se um dia entrar no registro. |
 | C15 | `runDailyRetention` existe; sem agendador/storage reais. | Sim. | Nada a implementar sem infraestrutura. |
-| C07/C10 | Runtime grava em caminho escolhido pelo chamador (`--json-out`/`--md-out`); resumo axe do E2E é C5 e descartado; E2E publica só o relatório sanitizado. | Parcial. | Criar store por `runId` sob `e2e/.artifacts/a11y/<runId>/` (a retenção classifica como `DERIVADO-LOCAL`, 30d, se não houver subpasta `raw/` nem HTML/imagem). Referências cruzadas com SHA-256. Upload do diretório como artifact do GitHub não estava mapeado no vocabulário C07/C10. **Correção posterior (11/12/2026):** o proprietário autorizou o destino físico; o upload foi implementado em `7786bf2c` com caminho restrito ao diretório da execução, action pinada e retenção de 30 dias. Os 180 dias valem para a classe local `PROVENIENCIA`. |
+| C07/C10 | Runtime grava em caminho escolhido pelo chamador (`--json-out`/`--md-out`); resumo axe do E2E é C5 e descartado; E2E publica só o relatório sanitizado. | Parcial. | Criar store por `runId` sob `e2e/.artifacts/a11y/<runId>/` (a retenção classifica como `DERIVADO-LOCAL`, 30d, se não houver subpasta `raw/` nem HTML/imagem). Referências cruzadas com SHA-256. Upload do diretório como artifact do GitHub não estava mapeado no vocabulário C07/C10. **Correção posterior (11/12/2026):** o proprietário autorizou o destino físico; o upload foi implementado em `7786bf2c` com caminho restrito ao diretório da execução, action pinada e retenção de 30 dias. Os 180 dias valiam para a classe local `PROVENIENCIA` (hoje 30d, 12/12/2026). |
 | P07 | Usa `axe-core` diretamente; `@axe-core/playwright` não instalado. | Sim. | Nenhuma. |
 | Revisão/aceite | Pendentes. | Não aplicável a código. | Processo humano. |
 
 ### Compatibilidade de retenção
 
-`classeDoCaminho` (`retention.cjs`) classifica por subpasta: `raw/`, `bruto/`, `test-results/`, `playwright-report/`, `reports/html/`, ZIP/imagem/HTML → `BRUTO-PRIVADO` (7d); `backup/` → `BACKUP`; `publicado/` → `PUBLICAVEL-SANITIZADO`; `proveniencia/` → `PROVENIENCIA` (180d); demais → `DERIVADO-LOCAL` (30d). O diretório proposto (`a11y/<runId>/` com JSON) cai em `DERIVADO-LOCAL`. O manifesto só seria `PROVENIENCIA` se armazenado em subpasta `proveniencia/`; essa atribuição precisa de decisão.
+`classeDoCaminho` (`retention.cjs`) classifica por subpasta: `raw/`, `bruto/`, `test-results/`, `playwright-report/`, `reports/html/`, ZIP/imagem/HTML → `BRUTO-PRIVADO` (7d); `backup/` → `BACKUP`; `publicado/` → `PUBLICAVEL-SANITIZADO`; `proveniencia/` → `PROVENIENCIA` (180d na época; hoje 30d); demais → `DERIVADO-LOCAL` (30d). O diretório proposto (`a11y/<runId>/` com JSON) cai em `DERIVADO-LOCAL`. O manifesto só seria `PROVENIENCIA` se armazenado em subpasta `proveniencia/`; essa atribuição precisa de decisão.
 
 ### Itens aguardando confirmação (não implementar por suposição)
 
 1. O manifesto é artefato separado (proposta) ou campo opcional do registro B5?
-2. Retenção do manifesto: `DERIVADO-LOCAL` (30d) ou `PROVENIENCIA` (180d)?
+2. Retenção do manifesto (questão de 11/12/2026): `DERIVADO-LOCAL` (30d) ou `PROVENIENCIA` (então 180d; decidido 30d em 12/12/2026)?
 3. O diretório por execução deve ser enviado como artifact do GitHub no CI? Se sim, o destino físico precisa ser mapeado na matriz C07/C10.
 
 ## Aceite humano (11/12/2026)
@@ -552,7 +552,7 @@ Isso comprova a integração de `C09`/`C12` no caminho executado (não apenas em
 - **Testes:** `verify-run-artifacts.test.cjs` 5/5, incluindo terceiro arquivo não autorizado, ausência de um obrigatório e fronteira textual do workflow; A11Y **271/271**.
 - **Limite:** o teste unitário prova o verificador e a configuração; a execução real do passo é validada pelo CI.
 
-Evidência da correção: CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c584` aprovada; artifact `a11y-runtime-48909983566-1` baixado e inspecionado com exatamente `axe-summary.json` e `proveniencia/minimization-manifest.json`, nenhum arquivo adicional.
+Evidência da correção (HISTÓRICA — ver retificação de 12/12/2026 abaixo, a run falhou): CI `C.O.D.E. A11Y` run `48909983566` no commit `7193c584` aprovada; artifact `a11y-runtime-48909983566-1` baixado e inspecionado com exatamente `axe-summary.json` e `proveniencia/minimization-manifest.json`, nenhum arquivo adicional.
 
 ## Etapa 1 da consolidação B6/B7 (11/12/2026)
 
