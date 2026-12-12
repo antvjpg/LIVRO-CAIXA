@@ -130,22 +130,34 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
   );
 
   /* LCK-07: marcador de origem gravado DENTRO de cada quarentena no momento da
-     posse. Só uma quarentena com marcador válido pode ser varrida: nome
-     compatível, pid no nome ou mtime antigo nunca bastam. Gravado de forma
-     atômica (tmp+rename) antes de qualquer leitura do dono. */
+     posse. Registra a identidade exata da instância de lock movida; a varredura
+     só remove quando o owner.json da quarentena confere com o marcador e o dono
+     expirou. Nome compatível, pid no nome ou mtime antigo nunca bastam.
+     Limite honesto: sem segredo compartilhado, isso prova consistência entre os
+     dois arquivos, não autenticidade contra fabricação deliberada. */
   const MARCADOR = '.quarentena.json';
+  const identidadeDe = (dono) => (donoValido(dono)
+    ? Object.freeze({ ownerId: dono.ownerId, criadoEm: dono.criadoEm, atualizadoEm: dono.atualizadoEm, expiraEm: dono.expiraEm })
+    : null);
+  const identidadesIguais = (a, b) => Boolean(
+    a && b && a.ownerId === b.ownerId && a.criadoEm === b.criadoEm && a.atualizadoEm === b.atualizadoEm && a.expiraEm === b.expiraEm
+  );
   const lerMarcador = (d) => {
     try {
       const m = JSON.parse(fs.readFileSync(path.join(d, MARCADOR), 'utf8'));
-      const valido = m && m.v === 1 && typeof m.ownerId === 'string' && Number.isSafeInteger(m.pid) && typeof m.hostname === 'string' && Number.isFinite(m.criadoEm);
-      return valido ? m : null;
+      const campos = m && m.v === 1 && typeof m.ownerId === 'string' && Number.isSafeInteger(m.pid) && typeof m.hostname === 'string' && Number.isFinite(m.criadoEm) && 'lock' in m;
+      if (!campos) return null;
+      if (m.lock === null) return m;
+      const l = m.lock;
+      const lockValido = l && typeof l === 'object' && typeof l.ownerId === 'string' && Number.isSafeInteger(l.criadoEm) && Number.isSafeInteger(l.atualizadoEm) && Number.isSafeInteger(l.expiraEm);
+      return lockValido ? m : null;
     } catch {
       return null;
     }
   };
-  const escreverMarcador = (d) => {
+  const escreverMarcador = (d, dono) => {
     const tmp = path.join(d, `${MARCADOR}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`);
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, ownerId, pid: process.pid, hostname: os.hostname(), criadoEm: Date.now() }));
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, ownerId, pid: process.pid, hostname: os.hostname(), criadoEm: Date.now(), lock: identidadeDe(dono) }));
     fs.renameSync(tmp, path.join(d, MARCADOR));
   };
 
@@ -162,8 +174,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     } catch {
       return false;
     }
+    const dono = lerDonoDe(quarentena);
     try {
-      escreverMarcador(quarentena);
+      escreverMarcador(quarentena, dono);
     } catch {
       /* Sem marcador a quarentena nunca será varrida: devolve e preserva. */
       try {
@@ -173,7 +186,6 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       }
       return false;
     }
-    const dono = lerDonoDe(quarentena);
     /* LCK-01: gancho de teste na janela entre a posse e a conferência, também
        para a recuperação de instância expirada/sem dono. */
     gancho('antesDaConferencia', { quarentena, dono, esperado });
@@ -212,19 +224,16 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       if (marcador === null) continue;
       const dono = lerDonoDe(alvo);
       const mtime = mtimeDe(alvo);
+      /* LCK-07: o marcador precisa descrever exatamente o lock que está na
+         quarentena. Dono ausente, corrompido ou divergente = preserva. */
+      if (!donoValido(dono) || !identidadesIguais(marcador.lock, identidadeDe(dono))) continue;
       /* LCK-06: quarentena de renovação em andamento só é varrida quando o
          dono está expirado há mais de um TTL, o diretório está parado há mais
          de um TTL E o dono não está vivo (mesma máquina, pid ativo). Assim uma
          renovação pausada/escrevendo nunca perde a quarentena debaixo dela. */
       const emRenovacao = /^renew-/.test(nome.slice(base.length + 1));
-      const donoVivo = emRenovacao && donoValido(dono) && dono.hostname === os.hostname() && pidVivo(dono.pid);
-      /* Sem dono válido a origem é provada pelo marcador, mas a remoção exige
-         que o processo que a criou esteja morto e que o diretório esteja
-         parado há mais de um TTL. */
-      const processoMorto = marcador.hostname !== os.hostname() || !pidVivo(marcador.pid);
-      const expirada = donoValido(dono)
-        ? dono.expiraEm + ttlMs < agora() && (!emRenovacao || (!donoVivo && mtime !== null && agora() - mtime > ttlMs))
-        : processoMorto && mtime !== null && agora() - mtime > ttlMs;
+      const donoVivo = emRenovacao && dono.hostname === os.hostname() && pidVivo(dono.pid);
+      const expirada = dono.expiraEm + ttlMs < agora() && (!emRenovacao || (!donoVivo && mtime !== null && agora() - mtime > ttlMs));
       if (!expirada) continue;
       try {
         fs.rmSync(alvo, { recursive: true, force: true });
@@ -307,8 +316,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       meuDono = null;
       return false;
     }
+    const dono = lerDonoDe(quarentena);
     try {
-      escreverMarcador(quarentena);
+      escreverMarcador(quarentena, dono);
     } catch {
       try {
         fs.renameSync(quarentena, dir);
@@ -318,7 +328,6 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       meuDono = null;
       return false;
     }
-    const dono = lerDonoDe(quarentena);
     /* Gancho exclusivo de teste: permite provocar a disputa exata entre a
        leitura da identidade e a posse, sem atrasos arbitrários. Produção não
        passa `hooks` (e ganchos são ignorados fora do executor de testes). */
@@ -337,6 +346,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     try {
       /* LCK-06: se a quarentena sumir (varredura concorrente), falha sem lançar. */
       escreverDono(quarentena, novo);
+      /* LCK-07: o marcador acompanha a identidade renovada para continuar
+         conferindo com o owner.json da quarentena. */
+      escreverMarcador(quarentena, novo);
     } catch {
       meuDono = null;
       return false;
@@ -363,8 +375,9 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
     } catch {
       return false;
     }
+    const dono = lerDonoDe(quarentena);
     try {
-      escreverMarcador(quarentena);
+      escreverMarcador(quarentena, dono);
     } catch {
       try {
         fs.renameSync(quarentena, dir);
@@ -373,7 +386,6 @@ function createFileLock({ dir, ttlMs = LOCK_TTL_MS, graceMs = LOCK_GRACE_MS, ago
       }
       return false;
     }
-    const dono = lerDonoDe(quarentena);
     /* LCK-02: mesmo gancho de teste do LCK-06, agora na janela de liberação. */
     gancho('antesDaLiberacao', { quarentena, dono, esperado: atual });
     if (!mesmaIdentidade(dono, atual)) {
