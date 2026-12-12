@@ -235,7 +235,8 @@ O proprietário determinou que o cron, documentado como **não executável nesta
 ### Identificação
 
 - SHA revisado (implementação): `d913b4a2` (`d913b4a297ea38da666ba4e57d618f92250fad3a`); documento: `df413bbf`.
-- Correção: `bf52469b`; SHA final publicado desta rodada: registrado ao final.
+- Correção: `bf52469b`.
+- CI do tip `7766b6dc` (contém `bf52469b`): C.O.D.E. A11Y run `49039096780` (jobs “Runtime A11Y (axe + Chromium)” e “Contrato A11Y (Node, sem browser)”) e Retenção A11Y run `49039096857`; ambos **success**.
 - Arquivos: `e2e/helpers/retention-async.cjs`, `e2e/helpers/retention-async.test.cjs`.
 
 ### Problema original (revisão independente)
