@@ -1,6 +1,6 @@
 # C15 — Operação, recuperação e requisitos de desbloqueio da retenção
 
-> **Estado vigente (12/12/2026): C15 tecnicamente concluída na branch, SEM PASS contratual.** Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). A revisão independente continua pendente. O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
+> **Estado vigente (12/12/2026): implementação corretiva R01–R04 concluída na branch e revisada tecnicamente, SEM PASS contratual.** A revisão independente e o aceite contratual permanecem pendentes. A conclusão da implementação não equivale ao encerramento da C15. Auditoria real `conforme=true` (0 acima do limite, 0 expirados, 0 inválidos; última fotografia versionada: 46 artifacts em `47d666ea`), idempotência e falha/recuperação comprovadas no serviço real, workflow e alerta exercitados. O `cron` é pendência operacional pós-merge (decisão do proprietário). A revisão independente continua pendente. O histórico completo está na seção "Histórico (11–12/12/2026)" ao final; entradas marcadas como históricas não são estado vigente.
 
 ## 1. Estado atual
 
@@ -40,8 +40,9 @@
 
 ## 5. Testes automatizados
 
-- `retention.test.cjs` 32/32; `retention-async.test.cjs` 11/11; `retention-github.test.cjs` 12/12.
+- `retention.test.cjs` 34/34; `retention-async.test.cjs` 11/11; `retention-github.test.cjs` 12/12.
 - Helpers/relatórios completos: 74/74; A11Y: 281/281.
+- Agregado 57/57 (`node --test` nos três arquivos de retenção): é a contagem de testes do `node:test` (top-level), não de assertions. O 32/32 anterior é contagem histórica.
 
 ## 6. Correções desta revisão (12/12/2026)
 
@@ -52,8 +53,8 @@
 
 ## 6.1 Correções finais R01–R04 (12/12/2026, pós-`04240edd`)
 
-- **C15-R01:** a paginação reconcilia o `total_count` da API com os IDs únicos; página curta não encerra a consulta e contradições (total inconsistente, página vazia prematura, limite de páginas) falham.
-- **C15-R02:** data de origem inválida (`NaN`, `Infinity`, texto) não é mais tratada como ausência: o backup é preservado, marcado `alerta` e o executor sai `CLEANUP_WARNING`/`incomplete`. Nunca exclui por data inválida.
+- **C15-R01 (v3):** `total_count` é obrigatório em todas as páginas, inteiro não negativo; a reconciliação com os IDs únicos é por igualdade exata. Total ausente, inválido ou inconsistente entre páginas falha, e página curta não substitui a reconciliação.
+- **C15-R02 (v4):** datas de origem exigem inteiro seguro dentro do intervalo válido de `Date` (±8,64 × 10^15 ms), tanto para números quanto para strings decimais. Frações, valores extremos, strings gigantes, hex, expoente e espaços são inválidos; timestamps reais pré-1970 (ex.: `-1000`) permanecem válidos. Entrada inválida preserva o backup, gera alerta e `CLEANUP_WARNING`, com a mesma regra nos executores síncrono e assíncrono. Nunca exclui por data inválida.
 - **C15-R03:** semântica única entre os executores: `remove=false` só conta como removido se `verifyRemoval` posterior confirmar ausência; verificação inválida é falha nos dois.
 - **C15-R04:** o resultado do timeout distingue `requisicao: "indeterminada"`, `estadoFinal: "ausente"` e o motivo, sem esconder o timeout e sem repetir o DELETE.
 ## 7. Pendências técnicas
