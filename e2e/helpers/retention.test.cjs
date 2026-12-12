@@ -244,7 +244,8 @@ test('C15 storage externo é fail-closed', () => {
   assert.equal(storageExternoValido(null), false);
   assert.equal(storageExternoValido({ listBackups: () => [] }), false);
   assert.equal(storageExternoValido({ removeBackup: () => true }), false);
-  assert.equal(storageExternoValido({ listBackups: () => [], removeBackup: () => true }), true);
+  assert.equal(storageExternoValido({ listBackups: () => [], removeBackup: () => true }), false);
+  assert.equal(storageExternoValido({ listBackups: () => [], removeBackup: () => true, verifyRemoval: () => false }), true);
 });
 
 test('C15 executor diário aceita entradas inválidas sem virar sucesso', () => {
@@ -287,6 +288,7 @@ function storageExterno() {
       store.delete(item.caminho);
       return true;
     },
+    verifyRemoval: (item) => store.has(item.caminho),
   };
 }
 
@@ -361,7 +363,7 @@ test('C15 falha de listagem ou descarte externo vira failed', () => {
     const listagem = runDailyRetention({
       agora: AGORA,
       raizes: [raiz],
-      storage: { listBackups: () => { throw new Error('storage offline'); }, removeBackup: () => true },
+      storage: { listBackups: () => { throw new Error('storage offline'); }, removeBackup: () => true, verifyRemoval: () => false },
     });
     assert.equal(listagem.executionStatus, 'failed');
     assert.equal(listagem.cleanupState, 'CLEANUP_WARNING');
@@ -373,6 +375,7 @@ test('C15 falha de listagem ou descarte externo vira failed', () => {
       storage: {
         listBackups: () => [{ caminho: 'backup-expirado', origemExpiradaEm: AGORA - 31 * DIA_MS }],
         removeBackup: () => false,
+        verifyRemoval: () => false,
       },
     });
     assert.equal(descarte.executionStatus, 'failed');
@@ -444,7 +447,7 @@ test('C15-A5 e A6 contrato de rejected é uniforme e erro sem message é legíve
     const r = runDailyRetention({
       agora: AGORA,
       raizes: [raiz],
-      storage: { listBackups: () => { throw 'falha sem message'; }, removeBackup: () => true },
+      storage: { listBackups: () => { throw 'falha sem message'; }, removeBackup: () => true, verifyRemoval: () => false },
     });
     assert.equal(r.executionStatus, 'failed');
     assert.equal(r.warnings.some((w) => w.includes('falha sem message')), true);
@@ -460,7 +463,7 @@ test('C15-A6 erro undefined não produz a string undefined', () => {
     const r = runDailyRetention({
       agora: AGORA,
       raizes: [raiz],
-      storage: { listBackups: () => { throw undefined; }, removeBackup: () => true },
+      storage: { listBackups: () => { throw undefined; }, removeBackup: () => true, verifyRemoval: () => false },
     });
     assert.equal(r.executionStatus, 'failed');
     assert.equal(r.warnings.some((w) => w.includes('erro sem mensagem')), true);
@@ -476,4 +479,29 @@ test('C15 origem com expiração futura mantém backup disponível', () => {
   assert.equal(plano[0].disponivel, true);
   assert.equal(plano[0].expirar, false);
   assert.equal(plano[0].expiraEm, futuro + RETENCAO_MS.BACKUP);
+});
+
+test('C15 exclusão não confirmada pelo storage externo vira CLEANUP_WARNING', () => {
+  const { raiz } = prepararRaizDiaria();
+  try {
+    for (const [verifyRemoval, motivo] of [
+      [() => true, /não verificada/],
+      [() => { throw new Error('offline'); }, /offline/],
+    ]) {
+      const r = runDailyRetention({
+        agora: AGORA,
+        raizes: [raiz],
+        storage: {
+          listBackups: () => [{ caminho: 'backup-expirado', origemExpiradaEm: AGORA - 31 * DIA_MS }],
+          removeBackup: () => true,
+          verifyRemoval,
+        },
+      });
+      assert.equal(r.executionStatus, 'failed');
+      assert.equal(r.backupRetention.state, 'CLEANUP_WARNING');
+      assert.match(r.backupRetention.falhas[0].erro, motivo);
+    }
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
 });

@@ -180,7 +180,8 @@ function storageExternoValido(storage) {
   return Boolean(
     storage &&
     typeof storage.listBackups === 'function' &&
-    typeof storage.removeBackup === 'function'
+    typeof storage.removeBackup === 'function' &&
+    typeof storage.verifyRemoval === 'function'
   );
 }
 
@@ -292,6 +293,32 @@ function runDailyRetention({
     }
     if (!storageFalhou) {
       backupRetention = applyBackupRetention(backups, { agora, dryRun, remove: storage.removeBackup });
+      /* Exclusão solicitada não é exclusão comprovada: confirma no storage.
+         O executor é síncrono; um storage assíncrono exigirá mudança própria. */
+      if (!dryRun && backupRetention.resultados.some((item) => item.resultado === 'removido')) {
+        const resultados = [...backupRetention.resultados];
+        const falhas = [...backupRetention.falhas];
+        for (let i = 0; i < resultados.length; i += 1) {
+          if (resultados[i].resultado !== 'removido') continue;
+          let motivo = null;
+          try {
+            if (storage.verifyRemoval({ caminho: resultados[i].caminho }) === true) motivo = 'exclusão não verificada';
+          } catch (error) {
+            motivo = `verificação falhou: ${mensagemErro(error)}`;
+          }
+          if (motivo) {
+            const falha = Object.freeze({ caminho: resultados[i].caminho, resultado: 'falha', erro: motivo });
+            resultados[i] = falha;
+            falhas.push(falha);
+          }
+        }
+        backupRetention = Object.freeze({
+          ok: falhas.length === 0,
+          state: falhas.length ? 'CLEANUP_WARNING' : 'COMPLETO',
+          resultados: Object.freeze(resultados),
+          falhas: Object.freeze(falhas),
+        });
+      }
       if (!backupRetention.ok) {
         falhas += backupRetention.falhas.length;
         avisos.push('backup: falhas no descarte');

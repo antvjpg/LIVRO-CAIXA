@@ -17,8 +17,8 @@
 
 - `e2e/helpers/retention.cjs`: classificação por caminho, prazos, limites por artefato/agregado, planejador puro, exclusão verificada e idempotente, `applyBackupRetention`, `filterRestorable`, `utcDay`, `storageExternoValido` e `runDailyRetention`.
 - `e2e/helpers/global-teardown.cjs`: aplica a retenção local ao fim de cada execução e registra `CLEANUP_WARNING` em falha.
-- Interface de storage externo: `{ listBackups(), removeBackup() }` injetada; ausência ou interface parcial falha fechado.
-- Testes locais com storage controlado: `retention.test.cjs` (28/28).
+- Interface de storage externo: `{ listBackups(), removeBackup(), verifyRemoval() }` injetada; ausência ou interface parcial falha fechado. Exclusão solicitada só conta como removida após `verifyRemoval()` confirmar que o item não existe mais; executor síncrono (um storage assíncrono exigirá mudança própria).
+- Testes locais com storage controlado: `retention.test.cjs` (29/29), incluindo exclusão não confirmada e falha de verificação.
 
 ## 3. O que falta para concluir (dependente de infraestrutura real)
 
