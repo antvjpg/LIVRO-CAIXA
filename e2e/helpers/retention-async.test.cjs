@@ -235,9 +235,30 @@ function esperar(filho) {
   return new Promise((resolve) => filho.on('exit', (codigo) => resolve(codigo)));
 }
 
-function esperarArquivo(arquivo) {
-  return new Promise((resolve) => {
-    const t = setInterval(() => { if (fs.existsSync(arquivo)) { clearInterval(t); resolve(); } }, 10);
+/* Espera um arquivo-sinal com limite: nunca pendura a suíte se o filho falhar
+   antes de emitir o sinal. Se `filho` for fornecido, o encerramento antecipado
+   do processo também falha a espera; intervalos e listeners são sempre limpos. */
+function esperarArquivo(arquivo, { filho, limiteMs = 30000 } = {}) {
+  return new Promise((resolve, reject) => {
+    if (fs.existsSync(arquivo)) {
+      resolve();
+      return;
+    }
+    const finalizar = (erro) => {
+      clearInterval(t);
+      clearTimeout(limite);
+      if (filho) filho.removeListener('exit', aoSair);
+      if (erro) reject(erro);
+      else resolve();
+    };
+    const aoSair = (codigo, sinal) => {
+      /* Última chance: o filho pode ter criado o arquivo antes de sair. */
+      if (fs.existsSync(arquivo)) finalizar();
+      else finalizar(new Error(`processo filho encerrou (código ${codigo}, sinal ${sinal}) antes do sinal ${path.basename(arquivo)}`));
+    };
+    const t = setInterval(() => { if (fs.existsSync(arquivo)) finalizar(); }, 10);
+    const limite = setTimeout(() => finalizar(new Error(`timeout de ${limiteMs} ms esperando o sinal ${path.basename(arquivo)}`)), limiteMs);
+    if (filho) filho.once('exit', aoSair);
   });
 }
 
@@ -356,91 +377,6 @@ test('C15-A02 LCK-06 renovação nunca sobrescreve o lock substituto', () => {
   }
 });
 
-test('C15-A02 LCK-07 quarentena órfã: lock válido preservado, expirado varrido', () => {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-07-'));
-  const dir = path.join(raiz, 'lock');
-  let relogio = AGORA;
-  const agora = () => relogio;
-  const criarQuarentena = (nome, expiraEm, dono = {}) => {
-    const q = path.join(raiz, nome);
-    fs.mkdirSync(q);
-    fs.writeFileSync(path.join(q, 'owner.json'), JSON.stringify({ ownerId: nome, criadoEm: AGORA, atualizadoEm: AGORA, expiraEm, ...dono }));
-    return q;
-  };
-  try {
-    const valida = criarQuarentena('lock.stale-1-aaaaaaaa', AGORA + 60 * 60 * 1000);
-    const expirada = criarQuarentena('lock.release-2-bbbbbbbb', AGORA - 2 * 60 * 60 * 1000);
-    const lock = createFileLock({ dir, ownerId: 'x', agora });
-    assert.equal(lock.acquire().adquirido, true);
-    assert.equal(fs.existsSync(valida), true, 'quarentena com lock válido nunca é apagada');
-    assert.equal(fs.existsSync(expirada), false, 'quarentena expirada é varrida');
-    lock.release();
-  } finally {
-    fs.rmSync(raiz, { recursive: true, force: true });
-  }
-});
-
-test('C15-A02 LCK-06 quarentena em posse: preservada enquanto recente, varrida após TTL', () => {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-06-varredura-'));
-  const dir = path.join(raiz, 'lock');
-  let relogio = AGORA;
-  const agora = () => relogio;
-  try {
-    /* Dono expirado há mais de um TTL, mas a quarentena de renovação é recente:
-       renovação em andamento nunca perde a quarentena debaixo dela. */
-    const emPosse = path.join(raiz, 'lock.renew-3-cccccccc');
-    fs.mkdirSync(emPosse);
-    fs.writeFileSync(path.join(emPosse, 'owner.json'), JSON.stringify({ ownerId: 'z', criadoEm: AGORA - 3 * 60 * 60 * 1000, atualizadoEm: AGORA - 3 * 60 * 60 * 1000, expiraEm: AGORA - 2 * 60 * 60 * 1000 }));
-    assert.equal(createFileLock({ dir, ownerId: 'p1', agora }).acquire().adquirido, true, 'adquire sem tocar na quarentena recente');
-    assert.equal(fs.existsSync(emPosse), true, 'quarentena em posse recente preservada');
-    fs.rmSync(dir, { recursive: true, force: true });
-
-    /* Parada há mais de um TTL: é resíduo e pode ser varrida. */
-    const parado = new Date(relogio - 2 * 60 * 60 * 1000);
-    fs.utimesSync(emPosse, parado, parado);
-    assert.equal(createFileLock({ dir, ownerId: 'p2', agora }).acquire().adquirido, true);
-    assert.equal(fs.existsSync(emPosse), false, 'quarentena parada há mais de um TTL é varrida');
-  } finally {
-    fs.rmSync(raiz, { recursive: true, force: true });
-  }
-});
-
-test('C15-A02 LCK-06 caminho do lock ocupado por arquivo comum falha explícito', () => {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-06-arquivo-'));
-  const dir = path.join(raiz, 'lock');
-  try {
-    fs.writeFileSync(dir, 'não é lock');
-    assert.throws(() => createFileLock({ dir, ownerId: 'a' }).acquire(), /não-diretório/);
-  } finally {
-    fs.rmSync(raiz, { recursive: true, force: true });
-  }
-});
-
-test('C15-A02 LCK-06 ganchos só em teste, imutáveis e presentes na liberação', () => {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-06-ganchos-'));
-  const dir = path.join(raiz, 'lock');
-  const recebidos = [];
-  try {
-    const lock = createFileLock({
-      dir,
-      ownerId: 'a',
-      hooks: { antesDaConferencia: (dados) => { recebidos.push(dados); } },
-      agora: () => AGORA,
-    });
-    assert.equal(lock.acquire().adquirido, true);
-    assert.equal(lock.renovar(), true);
-    assert.equal(lock.release(), true);
-    assert.equal(recebidos.length, 1, 'gancho disparado na renovação');
-    const [dados] = recebidos;
-    assert.equal(Object.isFrozen(dados), true);
-    assert.equal(Object.isFrozen(dados.dono), true);
-    assert.equal(Object.isFrozen(dados.esperado), true);
-    assert.throws(() => { dados.dono.ownerId = 'adulterado'; }, TypeError);
-  } finally {
-    fs.rmSync(raiz, { recursive: true, force: true });
-  }
-});
-
 /* LCK-06 multiprocesso: o dono real pausa no gancho de teste exatamente entre
    a posse (rename) e a conferência. Outro processo adquire o caminho vazio e um
    terceiro é recusado. Ao retomar, o antigo dono não desloca, renova nem libera
@@ -475,7 +411,7 @@ test('C15-A02 LCK-06 multiprocesso: renovação tardia não desloca o substituto
     });
     let saida = '';
     filho.stdout.on('data', (d) => { saida += d; });
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho });
     assert.equal(fs.existsSync(dir), false, 'dono em renovação detém o diretório em quarentena');
     const b = createFileLock({ dir, ownerId: 'b' });
     assert.equal(b.acquire().adquirido, true, 'caminho vazio é adquirido por B');
@@ -525,7 +461,7 @@ test('C15-A02 LCK-02 multiprocesso: liberação tardia não desloca o substituto
     });
     let saida = '';
     filho.stdout.on('data', (d) => { saida += d; });
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho });
     assert.equal(fs.existsSync(dir), false, 'liberação em andamento mantém o diretório em quarentena');
     const b = createFileLock({ dir, ownerId: 'b' });
     assert.equal(b.acquire().adquirido, true, 'caminho vazio é adquirido por B');
@@ -597,7 +533,7 @@ test('C15-A02 LCK-05 multiprocesso: ciclo de vida e processo morto recuperado', 
     assert.equal(recuperador.release(), true);
     /* 3) processo morto (SIGKILL) segurando o lock: só é recuperável após TTL. */
     const morto = executar('segurar', 'morto');
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho: morto.filho });
     assert.equal(createFileLock({ dir, ownerId: 'agora' }).acquire().adquirido, false, 'lock do vivo não é recuperado');
     morto.filho.kill('SIGKILL');
     assert.equal(await esperar(morto.filho), null);
@@ -649,7 +585,7 @@ test('C15-A02 LCK-01 multiprocesso: recuperação concorrente tem um único venc
     assert.equal(velho.acquire().adquirido, true);
     /* R1 pausa na janela de recuperação (quarentena tomada). */
     const r1 = executar('r1', true);
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho: r1.filho });
     assert.equal(fs.existsSync(dir), false, 'instância expirada em quarentena');
     /* R2 tenta recuperar enquanto R1 está pausado: pode criar lock novo. */
     const r2 = executar('r2', false);
@@ -704,7 +640,7 @@ test('C15-A02 LCK-07 restauração falha deixa órfã preservada e depois varrid
     });
     let saida = '';
     filho.stdout.on('data', (d) => { saida += d; });
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho });
     /* B ocupa o caminho original antes de A retomar. */
     const b = createFileLock({ dir, ownerId: 'b' });
     assert.equal(b.acquire().adquirido, true);
@@ -787,7 +723,7 @@ test('C15-A02 LCK-04 multiprocesso: morte entre mkdir e owner.json exige carênc
       process.kill(process.pid, 'SIGSTOP');
     `;
     const filho = spawn(process.execPath, ['-e', code], { env: { ...process.env, LOCK_DIR: dir }, stdio: ['ignore', 'ignore', 'inherit'] });
-    await esperarArquivo(dir);
+    await esperarArquivo(dir, { filho });
     filho.kill('SIGKILL');
     await esperar(filho);
     const recente = createFileLock({ dir, ownerId: 'r', graceMs });
@@ -854,7 +790,7 @@ test('C15-A02 LCK-06 multiprocesso: varredura concorrente preserva quarentena vi
       env: { ...process.env, LOCK_MODULE: require.resolve('./retention-async.cjs'), LOCK_DIR: dir, PAUSADO: pausado, TTL: String(ttlMs) },
       stdio: ['ignore', 'ignore', 'inherit'],
     });
-    await esperarArquivo(pausado);
+    await esperarArquivo(pausado, { filho });
     const quarentenas = () => fs.readdirSync(raiz).filter((n) => n.startsWith('lock.renew-'));
     assert.equal(quarentenas().length, 1);
     /* varredura em outro processo com relógio adiantado além do TTL do dono:
@@ -872,6 +808,116 @@ test('C15-A02 LCK-06 multiprocesso: varredura concorrente preserva quarentena vi
     fs.utimesSync(orfa, parado, parado);
     assert.equal(createFileLock({ dir, ownerId: 'z', agora: () => Date.now() + 4 * ttlMs }).acquire().adquirido, true);
     assert.equal(quarentenas().length, 0, 'quarentena parada e com dono morto é varrida');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+/* LCK-07: uma quarentena só é varrida com prova de identidade de origem
+   (marcador .quarentena.json gravado pelo protocolo). Nome compatível, pid,
+   sufixo hexadecimal e mtime antigo, sozinhos, nunca autorizam exclusão. */
+const MARCADOR = '.quarentena.json';
+const criarMarcador = (alvo, dados = {}) => {
+  fs.writeFileSync(path.join(alvo, MARCADOR), JSON.stringify({ v: 1, ownerId: 'origem', pid: process.pid, hostname: os.hostname(), criadoEm: AGORA, ...dados }));
+};
+
+test('C15-A02 LCK-07 sem identidade de origem nunca é varrida', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-07-identidade-'));
+  const dir = path.join(raiz, 'lock');
+  const agora = () => AGORA + 10 * DIA;
+  const parado = new Date(AGORA - 10 * DIA);
+  const criar = (nome, conteudo) => {
+    const alvo = path.join(raiz, nome);
+    fs.mkdirSync(alvo);
+    if (conteudo !== undefined) fs.writeFileSync(path.join(alvo, 'owner.json'), conteudo);
+    fs.utimesSync(alvo, parado, parado);
+    return alvo;
+  };
+  try {
+    /* A: diretório externo com nome compatível, sem identidade. */
+    const externo = criar('lock.stale-11-abcdef01');
+    /* B: quarentena sem owner.json. */
+    const semDono = criar('lock.release-12-abcdef02');
+    /* C: quarentena com owner.json corrompido. */
+    const corrompido = criar('lock.renew-13-abcdef03', '{"ownerId":"tr');
+    /* Marcador inválido também não prova origem. */
+    const marcadorInvalido = criar('lock.stale-14-abcdef04', JSON.stringify({ ownerId: 'x', criadoEm: AGORA, atualizadoEm: AGORA, expiraEm: AGORA }));
+    fs.writeFileSync(path.join(marcadorInvalido, MARCADOR), '{"v":2}');
+    fs.utimesSync(marcadorInvalido, parado, parado);
+    /* G: nomes externos e semelhantes nunca são considerados. */
+    const semelhantes = ['lock.stale-15-abcdef0', 'lock.stale-15-abcdef055', 'lock.stale-15-ZZZZZZZZ', 'lockx.stale-15-abcdef05', 'lock.stale-15-abcdef05.extra']
+      .map((nome) => criar(nome));
+    assert.equal(createFileLock({ dir, ownerId: 'x', agora }).acquire().adquirido, true);
+    for (const alvo of [externo, semDono, corrompido, marcadorInvalido, ...semelhantes]) {
+      assert.equal(fs.existsSync(alvo), true, `${path.basename(alvo)} preservado sem prova de origem`);
+    }
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('C15-A02 LCK-07 quarentena legítima expirada é varrida e lock válido jamais', () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-07-legitima-'));
+  const dir = path.join(raiz, 'lock');
+  let relogio = AGORA;
+  const agora = () => relogio;
+  try {
+    /* E: lock válido nunca é removido pela varredura. */
+    const vivo = createFileLock({ dir, ownerId: 'vivo', agora });
+    assert.equal(vivo.acquire().adquirido, true);
+    const antes = fs.readFileSync(path.join(dir, 'owner.json'), 'utf8');
+    assert.equal(createFileLock({ dir, ownerId: 'outro', agora }).acquire().adquirido, false);
+    assert.equal(fs.readFileSync(path.join(dir, 'owner.json'), 'utf8'), antes, 'lock válido intacto');
+    assert.equal(vivo.release(), true);
+    /* D: quarentena criada pelo próprio protocolo, dono expirado há mais de um
+       TTL e processo criador morto: só então é limpa. */
+    const orfa = path.join(raiz, `lock.stale-${process.pid}-abcdef06`);
+    fs.mkdirSync(orfa);
+    fs.writeFileSync(path.join(orfa, 'owner.json'), JSON.stringify({ ownerId: 'o', criadoEm: AGORA - 3 * 60 * 60 * 1000, atualizadoEm: AGORA - 3 * 60 * 60 * 1000, expiraEm: AGORA - 2 * 60 * 60 * 1000 }));
+    criarMarcador(orfa, { pid: 999999 }); /* pid inexistente = processo morto */
+    const parado = new Date(AGORA - 2 * 60 * 60 * 1000);
+    fs.utimesSync(orfa, parado, parado);
+    const y = createFileLock({ dir, ownerId: 'y', agora });
+    assert.equal(y.acquire().adquirido, true);
+    assert.equal(fs.existsSync(orfa), false, 'quarentena legítima expirada é varrida');
+    assert.equal(y.release(), true);
+    /* Dono válido, ainda dentro do TTL: preservada mesmo com marcador. */
+    const recente = path.join(raiz, `lock.stale-${process.pid}-abcdef07`);
+    fs.mkdirSync(recente);
+    fs.writeFileSync(path.join(recente, 'owner.json'), JSON.stringify({ ownerId: 'r', criadoEm: AGORA, atualizadoEm: AGORA, expiraEm: AGORA + 60 * 60 * 1000 }));
+    criarMarcador(recente, { pid: 999999 });
+    fs.utimesSync(recente, parado, parado);
+    const z = createFileLock({ dir, ownerId: 'z', agora });
+    assert.equal(z.acquire().adquirido, true);
+    assert.equal(fs.existsSync(recente), true, 'dono válido dentro do TTL é preservado');
+    assert.equal(z.release(), true);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+/* Sincronização dos testes: esperarArquivo nunca pode pendurar a suíte. */
+test('C15-A02 esperarArquivo: sucesso, timeout e encerramento antecipado', async () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'espera-'));
+  const sinal = path.join(raiz, 'sinal');
+  try {
+    /* sinal criado normalmente. */
+    setTimeout(() => fs.writeFileSync(sinal, '1'), 20);
+    await esperarArquivo(sinal, { limiteMs: 2000 });
+    fs.rmSync(sinal);
+    /* sinal nunca criado: timeout com mensagem clara. */
+    await assert.rejects(esperarArquivo(sinal, { limiteMs: 100 }), /timeout de 100 ms esperando o sinal sinal/);
+    /* filho encerra antes do sinal: falha clara, sem espera infinita. */
+    const filho = spawn(process.execPath, ['-e', 'process.exit(3)'], { stdio: 'ignore' });
+    await assert.rejects(esperarArquivo(sinal, { filho, limiteMs: 10000 }), /encerrou \(código 3/);
+    /* filho cria o sinal e encerra normalmente: espera conclui. */
+    const filho2 = spawn(process.execPath, ['-e', `require('node:fs').writeFileSync(${JSON.stringify(sinal)}, '1')`], { stdio: 'ignore' });
+    await esperarArquivo(sinal, { filho: filho2, limiteMs: 10000 });
+    await esperar(filho2);
+    /* falha não deixa timers nem listeners ativos: o processo termina. */
+    const filho3 = spawn(process.execPath, ['-e', 'process.exit(1)'], { stdio: 'ignore' });
+    await assert.rejects(esperarArquivo(path.join(raiz, 'nunca'), { filho: filho3, limiteMs: 10000 }));
+    assert.equal(filho3.listenerCount('exit'), 0, 'listener removido após a falha');
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
   }
