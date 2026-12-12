@@ -3,6 +3,11 @@ name: Retenção A11Y (artifacts)
 # Auditoria diária dos artifacts do GitHub contra o limite Q8 de CI (30 dias).
 # Não apaga nada: exclusão é operação destrutiva e exige autorização explícita.
 on:
+  push:
+    paths:
+      - 'e2e/helpers/retention-github.cjs'
+      - 'e2e/helpers/retention-github.test.cjs'
+      - '.github/workflows/retention.yml'
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
