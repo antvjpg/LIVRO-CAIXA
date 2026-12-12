@@ -7,6 +7,10 @@ on:
     paths:
       - 'e2e/helpers/retention-github.cjs'
       - 'e2e/helpers/retention-github.test.cjs'
+      - 'e2e/helpers/retention.cjs'
+      - 'e2e/helpers/retention.test.cjs'
+      - 'e2e/helpers/retention-async.cjs'
+      - 'e2e/helpers/retention-async.test.cjs'
       - '.github/workflows/retention.yml'
   schedule:
     - cron: '17 4 * * *'
