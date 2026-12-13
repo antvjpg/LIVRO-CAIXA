@@ -167,3 +167,21 @@ test('F07: validade acima de 30 dias exige justificativa registrada', () => {
   assert.equal(exLonga.validityDays, 31);
   assert.equal(exLonga.validityJustification, 'necessidade operacional documentada');
 });
+
+test('F07: substituto do approver só aprova se predesignado e independente', () => {
+  const base = exceptionBase({ substituteApprover: 'dora' });
+  const ex = requestException(base);
+  assert.equal(ex.substituteApprover, 'dora');
+  const reviewed = registerReview(ex, { reviewer: 'bia', decision: 'approved', at: new Date(Date.parse(AT) + 1000).toISOString() });
+  const aprovada = decideException(reviewed, {
+    decision: 'approved', actor: 'dora', at: new Date(Date.parse(AT) + 2000).toISOString(), evidenceRef: 'ev:2',
+  });
+  assert.equal(aprovada.status, 'approved');
+
+  assert.throws(() => requestException(exceptionBase({ substituteApprover: 'ana' })), (e) => e.code === 'substitute_not_independent');
+  const semSubstituto = requestException(exceptionBase());
+  const revisada = registerReview(semSubstituto, { reviewer: 'bia', decision: 'approved', at: new Date(Date.parse(AT) + 1000).toISOString() });
+  assert.throws(() => decideException(revisada, {
+    decision: 'approved', actor: 'dora', at: new Date(Date.parse(AT) + 2000).toISOString(), evidenceRef: 'ev:3',
+  }), (e) => e.code === 'not_approver');
+});

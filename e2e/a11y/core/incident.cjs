@@ -96,7 +96,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function requestException({
   id, requester, reviewer, approver, justification, scope, purpose, destination,
-  classification, expiresAt, evidenceRef, rollbackPlan, validityJustification, agora = Date.now(),
+  classification, expiresAt, evidenceRef, rollbackPlan, validityJustification, substituteApprover = null, agora = Date.now(),
 } = {}) {
   nonEmpty(id, 'id');
   nonEmpty(requester, 'requester');
@@ -110,6 +110,13 @@ function requestException({
   nonEmpty(rollbackPlan, 'rollbackPlan');
   instant(expiresAt, 'expiresAt');
   if (new Set([requester, reviewer, approver]).size !== 3) throw new IncidentError('roles_not_independent', 'requester, reviewer and approver must be distinct');
+  /* Q12 decisão 4: substituto só vale se predesignado e independente dos demais papéis. */
+  if (substituteApprover !== null) {
+    nonEmpty(substituteApprover, 'substituteApprover');
+    if (new Set([requester, reviewer, approver, substituteApprover]).size !== 4) {
+      throw new IncidentError('substitute_not_independent', 'substitute approver must be distinct from the other roles');
+    }
+  }
   if (EXCEPTION_DENIED_CLASSES.has(classification)) throw new IncidentError('exception_class_denied', 'exception never allows C4/C5');
   if (Date.parse(expiresAt) <= Number(agora)) throw new IncidentError('exception_expired', 'exception is already expired');
   const validityMs = Date.parse(expiresAt) - Number(agora);
@@ -132,6 +139,7 @@ function requestException({
     expiresAt,
     validityDays,
     validityJustification: hasValidityJustification ? validityJustification : null,
+    substituteApprover,
     evidenceRef,
     rollbackPlan,
     review: null,
@@ -167,7 +175,9 @@ function decideException(exception, { decision, actor, at, reason, rule, evidenc
   nonEmpty(actor, 'actor');
   instant(at, 'at');
   if (decision === 'approved') {
-    if (actor !== exception.approver) throw new IncidentError('not_approver', 'only the designated approver can approve');
+    if (actor !== exception.approver && !(exception.substituteApprover && actor === exception.substituteApprover)) {
+      throw new IncidentError('not_approver', 'only the designated approver or a predesignated independent substitute can approve');
+    }
     /* Revalidação imediata antes da aprovação: a autorização pode ter vencido
        entre a solicitação e a decisão. Expirada é definitivamente inválida. */
     if (isExceptionExpired(exception, at)) throw new IncidentError('exception_expired', 'exception expired before the decision');

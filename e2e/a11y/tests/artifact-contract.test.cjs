@@ -160,3 +160,9 @@ test('F05: policyVersion do registry e summary reconciliado com as entradas', ()
   rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, destination: 'public' }), 'schema_policy');
   assertArtifactOfType('error-summary', ERROR_SUMMARY);
 });
+
+test('F05: error-summary sem os campos de política é rejeitado', () => {
+  const { purpose, ...semPurpose } = ERROR_SUMMARY;
+  rejects(() => assertArtifactOfType('error-summary', semPurpose), 'schema_missing_field');
+  rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, purpose: 'export', destination: 'public' }), 'schema_policy');
+});

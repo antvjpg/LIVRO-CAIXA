@@ -646,9 +646,9 @@ A situação de cada critério é registrada em três dimensões independentes: 
 | C10 | concluída no escopo de envelope (fronteira documentada; registry por capability não implementado) | pendente | `PARCIAL` |
 | C11 | parcial (sanitização/identidade) | pendente | `PARCIAL` |
 | C12 | parcial (teardown/retenção) | pendente | `PARCIAL` |
-| C13 | concluída por SHA | pendente para novo HEAD | `COMPROVADO` no SHA |
+| C13 | concluída por SHA | pendente para novo HEAD | `PARCIAL` (CI success no SHA; novo HEAD exige nova execução) |
 | C14 | concluída (incidente/ledger/gate; Q12 decidida em 13/12/2026) | pendente | `PARCIAL` |
-| C15 | parcial (executor local; sem agendador/storage externo reais) | pendente | `BLOQUEADO` (`EXTERNAL_DEPENDENCY`) |
+| C15 | parcial (executor local; sem agendador/storage externo reais) | pendente | `BLOCKED` (`EXTERNAL_DEPENDENCY`) |
 | C16 | concluída no escopo de contrato | pendente (fluxo de produto) | `PARCIAL` (`PRODUCT_FLOW_PENDING`) |
 
 ### Q12
@@ -720,3 +720,10 @@ Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do 
 - Retenção: `retention.test.cjs` 34/34 + `retention-github.test.cjs` 13/13 = **47/47**.
 - Segurança serial: `npm run code:security` → **95/95**.
 - Sintaxe: `npm run code:syntax` → OK (31 arquivos .js + 0 blocos inline).
+
+### Atualização da mesma rodada (13/12/2026)
+
+- **F12 reconciliado:** a matriz de rastreabilidade passou a usar somente o vocabulário de `core/status-taxonomy.cjs` (C13 `PARCIAL` com nota de CI por SHA; aceite humano como auxiliar `VALIDATION_PENDING` + contratual `PARCIAL`; revisão externa `NOT RUN`; C15 `BLOCKED`/`EXTERNAL_DEPENDENCY`). Novo teste de consistência documento × taxonomia em `status-taxonomy.test.cjs`.
+- **F07 (decisão 4):** substituto do approver só aprova se predesignado (`substituteApprover`) e independente de requester/reviewer/approver (`substitute_not_independent`). Escalada ao owner após prazo segue sem workflow implementado; o comportamento é aguardar/negar (deny-by-default).
+- **F05:** teste explícito de `error-summary` incompleto (`schema_missing_field`) e combinação de política inválida (`schema_policy`).
+- **Contagens finais após os acréscimos:** A11Y **310/310**; PERF **101/101**; retenção **47/47**; segurança serial **95/95**; sintaxe OK.

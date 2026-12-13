@@ -267,3 +267,20 @@ test('F13: e-mails mascarados preservam só o domínio para qualquer local', () 
   }
   assert.equal(sanitizeText('abcdefghijklmnop@example.com'), '***@example.com');
 });
+
+test('F13: múltiplos e-mails e e-mails em mensagem, stack e objeto', () => {
+  assert.equal(
+    sanitizeText('contato ab@example.com e outro usuario@dominio.org'),
+    'contato ***@example.com e outro ***@dominio.org'
+  );
+  const { normalizeOperationError } = require('../core/errors.cjs');
+  const normalized = normalizeOperationError(
+    { message: 'falhou para ab@example.com', stack: 'Error: ab@example.com\n at x (a.js:1:1)' },
+    'n', 'm', 'r'
+  );
+  assert.equal(normalized.message, 'falhou para ***@example.com');
+  assert.ok(!normalized.stack.includes('ab@example.com'));
+  assert.equal(sanitizeValue({ note: 'ab@example.com', nested: [{ mail: 'abc@x.io' }] }).note, '***@example.com');
+  assert.equal(sanitizeValue({ nested: [{ mail: 'abc@x.io' }] }).nested[0].mail, '***@x.io');
+  assert.equal(sanitizeText('sem arroba ou @ solto'), 'sem arroba ou @ solto');
+});

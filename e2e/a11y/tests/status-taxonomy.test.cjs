@@ -23,3 +23,23 @@ test('B6 auxiliary states never replace contractual states', () => {
   assert.ok(!AUXILIARY_STATES.includes('PASS'));
   assert.equal(describeAuxiliary('PASS'), null);
 });
+
+test('F12: a matriz de rastreabilidade usa apenas o vocabulário da taxonomia', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const file = path.join(__dirname, '..', 'docs', 'b6', 'RASTREABILIDADE.md');
+  const lines = fs.readFileSync(file, 'utf8').split('\n').filter((line) => /^\| (C\d\d|B7|Revisão|Aceite)/.test(line));
+  assert.ok(lines.length >= 17, `linhas da matriz encontradas: ${lines.length}`);
+  for (const line of lines) {
+    const cells = line.split('|');
+    const criterio = cells[1].trim();
+    const auxiliar = cells[6] || '';
+    const contratual = cells[7] || '';
+    for (const estado of auxiliar.match(/`([A-Z_ ]+)`/g) || []) {
+      assert.equal(isAuxiliaryState(estado.replaceAll('`', '')), true, `${criterio}: auxiliar ${estado}`);
+    }
+    for (const estado of contratual.match(/`([A-Z_ ]+)`/g) || []) {
+      assert.equal(isContractualState(estado.replaceAll('`', '')), true, `${criterio}: contratual ${estado}`);
+    }
+  }
+});
