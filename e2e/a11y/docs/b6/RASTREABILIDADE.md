@@ -1,8 +1,8 @@
 # Rastreabilidade B6/B7 — critério → Notion → GitHub → teste → evidência → status
 
-> Registro de 11/12/2026. Nenhum `PASS` contratual. Os estados auxiliares (`IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING`) descrevem por que algo não encerrou; **não** substituem a situação contratual (`PARCIAL`, `BLOQUEADO`, `NOT RUN` etc.).
+> Registro de 11/12/2026 (atualizado em 14/12/2026 para as linhas C05/C10). Nenhum `PASS` contratual. Os estados auxiliares (`IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING`) descrevem por que algo não encerrou; **não** substituem a situação contratual (`PARCIAL`, `BLOQUEADO`, `NOT RUN` etc.).
 >
-> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`, HEAD do último push `9cded20f` (as linhas abaixo citam commits/execuções próprios).
+> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`; HEAD documental desta atualização `d95b1ab9` (o último HEAD do A11Y em 14/12/2026 é `0a815ace`, CI run `49101924401` success; as linhas abaixo citam commits/execuções próprios).
 
 ## Matriz
 
@@ -12,12 +12,12 @@
 | C02 | B6 §C02 | `core/shared.cjs`, `core/errors.cjs`, `core/record.cjs` | `errors.test.cjs`, `core.test.cjs`, `record.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C03 | B6 §C03 | `core/record.cjs`, `runtime/artifact-store.cjs` | `record.test.cjs`, `artifact-store.test.cjs` | Run `48912247282` (artifact inspecionado) | `IMPLEMENTATION_COMPLETE` (decisão aprovada) | `PARCIAL` |
 | C04 | B6 §C04 | `e2e/helpers/sanitize.cjs` | `sanitize-value.test.cjs`, `fuzz.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
-| C05 | B6 §C05 | `core/artifact-contract.cjs` | `artifact-contract.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
+| C05 | B6 §C05 | `core/artifact-contract.cjs`, `core/record.cjs` | `artifact-contract.test.cjs`, `record.test.cjs` | CI A11Y `49061384002` (`5a92fd45`) | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C06 | B6 §C06 | `e2e/helpers/console-watch.cjs`, `reports/generate-report.cjs` | `console-watch.test.cjs`, `generate-report.test.cjs` | CI A11Y + E2E | `VALIDATION_PENDING` | `PARCIAL` |
 | C07 | B6 §C07 | `e2e/helpers/policy-vocabulary.cjs`, `core/publication-gate.cjs` | `request-contract.test.cjs`, `publication-gate.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C08 | B6 §C08 | `core/evidence.cjs` | `evidence.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C09 | B6 §C09 | `e2e/helpers/session-state.cjs`, `global-teardown.cjs` | `session-state.test.cjs` | Run E2E `48885289513` (teardown real) | `VALIDATION_PENDING` | `PARCIAL` |
-| C10 | B6 §C10 | `e2e/helpers/artifact-policy.cjs`, `core/render-report.cjs`, `runtime/artifact-store.cjs` | `artifact-policy.test.cjs`, `render-report.test.cjs`, `artifact-store.test.cjs` | Run `48912247282` | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
+| C10 | B6 §C10 | `e2e/helpers/artifact-policy.cjs`, `core/render-report.cjs`, `core/record.cjs`, `runtime/artifact-store.cjs` | `artifact-policy.test.cjs`, `render-report.test.cjs`, `artifact-store.test.cjs`, `record.test.cjs` | CI A11Y `49061384002` (`5a92fd45`) | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
 | C11 | B6 §C11 | `e2e/helpers/sanitize.cjs`, `identity.cjs` | `sanitize-value.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C12 | B6 §C12 | `e2e/helpers/global-teardown.cjs`, `retention.cjs` | `global-teardown.test.cjs`, `retention.test.cjs` | Run E2E `48885289513` | `VALIDATION_PENDING` | `PARCIAL` |
 | C13 | B6 §C13 | `.github/workflows/a11y.yml` | CI | Runs `48908386865` (f634b011), `48914309697` (31853de4) e `48912247282` (908b6442) — success; a run 48909983566 falhou no job de contrato e não é evidência | `IMPLEMENTATION_COMPLETE` | `COMPROVADO` no SHA |

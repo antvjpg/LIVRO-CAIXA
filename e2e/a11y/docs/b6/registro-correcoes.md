@@ -6,7 +6,7 @@ Registro documental da relação objetiva de correções identificadas pela revi
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
 - **Decisões aprovadas (08/12/2026, registro histórico):** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes.
 - **Pendências de decisão (08/12/2026, registro histórico):** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
-- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção mais recente, de 12/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
+- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção "Atualização do estado corrente", de 14/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -592,3 +592,15 @@ Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); m
 **Integração/CI:** commit `5a92fd45a9190ed0c7553d4c05a0fc98bf6a572a` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49061384002` com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).
 
 **Estado:** implementação, testes locais e CI concluídos; revisão independente e aceite humano continuam pendentes. C05/C10 não são declaradas PASS final.
+
+## Atualização do estado corrente (14/12/2026)
+
+> Registro vigente. Não concede `PASS` contratual, aprovação independente ou aceite humano.
+
+- **Contagens vigentes:** A11Y **285/285** (`node --test e2e/a11y/tests/*.test.cjs`); helpers/relatórios **59/59** (snapshot anterior à mudança desta rodada, que só tocou A11Y/docs); segurança serial **95/95**; `retention.test.cjs` 34/34; `retention-github.test.cjs` 13/13.
+- **C05/C10:** schema semântico do `a11y-record` implementado (seção anterior); `originalCause` não é mais serializado. Situação contratual permanece `PARCIAL` (nenhum `PASS` final; a aprovação independente não pode ser declarada pelo agente que implementou).
+- **C13:** satisfeita apenas por SHA; o HEAD A11Y `0a815ace` tem CI success (run `49101924401`), mas novo HEAD exige nova execução.
+- **Proveniência:** 30 dias (12/12/2026); menções a 180 dias em documentos são históricas.
+- **C15:** segue com pendência operacional (execução diária contínua e storage externo não comprovados neste ambiente); o cron só roda na branch padrão.
+- **Revisão externa independente:** `PENDENTE`; subagentes de revisão não executam no Termux.
+- **Contagens/estados anteriores neste arquivo são históricos**, não o estado atual.
