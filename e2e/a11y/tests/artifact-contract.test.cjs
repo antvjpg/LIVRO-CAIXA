@@ -166,3 +166,17 @@ test('F05: error-summary sem os campos de política é rejeitado', () => {
   rejects(() => assertArtifactOfType('error-summary', semPurpose), 'schema_missing_field');
   rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, purpose: 'export', destination: 'public' }), 'schema_policy');
 });
+
+test('F05: cada campo de política do error-summary é obrigatório e a combinação é validada', () => {
+  for (const campo of ['capability', 'purpose', 'destination', 'classification']) {
+    const incompleto = { ...ERROR_SUMMARY };
+    delete incompleto[campo];
+    rejects(() => assertArtifactOfType('error-summary', incompleto), 'schema_missing_field');
+  }
+  rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, capability: 'outraCapability' }), 'schema_policy');
+  rejects(() => assertArtifactOfType(
+    'error-summary',
+    { ...ERROR_SUMMARY, purpose: 'report', destination: 'public', classification: 'C3' }
+  ), 'schema_policy');
+  assertArtifactOfType('error-summary', ERROR_SUMMARY);
+});

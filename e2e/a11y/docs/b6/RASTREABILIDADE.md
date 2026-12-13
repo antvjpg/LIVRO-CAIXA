@@ -2,7 +2,7 @@
 
 > Registro de 11/12/2026 (atualizado em 13/12/2026 para as linhas C05/C10). Nenhum `PASS` contratual. Os estados auxiliares (`IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING`) descrevem por que algo não encerrou; **não** substituem a situação contratual (`PARCIAL`, `BLOQUEADO`, `NOT RUN` etc.).
 >
-> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`; HEAD documental desta atualização `d95b1ab9` (o último HEAD do A11Y em 13/12/2026 é `0a815ace`, CI run `49101924401` success; as linhas abaixo citam commits/execuções próprios).
+> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`; HEAD de implementação `af0cb78f2fe363a9450c6495332f931f9f10f621` (commit corretivo `33aa3b8d69df625c69d9275617bc03ace8c9a72c`, commit de ajustes `af0cb78f`), CI `49161577061` SUCCESS. As linhas abaixo citam commits/execuções próprios; referências anteriores (`d95b1ab9`, `0a815ace`) são snapshots históricos.
 
 ## Matriz
 
@@ -27,6 +27,29 @@
 | B7 | B7 | `adapters/axe-adapter.cjs`, `runtime/*`, `e2e/livro-caixa/smoke/a11y-runtime.spec.js` | `axe-*` + `verify-run-artifacts` | Runs A11Y e E2E por SHA; spec multiaba executada no C.O.D.E. E2E `48972742672` (SHA `2e3a1c4b`, 9 abas) | `VALIDATION_PENDING` | `PARCIAL` |
 | Revisão externa | Índice §B7 | pacote de revisão (a preparar) | n/a | n/a | `EXTERNAL_DEPENDENCY` | `NOT RUN` |
 | Aceite humano | B6 | n/a | n/a | Declaração de 11/12/2026 | `VALIDATION_PENDING` | `PARCIAL` (aceite declarado em 11/12/2026; validação independente e Q12: validação pendente) |
+| F01 | B6 §Revisão adversarial | `core/shared.cjs`, `core/errors.cjs`, `core/record.cjs` | `errors.test.cjs` (F01), `core.test.cjs`, `record.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F02 | B6 §Revisão adversarial | `e2e/helpers/sanitize.cjs` | `fuzz.test.cjs` (oráculo), `sanitize-value.test.cjs` | `af0cb78f` (CI `49161577061`) | `VALIDATION_PENDING` (limitação formalizada: fronteira por forma/chave, sem DLP semântico) | `PARCIAL` |
+| F03 | B6 §Revisão adversarial | `runtime/run-axe.cjs` | `run-axe.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F04 | B6 §Revisão adversarial | `core/classification.cjs` | `classification.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F05 | B6 §Revisão adversarial | `core/artifact-contract.cjs` | `artifact-contract.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F06 | B6 §Revisão adversarial | `core/publication-gate.cjs` | `publication-gate.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F07 | B6 §Revisão adversarial | `core/incident.cjs`, `core/authorization-ledger.cjs` | `incident.test.cjs`, `authorization-ledger.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` (escalada ao owner sem workflow → pendente) | `PARCIAL` |
+| F08 | B6 §Revisão adversarial | `tests/c16-conformance.test.cjs`, docs | `c16-conformance.test.cjs` | corrigido em 817db3b7 | `IMPLEMENTATION_COMPLETE` | `PARCIAL` |
+| F09 | B6 §Revisão adversarial | `e2e/helpers/policy-vocabulary.cjs` | proveniência textual (sem teste dedicado) | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` |
+| F10 | B6 §Revisão adversarial | `runtime/run-axe.cjs` | `run-axe.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F11 | B6 §Revisão adversarial | `core/record.cjs`, `runtime/artifact-store.cjs` | `artifact-store.test.cjs`, `record.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F12 | B6 §Revisão adversarial | `docs/b6/RASTREABILIDADE.md`, `docs/b6/registro-correcoes.md` | `status-taxonomy.test.cjs` (consistência da matriz) | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+| F13 | B6 §Revisão adversarial | `e2e/helpers/sanitize.cjs` | `sanitize-value.test.cjs` | `af0cb78f` (CI `49161577061`) | `IMPLEMENTATION_COMPLETE` | `PARCIAL` (revisão independente pendente) |
+
+
+## Contagens (snapshot de 13/12/2026)
+
+Informadas pelo executor (suítes locais):
+- A11Y 310/310; PERF 101/101; retenção 47/47 (34 + 13); segurança serial 95/95; sintaxe OK (31 arquivos .js).
+
+Confirmadas nos logs da CI `49161577061` (SHA `af0cb78f`, SUCCESS):
+- A11Y 310/310; PERF 101/101; helpers/relatórios 94/94; Runtime A11Y (axe + Chromium) executado com sucesso.
+- Retenção e segurança serial NÃO fazem parte desse workflow: não são contagens confirmadas pela CI.
 
 ## Procedimento de reconciliação (permanente)
 

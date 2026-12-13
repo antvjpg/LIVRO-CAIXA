@@ -727,3 +727,10 @@ Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do 
 - **F07 (decisão 4):** substituto do approver só aprova se predesignado (`substituteApprover`) e independente de requester/reviewer/approver (`substitute_not_independent`). Escalada ao owner após prazo segue sem workflow implementado; o comportamento é aguardar/negar (deny-by-default).
 - **F05:** teste explícito de `error-summary` incompleto (`schema_missing_field`) e combinação de política inválida (`schema_policy`).
 - **Contagens finais após os acréscimos:** A11Y **310/310**; PERF **101/101**; retenção **47/47**; segurança serial **95/95**; sintaxe OK.
+
+### Complemento da reconciliação final (13/12/2026)
+
+- **F05:** cobertura individual dos quatro campos de política do `error-summary` (remover cada um de `capability`/`purpose`/`destination`/`classification` → `schema_missing_field`; capability desconhecida e combinação incompatível → `schema_policy`; artefato válido continua aceito) em `artifact-contract.test.cjs` (12/12). Distinção de contrato documentada: `error-summary` valida contexto e combinação de política e **não declara `policyVersion` por contrato**; `evidence-manifest` registra e valida a versão no registry ativo, com `summary` reconciliado com `entries`.
+- **F12:** `RASTREABILIDADE.md` com header apontando para a implementação corretiva `af0cb78f` (CI `49161577061`) e matriz F01–F13 usando apenas o vocabulário da taxonomia.
+- **Contagens:** A11Y **311/311** local após o teste de F05; CI `49161577061` confirmou A11Y 310/310, PERF 101/101, helpers/relatórios 94/94 e runtime A11Y success. Retenção 47/47 e segurança serial 95/95 são locais, fora do workflow C.O.D.E. A11Y.
+- Nenhum `PASS` contratual; revisão independente e aceite humano seguem pendentes.
