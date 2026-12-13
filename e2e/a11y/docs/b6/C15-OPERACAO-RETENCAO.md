@@ -301,7 +301,8 @@ Mantido o estado corrigido (`bf52469b`, preservado): filho já encerrado antes d
 ### Verificação desta consolidação
 
 - Execução local em `0e0e9023`: `retention-async` 30/30, `retention` 34/34, `retention-github` 13/13; `node --check` OK.
-- CI já registrada para este SHA: C.O.D.E. A11Y run `49039273714` (1ª tentativa cancelada por timeout do runner; reexecução success) e Retenção A11Y run `49039096857` em `7766b6dc` (mesmo código; o commit documental não dispara o workflow por filtro de `paths`).
+- Robusteza dos testes (12/12/2026, `9a8adb3f`): o helper `esperar(filho)` podia pendurar quando o filho já tinha saído antes do listener; agora resolve por `exitCode`/`signalCode`. Causa da instabilidade observada: passo compartilhado de helpers cancelado por timeout do runner em duas tentativas do SHA `d95db829`, sem falha de teste. Comando exato do CI executado localmente: 94/94.
+- CI no SHA final do código `9a8adb3f`: C.O.D.E. A11Y run `49043612800` (reexecução success; jobs “Runtime A11Y (axe + Chromium)” e “Contrato A11Y (Node, sem browser)”; a primeira tentativa teve o Runtime cancelado pelo push concorrente de outra sessão) e Retenção A11Y run `49043612817` success.
 - Regressão: aquisição, dono, renovação, liberação, recuperação, proteção contra substituição, quarentena, restauração, exclusão, arquivos ausentes/corrompidos, concorrência e limpeza de temporários são cobertos pela suíte executada; R01–R04 não foram reabertos.
 
 ### Pendências da C15/B6
