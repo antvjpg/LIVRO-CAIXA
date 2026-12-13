@@ -247,3 +247,29 @@ test('operationError keeps its diagnostic allowlist and sanitized originalCause'
   assert.deepEqual(record.operationError.originalCause, { name: 'Error', message: 'root' });
   assert.doesNotThrow(() => assertRecordShape(record));
 });
+
+test('P06 known producer fields are typed while the payload envelope stays open', () => {
+  const record = toPerfRecord(validRequest(), completedResult({
+    performance: { meta: { capabilityId: 'cdp', reducedMotionActive: true, thresholds: { maxComponentMs: { limit: 50, observed: 12, available: true, exceeded: false } } } },
+    provenance: { capabilityId: 'cdp', adapter: 'cdp-perf-adapter', protocol: 'Chrome DevTools Protocol', userAgent: null },
+  }));
+  assert.doesNotThrow(() => assertRecordShape(record));
+
+  /* Chaves próprias de adapters fake continuam aceitas (envelope aberto). */
+  const fake = toPerfRecord(validRequest(), completedResult({ provenance: { source: 'fake', collectedAt: '2026-12-12T00:00:00Z' } }));
+  assert.doesNotThrow(() => assertRecordShape(fake));
+
+  const cases = [
+    ['provenance capabilityId number', (r) => { r.provenance.capabilityId = 42; }],
+    ['provenance userAgent object', (r) => { r.provenance.userAgent = { ua: 'x' }; }],
+    ['performance meta not object', (r) => { r.performance.meta = 'meta'; }],
+    ['performance reducedMotionActive string', (r) => { r.performance.meta.reducedMotionActive = 'yes'; }],
+    ['threshold observed not finite', (r) => { r.performance.meta.thresholds.maxComponentMs.observed = Infinity; }],
+    ['threshold available not boolean', (r) => { r.performance.meta.thresholds.maxComponentMs.available = 'true'; }],
+  ];
+  for (const [label, mutate] of cases) {
+    const altered = JSON.parse(JSON.stringify(record));
+    mutate(altered);
+    assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', label);
+  }
+});

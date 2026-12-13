@@ -51,10 +51,11 @@ entradas cruas:
 - LCP = maior candidato `largest-contentful-paint`;
 - CLS = janelas de sessão (1 s entre entradas, 5 s de janela), ignorando
   `hadRecentInput`;
-- INP = p98 da maior duração por `interactionId`; eventos sem `interactionId`
-  confiável (valor 0/ausente) são agrupados por nome + janela de 500 ms e o
-  resultado é marcado `inpQuality: 'approximate'` (nunca uma interação única
-  artificial).
+- INP = p98 da maior duração por `interactionId` (`inpMs`, exato). Eventos sem
+  `interactionId` confiável (valor 0/ausente) nunca se fundem com os exatos:
+  são agrupados separadamente por nome + janela de 500 ms e publicados como
+  `inpEstimatedMs` (estimativa declarada, nunca uma interação única
+  artificial nem o INP).
 
 Valores são exatos como o Chromium reporta (ponto flutuante arredondado a 3
 casas). CLS é adimensional; TTFB/FCP/LCP/INP são milissegundos. Nada é
@@ -72,8 +73,9 @@ diferente), ele cai para `window.switchTab` e registra a diferença em
 O observer de eventos usa `durationThreshold: 16` para não perder interações
 curtas. Uma execução sem nenhum evento acima do limiar deixa `inpMs` nulo: isso
 é ausência de observação, nunca aprovação. `inpQuality` distingue `exact`
-(todos os eventos com `interactionId` confiável), `approximate` (agrupamento
-temporal declarado) e `unavailable` (sem interações).
+(só eventos com `interactionId` confiável), `approximate` (só agrupamento
+temporal declarado em `inpEstimatedMs`), `mixed` (há os dois; `inpMs` continua
+exato e a estimativa fica ao lado) e `unavailable` (sem interações).
 
 ## Níveis de medição
 
@@ -135,5 +137,5 @@ failed ou estado desconhecido — uma coleta incompleta nunca sai como `0`.
 - **`performanceScope.thresholds`** são avaliados descritivamente pelo adapter em `performance.meta.thresholds` (`limit`, `observed`, `available`, `exceeded`). Nunca alteram a coleta nem o `executionStatus`; métrica não coletada fica `available: false` (não é inventada). `minFps` é piso; os demais são teto.
 - **Buffers** têm teto (`BUFFER_LIMITS` em `adapters/cdp-perf-adapter.cjs`): render, frames, events 5.000; longTasks, layoutShifts, loafFrames 1.000; lcpCandidates, animations 500. O excedente é contado em `meta.truncated` + nota; nada é descartado em silêncio.
 - **`core/lifecycle.cjs`** não está conectado ao Core atual (`core/core.cjs`): é uma máquina de estados disponível para consumidores futuros, não um mecanismo em uso. Cancelamento físico do Chromium não é declarado (`NOT VERIFIED`).
-- **Reduced motion**: a emulação (`Emulation.setEmulatedMedia`) e a leitura de `matchMedia` são verificadas em teste; `suppressed` só é verdadeiro quando reduced motion está ativo E a animação declarada tem duração 0. Uma comprovação ponta a ponta em Chromium real não foi executada nesta sessão (Playwright indisponível no Termux) e é uma limitação registrada.
+- **Reduced motion**: a emulação (`Emulation.setEmulatedMedia`) e a leitura de `matchMedia` são verificadas em teste; `suppressed` só é verdadeiro quando reduced motion está ativo E a animação declarada tem duração 0. Comprovação ponta a ponta executada em Chromium real local (13/12/2026, `perf-run.cjs --dims animation`, mesmo app e mesma aba): no-preference → `reducedMotionActive: false`, 56 animações observadas, soma de `declaredDurationMs` ≈ 14.413 ms; reduce → `reducedMotionForced: 'reduce'`, `reducedMotionActive: true`, 32 animações, soma ≈ 7.483 ms. A preferência é honrada (menos animações e menos duração declarada); `suppressedCount` ficou 0 em ambos porque nenhuma animação declarou duração 0, e 32 animações com duração ainda rodaram sob reduce: isso é achado para humano, nunca PASS. O comparativo é descritivo, não um limiar.
 - **CI**: `e2e/a11y/perf/tests/*.test.cjs` executa no workflow C.O.D.E. A11Y (job de contrato, sem browser) via `npm run code:perf`. O runtime CDP permanece separado.

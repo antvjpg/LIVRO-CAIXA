@@ -92,13 +92,36 @@ test('inp does not merge distinct interactions that lack an interactionId', () =
 test('summary marks inp as approximate without reliable interaction ids', () => {
   const exact = summarizeVitals({ events: [{ name: 'click', duration: 60, interactionId: 1 }] });
   assert.equal(exact.inpQuality, 'exact');
+  assert.equal(exact.inpMs, 60);
+  assert.equal(exact.inpEstimatedMs, null);
 
   const approximate = summarizeVitals({ events: [{ name: 'click', startTime: 10, duration: 60, interactionId: null }] });
   assert.equal(approximate.inpQuality, 'approximate');
+  assert.equal(approximate.inpMs, null);
+  assert.equal(approximate.inpEstimatedMs, 60);
 
   const unavailable = summarizeVitals({ events: [] });
   assert.equal(unavailable.inpMs, null);
+  assert.equal(unavailable.inpEstimatedMs, null);
   assert.equal(unavailable.inpQuality, 'unavailable');
+});
+
+test('exact and estimated inp are never merged into the same interaction', () => {
+  /* O evento sem id é mais lento, mas não pode inflar o INP exato nem ser
+     fundido na interação de id 1. */
+  const mixed = summarizeVitals({
+    events: [
+      { name: 'click', startTime: 100, duration: 40, interactionId: 1 },
+      { name: 'click', startTime: 110, duration: 500, interactionId: null },
+    ],
+  });
+  assert.equal(mixed.inpMs, 40);
+  assert.equal(mixed.inpEstimatedMs, 500);
+  assert.equal(mixed.inpQuality, 'mixed');
+
+  /* Sem nenhum id confiável, computeInp (compatibilidade) recorre ao estimado,
+     mas summarizeVitals mantém o exato nulo. */
+  assert.equal(computeInp([{ name: 'click', startTime: 10, duration: 60, interactionId: 0 }]), 60);
 });
 
 test('summarizeVitals combines all metrics without classifying', () => {

@@ -11,9 +11,11 @@
  * - CLS usa janelas de sessão (1 s entre entradas, 5 s de janela) como a
  *   especificação do web-vitals;
  * - INP usa o p98 das durações máximas por interactionId quando o navegador o
- *   expõe. Eventos sem interactionId confiável NÃO são fundidos em uma única
- *   interação artificial: são agrupados por nome + janela temporal de 500 ms
- *   (aproximação declarada em `inpApproximate`).
+ *   expõe (`inpMs`, exato). Eventos sem interactionId confiável NÃO são
+ *   fundidos com os exatos nem em uma única interação artificial: são
+ *   agrupados separadamente por nome + janela temporal de 500 ms e publicados
+ *   como estimativa com nome próprio (`inpEstimatedMs`, nunca o INP).
+ *   `inpQuality` é exact | approximate | mixed | unavailable.
  */
 
 const INP_INTERACTION_WINDOW_MS = 500;
@@ -107,24 +109,50 @@ function hasReliableInteractionId(event) {
   return Number.isFinite(event.interactionId) && event.interactionId > 0;
 }
 
-function computeInp(events) {
-  const byInteraction = new Map();
+function p98(values) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * 0.98) - 1));
+  return sorted[index];
+}
+
+/* INP exato e estimado NUNCA são fundidos na mesma chave:
+ * - exato: agrupa somente eventos com interactionId confiável;
+ * - estimado: agrupa eventos sem id por nome + janela de 500 ms, que é uma
+ *   aproximação declarada (dois eventos distintos podem cair na mesma janela).
+ * O valor exato é o INP; o estimado é publicado ao lado, com nome próprio. */
+function computeInpDetails(events) {
+  const exact = new Map();
+  const approximate = new Map();
   for (const event of events || []) {
     if (!event || !isFiniteNumber(event.duration)) continue;
+    const bucket = hasReliableInteractionId(event) ? exact : approximate;
     const key = interactionKey(event);
-    const previous = byInteraction.get(key);
-    if (previous === undefined || event.duration > previous) byInteraction.set(key, event.duration);
+    const previous = bucket.get(key);
+    if (previous === undefined || event.duration > previous) bucket.set(key, event.duration);
   }
-  if (byInteraction.size === 0) return null;
-  const values = [...byInteraction.values()].sort((a, b) => a - b);
-  const index = Math.min(values.length - 1, Math.max(0, Math.ceil(values.length * 0.98) - 1));
-  return values[index];
+  const exactMs = p98([...exact.values()]);
+  const approximateMs = p98([...approximate.values()]);
+  const quality = exactMs === null && approximateMs === null
+    ? 'unavailable'
+    : exactMs !== null && approximateMs === null
+      ? 'exact'
+      : exactMs === null ? 'approximate' : 'mixed';
+  return { exactMs, approximateMs, quality };
+}
+
+/* Valor de INP para consumidores antigos: prefere o exato e só recorre ao
+ * estimado quando não há nenhum evento com id confiável. A qualidade fica
+ * disponível em computeInpDetails/summarizeVitals. */
+function computeInp(events) {
+  const details = computeInpDetails(events);
+  return details.exactMs !== null ? details.exactMs : details.approximateMs;
 }
 
 function summarizeVitals(input = {}) {
   const lcp = computeLcp(input.lcpCandidates);
   const events = Array.isArray(input.events) ? input.events : [];
-  const inp = computeInp(events);
+  const inp = computeInpDetails(events);
   return {
     ttfbMs: round(computeTtfb(input.navigation)),
     fcpMs: round(computeFcp(input.paint)),
@@ -132,10 +160,11 @@ function summarizeVitals(input = {}) {
     lcp,
     cls: computeCls(input.layoutShifts),
     fidMs: round(computeFid(input.firstInput)),
-    inpMs: round(inp),
-    /* INP aproximado quando algum evento não tinha interactionId confiável;
-       sem eventos, não há INP (nunca zero inventado). */
-    inpQuality: inp === null ? 'unavailable' : (events.every(hasReliableInteractionId) ? 'exact' : 'approximate'),
+    /* inpMs é o INP exato; inpEstimatedMs é a estimativa separada por
+       nome+janela e nunca substitui o exato. */
+    inpMs: round(inp.exactMs),
+    inpEstimatedMs: round(inp.approximateMs),
+    inpQuality: inp.quality,
     interactionCount: events.length,
   };
 }
@@ -147,6 +176,8 @@ module.exports = {
   computeCls,
   computeFid,
   computeInp,
+  computeInpDetails,
   interactionKey,
+  hasReliableInteractionId,
   summarizeVitals,
 };

@@ -11,7 +11,10 @@
  * Nenhum arquivo de js/, style/, index.html ou do worker é alterado.
  *
  * O adapter NÃO classifica rápido/lento e NÃO deriva PASS. Ele devolve
- * métricas descritivas; thresholds pertencem ao relatório, nunca ao Core.
+ * métricas descritivas; os thresholds pedidos em performanceScope são
+ * avaliados aqui e gravados em performance.meta.thresholds (limit, observed,
+ * available, exceeded) apenas como orientação de relatório: nunca alteram
+ * executionStatus nem viram PASS.
  */
 
 const { validateSession, evaluate, navigateAndWait, setViewport, startScreencast, waitForEvent } = require('../../../cdp/core/cdp-protocol.cjs');

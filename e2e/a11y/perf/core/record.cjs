@@ -317,6 +317,79 @@ function checkPayload(path, value) {
   checkSanitized(path, value);
 }
 
+/* Fronteira da capability real (cdp-perf-adapter): o produtor emite
+   provenance { capabilityId, adapter, protocol, userAgent } e
+   performance.meta { capabilityId, reducedMotionActive, reducedMotionForced,
+   targetsResolved, truncated, thresholds, ... }. O registro NÃO fecha esses
+   objetos (adapters fake têm forma própria legítima), mas tipa os campos
+   conhecidos do produtor: chave presente com tipo errado é recusada. */
+const PROVENANCE_FIELDS = Object.freeze({ capabilityId: 'string', adapter: 'string', protocol: 'string', userAgent: 'string-or-null' });
+const PERFORMANCE_META_FIELDS = Object.freeze({
+  capabilityId: 'string',
+  reducedMotionActive: 'boolean',
+  reducedMotionForced: 'string',
+  targetsResolved: 'any',
+  truncated: 'any',
+  sampleIntervalMs: 'number',
+});
+
+function checkKnownField(path, key, value, kind) {
+  if (kind === 'string') {
+    if (typeof value !== 'string' || value.length > RECORD_LIMITS.maxString) {
+      recordFail('record_shape_invalid', `${path}.${key}`, 'expected a bounded string');
+    }
+  } else if (kind === 'string-or-null') {
+    if (value !== null && (typeof value !== 'string' || value.length > RECORD_LIMITS.maxString)) {
+      recordFail('record_shape_invalid', `${path}.${key}`, 'expected a bounded string or null');
+    }
+  } else if (kind === 'boolean') {
+    if (typeof value !== 'boolean') recordFail('record_shape_invalid', `${path}.${key}`, 'expected a boolean');
+  } else if (kind === 'number') {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      recordFail('record_shape_invalid', `${path}.${key}`, 'expected a finite non-negative number');
+    }
+  }
+}
+
+function checkPerformance(value) {
+  checkPayload('performance', value);
+  if (value === null || value.meta === undefined) return;
+  if (!isObject(value.meta)) recordFail('record_shape_invalid', 'performance.meta', 'expected object');
+  for (const [key, kind] of Object.entries(PERFORMANCE_META_FIELDS)) {
+    if (Object.prototype.hasOwnProperty.call(value.meta, key)) {
+      checkKnownField('performance.meta', key, value.meta[key], kind);
+    }
+  }
+  const thresholds = value.meta.thresholds;
+  if (thresholds !== undefined) {
+    if (!isObject(thresholds)) recordFail('record_shape_invalid', 'performance.meta.thresholds', 'expected object');
+    for (const entry of Object.values(thresholds)) {
+      if (!isObject(entry)) recordFail('record_shape_invalid', 'performance.meta.thresholds', 'expected threshold objects');
+      for (const key of ['limit', 'observed']) {
+        if (entry[key] !== null && entry[key] !== undefined
+          && (typeof entry[key] !== 'number' || !Number.isFinite(entry[key]))) {
+          recordFail('record_shape_invalid', `performance.meta.thresholds.${key}`, 'expected a finite number or null');
+        }
+      }
+      for (const key of ['available', 'exceeded']) {
+        if (entry[key] !== undefined && typeof entry[key] !== 'boolean') {
+          recordFail('record_shape_invalid', `performance.meta.thresholds.${key}`, 'expected a boolean');
+        }
+      }
+    }
+  }
+}
+
+function checkProvenance(value) {
+  checkPayload('provenance', value);
+  if (value === null) return;
+  for (const [key, kind] of Object.entries(PROVENANCE_FIELDS)) {
+    if (Object.prototype.hasOwnProperty.call(value, key)) {
+      checkKnownField('provenance', key, value[key], kind);
+    }
+  }
+}
+
 function checkOperationError(path, value) {
   if (value === null) return;
   if (!isObject(value)) recordFail('record_shape_invalid', path, 'expected object or null');
@@ -369,8 +442,8 @@ function checkRecordFields(record) {
   checkScenario(record.scenario, record.executionStatus);
   checkViewport(record.viewport, record.executionStatus);
   checkProfile(record.profile, record.executionStatus);
-  checkPayload('performance', record.performance);
-  checkPayload('provenance', record.provenance);
+  checkPerformance(record.performance);
+  checkProvenance(record.provenance);
   checkOperationError('operationError', record.operationError);
   if (record.cleanup !== null) recordFail('record_shape_invalid', 'cleanup', 'cleanup is not owned by the record');
   if (!Array.isArray(record.artifacts) || record.artifacts.length !== 0) {
