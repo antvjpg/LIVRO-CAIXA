@@ -85,6 +85,24 @@ erro no meio → evidência parcial + `operationError` → `incomplete`.
 `available`, `exceeded`); nunca pelo Core, nunca alteram `executionStatus` e
 nunca viram PASS/FAIL.
 
+## Fronteira do record: Alternativa A × B (13/12/2026)
+
+Avaliação registrada ao fechar P06:
+
+- **A — schema discriminado por capability** (fechar `performance`/`provenance`
+  por capability): rejeitada nesta etapa. Exigiria um registry de shapes por
+  capability (`cdp`, `fake`, futuras), o que é mudança arquitetural não
+  autorizada; adapters legítimos (fake com `{source, collectedAt}`) passariam a
+  ser recusados; e o contrato PERF ainda evolui (Alpha-01).
+- **B — envelope com fronteira explícita** (vigente desde `dc17f9c4`): o
+  registro valida o envelope (`RECORD_LIMITS`) e tipa os campos conhecidos do
+  produtor (`targetsResolved`, `truncated`, thresholds com allowlist e
+  invariantes, `meta.collectedAt`), mantendo o envelope aberto a chaves
+  próprias de adapters. É o contrato atual, testado em `tests/record.test.cjs`.
+
+A é o caminho futuro quando houver registry por capability autorizado; B é o
+que existe hoje. Nenhum PASS é derivado dessa escolha.
+
 ## Isolamento em relação ao A11Y
 
 `shared.cjs`, `errors.cjs` e `lifecycle.cjs` têm formas semelhantes às do
