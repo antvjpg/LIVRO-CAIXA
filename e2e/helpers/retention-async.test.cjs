@@ -232,7 +232,14 @@ function filhoComLock({ dir, ownerId }) {
 }
 
 function esperar(filho) {
-  return new Promise((resolve) => filho.on('exit', (codigo) => resolve(codigo)));
+  return new Promise((resolve) => {
+    /* O filho pode já ter saído antes do listener ser instalado. */
+    if (filho.exitCode !== null || filho.signalCode !== null) {
+      resolve(filho.exitCode);
+      return;
+    }
+    filho.on('exit', (codigo) => resolve(codigo));
+  });
 }
 
 /* Espera um arquivo-sinal com limite: nunca pendura a suíte se o filho falhar
