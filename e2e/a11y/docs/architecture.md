@@ -1,9 +1,107 @@
 # Architecture
 
-Caller -> Core -> neutral Capability/Adapter. `runAlpha02` is a thin caller and calls `runCore`; `runCore` awaits `capability.collect(request)`. Capability returns object with own `accessibility` or `operationError`; raw `accessibility`, `provenance`, `operationError`, `originalCause`, `secondary`, `context`, `operation`, `requestId`, `name`, `message` preserved separately; `experimental` is always `true`, derived by `resultBase` (not a capability input). `operationError.requestId` is the run `requestId`; a non-empty capability-provided `requestId` is preserved as `context.capabilityRequestId` only when that key is absent (provisional field, B5 owns the final schema; existing context is never overwritten). Identity is layered: the Runner resolves the C.O.D.E. tuple (`workflowId` + `runId` + `runAttempt`), the Caller owns `requestId`, the capability owns only its namespaced `capabilityRequestId`, and the Core preserves them without inventing IDs (no `executionId`/`evidenceId` in the Alpha result). `operationError` is not converted to success. `core/request-contract.cjs` validates the B5-Q1 request subset before collection (`contractVersion` allowlist `1.0.0`, `requestId`, C.O.D.E. execution identity, target, scenario, viewport, profile, capability, optional configuration/theme/scope/extensions); invalid requests are `rejected` with `operationError.context.validationErrors`, never `PASS`. `executionStatus` provisional `completed|incomplete|failed|rejected`, never `PASS`. Q3 dimensions stay separate: `executionStatus` (top-level, kept for consumer compatibility), raw `accessibility`, `provenance`, `operationError`; no accessibility state is normalized or converted, `completed` is not approval, and a `passes` result does not prove absence of violations outside the declared coverage. Cleanup stays outside the Core owner model; `core/cleanup.cjs` is the Q5 reference representation: states `not-required|pending|attempted|released|failed|unknown|orphaned`, attempts counted, `released` only with `confirmationRef`, `unknown` is not released, `orphaned` authorizes no removal, and `combineErrors` keeps `operationError` and `cleanupError` separate (cleanup failure yields `CLEANUP_WARNING`, never replaces the primary cause). No `cleanupError` owned; no `CLEANUP_WARNING`; no no-pass conversions `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`; `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `PASS no efeito colateral`, `PASS`.
+## Visão geral
 
-Caller/capability owns scenario, route, interaction, `Page`, `Browser`, `BrowserContext`, session, browser lifecycle, cleanup ownership, sanitization policy. `core/cleanup.cjs` release requires an `OWNED` ownership record for the same resource and owner plus `confirmationRef`; `core/lifecycle.cjs` records cancellation as logical (`interruption: NOT VERIFIED` until B7 proves it); `runCore` sets `incomplete` only when accessibility evidence exists (provenance-only plus error is `failed`); and when a capability declares `id`, it must match `request.capability.id`. An authenticated profile requires `sessionRef`, `sessionOwner`, `source` and `invalidSession: fail`. `core/shared.cjs` holds the shared `isObject`/`isNonEmptyString` predicates used by the modules. `core/evidence.cjs` is the Q10 provenance model: artifact references carry path, byte size and SHA-256 over identified bytes (no digest when bytes are unavailable), and evidence is classified as `PRESENTE E VERIFICÁVEL`, `PRESENTE, INTEGRIDADE NÃO VERIFICADA`, `DECLARADO, NÃO LOCALIZADO`, `INCOMPLETO`, `NÃO VERIFICADO` or `EM CONFLITO`, with reproducibility (`REPRODUZIDO`/`NÃO REPRODUZIDO`/`NÃO TENTADO`) as a separate dimension. `core/field-levels.cjs` is the Q11 MUST/SHOULD/FUTURE split plus the objective extension criteria. `core/closure.cjs` is the Q12 closure matrix: all 12 questions must be `DECIDIDA` or `ENCAMINHADA`; `PARCIAL`/`PENDENTE` block. `core/versions.cjs` keeps `contractVersion` (`1.0.0`) and `schemaVersion` (`a11y-result/1.0`) as distinct opaque identifiers with an explicit compatibility classification (editorial/additive/incompatible/schema-version; absent or unknown is rejected). `core/record.cjs` is the Q9 canonical A11Y record mapping: a pure function over the validated request and the Core result (both versions, correlation fields, `executionStatus`, `accessibility`, `provenance`, `operationError`, `cleanupError`/`cleanup` null because not owned, empty `artifacts`/`warnings`), with no Playwright suite shape, no secrets and no I/O. Since 13/12/2026 `assertRecordShape` also enforces the semantic contract of the nested fields: `execution`, `target`, `viewport`, `scenario` and `profile` are closed structures (unknown keys rejected; they may be null only when `executionStatus` is `rejected`), `accessibility`/`provenance` are bounded sanitized envelopes (`RECORD_LIMITS`: depth 6, 32 keys, 50 items, 500-char strings), `operationError`/`cleanupError` project only `kind, name, code, message, requestId, operation, context, secondary, stack, omitted` (raw `originalCause` is not serialized; the minimization manifest records it as `omitted`/`raw-cause-not-projected`), `cleanup` is always null and `artifacts` always `[]`. `core/lifecycle.cjs` is the Q6 contract machine: `received → validating → ready → collecting → collecting-partial → finishing` and terminals `completed|incomplete|rejected|failed|cancelled`; requesting cancellation does not interrupt (only confirmation moves to `cancelled`); timeout is an event/result, not a state, and cleanup is a separate dimension (Q5). `core/errors.cjs` is the Q7 stable error shape (`name`, `message`, `requestId`, `operation`, `context`, `originalCause`, `secondary`; `cause` accepted only as input alias; arbitrary Error properties are not serialized; `composeErrors` keeps `operationError` and `cleanupError` separate). `core/ownership.cjs` is the Q4 reference model: exclusive `{ type, id }` owner, handoff proposed with `evidenceRef`, accepted only by the target, rejection returns to the original owner, and release only by the effective owner with `confirmationRef`; states `OWNED`/`HANDOFF_PROPOSED`/`RELEASED`, never `PASS`. Core owns no durable/global state, no runner/lock/auth, no remote/destructive cleanup, no app/Firebase/Firestore/Firebase Auth/Firestore mutation, no no-pass. Adapter no ownership; no `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`, `PASS`.
+Caller → Core → Capability neutra/Adapter.
 
-B6 hardening is **partially implemented**: recursive `sanitizeValue`, sanitization at the Core error origin and at the record boundary, fail-closed report generation, normalized URLs/artifact paths, a pure publication gate and A11Y contract tests in CI exist; retention/session disposal and the per-destination policy remain open. The traceable register is `docs/b6/registro-correcoes.md` (`B6-C01..C16`); no correction is claimed as `RESOLVIDO` unless the register says so. No axe-core/@axe-core/@axe-core/playwright/Playwright/CDP/C4/chrome-remote-interface/Firebase/firestore/firebase-tools; no package/lock change; CI now runs `e2e/a11y/tests`; no no-pass conversions. Fake adapter for unit tests; the B7 runtime uses the real axe adapter.
+- `runAlpha02` é um caller fino e chama `runCore`; `runCore` aguarda `capability.collect(request)`.
+- A Capability devolve um objeto com `accessibility` própria ou `operationError`.
+- `experimental` é sempre `true`, derivado por `resultBase` (não é entrada da Capability).
+- O Core não converte `operationError` em sucesso.
 
-B7 runtime evidence (11/12/2026): `runtime/axe-runner.cjs` keeps the Caller-owned Browser/Context/Page lifecycle with ownership/cleanup records; `runtime/artifact-store.cjs` persists, per `runId`, the versioned `a11y-minimization-manifest/1.0` (provenance class, 30 days local since 12/12/2026; earlier text said 180) and the minimized `axe-summary/1.0` (derived-local, 30 days), cross-referenced, with the bounded GitHub artifact exception authorized on 11/12/2026. No contractual PASS.
+## Dimensões do resultado
+
+`executionStatus` é provisório: `completed | incomplete | failed | rejected` — nunca `PASS`.
+
+As dimensões da Q3 permanecem separadas:
+
+- `executionStatus` (topo, mantido por compatibilidade com consumidores);
+- `accessibility` bruta;
+- `provenance`;
+- `operationError`.
+
+Nenhum estado de acessibilidade é normalizado ou convertido; `completed` não é aprovação; um resultado com `passes` não prova ausência de violações fora da cobertura declarada.
+
+Campos preservados separadamente no resultado: `accessibility`, `provenance`, `operationError`, `originalCause`, `secondary`, `context`, `operation`, `requestId`, `name`, `message`.
+
+## Identidade
+
+A identidade é em camadas:
+
+- o Runner resolve a tupla C.O.D.E. (`workflowId` + `runId` + `runAttempt`);
+- o Caller é dono do `requestId`;
+- a Capability é dona apenas do seu `capabilityRequestId` com namespace;
+- o Core os preserva sem inventar IDs (não há `executionId`/`evidenceId` no resultado Alpha).
+
+`operationError.requestId` é o `requestId` da execução. Um `requestId` não vazio fornecido pela Capability é preservado como `context.capabilityRequestId` somente quando essa chave está ausente (campo provisório; a B5 é dona do schema final; contexto existente nunca é sobrescrito).
+
+## Responsabilidades do Caller/Capability
+
+O Caller/Capability é dono de: cenário, rota, interação, `Page`, `Browser`, `BrowserContext`, sessão, ciclo de vida do browser, ownership de limpeza e política de sanitização.
+
+Um perfil autenticado exige `sessionRef`, `sessionOwner`, `source` e `invalidSession: fail`.
+
+Quando uma Capability declara `id`, ele deve casar com `request.capability.id`.
+
+## Contrato do request
+
+`core/request-contract.cjs` valida o subconjunto B5-Q1 antes da coleta:
+
+- allowlist de `contractVersion` (`1.0.0`);
+- `requestId`, identidade de execução C.O.D.E., target, scenario, viewport, profile, capability;
+- configuration/theme/scope/extensions opcionais.
+
+Requests inválidos viram `rejected` com `operationError.context.validationErrors`, nunca `PASS`.
+
+## Ciclo de vida e limpeza
+
+- A limpeza fica fora do modelo de ownership do Core. `core/cleanup.cjs` é a representação de referência da Q5: estados `not-required | pending | attempted | released | failed | unknown | orphaned`, tentativas contadas; `released` só com `confirmationRef`; `unknown` não é liberado; `orphaned` não autoriza remoção; `combineErrors` mantém `operationError` e `cleanupError` separados (falha de limpeza produz `CLEANUP_WARNING`, nunca substitui a causa primária).
+- A release em `core/cleanup.cjs` exige um registro de ownership `OWNED` para o mesmo recurso e dono, mais `confirmationRef`.
+- `core/lifecycle.cjs` é a máquina da Q6: `received → validating → ready → collecting → collecting-partial → finishing`, com terminais `completed | incomplete | rejected | failed | cancelled`. Cancelamento pedido não interrompe (só a confirmação leva a `cancelled`); timeout é evento/resultado, não estado; a limpeza é dimensão separada (Q5). O cancelamento é registrado como lógico (`interruption: NOT VERIFIED` até a B7 provar o contrário).
+- `runCore` marca `incomplete` somente quando há evidência de acessibilidade (proveniência apenas + erro é `failed`).
+
+## Modelos de referência do Core
+
+- `core/ownership.cjs` (Q4): dono exclusivo `{ type, id }`; handoff proposto com `evidenceRef`, aceito só pelo alvo; rejeição volta ao dono original; release só pelo dono efetivo com `confirmationRef`; estados `OWNED`/`HANDOFF_PROPOSED`/`RELEASED`, nunca `PASS`.
+- `core/evidence.cjs` (Q10): referências de artefato carregam caminho, tamanho em bytes e SHA-256 sobre bytes identificados (sem digest quando os bytes não estão disponíveis); classificação `PRESENTE E VERIFICÁVEL`, `PRESENTE, INTEGRIDADE NÃO VERIFICADA`, `DECLARADO, NÃO LOCALIZADO`, `INCOMPLETO`, `NÃO VERIFICADO` ou `EM CONFLITO`; reprodutibilidade (`REPRODUZIDO`/`NÃO REPRODUZIDO`/`NÃO TENTADO`) é dimensão separada.
+- `core/field-levels.cjs` (Q11): divisão MUST/SHOULD/FUTURE + critérios objetivos de extensão.
+- `core/closure.cjs` (Q12): matriz de fechamento — as 12 perguntas devem estar `DECIDIDA` ou `ENCAMINHADA`; `PARCIAL`/`PENDENTE` bloqueiam.
+- `core/versions.cjs`: `contractVersion` (`1.0.0`) e `schemaVersion` (`a11y-result/1.0`) como identificadores opacos distintos, com classificação explícita de compatibilidade (editorial/aditiva/incompatível/schema-version; ausente ou desconhecido é rejeitado).
+
+## Record canônico A11Y (Q9)
+
+`core/record.cjs` é o mapeamento canônico do record A11Y: função pura sobre o request validado e o resultado do Core (ambas as versões, campos de correlação, `executionStatus`, `accessibility`, `provenance`, `operationError`, `cleanupError`/`cleanup` nulos porque não são de sua posse, `artifacts`/`warnings` vazios), sem formato de suíte Playwright, sem segredos e sem I/O.
+
+Desde 13/12/2026 `assertRecordShape` também impõe o contrato semântico dos campos aninhados:
+
+- `execution`, `target`, `viewport`, `scenario` e `profile` são estruturas fechadas (chaves desconhecidas rejeitadas; podem ser nulas somente quando `executionStatus` é `rejected`);
+- `accessibility`/`provenance` são envelopes sanitizados limitados (`RECORD_LIMITS`: profundidade 6, 32 chaves, 50 itens, strings de 500 caracteres);
+- `operationError`/`cleanupError` projetam apenas `kind, name, code, message, requestId, operation, context, secondary, stack, omitted` (o `originalCause` bruto não é serializado; o manifesto de minimização o registra como `omitted`/`raw-cause-not-projected`);
+- `cleanup` é sempre nulo e `artifacts` sempre `[]`.
+
+## Erros (Q7)
+
+`core/errors.cjs` é a forma estável de erro: `name`, `message`, `requestId`, `operation`, `context`, `originalCause`, `secondary`. `cause` é aceito apenas como alias de entrada; propriedades arbitrárias de `Error` não são serializadas; `composeErrors` mantém `operationError` e `cleanupError` separados.
+
+## Invariantes
+
+- Sem estado durável/global no Core; sem runner/lock/auth; sem limpeza remota/destrutiva; sem mutação de app/Firebase/Firestore/Auth.
+- Nenhuma conversão no-PASS: `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`.
+- Os estados `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `CLEANUP_WARNING`, `operationError`, `cleanupError`, `originalCause`, `secondary` nunca são convertidos em `PASS`.
+- Adapter não tem ownership.
+
+## Estado da B6
+
+A B6 está **parcialmente implementada**: existem `sanitizeValue` recursivo, sanitização na origem do erro do Core e na fronteira do record, geração de relatório fail-closed, URLs/caminhos de artefato normalizados, gate de publicação puro e testes de contrato A11Y na CI; retenção/descarte de sessão e a política por destino continuam abertas.
+
+O registro rastreável é `docs/b6/registro-correcoes.md` (`B6-C01..C16`); nenhuma correção é declarada `RESOLVIDO` a menos que o registro diga isso. Não há axe-core/@axe-core/@axe-core/playwright/Playwright/CDP/C4/chrome-remote-interface/Firebase/firestore/firebase-tools; sem mudança de pacote/lock; a CI roda `e2e/a11y/tests`; sem conversões no-PASS. Adapter fake para testes unitários; o runtime da B7 usa o adapter axe real.
+
+## Evidência de runtime da B7
+
+`runtime/axe-runner.cjs` mantém o ciclo de vida Browser/Context/Page sob posse do Caller, com registros de ownership/limpeza. `runtime/artifact-store.cjs` persiste, por `runId`:
+
+- o `a11y-minimization-manifest/1.0` versionado (classe proveniência, 30 dias locais desde 12/12/2026; texto anterior dizia 180);
+- o `axe-summary/1.0` minimizado (derivado-local, 30 dias);
+- os dois cruzados por referência, com a exceção delimitada de artifact do GitHub autorizada em 11/12/2026.
+
+Nenhum `PASS` contratual.

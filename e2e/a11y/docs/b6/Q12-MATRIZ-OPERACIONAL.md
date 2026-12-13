@@ -151,13 +151,25 @@ Implementação atual que já aplica essas negações: `publication-gate.cjs` (`
 
 ## Aprovações humanas necessárias (não presumidas)
 
-- [ ] Responsável por aprovar exceções (papel/pessoa).
-- [ ] Validade máxima de uma autorização.
-- [ ] Quem pode revogar e sob quais condições.
-- [ ] Política de escalonamento quando o `approver` está indisponível.
-- [ ] Aceite da regra de negação padrão acima.
+- [x] Responsável por aprovar exceções (papel/pessoa) — decidido em 13/12/2026.
+- [x] Validade máxima de uma autorização — decidido em 13/12/2026.
+- [x] Quem pode revogar e sob quais condições — decidido em 13/12/2026.
+- [x] Política de escalonamento quando o `approver` está indisponível — decidido em 13/12/2026.
+- [x] Aceite da regra de negação padrão acima — decidido em 13/12/2026.
 
-Enquanto os itens acima estiverem abertos: `VALIDATION_PENDING`.
+Os cinco itens de política foram decididos pelo proprietário em 13/12/2026 (ver seção "Decisões do proprietário"). O estado auxiliar `VALIDATION_PENDING` permanece aplicável apenas à validação independente ainda pendente, não a essas decisões.
+
+## Decisões do proprietário (13/12/2026) — registradas como decisão humana
+
+O proprietário delegou a decisão ("ignore minhas decisões, decida vc, eu deixo") e em seguida determinou: "registre como decisão minha". As cinco decisões abaixo são registradas como **decisões do proprietário**, na redação proposta pelo agente:
+
+1. **Responsável por aprovar exceções:** o papel `approver` designado no pedido (nunca uma pessoa presumida). Em operação de um único proprietário, o proprietário pode ocupar `approver`, desde que `requester`, `reviewer` e `approver` sejam registros distintos e o revisor seja independente (`roles_not_independent`/`reviewer_not_independent` continuam valendo).
+2. **Validade máxima:** manter `expiresAt` obrigatório (o código atual o exige). Validade curta por padrão (<= 30 dias) para exceções operacionais; validade maior exige justificativa registrada. "Sem validade" não é suportado hoje e só seria possível com mudança explícita de contrato.
+3. **Quem pode revogar:** o proprietário (papel `owner`) e o `approver` que concedeu; revogação por incidente via `revokeByIncident` pelo operador do incidente. O mesmo agente que concedeu não revoga sozinho sem registro (evita auto-aprovação silenciosa).
+4. **Escalonamento com `approver` indisponível:** opção A (padrão): esperar; sem `approver`, a exceção fica `requested` e a operação é negada por padrão. Opção B (apenas se houver substituto nomeado previamente, com os mesmos requisitos de independência). Opção C (escalar ao `owner` somente após prazo declarado, ex.: 24 h, registrando o motivo).
+5. **Aceite da regra de negação padrão:** aceita a regra proposta (seção "Regra padrão"), que já é o comportamento do código (`authorizationProblem`, `check`/`consume`, `decideException`).
+
+Estas decisões de política não equivalem a revisão independente da implementação nem a `PASS` contratual; B6 e C05/C10 permanecem não encerradas.
 
 ## Cobertura executável (12/12/2026)
 

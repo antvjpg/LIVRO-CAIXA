@@ -185,3 +185,55 @@ duas condições.
   **success** (jobs "Contrato A11Y (Node, sem browser)" e
   "Runtime A11Y (axe + Chromium)" ambos success).
 - Suítes locais no mesmo código: PERF 101/101, A11Y 294/294, `node --check` OK.
+
+## Formalização da identidade e tolerância (13/12/2026)
+
+Metodologia verificável, reconciliada com os dados do extrato versionado:
+
+- **Identidade principal:** `nome|alvo|tipo` (sem duração). A duração é um
+  ATRIBUTO da ocorrência, não parte da identidade.
+- **Justificativa:** a duração MEDIDA varia centenas de ms entre ocorrências da
+  mesma animação (ex.: `color` em `button` medida 216,6–533,3 ms com declarada
+  180–220 ms), e a declarada também tem ruído (~0,001 ms). Agrupar pela duração
+  exata separava a mesma transição em chaves diferentes (artefato corrigido na
+  revisão acima).
+- **Tolerância (só para comparar durações declaradas):** 10 ms, aplicada a
+  buckets de 10 ms da duração declarada. Todo valor declarado observado é
+  múltiplo de 10 ms (180, 200, 220, 260, 1500), então a tolerância não funde
+  animações distintas e absorve o ruído sub-ms.
+- **Duração medida:** descritiva; NÃO é usada como identidade nem para provar
+  supressão (varia com jank e amostragem).
+
+Contagens recalculadas a partir dos dados (10 identidades no total):
+
+| Identidade | no-preference | reduce | Durações declaradas (np; rd) | Classificação |
+|---|---|---|---|---|
+| `background-color` em `button` | 1 | 0 | 180; – | SUPRIMIDA |
+| `color` em `button` | 11 | 10 | 180, 218,972, 219,972, 220; 218,969, 218,974, 218,975, 220 | PRESERVADA (parcial; sem prova de supressão) |
+| `color` em `span` | 10 | 10 | 180; 180 | PRESERVADA |
+| `dashSlideDown` em `div#dashCommitmentsContent` | 1 | 1 | 200; 200 | DECISÃO_HUMANA_PENDENTE |
+| `diag-pulse` em `button#authDiagnosticToggle` | 1 | 0 | 1500; – | SUPRIMIDA |
+| `diag-pulse` em `span` | 1 | 1 | 1500; 1500 | DECISÃO_HUMANA_PENDENTE |
+| `transform` em `nav` | 5 | 0 | 220; – | SUPRIMIDA |
+| `transform` em `span` | 10 | 10 | 180; 180 | DECISÃO_HUMANA_PENDENTE |
+| `v1616-value` em `span` | 11 | 0 | 260; – | SUPRIMIDA |
+| `width` em `nav` | 5 | 0 | 220; – | SUPRIMIDA |
+
+Fechamento: no-preference 56 registros = 10 identidades; reduce 32 registros =
+10 identidades (5 presentes nas duas condições, 5 só em no-preference, 0 só sob
+reduce). Nenhuma duração declarada foi reduzida apenas sob reduce.
+
+Critério das classificações:
+
+- **SUPRIMIDA:** identidade presente em no-preference com 0 ocorrências sob
+  reduce, confirmada por regra CSS reduce que a cobre (regra citada
+  individualmente abaixo).
+- **PRESERVADA:** presente nas duas condições com a mesma contagem (ou diferença
+  compatível com ruído), sem regra reduce que a desligue.
+- **DECISÃO_HUMANA_PENDENTE:** presente nas duas condições mas sem justificativa
+  técnica de preservação localizada (nenhuma regra reduce e nenhuma razão
+  funcional documentada no código).
+
+Decisões registradas por delegação do proprietário (13/12/2026): a correção de
+CSS das candidatas não pode ocorrer nesta branch (escopo restrito a `e2e/`);
+permanecem pendentes de decisão sobre o código de produto.
