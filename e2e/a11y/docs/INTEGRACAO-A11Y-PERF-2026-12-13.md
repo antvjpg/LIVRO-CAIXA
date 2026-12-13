@@ -97,11 +97,16 @@ node e2e/a11y/perf/tools/perf-run.cjs --reduced-motion reduce
 
 ## CI
 
-Preenchido após o push (run do SHA exato).
+- Workflow: C.O.D.E. A11Y (`.github/workflows/a11y.yml`), push na `feat/code-accessibility`.
+- SHA exato: `0cd4ca48ef96808ef8d84ac026e0da3bde26e05b`; run `49111359654`; conclusão **success**.
+- Jobs: "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`; o passo "Testes PERF (contrato/Core/record/lifecycle, sem browser)" executou e passou no SHA exato.
+- Cobertura efetiva do job de contrato: sintaxe de todos os `.cjs` de `e2e/a11y/`, suíte A11Y, suíte PERF e helpers/relatórios. O runtime PERF (CDP) não roda na CI; apenas o runtime A11Y.
 
 ## Notion
 
-Preenchido após o push.
+- Página PERF `433cf6c0-c0bd-81c6-84e5-d74efcd2a2a4`: seção desta integração inserida ao final (achados, correções, testes, SHA, CI, runtime, limitações, pendências).
+- Índice C.O.D.E. `42ccf6c0-c0bd-81a1-beb0-e8eb000eec2e`: ponteiro para o registro integrado, sem apagar histórico.
+- Nenhum status alterado para concluído ou PASS.
 
 ## Pendências
 
