@@ -1,0 +1,111 @@
+# C.O.D.E. PERF — arquitetura
+
+> **Estado:** documento vivo do módulo `e2e/perf/` (Alpha-01).
+> **Uso:** explicar camadas, fluxo, arquivos e invariantes do contrato PERF.
+> **Precedência:** o código atual de `e2e/perf/` e a página Notion C.O.D.E. PERF prevalecem sobre este texto quando divergirem.
+
+Módulo de contrato de performance do C.O.D.E., localizado em `e2e/perf/`.
+Mesmo padrão arquitetural do A11Y (`e2e/a11y/`): **Caller → Core → Capability**.
+
+## Objetivo
+
+Produzir evidência numérica e auditável de tempo de render/update de
+componentes, duração e estabilidade de animações, long tasks e conformidade com
+`prefers-reduced-motion` — sem alterar código de produção, sem inventar PASS e
+sem converter erro em sucesso.
+
+## Camadas
+
+```
+e2e/livro-caixa/   oráculos e suítes
+e2e/cdp/           infraestrutura CDP (sessão, medição, screencast)
+e2e/a11y/          contrato formal de acessibilidade
+e2e/perf/          contrato formal de performance  ← este módulo
+```
+
+O adapter CDP real (`adapters/cdp-perf-adapter.cjs`) reutiliza `e2e/cdp/` para
+sessão, `evaluate`, navegação e prontidão do app; detalhes em
+`docs/cdp-adapter.md`.
+
+## Fluxo
+
+```
+request ──▶ Caller (runPerfAlpha01)
+                │
+                ▼
+            Core (runCore)
+            ├─ validateRequest        (request-contract.cjs)
+            ├─ lifecycle              (lifecycle.cjs)
+            ├─ capability.collect(request)
+            │      │
+            │      ▼
+            │   Capability (fake | cdp)
+            │
+            └─ resultado { executionStatus, performance, provenance, operationError }
+```
+
+O Core **não interpreta métricas**: não classifica rápido/lento, não deriva
+PASS e não preenche `performance`.
+
+## Arquivos
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `caller.cjs` | `runPerfAlpha01(request, capability)` delega ao Core sem conversão |
+| `core/core.cjs` | valida, orquestra, preserva evidência parcial e erros |
+| `core/request-contract.cjs` | validação do request (allowlist de campos, capability `fake`/`cdp`, `performanceScope`) |
+| `core/versions.cjs` | `contractVersion` 1.0.0, `schemaVersion` `perf-result/1.0`, classificação de mudanças |
+| `core/errors.cjs` | schema de erro sanitizado (allowlist de campos, causalidade preservada) |
+| `core/shared.cjs` | primitivas + pseudonimização de `requestId` (HMAC-SHA256, salt por processo) |
+| `core/lifecycle.cjs` | estados/transições explícitos; cancelamento `NOT VERIFIED` |
+| `core/record.cjs` | record canônico minimizado (`toPerfRecord`) e exportação fail-closed |
+| `core/publication-gate.cjs` | gate mínimo: sanitização + identidade do artefato + reviewer/owner |
+| `core/metrics.cjs` | agregações puras (percentil, resumo de durações, frames, heap, ranking) |
+| `core/vitals.cjs` | TTFB/FCP/LCP/CLS/INP locais no estilo Speed Insights, sem envio |
+| `adapters/fake-adapter.cjs` | capability de teste sem navegador |
+| `adapters/cdp-perf-adapter.cjs` | capability `cdp`: instrumenta em memória, mede e restaura |
+| `tools/perf-run.cjs` | runner local: servidor estático + Chromium + CDPSession + artefato |
+| `tests/` | testes de contrato com `node --test` (sem browser) |
+| `docs/` | esta documentação e o registro do Alpha-01 |
+
+## Shape de `performance`
+
+Definido no contrato C.O.D.E. PERF (página Notion). Dimensões do Alpha-01:
+
+- `component` — `measures[]` (`name`, `startTime`, `duration`, `detail`), `longTasks[]`, `summary`
+- `animation` — `records[]` com `reducedMotionActive` e `suppressed` obrigatórios, `frameSamples`, jank
+- `paint` — `firstPaint`, `firstContentfulPaint`, `largestContentfulPaint`, `entries` e `vitals` (extensão aditiva: TTFB, FCP, LCP, CLS, INP)
+- `memory` — campo opcional (extensão aditiva, `optional_field` → `additive`): amostras de heap antes/depois de trocas de aba
+- `meta` — `collectedAt`, `capabilityId`, `scopeRequested`, `scopeCollected`, `notes`
+
+Regras: dimensão não pedida → omitida; pedida sem observação → vazia + nota;
+erro no meio → evidência parcial + `operationError` → `incomplete`.
+`thresholds` são validados no request e consumidos pelo adapter ou pelo
+relatório — nunca pelo Core e nunca gravados no record.
+
+## Isolamento em relação ao A11Y
+
+`shared.cjs`, `errors.cjs` e `lifecycle.cjs` têm formas semelhantes às do
+módulo A11Y. A duplicação é intencional nesta etapa: `e2e/a11y/` contém
+trabalho local em andamento e o contrato PERF precisa evoluir sem risco de
+regressão cruzada. Extrair um núcleo comum só deve ocorrer depois de os dois
+contratos estabilizarem e com validação das duas suítes.
+
+## Invariantes
+
+- `executionStatus` ∈ `completed | incomplete | failed | rejected`; nunca `PASS`.
+- `completed` não significa aprovação de performance.
+- `requestId` nunca aparece cru em resultado, erro ou record.
+- Validação ou capability inválida nunca chegam a `collect`.
+- Nenhuma mudança em `js/`, `style/`, `index.html` ou no worker de produção.
+- Testes verdes não autorizam publicação; o gate é fail-closed.
+
+## Como validar
+
+```bash
+falhas=0
+for f in $(find e2e/perf -name '*.cjs'); do node --check "$f" || falhas=$((falhas + 1)); done
+[ "$falhas" -eq 0 ] && echo "sintaxe OK" || { echo "$falhas arquivo(s) com falha"; exit 1; }
+node --test e2e/perf/tests/
+node e2e/perf/tools/perf-run.cjs   # execução real no Chromium do Termux (grava artefato)
+```
