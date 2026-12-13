@@ -14,8 +14,8 @@
  * métricas descritivas; thresholds pertencem ao relatório, nunca ao Core.
  */
 
-const { validateSession, evaluate, navigateAndWait, setViewport, startScreencast, waitForEvent } = require('../../cdp/core/cdp-protocol.cjs');
-const { waitForApp } = require('../../cdp/core/app-readiness.cjs');
+const { validateSession, evaluate, navigateAndWait, setViewport, startScreencast, waitForEvent } = require('../../../cdp/core/cdp-protocol.cjs');
+const { waitForApp } = require('../../../cdp/core/app-readiness.cjs');
 const { PERFORMANCE_DIMENSIONS } = require('../core/request-contract.cjs');
 const {
   roundMs,

@@ -18,7 +18,7 @@
 
 const crypto = require('node:crypto');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
-const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
+const { isSanitizedForDestination } = require('../../../helpers/sanitize.cjs');
 
 const ROLES = Object.freeze({ REVIEWER: 'reviewer', OWNER: 'owner' });
 /* Enquanto não existe policy de performance registrada, só os destinos mais

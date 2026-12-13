@@ -8,18 +8,18 @@
  * PERF com o adapter CDP real. Grava o resultado JSON em e2e/.artifacts/.
  *
  * Uso:
- *   node e2e/perf/tools/perf-run.cjs
- *   node e2e/perf/tools/perf-run.cjs --path / --dims component,animation,paint
- *   node e2e/perf/tools/perf-run.cjs --reduced-motion reduce
+ *   node e2e/a11y/performance/tools/perf-run.cjs
+ *   node e2e/a11y/performance/tools/perf-run.cjs --path / --dims component,animation,paint
+ *   node e2e/a11y/performance/tools/perf-run.cjs --reduced-motion reduce
  */
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../cdp/core/browser-launch.cjs');
-const { startStaticServer } = require('../../cdp/core/static-server.cjs');
-const { findRepoRoot } = require('../../cdp/core/repo-root.cjs');
+const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../../cdp/core/browser-launch.cjs');
+const { startStaticServer } = require('../../../cdp/core/static-server.cjs');
+const { findRepoRoot } = require('../../../cdp/core/repo-root.cjs');
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 const { runPerfAlpha01 } = require('../caller.cjs');
 const { createCdpPerfAdapter } = require('../adapters/cdp-perf-adapter.cjs');

@@ -4,8 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { toPerfRecord, serializePerfRecord, exportPerfRecord, getMinimizationManifest, assertRecordShape } = require('../core/record.cjs');
 const { PublicationError, evaluatePublication, artifactDigestOf } = require('../core/publication-gate.cjs');
-const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
-const { POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
+const { sanitizeForDestination } = require('../../../helpers/sanitize.cjs');
+const { POLICY_VERSION } = require('../../../helpers/policy-vocabulary.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
 
 function completedResult(overrides = {}) {

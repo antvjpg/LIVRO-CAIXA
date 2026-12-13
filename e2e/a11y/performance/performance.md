@@ -1,9 +1,9 @@
 # C.O.D.E. A11Y — Performance
 
-> **Nota:** esta página registra o custo operacional do módulo A11Y. O módulo
-> formal de performance do C.O.D.E. é `e2e/perf/` (consulte
-> `e2e/perf/docs/architecture.md`), que é a fonte vigente do contrato PERF.
-> Nada aqui substitui aquela documentação nem a de `docs/b6/registro-correcoes.md`.
+> **Nota:** esta pasta (`e2e/a11y/performance/`) é a casa do módulo formal de
+> performance do C.O.D.E., fonte vigente do contrato PERF (consulte
+> `docs/architecture.md`). Nada aqui substitui a documentação de
+> `docs/b6/registro-correcoes.md`, que segue vigente para o estado do A11Y.
 
 ## Estado atual
 

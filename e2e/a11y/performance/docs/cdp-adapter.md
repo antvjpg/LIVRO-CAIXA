@@ -1,8 +1,8 @@
 # C.O.D.E. PERF — adapter CDP real
 
-> **Estado:** implementado em 12/12/2026, em `e2e/perf/adapters/cdp-perf-adapter.cjs`, com runner em `e2e/perf/tools/perf-run.cjs`.
+> **Estado:** implementado em 12/12/2026, em `e2e/a11y/performance/adapters/cdp-perf-adapter.cjs`, com runner em `e2e/a11y/performance/tools/perf-run.cjs`.
 > **Uso:** explicar o que o adapter mede no navegador, como, e o que ainda não mede.
-> **Precedência:** o código atual de `e2e/perf/` e a página Notion C.O.D.E. PERF prevalecem sobre este texto quando divergirem.
+> **Precedência:** o código atual de `e2e/a11y/performance/` e a página Notion C.O.D.E. PERF prevalecem sobre este texto quando divergirem.
 
 ## Posição
 
@@ -103,10 +103,10 @@ curtas. Uma execução sem nenhum evento acima do limiar deixa `inpMs` nulo: iss
 ## Como executar
 
 ```bash
-node e2e/perf/tools/perf-run.cjs                        # todas as dimensões padrão
-node e2e/perf/tools/perf-run.cjs --dims paint,longtask  # subconjunto
-node e2e/perf/tools/perf-run.cjs --reduced-motion reduce
-node e2e/perf/tools/perf-run.cjs --cpu-throttle 4
+node e2e/a11y/performance/tools/perf-run.cjs                        # todas as dimensões padrão
+node e2e/a11y/performance/tools/perf-run.cjs --dims paint,longtask  # subconjunto
+node e2e/a11y/performance/tools/perf-run.cjs --reduced-motion reduce
+node e2e/a11y/performance/tools/perf-run.cjs --cpu-throttle 4
 ```
 
 Requisitos: Chromium do sistema no Termux (ou `PW_CHROMIUM_EXECUTABLE`). O

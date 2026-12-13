@@ -15,7 +15,7 @@
 
 const { SUPPORTED_CONTRACT_VERSIONS } = require('./versions.cjs');
 const { isObject, isNonEmptyString } = require('./shared.cjs');
-const { isSensitiveKey } = require('../../helpers/sanitize.cjs');
+const { isSensitiveKey } = require('../../../helpers/sanitize.cjs');
 
 const RUN_ID_CI = /^\d+$/;
 const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
