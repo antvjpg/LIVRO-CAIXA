@@ -216,6 +216,7 @@ O produtor real (`core/request-contract.cjs`, `isPositiveInteger`) não impõe t
 - `node --test e2e/a11y/tests/record.test.cjs` → 22/22 pass.
 - `node --test e2e/a11y/tests/*.test.cjs` → **291 testes, 291 pass, 0 fail**.
 - `node --check e2e/a11y/core/record.cjs` e `record.test.cjs` → OK.
+- SHA e CI: commit `4af6e5cd8c61ffcb50e7de4bbdf2a31db9ff0288`; run `49106107692` `success` no SHA exato.
 
 ### Limitações
 

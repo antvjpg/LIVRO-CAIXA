@@ -619,3 +619,5 @@ Os seis achados técnicos da revisão independente foram confirmados no código 
 Ressalva **C10**: rota mínima adotada (envelope limitado preserva a fronteira: schema do produtor em `adapters/axe-adapter.cjs#toAccessibility`, política de classes em `helpers/sanitize.cjs`/`core/classification.cjs`). Registry por capability (rota B) não foi implementado: exigiria autorização própria. Teto operacional: o produtor não define teto; o registro usa inteiro seguro do JavaScript, sem inventar limite.
 
 Validação: `record.test.cjs` 22/22; suíte A11Y **291/291**; `node --check` OK. Datas documentais corrigidas de 14/12/2026 para 13/12/2026 (a sessão ocorreu em 13/12/2026). Revisão independente e aceite humano seguem pendentes; C05/C10 permanecem `PARCIAL`, sem `PASS` final da B6.
+
+Integração/CI: commit `4af6e5cd8c61ffcb50e7de4bbdf2a31db9ff0288` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49106107692` concluído com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).
