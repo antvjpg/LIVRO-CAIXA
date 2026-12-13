@@ -96,3 +96,13 @@ presente nas duas condições: ruído de medição/amostragem, não animação n
   classificação SUPRIMIDA tem o registro correspondente em no-preference.
 - Este registro não é PASS de acessibilidade: é evidência descritiva de uma
   comparação real, com limitações declaradas.
+
+## Publicação e CI
+
+- Implementação: commit `dc17f9c41ee5e5bb8e6b8ebb0f6c725b08ff929a`
+  (`fix(a11y): close P06 record semantics, separate exact INP and record P11 evidence`),
+  branch `feat/code-accessibility`.
+- CI (workflow C.O.D.E. A11Y) run `49124458073` no SHA exato `dc17f9c4`:
+  **success** (jobs "Contrato A11Y (Node, sem browser)" e
+  "Runtime A11Y (axe + Chromium)" ambos success).
+- Suítes locais no mesmo código: PERF 101/101, A11Y 294/294, `node --check` OK.
