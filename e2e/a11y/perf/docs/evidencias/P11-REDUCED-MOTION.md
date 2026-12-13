@@ -1,0 +1,98 @@
+# P11 — Evidência auditável de reduced motion
+
+Registro de 13/12/2026. Substitui a comparação apenas numérica anterior em
+`cdp-adapter.md`; não apaga a decisão nem o histórico de P11.
+
+## Condições da comparação
+
+| Item | Valor |
+|---|---|
+| SHA testado | `791a8a35cedbf03880d75888be7069a3756b5b1b` (branch `feat/code-accessibility`) |
+| Chromium | 158.0.8127.107 (headless do sistema) |
+| Ambiente | Termux/Android (aarch64) |
+| Comando | `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path /` e o mesmo com `--reduced-motion reduce` |
+| Página/cenário | raiz `/`, mesmas 10 abas e trocas programáticas (`interaction: 0 clique(s) real(is) via Input; 10 troca(s) programática(s)`) |
+| Confirmação | `matchMedia` via `meta.reducedMotionActive` (false / true) e `meta.reducedMotionForced` (null / `reduce`) |
+
+Artefatos brutos (não versionados; `e2e/.artifacts` é ignorado pelo git):
+
+| Condição | Arquivo | sha256 |
+|---|---|---|
+| no-preference | `perf-2026-12-13T14-48-43-721Z.json` | `26b7793846d1e55a8ca05de786357b9172ad56552288fbeae6a0ee31061709de` |
+| reduce | `perf-2026-12-13T14-48-58-820Z.json` | `75bd1640c0fe827a314a9c80a2e001cdfe7107187f5ff0f703dc8bf1405dbf60` |
+
+O extrato auditável (metadados, hashes e registros de animação completos de
+ambas as condições) está versionado em
+`e2e/a11y/perf/docs/evidencias/reduced-motion-2026-12-13.json`.
+
+## Resultado geral
+
+| Condição | Animações | withJank | suprimidas declaradas | maxDroppedFrames | fps |
+|---|---|---|---|---|---|
+| no-preference | 56 | 51 | 0 | 17 | 43.9 |
+| reduce | 32 | 56 | 0 | 20 | 42.95 |
+
+`suppressedCount` é 0 nas duas condições porque nenhuma animação declarou
+duração 0; isso não significa que nada foi reduzido.
+
+## Classificação individual
+
+Comparação por chave `nome|alvo|tipo|duração declarada`. Presente nos dois
+registros com a mesma contagem = preservada; presente só em no-preference =
+deixou de executar; presente só sob reduce = não avaliada (ruído de amostragem,
+pois a condição não mudou).
+
+### SUPRIMIDA (executava sem preferência e deixou de executar sob reduce)
+
+| Animação | Ocorrências | Evidência |
+|---|---|---|
+| `diag-pulse` em `button#authDiagnosticToggle` (css-animation, 1500 ms) | 1 | `#authDiagnosticToggle::after {animation:none}` sob `prefers-reduced-motion:reduce` (`style/features.css` l7927+) |
+| `v1616-value` em `span` (css-animation, 260 ms) | 11 | `.value-refresh {animation:none}` no bloco reduce de `style/features.css` l819 |
+| `transform` em `nav` (css-transition, 220 ms) | 5 | transições de navegação desligadas pelos blocos reduce |
+| `width` em `nav` (css-transition, 220 ms) | 5 | idem |
+| `color`/`background-color` em `button` (css-transition, 180–220 ms) | 5 | `button {transition:none}` em `style/features.css` l819 |
+
+### PRESERVADA_INTENCIONALMENTE (executam igual nas duas condições)
+
+| Animação | no-preference | reduce | Justificativa |
+|---|---|---|---|
+| `color` em `span` (css-transition, 180 ms) | 10 | 10 | feedback curto de tema/estado; não é movimento nem altera layout |
+| `transform` em `span` (css-transition, 180 ms) | 10 | 10 | transformação curta de 180 ms em indicador; sem cobertura reduce dedicada |
+| `color` em `button` (css-transition, 220 ms) | 6 | 6 | idem |
+| `dashSlideDown` em `div#dashCommitmentsContent` (css-animation, 200 ms) | 1 | 1 | abertura de seção do dashboard (`style/dashboard-chat.css`); os blocos reduce existentes não a desligam |
+| `diag-pulse` em `span` (css-animation, 1500 ms) | 1 | 1 | alvo diferente do botão; o seletor reduce cobre `#authDiagnosticToggle::after`, não este `span` |
+
+Nenhuma dessas animações foi classificada como suprimida só por não aparecer:
+todas continuam aparecendo no registro.
+
+### REDUZIDA
+
+Redução parcial observada no conjunto (56 → 32 registros), comprovada pela
+classificação acima; não há, individualmente, animação com duração diminuída
+apenas sob reduce (a duração declarada é idêntica quando a animação aparece
+nas duas condições).
+
+### NÃO_AVALIADA (aparecem só sob reduce; a condição não mudou)
+
+| Animação | Ocorrências |
+|---|---|
+| `color` em `button` (css-transition, ~218.97 ms) | 4 |
+
+São variações de duração de ~0,001 ms em relação à transição de 220 ms
+presente nas duas condições: ruído de medição/amostragem, não animação nova.
+
+## Conclusão e limitações
+
+- A preferência é honrada de forma parcial e verificável: animações de
+  `nav`, `button` e `.value-refresh` e o pulso do botão de diagnóstico param
+  sob reduce.
+- Restam 32 animações sob reduce, das quais 28 são transições curtas de
+  `color`/`transform` (feedback, sem movimento de layout) e 2 são aberturas
+  de seção (`dashSlideDown`, 200 ms) e o pulso infinito em `span` (1500 ms).
+- O pulso infinito de 1500 ms em `span` e o `dashSlideDown` são os únicos
+  candidatos a falha real de respeito à preferência; a decisão de cobri-los
+  é de produto/design e não foi tomada nesta rodada.
+- A ausência de registro não foi usada como prova de supressão: toda
+  classificação SUPRIMIDA tem o registro correspondente em no-preference.
+- Este registro não é PASS de acessibilidade: é evidência descritiva de uma
+  comparação real, com limitações declaradas.

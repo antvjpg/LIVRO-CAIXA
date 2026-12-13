@@ -58,10 +58,10 @@ PASS e não preenche `performance`.
 | `core/errors.cjs` | schema de erro sanitizado (allowlist de campos, causalidade preservada) |
 | `core/shared.cjs` | primitivas + pseudonimização de `requestId` (HMAC-SHA256, salt por processo) |
 | `core/lifecycle.cjs` | estados/transições explícitos; **não conectado ao Core atual** (`core.cjs` não a utiliza); cancelamento `NOT VERIFIED` |
-| `core/record.cjs` | record canônico minimizado (`toPerfRecord`) e exportação fail-closed |
+| `core/record.cjs` | record canônico minimizado (`toPerfRecord`) e exportação fail-closed; desde 13/12/2026 valida semanticamente os campos conhecidos do produtor (`targetsResolved`, `truncated`, thresholds com allowlist e invariantes) mantendo o envelope aberto a adapters |
 | `core/publication-gate.cjs` | gate mínimo: sanitização + identidade do artefato + reviewer/owner |
 | `core/metrics.cjs` | agregações puras (percentil, resumo de durações, frames, heap, ranking) |
-| `core/vitals.cjs` | TTFB/FCP/LCP/CLS/INP locais no estilo Speed Insights, sem envio |
+| `core/vitals.cjs` | TTFB/FCP/LCP/CLS/INP locais no estilo Speed Insights, sem envio; `computeInp` só exato, `computeInpEstimate` separada |
 | `adapters/fake-adapter.cjs` | capability de teste sem navegador |
 | `adapters/cdp-perf-adapter.cjs` | capability `cdp`: instrumenta em memória, mede e restaura |
 | `tools/perf-run.cjs` | runner local: servidor estático + Chromium + CDPSession + artefato |

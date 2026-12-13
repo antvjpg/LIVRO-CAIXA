@@ -9,6 +9,7 @@ const {
   computeCls,
   computeFid,
   computeInp,
+  computeInpEstimate,
   interactionKey,
   summarizeVitals,
 } = require('../core/vitals.cjs');
@@ -119,9 +120,36 @@ test('exact and estimated inp are never merged into the same interaction', () =>
   assert.equal(mixed.inpEstimatedMs, 500);
   assert.equal(mixed.inpQuality, 'mixed');
 
-  /* Sem nenhum id confiável, computeInp (compatibilidade) recorre ao estimado,
-     mas summarizeVitals mantém o exato nulo. */
-  assert.equal(computeInp([{ name: 'click', startTime: 10, duration: 60, interactionId: 0 }]), 60);
+  /* Sem nenhum id confiável, computeInp devolve indisponibilidade (null) e a
+     estimativa só aparece pela função de nome próprio computeInpEstimate. */
+  assert.equal(computeInp([{ name: 'click', startTime: 10, duration: 60, interactionId: 0 }]), null);
+  assert.equal(computeInpEstimate([{ name: 'click', startTime: 10, duration: 60, interactionId: 0 }]), 60);
+});
+
+test('computeInp never returns an estimate as the official INP', () => {
+  const withoutIds = [
+    { name: 'click', startTime: 10, duration: 60, interactionId: null },
+    { name: 'click', startTime: 520, duration: 90, interactionId: 0 },
+  ];
+  assert.equal(computeInp(withoutIds), null);
+  assert.equal(computeInpEstimate(withoutIds), 90);
+
+  const withIds = [
+    { name: 'click', startTime: 10, duration: 40, interactionId: 3 },
+    { name: 'click', startTime: 20, duration: 500, interactionId: null },
+  ];
+  assert.equal(computeInp(withIds), 40);
+  assert.equal(computeInpEstimate(withIds), 500);
+
+  assert.equal(computeInp([]), null);
+  assert.equal(computeInpEstimate([]), null);
+
+  /* Fronteira da janela de 500 ms: eventos sem id em janelas distintas são
+     interações estimadas separadas (a maior prevalece). */
+  assert.equal(computeInpEstimate([
+    { name: 'click', startTime: 499, duration: 30 },
+    { name: 'click', startTime: 500, duration: 70 },
+  ]), 70);
 });
 
 test('summarizeVitals combines all metrics without classifying', () => {

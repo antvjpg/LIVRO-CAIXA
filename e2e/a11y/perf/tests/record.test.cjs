@@ -273,3 +273,52 @@ test('P06 known producer fields are typed while the payload envelope stays open'
     assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', label);
   }
 });
+
+test('P06 targetsResolved, truncated and thresholds follow the producer contract', () => {
+  const record = toPerfRecord(validRequest(), completedResult({
+    performance: {
+      meta: {
+        capabilityId: 'cdp',
+        targetsResolved: ['dash', 'caixa'],
+        truncated: { frames: 3, events: 0 },
+        thresholds: {
+          maxComponentMs: { limit: 50, observed: 12, available: true, exceeded: false },
+          minFps: { limit: 50, observed: 41.94, available: true, exceeded: true },
+        },
+      },
+    },
+  }));
+  assert.doesNotThrow(() => assertRecordShape(record));
+
+  /* Sem alvos pedidos o produtor grava null; sem descarte não grava truncated. */
+  const empty = toPerfRecord(validRequest(), completedResult({ performance: { meta: { targetsResolved: null } } }));
+  assert.doesNotThrow(() => assertRecordShape(empty));
+
+  /* Métrica indisponível: four keys with observed/exceeded null is the producer shape. */
+  const unavailable = toPerfRecord(validRequest(), completedResult({
+    performance: { meta: { thresholds: { maxFrameMs: { limit: 20, observed: null, available: false, exceeded: null } } } },
+  }));
+  assert.doesNotThrow(() => assertRecordShape(unavailable));
+
+  const cases = [
+    ['targetsResolved string', (r) => { r.performance.meta.targetsResolved = 'dash'; }],
+    ['targetsResolved tab not string', (r) => { r.performance.meta.targetsResolved = [1]; }],
+    ['truncated not counters', (r) => { r.performance.meta.truncated = 'frames'; }],
+    ['truncated negative counter', (r) => { r.performance.meta.truncated = { frames: -1 }; }],
+    ['truncated fractional counter', (r) => { r.performance.meta.truncated = { frames: 1.5 }; }],
+    ['collectedAt not instant', (r) => { r.performance.meta.collectedAt = 'ontem'; }],
+    ['threshold unknown key', (r) => { r.performance.meta.thresholds.maxPixel = { limit: 1, observed: 1, available: true, exceeded: false }; }],
+    ['threshold unknown field', (r) => { r.performance.meta.thresholds.maxComponentMs.verdict = true; }],
+    ['threshold missing available', (r) => { delete r.performance.meta.thresholds.maxComponentMs.available; }],
+    ['threshold limit null', (r) => { r.performance.meta.thresholds.maxComponentMs.limit = null; }],
+    ['threshold available with null observed', (r) => { r.performance.meta.thresholds.maxComponentMs.observed = null; }],
+    ['threshold unavailable with observed', (r) => { r.performance.meta.thresholds.minFps.available = false; }],
+    ['threshold verdict contradicts observed', (r) => { r.performance.meta.thresholds.maxComponentMs.exceeded = true; }],
+    ['threshold minFps verdict inverts the floor', (r) => { r.performance.meta.thresholds.minFps.exceeded = false; }],
+  ];
+  for (const [label, mutate] of cases) {
+    const altered = JSON.parse(JSON.stringify(record));
+    mutate(altered);
+    assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', label);
+  }
+});

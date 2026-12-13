@@ -12,7 +12,8 @@
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { isObject, isNonEmptyString, isSafeToken, valueKind, OPAQUE_REF, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind, OPAQUE_REF, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { THRESHOLD_KEYS } = require('./request-contract.cjs');
 const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
@@ -321,17 +322,19 @@ function checkPayload(path, value) {
    provenance { capabilityId, adapter, protocol, userAgent } e
    performance.meta { capabilityId, reducedMotionActive, reducedMotionForced,
    targetsResolved, truncated, thresholds, ... }. O registro NÃO fecha esses
-   objetos (adapters fake têm forma própria legítima), mas tipa os campos
-   conhecidos do produtor: chave presente com tipo errado é recusada. */
+   objetos (adapters fake têm forma própria legítima), mas tipa e valida os
+   campos conhecidos do produtor: chave presente com tipo errado, threshold
+   fora da allowlist do request ou relações contraditórias são recusados. */
 const PROVENANCE_FIELDS = Object.freeze({ capabilityId: 'string', adapter: 'string', protocol: 'string', userAgent: 'string-or-null' });
 const PERFORMANCE_META_FIELDS = Object.freeze({
   capabilityId: 'string',
   reducedMotionActive: 'boolean',
   reducedMotionForced: 'string',
-  targetsResolved: 'any',
-  truncated: 'any',
+  targetsResolved: 'targets',
+  truncated: 'counters',
   sampleIntervalMs: 'number',
 });
+const THRESHOLD_FIELDS = Object.freeze(['limit', 'observed', 'available', 'exceeded']);
 
 function checkKnownField(path, key, value, kind) {
   if (kind === 'string') {
@@ -348,6 +351,64 @@ function checkKnownField(path, key, value, kind) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
       recordFail('record_shape_invalid', `${path}.${key}`, 'expected a finite non-negative number');
     }
+  } else if (kind === 'targets') {
+    /* resolveTabList: null sem alvos pedidos ou array de nomes de abas. */
+    if (value === null) return;
+    if (!Array.isArray(value) || value.length > RECORD_LIMITS.maxItems) {
+      recordFail('record_shape_invalid', `${path}.${key}`, 'expected null or an array of tab names');
+    }
+    for (const item of value) {
+      if (typeof item !== 'string' || item.length === 0 || item.length > RECORD_LIMITS.maxString) {
+        recordFail('record_shape_invalid', `${path}.${key}`, 'expected tab names as bounded non-empty strings');
+      }
+    }
+  } else if (kind === 'counters') {
+    /* `truncated` é o objeto `dropped` dos buffers: contadores inteiros ≥ 0. */
+    if (!isPlainObject(value)) recordFail('record_shape_invalid', `${path}.${key}`, 'expected an object of integer counters');
+    const keys = Object.keys(value);
+    if (keys.length > RECORD_LIMITS.maxKeys) recordFail('record_shape_invalid', `${path}.${key}`, 'too many counter keys');
+    for (const counter of keys) {
+      const amount = value[counter];
+      if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 0) {
+        recordFail('record_shape_invalid', `${path}.${key}.${counter}`, 'expected a safe non-negative integer');
+      }
+    }
+  }
+}
+
+function checkThresholds(thresholds) {
+  if (!isObject(thresholds)) recordFail('record_shape_invalid', 'performance.meta.thresholds', 'expected object');
+  for (const [key, entry] of Object.entries(thresholds)) {
+    const path = `performance.meta.thresholds.${key}`;
+    /* O request só aceita THRESHOLD_KEYS; o record não promove outras chaves. */
+    if (!THRESHOLD_KEYS.includes(key)) recordFail('record_shape_invalid', path, 'threshold not allowed by the request contract');
+    if (!isObject(entry)) recordFail('record_shape_invalid', path, 'expected a threshold object');
+    for (const field of Object.keys(entry)) {
+      if (!THRESHOLD_FIELDS.includes(field)) recordFail('record_shape_invalid', `${path}.${field}`, 'unknown threshold field');
+    }
+    /* evaluateThresholds sempre emite as quatro chaves. */
+    for (const field of THRESHOLD_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(entry, field)) {
+        recordFail('record_shape_invalid', `${path}.${field}`, 'missing threshold field');
+      }
+    }
+    for (const field of ['limit', 'observed']) {
+      const value = entry[field];
+      if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
+        recordFail('record_shape_invalid', `${path}.${field}`, 'expected a finite number or null');
+      }
+    }
+    if (entry.limit === null) recordFail('record_shape_invalid', `${path}.limit`, 'a declared limit cannot be null');
+    if (typeof entry.available !== 'boolean') recordFail('record_shape_invalid', `${path}.available`, 'expected a boolean');
+    if (entry.available) {
+      if (entry.observed === null) recordFail('record_shape_invalid', `${path}.observed`, 'an available threshold needs an observation');
+      if (typeof entry.exceeded !== 'boolean') recordFail('record_shape_invalid', `${path}.exceeded`, 'an available threshold needs a boolean verdict');
+      const expected = key === 'minFps' ? entry.observed < entry.limit : entry.observed > entry.limit;
+      if (entry.exceeded !== expected) recordFail('record_shape_invalid', `${path}.exceeded`, 'verdict contradicts observed and limit');
+    } else {
+      if (entry.observed !== null) recordFail('record_shape_invalid', `${path}.observed`, 'an unavailable threshold cannot report an observation');
+      if (entry.exceeded !== null) recordFail('record_shape_invalid', `${path}.exceeded`, 'an unavailable threshold cannot report a verdict');
+    }
   }
 }
 
@@ -360,24 +421,10 @@ function checkPerformance(value) {
       checkKnownField('performance.meta', key, value.meta[key], kind);
     }
   }
-  const thresholds = value.meta.thresholds;
-  if (thresholds !== undefined) {
-    if (!isObject(thresholds)) recordFail('record_shape_invalid', 'performance.meta.thresholds', 'expected object');
-    for (const entry of Object.values(thresholds)) {
-      if (!isObject(entry)) recordFail('record_shape_invalid', 'performance.meta.thresholds', 'expected threshold objects');
-      for (const key of ['limit', 'observed']) {
-        if (entry[key] !== null && entry[key] !== undefined
-          && (typeof entry[key] !== 'number' || !Number.isFinite(entry[key]))) {
-          recordFail('record_shape_invalid', `performance.meta.thresholds.${key}`, 'expected a finite number or null');
-        }
-      }
-      for (const key of ['available', 'exceeded']) {
-        if (entry[key] !== undefined && typeof entry[key] !== 'boolean') {
-          recordFail('record_shape_invalid', `performance.meta.thresholds.${key}`, 'expected a boolean');
-        }
-      }
-    }
+  if (value.meta.collectedAt !== undefined && !isUtcInstant(value.meta.collectedAt)) {
+    recordFail('record_shape_invalid', 'performance.meta.collectedAt', 'expected a UTC instant');
   }
+  if (value.meta.thresholds !== undefined) checkThresholds(value.meta.thresholds);
 }
 
 function checkProvenance(value) {

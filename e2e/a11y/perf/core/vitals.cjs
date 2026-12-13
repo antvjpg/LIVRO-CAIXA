@@ -141,12 +141,17 @@ function computeInpDetails(events) {
   return { exactMs, approximateMs, quality };
 }
 
-/* Valor de INP para consumidores antigos: prefere o exato e só recorre ao
- * estimado quando não há nenhum evento com id confiável. A qualidade fica
- * disponível em computeInpDetails/summarizeVitals. */
+/* INP oficial: SOMENTE o valor calculado com interactionId confiável.
+ * Sem eventos identificáveis devolve null (indisponível) — nunca uma
+ * estimativa apresentada como INP. */
 function computeInp(events) {
-  const details = computeInpDetails(events);
-  return details.exactMs !== null ? details.exactMs : details.approximateMs;
+  return computeInpDetails(events).exactMs;
+}
+
+/* Estimativa de INP por nome + janela de 500 ms para eventos sem
+ * interactionId. Tem nome próprio e nunca substitui o INP oficial. */
+function computeInpEstimate(events) {
+  return computeInpDetails(events).approximateMs;
 }
 
 function summarizeVitals(input = {}) {
@@ -176,6 +181,7 @@ module.exports = {
   computeCls,
   computeFid,
   computeInp,
+  computeInpEstimate,
   computeInpDetails,
   interactionKey,
   hasReliableInteractionId,
