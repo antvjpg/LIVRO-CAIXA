@@ -746,3 +746,7 @@ Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do 
 - **F09:** a evidência primária da delegação de 10/12/2026 não foi localizada no repositório nem na busca do Notion; estado `VALIDATION_PENDING`. O registry cita o registro original e a ressalva; nenhuma aprovação foi fabricada.
 - **F12:** a matriz de `RASTREABILIDADE.md` é validada contra `status-taxonomy.cjs` por teste automatizado (estados auxiliares × contratuais).
 - **Contagens:** separadas em `RASTREABILIDADE.md` (informadas pelo executor × confirmadas nos logs da CI).
+
+## Lifecycle PERF (P05) — correções internas (13/12/2026)
+
+Continuando isolado do Core (decisão de 13/12/2026), `e2e/a11y/perf/core/lifecycle.cjs` corrigiu problemas internos: pedido de cancelamento em estado que não pode ir para `cancelled` agora é recusado (`cannot_cancel`, ex.: `finishing`) em vez de aceito e nunca confirmável; confirmação após estado terminal usa `already_terminal`; entradas inválidas e estados herdados de `Object.prototype` são recusados com `invalid_lifecycle`; pedido repetido é idempotente. A transição direta para `cancelled` permanece permitida e mantém `cancellation: null` (comportamento declarado em teste). `lifecycle.test.cjs` 12/12; suíte PERF 106/106. Integração ao Core continua dependente de aprovação humana.

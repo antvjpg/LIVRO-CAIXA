@@ -1,6 +1,9 @@
 'use strict';
 
-/* C.O.D.E. PERF Alpha-01 — lifecycle mínimo do Core.
+/* C.O.D.E. PERF Alpha-01 — máquina de estados do PERF.
+ *
+ * Não integrada ao Core (decisão de 13/12/2026): `core/core.cjs` não a importa;
+ * integrá-la mudaria o contrato de resultado e depende de aprovação humana.
  *
  * Estados e transições são explícitos e congelados; qualquer transição fora da
  * tabela é erro. Cancelamento nunca é apresentado como interrupção verificada
@@ -45,7 +48,22 @@ class LifecycleError extends Error {
   }
 }
 
+/* Acesso seguro à tabela: estados que colidem com Object.prototype
+ * (toString, constructor, ...) não são estados válidos. */
+function allowedNext(state) {
+  return typeof state === 'string' && Object.hasOwn(ALLOWED_TRANSITIONS, state)
+    ? ALLOWED_TRANSITIONS[state]
+    : null;
+}
+
+function assertLifecycle(lifecycle) {
+  if (!lifecycle || typeof lifecycle !== 'object' || allowedNext(lifecycle.state) === null) {
+    throw new LifecycleError('invalid_lifecycle', 'lifecycle is not a valid state object');
+  }
+}
+
 function isTerminal(lifecycle) {
+  assertLifecycle(lifecycle);
   return TERMINAL_STATES.includes(lifecycle.state);
 }
 
@@ -54,10 +72,8 @@ function createLifecycle() {
 }
 
 function transition(lifecycle, next, { reason = null } = {}) {
-  if (!lifecycle || !ALLOWED_TRANSITIONS[lifecycle.state]) {
-    throw new LifecycleError('invalid_lifecycle', 'lifecycle is not a valid state object');
-  }
-  if (!ALLOWED_TRANSITIONS[lifecycle.state].includes(next)) {
+  assertLifecycle(lifecycle);
+  if (!allowedNext(lifecycle.state).includes(next)) {
     throw new LifecycleError('invalid_transition', `${lifecycle.state} -> ${next} is not allowed`);
   }
   const entry = Object.freeze({ from: lifecycle.state, to: next, reason });
@@ -69,9 +85,17 @@ function transition(lifecycle, next, { reason = null } = {}) {
 }
 
 function requestCancellation(lifecycle) {
-  if (isTerminal(lifecycle)) {
+  assertLifecycle(lifecycle);
+  if (TERMINAL_STATES.includes(lifecycle.state)) {
     throw new LifecycleError('already_terminal', 'cannot request cancellation after a terminal state');
   }
+  /* Um pedido que nunca poderia ser confirmado (a tabela não permite cancelled
+   * a partir deste estado) é recusado em vez de aceito em silêncio. */
+  if (!allowedNext(lifecycle.state).includes('cancelled')) {
+    throw new LifecycleError('cannot_cancel', `cancellation is not allowed from ${lifecycle.state}`);
+  }
+  /* Pedido repetido é idempotente. */
+  if (lifecycle.cancellation && lifecycle.cancellation.requested === true) return lifecycle;
   return Object.freeze({
     ...lifecycle,
     cancellation: Object.freeze({ requested: true, confirmed: false, interruption: null }),
@@ -79,6 +103,10 @@ function requestCancellation(lifecycle) {
 }
 
 function confirmCancellation(lifecycle) {
+  assertLifecycle(lifecycle);
+  if (TERMINAL_STATES.includes(lifecycle.state)) {
+    throw new LifecycleError('already_terminal', 'cannot confirm cancellation in a terminal state');
+  }
   if (!lifecycle.cancellation || lifecycle.cancellation.requested !== true) {
     throw new LifecycleError('not_requested', 'cancellation was not requested');
   }
