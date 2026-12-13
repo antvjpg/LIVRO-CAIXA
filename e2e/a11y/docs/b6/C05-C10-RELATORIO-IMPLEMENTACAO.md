@@ -1,6 +1,6 @@
 # C05/C10 — Relatório final da implementação do schema semântico do a11y-record
 
-Data: 14/12/2026
+Data: 13/12/2026
 Branch: `feat/code-accessibility`
 SHA da implementação: `5a92fd45a9190ed0c7553d4c05a0fc98bf6a572a`
 SHA da documentação/CI: `d95b1ab9e92538e59fffe6ea73bc8587c57ca6c0`

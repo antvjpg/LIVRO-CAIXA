@@ -81,4 +81,4 @@ Decisão do proprietário: manifesto e resumo axe em diretório isolado por `run
   - `axe-summary.json` — schema `axe-summary/1.0`, só id de regra, impacto, contagens e tags; nenhum nó/HTML/texto. Retenção: `DERIVADO-LOCAL` (30 dias).
 - O runner usa `--store`; o CI publica somente `proveniencia/minimization-manifest.json` e `axe-summary.json` (allowlist do registry) como artifact do GitHub, com retenção de 30 dias.
 - `runId` é validado como segmento de caminho seguro (sem `..`/separadores).
-- Testes: `artifact-store.test.cjs` 5/5; A11Y **281/281** (snapshot daquele momento; atual 285/285 em 14/12/2026, após o schema semântico do `a11y-record`).
+- Testes: `artifact-store.test.cjs` 5/5; A11Y **281/281** (snapshot daquele momento; atual 285/285 em 13/12/2026, após o schema semântico do `a11y-record`).

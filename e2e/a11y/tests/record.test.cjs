@@ -306,3 +306,80 @@ test('C05 operationError keeps the diagnostic contract without raw cause', async
   const withUnknown = { ...record, operationError: { ...record.operationError, extra: true } };
   assert.throws(() => assertRecordShape(withUnknown), (error) => error.code === 'record_shape_invalid');
 });
+
+/* ------------------------------------------------------------------ */
+/* C05/C10: correções residuais da revisão independente                 */
+/* ------------------------------------------------------------------ */
+
+test('C05 residual review: numbers must be safe integers', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-safe-int' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+
+  const unsafeAttempt = { ...record, execution: { ...record.execution, runAttempt: Number.MAX_SAFE_INTEGER + 2 } };
+  assert.throws(() => assertRecordShape(unsafeAttempt), (error) => error.code === 'record_shape_invalid');
+  const unsafeWidth = { ...record, viewport: { ...record.viewport, width: Number.MAX_SAFE_INTEGER + 2 } };
+  assert.throws(() => assertRecordShape(unsafeWidth), (error) => error.code === 'record_shape_invalid');
+  assert.doesNotThrow(() => assertRecordShape({ ...record, execution: { ...record.execution, runAttempt: Number.MAX_SAFE_INTEGER } }));
+});
+
+test('C05 residual review: omitted entries are bounded non-empty strings', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-omitted' }, { accessibility: null, operationError: { name: 'X', omitted: ['extra'] } });
+  const record = toA11yRecord(request, result);
+  assert.doesNotThrow(() => assertRecordShape(record));
+
+  const emptyEntry = { ...record, operationError: { ...record.operationError, omitted: [''] } };
+  assert.throws(() => assertRecordShape(emptyEntry), (error) => error.code === 'record_shape_invalid');
+  const longEntry = { ...record, operationError: { ...record.operationError, omitted: ['x'.repeat(65)] } };
+  assert.throws(() => assertRecordShape(longEntry), (error) => error.code === 'record_shape_invalid');
+});
+
+test('C05 residual review: target.scope must be a plain object', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-scope' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+
+  assert.doesNotThrow(() => assertRecordShape({ ...record, target: { ...record.target, scope: { scopeSelector: '#main' } } }));
+  assert.throws(() => assertRecordShape({ ...record, target: { ...record.target, scope: new Date(0) } }), (error) => error.code === 'record_shape_invalid');
+  assert.throws(() => assertRecordShape({ ...record, target: { ...record.target, scope: 'selector' } }), (error) => error.code === 'record_shape_invalid');
+});
+
+test('C05 residual review: target origin and route are semantic', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-origin' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+  assert.equal(record.target.origin, 'https://example.test');
+
+  const cases = [
+    { origin: 'https://example.test/path' },
+    { origin: 'https://user:pass@example.test' },
+    { origin: 'https://example.test?q=1' },
+    { origin: 'ftp://example.test' },
+    { origin: 'not a url' },
+    { route: 'dashboard' },
+    { route: '/dashboard?token=x' },
+    { route: '/dashboard#frag' },
+  ];
+  for (const override of cases) {
+    const altered = { ...record, target: { ...record.target, ...override } };
+    assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', JSON.stringify(override));
+  }
+  assert.doesNotThrow(() => assertRecordShape({ ...record, target: { ...record.target, origin: null, route: null } }));
+});
+
+test('C05 residual record: no String coercion for references and requestIds', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-coercion' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+  const validRef = record.target.reference;
+
+  assert.throws(() => assertRecordShape({ ...record, target: { ...record.target, reference: { toString: () => validRef } } }), (error) => error.code === 'record_shape_invalid');
+  assert.throws(() => assertRecordShape({ ...record, requestId: { toString: () => record.requestId } }), (error) => error.code === 'record_request_id_invalid');
+  assert.throws(() => assertRecordShape({ ...record, operationError: { name: 'X', requestId: { toString: () => record.requestId } } }), (error) => error.code === 'record_shape_invalid');
+});
+
+test('C05 residual record: payloads accept only plain objects', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-plain' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+
+  for (const payload of [new Date(0), new Map([['a', 1]]), new Set(['a'])]) {
+    assert.throws(() => assertRecordShape({ ...record, accessibility: payload }), (error) => error.code === 'record_shape_invalid');
+  }
+  assert.doesNotThrow(() => assertRecordShape({ ...record, accessibility: Object.create(null) }));
+});

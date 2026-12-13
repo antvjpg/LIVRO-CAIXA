@@ -1,8 +1,8 @@
 # Rastreabilidade B6/B7 — critério → Notion → GitHub → teste → evidência → status
 
-> Registro de 11/12/2026 (atualizado em 14/12/2026 para as linhas C05/C10). Nenhum `PASS` contratual. Os estados auxiliares (`IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING`) descrevem por que algo não encerrou; **não** substituem a situação contratual (`PARCIAL`, `BLOQUEADO`, `NOT RUN` etc.).
+> Registro de 11/12/2026 (atualizado em 13/12/2026 para as linhas C05/C10). Nenhum `PASS` contratual. Os estados auxiliares (`IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING`) descrevem por que algo não encerrou; **não** substituem a situação contratual (`PARCIAL`, `BLOQUEADO`, `NOT RUN` etc.).
 >
-> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`; HEAD documental desta atualização `d95b1ab9` (o último HEAD do A11Y em 14/12/2026 é `0a815ace`, CI run `49101924401` success; as linhas abaixo citam commits/execuções próprios).
+> Notion: índice C.O.D.E. Accessibility Audit (`https://app.notion.com/p/42ccf6c0c0bd81a1beb0e8eb000eec2e`), B6 (`https://app.notion.com/p/42fcf6c0c0bd81ce8a2cfae8c61715b9`) e B7 (`https://app.notion.com/p/433cf6c0c0bd817a802fe58e37bda2a3`). Base GitHub: branch `feat/code-accessibility`; HEAD documental desta atualização `d95b1ab9` (o último HEAD do A11Y em 13/12/2026 é `0a815ace`, CI run `49101924401` success; as linhas abaixo citam commits/execuções próprios).
 
 ## Matriz
 

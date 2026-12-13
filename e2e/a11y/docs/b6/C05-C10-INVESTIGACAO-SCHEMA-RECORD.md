@@ -118,7 +118,7 @@ Internos: `execution{runId, runAttempt, workflowId}`; `target{kind, origin, rout
 
 ---
 
-## 9. Conclusão da implementação (14/12/2026)
+## 9. Conclusão da implementação (13/12/2026)
 
 Esta seção não substitui as evidências anteriores; registra o que foi implementado depois da investigação.
 
@@ -174,3 +174,51 @@ Os payloads `accessibility` e `provenance` mantêm conteúdo variável legítimo
 - `e2e/a11y/perf/*` possui cópia própria de `record.cjs` com `assertRecordShape` própria; não foi alterada (fora do escopo).
 - Revisão independente e aceite humano da B6 permanecem pendentes; nenhum `PASS` final é declarado.
 - SHA final e CI: commit `5a92fd45a9190ed0c7553d4c05a0fc98bf6a572a` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49061384002` concluído com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).
+
+## 10. Correções residuais da revisão independente (13/12/2026)
+
+Uma revisão independente da implementação (§9) apontou seis achados técnicos e uma ressalva C10. Cada achado foi confirmado no código antes da correção.
+
+| # | Achado | Verificação | Correção em `core/record.cjs` |
+|---|---|---|---|
+| 01 | `Number.isInteger` não garante inteiro seguro | `checkExecution`/`checkViewport` usavam `Number.isInteger` | `Number.isSafeInteger` para `execution.runAttempt`, `viewport.width` e `viewport.height` |
+| 02 | `operationError.omitted` limitava quantidade, não tamanho | `checkOperationError` só exigia string | Cada entrada deve ser string não vazia ≤ `RECORD_LIMITS.maxOmittedEntry` (64) |
+| 03 | `target.scope` validado com `checkSanitized` direto | o produtor só projeta scope quando `isObject` | `target.scope` precisa ser objeto simples antes de `checkSanitized` |
+| 04 | `target.origin`/`route` só validavam tipo/tamanho | `isNormalizedOrigin`/`isRoutePath` não existiam | `origin` = string idêntica a `new URL(v).origin` com protocolo http/https (ou null); `route` = pathname iniciando `/`, sem `?`/`#`, ≤ `maxRoute` (ou null) |
+| 05 | `OPAQUE_REF.test(String(...))` usava coerção | `target.reference` e requestIds passavam por `String(...)` | Sem coerção: `target.reference`, `record.requestId` e `operationError.requestId` exigem string antes do regex |
+| 06 | `isObject` aceita `Date`/`Map`/`Set` | `sanitizeValue` os transforma na serialização | `checkSanitized` aceita só objeto simples (protótipo `Object.prototype` ou nulo) |
+
+### Decisão sobre a ressalva C10 (rota A, aprovada pelo proprietário)
+
+`accessibility` e `provenance` permanecem envelopes limitados (`RECORD_LIMITS`), não schemas por capability. A fronteira é explícita e documentada:
+
+- a **forma do produtor** é definida em `adapters/axe-adapter.cjs#toAccessibility` (engine, engineVersion, state, tags, counts, violations, incomplete; nunca `PASS`);
+- a **política de classes** é aplicada em `helpers/sanitize.cjs` e `core/classification.cjs` (conteúdo livre é classificado C5 e redigido/sanitizado);
+- o **registro** valida o envelope (objeto simples, limites) e não reimplementa o schema da capability.
+
+A rota B (registry de schema por capability) não foi implementada: exigiria autorização própria e novos consumidores por capability, o que está fora do escopo autorizado.
+
+### Teto operacional
+
+O produtor real (`core/request-contract.cjs`, `isPositiveInteger`) não impõe teto a `runAttempt`, `width` ou `height`. O registro usa o limite intrínseco de inteiro seguro do JavaScript e não inventa um teto operacional: **sem teto definido pelo produtor**.
+
+### Testes acrescentados (`tests/record.test.cjs`, 6 testes)
+
+- inteiros seguros (`MAX_SAFE_INTEGER` aceito; `MAX_SAFE_INTEGER + 2` rejeitado em runAttempt e width);
+- `omitted` com string vazia/65 caracteres rejeitado;
+- `target.scope` `Date`/string rejeitados, objeto simples aceito;
+- origin com path, credenciais, query, esquema não http(s) ou texto inválido rejeitado; route sem `/`, com `?` ou `#` rejeitada; `origin: null`/`route: null` aceitos;
+- sem coerção em reference/requestId de topo/requestId do erro;
+- `accessibility` `Date`/`Map`/`Set` rejeitados; `Object.create(null)` aceito.
+
+### Validação executada
+
+- `node --test e2e/a11y/tests/record.test.cjs` → 22/22 pass.
+- `node --test e2e/a11y/tests/*.test.cjs` → **291 testes, 291 pass, 0 fail**.
+- `node --check e2e/a11y/core/record.cjs` e `record.test.cjs` → OK.
+
+### Limitações
+
+- Revisão independente e aceite humano continuam pendentes; C05/C10 permanecem `PARCIAL`, sem `PASS` final da B6.
+- `e2e/a11y/perf/*` não foi alterado (fora do escopo).
+- As datas documentais anteriores (14/12/2026) foram corrigidas para 13/12/2026 nos .md do A11Y, pois a sessão ocorreu em 13/12/2026 (hoje no ambiente).

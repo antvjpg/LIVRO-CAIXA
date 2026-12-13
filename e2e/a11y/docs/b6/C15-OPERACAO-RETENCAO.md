@@ -41,7 +41,7 @@
 ## 5. Testes automatizados
 
 - `retention.test.cjs` 34/34; `retention-async.test.cjs` 19/19; `retention-github.test.cjs` 13/13.
-- Helpers/relatórios completos: 83/83; A11Y: 281/281 (snapshot de 12/12/2026; atual 285/285 em 14/12/2026).
+- Helpers/relatórios completos: 83/83; A11Y: 281/281 (snapshot de 12/12/2026; atual 285/285 em 13/12/2026).
 - Agregado 57/57 (`node --test` nos três arquivos de retenção): é a contagem de testes do `node:test` (top-level), não de assertions. O 32/32 anterior é contagem histórica.
 
 ## 6. Correções desta revisão (12/12/2026)

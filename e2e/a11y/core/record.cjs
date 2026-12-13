@@ -163,6 +163,7 @@ const RECORD_LIMITS = Object.freeze({
   maxWarnings: 20,
   maxWarningLength: 300,
   maxRoute: 2000,
+  maxOmittedEntry: 64,
 });
 
 function recordFail(code, field, detail) {
@@ -173,6 +174,33 @@ function recordFail(code, field, detail) {
    validador aceita token seguro ou exatamente esse marcador. */
 function isProjectedToken(value) {
   return isSafeToken(value) || value === REDACTED;
+}
+
+/* Objeto simples: protótipo Object.prototype ou nulo. Date/Map/Set e outras
+   instâncias mudam de forma ao serializar, então não entram no registro. */
+function isPlainObject(value) {
+  if (!isObject(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/* Origin normalizada: http(s) puro, sem credenciais, path, query ou fragmento. */
+function isNormalizedOrigin(value) {
+  if (typeof value !== 'string' || !value) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  return parsed.origin === value;
+}
+
+/* Rota projetada: pathname iniciando em /, sem query nem fragmento. */
+function isRoutePath(value) {
+  return typeof value === 'string' && value.startsWith('/')
+    && !value.includes('?') && !value.includes('#');
 }
 
 /* Valor sanitizado: aceita o que a política de sanitização pode produzir,
@@ -195,6 +223,7 @@ function checkSanitized(path, value, depth = 0) {
     return;
   }
   if (kind === 'object') {
+    if (!isPlainObject(value)) recordFail('record_shape_invalid', path, 'expected a plain object');
     const keys = Object.keys(value);
     if (keys.length > RECORD_LIMITS.maxKeys) recordFail('record_shape_invalid', path, 'object exceeds the record key limit');
     for (const key of keys) checkSanitized(`${path}.${key}`, value[key], depth + 1);
@@ -222,8 +251,8 @@ function checkExecution(execution, status) {
   if (!isObject(execution)) recordFail('record_shape_invalid', 'execution', 'expected object or null');
   expectAllowedKeys('execution', execution, ['runId', 'runAttempt', 'workflowId']);
   if (!isProjectedToken(execution.runId)) recordFail('record_shape_invalid', 'execution.runId', 'expected a projected token');
-  if (!Number.isInteger(execution.runAttempt) || execution.runAttempt < 1) {
-    recordFail('record_shape_invalid', 'execution.runAttempt', 'expected a positive integer');
+  if (!Number.isSafeInteger(execution.runAttempt) || execution.runAttempt < 1) {
+    recordFail('record_shape_invalid', 'execution.runAttempt', 'expected a positive safe integer');
   }
   if (!isProjectedToken(execution.workflowId)) recordFail('record_shape_invalid', 'execution.workflowId', 'expected a projected token');
 }
@@ -233,16 +262,20 @@ function checkTarget(target, status) {
   if (!isObject(target)) recordFail('record_shape_invalid', 'target', 'expected object or null');
   expectAllowedKeys('target', target, ['kind', 'origin', 'route', 'reference', 'scope']);
   if (!isProjectedToken(target.kind)) recordFail('record_shape_invalid', 'target.kind', 'expected a projected token');
-  if (target.origin !== null && (typeof target.origin !== 'string' || target.origin.length > RECORD_LIMITS.maxRoute)) {
-    recordFail('record_shape_invalid', 'target.origin', 'expected a bounded string or null');
+  if (target.origin !== null && !isNormalizedOrigin(target.origin)) {
+    recordFail('record_shape_invalid', 'target.origin', 'expected a normalized http(s) origin or null');
   }
-  if (target.route !== null && (typeof target.route !== 'string' || target.route.length > RECORD_LIMITS.maxRoute)) {
-    recordFail('record_shape_invalid', 'target.route', 'expected a bounded string or null');
+  if (target.route !== null && (!isRoutePath(target.route) || target.route.length > RECORD_LIMITS.maxRoute)) {
+    recordFail('record_shape_invalid', 'target.route', 'expected a bounded pathname or null');
   }
-  if (target.reference !== undefined && !OPAQUE_REF.test(String(target.reference))) {
+  if (target.reference !== undefined
+    && (typeof target.reference !== 'string' || !OPAQUE_REF.test(target.reference))) {
     recordFail('record_shape_invalid', 'target.reference', 'expected an opaque reference');
   }
-  if (target.scope !== undefined) checkSanitized('target.scope', target.scope);
+  if (target.scope !== undefined) {
+    if (!isPlainObject(target.scope)) recordFail('record_shape_invalid', 'target.scope', 'expected a plain object');
+    checkSanitized('target.scope', target.scope);
+  }
 }
 
 function checkViewport(viewport, status) {
@@ -250,8 +283,8 @@ function checkViewport(viewport, status) {
   if (!isObject(viewport)) recordFail('record_shape_invalid', 'viewport', 'expected object or null');
   expectAllowedKeys('viewport', viewport, ['width', 'height', 'deviceScaleFactor', 'isMobile', 'hasTouch', 'orientation']);
   for (const key of ['width', 'height']) {
-    if (!Number.isInteger(viewport[key]) || viewport[key] < 1) {
-      recordFail('record_shape_invalid', `viewport.${key}`, 'expected a positive integer');
+    if (!Number.isSafeInteger(viewport[key]) || viewport[key] < 1) {
+      recordFail('record_shape_invalid', `viewport.${key}`, 'expected a positive safe integer');
     }
   }
   if (viewport.deviceScaleFactor !== undefined
@@ -303,7 +336,8 @@ function checkOperationError(path, value) {
       recordFail('record_shape_invalid', `${path}.${key}`, 'expected a projected token or null');
     }
   }
-  if (value.requestId !== undefined && value.requestId !== null && !REQUEST_ID.test(String(value.requestId))) {
+  if (value.requestId !== undefined && value.requestId !== null
+    && (typeof value.requestId !== 'string' || !REQUEST_ID.test(value.requestId))) {
     recordFail('record_shape_invalid', `${path}.requestId`, 'expected a pseudonymized requestId or null');
   }
   for (const key of ['message', 'stack']) {
@@ -322,8 +356,8 @@ function checkOperationError(path, value) {
   }
   if (value.omitted !== undefined) {
     if (!Array.isArray(value.omitted) || value.omitted.length > RECORD_LIMITS.maxItems
-      || value.omitted.some((item) => typeof item !== 'string')) {
-      recordFail('record_shape_invalid', `${path}.omitted`, 'expected an array of strings');
+      || value.omitted.some((item) => typeof item !== 'string' || item.length === 0 || item.length > RECORD_LIMITS.maxOmittedEntry)) {
+      recordFail('record_shape_invalid', `${path}.omitted`, 'expected an array of bounded non-empty strings');
     }
   }
 }
@@ -362,7 +396,7 @@ function assertRecordShape(record) {
   if (!EXECUTION_STATUSES.has(record.executionStatus)) {
     throw new PublicationError('record_status_invalid', `record executionStatus not allowed: ${String(record.executionStatus)}`);
   }
-  if (!REQUEST_ID.test(String(record.requestId))) {
+  if (typeof record.requestId !== 'string' || !REQUEST_ID.test(record.requestId)) {
     throw new PublicationError('record_request_id_invalid', 'record requestId must be pseudonymized');
   }
   if (record.contractVersion !== CONTRACT_VERSION || record.schemaVersion !== SCHEMA_VERSION) {

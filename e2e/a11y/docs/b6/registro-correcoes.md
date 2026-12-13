@@ -6,7 +6,7 @@ Registro documental da relação objetiva de correções identificadas pela revi
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
 - **Decisões aprovadas (08/12/2026, registro histórico):** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes.
 - **Pendências de decisão (08/12/2026, registro histórico):** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
-- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção "Atualização do estado corrente", de 14/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
+- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção "Atualização do estado corrente", de 13/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -583,7 +583,7 @@ Retificação de evidência (12/12/2026): a run `48909983566` terminou em `failu
 Contagem: `266/266` era snapshot daquele momento; a execução atual é **281/281** (A11Y) e **59/59** (helpers/relatórios).
 Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); menções anteriores a 180 dias são históricas.
 
-## C05/C10 — schema semântico do `a11y-record` implementado (14/12/2026)
+## C05/C10 — schema semântico do `a11y-record` implementado (13/12/2026)
 
 **Fato observado:** `assertRecordShape()` em `e2e/a11y/core/record.cjs` passou a validar os objetos aninhados controlados (`execution`, `target`, `viewport`, `scenario`, `profile`), os payloads sanitizados (`accessibility`, `provenance`), os erros operacionais (`operationError`, `cleanupError`), `cleanup`, `artifacts` e `warnings`. `operationError.originalCause` deixou de ser serializado (nenhum consumidor de produção o lê; registrado como `omitted`/`raw-cause-not-projected` no manifesto de minimização).
 
@@ -593,7 +593,7 @@ Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); m
 
 **Estado:** implementação, testes locais e CI concluídos; revisão independente e aceite humano continuam pendentes. C05/C10 não são declaradas PASS final.
 
-## Atualização do estado corrente (14/12/2026)
+## Atualização do estado corrente (13/12/2026)
 
 > Registro vigente. Não concede `PASS` contratual, aprovação independente ou aceite humano.
 
@@ -604,3 +604,18 @@ Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); m
 - **C15:** segue com pendência operacional (execução diária contínua e storage externo não comprovados neste ambiente); o cron só roda na branch padrão.
 - **Revisão externa independente:** `PENDENTE`; subagentes de revisão não executam no Termux.
 - **Contagens/estados anteriores neste arquivo são históricos**, não o estado atual.
+
+## C05/C10 — correções residuais da revisão independente (13/12/2026)
+
+Os seis achados técnicos da revisão independente foram confirmados no código e corrigidos em `core/record.cjs`:
+
+- **01** `Number.isSafeInteger` para `execution.runAttempt`, `viewport.width` e `viewport.height`.
+- **02** `operationError.omitted`: entradas string não vazias ≤ 64 (`RECORD_LIMITS.maxOmittedEntry`).
+- **03** `target.scope` exige objeto simples antes da sanitização.
+- **04** `target.origin` normalizada (http(s), sem credenciais/path/query/fragmento) e `target.route` como pathname (`/...`, sem `?`/`#`).
+- **05** sem coerção `String(...)` em `target.reference`, `record.requestId` e `operationError.requestId`.
+- **06** `checkSanitized` aceita somente objetos simples (protótipo `Object.prototype` ou nulo).
+
+Ressalva **C10**: rota mínima adotada (envelope limitado preserva a fronteira: schema do produtor em `adapters/axe-adapter.cjs#toAccessibility`, política de classes em `helpers/sanitize.cjs`/`core/classification.cjs`). Registry por capability (rota B) não foi implementado: exigiria autorização própria. Teto operacional: o produtor não define teto; o registro usa inteiro seguro do JavaScript, sem inventar limite.
+
+Validação: `record.test.cjs` 22/22; suíte A11Y **291/291**; `node --check` OK. Datas documentais corrigidas de 14/12/2026 para 13/12/2026 (a sessão ocorreu em 13/12/2026). Revisão independente e aceite humano seguem pendentes; C05/C10 permanecem `PARCIAL`, sem `PASS` final da B6.
