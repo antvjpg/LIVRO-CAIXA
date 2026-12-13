@@ -734,3 +734,15 @@ Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do 
 - **F12:** `RASTREABILIDADE.md` com header apontando para a implementação corretiva `af0cb78f` (CI `49161577061`) e matriz F01–F13 usando apenas o vocabulário da taxonomia.
 - **Contagens:** A11Y **311/311** local após o teste de F05; CI `49161577061` confirmou A11Y 310/310, PERF 101/101, helpers/relatórios 94/94 e runtime A11Y success. Retenção 47/47 e segurança serial 95/95 são locais, fora do workflow C.O.D.E. A11Y.
 - Nenhum `PASS` contratual; revisão independente e aceite humano seguem pendentes.
+
+## Consolidação final B6 (13/12/2026)
+
+> Rodada de consolidação de escopo fechado. Não concede `PASS` contratual e não encerra a B6.
+
+- **Rastreabilidade:** `daa2edffbd3d8e0724bf62bd3774658c743ae44d` é o commit documental (CI `49163029246` SUCCESS no SHA exato); `af0cb78f2fe363a9450c6495332f931f9f10f621` permanece a referência de implementação (CI `49161577061`). Cada CI é atribuída somente ao SHA que validou.
+- **F05:** testes individuais de obrigatoriedade para `capability`, `purpose`, `destination` e `classification` (remoção de cada campo → `schema_missing_field`), capability desconhecida e combinação incompatível → `schema_policy`; `artifact-contract.test.cjs` 12/12. Distinção contratual mantida: `error-summary` valida o contexto e a combinação (não declara `policyVersion`); `evidence-manifest` registra e valida `policyVersion` no registry ativo e reconcilia `summary` × `entries`.
+- **F02 (limitação formalizada):** a redação é por forma do valor e nome da chave; valores opacos em campos benignos não têm garantia de DLP semântico universal. A fronteira é fixada por testes (`fuzz.test.cjs`, `sanitize-value.test.cjs`) e não promete proteção além da implementada.
+- **F07 (limitação formalizada):** o ledger local confia em `actor`/`role` fornecidos pelo chamador; não autentica identidade real nem prova predesignação por autoridade externa. Dentro desse limite, as decisões Q12 2 (validade padrão ≤ 30 dias + justificativa) e 3 (revogação por owner/approver concedente; incidente por operador) são aplicadas; a escalada ao owner segue sem workflow no repositório.
+- **F09:** a evidência primária da delegação de 10/12/2026 não foi localizada no repositório nem na busca do Notion; estado `VALIDATION_PENDING`. O registry cita o registro original e a ressalva; nenhuma aprovação foi fabricada.
+- **F12:** a matriz de `RASTREABILIDADE.md` é validada contra `status-taxonomy.cjs` por teste automatizado (estados auxiliares × contratuais).
+- **Contagens:** separadas em `RASTREABILIDADE.md` (informadas pelo executor × confirmadas nos logs da CI).
