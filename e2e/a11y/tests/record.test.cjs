@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { runCore } = require('../core/core.cjs');
 const { createFakeAdapter } = require('../adapters/fake-adapter.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
-const { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest } = require('../core/record.cjs');
+const { toA11yRecord, serializeA11yRecord, exportA11yRecord, getMinimizationManifest, assertRecordShape } = require('../core/record.cjs');
 const { evaluatePublication, isPublicationApproved } = require('../core/publication-gate.cjs');
 const { sanitizeForDestination } = require('../../helpers/sanitize.cjs');
 
@@ -63,7 +63,8 @@ test('record keeps error dimensions separate and cleanup not owned', async () =>
   });
 
   assert.equal(record.operationError.name, 'Op');
-  assert.deepEqual(record.operationError.originalCause, { raw: true });
+  assert.equal(record.operationError.originalCause, undefined);
+  assert.equal(getMinimizationManifest(record).some((entry) => entry.field === 'operationError.originalCause' && entry.action === 'omitted'), true);
   assert.equal(record.cleanupError, null);
   assert.equal(record.cleanup, null);
   assert.deepEqual(record.artifacts, []);
@@ -158,7 +159,7 @@ test('record sanitizes sensitive values at the boundary', () => {
   assert.equal(record.accessibility.meta.sessionToken, '[REDACTED]');
   assert.equal(record.provenance.authorization, '[REDACTED]');
   assert.equal(record.operationError.context.password, '[REDACTED]');
-  assert.equal(record.operationError.originalCause.apiKey, '[REDACTED]');
+  assert.equal(record.operationError.originalCause, undefined);
   assert.equal(record.operationError.secondary[0].cookie, '[REDACTED]');
 });
 
@@ -216,4 +217,92 @@ test('publication blocks a C3 record even with valid authorization', async () =>
   assert.equal(decision.reason, 'not_sanitized');
   assert.equal(isPublicationApproved(decision), false);
   assert.throws(() => exportA11yRecord(record, gate), /publication denied: capability_classification_exceeded/);
+});
+
+/* ------------------------------------------------------------------ */
+/* C05/C10: contrato semântico dos objetos aninhados                    */
+/* ------------------------------------------------------------------ */
+
+test('C05 nested record structures are validated semantically', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-nested-ok' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+
+  assert.doesNotThrow(() => assertRecordShape(record));
+  assert.doesNotThrow(() => assertRecordShape(toA11yRecord(request, { requestId: 'r', executionStatus: 'rejected', accessibility: null, provenance: null, operationError: null })));
+
+  const cases = [
+    ['execution unknown field', (r) => { r.execution.extra = 1; }, 'record_shape_invalid'],
+    ['execution.runAttempt not integer', (r) => { r.execution.runAttempt = '1'; }, 'record_shape_invalid'],
+    ['execution.runAttempt zero', (r) => { r.execution.runAttempt = 0; }, 'record_shape_invalid'],
+    ['target unknown field', (r) => { r.target.extra = 1; }, 'record_shape_invalid'],
+    ['target.reference not opaque', (r) => { r.target.reference = 'raw-reference'; }, 'record_shape_invalid'],
+    ['viewport negative width', (r) => { r.viewport = { width: -1, height: 0 }; }, 'record_shape_invalid'],
+    ['viewport unknown field', (r) => { r.viewport.extra = 1; }, 'record_shape_invalid'],
+    ['viewport unknown orientation', (r) => { r.viewport.orientation = 'diagonal'; }, 'record_shape_invalid'],
+    ['accessibility primitive', (r) => { r.accessibility = 'texto qualquer'; }, 'record_shape_invalid'],
+    ['provenance primitive', (r) => { r.provenance = 42; }, 'record_shape_invalid'],
+    ['operationError arbitrary field', (r) => { r.operationError = { name: 'X', arbitrary: { nested: true } }; }, 'record_shape_invalid'],
+    ['operationError raw originalCause', (r) => { r.operationError = { name: 'X', originalCause: { raw: true } }; }, 'record_shape_invalid'],
+    ['cleanupError arbitrary object', (r) => { r.cleanupError = { anything: [1] }; }, 'record_shape_invalid'],
+    ['warnings with objects', (r) => { r.warnings = [{ a: 1 }]; }, 'record_shape_invalid'],
+    ['scenario unknown field', (r) => { r.scenario.extra = 1; }, 'record_shape_invalid'],
+    ['profile carries sessionRef', (r) => { r.profile.sessionRef = 'x'; }, 'record_shape_invalid'],
+    ['target missing', (r) => { r.target = undefined; }, 'record_shape_invalid'],
+  ];
+  for (const [label, mutate, code] of cases) {
+    const altered = JSON.parse(JSON.stringify(record));
+    mutate(altered);
+    assert.throws(() => assertRecordShape(altered), (error) => error.code === code, label);
+  }
+});
+
+test('C05 structural fields may be null only for a rejected request', async () => {
+  const request = validRequest({ requestId: 'rec-rejected-null' });
+  const result = await runCore(request, { async collect() { return { accessibility: null }; } });
+  const record = toA11yRecord(request, { ...result, executionStatus: 'rejected' });
+
+  for (const field of ['execution', 'target', 'scenario', 'viewport', 'profile']) {
+    const rejectedRecord = { ...record, [field]: null };
+    assert.doesNotThrow(() => assertRecordShape(rejectedRecord), field);
+    const completedRecord = { ...record, executionStatus: 'completed', [field]: null };
+    assert.throws(() => assertRecordShape(completedRecord), (error) => error.code === 'record_shape_invalid', field);
+  }
+});
+
+test('C05 payload envelopes reject non-finite numbers and oversized content', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-envelope' }, { accessibility: { state: 'unknown' }, provenance: { source: 'fake' } });
+  const record = toA11yRecord(request, result);
+
+  const nonFinite = { ...record, accessibility: { state: 'unknown', score: Infinity } };
+  assert.throws(() => assertRecordShape(nonFinite), (error) => error.code === 'record_shape_invalid');
+
+  const tooLong = { ...record, provenance: { source: 'x'.repeat(501) } };
+  assert.throws(() => assertRecordShape(tooLong), (error) => error.code === 'record_shape_invalid');
+
+  const tooDeep = { ...record, accessibility: { a: { b: { c: { d: { e: { f: { g: 1 } } } } } } } };
+  assert.throws(() => assertRecordShape(tooDeep), (error) => error.code === 'record_shape_invalid');
+
+  const arrayInsteadOfObject = { ...record, provenance: ['x'] };
+  assert.throws(() => assertRecordShape(arrayInsteadOfObject), (error) => error.code === 'record_shape_invalid');
+
+  const cleanupOwned = { ...record, cleanup: { files: [] } };
+  assert.throws(() => assertRecordShape(cleanupOwned), (error) => error.code === 'record_shape_invalid');
+});
+
+test('C05 operationError keeps the diagnostic contract without raw cause', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-op-contract' }, {
+    accessibility: null,
+    operationError: {
+      name: 'collectFailed', code: 'collect_failed', message: 'msg', originalCause: { raw: 'root' },
+      context: { stage: 'collect' }, secondary: ['secondary'], stack: 'Error: x\n at y',
+    },
+  });
+  const record = toA11yRecord(request, result);
+
+  assert.deepEqual(Object.keys(record.operationError).sort(), ['code', 'context', 'kind', 'message', 'name', 'omitted', 'operation', 'requestId', 'secondary', 'stack']);
+  assert.equal(record.operationError.originalCause, undefined);
+  assert.doesNotThrow(() => assertRecordShape(record));
+
+  const withUnknown = { ...record, operationError: { ...record.operationError, extra: true } };
+  assert.throws(() => assertRecordShape(withUnknown), (error) => error.code === 'record_shape_invalid');
 });

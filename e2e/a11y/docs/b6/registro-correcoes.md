@@ -582,3 +582,11 @@ Correção de registro (11/12/2026): a inspeção do artifact na run `4890998356
 Retificação de evidência (12/12/2026): a run `48909983566` terminou em `failure` no job de contrato; não é evidência de sucesso. Evidências válidas: `48908386865` (`f634b011`), `48914309697` (`31853de4`) e `48912247282` (`908b6442`). A linha 555 é histórica.
 Contagem: `266/266` era snapshot daquele momento; a execução atual é **281/281** (A11Y) e **59/59** (helpers/relatórios).
 Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); menções anteriores a 180 dias são históricas.
+
+## C05/C10 — schema semântico do `a11y-record` implementado (14/12/2026)
+
+**Fato observado:** `assertRecordShape()` em `e2e/a11y/core/record.cjs` passou a validar os objetos aninhados controlados (`execution`, `target`, `viewport`, `scenario`, `profile`), os payloads sanitizados (`accessibility`, `provenance`), os erros operacionais (`operationError`, `cleanupError`), `cleanup`, `artifacts` e `warnings`. `operationError.originalCause` deixou de ser serializado (nenhum consumidor de produção o lê; registrado como `omitted`/`raw-cause-not-projected` no manifesto de minimização).
+
+**Evidência:** suíte A11Y `node --test e2e/a11y/tests/*.test.cjs` → 285/285; 4 testes novos em `record.test.cjs`; sonda dos 16 desvios anteriormente aceitos reproduzida após a correção (0 aceitos, exceto `execution: null` quando `executionStatus === 'rejected'`, coberto por teste). Detalhes em `C05-C10-INVESTIGACAO-SCHEMA-RECORD.md` §9.
+
+**Estado:** implementação e testes locais concluídos; integração/CI a registrar após o push; revisão independente e aceite humano continuam pendentes. C05/C10 não são declaradas PASS final.

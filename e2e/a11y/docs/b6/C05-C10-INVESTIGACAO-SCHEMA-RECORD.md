@@ -115,3 +115,62 @@ Internos: `execution{runId, runAttempt, workflowId}`; `target{kind, origin, rout
 ## 8. Conclusão
 
 **Interpretação com base nos fatos acima:** a lacuna C05/C10 está confirmada no HEAD `68fd5c61` — o `a11y-record` é validado apenas no topo, e nenhum teste exercita propriedades aninhadas desconhecidas ou tipos inválidos nos campos internos. Nenhum `PASS` é declarado; C05/C10 seguem abertas para implementação após decisão sobre o desenho e sobre `originalCause.raw`.
+
+---
+
+## 9. Conclusão da implementação (14/12/2026)
+
+Esta seção não substitui as evidências anteriores; registra o que foi implementado depois da investigação.
+
+### Problema encontrado e causa técnica
+
+`assertRecordShape()` validava apenas o topo do registro (campos permitidos, `executionStatus`, `requestId`, versões). Os objetos aninhados controlados pelo projeto (`execution`, `target`, `viewport`, `scenario`, `profile`) e os payloads de erro (`operationError`, `cleanupError`, `warnings`) eram aceitos sem checagem de forma, tipo ou valor, e `operationError.originalCause` preservava conteúdo bruto arbitrário.
+
+### Arquivos afetados
+
+- `e2e/a11y/core/record.cjs` — contrato semântico dos aninhados e projeção do erro operacional.
+- `e2e/a11y/tests/record.test.cjs` — testes positivos e negativos; expectativa de `originalCause` atualizada.
+
+### Estruturas antes e depois
+
+| Campo | Antes | Depois |
+|---|---|---|
+| `execution` | qualquer objeto (ou `null` sempre aceito) | `null` apenas se `rejected`; senão objeto com exatamente `runId`/`runAttempt`/`workflowId`; `runAttempt` inteiro ≥ 1 |
+| `target` | qualquer objeto (ou `null`) | `null` apenas se `rejected`; chaves `kind`/`origin`/`route`/`reference?`/`scope?`; `reference` opaco `ref:<hex16>` |
+| `viewport` | qualquer objeto (ou `null`) | `null` apenas se `rejected`; `width`/`height` inteiros ≥ 1; `deviceScaleFactor` positivo finito; booleanos; orientação `portrait`/`landscape` |
+| `scenario` | qualquer objeto (ou `null`) | `null` apenas se `rejected`; exatamente `{id}` token projetado |
+| `profile` | qualquer objeto (ou `null`) | `null` apenas se `rejected`; exatamente `{mode}` token projetado |
+| `accessibility`, `provenance` | qualquer valor sanitizado | `null` ou objeto sanitizado com profundidade ≤ 6, ≤ 32 chaves, ≤ 50 itens, strings ≤ 500, números finitos |
+| `operationError`, `cleanupError` | qualquer valor sanitizado | `null` ou objeto limitado às chaves do contrato de diagnóstico (`kind`, `name`, `code`, `message`, `requestId`, `operation`, `context`, `secondary`, `stack`, `omitted`) |
+| `cleanup` | qualquer valor | exatamente `null` |
+| `artifacts` | qualquer valor | exatamente `[]` |
+| `warnings` | qualquer valor | array de strings, ≤ 20 avisos, ≤ 300 caracteres cada |
+
+Os payloads `accessibility` e `provenance` mantêm conteúdo variável legítimo (definido pela capability e pela política de classes); a fronteira é o envelope tipado e limitado, não a lista de chaves internas.
+
+### Decisão sobre `operationError.originalCause.raw`
+
+- Consumidores encontrados: apenas testes (`record.test.cjs`, `core.test.cjs`, `caller.test.cjs`, `errors.test.cjs`, `classification.test.cjs`); nenhum código de produção, do app ou do worker lê `originalCause`.
+- Decisão: **não serializar** `originalCause` no registro. A causa continua sendo diagnosticada pelo próprio erro operacional (`name`, `code`, `message`, `stack`, `context`, `secondary`, `omitted`), que preserva causalidade sem transportar objeto bruto.
+- Consequência: `operationError`/`cleanupError` são projetados pelas chaves do contrato; `originalCause` é registrado no manifesto de minimização como `omitted`/`raw-cause-not-projected`; nenhum renomeio mantém o conteúdo.
+
+### Regras de validação implementadas
+
+- Chaves desconhecidas em objetos controlados → `PublicationError('record_shape_invalid')`.
+- Tipos, faixas e enums verificados por campo; números não finitos, arrays onde se espera objeto, strings acima do limite e profundidade excessiva → `record_shape_invalid`.
+- Mensagens de erro citam apenas o caminho do campo e a regra violada, nunca o valor.
+- Sanitização e validação permanecem separadas: o produtor sanitiza, o validador verifica a forma.
+
+### Testes
+
+- Novos: 4 testes em `record.test.cjs` (`C05 nested record structures are validated semantically`, `C05 structural fields may be null only for a rejected request`, `C05 payload envelopes reject non-finite numbers and oversized content`, `C05 operationError keeps the diagnostic contract without raw cause`).
+- Regressão dos 16 desvios: reproduzida após a correção; 14/14 desvios aninhados aplicáveis foram rejeitados (0 aceitos). Os outros 2 desvios originais (`execution: null`, `target: undefined` em registro `completed`) também são rejeitados; `execution: null` é aceito apenas quando `executionStatus === 'rejected'`, porque um pedido rejeitado nunca executou, e essa exceção está coberta por teste.
+- Suíte A11Y: `node --test e2e/a11y/tests/*.test.cjs` → 285 testes, 285 pass, 0 fail.
+- Sintaxe: `node --check` em `record.cjs` e `record.test.cjs` → OK.
+
+### Limitações conhecidas
+
+- `accessibility` e `provenance` continuam como envelope (conteúdo interno variável por desenho, limitado em profundidade/tamanho), não schema fechado de chaves.
+- `e2e/a11y/perf/*` possui cópia própria de `record.cjs` com `assertRecordShape` própria; não foi alterada (fora do escopo).
+- Revisão independente e aceite humano da B6 permanecem pendentes; nenhum `PASS` final é declarado.
+- SHA final e CI serão registrados após o commit na branch `feat/code-accessibility`.
