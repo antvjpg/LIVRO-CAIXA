@@ -173,4 +173,4 @@ Os payloads `accessibility` e `provenance` mantêm conteúdo variável legítimo
 - `accessibility` e `provenance` continuam como envelope (conteúdo interno variável por desenho, limitado em profundidade/tamanho), não schema fechado de chaves.
 - `e2e/a11y/perf/*` possui cópia própria de `record.cjs` com `assertRecordShape` própria; não foi alterada (fora do escopo).
 - Revisão independente e aceite humano da B6 permanecem pendentes; nenhum `PASS` final é declarado.
-- SHA final e CI serão registrados após o commit na branch `feat/code-accessibility`.
+- SHA final e CI: commit `5a92fd45a9190ed0c7553d4c05a0fc98bf6a572a` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49061384002` concluído com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).

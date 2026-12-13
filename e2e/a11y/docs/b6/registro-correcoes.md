@@ -589,4 +589,6 @@ Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); m
 
 **Evidência:** suíte A11Y `node --test e2e/a11y/tests/*.test.cjs` → 285/285; 4 testes novos em `record.test.cjs`; sonda dos 16 desvios anteriormente aceitos reproduzida após a correção (0 aceitos, exceto `execution: null` quando `executionStatus === 'rejected'`, coberto por teste). Detalhes em `C05-C10-INVESTIGACAO-SCHEMA-RECORD.md` §9.
 
-**Estado:** implementação e testes locais concluídos; integração/CI a registrar após o push; revisão independente e aceite humano continuam pendentes. C05/C10 não são declaradas PASS final.
+**Integração/CI:** commit `5a92fd45a9190ed0c7553d4c05a0fc98bf6a572a` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49061384002` com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).
+
+**Estado:** implementação, testes locais e CI concluídos; revisão independente e aceite humano continuam pendentes. C05/C10 não são declaradas PASS final.
