@@ -122,3 +122,12 @@ test('rejects unauthorized extension namespace', () => {
   assert.equal(result.ok, false);
   assert.ok(codes(result).includes('extension_namespace_not_authorized'));
 });
+
+test('rejects target.kind route until reference resolution exists', () => {
+  const result = validateRequest(validRequest({
+    target: { kind: 'route', origin: 'https://example.test', reference: 'inicio' },
+  }));
+
+  assert.equal(result.ok, false);
+  assert.ok(codes(result).includes('target_route_not_supported'));
+});

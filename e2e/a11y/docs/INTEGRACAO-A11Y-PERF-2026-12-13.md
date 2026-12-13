@@ -1,0 +1,118 @@
+# Integração A11Y × PERF — correção e conformidade (13/12/2026)
+
+> **Uso:** registro das decisões e alterações desta execução integrada A11Y × PERF.
+> **Precedência:** o código atual de `e2e/a11y/` prevalece sobre este texto quando divergirem.
+> Nenhum `PASS` global é declarado; A11Y não foi aprovado globalmente e o PERF não foi concluído.
+
+## Estado inicial
+
+- Branch: `feat/code-accessibility`; HEAD `460c4ee0b77c1e3eb8b509e4be95d0530e8fecfc` ("docs(a11y): reconcile current counts and statuses across A11Y docs"), confirmado igual a `origin/feat/code-accessibility`.
+- Tree limpo, sem arquivos não rastreados; nenhuma alteração de outra sessão a preservar no momento da inspeção.
+- CI no SHA: workflow C.O.D.E. A11Y run `49103187660` `success` no `460c4ee0`; runs anteriores `49101924401` e `49106310870` também `success` em seus SHAs.
+- Baselines medidos neste HEAD: A11Y 291/291 e PERF 72/72 (antes das correções).
+- Referência histórica da revisão PERF anterior: `460c4ee0` (único SHA confirmado; a revisão integrada mais recente veio de leitura remota e NÃO tem SHA atribuído).
+
+## Achados confirmados
+
+| ID | Problema | Arquivo | Causa | Evidência |
+|---|---|---|---|---|
+| P01 | Suíte PERF não executava na CI; sem script dedicado | `.github/workflows/a11y.yml`, `package.json` | workflow só rodava `e2e/a11y/tests/*.test.cjs` | leitura do workflow; `grep code:perf` vazio |
+| P02 | `performanceScope.targets` aceito no contrato e ignorado pelo adapter | `perf/core/request-contract.cjs`, `perf/adapters/cdp-perf-adapter.cjs` | `targets` nunca era lido em `collect` | `grep targets` no adapter sem ocorrência |
+| P03 | `target.kind: 'route'` passa na validação e falha só na coleta | `perf/core/request-contract.cjs`, adapter | contrato aceita `reference`; adapter exige `target.url` | `cdp-perf-adapter.cjs`: "target.url é obrigatório" |
+| P04 | Thresholds validados sem consumidor | `perf/core/request-contract.cjs` | nenhum módulo avaliava os limites | `grep maxComponentMs` fora do contrato/docs vazio |
+| P05 | Docs sugerem lifecycle integrado ao Core | `perf/core/core.cjs`, `perf/docs/*` | `core.cjs` não importa `lifecycle.cjs` | `grep lifecycle core.cjs` vazio |
+| P06 | Record PERF sem validação aninhada | `perf/core/record.cjs` | `assertRecordShape` validava só o topo | sonda: `performance: 'texto'`, `provenance: 42` aceitos |
+| P07 | `interactionId` ausente virava `0`, fundindo interações | `perf/adapters/cdp-perf-adapter.cjs`, `perf/core/vitals.cjs` | `entry.interactionId || 0` e agrupamento por chave `0` | código l242 e `computeInp` |
+| P08 | Chave de animação podia colidir por `tagName` | adapter (page script `install`) | identidade `target.id || tagName` + tempo + nome | dois `DIV` simultâneos com mesmos tempos → 1 registro |
+| P09 | Buffers sem teto | adapter (page script) | arrays crescentes sem limite nem truncamento registrado | código `.push(` sem limite |
+| P10 | `incomplete` saía com exit code 0 | `perf/tools/perf-run.cjs` | `failed`/`rejected` → 1, resto → 0 | código l113 anterior |
+| P11 | Ausência de animação podia ser lida como sucesso de reduced motion | adapter/docs | sem cenário controlado distinguindo executada/reduzida/suprimida/sem animação | docs omitiam a diferença |
+| P12 | Docs desatualizados | `perf/docs/*`, `docs/*` | path antigo, lifecycle, thresholds, CI, INP | grep de menções |
+| P13 | Sem testes de invariantes comuns A11Y × PERF | `e2e/a11y/tests/` | nenhum arquivo cruzado | `ls` sem cross |
+
+## Correções realizadas
+
+- **P01** `npm run code:perf` (`node --test "e2e/a11y/perf/tests/*.test.cjs"`) e `npm run code:a11y`; workflow C.O.D.E. A11Y ganhou o passo obrigatório "Testes PERF (contrato/Core/record/lifecycle, sem browser)" no job de contrato. Falha PERF agora falha o workflow.
+- **P02** `resolveTabList` no adapter: cada alvo é resolvido (`selector` via `querySelector`, `panelId` via `getElementById`) e precisa mapear para um controle `[data-destination]`; alvo inexistente/seletor inválido/aba não mapeável é recusado. Abas interagidas = união ordenada e deduplicada dos alvos; `meta.targetsResolved` e nota registram o escopo. Métricas de página continuam globais (observers não são escopáveis por elemento) e isso é declarado.
+- **P03** `target.kind: 'route'` recusado no contrato com `target_route_not_supported` (opção B), mantendo as demais checagens de `reference`; o adapter continua recusando route como defesa em profundidade.
+- **P04** `core/thresholds.cjs` (`evaluateThresholds`): registra por threshold `{limit, observed, available, exceeded}` em `performance.meta.thresholds`, com `minFps` como piso e os demais como teto; métrica ausente fica `available: false`. Nunca altera a coleta nem `executionStatus`.
+- **P05** apenas documentação corrigida (não integrado): `lifecycle.cjs` é máquina de estados não conectada ao Core atual; integrar mudaria o contrato de resultado e não é necessário para esta correção.
+- **P06** `perf/core/record.cjs`: `assertRecordShape` valida estruturas fechadas (`execution`, `target`, `viewport`, `scenario`, `profile`; null só quando `rejected`), envelopes limitados para `performance`/`provenance` (objeto simples, profundidade 6, 32 chaves, 50 itens, string 500), `operationError` com allowlist (`kind, name, code, message, requestId, operation, context, originalCause, secondary, stack, omitted`) e `originalCause` sanitizado; `cleanup` sempre null e `artifacts` sempre `[]`. `toPerfRecord` projeta `operationError` pela mesma allowlist para alinhar produtor e contrato.
+- **P07** adapter grava `interactionId: null` quando 0/ausente (nunca identidade artificial); `computeInp` agrupa por id confiável (>0) ou por nome + janela de 500 ms; `summarizeVitals` expõe `inpQuality: exact|approximate|unavailable`.
+- **P08** identidade por objeto via `WeakMap` (elementos e animações) no page script; sem ids novos no DOM; elementos do mesmo tipo, animações distintas no mesmo elemento e animações repetidas são registradas separadamente.
+- **P09** `BUFFER_LIMITS` no page script com `dropped` por buffer devolvido em `collect`; adapter registra `meta.truncated` e nota. Nada é descartado em silêncio.
+- **P10** `tools/exit-codes.cjs`: `completed→0`, `incomplete→2`, `rejected→3`, `failed/desconhecido→1`; runner usa a função.
+- **P11** testes controlados distinguem supressão observável (`reducedMotionActive === true` e duração declarada 0) de animação ainda executando (marcada `suppressed: false`, nunca PASS); cenário sem animação resulta vazio com nota.
+- **P12** docs PERF (`architecture.md`, `alpha-01.md`, `cdp-adapter.md`) e contagens A11Y atualizadas; histórico preservado.
+- **P13** `e2e/a11y/tests/cross-conformance.test.cjs` verifica invariantes comuns sem fundir contratos: identidade `req_` do requestId, `contractVersion` igual e `schemaVersion` deliberadamente distinta, manifesto `{action, field, reason}`, `cleanup` null, `artifacts` `[]`, ausência de PASS, rejeição de campo extra/status PASS com os mesmos códigos, sanitização de canários, formato de `OPAQUE_REF` e shape estável do erro.
+
+## Código preservado
+
+- Arquitetura Caller → Core → Capability, separação `e2e/a11y/` × `e2e/a11y/perf/`, `accessibilityScope` × `performanceScope`.
+- Reutilização da infraestrutura `e2e/cdp/` (`cdp-protocol.cjs`, `app-readiness.cjs`, `browser-launch.cjs`, `static-server.cjs`); nenhum CDP duplicado.
+- Duplicação intencional de `shared.cjs`/`errors.cjs`/`lifecycle.cjs` entre A11Y e PERF mantida (contratos ainda evoluem).
+- `metrics.cjs` continua puramente descritivo (a avaliação de thresholds ficou em `thresholds.cjs`).
+- Adaptadores fake e CDP, gate de publicação e record canônico existentes.
+
+## Arquivos criados
+
+| Arquivo | Motivo |
+|---|---|
+| `e2e/a11y/perf/core/thresholds.cjs` | avaliação descritiva de thresholds separada das agregações puras |
+| `e2e/a11y/perf/tools/exit-codes.cjs` | mapeamento testável de status → exit code, fora do runner que exige navegador |
+| `e2e/a11y/perf/tests/page-scripts.test.cjs` | executa os page scripts em sandbox `vm` (P07/P08/P09) sem navegador |
+| `e2e/a11y/perf/tests/thresholds.test.cjs` | casos puros de teto/piso/indisponível |
+| `e2e/a11y/perf/tests/exit-codes.test.cjs` | todos os estados do contrato |
+| `e2e/a11y/tests/cross-conformance.test.cjs` | invariantes comuns A11Y × PERF (P13) |
+| `e2e/a11y/docs/INTEGRACAO-A11Y-PERF-2026-12-13.md` | este registro |
+
+Nenhum arquivo removido. `e2e/a11y/perf/*` permanece no lugar; nenhuma pasta movida.
+
+## Testes
+
+```
+find e2e/a11y -name '*.cjs' | xargs node --check   → OK
+node --test e2e/a11y/tests/*.test.cjs              → 294 testes, 294 pass, 0 fail
+node --test e2e/a11y/perf/tests/*.test.cjs         → 97 testes, 97 pass, 0 fail
+```
+
+Baselines anteriores: A11Y 291/291, PERF 72/72. Novos testes: A11Y +3 (cross-conformance), PERF +25 (4 page scripts, 7 adapter, 3 record, 4 thresholds, 3 exit codes, 1 vitals agrupamento + 3 asserções no teste INP existente).
+
+Não executados: testes que exigem serviços externos (Firebase/worker) e a suíte completa do C.O.D.E. E2E fora do A11Y; fora do escopo desta correção.
+
+## Runtime PERF
+
+Ambiente: Termux/Android, Chromium do sistema **158.0.8127.107**, Playwright do repositório com `launchOptions(resolveChromiumExecutable())`.
+
+```
+node e2e/a11y/perf/tools/perf-run.cjs --dims paint
+node e2e/a11y/perf/tools/perf-run.cjs --reduced-motion reduce
+```
+
+- Resultado: `executionStatus: completed`, `operationError: null`, exit code 0.
+- Artefatos em `e2e/.artifacts/performance/` (fora do git): `perf-2026-12-13T12-44-19-615Z.json` e `perf-2026-12-13T12-45-11-903Z.json`.
+- Execução com reduced motion: `meta.reducedMotionForced: reduce`, `meta.reducedMotionActive: true`, 32 registros de animação, `suppressedCount: 0` (nenhuma animação declarada com duração 0), `inpQuality: unavailable` (`interactionCount: 0`), `meta.truncated` ausente.
+- Limitações observadas: nenhum clique real via `Input` (10 trocas programáticas), INP indisponível sem eventos de interação confiáveis, nenhuma supressão de animação observada ponta a ponta, viewport headless padrão.
+- Limpeza: nenhum processo chromium remanescente após as execuções (`pgrep -fl chromium` só encontrou o próprio comando).
+
+## CI
+
+Preenchido após o push (run do SHA exato).
+
+## Notion
+
+Preenchido após o push.
+
+## Pendências
+
+- Técnicas: `core/lifecycle.cjs` segue não conectado ao Core; registry de schema por capability (rota B do C10 PERF) não implementado; `accessibility`/`performance`/`provenance` permanecem envelopes limitados; PERF preserva `originalCause` sanitizado enquanto o A11Y o omite (diferença deliberada dos contratos, sem decisão de convergência).
+- Operacionais: runtime PERF em CI separado do job de contrato (hoje só a suíte PERF roda na CI); Chromium headless não gera cliques reais no cenário local.
+- Contratuais: policy de performance no vocabulário compartilhado; decisão sobre schema por capability.
+- Documentação: página Notion PERF e índice C.O.D.E. a atualizar; índice A11Y já contém a seção C05/C10.
+- Decisões humanas: aceite dos contratos PERF/A11Y, Q12 (5 aprovações), revisão independente final.
+
+## Parecer
+
+- **A11Y:** VALIDADO COM RESSALVAS (conformidade cruzada adicionada; nenhuma reabertura de B6/C14/C15/C16).
+- **PERF:** PARCIAL (contrato, adapter, testes e CI fortalecidos; lifecycle não integrado, sem runtime em CI, sem policy própria).
+- **Integração A11Y × PERF:** PARCIAL / PENDENTE DE ACEITE HUMANO (invariantes comuns testadas com baixo acoplamento; sem fusão de contratos).

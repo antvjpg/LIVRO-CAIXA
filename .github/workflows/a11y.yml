@@ -52,6 +52,9 @@ jobs:
       - name: Testes A11Y (contrato, sem browser)
         run: node --test "e2e/a11y/tests/*.test.cjs"
 
+      - name: Testes PERF (contrato/Core/record/lifecycle, sem browser)
+        run: npm run code:perf
+
       - name: Helpers e relatórios (camada compartilhada)
         run: node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
 

@@ -51,7 +51,10 @@ entradas cruas:
 - LCP = maior candidato `largest-contentful-paint`;
 - CLS = janelas de sessão (1 s entre entradas, 5 s de janela), ignorando
   `hadRecentInput`;
-- INP = p98 da maior duração por `interactionId`.
+- INP = p98 da maior duração por `interactionId`; eventos sem `interactionId`
+  confiável (valor 0/ausente) são agrupados por nome + janela de 500 ms e o
+  resultado é marcado `inpQuality: 'approximate'` (nunca uma interação única
+  artificial).
 
 Valores são exatos como o Chromium reporta (ponto flutuante arredondado a 3
 casas). CLS é adimensional; TTFB/FCP/LCP/INP são milissegundos. Nada é
@@ -68,7 +71,9 @@ diferente), ele cai para `window.switchTab` e registra a diferença em
 
 O observer de eventos usa `durationThreshold: 16` para não perder interações
 curtas. Uma execução sem nenhum evento acima do limiar deixa `inpMs` nulo: isso
-é ausência de observação, nunca aprovação.
+é ausência de observação, nunca aprovação. `inpQuality` distingue `exact`
+(todos os eventos com `interactionId` confiável), `approximate` (agrupamento
+temporal declarado) e `unavailable` (sem interações).
 
 ## Níveis de medição
 
@@ -110,8 +115,9 @@ node e2e/a11y/perf/tools/perf-run.cjs --cpu-throttle 4
 ```
 
 Requisitos: Chromium do sistema no Termux (ou `PW_CHROMIUM_EXECUTABLE`). O
-resultado JSON vai para `e2e/.artifacts/performance/` (fora do git). O exit code
-só é 1 quando `executionStatus` é `failed` ou `rejected`.
+resultado JSON vai para `e2e/.artifacts/performance/` (fora do git). Exit code
+(`tools/exit-codes.cjs`): `0` completed, `2` incomplete, `3` rejected, `1`
+failed ou estado desconhecido — uma coleta incompleta nunca sai como `0`.
 
 ## Limitações
 
@@ -121,3 +127,13 @@ só é 1 quando `executionStatus` é `failed` ou `rejected`.
 - CLS e INP seguem as aproximações declaradas em `core/vitals.cjs`.
 - Sem execução real, o resultado permanece `NOT RUN`; `completed` não é
   aprovação de performance.
+
+## Estado vigente (13/12/2026)
+
+- **`performanceScope.targets`** restringe QUAIS abas são interagidas: cada alvo (`selector` ou `panelId`) precisa existir na página e mapear para um controle `[data-destination]`; alvo inexistente ou seletor inválido é recusado (nunca medição silenciosamente global). Métricas de página (frames, long tasks, paint) continuam globais ao documento, e isso é registrado em `meta.notes`/`targetsResolved`.
+- **`target.kind: 'route'`** é recusado no contrato (`target_route_not_supported`) enquanto não existir resolução de `reference` para URL; o adapter CDP navega por `target.url`.
+- **`performanceScope.thresholds`** são avaliados descritivamente pelo adapter em `performance.meta.thresholds` (`limit`, `observed`, `available`, `exceeded`). Nunca alteram a coleta nem o `executionStatus`; métrica não coletada fica `available: false` (não é inventada). `minFps` é piso; os demais são teto.
+- **Buffers** têm teto (`BUFFER_LIMITS` em `adapters/cdp-perf-adapter.cjs`): render, frames, events 5.000; longTasks, layoutShifts, loafFrames 1.000; lcpCandidates, animations 500. O excedente é contado em `meta.truncated` + nota; nada é descartado em silêncio.
+- **`core/lifecycle.cjs`** não está conectado ao Core atual (`core/core.cjs`): é uma máquina de estados disponível para consumidores futuros, não um mecanismo em uso. Cancelamento físico do Chromium não é declarado (`NOT VERIFIED`).
+- **Reduced motion**: a emulação (`Emulation.setEmulatedMedia`) e a leitura de `matchMedia` são verificadas em teste; `suppressed` só é verdadeiro quando reduced motion está ativo E a animação declarada tem duração 0. Uma comprovação ponta a ponta em Chromium real não foi executada nesta sessão (Playwright indisponível no Termux) e é uma limitação registrada.
+- **CI**: `e2e/a11y/perf/tests/*.test.cjs` executa no workflow C.O.D.E. A11Y (job de contrato, sem browser) via `npm run code:perf`. O runtime CDP permanece separado.

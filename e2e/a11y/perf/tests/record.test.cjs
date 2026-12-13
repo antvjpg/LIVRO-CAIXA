@@ -96,7 +96,7 @@ function canonicalRecord() {
     contractVersion: '1.0.0',
     schemaVersion: 'perf-result/1.0',
     requestId: 'req_0123456789abcdef0123',
-    execution: { runId: '123', runAttempt: 1, workflowId: 'local' },
+    execution: { runId: 'local-run-1', runAttempt: 1, workflowId: 'local' },
     target: { kind: 'page', origin: 'https://example.test/', route: '/dashboard' },
     scenario: { id: 'fake' },
     viewport: { width: 390, height: 844 },
@@ -165,4 +165,85 @@ test('gate denies a destination outside the perf allowlist', () => {
 
   assert.equal(decision.allowed, false);
   assert.equal(decision.reason, 'destination_not_allowed');
+});
+
+/* ------------------------------------------------------------------ */
+/* C05/C10: contrato semântico dos objetos aninhados do record PERF     */
+/* ------------------------------------------------------------------ */
+
+test('nested record structures are validated semantically', () => {
+  const record = toPerfRecord(validRequest(), completedResult());
+  assert.doesNotThrow(() => assertRecordShape(record));
+
+  const rejected = {
+    ...record,
+    executionStatus: 'rejected',
+    execution: null, target: null, scenario: null, viewport: null, profile: null,
+  };
+  assert.doesNotThrow(() => assertRecordShape(rejected));
+
+  const cases = [
+    ['execution unknown field', (r) => { r.execution.extra = 1; }],
+    ['execution.runAttempt string', (r) => { r.execution.runAttempt = '1'; }],
+    ['execution.runAttempt zero', (r) => { r.execution.runAttempt = 0; }],
+    ['execution.runAttempt unsafe', (r) => { r.execution.runAttempt = Number.MAX_SAFE_INTEGER + 2; }],
+    ['target unknown field', (r) => { r.target.extra = 1; }],
+    ['target origin with path', (r) => { r.target.origin = 'https://example.test/path'; }],
+    ['target route without slash', (r) => { r.target.route = 'dashboard'; }],
+    ['target reference not opaque', (r) => { r.target.reference = 'raw'; }],
+    ['viewport negative width', (r) => { r.viewport.width = -1; }],
+    ['viewport unknown orientation', (r) => { r.viewport.orientation = 'diagonal'; }],
+    ['scenario unknown field', (r) => { r.scenario.extra = 1; }],
+    ['profile carries sessionRef', (r) => { r.profile.sessionRef = 'x'; }],
+    ['performance primitive', (r) => { r.performance = 'texto'; }],
+    ['performance Date', (r) => { r.performance = new Date(0); }],
+    ['provenance primitive', (r) => { r.provenance = 42; }],
+    ['operationError unknown key', (r) => { r.operationError = { name: 'X', extra: true }; }],
+    ['operationError non-finite originalCause', (r) => { r.operationError = { name: 'X', originalCause: Infinity }; }],
+    ['operationError omitted empty entry', (r) => { r.operationError = { name: 'X', omitted: [''] }; }],
+    ['warnings with objects', (r) => { r.warnings = [{ a: 1 }]; }],
+    ['cleanup owned', (r) => { r.cleanup = { files: [] }; }],
+    ['artifacts not empty', (r) => { r.artifacts = [{ id: 'a' }]; }],
+    ['target missing', (r) => { delete r.target; }],
+  ];
+  for (const [label, mutate] of cases) {
+    const altered = JSON.parse(JSON.stringify(record));
+    mutate(altered);
+    assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', label);
+  }
+});
+
+test('structural fields may be null only for a rejected request', () => {
+  const record = toPerfRecord(validRequest(), completedResult());
+  for (const field of ['execution', 'target', 'scenario', 'viewport', 'profile']) {
+    assert.throws(
+      () => assertRecordShape({ ...record, [field]: null }),
+      (error) => error.code === 'record_shape_invalid',
+      field
+    );
+  }
+});
+
+test('operationError keeps its diagnostic allowlist and sanitized originalCause', () => {
+  const operationError = {
+    name: 'collectFailed',
+    code: 'collect_failed',
+    message: 'msg',
+    requestId: 'req_0123456789abcdef0123',
+    context: { stage: 'collect' },
+    originalCause: { name: 'Error', message: 'root' },
+    secondary: ['secondary'],
+    stack: 'Error: x\n at y',
+    omitted: ['extra'],
+    arbitrary: { nested: true },
+  };
+  const record = toPerfRecord(validRequest(), completedResult({ operationError }));
+
+  assert.deepEqual(
+    Object.keys(record.operationError).sort(),
+    ['code', 'context', 'message', 'name', 'omitted', 'originalCause', 'requestId', 'secondary', 'stack']
+  );
+  assert.equal(record.operationError.arbitrary, undefined);
+  assert.deepEqual(record.operationError.originalCause, { name: 'Error', message: 'root' });
+  assert.doesNotThrow(() => assertRecordShape(record));
 });

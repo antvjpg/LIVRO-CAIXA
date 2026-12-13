@@ -10,9 +10,13 @@
  * Aproximações declaradas (nunca convertidas em PASS):
  * - CLS usa janelas de sessão (1 s entre entradas, 5 s de janela) como a
  *   especificação do web-vitals;
- * - INP usa o p98 das durações máximas por interactionId, com fallback ao
- *   nome do evento quando o navegador não expõe interactionId.
+ * - INP usa o p98 das durações máximas por interactionId quando o navegador o
+ *   expõe. Eventos sem interactionId confiável NÃO são fundidos em uma única
+ *   interação artificial: são agrupados por nome + janela temporal de 500 ms
+ *   (aproximação declarada em `inpApproximate`).
  */
+
+const INP_INTERACTION_WINDOW_MS = 500;
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -89,10 +93,25 @@ function computeFid(firstInput) {
   return Math.max(0, processingStart - firstInput.startTime);
 }
 
-function computeInp(events) {  const byInteraction = new Map();
+/* Chave de interação: id do navegador quando confiável (positivo); senão,
+ * nome + janela temporal. O 0 do navegador significa "sem identidade" e
+ * nunca é usado como identidade. */
+function interactionKey(event) {
+  if (Number.isFinite(event.interactionId) && event.interactionId > 0) return `id:${event.interactionId}`;
+  const name = typeof event.name === 'string' && event.name ? event.name : 'unknown';
+  const start = Number.isFinite(event.startTime) ? event.startTime : 0;
+  return `${name}@${Math.floor(start / INP_INTERACTION_WINDOW_MS)}`;
+}
+
+function hasReliableInteractionId(event) {
+  return Number.isFinite(event.interactionId) && event.interactionId > 0;
+}
+
+function computeInp(events) {
+  const byInteraction = new Map();
   for (const event of events || []) {
     if (!event || !isFiniteNumber(event.duration)) continue;
-    const key = event.interactionId ?? event.name ?? 'unknown';
+    const key = interactionKey(event);
     const previous = byInteraction.get(key);
     if (previous === undefined || event.duration > previous) byInteraction.set(key, event.duration);
   }
@@ -105,6 +124,7 @@ function computeInp(events) {  const byInteraction = new Map();
 function summarizeVitals(input = {}) {
   const lcp = computeLcp(input.lcpCandidates);
   const events = Array.isArray(input.events) ? input.events : [];
+  const inp = computeInp(events);
   return {
     ttfbMs: round(computeTtfb(input.navigation)),
     fcpMs: round(computeFcp(input.paint)),
@@ -112,7 +132,10 @@ function summarizeVitals(input = {}) {
     lcp,
     cls: computeCls(input.layoutShifts),
     fidMs: round(computeFid(input.firstInput)),
-    inpMs: round(computeInp(events)),
+    inpMs: round(inp),
+    /* INP aproximado quando algum evento não tinha interactionId confiável;
+       sem eventos, não há INP (nunca zero inventado). */
+    inpQuality: inp === null ? 'unavailable' : (events.every(hasReliableInteractionId) ? 'exact' : 'approximate'),
     interactionCount: events.length,
   };
 }
@@ -124,5 +147,6 @@ module.exports = {
   computeCls,
   computeFid,
   computeInp,
+  interactionKey,
   summarizeVitals,
 };

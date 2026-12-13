@@ -597,7 +597,7 @@ Proveniência vigente: **30 dias** (instrução do proprietário, 12/12/2026); m
 
 > Registro vigente. Não concede `PASS` contratual, aprovação independente ou aceite humano.
 
-- **Contagens vigentes:** A11Y **285/285** (`node --test e2e/a11y/tests/*.test.cjs`); helpers/relatórios **59/59** (snapshot anterior à mudança desta rodada, que só tocou A11Y/docs); segurança serial **95/95**; `retention.test.cjs` 34/34; `retention-github.test.cjs` 13/13.
+- **Contagens vigentes:** A11Y **294/294** (`node --test e2e/a11y/tests/*.test.cjs`); PERF **97/97** (`node --test e2e/a11y/perf/tests/*.test.cjs`); helpers/relatórios **59/59** (snapshot anterior à mudança desta rodada, que só tocou A11Y/docs); segurança serial **95/95**; `retention.test.cjs` 34/34; `retention-github.test.cjs` 13/13.
 - **C05/C10:** schema semântico do `a11y-record` implementado (seção anterior); `originalCause` não é mais serializado. Situação contratual permanece `PARCIAL` (nenhum `PASS` final; a aprovação independente não pode ser declarada pelo agente que implementou).
 - **C13:** satisfeita apenas por SHA; o HEAD A11Y `0a815ace` tem CI success (run `49101924401`), mas novo HEAD exige nova execução.
 - **Proveniência:** 30 dias (12/12/2026); menções a 180 dias em documentos são históricas.

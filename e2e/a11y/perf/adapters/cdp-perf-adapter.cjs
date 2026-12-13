@@ -27,6 +27,7 @@ const {
   rankMeasures,
 } = require('../core/metrics.cjs');
 const { summarizeVitals } = require('../core/vitals.cjs');
+const { evaluateThresholds } = require('../core/thresholds.cjs');
 
 const DEFAULT_DIMENSIONS = Object.freeze(['component', 'animation', 'longtask', 'paint']);
 const DEFAULT_TABS = Object.freeze([
@@ -34,6 +35,20 @@ const DEFAULT_TABS = Object.freeze([
 ]);
 const TAB_SETTLE_MS = 150;
 const NAVIGATION_TIMEOUT_MS = 45_000;
+
+/* Teto por buffer de observação. Ao atingir o limite o item novo é contado em
+ * `dropped` (e devolvido em `collect`), para que o resultado nunca pareça
+ * completo quando houve truncamento. */
+const BUFFER_LIMITS = Object.freeze({
+  render: 5000,
+  frames: 5000,
+  longTasks: 1000,
+  lcpCandidates: 500,
+  layoutShifts: 1000,
+  events: 5000,
+  loafFrames: 1000,
+  animations: 500,
+});
 
 /* Métricas de tempo do Performance.getMetrics vêm em segundos. */
 const CDP_TIME_METRICS = Object.freeze([
@@ -137,10 +152,19 @@ const PAGE_SCRIPTS = Object.freeze({
 
   install: `/*PERF:install*/
 (() => {
+  const LIMITS = ${JSON.stringify(BUFFER_LIMITS)};
   const state = window.__codePerf = {
     render: [], frames: [], longTasks: [], lcpCandidates: [], layoutShifts: [], events: [],
-    loafFrames: [], firstInput: null,
+    loafFrames: [], firstInput: null, dropped: {},
     animations: new Map(), renderNames: [], installedAt: performance.now(),
+  };
+  const push = (bucket, item) => {
+    const limit = LIMITS[bucket];
+    if (Number.isFinite(limit) && state[bucket].length >= limit) {
+      state.dropped[bucket] = (state.dropped[bucket] || 0) + 1;
+      return;
+    }
+    state[bucket].push(item);
   };
   for (const name of Object.keys(window)) {
     if (!/^render[A-Z]/.test(name)) continue;
@@ -149,7 +173,7 @@ const PAGE_SCRIPTS = Object.freeze({
     const wrapped = function (...args) {
       const startTime = performance.now();
       try { return original.apply(this, args); }
-      finally { window.__codePerf.render.push({ name, startTime, duration: performance.now() - startTime }); }
+      finally { push('render', { name, startTime, duration: performance.now() - startTime }); }
     };
     Object.defineProperty(wrapped, '__codePerfWrapped', { value: true });
     Object.defineProperty(wrapped, '__codePerfOriginal', { value: original });
@@ -157,25 +181,34 @@ const PAGE_SCRIPTS = Object.freeze({
     state.renderNames.push(name);
   }
   state.frameLoop = true;
+  /* Identidade por objeto: elementos e animações recebem um número interno
+     estável (WeakMap), nunca um id novo no DOM. Dois elementos do mesmo tipo
+     com animações simultâneas e tempos iguais não colidem. */
+  const elementIds = new WeakMap();
+  const animationIds = new WeakMap();
+  let nextElementId = 0;
+  let nextAnimationId = 0;
   const frame = (t) => {
     if (!state.frameLoop) return;
-    state.frames.push(t);
+    push('frames', t);
     const animations = document.getAnimations ? document.getAnimations() : [];
     for (const animation of animations) {
       const effect = animation.effect;
       const target = effect && effect.target;
       const timing = effect ? effect.getTiming() : {};
-      const key = [
-        target ? (target.id || target.tagName) : '?',
-        timing.duration,
-        animation.startTime,
-        animation.animationName || animation.transitionProperty || '',
-      ].join('|');
+      if (target && !elementIds.has(target)) elementIds.set(target, ++nextElementId);
+      if (!animationIds.has(animation)) animationIds.set(animation, ++nextAnimationId);
+      const key = String(animationIds.get(animation));
+      if (!state.animations.has(key) && state.animations.size >= LIMITS.animations) {
+        state.dropped.animations = (state.dropped.animations || 0) + 1;
+        continue;
+      }
       const previous = state.animations.get(key);
       const ctor = animation.constructor && animation.constructor.name;
       state.animations.set(key, {
         name: animation.animationName || animation.transitionProperty || ctor || 'animation',
         target: target ? target.tagName.toLowerCase() + (target.id ? '#' + target.id : '') : null,
+        elementRef: target ? 'el-' + elementIds.get(target) : null,
         type: ctor === 'CSSAnimation' ? 'css-animation' : (ctor === 'CSSTransition' ? 'css-transition' : 'waapi'),
         declaredDurationMs: typeof timing.duration === 'number' ? timing.duration : null,
         delayMs: typeof timing.delay === 'number' ? timing.delay : null,
@@ -194,7 +227,7 @@ const PAGE_SCRIPTS = Object.freeze({
   try {
     state.longTaskObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        state.longTasks.push({
+        push('longTasks', {
           startTime: entry.startTime,
           duration: entry.duration,
           attribution: entry.attribution ? entry.attribution.map((a) => ({
@@ -208,7 +241,7 @@ const PAGE_SCRIPTS = Object.freeze({
   try {
     state.lcpObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        state.lcpCandidates.push({ startTime: entry.startTime, size: entry.size, id: entry.id || null, url: entry.url || null });
+        push('lcpCandidates', { startTime: entry.startTime, size: entry.size, id: entry.id || null, url: entry.url || null });
       }
     });
     state.lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
@@ -216,7 +249,7 @@ const PAGE_SCRIPTS = Object.freeze({
   try {
     state.layoutShiftObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        state.layoutShifts.push({
+        push('layoutShifts', {
           startTime: entry.startTime,
           value: entry.value,
           hadRecentInput: entry.hadRecentInput,
@@ -239,7 +272,12 @@ const PAGE_SCRIPTS = Object.freeze({
   try {
     state.eventObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        state.events.push({ name: entry.name, startTime: entry.startTime, duration: entry.duration, interactionId: entry.interactionId || 0 });
+        /* interactionId 0/ausente significa "sem identidade de interação" no
+           navegador; não é convertido em uma identidade artificial. */
+        const interactionId = Number.isFinite(entry.interactionId) && entry.interactionId > 0
+          ? entry.interactionId
+          : null;
+        push('events', { name: entry.name, startTime: entry.startTime, duration: entry.duration, interactionId });
       }
     });
     state.eventObserver.observe({ type: 'event', buffered: true, durationThreshold: 16 });
@@ -255,7 +293,7 @@ const PAGE_SCRIPTS = Object.freeze({
   try {
     state.loafObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        state.loafFrames.push({
+        push('loafFrames', {
           startTime: entry.startTime,
           duration: entry.duration,
           blockingDuration: entry.blockingDuration,
@@ -309,6 +347,7 @@ const PAGE_SCRIPTS = Object.freeze({
     events: state ? state.events.slice() : [],
     loafFrames: state ? state.loafFrames.slice() : [],
     firstInput: state ? state.firstInput : null,
+    dropped: state ? { ...state.dropped } : {},
     longTaskError: state ? state.longTaskError || null : null,
     lcpError: state ? state.lcpError || null : null,
     layoutShiftError: state ? state.layoutShiftError || null : null,
@@ -379,6 +418,31 @@ function fallbackScript(tab) {
 }
 
 const HEAP_SCRIPT = '/*PERF:heap*/ performance.memory ? performance.memory.usedJSHeapSize : null';
+
+/* Resolve os alvos pedidos no escopo: seletor CSS ou id de painel. Cada alvo
+ * precisa existir e mapear para um controle [data-destination] (a aba que será
+ * interagida); alvo não resolvido é recusado, nunca trocado por medição
+ * silenciosamente global. */
+function targetsScript(targets) {
+  return `/*PERF:targets*/
+(() => {
+  const targets = ${JSON.stringify(targets)};
+  return targets.map((target, index) => {
+    let el = null;
+    if (target && typeof target.selector === 'string') {
+      try { el = document.querySelector(target.selector); }
+      catch (e) { return { index, found: false, error: 'selector_invalid' }; }
+    } else if (target && typeof target.panelId === 'string') {
+      el = document.getElementById(target.panelId);
+    }
+    if (!el) return { index, found: false, error: null };
+    const control = el.matches && el.matches('[data-destination]')
+      ? el
+      : (el.querySelector ? el.querySelector('[data-destination]') : null);
+    return { index, found: true, tab: control ? control.getAttribute('data-destination') : null };
+  });
+})()`;
+}
 
 /* Contadores da janela de interação: lidos antes e depois de cada troca de aba
  * para derivar métricas por soft navigation (render, long tasks, layout shift). */
@@ -578,6 +642,31 @@ function createCdpPerfAdapter(options = {}) {
     return result.value && typeof result.value === 'object' ? result.value : null;
   }
 
+  /* Alvos do escopo restringem QUAIS abas são interagidas. Métricas de página
+     (frames, long tasks, paint) continuam globais ao documento: os observers
+     do navegador não são escopáveis por elemento sem mudar o significado da
+     medição, e isso é declarado na nota do resultado. */
+  async function resolveTabList(request, notes) {
+    const requested = request.performanceScope && request.performanceScope.targets;
+    if (!Array.isArray(requested) || requested.length === 0) return { tabs: [...tabs], targetsResolved: null };
+    const resolved = await evaluate(session, targetsScript(requested));
+    if (resolved.error) throw new Error(`cdp-perf-adapter: falha ao resolver performanceScope.targets: ${resolved.error}`);
+    const items = Array.isArray(resolved.value) ? resolved.value : [];
+    for (let index = 0; index < requested.length; index += 1) {
+      const item = items.find((entry) => entry && entry.index === index);
+      if (!item || item.found !== true) {
+        const detail = item && item.error ? ` (${item.error})` : '';
+        throw new Error(`cdp-perf-adapter: performanceScope.targets[${index}] não encontrado na página${detail}`);
+      }
+      if (typeof item.tab !== 'string' || item.tab === '') {
+        throw new Error(`cdp-perf-adapter: performanceScope.targets[${index}] não mapeia para uma aba monitorável`);
+      }
+    }
+    const scoped = [...new Set(items.map((item) => item.tab))];
+    notes.push(`targets: ${requested.length} alvo(s) restringem as interações às abas ${scoped.join(', ')}; métricas de página continuam globais`);
+    return { tabs: scoped, targetsResolved: scoped };
+  }
+
   async function collect(request) {
     const dimensions = resolveDimensions(request);
     const notes = [];
@@ -619,6 +708,7 @@ function createCdpPerfAdapter(options = {}) {
     await navigateAndWait(session, request.target.url, { timeoutMs: NAVIGATION_TIMEOUT_MS });
     await waitForApp(session, waitForAppOptions);
     const appReadyAt = await pageNow();
+    const tabPlan = await resolveTabList(request, notes);
 
     let instrumentationError = null;
     const install = await evaluate(session, PAGE_SCRIPTS.install);
@@ -648,7 +738,7 @@ function createCdpPerfAdapter(options = {}) {
     }
     const needsInteractions = dimensions.some((dimension) => ['component', 'animation', 'memory', 'longtask', 'trace'].includes(dimension));
     if (needsInteractions && !instrumentationError) {
-      for (const tab of tabs) {
+      for (const tab of tabPlan.tabs) {
         const before = await heapNow();
         const countersBefore = await countersNow();
         let how = 'switchTab';
@@ -895,6 +985,39 @@ function createCdpPerfAdapter(options = {}) {
       performance.meta.sampleIntervalMs = request.configuration.values.sampleIntervalMs;
     }
     if (reducedMotionForced !== undefined) performance.meta.reducedMotionForced = reducedMotionForced;
+    if (tabPlan.targetsResolved) performance.meta.targetsResolved = tabPlan.targetsResolved;
+
+    /* Truncamento de buffers: o resultado nunca parece completo quando houve
+       descarte; o que foi perdido fica registrado por buffer. */
+    const dropped = collected && collected.dropped && typeof collected.dropped === 'object' ? collected.dropped : {};
+    if (Object.keys(dropped).length > 0) {
+      performance.meta.truncated = dropped;
+      notes.push(`buffer truncado: ${Object.entries(dropped).map(([key, count]) => `${key}+${count}`).join(', ')}`);
+    }
+
+    /* Thresholds: avaliação descritiva registrada em meta. NÃO altera a
+       coleta nem o executionStatus; métrica ausente fica marcada como
+       indisponível em vez de ser inventada. */
+    const thresholds = request.performanceScope && request.performanceScope.thresholds;
+    if (thresholds && typeof thresholds === 'object' && Object.keys(thresholds).length > 0) {
+      const frames = performance.animation && performance.animation.summary ? performance.animation.summary.frames : null;
+      const longTasks = performance.component && Array.isArray(performance.component.longTasks) ? performance.component.longTasks : null;
+      const observations = {
+        maxComponentMs: performance.component && performance.component.summary ? performance.component.summary.maxMs : null,
+        maxLongTaskMs: longTasks && longTasks.length > 0
+          ? Math.max(...longTasks.map((task) => (Number.isFinite(task.duration) ? task.duration : 0)))
+          : null,
+        maxDroppedFrames: frames ? frames.maxDroppedFrames : null,
+        minFps: frames ? frames.fps : null,
+        maxFrameMs: frames ? frames.maxFrameMs : null,
+      };
+      const evaluation = evaluateThresholds(thresholds, observations);
+      performance.meta.thresholds = evaluation;
+      for (const [key, item] of Object.entries(evaluation)) {
+        if (item.exceeded === true) notes.push(`threshold ${key}: observado ${item.observed} fora do limite ${item.limit}`);
+        else if (item.available === false) notes.push(`threshold ${key}: métrica indisponível`);
+      }
+    }
 
     const operationError = instrumentationError
       ? { name: 'instrumentationFailed', message: instrumentationError }
@@ -919,5 +1042,8 @@ module.exports = {
   createCdpPerfAdapter,
   DEFAULT_TABS,
   DEFAULT_DIMENSIONS,
+  BUFFER_LIMITS,
   PAGE_SCRIPTS,
+  animationRecords,
+  targetsScript,
 };

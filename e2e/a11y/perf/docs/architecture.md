@@ -57,7 +57,7 @@ PASS e não preenche `performance`.
 | `core/versions.cjs` | `contractVersion` 1.0.0, `schemaVersion` `perf-result/1.0`, classificação de mudanças |
 | `core/errors.cjs` | schema de erro sanitizado (allowlist de campos, causalidade preservada) |
 | `core/shared.cjs` | primitivas + pseudonimização de `requestId` (HMAC-SHA256, salt por processo) |
-| `core/lifecycle.cjs` | estados/transições explícitos; cancelamento `NOT VERIFIED` |
+| `core/lifecycle.cjs` | estados/transições explícitos; **não conectado ao Core atual** (`core.cjs` não a utiliza); cancelamento `NOT VERIFIED` |
 | `core/record.cjs` | record canônico minimizado (`toPerfRecord`) e exportação fail-closed |
 | `core/publication-gate.cjs` | gate mínimo: sanitização + identidade do artefato + reviewer/owner |
 | `core/metrics.cjs` | agregações puras (percentil, resumo de durações, frames, heap, ranking) |
@@ -80,8 +80,10 @@ Definido no contrato C.O.D.E. PERF (página Notion). Dimensões do Alpha-01:
 
 Regras: dimensão não pedida → omitida; pedida sem observação → vazia + nota;
 erro no meio → evidência parcial + `operationError` → `incomplete`.
-`thresholds` são validados no request e consumidos pelo adapter ou pelo
-relatório — nunca pelo Core e nunca gravados no record.
+`thresholds` são validados no request e avaliados descritivamente pelo adapter
+(`core/thresholds.cjs` → `performance.meta.thresholds` com `limit`, `observed`,
+`available`, `exceeded`); nunca pelo Core, nunca alteram `executionStatus` e
+nunca viram PASS/FAIL.
 
 ## Isolamento em relação ao A11Y
 

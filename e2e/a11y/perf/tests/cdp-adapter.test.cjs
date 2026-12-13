@@ -215,3 +215,153 @@ test('cdp adapter rejects requests without target.url', async () => {
     /target\.url/
   );
 });
+
+/* ------------------------------------------------------------------ */
+/* Escopo de alvos, thresholds e reduced motion                         */
+/* ------------------------------------------------------------------ */
+
+function targetEntries(items) {
+  return {
+    'Runtime.evaluate': (params, fallback) => (params.expression.includes('PERF:targets')
+      ? evalResult(items)
+      : fallback(params)),
+  };
+}
+
+function interactionTargets(session) {
+  return evaluateExpressions(session).filter((expression) => expression.startsWith('/*PERF:target*/'));
+}
+
+test('cdp adapter applies performanceScope.targets to the interaction set', async () => {
+  const session = createFakeCdpSession(targetEntries([{ index: 0, found: true, tab: 'caixa' }]));
+  const adapter = createCdpPerfAdapter({ session, tabs: ['inicio', 'caixa', 'dash'] });
+
+  const output = await adapter.collect(cdpRequest({
+    performanceScope: { dimensions: ['component'], targets: [{ panelId: 'panelCaixa' }] },
+  }));
+
+  assert.equal(output.operationError, null);
+  assert.deepEqual(output.performance.meta.targetsResolved, ['caixa']);
+  assert.deepEqual(output.performance.meta.interactions, ['caixa']);
+  assert.equal(interactionTargets(session).length, 1);
+  assert.match(interactionTargets(session)[0], /data-destination="caixa"/);
+});
+
+test('cdp adapter unions multiple targets preserving order and de-duplicating', async () => {
+  const session = createFakeCdpSession(targetEntries([
+    { index: 0, found: true, tab: 'dash' },
+    { index: 1, found: true, tab: 'caixa' },
+    { index: 2, found: true, tab: 'dash' },
+  ]));
+  const adapter = createCdpPerfAdapter({ session, tabs: ['inicio', 'caixa', 'dash'] });
+
+  const output = await adapter.collect(cdpRequest({
+    performanceScope: { dimensions: ['component'], targets: [{ selector: '#a' }, { panelId: 'panelB' }, { selector: '#c' }] },
+  }));
+
+  assert.deepEqual(output.performance.meta.targetsResolved, ['dash', 'caixa']);
+  assert.equal(interactionTargets(session).length, 2);
+});
+
+test('cdp adapter rejects a target that does not exist or has an invalid selector', async () => {
+  const missing = createFakeCdpSession(targetEntries([{ index: 0, found: false, error: null }]));
+  await assert.rejects(
+    () => createCdpPerfAdapter({ session: missing }).collect(cdpRequest({
+      performanceScope: { dimensions: ['component'], targets: [{ selector: '#missing' }] },
+    })),
+    /targets\[0\] não encontrado/
+  );
+
+  const invalid = createFakeCdpSession(targetEntries([{ index: 0, found: false, error: 'selector_invalid' }]));
+  await assert.rejects(
+    () => createCdpPerfAdapter({ session: invalid }).collect(cdpRequest({
+      performanceScope: { dimensions: ['component'], targets: [{ selector: '###' }] },
+    })),
+    /targets\[0\] não encontrado na página \(selector_invalid\)/
+  );
+});
+
+test('cdp adapter without targets keeps the default tab set', async () => {
+  const session = createFakeCdpSession();
+  const adapter = createCdpPerfAdapter({ session, tabs: ['caixa'] });
+
+  await adapter.collect(cdpRequest({ performanceScope: { dimensions: ['paint'] } }));
+
+  assert.ok(!evaluateExpressions(session).some((expression) => expression.includes('PERF:targets')));
+});
+
+test('cdp adapter evaluates thresholds descriptively without changing the status', async () => {
+  const session = createFakeCdpSession();
+  const adapter = createCdpPerfAdapter({ session, tabs: ['caixa'] });
+
+  const output = await adapter.collect(cdpRequest({
+    performanceScope: {
+      dimensions: ['component', 'animation', 'longtask'],
+      thresholds: { maxLongTaskMs: 10, minFps: 9999, maxComponentMs: 5 },
+    },
+  }));
+
+  assert.equal(output.performance.meta.thresholds.maxLongTaskMs.observed, 70);
+  assert.equal(output.performance.meta.thresholds.maxLongTaskMs.exceeded, true);
+  assert.equal(output.performance.meta.thresholds.minFps.exceeded, true);
+  assert.equal(output.performance.meta.thresholds.maxComponentMs.observed, 8);
+  assert.equal(output.performance.meta.thresholds.maxComponentMs.exceeded, true);
+  assert.equal(output.operationError, null);
+  assert.equal(output.performance.meta.notes.some((note) => note.startsWith('threshold')), true);
+});
+
+test('cdp adapter marks a threshold as unavailable when its metric was not collected', async () => {
+  const session = createFakeCdpSession();
+  const adapter = createCdpPerfAdapter({ session, tabs: ['caixa'] });
+
+  const output = await adapter.collect(cdpRequest({
+    performanceScope: { dimensions: ['longtask'], thresholds: { maxComponentMs: 10, minFps: 30 } },
+  }));
+
+  assert.equal(output.performance.meta.thresholds.maxComponentMs.available, false);
+  assert.equal(output.performance.meta.thresholds.maxComponentMs.exceeded, null);
+  assert.equal(output.performance.meta.thresholds.minFps.available, false);
+  assert.match(output.performance.meta.notes.join(' | '), /threshold maxComponentMs: métrica indisponível/);
+});
+
+test('cdp adapter distinguishes reduced-motion suppression from a running animation', async () => {
+  const session = createFakeCdpSession({
+    'Runtime.evaluate': (params, fallback) => {
+      if (!params.expression.includes('PERF:collect')) return fallback(params);
+      const collected = fallback(params);
+      return evalResult({
+        ...collected.result.value,
+        reducedMotion: true,
+        animations: [
+          { name: 'fade', target: 'div#a', type: 'css-animation', declaredDurationMs: 0, measuredDurationMs: 10 },
+          { name: 'slide', target: 'div#a', type: 'css-animation', declaredDurationMs: 800, measuredDurationMs: 90 },
+        ],
+      });
+    },
+  });
+  const adapter = createCdpPerfAdapter({ session, tabs: ['caixa'] });
+
+  const output = await adapter.collect(cdpRequest({ performanceScope: { dimensions: ['animation'] } }));
+
+  const { records, summary } = output.performance.animation;
+  assert.equal(output.performance.meta.reducedMotionActive, true);
+  assert.equal(records[0].suppressed, true);
+  assert.equal(records[1].suppressed, false);
+  assert.equal(summary.suppressedCount, 1);
+});
+
+test('cdp adapter reports an animation-free scenario as empty, not as success', async () => {
+  const session = createFakeCdpSession({
+    'Runtime.evaluate': (params, fallback) => {
+      if (!params.expression.includes('PERF:collect')) return fallback(params);
+      const collected = fallback(params);
+      return evalResult({ ...collected.result.value, animations: [] });
+    },
+  });
+  const adapter = createCdpPerfAdapter({ session, tabs: ['caixa'] });
+
+  const output = await adapter.collect(cdpRequest({ performanceScope: { dimensions: ['animation'] } }));
+
+  assert.equal(output.performance.animation.summary.count, 0);
+  assert.match(output.performance.meta.notes.join(' | '), /animation: nenhuma animação observada/);
+});

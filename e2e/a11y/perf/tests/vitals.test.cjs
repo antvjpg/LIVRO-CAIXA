@@ -9,6 +9,7 @@ const {
   computeCls,
   computeFid,
   computeInp,
+  interactionKey,
   summarizeVitals,
 } = require('../core/vitals.cjs');
 
@@ -62,6 +63,42 @@ test('inp uses the p98 of the max duration per interaction', () => {
   ];
   assert.equal(computeInp(events), 120);
   assert.equal(computeInp([]), null);
+});
+
+test('inp does not merge distinct interactions that lack an interactionId', () => {
+  /* Mesmo tipo, janelas temporais diferentes: chaves de interação distintas. */
+  assert.notEqual(
+    interactionKey({ name: 'click', startTime: 100, duration: 60, interactionId: null }),
+    interactionKey({ name: 'click', startTime: 900, duration: 200, interactionId: null })
+  );
+  /* Mesmo id confiável: uma única interação. */
+  assert.equal(
+    interactionKey({ name: 'click', startTime: 100, interactionId: 5 }),
+    interactionKey({ name: 'pointerdown', startTime: 130, interactionId: 5 })
+  );
+  /* interactionId 0 do navegador significa "sem identidade", nunca id 0. */
+  assert.notEqual(
+    interactionKey({ name: 'click', startTime: 100, interactionId: 0 }),
+    interactionKey({ name: 'keydown', startTime: 100, interactionId: 0 })
+  );
+
+  /* O p98 continua sendo o máximo entre as interações observadas. */
+  assert.equal(computeInp([
+    { name: 'click', startTime: 100, duration: 60, interactionId: 1 },
+    { name: 'click', startTime: 101, duration: 300, interactionId: 2 },
+  ]), 300);
+});
+
+test('summary marks inp as approximate without reliable interaction ids', () => {
+  const exact = summarizeVitals({ events: [{ name: 'click', duration: 60, interactionId: 1 }] });
+  assert.equal(exact.inpQuality, 'exact');
+
+  const approximate = summarizeVitals({ events: [{ name: 'click', startTime: 10, duration: 60, interactionId: null }] });
+  assert.equal(approximate.inpQuality, 'approximate');
+
+  const unavailable = summarizeVitals({ events: [] });
+  assert.equal(unavailable.inpMs, null);
+  assert.equal(unavailable.inpQuality, 'unavailable');
 });
 
 test('summarizeVitals combines all metrics without classifying', () => {

@@ -10,7 +10,12 @@
  * A allowlist de capability é local ao módulo ('fake', 'cdp') porque o
  * vocabulário de policy compartilhado (e2e/helpers/policy-vocabulary.cjs)
  * ainda não possui entrada de performance. Nenhuma métrica é interpretada
- * aqui: thresholds são apenas validados como números e não classificam.
+ * aqui: thresholds são apenas validados como números; o adapter os avalia
+ * descritivamente (core/thresholds.cjs) sem classificar PASS/FAIL.
+ *
+ * `target.kind: 'route'` é recusado neste contrato (target_route_not_supported)
+ * enquanto não existir resolução de `reference` para URL: o adapter CDP navega
+ * por `target.url` e aceitar route aqui faria o pedido falhar só na coleta.
  */
 
 const { SUPPORTED_CONTRACT_VERSIONS } = require('./versions.cjs');
@@ -152,6 +157,10 @@ function validateTarget(target, add) {
   }
 
   if (target.kind === 'route') {
+    /* O adapter CDP exige target.url para navegar; enquanto não houver
+       resolução de `reference` para URL, `route` é recusada no contrato em
+       vez de passar na validação e falhar somente durante a coleta. */
+    add('target.kind', 'target_route_not_supported');
     if (!isNonEmptyString(target.reference)) add('target.reference', 'target_reference_missing');
     if (target.url !== undefined) add('target.url', 'target_url_not_allowed');
   } else if (kinds.includes(target.kind)) {

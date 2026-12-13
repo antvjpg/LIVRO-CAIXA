@@ -12,8 +12,9 @@ Esqueleto de contrato + shape de performance + fake adapter + testes Node,
 conforme o roadmap Alpha da página Notion C.O.D.E. PERF:
 
 - `caller.cjs` com `runPerfAlpha01`.
-- Core com validação, lifecycle, preservação de evidência parcial e erros
-  sanitizados; `executionStatus` derivado apenas das regras do contrato.
+- Core com validação, preservação de evidência parcial e erros sanitizados;
+  `executionStatus` derivado apenas das regras do contrato. `core/lifecycle.cjs`
+  existe como máquina de estados, mas **não está conectada ao Core atual**.
 - Contrato de request com allowlist de campos, capability `fake`/`cdp`,
   `performanceScope` (`dimensions`, `targets`, `thresholds`) e configuração de
   `reducedMotion`/`sampleIntervalMs`.
@@ -46,9 +47,21 @@ Observações do contrato:
   admite o campo opcional `performance.memory`; é uma extensão aditiva
   (`CHANGE_CLASSIFICATION` `optional_field` → `additive`) e não foi coletada
   por nenhum adapter ainda.
-- **`thresholds`** são validados no request, mas consumidos pelo adapter ou
-  pelo relatório, nunca pelo Core: o Core não classifica rápido/lento e os
-  thresholds não entram no record.
+- **`thresholds`** são validados no request; desde 13/12/2026 o adapter os
+  avalia descritivamente em `performance.meta.thresholds` (`limit`, `observed`,
+  `available`, `exceeded`) via `core/thresholds.cjs`. Não classificam PASS/FAIL
+  e não alteram `executionStatus`.
+
+## Estado vigente (13/12/2026)
+
+O que mudou desde o registro original (histórico preservado acima):
+
+- A suíte `e2e/a11y/perf/tests/*.test.cjs` executa na CI no workflow C.O.D.E.
+  A11Y (job de contrato, sem browser) via `npm run code:perf`.
+- `performanceScope.targets` restringe as abas interagidas e alvo não resolvido é recusado; `target.kind: 'route'` é recusado no contrato até existir resolução de `reference`.
+- INP distingue `exact`/`approximate`/`unavailable`; buffers de observação registram truncamento; o runner diferencia completed/incomplete/rejected/failed por exit code (0/2/3/1).
+- `core/lifecycle.cjs` segue sem conexão com o Core.
+- Detalhes em `docs/cdp-adapter.md` ("Estado vigente").
 
 ## Validação executada
 

@@ -24,6 +24,7 @@ const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/te
 const { runPerfAlpha01 } = require('../caller.cjs');
 const { createCdpPerfAdapter } = require('../adapters/cdp-perf-adapter.cjs');
 const { PERFORMANCE_DIMENSIONS } = require('../core/request-contract.cjs');
+const { exitCodeFor } = require('./exit-codes.cjs');
 
 function arg(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);
@@ -110,7 +111,7 @@ async function main() {
     const file = path.join(outDir, `perf-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
     fs.writeFileSync(file, JSON.stringify(result, null, 2));
     printSummary(result, file);
-    process.exitCode = result.executionStatus === 'failed' || result.executionStatus === 'rejected' ? 1 : 0;
+    process.exitCode = exitCodeFor(result.executionStatus);
   } finally {
     if (browser) {
       try { await browser.close(); } catch (e) { console.warn('[perf] falha ao fechar navegador:', e.message); }
