@@ -6,7 +6,7 @@ Registro documental da relação objetiva de correções identificadas pela revi
 - **Implementação desta rodada:** `747c0b5` (código e testes), seguida desta atualização documental.
 - **Decisões aprovadas (08/12/2026, registro histórico):** Q2 (classificação), Q3 (minimização), Q4 (pipeline e contrato), Q5 (detecção e remoção), Q6 (diagnóstico), Q7 (artefatos), Q10 (sessões), Q11 (falhas); Q8 parcial, Q9 e Q12 com ajustes.
 - **Pendências de decisão (08/12/2026, registro histórico):** Q8 (prazos de retenção e responsável), Q9 (aprovador de publicação), Q12 (harness de fuzzing e versionamento da política).
-- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo (a seção "Atualização do estado corrente", de 13/12/2026), que supersede contagens e pendências anteriores. Q8/Q9 avançaram nas seções de 10–11/12; Q12 e a aprovação humana dos schemas continuam pendentes.
+- **Estado vigente:** este cabeçalho é histórico. A fonte vigente é a seção mais recente deste arquivo; a seção "Reconciliação final B6 (13/12/2026)" consolida o estado atual. Q8/Q9 avançaram nas seções de 10–11/12; as cinco decisões de política da Q12 foram tomadas pelo proprietário em 13/12/2026; a validação independente e a aprovação humana dos schemas continuam pendentes.
 - **Nenhum estado é `PASS` contratual.**
 
 ## Estado desta rodada (07/12/2026)
@@ -568,7 +568,7 @@ Correção de registro (11/12/2026): a inspeção do artifact na run `4890998356
 
 ## Conformidade Q12 executável (12/12/2026)
 
-- `c16-conformance.test.cjs` cobre S01–S09 da matriz Q12 sobre gate, ledger e incidente reais: **9/9**. Nenhum consumidor de produto foi criado; as aprovações humanas de Q12 seguem pendentes. C16 permanece `PARCIAL` (`PRODUCT_FLOW_PENDING`).
+- `c16-conformance.test.cjs` cobre S01–S09 da matriz Q12 sobre o gate e o ledger reais: **9/9**. O módulo `incident.cjs` não é importado pelo teste (S04/S09 exercitam a revogação por incidente via ledger); a cobertura do módulo de incidente vem de `incident.test.cjs`. Nenhum consumidor de produto foi criado; as decisões Q12 foram tomadas em 13/12/2026 e a validação independente segue pendente. C16 permanece `PARCIAL` (`PRODUCT_FLOW_PENDING`).
 
 ## Decisão sobre consumidor do ledger (12/12/2026)
 
@@ -621,3 +621,70 @@ Ressalva **C10**: rota mínima adotada (envelope limitado preserva a fronteira: 
 Validação: `record.test.cjs` 22/22; suíte A11Y **291/291**; `node --check` OK. Datas documentais corrigidas de 14/12/2026 para 13/12/2026 (a sessão ocorreu em 13/12/2026). Revisão independente e aceite humano seguem pendentes; C05/C10 permanecem `PARCIAL`, sem `PASS` final da B6.
 
 Integração/CI: commit `4af6e5cd8c61ffcb50e7de4bbdf2a31db9ff0288` na branch `feat/code-accessibility`; workflow C.O.D.E. A11Y run `49106107692` concluído com `success` no SHA exato (jobs "Contrato A11Y (Node, sem browser)" e "Runtime A11Y (axe + Chromium)" ambos `success`).
+
+## Reconciliação final B6 (13/12/2026)
+
+> Seção vigente de consolidação. Não concede `PASS` contratual. Registros anteriores permanecem como histórico.
+
+### Três dimensões, sem inferência entre elas
+
+A situação de cada critério é registrada em três dimensões independentes: **implementação** (concluída/parcial/pendente), **validação independente** (pendente/concluída) e **situação contratual** (`PASS`/`FAIL`/`BLOCKED`/`NOT RUN`/`PARCIAL`). Nenhuma dimensão implica a outra.
+
+### Estado consolidado C01–C16 (fonte: `RASTREABILIDADE.md`, seção vigente)
+
+| Critério | Implementação | Validação independente | Contratual |
+|---|---|---|---|
+| C01 | parcial (classificação/request-contract) | pendente | `PARCIAL` |
+| C02 | parcial (pseudonimização implementada) | pendente | `PARCIAL` |
+| C03 | concluída no escopo (manifesto versionado no store) | pendente | `PARCIAL` |
+| C04 | parcial (sanitização/fuzz) | pendente | `PARCIAL` |
+| C05 | concluída no escopo (contrato semântico + correções residuais) | pendente | `PARCIAL` |
+| C06 | parcial (console-watch/relatórios) | pendente | `PARCIAL` |
+| C07 | concluída no escopo aprovado | pendente | `PARCIAL` |
+| C08 | parcial (evidência/modelo) | pendente | `PARCIAL` |
+| C09 | parcial (sessão/teardown) | pendente | `PARCIAL` |
+| C10 | concluída no escopo de envelope (fronteira documentada; registry por capability não implementado) | pendente | `PARCIAL` |
+| C11 | parcial (sanitização/identidade) | pendente | `PARCIAL` |
+| C12 | parcial (teardown/retenção) | pendente | `PARCIAL` |
+| C13 | concluída por SHA | pendente para novo HEAD | `COMPROVADO` no SHA |
+| C14 | concluída (incidente/ledger/gate; Q12 decidida em 13/12/2026) | pendente | `PARCIAL` |
+| C15 | parcial (executor local; sem agendador/storage externo reais) | pendente | `BLOQUEADO` (`EXTERNAL_DEPENDENCY`) |
+| C16 | concluída no escopo de contrato | pendente (fluxo de produto) | `PARCIAL` (`PRODUCT_FLOW_PENDING`) |
+
+### Q12
+
+As cinco decisões de política foram tomadas pelo proprietário em 13/12/2026 e estão em `docs/b6/Q12-MATRIZ-OPERACIONAL.md` (seção "Decisões do proprietário"). Trechos anteriores que as listam como pendentes são histórico anterior a 13/12/2026. `VALIDATION_PENDING` permanece apenas para a validação independente da implementação.
+
+### Contagens
+
+- Reconferido em 13/12/2026 no HEAD `08eae152`: suíte A11Y completa `node --test e2e/a11y/tests/*.test.cjs` → **294/294** (0 fail).
+- A contagem `291/291` da seção "C05/C10 — correções residuais" é um snapshot de um subconjunto daquele momento e não deve ser lida como total vigente; `281/281` e `285/285` são históricos. Contagem de testes é sempre snapshot datado.
+
+### C15 (auditoria de 13/12/2026)
+
+Fatos: `runDailyRetention()` não tem consumidor de produção (só testes e o CLI `retention.cjs --daily`); o CLI nunca recebe storage externo, logo sempre emite "armazenamento externo indisponível" e termina `incomplete`; não existe integração S3/GCS/Firestore Storage; `retention.yml` roda apenas auditoria de leitura e o `cron` só executa na branch padrão `main`; `global-teardown` usa `applyRetention` local em `e2e/.artifacts` e `e2e/reports`. Falhas locais viram `CLEANUP_WARNING` (`retention.cjs:311-314`, `cleanupState` em `:401`); exclusão não verificada é tratada como falha (`:175-188`); arquivo de classe/data inválida é preservado (`:51-53`, `:134-136`, `:159-164`). Os prazos aprovados (7/30/90/30/30 dias) não foram alterados.
+Limitação registrada: `EXTERNAL_DEPENDENCY`/`BLOQUEADO` até existir agendador e storage externo reais. Nenhuma infraestrutura fictícia foi criada.
+
+## Revisão adversarial B6 (13/12/2026)
+
+> Executada por subagente auditor separado da implementação, no HEAD `08eae152`. Não é revisão humana independente nem `PASS`. Achados registrados sem correção nesta rodada quando exigem decisão de contrato ou validação em runtime.
+
+Achados **CONFIRMADOS** (arquivo:linha → impacto):
+- **F01** `core/errors.cjs:93,97,99`, `core/record.cjs:106-115`: `message`/`originalCause.message`/`stack` podem conter o `requestId` original; só `requestId` é pseudonimizado.
+- **F02** `helpers/sanitize.cjs:86-155`: canário em campo de nome benigno atravessa a sanitização; o teste de canário só usa chaves sensíveis.
+- **F03** `core/record.cjs:408-411`, `runtime/run-axe.cjs:84`: `--json-out` grava `JSON.stringify(record)` sem `serializeA11yRecord` nem gate.
+- **F04** `core/classification.cjs:82`, `core/publication-gate.cjs:208-209`: payload real do adapter (`violations`) cai em `accessibility.free` = C5, que o gate nega; o record real não é exportável com a classificação declarada.
+- **F05** `core/artifact-contract.cjs:161-185,193,221-229,268-280`: `error-summary` sem campos de política; `assertPolicyBinding` retorna cedo; `policyVersion` do manifesto validado só por regex e `summary` não reconciliado com `entries`.
+- **F06** `core/publication-gate.cjs:99-111`: aprovação com `reviewedAt`/`decidedAt` futuros foi aceita; `revokedAt:0` e `incidentRef:''` ignorados (fail-open).
+- **F07** `core/incident.cjs:92-127`, `core/authorization-ledger.cjs:86-96`: decisões Q12 2/3 (validade ≤30 d; revogar só `owner`/`approver`) não têm enforcement no código.
+- **F08** `tests/c16-conformance.test.cjs`: não importa `incident.cjs`; alegação "gate, ledger e incidente reais" corrigida nesta rodada.
+- **F09** `helpers/policy-vocabulary.cjs:52`: registry afirma aprovação C07 "sob delegação explícita do proprietário", enquanto o registro diz que não há mensagem literal.
+- **F10** `runtime/axe-runner.cjs:78`, `runtime/run-axe.cjs:63`: com launch falso falhando, `cleanup:null` e `run-axe` desreferencia `.cleanup.state` → `TypeError` mascara a causa primária.
+- **F11** `core/record.cjs:19-34`, `runtime/artifact-store.cjs:96-109`: manifesto não registra pseudonimização de `requestId`, mascaramento de `execution` nem de `target.route`; manifesto persistido sem `policyVersion`.
+- **F12** contagens/vocabulário: C15 com 28 testes onde há 34; `retention-async` divergente; estados `COMPROVADO`/`Concedido` fora da taxonomia de `status-taxonomy.cjs`.
+- **F13** `helpers/sanitize.cjs:9-14`: e-mail com local de ≤3 caracteres não é mascarado.
+
+Limitações: L01 `originalCause` omitido do record (deliberado; ver manifesto); L02 fuzz sem oráculo de vazamento; L03 reviewer/owner autodeclarados; L04 `planRetention` trata `modificadoEm` ausente como epoch; L05 passos de artefato com `if: always()` publicam evidência mesmo em falha.
+Não verificado: NV01 runs/artefatos de CI e runtime não reproduzíveis no Termux; NV02 a atribuição "decisão do proprietário" da Q12 tem como fonte a própria página (mensagem do proprietário registrada na sessão). Não confirmado: NC01 evidência de C13 no HEAD atual não demonstrada (matriz cita SHAs antigos).
+
+Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do retention). Os demais permanecem registrados como pendências técnicas, sem correção sem decisão/validação.

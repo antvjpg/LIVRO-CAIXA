@@ -21,10 +21,10 @@
 | C11 | B6 §C11 | `e2e/helpers/sanitize.cjs`, `identity.cjs` | `sanitize-value.test.cjs` | CI A11Y | `VALIDATION_PENDING` | `PARCIAL` |
 | C12 | B6 §C12 | `e2e/helpers/global-teardown.cjs`, `retention.cjs` | `global-teardown.test.cjs`, `retention.test.cjs` | Run E2E `48885289513` | `VALIDATION_PENDING` | `PARCIAL` |
 | C13 | B6 §C13 | `.github/workflows/a11y.yml` | CI | Runs `48908386865` (f634b011), `48914309697` (31853de4) e `48912247282` (908b6442) — success; a run 48909983566 falhou no job de contrato e não é evidência | `IMPLEMENTATION_COMPLETE` | `COMPROVADO` no SHA |
-| C14 | B6 §C14 | `core/incident.cjs` | `incident.test.cjs` | CI A11Y | `VALIDATION_PENDING` (Q12) | `PARCIAL` |
-| C15 | B6 §C15 | `e2e/helpers/retention.cjs`, `docs/b6/C15-OPERACAO-RETENCAO.md` | `retention.test.cjs` (28) | Dry-run `incomplete` + `CLEANUP_WARNING` | `EXTERNAL_DEPENDENCY` | `BLOQUEADO` |
+| C14 | B6 §C14 | `core/incident.cjs` | `incident.test.cjs` | CI A11Y | `VALIDATION_PENDING` (validação independente; Q12 decidida em 13/12/2026) | `PARCIAL` |
+| C15 | B6 §C15 | `e2e/helpers/retention.cjs`, `docs/b6/C15-OPERACAO-RETENCAO.md` | `retention.test.cjs` (34 em 13/12/2026) | Dry-run `incomplete` + `CLEANUP_WARNING` | `EXTERNAL_DEPENDENCY` | `BLOQUEADO` |
 | C16 | B6 §C16 | `core/authorization-ledger.cjs`, `core/publication-gate.cjs` | `authorization-ledger.test.cjs`, `publication-gate.test.cjs` | CI A11Y | `PRODUCT_FLOW_PENDING` | `PARCIAL` |
-| B7 | B7 | `adapters/axe-adapter.cjs`, `runtime/*`, `e2e/livro-caixa/smoke/a11y-runtime.spec.js` | `axe-*` + `verify-run-artifacts` | Runs A11Y e E2E por SHA | `VALIDATION_PENDING` | `PARCIAL` |
+| B7 | B7 | `adapters/axe-adapter.cjs`, `runtime/*`, `e2e/livro-caixa/smoke/a11y-runtime.spec.js` | `axe-*` + `verify-run-artifacts` | Runs A11Y e E2E por SHA; spec multiaba executada no C.O.D.E. E2E `48972742672` (SHA `2e3a1c4b`, 9 abas) | `VALIDATION_PENDING` | `PARCIAL` |
 | Revisão externa | Índice §B7 | pacote de revisão (a preparar) | n/a | n/a | `EXTERNAL_DEPENDENCY` | `PENDENTE` |
 | Aceite humano | B6 | n/a | n/a | Declaração de 11/12/2026 | `IMPLEMENTATION_COMPLETE` | Concedido |
 

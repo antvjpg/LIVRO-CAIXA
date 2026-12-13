@@ -35,13 +35,16 @@ request ──▶ Caller (runPerfAlpha01)
                 ▼
             Core (runCore)
             ├─ validateRequest        (request-contract.cjs)
-            ├─ lifecycle              (lifecycle.cjs)
             ├─ capability.collect(request)
             │      │
             │      ▼
             │   Capability (fake | cdp)
             │
             └─ resultado { executionStatus, performance, provenance, operationError }
+
+lifecycle.cjs
+└─ módulo isolado, com testes próprios
+   └─ não importado pelo Core (decisão de 13/12/2026)
 ```
 
 O Core **não interpreta métricas**: não classifica rápido/lento, não deriva

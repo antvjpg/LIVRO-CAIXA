@@ -1,6 +1,6 @@
 # Q12 — Matriz operacional de aprovações, exceções e incidentes
 
-> Proposta técnica de 11/12/2026 para aprovação do proprietário. **Não é decisão aprovada** nem `PASS` contratual. Cada linha com "PENDENTE" exige decisão humana; o agente não presume.
+> Proposta técnica de 11/12/2026 para aprovação do proprietário. **Não é `PASS` contratual.** As cinco decisões de política foram tomadas pelo proprietário em 13/12/2026 (seção "Decisões do proprietário"); as linhas com "PENDENTE" abaixo são o texto original da proposta e devem ser lidas como histórico, salvo quando anotadas com a decisão. A validação independente da implementação permanece pendente.
 >
 > Estados auxiliares (não contratuais): `IMPLEMENTATION_COMPLETE`, `VALIDATION_PENDING`, `EXTERNAL_DEPENDENCY`, `PRODUCT_FLOW_PENDING` (`core/status-taxonomy.cjs`).
 
@@ -22,9 +22,9 @@ Implementação atual que já aplica essas negações: `publication-gate.cjs` (`
 | Risco | Concessão indevida se os papéis ou a validade não forem verificados. |
 | Condição de entrada | `requester`, `reviewer` e `approver` distintos; `expiresAt` futuro; classe ≠ C4/C5; justificativa, escopo, finalidade, destino, evidência e rollback preenchidos. |
 | Ação automática | `requestException` cria `requested`; `registerReview` registra parecer imutável; `decideException` só aprova com parecer favorável e validade revalidada. |
-| Aprovação humana | Obrigatória pelo `approver` designado. **Responsável designado: PENDENTE de decisão.** |
+| Aprovação humana | Obrigatória pelo `approver` designado. **Responsável designado: decidido em 13/12/2026** (papel `approver`; ver decisão 1). |
 | Responsável | `approver` do pedido (papel), não uma pessoa presumida. |
-| Expiração | Definida no pedido; **valor máximo: PENDENTE**. |
+| Expiração | Definida no pedido; **valor máximo: decidido em 13/12/2026** (`expiresAt` obrigatório; padrão ≤ 30 dias; maior exige justificativa; ver decisão 2). |
 | Revogação | Via ledger (`revoke`) ou incidente (`revokeByIncident`). |
 | Evidência | Pedido, parecer, decisão, datas, `evidenceRef` e `rollbackPlan`. |
 | Recuperação | Reverter a operação e revalidar; nova solicitação exige novo pedido. |
@@ -52,7 +52,7 @@ Implementação atual que já aplica essas negações: `publication-gate.cjs` (`
 | Risco | Uso após revogação. |
 | Condição de entrada | `revoke(id, {at, reason})`. |
 | Ação automática | Estado `revoked`; `check` retorna `authorization_revoked`; consumo recusado. |
-| Aprovação humana | Motivo obrigatório; **quem pode revogar: PENDENTE**. |
+| Aprovação humana | Motivo obrigatório; **quem pode revogar: decidido em 13/12/2026** (`owner` e `approver` concedente; incidente via `revokeByIncident`; ver decisão 3). |
 | Responsável | Operador autorizado. |
 | Expiração | Mantida para registro. |
 | Revogação | Final para aquela autorização. |
@@ -173,5 +173,5 @@ Estas decisões de política não equivalem a revisão independente da implement
 
 ## Cobertura executável (12/12/2026)
 
-- `e2e/a11y/tests/c16-conformance.test.cjs` executa S01–S09 sobre os módulos reais (gate, ledger, incidente): **9/9**.
-- Isso comprova o comportamento técnico dos cenários, **não** aprova as decisões de política: as cinco aprovações humanas da seção anterior continuam pendentes.
+- `e2e/a11y/tests/c16-conformance.test.cjs` executa S01–S09 sobre os módulos reais do gate e do ledger: **9/9** (o módulo `incident.cjs` não é importado; S04/S09 exercem a revogação por incidente via ledger e a cobertura de `incident.cjs` vem de `incident.test.cjs`).
+- Isso comprova o comportamento técnico dos cenários, **não** aprova as decisões de política: as cinco decisões foram tomadas pelo proprietário em 13/12/2026 (seção "Decisões do proprietário"); a validação independente da implementação segue pendente (`VALIDATION_PENDING`).

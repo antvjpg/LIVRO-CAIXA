@@ -199,6 +199,10 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
         message: `dialogo com "${texto}"`,
       })
       .toContain(texto);
+    /* O handler registra a mensagem ANTES de dialog.accept() (e2e/helpers/app.cjs).
+       Uma volta ao event loop garante que o alert bloqueante foi aceito antes de
+       seguir para o próximo fill/clique, evitando reordenação de eventos. */
+    await page.evaluate(() => 0);
   }
 
   async function openInvest(page) {

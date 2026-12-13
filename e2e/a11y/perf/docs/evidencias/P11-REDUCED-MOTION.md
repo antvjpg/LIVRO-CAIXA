@@ -237,3 +237,12 @@ Critério das classificações:
 Decisões registradas por delegação do proprietário (13/12/2026): a correção de
 CSS das candidatas não pode ocorrer nesta branch (escopo restrito a `e2e/`);
 permanecem pendentes de decisão sobre o código de produto.
+
+## Recoleta no HEAD 08eae152 (13/12/2026)
+
+Nova coleta real em Chromium local (Termux/Android) no HEAD `08eae152d1fec8e1076840daeb73a2c5cf7b25e7`, mesmas condições e comando:
+
+- `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path /` → `e2e/.artifacts/performance/perf-2026-12-13T19-45-34-325Z.json` (sha256 `58c12f59ae81c6c6368a0c636d47f3428bf8ecd6107e40e22aaa741330680794`), `reducedMotionActive: false`.
+- `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path / --reduced-motion reduce` → `e2e/.artifacts/performance/perf-2026-12-13T19-45-43-489Z.json` (sha256 `8f1cfaff35944c7eb8d5792305df37f46bd77d3762115926b4be3360881ebdda`), `reducedMotionActive: true`.
+
+Resultado idêntico ao extrato anterior no critério `nome|alvo|tipo`: 56 registros em no-preference e 32 sob reduce, 10 identidades (5 presentes nas duas condições, 5 só em no-preference, 0 só sob reduce), mesma tabela np→rd. A conclusão anterior permanece válida no SHA atual; os artefatos brutos ficam em diretório gitignored e o extrato versionado continua sendo a evidência auditável. Nenhum PASS.
