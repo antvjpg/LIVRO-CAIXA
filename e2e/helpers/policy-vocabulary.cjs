@@ -49,7 +49,7 @@ const POLICY_REGISTRY = Object.freeze({
     version: POLICY_VERSION,
     status: 'active',
     owner: 'proprietário do projeto LIVRO-CAIXA',
-    justification: 'Aprovação C07 de 10/12/2026 sob delegação explícita do proprietário; escopo restrito à collectAccessibility, sem publicação/exportação.',
+    justification: 'Aprovação C07 de 10/12/2026 (registro original: "sob delegação explícita do proprietário"); ressalva de 11/12/2026: não há mensagem literal da delegação nas fontes disponíveis, devendo ser lida como proposta técnica aprovada pelo assistente (registro-correcoes.md:474). Escopo restrito à collectAccessibility, sem publicação/exportação.',
     effectiveAt: '2026-12-10',
     capabilities: Object.freeze(Object.keys(CAPABILITY_POLICIES)),
     destinations: Object.freeze(['memory-only', 'local-private']),

@@ -89,9 +89,14 @@ function advanceIncident(incident, { step, actor, at, evidenceRef, revokedRef, r
 
 const EXCEPTION_DENIED_CLASSES = new Set(['C4', 'C5']);
 
+/* Q12 decisão 2 (13/12/2026): validade padrão de até 30 dias; acima disso
+ * exige justificativa registrada. Não é teto absoluto. */
+const MAX_DEFAULT_VALIDITY_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 function requestException({
   id, requester, reviewer, approver, justification, scope, purpose, destination,
-  classification, expiresAt, evidenceRef, rollbackPlan, agora = Date.now(),
+  classification, expiresAt, evidenceRef, rollbackPlan, validityJustification, agora = Date.now(),
 } = {}) {
   nonEmpty(id, 'id');
   nonEmpty(requester, 'requester');
@@ -107,6 +112,12 @@ function requestException({
   if (new Set([requester, reviewer, approver]).size !== 3) throw new IncidentError('roles_not_independent', 'requester, reviewer and approver must be distinct');
   if (EXCEPTION_DENIED_CLASSES.has(classification)) throw new IncidentError('exception_class_denied', 'exception never allows C4/C5');
   if (Date.parse(expiresAt) <= Number(agora)) throw new IncidentError('exception_expired', 'exception is already expired');
+  const validityMs = Date.parse(expiresAt) - Number(agora);
+  const validityDays = Math.ceil(validityMs / DAY_MS);
+  const hasValidityJustification = typeof validityJustification === 'string' && validityJustification.trim() !== '';
+  if (validityDays > MAX_DEFAULT_VALIDITY_DAYS && !hasValidityJustification) {
+    throw new IncidentError('validity_justification_required', 'validity above 30 days requires a recorded justification');
+  }
   return Object.freeze({
     id,
     status: 'requested',
@@ -119,6 +130,8 @@ function requestException({
     destination,
     classification,
     expiresAt,
+    validityDays,
+    validityJustification: hasValidityJustification ? validityJustification : null,
     evidenceRef,
     rollbackPlan,
     review: null,
@@ -181,6 +194,7 @@ module.exports = {
   INCIDENT_STEPS,
   EXCEPTION_STATUSES,
   IncidentError,
+  MAX_DEFAULT_VALIDITY_DAYS,
   createIncident,
   advanceIncident,
   requestException,

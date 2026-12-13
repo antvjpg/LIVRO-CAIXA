@@ -58,13 +58,13 @@ test('S02 autorização expirada não é aprovada nem consumida', () => {
 
 test('S03 revogação voluntária bloqueia o uso', () => {
   const ledger = ledgerCom();
-  ledger.revoke('auth-1', { at: LATER, reason: 'revisão do owner' });
+  ledger.revoke('auth-1', { at: LATER, reason: 'revisão do owner', actor: 'owner-1', role: 'owner' });
   assert.equal(naoAprovado(ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: LATER })), 'authorization_revoked');
 });
 
 test('S04 incidente revoga a autorização vinculada', () => {
   const ledger = ledgerCom({ incidentRef: 'incident:S04' });
-  ledger.revokeByIncident('incident:S04', { at: LATER, reason: 'incidente de segurança' });
+  ledger.revokeByIncident('incident:S04', { at: LATER, reason: 'incidente de segurança', actor: 'operador', role: 'incident-operator' });
   assert.equal(naoAprovado(ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: LATER })), 'authorization_revoked');
 });
 
@@ -96,7 +96,7 @@ test('S08 falha durante operação autorizada não vira aprovação', () => {
 
 test('S09 reutilização após incidente é negada', () => {
   const ledger = ledgerCom({ incidentRef: 'incident:S09' });
-  ledger.revokeByIncident('incident:S09', { at: LATER, reason: 'incidente' });
+  ledger.revokeByIncident('incident:S09', { at: LATER, reason: 'incidente', actor: 'operador', role: 'incident-operator' });
   assert.equal(naoAprovado(ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: LATER })), 'authorization_revoked');
   assert.equal(ledger.get('auth-1').state, 'revoked');
 });

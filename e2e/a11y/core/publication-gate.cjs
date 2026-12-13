@@ -13,7 +13,7 @@
 
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { isObject, isNonEmptyString, isSafeToken } = require('./shared.cjs');
+const { isObject, isNonEmptyString, isSafeToken, isUtcInstant } = require('./shared.cjs');
 const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { policyRegistryEntry, capabilityOutputType, CLASSES } = require('../../helpers/policy-vocabulary.cjs');
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
@@ -61,8 +61,7 @@ function validReviewer(reviewer) {
     && isNonEmptyString(reviewer.id)
     && reviewer.role === ROLES.REVIEWER
     && reviewer.opinion === 'approved'
-    && isNonEmptyString(reviewer.reviewedAt)
-    && !Number.isNaN(Date.parse(reviewer.reviewedAt));
+    && isUtcInstant(reviewer.reviewedAt);
 }
 
 function validOwner(owner) {
@@ -70,8 +69,7 @@ function validOwner(owner) {
     && isNonEmptyString(owner.id)
     && owner.role === ROLES.OWNER
     && owner.decision === 'approved'
-    && isNonEmptyString(owner.decidedAt)
-    && !Number.isNaN(Date.parse(owner.decidedAt));
+    && isUtcInstant(owner.decidedAt);
 }
 
 function isRejected(value) {
@@ -87,6 +85,8 @@ function authorizationProblem(authorization, {
   contractVersion, schemaVersion, audience, now = Date.now(),
 } = {}) {
   if (!isObject(authorization)) return 'not_authorized';
+  /* F06: um relógio inválido não pode desativar as comparações temporais. */
+  if (!Number.isFinite(Number(now))) return 'authorization_now_invalid';
   if (authorization.policyVersion !== policyVersion || authorization.destination !== destination) return 'not_authorized';
   if (authorization.capability !== capability) return 'authorization_capability_mismatch';
   if (authorization.purpose !== purpose) return 'authorization_purpose_mismatch';
@@ -96,8 +96,9 @@ function authorizationProblem(authorization, {
   if (schemaVersion != null && schemaVersion !== '' && authorization.schemaVersion !== schemaVersion) return 'authorization_schema_mismatch';
   if (authorization.audience !== undefined && !isNonEmptyString(authorization.audience)) return 'authorization_audience_invalid';
   if (audience !== undefined && authorization.audience !== audience) return 'authorization_audience_mismatch';
-  if (isNonEmptyString(authorization.revokedAt)) return 'authorization_revoked';
-  if (isNonEmptyString(authorization.incidentRef)) return 'authorization_incident';
+  /* F06: só null/undefined significam ausente; '' , 0 ou objeto são inválidos, não ignorados. */
+  if (authorization.revokedAt !== undefined && authorization.revokedAt !== null) return 'authorization_revoked';
+  if (authorization.incidentRef !== undefined && authorization.incidentRef !== null) return 'authorization_incident';
   if (!isNonEmptyString(authorization.expiresAt) || Number.isNaN(Date.parse(authorization.expiresAt))) return 'authorization_expiry_missing';
   if (Date.parse(authorization.expiresAt) <= Number(now)) return 'authorization_expired';
   if (isObject(authorization.reviewer) && isRejected(authorization.reviewer.opinion)) return 'reviewer_rejected';
@@ -106,6 +107,9 @@ function authorizationProblem(authorization, {
   if (isObject(authorization.owner) && isRejected(authorization.owner.decision)) return 'owner_rejected';
   if (isObject(authorization.owner) && isConflict(authorization.owner.decision)) return 'conflict';
   if (!validOwner(authorization.owner)) return 'owner_missing';
+  /* F06: aprovação datada no futuro não pode valer no presente. */
+  if (Date.parse(authorization.reviewer.reviewedAt) > Number(now)) return 'reviewer_time_in_future';
+  if (Date.parse(authorization.owner.decidedAt) > Number(now)) return 'owner_time_in_future';
   if (authorization.reviewer.id === authorization.owner.id) return 'reviewer_not_independent';
   if (Date.parse(authorization.reviewer.reviewedAt) > Date.parse(authorization.owner.decidedAt)) return 'decision_order_invalid';
   if (Date.parse(authorization.expiresAt) <= Date.parse(authorization.owner.decidedAt)) return 'authorization_expiry_invalid';

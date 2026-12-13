@@ -1,16 +1,19 @@
 /* C.O.D.E. — sanitização de texto para relatórios/evidências (FASE 12).
    Regra: nenhum artefato gerado pelo C.O.D.E. pode conter e-mail completo,
    senha ou token. Este módulo é puro (sem rede/arquivo) para ser auditável
-   pelos testes em e2e/livro-caixa/security/security.test.mjs. */
+   pelos testes em e2e/livro-caixa/security/security.test.mjs.
+   Fronteira (F02, 13/12/2026): a redação é por FORMA do valor e NOME da chave,
+   não por semântica. Valores opacos em texto livre sob chaves benignas são
+   preservados por desenho (não é um DLP semântico); a fronteira é fixada por
+   e2e/a11y/tests/fuzz.test.cjs e e2e/a11y/tests/sanitize-value.test.cjs. */
 'use strict';
 
 const { CLASSES, DESTINATIONS, PURPOSES, DESTINATION_POLICY, isSupportedPolicyVersion, capabilityPolicyDecision, capabilityOutputType } = require('./policy-vocabulary.cjs');
 
 function maskEmailLike(m) {
+  /* F13: o local inteiro é mascarado; só o domínio é preservado para diagnóstico. */
   const at = m.lastIndexOf('@');
-  const local = m.slice(0, at);
-  const keep = local.slice(0, Math.min(8, Math.max(3, local.length - 6)));
-  return `${keep}***${m.slice(at)}`;
+  return `***${m.slice(at)}`;
 }
 
 const SENSITIVE_FIELD_NAMES = [

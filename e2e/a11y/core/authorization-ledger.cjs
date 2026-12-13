@@ -46,6 +46,7 @@ function createAuthorizationLedger() {
   function issue({
     id, capability, purpose, classification, destination, policyVersion,
     artifactDigest, contractVersion = null, schemaVersion = null, expiresAt, incidentRef = null, at,
+    grantedBy = null,
   } = {}) {
     requireId(id);
     requireInstant(at);
@@ -67,6 +68,7 @@ function createAuthorizationLedger() {
       contractVersion: contractVersion || null,
       schemaVersion: schemaVersion || null,
       incidentRef: incidentRef || null,
+      grantedBy,
       issuedAt: at,
       expiresAt,
       consumedAt: null,
@@ -83,24 +85,47 @@ function createAuthorizationLedger() {
     return entry ? Object.freeze({ ...entry }) : null;
   }
 
-  function revoke(id, { at, reason } = {}) {
+  /* Q12 decisão 3 (13/12/2026): revoga o owner ou o approver que concedeu;
+   * revogação por incidente é feita pelo operador do incidente. */
+  function requireRevokeActor(entry, { actor, role }) {
+    if (!isNonEmptyString(actor) || !isNonEmptyString(role)) {
+      throw new AuthorizationLedgerError('revoke_actor_required', 'revocation requires actor and role');
+    }
+    if (role === 'owner') return;
+    if (role === 'approver' && entry.grantedBy === actor) return;
+    throw new AuthorizationLedgerError('revoke_not_authorized', `role ${role} cannot revoke ${entry.id}`);
+  }
+
+  function doRevoke(entry, { at, reason, actor, role }) {
+    if (entry.state === 'consumed') throw new AuthorizationLedgerError('already_consumed', 'consumed authorization cannot be revoked retroactively');
+    if (entry.state === 'revoked') return Object.freeze({ ...entry });
+    entries.set(entry.id, {
+      ...entry, state: 'revoked', revokedAt: at, revokeReason: reason, revokedBy: Object.freeze({ actor, role }),
+    });
+    return Object.freeze({ ...entries.get(entry.id) });
+  }
+
+  function revoke(id, { at, reason, actor, role } = {}) {
     requireId(id);
     requireInstant(at);
     if (!isNonEmptyString(reason)) throw new AuthorizationLedgerError('missing_reason', 'revocation requires a reason');
     const entry = entries.get(id);
     if (!entry) throw new AuthorizationLedgerError('unknown_authorization', `unknown authorization: ${id}`);
-    if (entry.state === 'consumed') throw new AuthorizationLedgerError('already_consumed', 'consumed authorization cannot be revoked retroactively');
-    if (entry.state === 'revoked') return Object.freeze({ ...entry });
-    entries.set(id, { ...entry, state: 'revoked', revokedAt: at, revokeReason: reason });
-    return Object.freeze({ ...entries.get(id) });
+    requireRevokeActor(entry, { actor, role });
+    return doRevoke(entry, { at, reason, actor, role });
   }
 
-  function revokeByIncident(incidentRef, { at, reason } = {}) {
+  function revokeByIncident(incidentRef, { at, reason, actor, role } = {}) {
     if (!isNonEmptyString(incidentRef)) throw new AuthorizationLedgerError('invalid_incident', 'incidentRef is required');
+    if (!isNonEmptyString(actor) || !['owner', 'incident-operator'].includes(role)) {
+      throw new AuthorizationLedgerError('revoke_not_authorized', 'incident revocation requires the incident operator or the owner');
+    }
+    if (!isNonEmptyString(reason)) throw new AuthorizationLedgerError('missing_reason', 'revocation requires a reason');
     const revoked = [];
     for (const entry of entries.values()) {
       if (entry.incidentRef === incidentRef && entry.state === 'active') {
-        revoked.push(revoke(entry.id, { at, reason }));
+        requireInstant(at);
+        revoked.push(doRevoke(entry, { at, reason, actor, role }));
       }
     }
     return Object.freeze(revoked);

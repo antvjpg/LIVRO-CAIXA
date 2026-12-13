@@ -75,13 +75,13 @@ test('C16 two competing uses: exactly one succeeds', () => {
 
 test('C16 revocation and incident invalidation block later use', () => {
   const ledger = issuedLedger({ incidentRef: 'incident:42' });
-  ledger.revoke('auth-1', { at: LATER, reason: 'revisão do owner' });
+  ledger.revoke('auth-1', { at: LATER, reason: 'revisão do owner', actor: 'owner-1', role: 'owner' });
   assert.equal(ledger.check('auth-1', { at: LATER, artifactDigest }).reason, 'authorization_revoked');
   assert.throws(() => ledger.consume('auth-1', { at: LATER, artifactDigest }), (e) => e.code === 'authorization_revoked');
-  assert.equal(ledger.revoke('auth-1', { at: LATER, reason: 'repetida' }).state, 'revoked');
+  assert.equal(ledger.revoke('auth-1', { at: LATER, reason: 'repetida', actor: 'owner-1', role: 'owner' }).state, 'revoked');
 
   const other = issuedLedger({ id: 'auth-2', incidentRef: 'incident:99' });
-  const revoked = other.revokeByIncident('incident:99', { at: LATER, reason: 'incidente de segurança' });
+  const revoked = other.revokeByIncident('incident:99', { at: LATER, reason: 'incidente de segurança', actor: 'operador', role: 'incident-operator' });
   assert.equal(revoked.length, 1);
   assert.equal(other.check('auth-2', { at: LATER, artifactDigest }).reason, 'authorization_revoked');
 });
@@ -145,7 +145,7 @@ test('C16 incident revocation invalidates the linked authorization', () => {
   }
   assert.equal(incident.state, 'closed');
   const ledger = issuedLedger({ incidentRef: revokedRef });
-  const revogadas = ledger.revokeByIncident(revokedRef, { at: LATER, reason: `incidente ${incident.id}` });
+  const revogadas = ledger.revokeByIncident(revokedRef, { at: LATER, reason: `incidente ${incident.id}`, actor: 'operador', role: 'incident-operator' });
   assert.equal(revogadas.length, 1);
   assert.equal(ledger.check('auth-1', { at: LATER, artifactDigest }).reason, 'authorization_revoked');
   assert.equal(ledger.authorizePublication({ authorizationId: 'auth-1', gateInput, at: LATER }).reason, 'authorization_revoked');
@@ -171,4 +171,16 @@ test('C14 an approved exception grants nothing in the ledger and never revives a
     () => decideException(revisada, { decision: 'approved', actor: 'caio', at: LATER, evidenceRef: 'ev:2' }),
     (error) => error.code === 'exception_expired'
   );
+});
+
+test('F07: revogação exige ator autorizado (owner ou approver concedente)', () => {
+  const ledger = issuedLedger({ grantedBy: 'caio' });
+  assert.throws(() => ledger.revoke('auth-1', { at: LATER, reason: 'x' }), (e) => e.code === 'revoke_actor_required');
+  assert.throws(() => ledger.revoke('auth-1', { at: LATER, reason: 'x', actor: 'ana', role: 'approver' }), (e) => e.code === 'revoke_not_authorized');
+  assert.equal(ledger.revoke('auth-1', { at: LATER, reason: 'x', actor: 'caio', role: 'approver' }).state, 'revoked');
+  assert.deepEqual(ledger.get('auth-1').revokedBy, { actor: 'caio', role: 'approver' });
+
+  const outro = issuedLedger({ id: 'auth-2', grantedBy: 'caio' });
+  assert.equal(outro.revoke('auth-2', { at: LATER, reason: 'y', actor: 'dono', role: 'owner' }).state, 'revoked');
+  assert.throws(() => outro.revokeByIncident('incident:x', { at: LATER, reason: 'z', actor: 'operador', role: 'approver' }), (e) => e.code === 'revoke_not_authorized');
 });

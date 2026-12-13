@@ -257,3 +257,13 @@ test('C11 sensitive-key contract is centralized and case/format aware', () => {
   assert.equal(isSensitiveKey('SENHA'), true);
   assert.equal(isSensitiveKey(42), false);
 });
+
+test('F13: e-mails mascarados preservam só o domínio para qualquer local', () => {
+  for (const local of ['a', 'ab', 'abc', 'abcd', 'abcdefgh']) {
+    const output = sanitizeText(`${local}@example.com`);
+    assert.equal(output, '***@example.com', `local de ${local.length} caractere(s)`);
+    assert.ok(output.startsWith('***@'), 'prefixo do local não pode aparecer');
+    assert.ok(output.endsWith('@example.com'), 'domínio preservado');
+  }
+  assert.equal(sanitizeText('abcdefghijklmnop@example.com'), '***@example.com');
+});

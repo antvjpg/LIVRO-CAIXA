@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const {
   isObject, isNonEmptyString, isSafeToken, valueKind, OPAQUE_REF,
-  pseudonymizeRequestId, pseudonymizeRequestIds,
+  pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdTextDeep,
 } = require('./shared.cjs');
 const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
@@ -20,6 +20,9 @@ const MINIMIZATION_ENTRIES = Object.freeze([
   Object.freeze({ field: 'target.url', action: 'reduced', reason: 'origin-and-path-only' }),
   Object.freeze({ field: 'target.reference', action: 'replaced', reason: 'opaque-reference' }),
   Object.freeze({ field: 'target.scope', action: 'sanitized', reason: 'pseudonymized' }),
+  Object.freeze({ field: 'requestId', action: 'sanitized', reason: 'pseudonymized' }),
+  Object.freeze({ field: 'execution', action: 'reduced', reason: 'safe-token-only' }),
+  Object.freeze({ field: 'target.route', action: 'reduced', reason: 'pathname-only' }),
   Object.freeze({ field: 'scenario.description', action: 'omitted', reason: 'free-text-not-projected' }),
   Object.freeze({ field: 'scenario.interactions', action: 'omitted', reason: 'payload-not-projected' }),
   Object.freeze({ field: 'profile', action: 'reduced', reason: 'mode-only' }),
@@ -104,7 +107,7 @@ const OPERATION_ERROR_KEYS = Object.freeze([
 /* Projeta o erro sanitizado pelas chaves do contrato de diagnóstico. O que não
    é diagnosticável no registro não é copiado. */
 function projectOperationError(value) {
-  const sanitized = pseudonymizeRequestIds(sanitizeValue(value));
+  const sanitized = pseudonymizeRequestIds(sanitizeValue(pseudonymizeRequestIdTextDeep(value)));
   if (sanitized === null || sanitized === undefined) return null;
   if (!isObject(sanitized)) return sanitized;
   const projected = {};

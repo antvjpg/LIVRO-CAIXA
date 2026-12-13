@@ -79,6 +79,7 @@ const exceptionBase = (overrides = {}) => ({
   id: 'ex-1', requester: 'ana', reviewer: 'bia', approver: 'caio',
   justification: 'teste controlado', scope: 'um artefato', purpose: 'error-summary',
   destination: 'local-private', classification: 'C2', expiresAt: '2099-01-01T12:00:00Z',
+  validityJustification: 'exceção de teste com validade longa',
   evidenceRef: 'ev:1', rollbackPlan: 'apagar artefato',
   agora: Date.parse(AT),
   ...overrides,
@@ -148,4 +149,21 @@ test('C14 exception rejection and conflict are terminal and cannot become approv
   const conflict = decideException(exception, { decision: 'conflict', actor: 'bia', at: AT, reason: 'evidência divergente' });
   assert.equal(conflict.status, 'conflict');
   assert.throws(() => decideException(conflict, { decision: 'approved', actor: 'caio', at: AT, evidenceRef: 'ev:2' }), (error) => error.code === 'terminal_state');
+});
+
+test('F07: validade acima de 30 dias exige justificativa registrada', () => {
+  const agora = Date.parse(AT);
+  const em30Dias = new Date(agora + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const ex30 = requestException(exceptionBase({ expiresAt: em30Dias, validityJustification: undefined }));
+  assert.equal(ex30.validityDays, 30);
+  assert.equal(ex30.validityJustification, null);
+
+  const acima = new Date(agora + 30 * 24 * 60 * 60 * 1000 + 1).toISOString();
+  assert.throws(
+    () => requestException(exceptionBase({ expiresAt: acima, validityJustification: undefined })),
+    (error) => error.code === 'validity_justification_required'
+  );
+  const exLonga = requestException(exceptionBase({ expiresAt: acima, validityJustification: 'necessidade operacional documentada' }));
+  assert.equal(exLonga.validityDays, 31);
+  assert.equal(exLonga.validityJustification, 'necessidade operacional documentada');
 });

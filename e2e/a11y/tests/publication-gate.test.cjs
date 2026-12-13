@@ -260,3 +260,15 @@ test('artifact digest is canonical: key order does not change the decision', () 
   assert.equal(wrongDigest.allowed, false);
   assert.equal(wrongDigest.reason, 'authorization_artifact_mismatch');
 });
+
+test('F06: instantes futuros, revogação malformada e now inválido são fail-closed', () => {
+  const now = Date.parse('2026-12-13T00:00:00Z');
+  const pub = (over) => evaluatePublication({ ...base, now, authorization: { ...authorization, ...over } });
+  assert.equal(pub({ reviewer: { ...reviewer, reviewedAt: '2099-01-01T00:00:00Z' } }).reason, 'reviewer_time_in_future');
+  assert.equal(pub({ owner: { ...owner, decidedAt: '2099-01-02T00:00:00Z' } }).reason, 'owner_time_in_future');
+  assert.equal(pub({ reviewer: { ...reviewer, reviewedAt: '2026-12-08' } }).reason, 'reviewer_missing');
+  for (const value of [0, '', false]) assert.equal(pub({ revokedAt: value }).reason, 'authorization_revoked');
+  for (const value of ['', 0]) assert.equal(pub({ incidentRef: value }).reason, 'authorization_incident');
+  assert.equal(isPublicationApproved(pub({ revokedAt: null, incidentRef: null })), true);
+  assert.equal(evaluatePublication({ ...base, now: NaN, authorization }).reason, 'authorization_now_invalid');
+});

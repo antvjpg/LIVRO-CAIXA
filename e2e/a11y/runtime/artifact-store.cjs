@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isObject, isSafeToken } = require('../core/shared.cjs');
 const { getMinimizationManifest } = require('../core/record.cjs');
+const { POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
 
 const MANIFEST_SCHEMA = 'a11y-minimization-manifest/1.0';
 const SUMMARY_SCHEMA = 'axe-summary/1.0';
@@ -95,6 +96,7 @@ function buildManifest(record, summarySha) {
   const token = (v) => (isSafeToken(v) ? v.trim() : 'unknown');
   return {
     schemaVersion: MANIFEST_SCHEMA,
+    policyVersion: POLICY_VERSION,
     contractVersion: record.contractVersion,
     recordSchemaVersion: record.schemaVersion,
     requestId: record.requestId,

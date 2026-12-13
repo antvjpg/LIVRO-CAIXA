@@ -235,3 +235,17 @@ test('classification is deterministic and does not mutate input', () => {
   assert.deepEqual(first, second);
   assert.equal(JSON.stringify(input), before);
 });
+
+test('F04: payload real do adapter é metadado C1 e meta/reason seguem C5', () => {
+  const { toAccessibility } = require('../adapters/axe-adapter.cjs');
+  const real = toAccessibility({
+    violations: [{ id: 'color-contrast', impact: 'serious', nodes: [{}] }],
+    incomplete: [{ id: 'landmark-one-main', impact: 'moderate', nodes: [{}] }],
+    inapplicable: [],
+    passes: [],
+  }, ['wcag2a']);
+  const out = classifyValue({ accessibility: real }, context);
+  assert.equal(out.classification, 'C1', JSON.stringify(out));
+  assert.equal(classifyValue({ accessibility: { meta: { sessionToken: '[REDACTED]' } } }, context).classification, 'C5');
+  assert.equal(classifyValue({ accessibility: { reason: 'texto livre' } }, context).classification, 'C5');
+});

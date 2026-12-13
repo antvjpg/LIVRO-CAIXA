@@ -79,6 +79,9 @@ const RULES = Object.freeze([
   { id: 'profile.source', match: /^profile\.source$/i, field: '$.profile.source', classification: 'C1', treatment: 'allow-minimal' },
   { id: 'viewport.operational', match: /^viewport\./i, field: '$.viewport.width', classification: 'C1', treatment: 'allow-minimal' },
   { id: 'accessibility.state', match: /^accessibility\.state$/i, field: '$.accessibility.state', classification: 'C1', treatment: 'allow-minimal' },
+  /* F04: payload real do adapter (engine, versão, tags, contagens e regras sem
+     nós/HTML) é metadado operacional C1; meta/reason continuam C5 abaixo. */
+  { id: 'accessibility.metadata', match: /^accessibility\.(engine|engineVersion|tags|counts|violations|incomplete)(\.|\[\]|$)/i, field: '$.accessibility.engine', classification: 'C1', treatment: 'allow-minimal' },
   { id: 'accessibility.free', match: /^accessibility\./i, field: '$.accessibility.reason', classification: 'C5', treatment: 'quarantine' },
   { id: 'provenance.source', match: /^provenance\.source$/i, field: '$.provenance.source', classification: 'C1', treatment: 'safe-token' },
   { id: 'provenance.free', match: /^provenance\./i, field: '$.provenance.meta', classification: 'C5', treatment: 'quarantine' },

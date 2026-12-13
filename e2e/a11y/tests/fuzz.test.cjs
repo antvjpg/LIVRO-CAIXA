@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  sanitizeText,
   sanitizeValue,
   sanitizeForDestination,
   isSanitizedForDestination,
@@ -96,5 +97,22 @@ test('fuzz determinístico: sanitização e política nunca lançam, mutam ou ap
       assert.doesNotThrow(() => JSON.stringify(result.value), `policy JSON seed=${seed}`);
     }
     assert.deepEqual(value, expected, `mutação seed=${seed}`);
+  }
+});
+
+test('F02: a fronteira é por forma/chave; canário opaco em chave benigna é preservado por desenho', () => {
+  const canary = 'CANARY-F02-abc123';
+  /* Não atravessa onde há forma ou chave reconhecível: */
+  assert.ok(!JSON.stringify(sanitizeValue({ sessionToken: canary })).includes(canary));
+  assert.ok(!sanitizeText(`falhou token=${canary}`).includes(canary));
+  /* Atravessa texto livre sob chave benigna: sem DLP semântico (limitação formalizada). */
+  assert.equal(sanitizeValue({ note: canary }).note, canary);
+  /* Valores com forma de segredo conhecida são removidos mesmo sob chave benigna: */
+  for (const shaped of [
+    'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdefghijklmnop',
+    `ghp_${'a'.repeat(36)}`,
+    `AIza${'b'.repeat(35)}`,
+  ]) {
+    assert.notEqual(sanitizeValue({ note: shaped }).note, shaped);
   }
 });

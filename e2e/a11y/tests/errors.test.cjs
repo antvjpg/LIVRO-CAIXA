@@ -145,3 +145,28 @@ test('Q6: causa Error vira objeto diagnosticável (não desaparece)', () => {
   assert.equal(normalized.originalCause.name, 'Error');
   assert.equal(normalized.originalCause.message, 'falha original');
 });
+
+test('F01: o requestId original não sobrevive em message, causa nem stack', () => {
+  const bruto = 'a11y-runtime-1765600000000';
+  const erro = new Error(`falhou para ${bruto}`);
+  erro.stack = `Error: falhou para ${bruto}\n    at x (e2e/a11y/runtime/run-axe.cjs:1:1)`;
+  const causa = new Error(`causa de ${bruto}`);
+  const normalized = normalizeOperationError(
+    { name: 'Op', message: erro.message, stack: erro.stack, originalCause: causa, secondary: [`secundario ${bruto}`] },
+    'n',
+    'm',
+    bruto
+  );
+  const texto = JSON.stringify(normalized);
+  assert.ok(!texto.includes(bruto), 'requestId original vazou');
+  assert.match(normalized.requestId, /^req_[0-9a-f]{20}$/);
+  assert.match(normalized.message, /req_[0-9a-f]{20}/);
+  assert.match(normalized.originalCause.message, /req_[0-9a-f]{20}/);
+  assert.match(normalized.stack, /req_[0-9a-f]{20}/);
+  assert.match(normalized.secondary[0], /req_[0-9a-f]{20}/);
+});
+
+test('F01: IDs curtos não são substituídos globalmente em texto', () => {
+  const normalized = normalizeOperationError({ message: 'r na posição r' }, 'n', 'm', 'r');
+  assert.equal(normalized.message, 'r na posição r');
+});

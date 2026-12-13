@@ -15,7 +15,7 @@
  */
 
 const {
-  CLASSES, DESTINATIONS, PURPOSES, CAPABILITY_POLICIES,
+  CLASSES, DESTINATIONS, PURPOSES, CAPABILITY_POLICIES, policyRegistryEntry,
 } = require('../../helpers/policy-vocabulary.cjs');
 const {
   isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind,
@@ -163,6 +163,9 @@ const ERROR_SUMMARY_FIELDS = Object.freeze({
   schemaVersion: { kind: 'string', max: 64, pattern: SCHEMA_PATTERN },
   requestId: { kind: 'string', max: 80, pattern: /^req_[0-9a-f]{20}$/ },
   capability: { kind: 'token' },
+  purpose: { kind: 'enum', values: PURPOSES },
+  destination: { kind: 'enum', values: DESTINATIONS },
+  classification: { kind: 'enum', values: CLASSES },
   executionStatus: { kind: 'enum', values: EXECUTION_STATUSES },
   errorCount: { kind: 'integer', min: 0 },
   errors: {
@@ -265,6 +268,25 @@ const DERIVED_REPORT_FIELDS = Object.freeze({
   warnings: { kind: 'array', max: LIMITS.maxWarnings, items: { kind: 'string', max: 300 } },
 });
 
+/* F05: o manifesto declara a versão da política; ela precisa existir e estar
+ * ativa no registry (a mesma fonte que o gate consulta), não apenas casar o
+ * regex. O summary precisa fechar com as entradas. */
+function checkManifestPolicy(path, value) {
+  const entry = policyRegistryEntry(value.policyVersion);
+  if (!entry || entry.status !== 'active') {
+    fail(`${path}.policyVersion`, 'policyVersion is not active in the registry', 'schema_policy');
+  }
+  const entries = value.entries;
+  const verified = entries.filter((entryItem) => entryItem.state === 'PRESENTE E VERIFICÁVEL').length;
+  const conflict = entries.filter((entryItem) => entryItem.state === 'EM CONFLITO').length;
+  const expected = { total: entries.length, verified, conflict, unverified: entries.length - verified - conflict };
+  for (const key of Object.keys(expected)) {
+    if (value.summary[key] !== expected[key]) {
+      fail(`${path}.summary.${key}`, `summary.${key} does not match entries (expected ${expected[key]})`, 'schema_inconsistent');
+    }
+  }
+}
+
 function assertPolicyBinding(path, value) {
   if (!isObject(value)) return;
   if (!['capability', 'purpose', 'destination', 'classification'].every((field) => isNonEmptyString(value[field]))) return;
@@ -290,7 +312,10 @@ function assertA11yRecord(path, value, assertRecordShape) {
 const SPECS = Object.freeze({
   'a11y-record': (path, value, deps) => assertA11yRecord(path, value, deps.assertRecordShape),
   'error-summary': (path, value) => expectObject(path, value, ERROR_SUMMARY_FIELDS, 0),
-  'evidence-manifest': (path, value) => expectObject(path, value, EVIDENCE_MANIFEST_FIELDS, 0),
+  'evidence-manifest': (path, value) => {
+    expectObject(path, value, EVIDENCE_MANIFEST_FIELDS, 0);
+    checkManifestPolicy(path, value);
+  },
   'derived-report': (path, value) => expectObject(path, value, DERIVED_REPORT_FIELDS, 0),
 });
 

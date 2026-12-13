@@ -17,6 +17,23 @@ const path = require('node:path');
 const { runAxe, toRuntimeRecord } = require('./axe-runner.cjs');
 const { renderA11yReport } = require('../core/render-report.cjs');
 const { storeRunArtifacts } = require('./artifact-store.cjs');
+const { serializeA11yRecord } = require('../core/record.cjs');
+
+/* F10: em falha de launch o runAxe devolve cleanup null de propósito (nenhum
+ * release é fabricado). O CLI precisa tratar o null sem desreferenciá-lo. */
+function cleanupReleased(cleanup) {
+  return cleanup !== null && cleanup !== undefined && cleanup.state === 'released';
+}
+
+function cleanupDetail(cleanup) {
+  return cleanup === null || cleanup === undefined ? 'runtime não iniciado' : JSON.stringify(cleanup);
+}
+
+/* F03: o --json-out grava o record canônico validado pelo serializer
+ * (shape + re-sanitização), nunca um JSON.stringify direto do record. */
+function serializeJsonOut(record) {
+  return `${JSON.stringify(JSON.parse(serializeA11yRecord(record)), null, 2)}\n`;
+}
 
 function parseArgs(argv) {
   const args = { url: null, tags: null, jsonOut: null, mdOut: null, failOnViolations: false, store: false };
@@ -60,8 +77,8 @@ async function main() {
   if (execucao.error && execucao.result === null) {
     process.stderr.write(`runtime A11Y falhou: ${execucao.error.message || String(execucao.error)}\n`);
   }
-  if (execucao.cleanup.state !== 'released') {
-    process.stderr.write(`limpeza do runtime A11Y não confirmada: ${JSON.stringify(execucao.cleanup)}\n`);
+  if (!cleanupReleased(execucao.cleanup)) {
+    process.stderr.write(`limpeza do runtime A11Y não confirmada: ${cleanupDetail(execucao.cleanup)}\n`);
   }
   if (execucao.result === null) return 1;
 
@@ -81,17 +98,21 @@ async function main() {
   }
   if (args.jsonOut) {
     fs.mkdirSync(path.dirname(path.resolve(args.jsonOut)), { recursive: true });
-    fs.writeFileSync(args.jsonOut, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
+    fs.writeFileSync(args.jsonOut, serializeJsonOut(record), { mode: 0o600 });
   }
   if (result.executionStatus !== 'completed') return 1;
-  if (execucao.cleanup.state !== 'released') return 1;
+  if (!cleanupReleased(execucao.cleanup)) return 1;
   if (args.failOnViolations && result.accessibility && result.accessibility.counts && result.accessibility.counts.violations > 0) return 1;
   return 0;
 }
 
-main()
-  .then((code) => { process.exitCode = code; })
-  .catch((error) => {
-    process.stderr.write(`runtime A11Y falhou: ${error && error.message ? error.message : String(error)}\n`);
-    process.exitCode = 1;
-  });
+if (require.main === module) {
+  main()
+    .then((code) => { process.exitCode = code; })
+    .catch((error) => {
+      process.stderr.write(`runtime A11Y falhou: ${error && error.message ? error.message : String(error)}\n`);
+      process.exitCode = 1;
+    });
+}
+
+module.exports = { parseArgs, resumo, cleanupReleased, cleanupDetail, serializeJsonOut };

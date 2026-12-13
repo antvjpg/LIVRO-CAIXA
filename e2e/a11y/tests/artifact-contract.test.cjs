@@ -28,6 +28,9 @@ const ERROR_SUMMARY = Object.freeze({
   schemaVersion: 'a11y-result/1.0',
   requestId: 'req_0123456789abcdefabcd',
   capability: 'collectAccessibility',
+  purpose: 'error-summary',
+  destination: 'local-private',
+  classification: 'C2',
   executionStatus: 'failed',
   errorCount: 1,
   errors: [{ name: 'OperationError', code: 'collect_failed', message: 'coleta falhou', requestId: 'req_0123456789abcdefabcd' }],
@@ -148,4 +151,12 @@ test('a11y-record delegates to the canonical record contract', async () => {
   const record = await buildRecord();
   rejects(() => assertArtifactOfType('a11y-record', { ...record, extra: true }, { assertRecordShape }), 'schema_record');
   rejects(() => assertArtifactOfType('a11y-record', record, {}), 'schema_internal');
+});
+
+test('F05: policyVersion do registry e summary reconciliado com as entradas', () => {
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, policyVersion: 'b6/99' }), 'schema_policy');
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, summary: { total: 999, verified: 1, unverified: 0, conflict: 0 } }), 'schema_inconsistent');
+  rejects(() => assertArtifactOfType('evidence-manifest', { ...MANIFEST, summary: { total: 1, verified: 0, unverified: 1, conflict: 0 } }), 'schema_inconsistent');
+  rejects(() => assertArtifactOfType('error-summary', { ...ERROR_SUMMARY, destination: 'public' }), 'schema_policy');
+  assertArtifactOfType('error-summary', ERROR_SUMMARY);
 });

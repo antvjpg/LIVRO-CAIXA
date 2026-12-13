@@ -9,7 +9,7 @@
  * em sucesso.
  */
 
-const { isObject, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { isObject, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdText, pseudonymizeRequestIdTextDeep } = require('./shared.cjs');
 const { sanitizeText, sanitizeValue } = require('../../helpers/sanitize.cjs');
 
 const CAMPOS_DO_SCHEMA = new Set([
@@ -32,7 +32,7 @@ function safeStack(stack) {
     .filter(Boolean)
     .filter((l) => !/node_modules|node:internal/.test(l))
     .slice(0, 20)
-    .map((l) => sanitizeText(l)
+    .map((l) => sanitizeText(pseudonymizeRequestIdText(l))
       .replace(/\/data\/data\/com\.termux\/files\/(?:home|usr)\S*/g, '[local-path]')
       .replace(/(?:file:\/\/)?(?:[A-Za-z]:[\\/]|\/)Users[\\/][^\\/\s]+/g, '[local-path]')
       .replace(/\/home\/[^/\s]+/g, '[local-path]')
@@ -44,7 +44,11 @@ function safeStack(stack) {
 /* A causa pode ser um Error: vira objeto plano diagnosticável em vez de {} . */
 function normalizeCause(value) {
   if (value instanceof Error) {
-    return { name: safeToken(value.name, 'Error'), message: value.message, stack: safeStack(value.stack) };
+    return {
+      name: safeToken(value.name, 'Error'),
+      message: pseudonymizeRequestIdText(value.message),
+      stack: safeStack(value.stack),
+    };
   }
   return value;
 }
@@ -86,16 +90,20 @@ function buildSafeError(source, options = {}) {
       ? s.cause
       : defaultCause;
 
+  /* F01: registra os IDs crus no mapa de pseudônimos ANTES de redigir textos. */
+  const safeRequestId = pseudonymizeRequestId(requestId);
+  if (typeof s.requestId === 'string' && s.requestId !== '') pseudonymizeRequestId(s.requestId);
+
   return {
     kind: safeToken(s.kind),
     name: safeToken(s.name, fallbackName),
     code: safeToken(s.code),
-    message: sanitizeText(typeof s.message === 'string' ? s.message : fallbackMessage),
-    requestId: pseudonymizeRequestId(requestId),
+    message: sanitizeText(pseudonymizeRequestIdText(typeof s.message === 'string' ? s.message : fallbackMessage)),
+    requestId: safeRequestId,
     operation: safeToken(s.operation, safeToken(operation)),
-    context: pseudonymizeRequestIds(sanitizeValue(contextWithCapabilityRequestId(s.context, s.requestId))),
-    originalCause: pseudonymizeRequestIds(sanitizeValue(normalizeCause(causa))),
-    secondary: pseudonymizeRequestIds(sanitizeValue(secondaryList(s.secondary))),
+    context: pseudonymizeRequestIds(sanitizeValue(pseudonymizeRequestIdTextDeep(contextWithCapabilityRequestId(s.context, s.requestId)))),
+    originalCause: pseudonymizeRequestIds(sanitizeValue(pseudonymizeRequestIdTextDeep(normalizeCause(causa)))),
+    secondary: pseudonymizeRequestIds(sanitizeValue(pseudonymizeRequestIdTextDeep(secondaryList(s.secondary)))),
     stack: safeStack(s.stack),
     omitted: camposOmitidos(s),
   };

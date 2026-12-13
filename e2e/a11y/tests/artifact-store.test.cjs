@@ -82,6 +82,10 @@ test('B7 manifest and summary are cross-referenced and retention-classed', async
     assert.deepEqual(Object.keys(manifest.entries[0]).sort(), ['action', 'field', 'reason']);
     const fields = manifest.entries.map((e) => e.field);
     assert.deepEqual(fields, [...fields].sort(), 'entradas devem ser determinísticas');
+    for (const field of ['requestId', 'execution', 'target.route']) {
+      assert.ok(fields.includes(field), `manifesto deve registrar a minimização de ${field}`);
+    }
+    assert.equal(manifest.policyVersion, 'b6/1');
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

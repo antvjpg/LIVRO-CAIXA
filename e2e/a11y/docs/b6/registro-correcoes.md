@@ -688,3 +688,35 @@ Limitações: L01 `originalCause` omitido do record (deliberado; ver manifesto);
 Não verificado: NV01 runs/artefatos de CI e runtime não reproduzíveis no Termux; NV02 a atribuição "decisão do proprietário" da Q12 tem como fonte a própria página (mensagem do proprietário registrada na sessão). Não confirmado: NC01 evidência de C13 no HEAD atual não demonstrada (matriz cita SHAs antigos).
 
 Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do retention). Os demais permanecem registrados como pendências técnicas, sem correção sem decisão/validação.
+
+## Correção dos achados da revisão adversarial F01–F13 (13/12/2026)
+
+> Seção vigente. Cada achado termina em um estado próprio: `CORRIGIDO E VALIDADO` (correção local + testes), `LIMITAÇÃO FORMALIZADA` ou `BLOQUEADO POR DEPENDÊNCIA EXTERNA`. Nenhum estado equivale a `PASS` contratual; a validação independente continua separada.
+
+| Achado | Estado | Evidência |
+|---|---|---|
+| F01 | `CORRIGIDO E VALIDADO` | `core/shared.cjs` ganhou a redação textual `pseudonymizeRequestIdText(Deep)` (mapa de pseudônimos, mínimo de 8 caracteres, aplicada antes de `sanitizeText`/`sanitizeValue` e antes do corte do stack); usada em `core/errors.cjs` (message, causa, secondary, context, stack) e em `core/record.cjs` (`projectOperationError`). Testes: `errors.test.cjs` (2 novos), `core`/`record` sem regressão. |
+| F02 | `LIMITAÇÃO FORMALIZADA` | A redação é por forma do valor e nome da chave, não semântica: canário opaco em texto livre sob chave benigna é preservado por desenho. Fronteira fixada em `fuzz.test.cjs` (canário sob chave sensível e em `token=` não atravessa; forma de segredo conhecida é removida) e documentada no cabeçalho de `helpers/sanitize.cjs`. Não é um DLP semântico; anexar oráculo de vazamento ao fuzz foi feito. |
+| F03 | `CORRIGIDO E VALIDADO` | `runtime/run-axe.cjs`: `--json-out` agora grava `serializeJsonOut(record)` = `serializeA11yRecord` (shape + re-sanitização), nunca `JSON.stringify` direto; `main` protegido por `require.main === module` e helpers exportados. Novo `tests/run-axe.test.cjs` (3 testes). |
+| F04 | `CORRIGIDO E VALIDADO` | `core/classification.cjs`: nova regra `accessibility.metadata` (engine, engineVersion, tags, counts, violations, incomplete → C1). O payload real do adapter deixa de cair em C5; `meta`/`reason` seguem C5. `classification.test.cjs` com o payload real (18/18). |
+| F05 | `CORRIGIDO E VALIDADO` | `core/artifact-contract.cjs`: `error-summary` passou a exigir `purpose`/`destination`/`classification` (o binding de política não retorna mais cedo); `policyVersion` do manifesto é conferido no registry ativo (não só regex); `summary` reconciliado com `entries` (total, verified, conflict, unverified + invariante aritmética) com código `schema_inconsistent`. `artifact-contract.test.cjs` 10/10. |
+| F06 | `CORRIGIDO E VALIDADO` | `core/publication-gate.cjs`: `reviewedAt`/`decidedAt` exigem instante UTC e não podem estar no futuro (`now` validado; novo `authorization_now_invalid`); revogação/incidente só são ausentes com `null`/`undefined` (`revokedAt: 0`/`''` agora bloqueiam). `publication-gate.test.cjs` com teste dedicado. |
+| F07 | `CORRIGIDO E VALIDADO` | `core/incident.cjs`: validade acima de 30 dias exige justificativa registrada (`validity_justification_required`), com `validityDays`/`validityJustification` no registro; `core/authorization-ledger.cjs`: revogação exige `actor`+`role` (owner ou approver que concedeu) e `revokeByIncident` exige operador do incidente/owner. Fixtures atualizadas; testes novos nos dois arquivos. |
+| F08 | já corrigido antes (não reimplementado) | Texto de cobertura do `c16-conformance` corrigido na rodada anterior. |
+| F09 | `CORRIGIDO E VALIDADO` | `helpers/policy-vocabulary.cjs:52`: justificativa cita o registro original ("sob delegação explícita do proprietário") e a ressalva de 11/12/2026 (sem mensagem literal; lida como proposta técnica aprovada pelo assistente) com ponteiro para o registro. |
+| F10 | `CORRIGIDO E VALIDADO` | `runtime/run-axe.cjs`: `cleanupReleased`/`cleanupDetail` tratam `cleanup: null` (falha de launch) sem desreferência; o erro primário não é mais mascarado por `TypeError`. `tests/run-axe.test.cjs`. |
+| F11 | `CORRIGIDO E VALIDADO` | `core/record.cjs`: manifesto ganhou `requestId` (pseudonimizado), `execution` (safe-token-only) e `target.route` (pathname-only); `runtime/artifact-store.cjs`: manifesto persistido inclui `policyVersion`. `artifact-store.test.cjs` verifica as entradas e a versão. |
+| F12 | já corrigido antes (não reimplementado) | Contagem do retention corrigida na rodada anterior. |
+| F13 | `CORRIGIDO E VALIDADO` | `helpers/sanitize.cjs`: `maskEmailLike` preserva apenas o domínio (`***@dominio`). Teste cobre locais de 1, 2, 3, 4, 8 e 16 caracteres. As cópias em `helpers/identity.cjs` e `cdp/core/qa-session.cjs` são funções separadas e permanecem como pendência fora deste achado. |
+
+### C15
+
+`BLOQUEADO POR DEPENDÊNCIA EXTERNA` (mantido): a suíte de retenção valida exclusivamente o executor local, o descarte verificado e o fail-closed (`CLEANUP_WARNING` quando não há storage externo); a infraestrutura externa real (agendador + storage) permanece indisponível e não foi simulada. Prazos 7/30/90/30/30 inalterados.
+
+### Validações desta rodada
+
+- A11Y: `node --test e2e/a11y/tests/*.test.cjs` → **306/306** (0 fail).
+- PERF: `node --test e2e/a11y/perf/tests/*.test.cjs` → **101/101** (0 fail).
+- Retenção: `retention.test.cjs` 34/34 + `retention-github.test.cjs` 13/13 = **47/47**.
+- Segurança serial: `npm run code:security` → **95/95**.
+- Sintaxe: `npm run code:syntax` → OK (31 arquivos .js + 0 blocos inline).
