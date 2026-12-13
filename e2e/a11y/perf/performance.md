@@ -1,6 +1,6 @@
 # C.O.D.E. A11Y — Performance
 
-> **Nota:** esta pasta (`e2e/a11y/performance/`) é a casa do módulo formal de
+> **Nota:** esta pasta (`e2e/a11y/perf/`) é a casa do módulo formal de
 > performance do C.O.D.E., fonte vigente do contrato PERF (consulte
 > `docs/architecture.md`). Nada aqui substitui a documentação de
 > `docs/b6/registro-correcoes.md`, que segue vigente para o estado do A11Y.

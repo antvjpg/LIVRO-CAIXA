@@ -2,7 +2,7 @@
 
 > **Estado:** registro da primeira entrega do módulo PERF (Alpha-01), em 12/12/2026.
 > **Uso:** histórico do que foi entregue, validado e excluído nesta etapa.
-> **Precedência:** quando este texto divergir do código atual de `e2e/a11y/performance/` ou da página Notion C.O.D.E. PERF, prevalecem o código e a página.
+> **Precedência:** quando este texto divergir do código atual de `e2e/a11y/perf/` ou da página Notion C.O.D.E. PERF, prevalecem o código e a página.
 
 Registro da primeira entrega do contrato de performance, em 12/12/2026.
 
@@ -53,8 +53,8 @@ Observações do contrato:
 ## Validação executada
 
 ```
-node --check em todos os .cjs de e2e/a11y/performance/   → PASS (fail-closed, ver relatório da auditoria)
-node --test e2e/a11y/performance/tests/                  → PASS (contagem é snapshot; consulte a execução mais recente)
+node --check em todos os .cjs de e2e/a11y/perf/   → PASS (fail-closed, ver relatório da auditoria)
+node --test e2e/a11y/perf/tests/                  → PASS (contagem é snapshot; consulte a execução mais recente)
 ```
 
 Runtime real de navegador: **NOT RUN** neste Alpha (nenhum adapter CDP).
@@ -65,8 +65,8 @@ Runtime real de navegador: **NOT RUN** neste Alpha (nenhum adapter CDP).
   módulo deve ser lido como aprovação de velocidade.
 - O gate mínimo não substitui a matriz completa de classificação/destino; é
   uma etapa segura até o registro da policy de performance.
-- A página inicial `e2e/a11y/performance/performance.md` permanece onde está;
-  o módulo formal é `e2e/a11y/performance/`, conforme a página Notion C.O.D.E. PERF.
+- A página inicial `e2e/a11y/perf/performance.md` permanece onde está;
+  o módulo formal é `e2e/a11y/perf/`, conforme a página Notion C.O.D.E. PERF.
 
 ## Próximos passos
 

@@ -8,9 +8,9 @@
  * PERF com o adapter CDP real. Grava o resultado JSON em e2e/.artifacts/.
  *
  * Uso:
- *   node e2e/a11y/performance/tools/perf-run.cjs
- *   node e2e/a11y/performance/tools/perf-run.cjs --path / --dims component,animation,paint
- *   node e2e/a11y/performance/tools/perf-run.cjs --reduced-motion reduce
+ *   node e2e/a11y/perf/tools/perf-run.cjs
+ *   node e2e/a11y/perf/tools/perf-run.cjs --path / --dims component,animation,paint
+ *   node e2e/a11y/perf/tools/perf-run.cjs --reduced-motion reduce
  */
 
 const crypto = require('crypto');

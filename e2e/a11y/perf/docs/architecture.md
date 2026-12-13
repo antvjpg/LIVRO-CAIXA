@@ -1,10 +1,10 @@
 # C.O.D.E. PERF — arquitetura
 
-> **Estado:** documento vivo do módulo `e2e/a11y/performance/` (Alpha-01).
+> **Estado:** documento vivo do módulo `e2e/a11y/perf/` (Alpha-01).
 > **Uso:** explicar camadas, fluxo, arquivos e invariantes do contrato PERF.
-> **Precedência:** o código atual de `e2e/a11y/performance/` e a página Notion C.O.D.E. PERF prevalecem sobre este texto quando divergirem.
+> **Precedência:** o código atual de `e2e/a11y/perf/` e a página Notion C.O.D.E. PERF prevalecem sobre este texto quando divergirem.
 
-Módulo de contrato de performance do C.O.D.E., localizado em `e2e/a11y/performance/`.
+Módulo de contrato de performance do C.O.D.E., localizado em `e2e/a11y/perf/`.
 Mesmo padrão arquitetural do A11Y (`e2e/a11y/`): **Caller → Core → Capability**.
 
 ## Objetivo
@@ -20,7 +20,7 @@ sem converter erro em sucesso.
 e2e/livro-caixa/   oráculos e suítes
 e2e/cdp/           infraestrutura CDP (sessão, medição, screencast)
 e2e/a11y/          contrato formal de acessibilidade
-e2e/a11y/performance/          contrato formal de performance  ← este módulo
+e2e/a11y/perf/          contrato formal de performance  ← este módulo
 ```
 
 O adapter CDP real (`adapters/cdp-perf-adapter.cjs`) reutiliza `e2e/cdp/` para
@@ -104,8 +104,8 @@ contratos estabilizarem e com validação das duas suítes.
 
 ```bash
 falhas=0
-for f in $(find e2e/a11y/performance -name '*.cjs'); do node --check "$f" || falhas=$((falhas + 1)); done
+for f in $(find e2e/a11y/perf -name '*.cjs'); do node --check "$f" || falhas=$((falhas + 1)); done
 [ "$falhas" -eq 0 ] && echo "sintaxe OK" || { echo "$falhas arquivo(s) com falha"; exit 1; }
-node --test e2e/a11y/performance/tests/
-node e2e/a11y/performance/tools/perf-run.cjs   # execução real no Chromium do Termux (grava artefato)
+node --test e2e/a11y/perf/tests/
+node e2e/a11y/perf/tools/perf-run.cjs   # execução real no Chromium do Termux (grava artefato)
 ```
