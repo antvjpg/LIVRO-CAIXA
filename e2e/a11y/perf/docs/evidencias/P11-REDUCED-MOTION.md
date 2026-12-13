@@ -97,6 +97,85 @@ presente nas duas condições: ruído de medição/amostragem, não animação n
 - Este registro não é PASS de acessibilidade: é evidência descritiva de uma
   comparação real, com limitações declaradas.
 
+## Revisão da classificação (13/12/2026) — substitui a classificação individual acima
+
+O texto anterior é mantido como histórico. A tabela original agrupava por
+`nome|alvo|tipo|duração declarada`, mas a duração medida varia ~0,001 ms entre
+execuções, o que separava a mesma transição em chaves diferentes e criava a
+classe NÃO_AVALIADA artificial (`color` em `button` ~218.97 ms). Reagrupando
+por `nome|alvo|tipo` (sem duração), as contagens fecham exatamente com os
+registros: no-preference 56 e reduce 32.
+
+| Identidade (`nome|alvo|tipo`) | no-preference | reduce |
+|---|---|---|
+| `background-color` em `button` (css-transition) | 1 | 0 |
+| `color` em `button` (css-transition) | 11 | 10 |
+| `color` em `span` (css-transition) | 10 | 10 |
+| `dashSlideDown` em `div#dashCommitmentsContent` (css-animation) | 1 | 1 |
+| `diag-pulse` em `button#authDiagnosticToggle` (css-animation) | 1 | 0 |
+| `diag-pulse` em `span` (css-animation) | 1 | 1 |
+| `transform` em `nav` (css-transition) | 5 | 0 |
+| `transform` em `span` (css-transition) | 10 | 10 |
+| `v1616-value` em `span` (css-animation) | 11 | 0 |
+| `width` em `nav` (css-transition) | 5 | 0 |
+
+### SUPRIMIDA (executava sem preferência e deixou de executar sob reduce)
+
+| Identidade | Ocorrências (no-preference → reduce) | Evidência |
+|---|---|---|
+| `diag-pulse` em `button#authDiagnosticToggle` | 1 → 0 | `#authDiagnosticToggle::after {animation:none}` em `style/features.css` l7927+ |
+| `v1616-value` em `span` | 11 → 0 | `.value-refresh {animation:none}` no bloco reduce de `style/features.css` l819 |
+| `transform` em `nav` | 5 → 0 | transições de navegação desligadas pelos blocos reduce |
+| `width` em `nav` | 5 → 0 | idem |
+| `background-color` em `button` | 1 → 0 | `button {transition:none}` em `style/features.css` l819 |
+
+### PRESERVADA (executam nas duas condições)
+
+| Identidade | no-preference | reduce | Observação |
+|---|---|---|---|
+| `color` em `span` | 10 | 10 | feedback curto; não é movimento nem altera layout |
+| `transform` em `span` | 10 | 10 | transformação curta de indicador; sem cobertura reduce dedicada |
+| `color` em `button` | 11 | 10 | diferença de 1 registro compatível com ruído de amostragem (a duração medida varia ±0,001–40 ms e a chave sem duração funde transições de 180 e 220 ms); não há evidência de supressão |
+| `dashSlideDown` em `div#dashCommitmentsContent` | 1 | 1 | ver candidatas abaixo |
+| `diag-pulse` em `span` | 1 | 1 | ver candidatas abaixo |
+
+### CANDIDATAS A FALHA REAL (DECISÃO_HUMANA_PENDENTE)
+
+| Animação | Por que é candidata | Evidência no código |
+|---|---|---|
+| `diag-pulse` em `span` | a regra reduce existe mas é INEFICAZ: o span tem `animation:diag-pulse 1.5s ease-in-out infinite` inline (`index.html` l93) e estilo inline vence o stylesheet | `#authDiagnosticToggle > span {animation:none}` em `style/features.css` l7927–7933 |
+| `dashSlideDown` em `div#dashCommitmentsContent` | nenhum bloco `prefers-reduced-motion` cobre a animação | `style/dashboard-chat.css` l515 (`animation:dashSlideDown 0.2s ease-out`); blocos reduce só em l79 e l913 |
+
+A correção (remover o inline, mover para CSS ou cobrir o seletor) é decisão de
+produto/design e não foi tomada nesta rodada.
+
+### REDUZIDA
+
+Redução parcial no conjunto (56 → 32 registros), comprovada pela tabela acima;
+nenhuma animação teve a duração declarada diminuída apenas sob reduce.
+
+### NÃO_AVALIADA
+
+Nenhuma identidade aparece só sob reduce depois do reagrupamento sem duração.
+A classe anterior (`color` em `button` ~218.97 ms, 4 registros) era artefato do
+agrupamento pela duração exata: são a mesma transição de ~220 ms presente nas
+duas condições.
+
+### Limitações adicionais
+
+- O alvo das animações é registrado como `tagName#id` (`el-N` interno por
+  WeakMap, não persistido); os 10 `span` de `color`/`transform` não são
+  individuáveis na evidência atual.
+- A evidência foi coletada no SHA `791a8a35`; commits posteriores de correção
+  (`dc17f9c4`) não reexecutaram o comparativo.
+- Os artefatos brutos continuam em `e2e/.artifacts/performance/` (não
+  versionados; ignorados pelo git) e os sha256 foram reconferidos em
+  13/12/2026: `perf-2026-12-13T14-48-43-721Z.json` =
+  `26b77938…09de` e `perf-2026-12-13T14-48-58-820Z.json` = `75bd1640…bf60`,
+  iguais aos registrados acima. Como `e2e/.artifacts` é ignorado, o extrato
+  versionado `reduced-motion-2026-12-13.json` é a evidência auditável
+  persistente.
+
 ## Publicação e CI
 
 - Implementação: commit `dc17f9c41ee5e5bb8e6b8ebb0f6c725b08ff929a`
