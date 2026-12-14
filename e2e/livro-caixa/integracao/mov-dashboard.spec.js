@@ -1,116 +1,68 @@
 'use strict';
 
-/* C.O.D.E. — E2E spec para Integração P2: Movimentações → Dashboard.
-   Objetivo: validar o oráculo dashboard-movimento que fornece dados
-   resumidos do ledger de movimentações no formato adequado ao painel.
-   Referências: e2e/livro-caixa/oracles/dashboard-movimento.js,
-   e2e/livro-caixa/oracles/movement.js, e2e/livro-caixa/oracles/balance.js */
+/* C.O.D.E. — Integração Movimentações → Dashboard (E2E-03, 14/12/2026).
+ *
+ * Substitui o esqueleto anterior que chamava funções `window.*` inexistentes
+ * no app e usava `round2` dentro do navegador. Aqui o oráculo independente é
+ * executado em Node sobre as mesmas massas de dados, sem reimplementar regra
+ * no navegador. Não depende de `page` nem de localStorage.
+ *
+ * Referências: e2e/livro-caixa/oracles/dashboard-movimento.js,
+ * movement.js e balance.js. */
 
 const { test, expect } = require('@playwright/test');
+const {
+  ledgerDashboardSummary,
+  patrimonioComMovimentacao,
+  entradasPorTipo,
+} = require('../oracles/dashboard-movimento.js');
+const { entriesByDescription } = require('../oracles/movement.js');
 
 test.describe('Phase 2 — Integração Movimentações → Dashboard', () => {
-  beforeEach(({ page }) => page.evaluate(() => localStorage.clear()));
+  const entries = [
+    { id: 'e1', desc: 'Depósito inicial', type: 'in', amount: '1000.00', date: '2024-01-01' },
+    { id: 'e2', desc: 'Compra mercado', type: 'out', amount: '250.50', date: '2024-01-02' },
+    { id: 'e3', desc: 'Salário', type: 'in', amount: '5000.00', date: '2024-01-10' },
+    { id: 'e4', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15' },
+  ];
 
-  test('ledgerDashboardSummary: retorna count/inflow/outflow/net e rows', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const entries = [
-        { id: 'e1', desc: 'Depósito inicial', type: 'in', amount: '1000.00', date: '2024-01-01' },
-        { id: 'e2', desc: 'Compra mercado', type: 'out', amount: '250.50', date: '2024-01-02' },
-        { id: 'e3', desc: 'Salário', type: 'in', amount: '5000.00', date: '2024-01-10' },
-        { id: 'e4', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15' }
-      ];
-      localStorage.setItem('entries', JSON.stringify(entries));
+  test('ledgerDashboardSummary: retorna count/inflow/outflow/net e rows', () => {
+    const result = ledgerDashboardSummary(entries);
+    expect(result).toEqual({
+      count: 4,
+      inflow: 6000.0,
+      outflow: 1750.5,
+      net: 4249.5,
+      rows: expect.any(Array),
     });
-
-    // Act
-    const result = await page.evaluate(() => {
-      const entries = JSON.parse(localStorage.getItem('entries') || '[]');
-      return window.ledgerDashboardSummary(entries);
-    });
-
-    // Assert
-    expect(result).toHaveProperty('count');
-    expect(result).toHaveProperty('inflow');
-    expect(result).toHaveProperty('outflow');
-    expect(result).toHaveProperty('net');
-    expect(result.count).toBe(4);
-    expect(result.inflow).toBeCloseTo(6000.00); // 1000 + 5000
-    expect(result.outflow).toBeCloseTo(1750.50); // 250.50 + 1500
-    expect(result.net).toBeCloseTo(4249.50); // 6000 - 1750.50
-    expect(Array.isArray(result.rows)).toBe(true);
-    expect(result.rows.length).toBe(4);
+    expect(result.rows).toHaveLength(4);
+    /* linhas ordenadas por data desc, com sinal no amount */
+    expect(result.rows[0]).toEqual({ desc: 'Aluguel', amount: -1500, type: 'out', date: '2024-01-15' });
   });
 
-  test('patrimonioComMovimentacao: combina banks + pockets + investments + entries', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const entries = [
-        { id: 'e1', desc: 'Depósito', type: 'in', amount: '1000.00', date: '2024-01-01' }
-      ];
-      localStorage.setItem('entries', JSON.stringify(entries));
-      // banks, pockets, investments vazio/preenchido conforme teste
+  test('patrimonioComMovimentacao: combina banks + pockets + investments + entries', () => {
+    const result = patrimonioComMovimentacao({
+      banks: [{ id: 'b1', initial: 200 }],
+      entries,
+      pockets: [{ balance: 50 }],
+      investments: [{ value: 25.25 }],
     });
-
-    // Act
-    const result = await page.evaluate(() => {
-      const entries = JSON.parse(localStorage.getItem('entries') || '[]');
-      return window.patrimonioComMovimentacao({ banks: [], pockets: [], investments: [] });
-    });
-
-    // Assert
-    expect(result).toBeTypeOf('number');
-    expect(result).toBeCloseTo(1000.00);
+    /* b1 = 200 + 6000 − 1750,50 = 4449,50; + 50 + 25,25 */
+    expect(typeof result).toBe('number');
+    expect(result).toBeCloseTo(4524.75, 2);
   });
 
-  test('entradasPorTipo: conta entrada/saída/total', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const entries = [
-        { id: 'e1', desc: 'Depósito', type: 'in', amount: '1000.00', date: '2024-01-01' },
-        { id: 'e2', desc: 'Saída', type: 'out', amount: '250.50', date: '2024-01-02' }
-      ];
-      localStorage.setItem('entries', JSON.stringify(entries));
-    });
-
-    // Act
-    const result = await page.evaluate(() => {
-      const entries = JSON.parse(localStorage.getItem('entries') || '[]');
-      return window.entradasPorTipo(entries);
-    });
-
-    // Assert
-    expect(result).toHaveProperty('inflow');
-    expect(result).toHaveProperty('outflow');
-    expect(result).toHaveProperty('total');
-    expect(result.inflow).toBe(1);
-    expect(result.outflow).toBe(1);
-    expect(result.total).toBe(2);
+  test('entradasPorTipo: conta entrada/saída/total', () => {
+    expect(entradasPorTipo(entries)).toEqual({ inflow: 2, outflow: 2, total: 4 });
   });
 
-  test('entriesByDescription: filtra entradas por descrição', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const entries = [
-        { id: 'e1', desc: 'Depósito', type: 'in', amount: '1000.00', date: '2024-01-01' },
-        { id: 'e2', desc: 'Depósito', type: 'in', amount: '500.00', date: '2024-01-02' },
-        { id: 'e3', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15' }
-      ];
-      localStorage.setItem('entries', JSON.stringify(entries));
-    });
-
-    // Act
-    const result = await page.evaluate(
-      (desc) => {
-        const entries = JSON.parse(localStorage.getItem('entries') || '[]');
-        return window.entriesByDescription(entries, desc);
-      },
-      'Depósito'
-    );
-
-    // Assert
-    expect(Array.isArray(result)).toBe(true);
-    expect(result.length).toBe(2); // duas entradas com desc "Depósito"
-    result.forEach((e) => expect(e.desc).toBe('Depósito'));
+  test('entriesByDescription: filtra entradas por descrição', () => {
+    const result = entriesByDescription([
+      { id: 'e1', desc: 'Depósito', type: 'in', amount: '1000.00', date: '2024-01-01' },
+      { id: 'e2', desc: 'Depósito', type: 'in', amount: '500.00', date: '2024-01-02' },
+      { id: 'e3', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15' },
+    ], 'Depósito');
+    expect(result).toHaveLength(2);
+    result.forEach((entry) => expect(entry.desc).toBe('Depósito'));
   });
 });

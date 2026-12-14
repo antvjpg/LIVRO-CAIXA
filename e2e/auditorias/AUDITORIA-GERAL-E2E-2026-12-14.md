@@ -833,6 +833,16 @@ Estado: `CORRIGIDO ESTATICAMENTE` (`node --check` OK). Execução Playwright: `N
 
 E2E-03: assinaturas `beforeEach(({ page }) => ...)` já corrigidas (lote 2). Resta substituir as chamadas a `window.*` inexistentes e o `round2` no navegador por comparações com os oráculos em Node; exige leitura integral das duas specs e validação em CI.
 
+
+## 23. Execução das correções do E2E padrão (Livro-Caixa) — lote 6 (E2E-03)
+
+As duas specs de integração foram reescritas para executar os oráculos independentes em Node, sem `window.*` inexistente, sem `round2` no navegador e sem `page`/localStorage:
+
+- `integracao/mov-dashboard.spec.js`: usa `dashboard-movimento.js` (`ledgerDashboardSummary`, `patrimonioComMovimentacao`, `entradasPorTipo`, `entriesByDescription`) sobre massas fixas; verifica valores exatos, ordenação das linhas e sinais.
+- `integracao/cartao-fatura.spec.js`: usa `oracles/card.js` (`invoiceState`, `calculateLimit`, `validatePayment`) com cartão, compras e lançamentos de fatura; cobre pagamento aceito, acima do restante, zero e cartão inexistente. A consolidação com `cartao-fatura.js` continua pendente (E2E-10).
+
+As expectativas foram conferidas executando os próprios oráculos em Node (saídas observadas: `invoiceState` 300,5/50/250,5; `calculateLimit` 1000/551/449/0; pagamento de 100 válido com restante 250,5→150,5; 999, 0 e cartão inexistente inválidos). `node --check` OK nas duas specs. Execução Playwright: `NOT RUN` no Termux; as specs seguem sem projeto dedicado no gate.
+
 ---
 
 ## Regras gerais de uso deste modelo
