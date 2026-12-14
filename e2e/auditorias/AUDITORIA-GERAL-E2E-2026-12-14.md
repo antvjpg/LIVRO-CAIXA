@@ -902,6 +902,11 @@ Observações de confiabilidade (§60):
 - **Bug real do app (fora do escopo E2E, não corrigido aqui):** `resolved` nunca `true` em `js/17-sync-persistence.js:49-76`, tornando morta a guarda de buffer da linha 62. Correção exigiria regressão da sincronização; registrado como pendência.
 - **Não verificado:** nenhuma das três correções foi executada em navegador (Playwright indisponível no Termux/Android); a validação local limitou-se a `node --check`, execução dos oráculos em Node e `syntax-check.cjs`. A execução real depende de re-disparo do workflow `code-e2e.yml`.
 
+### Execução em CI das correções
+
+- Run `49390339140` (SHA `5906ae2c`) → **FAIL**: `integracao` e `receivables` passaram; restou `cartoes` com `limite disponível (oráculos independentes): 749.5 × 0`. Causa: a spec chamava `getLimiteCartao(card, cardPurchases, launches, periodo)` com 4 argumentos, mas a assinatura é `(cardId, purchases, cards, invoiceLaunches, referencePeriod)` (`oracles/cartao-fatura.js`) — o objeto `card` caía no slot de `cardId`, o `find` nunca casava e retornava zeros. Corrigido em `2e120976` (chamada com 5 argumentos).
+- Run `49393842565` (SHA `2e120976`) → **SUCCESS**: `expected 124, unexpected 0, flaky 0, skipped 0`. Os três projetos recém-gateados (`cartoes`, `integracao`, `receivables`) passaram em CI.
+
 ---
 
 ## Regras gerais de uso deste modelo
