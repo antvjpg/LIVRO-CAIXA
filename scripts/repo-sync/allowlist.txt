@@ -1,0 +1,8 @@
+# Branches elegíveis para sincronização GitHub <-> GitLab.
+# Uma entrada por linha; '#' inicia comentário; 'prefixo/*' casa o prefixo.
+#
+# main/master NUNCA sincronizam, mesmo listados aqui: o bloqueio é no código.
+# Só tem efeito quando REPO_SYNC_ENABLED=true (variável de CI) e via job manual.
+# feat/code-accessibility NÃO entra até a divergência entre os remotos ser
+# reconciliada; incluir branches de backup também não é permitido.
+pilot/repo-sync-smoke

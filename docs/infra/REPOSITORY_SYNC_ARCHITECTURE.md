@@ -76,3 +76,30 @@
 ## 6. Estado desta preparação
 
 Esta branch contém somente o plano técnico. Nenhum workflow foi criado ou ativado, nenhuma configuração de proteção foi alterada e nenhum commit foi aplicado a `main`. A branch de infraestrutura no GitHub ainda precisa ser criada; a integração conectada não autorizou a operação de criação de refs (HTTP 403).
+
+## 7. Implementação (Etapa B, automação desativada)
+
+Arquivos:
+
+- `scripts/repo-sync/sync.mjs` — sincronizador (Git puro, Node sem dependências extras).
+- `scripts/repo-sync/allowlist.txt` — branches elegíveis.
+- `scripts/repo-sync/sync.test.mjs` — testes com repositórios Git locais temporários (`node --test`).
+- `.github/workflows/repository-sync.yml` — GitHub → GitLab (Hub → Lab).
+- `.gitlab-ci.yml` — GitLab → GitHub (Lab → Hub).
+
+Garantias no código: `main`/`master` sempre bloqueadas (mesmo na allowlist); nunca force-push; só fast-forward; nunca move branch para trás; divergência interrompe; SHA igual é no-op (quebra de loop); marcador `[repo-sync-skip]` no commit de topo interrompe; nomes de branch validados contra refspec/opção; credenciais da URL nunca são logadas (saída final é uma linha JSON com branch, SHAs, direção e resultado).
+
+Ativação permanece desligada: os jobs só rodam com `REPO_SYNC_ENABLED=true` (variável de CI) ou disparo manual, e o padrão é `--dry-run`.
+
+## 8. Configurações externas e ativação
+
+Pré-condições (nenhuma foi aplicada por esta implementação):
+
+1. Proteção de `main` no GitHub (requer PR + checagens + revisão).
+2. Merge Requests habilitadas no GitLab.
+3. Tokens de menor privilégio, guardados como segredos mascarados/protegidos:
+   - GitHub Actions → secret `GITLAB_SYNC_TOKEN` (GitLab, `write_repository`).
+   - GitLab CI/CD → variável protegida/mascarada `GITHUB_SYNC_TOKEN` (fine-grained PAT, `contents: write`, somente este repositório).
+4. Variável `REPO_SYNC_ENABLED=true` só no momento da ativação (em ambos os provedores).
+
+Procedimento: (a) manter `REPO_SYNC_ENABLED` ausente; (b) criar uma branch descartável `pilot/repo-sync-smoke` e validar manualmente com `--dry-run` nos dois sentidos; (c) confirmar a allowlist; (d) ativar a variável e observar os logs JSON; (e) expandir a allowlist gradualmente. Reversão: remover/desativar `REPO_SYNC_ENABLED` e, se necessário, revogar os tokens.

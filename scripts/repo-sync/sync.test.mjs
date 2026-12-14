@@ -1,0 +1,306 @@
+/* LIVRO-CAIXA · scripts/repo-sync/sync.test.mjs
+   Testes do sincronizador com repositórios Git locais temporários:
+   nenhuma rede, nenhuma credencial real. Cobrem transferência nos dois
+   sentidos, fast-forward, divergência, branch protegida, allowlist, loop,
+   idempotência e dry-run. */
+'use strict';
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  parseAllowlist,
+  matchesAllowlist,
+  isProtectedBranch,
+  isValidBranchName,
+  sanitizeRemote,
+  classify,
+} from './sync.mjs';
+
+const SCRIPT = fileURLToPath(new URL('./sync.mjs', import.meta.url));
+
+/* ---------- funções puras ---------- */
+
+test('parseAllowlist ignora comentários e linhas vazias', () => {
+  assert.deepEqual(parseAllowlist('# c\n\npilot/a\n  pilot/b  # inline\n'), ['pilot/a', 'pilot/b']);
+});
+
+test('matchesAllowlist aceita nome exato e prefixo/*', () => {
+  const patterns = ['pilot/*', 'release/1.0'];
+  assert.equal(matchesAllowlist('pilot/x', patterns), true);
+  assert.equal(matchesAllowlist('release/1.0', patterns), true);
+  assert.equal(matchesAllowlist('release/2.0', patterns), false);
+  assert.equal(matchesAllowlist('main', patterns), false);
+});
+
+test('isProtectedBranch cobre main e master', () => {
+  assert.equal(isProtectedBranch('main'), true);
+  assert.equal(isProtectedBranch('master'), true);
+  assert.equal(isProtectedBranch('pilot/x'), false);
+});
+
+test('isValidBranchName rejeita refspec/opção maliciosos', () => {
+  assert.equal(isValidBranchName('pilot/ok'), true);
+  assert.equal(isValidBranchName('feat/x-1.2'), true);
+  for (const bad of ['', '-x', '../x', 'a..b', 'a b', 'a:b', 'a?b', 'a*b', 'a[b', 'a//b', '/a', 'a/', 'a/.hidden', 'a.lock']) {
+    assert.equal(isValidBranchName(bad), false, `deveria rejeitar ${JSON.stringify(bad)}`);
+  }
+});
+
+test('sanitizeRemote esconde credenciais da URL', () => {
+  assert.equal(sanitizeRemote('https://oauth2:segredo@gitlab.com/g/p.git'), 'https://***@gitlab.com/g/p.git');
+  assert.equal(sanitizeRemote('https://user:s3nh4@github.com/o/r.git'), 'https://***@github.com/o/r.git');
+  assert.equal(sanitizeRemote('git@github.com:o/r.git'), 'git@github.com:o/r.git');
+});
+
+test('classify decide a ação a partir dos SHAs e da ancestralidade', () => {
+  assert.deepEqual(classify({ srcSha: null, dstSha: 'a' }), { action: 'stop', reason: 'source branch not found' });
+  assert.equal(classify({ srcSha: 'a', dstSha: 'a' }).action, 'skip');
+  assert.equal(classify({ srcSha: 'b', dstSha: null }).action, 'push');
+  assert.equal(classify({ srcSha: 'b', dstSha: 'a', dstIsAncestorOfSrc: true }).action, 'push');
+  assert.equal(classify({ srcSha: 'a', dstSha: 'b', srcIsAncestorOfDst: true }).action, 'skip');
+  assert.equal(classify({ srcSha: 'a', dstSha: 'b' }).action, 'stop');
+});
+
+/* ---------- cenários com repositórios reais ---------- */
+
+function git(cwd, ...args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+function config(w) {
+  git(w, 'config', 'user.email', 'repo-sync@test.invalid');
+  git(w, 'config', 'user.name', 'Repo Sync Test');
+}
+
+const RASTREIO = [];
+
+function setup() {
+  const root = mkdtempSync(path.join(tmpdir(), 'repo-sync-test-'));
+  RASTREIO.push(root);
+  const seed = path.join(root, 'seed');
+  mkdirSync(seed);
+  git(seed, 'init', '-q', '-b', 'main');
+  config(seed);
+  writeFileSync(path.join(seed, 'README.md'), 'seed\n');
+  git(seed, 'add', '-A');
+  git(seed, 'commit', '-q', '-m', 'commit inicial');
+
+  const hub = path.join(root, 'hub.git');
+  const lab = path.join(root, 'lab.git');
+  git(root, 'clone', '-q', '--bare', seed, hub);
+  git(root, 'clone', '-q', '--bare', seed, lab);
+
+  const allowlist = path.join(root, 'allowlist.txt');
+  writeFileSync(allowlist, 'pilot/*\nmain\n');
+
+  return {
+    root,
+    hub,
+    lab,
+    allowlist,
+    workHub: cloneWork(root, hub, 'work-hub'),
+    workLab: cloneWork(root, lab, 'work-lab'),
+  };
+}
+
+function cloneWork(root, bare, name) {
+  const w = path.join(root, name);
+  git(root, 'clone', '-q', bare, w);
+  config(w);
+  return w;
+}
+
+/* Cria/avança a branch no clone de trabalho e publica no remoto bare. */
+function commitOn(work, branch, mensagem) {
+  const exists = spawnSync('git', ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`], { cwd: work }).status === 0;
+  if (exists) git(work, 'checkout', '-q', '-B', branch, `origin/${branch}`);
+  else git(work, 'checkout', '-q', '-B', branch);
+  writeFileSync(path.join(work, `${branch.replace(/\W+/g, '_')}.txt`), `${mensagem}\n${Date.now()}\n`);
+  git(work, 'add', '-A');
+  git(work, 'commit', '-q', '-m', mensagem);
+  const sha = git(work, 'rev-parse', 'HEAD');
+  git(work, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
+  return sha;
+}
+
+function head(bare, branch) {
+  const res = spawnSync('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], { cwd: bare, encoding: 'utf8' });
+  return res.status === 0 ? (res.stdout || '').trim() : null;
+}
+
+function runSync({ source, dest, branch, allowlist, extra = [] }) {
+  const args = [SCRIPT, '--source', source, '--dest', dest, '--branch', branch, '--allowlist', allowlist, ...extra];
+  const res = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  const linhas = (res.stdout || '').trim().split('\n').filter(Boolean);
+  const record = linhas.length ? JSON.parse(linhas[linhas.length - 1]) : null;
+  return { status: res.status, record, stderr: res.stderr || '' };
+}
+
+test.after(() => {
+  for (const dir of RASTREIO) rmSync(dir, { recursive: true, force: true });
+});
+
+test('GitHub -> GitLab: cria a branch ausente no destino', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  const sha = commitOn(workHub, 'pilot/nova', 'primeira');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/nova', allowlist });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.record.result, 'synced');
+  assert.equal(r.record.destShaBefore, null);
+  assert.equal(r.record.destShaAfter, sha);
+  assert.equal(head(lab, 'pilot/nova'), sha);
+});
+
+test('GitLab -> GitHub: sentido inverso também transfere', () => {
+  const { hub, lab, allowlist, workLab } = setup();
+  const sha = commitOn(workLab, 'pilot/reversa', 'vinda do lab');
+  const r = runSync({ source: lab, dest: hub, branch: 'pilot/reversa', allowlist, extra: ['--direction', 'gitlab-to-github'] });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.record.direction, 'gitlab-to-github');
+  assert.equal(head(hub, 'pilot/reversa'), sha);
+});
+
+test('fast-forward: destino atrás da origem é atualizado', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  const base = commitOn(workHub, 'pilot/ff', 'base');
+  runSync({ source: hub, dest: lab, branch: 'pilot/ff', allowlist });
+  const novo = commitOn(workHub, 'pilot/ff', 'avanca');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/ff', allowlist });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.record.destShaBefore, base);
+  assert.equal(head(lab, 'pilot/ff'), novo);
+});
+
+test('idempotência: SHAs iguais viram no-op', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/idem', 'x');
+  runSync({ source: hub, dest: lab, branch: 'pilot/idem', allowlist });
+  const antes = head(lab, 'pilot/idem');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/idem', allowlist });
+  assert.equal(r.status, 2);
+  assert.equal(r.record.result, 'skipped');
+  assert.match(r.record.reason, /already in sync/);
+  assert.equal(head(lab, 'pilot/idem'), antes);
+});
+
+test('divergência: interrompe e não altera nenhum dos lados', () => {
+  const { hub, lab, allowlist, workHub, workLab } = setup();
+  const base = commitOn(workHub, 'pilot/div', 'base');
+  runSync({ source: hub, dest: lab, branch: 'pilot/div', allowlist });
+  git(workLab, 'fetch', '-q', 'origin');
+  git(workLab, 'checkout', '-q', '-B', 'pilot/div', 'origin/pilot/div');
+  config(workLab);
+  writeFileSync(path.join(workLab, 'lab.txt'), 'lab\n');
+  git(workLab, 'add', '-A');
+  git(workLab, 'commit', '-q', '-m', 'lado lab');
+  git(workLab, 'push', '-q', 'origin', 'HEAD:refs/heads/pilot/div');
+  const hubSha = commitOn(workHub, 'pilot/div', 'lado hub');
+  const labSha = head(lab, 'pilot/div');
+
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/div', allowlist });
+  assert.equal(r.status, 3, r.stderr);
+  assert.equal(r.record.result, 'stopped');
+  assert.match(r.record.reason, /diverged/);
+  assert.equal(head(hub, 'pilot/div'), hubSha);
+  assert.equal(head(lab, 'pilot/div'), labSha);
+  assert.notEqual(hubSha, labSha);
+  assert.notEqual(base, labSha);
+});
+
+test('destino à frente: nunca move a branch para trás', () => {
+  const { hub, lab, allowlist, workHub, workLab } = setup();
+  commitOn(workHub, 'pilot/atras', 'base');
+  runSync({ source: hub, dest: lab, branch: 'pilot/atras', allowlist });
+  git(workLab, 'fetch', '-q', 'origin');
+  git(workLab, 'checkout', '-q', '-B', 'pilot/atras', 'origin/pilot/atras');
+  config(workLab);
+  writeFileSync(path.join(workLab, 'novo.txt'), 'novo\n');
+  git(workLab, 'add', '-A');
+  git(workLab, 'commit', '-q', '-m', 'destino avanca');
+  git(workLab, 'push', '-q', 'origin', 'HEAD:refs/heads/pilot/atras');
+  const labSha = head(lab, 'pilot/atras');
+
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/atras', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.equal(r.record.result, 'skipped');
+  assert.match(r.record.reason, /destination ahead/);
+  assert.equal(head(lab, 'pilot/atras'), labSha);
+});
+
+test('main é bloqueada mesmo estando na allowlist', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'main', 'muda main');
+  const antes = head(lab, 'main');
+  const r = runSync({ source: hub, dest: lab, branch: 'main', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.equal(r.record.result, 'skipped');
+  assert.match(r.record.reason, /protected/);
+  assert.equal(head(lab, 'main'), antes);
+});
+
+test('branch fora da allowlist não é sincronizada', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'outra/branch', 'x');
+  const r = runSync({ source: hub, dest: lab, branch: 'outra/branch', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /allowlist/);
+  assert.equal(head(lab, 'outra/branch'), null);
+});
+
+test('dry-run: valida e reporta sem transferir', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/seco', 'x');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/seco', allowlist, extra: ['--dry-run'] });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.record.result, 'would-sync');
+  assert.equal(r.record.dryRun, true);
+  assert.equal(head(lab, 'pilot/seco'), null);
+});
+
+test('marcador de loop interrompe a sincronização', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/loop', 'normal');
+  runSync({ source: hub, dest: lab, branch: 'pilot/loop', allowlist });
+  const marcado = commitOn(workHub, 'pilot/loop', 'espelho [repo-sync-skip]');
+  const antes = head(lab, 'pilot/loop');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/loop', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /loop marker/);
+  assert.equal(head(lab, 'pilot/loop'), antes);
+  assert.notEqual(head(lab, 'pilot/loop'), marcado);
+});
+
+test('branch de origem ausente interrompe com diagnóstico', () => {
+  const { hub, lab, allowlist } = setup();
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/inexistente', allowlist });
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.record.reason, /source branch not found/);
+});
+
+test('nome de branch inválido é rejeitado antes de qualquer git', () => {
+  const { hub, lab, allowlist } = setup();
+  const r = runSync({ source: hub, dest: lab, branch: '../main', allowlist });
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.record.reason, /invalid branch name/);
+});
+
+test('credencial embutida na URL nunca aparece nos logs', () => {
+  const { hub, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/segredo', 'x');
+  const segredo = 'SEGREDO-SUPER-SECRETO';
+  const r = runSync({
+    source: hub,
+    dest: `https://user:${segredo}@127.0.0.1:1/nao-existe.git`,
+    branch: 'pilot/segredo',
+    allowlist,
+  });
+  assert.notEqual(r.status, 0);
+  assert.equal(r.record.result, 'error');
+  assert.equal(`${JSON.stringify(r.record)}\n${r.stderr}`.includes(segredo), false);
+});

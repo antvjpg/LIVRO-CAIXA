@@ -1,0 +1,35 @@
+# LIVRO-CAIXA · sincronização GitLab (Lab) -> GitHub (Hub)
+# Inativo por padrão: nenhum job roda sem REPO_SYNC_ENABLED=true.
+# Nunca toca em main. Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
+stages:
+  - sync
+
+repo-sync-to-github:
+  stage: sync
+  image: node:20
+  resource_group: repo-sync-${CI_COMMIT_BRANCH}
+  rules:
+    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  variables:
+    # Padrão seguro: só valida. A transferência exige REPO_SYNC_DRY_RUN=false.
+    REPO_SYNC_DRY_RUN: "true"
+  before_script:
+    - if ! command -v git >/dev/null; then apt-get update -qq && apt-get install -y -qq --no-install-recommends git; fi
+  script:
+    - node --test scripts/repo-sync/sync.test.mjs
+    - |
+      if [ -z "${GITHUB_SYNC_TOKEN:-}" ]; then
+        echo "GITHUB_SYNC_TOKEN não configurado (fine-grained PAT, contents:write, somente neste repositório)."
+        exit 1
+      fi
+      ARGS=""
+      if [ "${REPO_SYNC_DRY_RUN}" = "true" ]; then ARGS="--dry-run"; fi
+      node scripts/repo-sync/sync.mjs \
+        --source . \
+        --dest "https://x-access-token:${GITHUB_SYNC_TOKEN}@github.com/antvjpg/LIVRO-CAIXA.git" \
+        --branch "$CI_COMMIT_BRANCH" \
+        --direction gitlab-to-github \
+        $ARGS

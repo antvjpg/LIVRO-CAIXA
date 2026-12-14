@@ -1,0 +1,69 @@
+# LIVRO-CAIXA · sincronização GitHub (Hub) -> GitLab (Lab)
+# Inativo por padrão: só executa em disparo manual ou com a variável de
+# repositório REPO_SYNC_ENABLED=true. Nunca toca em main.
+# Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
+name: Repository sync (GitHub → GitLab)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch a sincronizar (precisa estar em scripts/repo-sync/allowlist.txt)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Somente validar e reportar (sem transferir)'
+        required: true
+        default: true
+        type: boolean
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-sync-github-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-to-gitlab:
+    # Sem REPO_SYNC_ENABLED=true, só roda em disparo manual.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.REPO_SYNC_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Definir branch e modo
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "branch=${{ inputs.branch }}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Testes do sincronizador
+        run: node --test scripts/repo-sync/sync.test.mjs
+
+      - name: Sincronizar
+        env:
+          BRANCH: ${{ steps.cfg.outputs.branch }}
+          DRY_RUN: ${{ steps.cfg.outputs.dry_run }}
+          GITLAB_SYNC_TOKEN: ${{ secrets.GITLAB_SYNC_TOKEN }}
+        run: |
+          if [ -z "${GITLAB_SYNC_TOKEN:-}" ]; then
+            echo "::error::Configure o secret GITLAB_SYNC_TOKEN (write_repository, menor privilégio)."
+            exit 1
+          fi
+          args=(--source . --dest "https://oauth2:${GITLAB_SYNC_TOKEN}@gitlab.com/antvjpg/LIVRO-CAIXA.git"
+                --branch "$BRANCH" --direction github-to-gitlab)
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          node scripts/repo-sync/sync.mjs "${args[@]}"
