@@ -707,6 +707,75 @@ Complemento: INFRA-01 foi estudado junto de E2E-01 (§13). Com esta onda, todos 
 
 Cobertura final do estudo: A11Y 20/20, PERF 19/19, HELP 14/14, INFRA 18/18, E2E 24 estudados + E2E-25 corrigido = 96/96 IDs.
 
+
+---
+
+## 17. Conciliação integral dos Markdown de `e2e/`
+
+> Matriz única dos **47 Markdown rastreados** (`git ls-files 'e2e/**/*.md'`) no HEAD reconciliado. O 48º arquivo citado na solicitação é este relatório, em edição. Cada documento normativo continua sendo a fonte da sua área: esta matriz é a síntese, não o substituto.
+> Legenda: AUT = N (normativo), R (registro), E (evidência), H (histórico), G (gerado). EST = V (vigente), S (superseded), H (histórico).
+
+### 17.1 `e2e/a11y/docs` e subpastas
+
+| Arquivo | Finalidade | AUT | EST | Referências obsoletas | Divergências com código/testes | Notion |
+|---|---|---|---|---|---|---|
+| INTEGRACAO-A11Y-PERF-2026-12-13.md | Registro da execução A11Y×PERF | R | V | 294/294 e 97/97 (hoje 312/312 e 123/123); baselines 291/72 | Nenhuma verificada | PERF `433cf6c0…`; índice `42ccf6c0…` |
+| INVENTARIO-ACHADOS.md | Inventário de achados A11Y | R | V | Entradas datadas 11–12/12 | Nenhuma verificada | B6/B5/B6-C07 citados sem URL |
+| README.md | Estado e índice da A11Y | R | V | 294/294 (hoje 312/312) | Lista do Core omite `incident.cjs`, `render-report.cjs`, `status-taxonomy.cjs` (`README.md:10`) | Não referenciado |
+| alpha-02.md | Escopo e resultado Alpha-02 | R | V | 294/294 como atual; 110/19/25 históricos | Nenhuma verificada | Não referenciado |
+| architecture.md | Arquitetura e contratos do Core | N | V | 180 dias só como texto anterior | Nega axe-core/Playwright/CDP (`:97`), mas `package.json:32-34` os declara | Não referenciado |
+| traceability.md | Matriz de rastreabilidade | R | V | 110 como atual (`:33`) | Nenhuma verificada | Não referenciado |
+| b4b/* (10 arquivos: D01, D02-blocked, D02-reconc, D05-blocked, D05-reconc, D06-reconc, D06, P06-reconc, after-reconc, reconciliacao-atual) | Reconciliações e bloqueios da B4-B | R | 5 V / 5 S-H | CSVs "NÃO PRODUZIDOS" que existem; J1/F "ausentes" depois recuperados; baseline `b3d0e0b`/`37844b1`; `after-reconciliacao.md:7` contradiz §8 | Nenhuma verificada | D01 cita anexos Notion (sem página); demais não referenciados |
+| b4c/proveniencia.md | Modelo de proveniência B4-C | R | V | 110/110 como atual | "B4 NÃO CONCLUÍDA" (`:86`) × B4 concluída (`b4d/revisao-integrada.md:395`) | B1–B4 (URLs) |
+| b4c/revisao-independente.md | Parecer independente B4-C | E | H | 25/25 da época | Nenhuma | Notion sem acesso |
+| b4d/revisao-independente.md | Parecer independente B4-D | E | H | Snapshot 333 linhas/SHA `87cab720` (atual 416/`53b00074`) | Nenhuma (snapshot declarado) | Notion sem acesso |
+| b4d/revisao-integrada.md | Revisão integrada B4-D | R | V | 110/110 como atual (`:19`) | Nenhuma | B4 (URL) |
+
+### 17.2 `e2e/a11y/docs/b6` e `b7`
+
+| Arquivo | Finalidade | AUT | EST | Referências obsoletas | Divergências com código/testes | Notion |
+|---|---|---|---|---|---|---|
+| b6/C05-C10-INVESTIGACAO-SCHEMA-RECORD.md | Investigação do schema a11y-record | R | V | 285/285 e 291/291 como validação; "≤32 chaves"/"≤500" | `record.cjs:390` e `:163-165` (50/512); suíte 312/312 | Não referenciado |
+| b6/C05-C10-RELATORIO-IMPLEMENTACAO.md | Relatório final do schema | R | S | 285/285; SHAs 5a92fd45/d95b1ab9 e runs como estado final; Q12 "5 aprovações" | `record.cjs:126` antigo; maxKeys 32/500 | B6 (URL) |
+| b6/C15-OPERACAO-RETENCAO.md | Operação e desbloqueio da retenção | N | V | retention-async 19/19, agregado 57/57, A11Y 281/294; 46 artifacts | Hoje 30 testes, agregado 77/77, A11Y 312 | Não referenciado |
+| b6/C16-CONTRATO-INTEGRACAO.md | Contrato de integração do ledger | N | V | "authorization-ledger.test.cjs (10 casos)" | Arquivo executa 11 testes | Não referenciado |
+| b6/Q12-MATRIZ-OPERACIONAL.md | Matriz operacional de aprovações | N | V | "PENDENTE" da proposta de 11/12 (auto-marcada histórica; decisões de 13/12 no cabeçalho) | c16-conformance 9/9 confere | Não referenciado |
+| b6/RASTREABILIDADE.md | Matriz B6/B7 | R | V | HEAD `af0cb78f`; A11Y 310, PERF 101, retenção 47 (snapshot 13/12) | HEAD atual `8bcc0929`; executado localmente A11Y 312, PERF 123, retenção 77 | Índice, B6 e B7 (URLs) |
+| b6/registro-correcoes.md | Registro das correções B6 | R | V | 294/97 e C13 `0a815ace` na seção de 13/12, superados no fim do próprio arquivo | PERF atual 123/123 | B6 (espelho, sem URL) |
+| b7/ACHADOS-TECLADO-FOCO.md | Achados de teclado/foco | R | V | Run `48971058731`/`9eec7f81` datada | Spec atual só anexa `focoRetornou` (`teclado-foco.spec.js:90-91`) | Não referenciado |
+| b7/CAMPANHA-CANCELAMENTO.md | Campanha de cancelamento | R | V | Cabeçalho "não executada/NOT VERIFIED" superado pela §Evidência (CAN-02 aprovado; CAN-01/03–07 abertos) | RASTREABILIDADE.md:68 ainda "NOT VERIFIED" | Não referenciado |
+| b7/CORRECOES-LAYOUT-OUTRA-BRANCH.md | Layout corrigido em outra branch | R | V | Runs datadas | Nenhuma | Não referenciado |
+| b7/README.md | Runtime A11Y real | R | V | 260/260; 281 → "atual 294" | Atual 312/312 | Não referenciado |
+| b7/estado-e-pendencias-2026-12-11.md | Alterações e pendências B7 | R | V | HEAD `08eae152`; run `48972742672` (`2e3a1c4b`) | HEAD `8bcc0929`; 250/250 rotulada pré-correção | Não referenciado |
+
+### 17.3 `e2e/a11y/perf`, `e2e/cdp`, `e2e/auditorias` e gerados
+
+| Arquivo | Finalidade | AUT | EST | Referências obsoletas | Divergências com código/testes | Notion |
+|---|---|---|---|---|---|---|
+| perf/performance.md | Página de registro PERF | R | V | "Nenhuma medição executada" (`:10`) e `NOT RUN` (`:66`) já superados | `performance.md:10` × recoletas reais em P11 | Não referenciado |
+| perf/docs/alpha-01.md | Registro da entrega Alpha-01 | R | V | Runtime `NOT RUN` (`:73`), já anotado como superado (`:34-35`) | Nenhuma verificável | PERF (sem URL) |
+| perf/docs/architecture.md | Arquitetura viva do PERF | R | V | Nenhuma (`dc17f9c4` só como origem datada) | `contractVersion 1.0.0`/`perf-result/1.0` conferem; Core não importa lifecycle | PERF (sem URL) |
+| perf/docs/cdp-adapter.md | Adapter CDP | R | V | Somas 14.413/7.483 ms (`:144`) | Extrato: 14.418,888/7.495,892 ms | PERF (sem URL) |
+| perf/docs/evidencias/P11-REDUCED-MOTION.md | Evidência de reduced motion | E | V | SHA `791a8a35`, runs antigas, PERF 101/A11Y 294 | "reduce = 10 identidades" × 5 reais no extrato | Não referenciado |
+| auditorias/AUDITORIA-GERAL-E2E-2026-12-14.md | Auditoria geral da pasta E2E | E | V | Commit-base `9b74d05c`/HEAD `c3933436` e runs `49203931853`/`49206491902` (`:15-16,161`) | §11 fixa "HEAD `6c9df0b5`+", mas o doc foi editado depois (`8bcc0929`); contagens 312/123/30 conferem | Não referenciado (Notion fora do escopo) |
+| cdp/README.md | README da infraestrutura CDP | R | V | Mapa de migração cita `e2e/c4/*` como "caminho anterior" (`:38-41`, rotulado histórico) | Estrutura confere (core 11, tests 5; `playwright.config.cjs:87-90`) | Não referenciado |
+| cdp/original/SOURCE-MANIFEST.md | Manifesto da migração C4 | R | H | Destino `e2e/c4/original` (`:17`), branch/HEAD `21292ddb`, SHA-1 `60092617…` | `:17` aponta caminho inexistente (árvore em `e2e/cdp/original`; intencional em `cdp/README.md:84`); 6 .md conferem byte a byte (`7b585fa2`) | Não referenciado |
+| cdp/original/…/DIAGNOSTICO-R2-5-6.md | Diagnóstico R2.5.6 | R | H | Commit-base `b39ed07f`; caminhos antigos | Nenhuma verificável | Não referenciado |
+| cdp/original/…/INDICE-EVIDENCIAS-R2-5-6.md | Índice R2.5.6 | E | H | "Commit/push não executados" (`:13`), depois publicado `a790d616` | 359 PASS/0 FAIL/1 BLOCKED conferem com test-results.json | Não referenciado |
+| cdp/original/…/RELATORIO-FINAL-R2-5-6.md | Relatório R2.5.6 | E | H | `b39ed07f`; "não commitada" (`:18`) | Plataforma "linux" (`:220`) × "android" no R2.5.7 (`:183`) | Não referenciado |
+| cdp/original/…/DIAGNOSTICO-R2-5-7.md | Diagnóstico R2.5.7 | R | H | `a790d616`; branch inexistente hoje | Nenhuma | Não referenciado |
+| cdp/original/…/INDICE-EVIDENCIAS-R2-5-7.md | Índice R2.5.7 | E | H | `ad918896`; branch inexistente | 392 PASS/1 BLOCKED conferem (grupos somam 393) | Não referenciado |
+| cdp/original/…/RELATORIO-FINAL-R2-5-7.md | Relatório R2.5.7 | E | H | `a790d616`/`ad918896`; retificações `6c27c94f`/`241f4079` | 393 registros/392 PASS conferem | Não referenciado |
+| livro-caixa/visual/saida/RELATORIO.md | Auditoria visual dos modais | G | S | Snapshot 25/10/2026, 24/26 modais, viewport 1440x900 | Manda regenerar por `e2e/visual/audit-modais.cjs` inexistente (atual `e2e/livro-caixa/visual/audit-modais.cjs:45`); catálogo atual 27 painéis × 26 no relatório | Não referenciado |
+
+### 17.4 Síntese
+
+- **Autoridade:** 4 normativos no material A11Y (`C15`, `C16`, `Q12`, `architecture.md`), 1 gerado (`visual/saida/RELATORIO.md`), o resto são registros e evidências históricas ou vigentes.
+- **Estado:** 13 documentos estão `SUPERSEDIDO`/`HISTÓRICO` e devem continuar intocados; os demais são `VIGENTE` com snapshots datados no corpo.
+- **Referências obsoletas recorrentes:** contagens antigas de teste (110, 250, 281, 285, 291, 294, 310), SHAs antigos (d95b1ab9, 0a815ace, af0cb78f, 9b74d05c) e CSVs "NÃO PRODUZIDOS" que existem.
+- **Divergências reais com o código/testes (amostra verificada):** `architecture.md:97` nega dependências que o `package.json` declara; `C16-CONTRATO` cita 10 casos onde há 11; `C15-OPERACAO` e `RASTREABILIDADE` com contagens defasadas; `P11-REDUCED-MOTION` com "10 identidades" sob reduce onde há 5; `performance.md` afirmando ausência de medições.
+- **Notion:** poucos documentos têm correspondência explícita (B6, B7, índice, PERF, B4). A maioria não é referenciada e permanece fonte primária no repositório.
+
 ---
 
 ## Regras gerais de uso deste modelo
