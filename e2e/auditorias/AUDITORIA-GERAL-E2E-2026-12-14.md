@@ -776,6 +776,23 @@ Cobertura final do estudo: A11Y 20/20, PERF 19/19, HELP 14/14, INFRA 18/18, E2E 
 - **Divergências reais com o código/testes (amostra verificada):** `architecture.md:97` nega dependências que o `package.json` declara; `C16-CONTRATO` cita 10 casos onde há 11; `C15-OPERACAO` e `RASTREABILIDADE` com contagens defasadas; `P11-REDUCED-MOTION` com "10 identidades" sob reduce onde há 5; `performance.md` afirmando ausência de medições.
 - **Notion:** poucos documentos têm correspondência explícita (B6, B7, índice, PERF, B4). A maioria não é referenciada e permanece fonte primária no repositório.
 
+
+---
+
+## 18. Execução das correções do E2E padrão (Livro-Caixa) — lote 1
+
+> Correções aplicadas em `e2e/livro-caixa/` com validação estática e por testes Node. As suítes Playwright não rodam no Termux; as correções que dependem de navegador permanecem `NOT RUN` até execução em CI.
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-04 | `oracles/dashboard-movimento.js`: `const banks Total` corrigido para `banksTotal`; `round2` importado de `./money` (não de `./balance`). Criado `oracles/dashboard-movimento.test.mjs`. | `node --check` OK; 7/7 testes no arquivo novo | CORRIGIDO E VALIDADO (Node) |
+| E2E-21 | `metas.spec.js`: ternário de ramos idênticos removido; asserção de round-trip do badge removida (o valor já é verificado antes). | `node --check` OK | CORRIGIDO (validação em navegador NOT RUN) |
+| E2E-05 | `receivables.spec.js`: usa `d.fields.desc`, `createdId = saved.path`, `receivableAmount({id, ...fields})`, `received.fields` e cleanup pelo path completo. | `node --check` OK | CORRIGIDO ESTATICAMENTE; execução Playwright NOT RUN |
+
+Cenários cobertos pelo novo teste do oráculo (convencionais e não convencionais): resumo do ledger; patrimônio somando bancos + caixinhas + investimentos; contagem por tipo; tipo desconhecido e valor negativo; listas vazias/ausentes; ordenação data desc + id desc; saldo bancário negativo; patrimônio negativo.
+
+Pendências da frente E2E ainda abertas: E2E-01/02/03/06/07/08/09/10/11/12/13..24 (ver §§13–16 para a solução estudada de cada uma).
+
 ---
 
 ## Regras gerais de uso deste modelo

@@ -38,3 +38,47 @@ test('entradas por tipo conta as movimentações', () => {
   assert.deepEqual(entradasPorTipo(entries), { inflow: 1, outflow: 1, total: 2 });
   assert.deepEqual(entradasPorTipo([]), { inflow: 0, outflow: 0, total: 0 });
 });
+
+/* Cenários não convencionais / de borda. */
+test('entradas com tipo desconhecido e valores negativos não são descartadas', () => {
+  const estranhas = [
+    { id: 'x1', type: 'transfer', amount: 30, desc: 'entre contas', date: '2026-12-03' },
+    { id: 'x2', type: 'out', amount: -10, desc: 'estorno', date: '2026-12-04' },
+  ];
+  const summary = ledgerDashboardSummary(estranhas);
+  assert.equal(summary.count, 2);
+  /* tipo desconhecido conta como saída no líquido do oráculo atual; o valor negativo reduz a saída */
+  assert.equal(summary.inflow, 0);
+  assert.equal(summary.outflow, -10);
+  assert.equal(summary.net, 10);
+  assert.deepEqual(entradasPorTipo(estranhas), { inflow: 0, outflow: 1, total: 2 });
+  assert.equal(entradasPorTipo(estranhas).inflow, 0, 'tipo desconhecido não vira entrada');
+});
+
+test('listas vazias e ausentes produzem resumo neutro', () => {
+  assert.deepEqual(entradasPorTipo(), { inflow: 0, outflow: 0, total: 0 });
+  const vazio = ledgerDashboardSummary();
+  assert.equal(vazio.count, 0);
+  assert.deepEqual(vazio.rows, []);
+  assert.equal(patrimonioComMovimentacao(), 0);
+});
+
+test('ordem das linhas é data desc e id desc em empate', () => {
+  const rows = ledgerDashboardSummary([
+    { id: 'a', type: 'in', amount: 1, desc: 'a', date: '2026-12-01' },
+    { id: 'b', type: 'in', amount: 2, desc: 'b', date: '2026-12-01' },
+    { id: 'c', type: 'in', amount: 3, desc: 'c', date: '2026-12-05' },
+  ]).rows;
+  assert.deepEqual(rows.map((r) => r.desc), ['c', 'b', 'a']);
+  assert.equal(rows[1].amount, 2);
+});
+
+test('patrimônio aceita saldo bancário negativo', () => {
+  const total = patrimonioComMovimentacao({
+    banks: [{ id: 'b1', initial: 0 }],
+    entries: [{ type: 'out', amount: 20, bank: 'b1' }],
+    pockets: [],
+    investments: [],
+  });
+  assert.equal(total, -20);
+});

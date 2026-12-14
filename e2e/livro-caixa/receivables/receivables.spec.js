@@ -70,11 +70,12 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
 
       rest = await signIn(creds.email, creds.password);
       let docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
-      const saved = docs.find((d) => d.desc === desc);
+      const saved = docs.find((d) => d.fields.desc === desc);
       expect(saved, 'recebível persistido no Firestore').toBeTruthy();
-      createdId = saved.id;
-      expect(receivableAmount(saved)).toBe(amount);
-      expect(receivableIsPending(saved)).toBe(true);
+      createdId = saved.path;
+      const savedData = { id: saved.path.split('/').pop(), ...saved.fields };
+      expect(receivableAmount(savedData)).toBe(amount);
+      expect(receivableIsPending(savedData)).toBe(true);
 
       /* AVR-02: após reload na própria aba, a lista deve ser renderizada
          pela sincronização, sem precisar trocar de aba manualmente. */
@@ -90,15 +91,14 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
         .toContainText('Recebido', { timeout: 30_000 });
 
       docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
-      const received = docs.find((d) => d.id === createdId);
+      const received = docs.find((d) => d.path === createdId);
       expect(received).toBeTruthy();
-      expect(receivableIsReceived(received)).toBe(true);
+      expect(receivableIsReceived(received.fields)).toBe(true);
 
       expect(watchAtual.pageErrors(), 'erros não tratados na página').toHaveLength(0);
     } finally {
       if (createdId && rest) {
-        await deleteDoc(rest.uid, rest.idToken, rest.projectId, `livrocaixa/${rest.uid}/receivables/${createdId}`)
-          .catch(() => {});
+        await deleteDoc(rest.uid, rest.idToken, rest.projectId, createdId).catch(() => {});
       }
     }
   });
