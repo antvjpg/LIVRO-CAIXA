@@ -49,7 +49,7 @@ worker/test/               testes do Worker (node:test)
                                 chromium → suítes → relatório → limpeza → artefatos
 ```
 
-Princípios: oracles nunca importam código do app (coincidência = evidência, não cópia);
+Princípios: oracles nunca importam código do app (coincidência = evidência, não cópia) — exceção declarada (E2E-08): alguns `*.test.mjs` sob `oracles/` são testes de domínio e importam módulos reais de `js/domain`/`js/data`, não contando como oráculo independente;
 nenhum segredo no Git nem em artefato; bloqueio aparece como `BLOCKED`, nunca some;
 **a conta é da run e só a run pode excluí-la**.
 
@@ -147,7 +147,7 @@ processos filhos (o wrapper nunca escreve em `GITHUB_ENV`).
   uid devolvido pela autenticação da própria conta QA.
 - **Sessão por suíte (descoberto na primeira execução no Actions):** o
   Firebase 10 (compat) persiste a sessão em **IndexedDB** (`firebaseLocalStorageDb`),
-  e o `storageState` do Playwright exporta **apenas cookies + localStorage** —
+  e o `storageState` do Playwright é gravado com `indexedDB: true` (pode conter tokens do Firebase Auth em `e2e/.state/qa-session.json`, 0600 e gitignored; nunca é artefato coletável) —
   o arquivo gravado pelo `setup` não contém a sessão. Por isso cada suíte que
   depende da sessão chama `ensureUiSession()`, que refaz o **login real** na
   própria página. Para a senha nunca virar artefato, o **trace é pausado

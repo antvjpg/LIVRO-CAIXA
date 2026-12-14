@@ -72,3 +72,12 @@ test('C05/C10 never returns rejected content', () => {
   assert.equal(result.value, null);
   assert.equal(JSON.stringify(result).includes(canary), false);
 });
+
+
+test('E2E-24: estado operacional e sessão QA nunca são artefatos coletáveis', () => {
+  for (const name of ['qa-session.json', 'qa-summary.json', '.state/qa-session.json', 'e2e/.state/qa-summary.json']) {
+    assert.equal(isCollectableArtifact({ name, contentType: 'application/json' }), false, name);
+  }
+  assert.equal(isCollectableArtifact({ name: 'qa-session-report.json', contentType: 'application/json' }), true);
+  assert.equal(isCollectableArtifact({ name: 'axe-summary.json', contentType: 'application/json' }), true);
+});

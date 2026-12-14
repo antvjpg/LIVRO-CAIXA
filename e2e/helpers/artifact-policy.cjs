@@ -13,6 +13,8 @@ const { POLICY_VERSION } = require('./policy-vocabulary.cjs');
 const COLLECTABLE_MEDIA_TYPES = Object.freeze(['application/json']);
 const DENIED_MEDIA_PATTERN = /^(?:image|video|audio|font)\/|html|xml|zip|gzip|octet-stream|trace|har|multipart/i;
 const DENIED_NAME_PATTERN = /\.(?:png|jpe?g|webp|gif|bmp|svg|webm|mp4|mov|zip|gz|tar|trace|har|html?|mht|mhtml)$/i;
+/* Estado operacional e sessão QA (storageState com tokens) nunca são artefato coletável. */
+const DENIED_STATE_NAME_PATTERN = /(?:^|\/)(?:\.state|qa-session|qa-summary)(?:\/|\.|$)/i;
 const ARTIFACT_CONTEXT = Object.freeze({ capability: 'collectAccessibility', purpose: 'report', destination: 'local-private' });
 const ARTIFACT_SANITIZE_POLICY = Object.freeze({ capability: 'collectAccessibility', purpose: 'report', destination: 'local-private', policyVersion: POLICY_VERSION });
 
@@ -26,6 +28,7 @@ function isCollectableArtifact(artifact) {
   const name = String(artifact.name || artifact.path || '');
   if (DENIED_MEDIA_PATTERN.test(mediaType)) return false;
   if (DENIED_NAME_PATTERN.test(name)) return false;
+  if (DENIED_STATE_NAME_PATTERN.test(name)) return false;
   if (mediaType === 'application/json' || mediaType.endsWith('+json')) return true;
   return COLLECTABLE_MEDIA_TYPES.includes(mediaType);
 }
@@ -91,6 +94,7 @@ module.exports = {
   COLLECTABLE_MEDIA_TYPES,
   DENIED_MEDIA_PATTERN,
   DENIED_NAME_PATTERN,
+  DENIED_STATE_NAME_PATTERN,
   ARTIFACT_CONTEXT,
   normalizeMediaType,
   isCollectableArtifact,

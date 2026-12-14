@@ -843,6 +843,16 @@ As duas specs de integração foram reescritas para executar os oráculos indepe
 
 As expectativas foram conferidas executando os próprios oráculos em Node (saídas observadas: `invoiceState` 300,5/50/250,5; `calculateLimit` 1000/551/449/0; pagamento de 100 válido com restante 250,5→150,5; 999, 0 e cartão inexistente inválidos). `node --check` OK nas duas specs. Execução Playwright: `NOT RUN` no Termux; as specs seguem sem projeto dedicado no gate.
 
+
+## 24. Execução das correções do E2E padrão (Livro-Caixa) — lote 7 (parcial)
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-24 | `helpers/artifact-policy.cjs` ganhou `DENIED_STATE_NAME_PATTERN` (`.state/`, `qa-session`, `qa-summary`) aplicada em `isCollectableArtifact`; `e2e/README.md:150` agora declara que o storageState é gravado com `indexedDB: true` e pode conter tokens Firebase. Teste novo cobre nomes negados (convencionais e aninhados) e nomes legítimos aceitos. | `artifact-policy.test.cjs` 10/10 | CORRIGIDO |
+| E2E-08 | `e2e/README.md:52`: a regra "oracles nunca importam código do app" agora declara a exceção dos `*.test.mjs` de domínio, que não contam como oráculo independente. | Inspeção do texto | CORRIGIDO (documental) |
+
+Restantes do lote 7: E2E-10 (consolidação dos oráculos de cartão), E2E-07 (renomear testes placebo) e E2E-20 (rótulo do cancelamento físico).
+
 ---
 
 ## Regras gerais de uso deste modelo
