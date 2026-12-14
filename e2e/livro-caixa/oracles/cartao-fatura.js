@@ -5,9 +5,7 @@
    retornando tudo o que é necessário para a UI e validações.
    Dados esperados em localStorage: cards, purchases, invoiceLaunches. */
 
-function round2(value) {
-  return Math.round((Number(value) || 0) * 100) / 100;
-}
+const { round2 } = require('./money');
 
 /* --- Estado da Fatura --- */
 

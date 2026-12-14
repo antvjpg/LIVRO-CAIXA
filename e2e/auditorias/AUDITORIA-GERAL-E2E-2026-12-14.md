@@ -803,6 +803,16 @@ Pendências da frente E2E ainda abertas: E2E-01/02/03/06/07/08/09/10/11/12/13..2
 
 Pendências da frente E2E: E2E-02/03(resto)/06/07/08/09/10/11/12/13..24.
 
+
+## 20. Execução das correções do E2E padrão (Livro-Caixa) — lote 3
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-09 / E2E-10 | `oracles/card.js` e `oracles/cartao-fatura.js` passaram a importar `round2` de `oracles/money.js` (uma única semântica de arredondamento, com `Number.EPSILON`). A consolidação dos dois oráculos de cartão em um só permanece pendente. | Suíte de oráculos 157/157 | PARCIAL |
+| E2E-22 | `smoke/a11y-runtime.spec.js`: comentário e título alinhados à asserção real (o teste reprova violação de QUALQUER impacto, não só críticas/sérias). A espera fixa de 400 ms segue pendente. | `node --check` | CORRIGIDO (texto); espera pendente |
+
+Pendências da frente E2E: E2E-02, 03 (resto), 06, 07, 08, 10 (consolidação), 11, 12, 13..21, 23, 24.
+
 ---
 
 ## Regras gerais de uso deste modelo

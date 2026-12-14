@@ -2,9 +2,7 @@
 
 /* Funções auxiliares reutilizáveis pelo oráculo (mirroring engine logic) */
 
-function round2(value) {
-  return Math.round((Number(value) || 0) * 100) / 100;
-}
+const { round2 } = require('./money');
 
 /* total, used, available — a partir de dados de card + purchases + invoiceLaunches + periodKey */
 function calculateLimit(card, purchases, cards, invoiceLaunches, referencePeriod) {

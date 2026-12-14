@@ -4,7 +4,7 @@
  * Secrets; a conta é excluída no teardown) e o axe-core já declarado. A saída
  * é minimizada dentro do navegador: só id de regra, impacto e contagem saem
  * da página. Sem violações não é aprovação; o teste barra regressões
- * críticas/sérias nas abas varridas. */
+ * de qualquer impacto nas abas varridas. */
 'use strict';
 
 const { test, expect } = require('@playwright/test');
@@ -17,7 +17,7 @@ const AXE_PATH = require.resolve('axe-core/axe.min.js');
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
 
-test('B7: abas autenticadas sem violações críticas/sérias de axe', async ({ page }, testInfo) => {
+test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
