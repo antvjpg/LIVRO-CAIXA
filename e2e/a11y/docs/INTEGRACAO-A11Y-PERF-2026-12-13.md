@@ -121,3 +121,8 @@ node e2e/a11y/perf/tools/perf-run.cjs --reduced-motion reduce
 - **A11Y:** VALIDADO COM RESSALVAS (conformidade cruzada adicionada; nenhuma reabertura de B6/C14/C15/C16).
 - **PERF:** PARCIAL (contrato, adapter, testes e CI fortalecidos; lifecycle não integrado, sem runtime em CI, sem policy própria).
 - **Integração A11Y × PERF:** PARCIAL / PENDENTE DE ACEITE HUMANO (invariantes comuns testadas com baixo acoplamento; sem fusão de contratos).
+
+
+## Validação estrutural P05 (13/12/2026)
+
+O hardening anterior do lifecycle PERF foi complementado com validação estrutural centralizada: `history` precisa ser cadeia coerente a partir de `received`, terminar no estado atual, conter somente transições permitidas e entradas completas; `cancellation` precisa ser `null` ou metadados booleanos coerentes. Entradas malformadas, getters hostis e propriedades herdadas produzem `LifecycleError(invalid_lifecycle)` em vez de erros nativos. A integração ao Core permanece pendente de decisão humana; nenhum contrato público do Core foi alterado.

@@ -88,3 +88,8 @@ Runtime real de navegador: **NOT RUN** neste Alpha (nenhum adapter CDP).
 2. Workflow de CI isolado (sintaxe + testes de contrato).
 3. Registro da policy de performance, se aprovado.
 4. Integração opcional no relatório do C.O.D.E.
+
+
+## Validação estrutural do lifecycle (P05, 13/12/2026)
+
+`assertLifecycle` valida o objeto completo antes de qualquer leitura de `history`/`cancellation`: estado próprio conhecido, histórico como cadeia coerente a partir de `received`, entradas com `from`/`to`/`reason`, transições permitidas pela tabela e término no estado atual; `cancellation` só `null` ou objeto com booleanos consistentes e `interruption` (`null` quando pendente, `NOT VERIFIED` quando confirmada). Getters/Proxy hostis e propriedades herdadas são recusados como `invalid_lifecycle`. O módulo continua isolado do Core.
