@@ -8,15 +8,37 @@ set -e
 CHROMIUM="chromium-browser"
 DEBUG_PORT=9223
 HTTP_PORT=8081
-PROFILE_DIR="/data/data/com.termux/files/usr/tmp/opencode/chromium-profile-smoke"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+# Perfil temporário por execução: nada de estado residual entre runs.
+PROFILE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/chromium-profile-smoke.XXXXXX")"
+SERVER_PID=""
+CHROMIUM_PID=""
 
-mkdir -p "$PROFILE_DIR"
+cleanup() {
+  [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true
+  [ -n "$CHROMIUM_PID" ] && kill "$CHROMIUM_PID" 2>/dev/null || true
+  # O headless deixa filhos (zygote/network/crashpad) que sobrevivem ao pai;
+  # mata apenas os processos deste perfil (escopo, não pkill amplo) e espera.
+  if command -v pkill >/dev/null 2>&1 && [ -n "$PROFILE_DIR" ]; then
+    pkill -f -- "--user-data-dir=${PROFILE_DIR}/?" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      pgrep -f -- "--user-data-dir=${PROFILE_DIR}/?" >/dev/null 2>&1 || break
+      sleep 0.25
+    done
+  fi
+  rm -rf "$PROFILE_DIR" 2>/dev/null || true
+}
+trap cleanup EXIT
 
-# Limpar processos anteriores
-pkill -f "chromium-browser.*$DEBUG_PORT" 2>/dev/null || true
-pkill -f "node.*http-server.*$HTTP_PORT" 2>/dev/null || true
-sleep 1
+# Sem pkill amplo: se as portas estiverem ocupadas, falha explícita e visível.
+if curl -s -o /dev/null "http://127.0.0.1:${HTTP_PORT}/" 2>/dev/null; then
+  echo "[smoke] porta HTTP ${HTTP_PORT} já em uso; encerre o processo anterior." >&2
+  exit 2
+fi
+if curl -s "http://127.0.0.1:${DEBUG_PORT}/json/version" 2>/dev/null | grep -q .; then
+  echo "[smoke] porta CDP ${DEBUG_PORT} já em uso; encerre o processo anterior." >&2
+  exit 2
+fi
 
 # Iniciar servidor HTTP em background (dentro deste script)
 node -e "
@@ -37,12 +59,15 @@ server.listen(${HTTP_PORT}, '127.0.0.1', () => {});
 SERVER_PID=$!
 
 # Aguardar servidor
+SERVER_OK=0
 for i in $(seq 1 20); do
   if curl -s -o /dev/null "http://127.0.0.1:${HTTP_PORT}/index.html" 2>/dev/null; then
+    SERVER_OK=1
     break
   fi
   sleep 0.5
 done
+[ "$SERVER_OK" = 1 ] || { echo "[smoke] servidor HTTP não respondeu em ${HTTP_PORT}." >&2; exit 3; }
 
 # Iniciar Chromium em background
 $CHROMIUM --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage \
@@ -54,78 +79,55 @@ $CHROMIUM --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage \
 CHROMIUM_PID=$!
 
 # Aguardar CDP
+CDP_OK=0
 for i in $(seq 1 60); do
   if curl -s "http://127.0.0.1:${DEBUG_PORT}/json/list" 2>/dev/null | grep -q "index.html"; then
+    CDP_OK=1
     break
   fi
   sleep 0.5
 done
+[ "$CDP_OK" = 1 ] || { echo "[smoke] CDP não respondeu em ${DEBUG_PORT}." >&2; exit 4; }
 
 # Rodar teste CDP via Node.js
-node -e "
-const http = require('http');
+# `|| RESULTADO=$?` captura o exit code antes de um eventual abort do set -e;
+# a limpeza fica a cargo do trap.
+RESULTADO=0
+NODE_PATH="$ROOT/node_modules" node -e "
+const CDP = require('chrome-remote-interface');
 const DEBUG_PORT = ${DEBUG_PORT};
 
-function cdpRequest(method, path, body = null) {
-  return new Promise((resolve, reject) => {
-    const opts = { hostname: '127.0.0.1', port: DEBUG_PORT, path, method,
-      headers: body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(typeof body === 'string' ? body : JSON.stringify(body)) } : {} };
-    const req = http.request(opts, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => { try { resolve(JSON.parse(data)); } catch (e) { resolve(data); } });
-    });
-    req.on('error', reject);
-    if (body) req.write(typeof body === 'string' ? body : JSON.stringify(body));
-    req.end();
-  });
-}
-
-async function cdpListTargets() { return cdpRequest('GET', '/json/list'); }
-async function cdpSend(sessionId, method, params = {}) {
-  return cdpRequest('POST', '/session/' + sessionId, { id: 1, method, params });
-}
-async function evalInPage(sessionId, expression) {
-  const res = await cdpSend(sessionId, 'Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (res.result && res.result.exceptionDetails) throw new Error(res.result.exceptionDetails.exception?.text || 'erro');
-  return res.result && res.result.value !== undefined ? res.result.value : res.result;
+async function evalInPage(Runtime, expression) {
+  const { result, exceptionDetails } = await Runtime.evaluate({ expression, returnByValue: true, awaitPromise: true });
+  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text || 'erro');
+  return result.value;
 }
 
 (async () => {
-  const targets = await cdpListTargets();
-  const target = targets.find(t => t.type === 'page' && t.url.includes('index.html'));
-  if (!target) { console.log('❌ Nenhum alvo CDP encontrado'); process.exit(1); }
-  const sessionId = target.id;
-  await cdpSend(sessionId, 'Runtime.enable');
+  const client = await CDP({ port: DEBUG_PORT });
+  const { Runtime } = client;
+  await Runtime.enable();
   await new Promise(r => setTimeout(r, 6000));
 
+  // Lista alinhada às APIs existentes hoje: js/domain/simple-log.js e
+  // js/domain/audit-trail.js. Não verifica o estado "oculto" do authOverlay:
+  // sem sessão no perfil temporário o overlay fica visível por projeto, então
+  // apenas a consistência entre overlay e sessão é verificada.
   const checks = [
-    ['origem carregada', () => evalInPage(sessionId, '!!window.location.origin')],
-    ['authOverlay oculto', () => evalInPage(sessionId, 'document.getElementById(\"authOverlay\")?.classList.contains(\"hidden\") === true')],
-    ['logInfo exposto', () => evalInPage(sessionId, 'typeof window.logInfo === \"function\"')],
-    ['logWarn exposto', () => evalInPage(sessionId, 'typeof window.logWarn === \"function\"')],
-    ['logSyncError exposto', () => evalInPage(sessionId, 'typeof window.logSyncError === \"function\"')],
-    ['recordLogEvent exposto', () => evalInPage(sessionId, 'typeof window.recordLogEvent === \"function\"')],
-    ['exportDiagnosticLog exposto', () => evalInPage(sessionId, 'typeof window.exportDiagnosticLog === \"function\"')],
-    ['recordAuditEvent exposto', () => evalInPage(sessionId, 'typeof window.recordAuditEvent === \"function\"')],
-    ['getAuditTrailPage exposto', () => evalInPage(sessionId, 'typeof window.getAuditTrailPage === \"function\"')],
-    ['btnOpenDrawer presente', () => evalInPage(sessionId, '!!document.getElementById(\"btnOpenDrawer\")')],
-    ['panelDiagnostico presente', () => evalInPage(sessionId, '!!document.getElementById(\"panelDiagnostico\")')],
-    ['btnToggleLogFiltros presente', () => evalInPage(sessionId, '!!document.getElementById(\"btnToggleLogFiltros\")')],
-    ['btnCopyDiagnostico presente', () => evalInPage(sessionId, '!!document.getElementById(\"btnCopyDiagnostico\")')],
-    ['btnExportDiagnostico presente', () => evalInPage(sessionId, '!!document.getElementById(\"btnExportDiagnostico\")')],
-    ['btnClearDiagnostico presente', () => evalInPage(sessionId, '!!document.getElementById(\"btnClearDiagnostico\")')],
-    ['logFilterType presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterType\")')],
-    ['logFilterAction presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterAction\")')],
-    ['logFilterModule presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterModule\")')],
-    ['logFilterStatus presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterStatus\")')],
-    ['logFilterSource presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterSource\")')],
-    ['logFilterText presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterText\")')],
-    ['logFilterCorrelation presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterCorrelation\")')],
-    ['logFilterStart presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterStart\")')],
-    ['logFilterEnd presente', () => evalInPage(sessionId, '!!document.getElementById(\"logFilterEnd\")')],
-    ['diagnosticoList presente', () => evalInPage(sessionId, '!!document.getElementById(\"diagnosticoList\")')],
-    ['logStats presente', () => evalInPage(sessionId, '!!document.getElementById(\"logStats\")')],
+    ['origem carregada', () => evalInPage(Runtime, '!!window.location.origin')],
+    ['authOverlay presente', () => evalInPage(Runtime, '!!document.getElementById(\"authOverlay\")')],
+    ['authOverlay consistente com sessão', () => evalInPage(Runtime, '(() => { const o = document.getElementById(\"authOverlay\"); if (!o) return false; const temSessao = window.currentUser != null; return o.classList.contains(\"hidden\") === temSessao; })()')],
+    ['autenticação resolvida', () => evalInPage(Runtime, 'window.authResolved === true')],
+    ['btnOpenDrawer presente', () => evalInPage(Runtime, '!!document.getElementById(\"btnOpenDrawer\")')],
+    ['simpleLog exposto com API', () => evalInPage(Runtime, '(() => { const s = window.simpleLog; return !!s && [\"adicionarEvento\",\"renderizar\",\"limpar\",\"copiar\",\"obterEventos\"].every(f => typeof s[f] === \"function\"); })()')],
+    ['logEvent exposto', () => evalInPage(Runtime, 'typeof window.logEvent === \"function\"')],
+    ['simpleLogRender exposto', () => evalInPage(Runtime, 'typeof window.simpleLogRender === \"function\"')],
+    ['simpleLogLimpar exposto', () => evalInPage(Runtime, 'typeof window.simpleLogLimpar === \"function\"')],
+    ['simpleLogCopiar exposto', () => evalInPage(Runtime, 'typeof window.simpleLogCopiar === \"function\"')],
+    ['beginLogOperation exposto', () => evalInPage(Runtime, 'typeof window.beginLogOperation === \"function\"')],
+    ['operationDuration exposto', () => evalInPage(Runtime, 'typeof window.operationDuration === \"function\"')],
+    ['recordAuditEvent exposto', () => evalInPage(Runtime, 'typeof window.recordAuditEvent === \"function\"')],
+    ['getAuditTrailPage exposto', () => evalInPage(Runtime, 'typeof window.getAuditTrailPage === \"function\"')],
   ];
 
   let failures = [];
@@ -141,9 +143,9 @@ async function evalInPage(sessionId, expression) {
     }
   }
 
-  await cdpSend(sessionId, 'Runtime.evaluate', { expression: 'window.__smokeErrors=[];const _e=console.error;console.error=function(...a){window.__smokeErrors.push(a.map(String).join(\" \"));_e.apply(console,a);}', returnByValue: true });
+  await Runtime.evaluate({ expression: 'window.__smokeErrors=[];const _e=console.error;console.error=function(...a){window.__smokeErrors.push(a.map(String).join(\" \"));_e.apply(console,a);}', returnByValue: true });
   await new Promise(r => setTimeout(r, 2000));
-  const erros = await evalInPage(sessionId, 'window.__smokeErrors||[]');
+  const erros = await evalInPage(Runtime, 'window.__smokeErrors||[]');
   if (Array.isArray(erros) && erros.length > 0) failures.push(erros.length + ' erros no console: ' + JSON.stringify(erros.slice(0,5)));
   else console.log('  ✅ sem erros no console');
 
@@ -159,14 +161,7 @@ async function evalInPage(sessionId, expression) {
     process.exit(1);
   }
 })();
-"
+" || RESULTADO=$?
 
-RESULTADO=$?
-
-# Limpar processos
-kill $SERVER_PID 2>/dev/null || true
-kill $CHROMIUM_PID 2>/dev/null || true
-pkill -f "chromium-browser.*$DEBUG_PORT" 2>/dev/null || true
-pkill -f "node.*http-server.*$HTTP_PORT" 2>/dev/null || true
-
+# O trap cleanup cuida de servidor, Chromium e perfil temporário.
 exit $RESULTADO

@@ -27,7 +27,10 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   const resumos = {};
   for (const aba of ABAS) {
     await app.openTab(page, aba);
-    await page.waitForTimeout(400);
+    /* switchTab marca body.tab-changing por ~240 ms durante a transição;
+       esperar a transição terminar (e dois frames) substitui a espera fixa. */
+    await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     /* Minimização dentro do navegador: nenhum HTML, texto de nó ou seletor
        atravessa para o processo Node ou para o artefato. */
     resumos[aba] = await page.evaluate(async () => {

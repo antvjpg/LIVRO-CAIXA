@@ -272,6 +272,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
 
     /* validação rejeita (toast de erro) e o app fecha o popover;
        o requisito é não duplicar: exatamente uma sub com aquele nome */
+    await expect(page.locator('#toast-container')).toContainText('já existe nesta categoria', { timeout: 5_000 });
     await expect(page.locator('#subcat-popover')).toBeHidden({ timeout: 5_000 });
     await expect(subLabel(page, catName, subName)).toHaveCount(1);
   });
