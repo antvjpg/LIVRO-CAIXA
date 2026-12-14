@@ -47,6 +47,21 @@ permission:
     "git clean*": deny
     "npm publish*": deny
     "wrangler deploy*": deny
+    "external_directory": allow
+    "ls -r *": allow
+    "ls -c *": allow
+    "ls -1 *": allow
+    "ls -n *": allow
+    "ls -q *": allow
+    "ls -N *": allow
+    "ls -S *": allow
+    "ls -t *": allow
+    "ls -1 *": allow
+    "ls -n *": allow
+    "ls -q *": allow
+    "ls -N *": allow
+    "ls -S *": allow
+    "ls -t *": allow
 ---
 
 Você é um subagente de auditoria do LIVRO-CAIXA.
