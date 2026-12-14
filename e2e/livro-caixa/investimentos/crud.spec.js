@@ -192,7 +192,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await page.click(selector);
   }
 
-  async function waitDialog(dialogs, texto) {
+  async function waitDialog(page, dialogs, texto) {
     await expect
       .poll(() => dialogs.map((d) => d.message).join(' | '), {
         timeout: 15_000,
@@ -383,11 +383,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await openNewAsset(page);
     await page.fill('#iNome', '');
     await clickGuarded(page, '#iSalvar');
-    await waitDialog(dialogs, 'Informe o nome do ativo.');
+    await waitDialog(page, dialogs, 'Informe o nome do ativo.');
     await page.fill('#iNome', NAME_ST);
     await page.fill('#iUnidades', '-1');
     await clickGuarded(page, '#iSalvar');
-    await waitDialog(dialogs, 'O saldo inicial não pode ser negativo.');
+    await waitDialog(page, dialogs, 'O saldo inicial não pode ser negativo.');
     await page.click('#panelInvest .modal-close');
 
     // cria os 4 ativos
@@ -455,17 +455,17 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await openMovement(page, NAME_ST, 'aporte');
     await page.fill('#imQuantidade', '');
     await clickGuarded(page, '#imSalvar');
-    await waitDialog(dialogs, 'Informe uma quantidade válida.');
+    await waitDialog(page, dialogs, 'Informe uma quantidade válida.');
     await page.fill('#imQuantidade', '10');
     await page.fill('#imCotacao', '');
     await clickGuarded(page, '#imSalvar');
-    await waitDialog(dialogs, 'Informe uma cotação válida ou use o botão de cotação para buscá-la.');
+    await waitDialog(page, dialogs, 'Informe uma cotação válida ou use o botão de cotação para buscá-la.');
     // resgate > saldo
     await page.click('#imResgate');
     await page.fill('#imQuantidade', '100');
     await fillMoney(page, '#imCotacao', PRICE_ST);
     await clickGuarded(page, '#imSalvar');
-    await waitDialog(dialogs, 'O resgate não pode ser maior que o saldo disponível');
+    await waitDialog(page, dialogs, 'O resgate não pode ser maior que o saldo disponível');
     await page.click('#panelInvestMovement .modal-close');
 
     // --- crypto movimentações ---
@@ -552,7 +552,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
     // excluir RF resgate → value 1000+300+50=1350
     await deleteYieldByKind(page, NAME_RF, 'Resgate');
-    await waitDialog(dialogs, 'Deseja excluir este registro de movimentação? O saldo será ajustado automaticamente.');
+    await waitDialog(page, dialogs, 'Deseja excluir este registro de movimentação? O saldo será ajustado automaticamente.');
     await expect.poll(async () => cardValue(page, NAME_RF), { timeout: 10_000 }).toBeCloseTo(1350, 2);
     const rfHist2 = await openHistory(page, NAME_RF);
     await expect(rfHist2.locator('.yield-row')).toHaveCount(2);
@@ -596,7 +596,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await openMovement(page, NAME_BTC, 'aporte');
     await saveCryptoMovement(page, { units: 50000, price: PRICE_BTC });
     await card(page, NAME_BTC).locator('button[aria-label="Excluir"]').click();
-    await waitDialog(dialogs, 'Deseja excluir este registro de investimento?');
+    await waitDialog(page, dialogs, 'Deseja excluir este registro de investimento?');
     await expect(card(page, NAME_BTC), 'card BTC excluído').toHaveCount(0, { timeout: 20_000 });
 
     // yieldsLog limpo: nenhum yield órfão (targetId sem investimento correspondente).
