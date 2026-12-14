@@ -47,6 +47,9 @@
 Informadas pelo executor (suítes locais):
 - A11Y 310/310; PERF 101/101; retenção 47/47 (34 + 13); segurança serial 95/95; sintaxe OK (31 arquivos .js).
 
+Reexecução local em 14/12/2026 (HEAD `d572b42e`, conteúdo de `e2e/a11y` inalterado):
+- A11Y 312/312; PERF 123/123; retenção 77/77 (`retention` 34 + `retention-async` 30 + `retention-github` 13).
+
 Confirmadas nos logs da CI `49161577061` (SHA `af0cb78f`, SUCCESS):
 - A11Y 310/310; PERF 101/101; helpers/relatórios 94/94; Runtime A11Y (axe + Chromium) executado com sucesso.
 - Retenção e segurança serial NÃO fazem parte desse workflow: não são contagens confirmadas pela CI.

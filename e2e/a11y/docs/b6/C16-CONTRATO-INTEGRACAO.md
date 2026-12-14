@@ -43,7 +43,7 @@
 - Gate negado → entrada permanece `active`.
 - Falha de limpeza → não vira aprovação.
 
-Referência já implementada: `e2e/a11y/tests/authorization-ledger.test.cjs` (10 casos). Um consumidor futuro deve rodar o equivalente no seu fluxo real.
+Referência já implementada: `e2e/a11y/tests/authorization-ledger.test.cjs` executa 11 testes em 14/12/2026: 9 dedicados a C16 (ciclo de autorização, replay, uso concorrente, revogação/incidente, expiração revalidada, digest, integração com o gate, contexto do gate, revogação por incidente), 1 de C14 (exceção aprovada não concede nada no ledger) e 1 de F07 (autoridade do ator na revogação). A contagem anterior "10 casos" era do estado anterior à inclusão do teste de autoridade de revogação. Um consumidor futuro deve rodar o equivalente no seu fluxo real.
 
 ## 5. Limites
 

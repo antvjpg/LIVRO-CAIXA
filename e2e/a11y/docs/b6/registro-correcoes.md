@@ -762,3 +762,37 @@ Continuando isolado do Core (decisão de 13/12/2026), `e2e/a11y/perf/core/lifecy
 - **P11:** recoleta real no HEAD `d7e24806` com Chromium local: no-preference `perf-2026-12-14T00-24-13-436Z.json` sha256 `72183807…b5e1c8`, reduce `perf-2026-12-14T00-24-23-905Z.json` sha256 `2114721f…199f47`; 56→32 registros, 10 identidades, 5 nas duas condições, 5 só em no-preference, 0 só sob reduce. As candidatas de produto permanecem decisão humana e nenhum CSS foi alterado.
 - **P05:** lifecycle interno endurecido em commit anterior (`d7e24806`, CI 49178506194); integração ao Core preservada como decisão humana.
 - **Validações locais executadas:** A11Y 312/312; PERF 109/109; retenção 47/47; segurança serial 95/95; sintaxe OK. CI do SHA final: commit `2365a66ff24053f2e9913b1c8aa7f58735f17fce`, run `49185780043` success no SHA exato.
+
+
+## Auditoria consolidada C01–C16 (14/12/2026)
+
+> Seção vigente. HEAD inicial `d572b42eb943d1190c23288367425551f9240fd1` (= remoto, tree limpo). Nenhum `PASS` contratual é declarado; estados usam a taxonomia oficial.
+
+| Critério | Estado | Evidência principal | Pendência |
+|---|---|---|---|
+| C01 | `PARCIAL` | `classification.test.cjs`, `request-contract.test.cjs` | prova universal de caminhos |
+| C02 | `PARCIAL` | `errors.test.cjs`, `core.test.cjs`, `record.test.cjs` | cobertura de todos os identificadores |
+| C03 | `PARCIAL` | `record.test.cjs`, `artifact-store.test.cjs` | persistência do manifesto no registro B5 |
+| C04 | `PARCIAL` | `sanitize-value.test.cjs`, `fuzz.test.cjs` | prova universal de formatos; fronteira F02 formalizada |
+| C05 | `PARCIAL` | `artifact-contract.test.cjs` (12/12), `record.test.cjs` | envelopes abertos por decisão (C10) |
+| C06 | `PARCIAL` | `console-watch.test.cjs`, `generate-report.test.cjs` | integração de runtime |
+| C07 | `PARCIAL` | `policy-vocabulary.cjs`, `publication-gate.cjs` | policy de performance não existe; F09 `VALIDATION_PENDING` |
+| C08 | `PARCIAL` | `evidence.test.cjs` | sem consumidor de produção |
+| C09 | `PARCIAL` | `session-state.test.cjs` | spec Firestore `NOT RUN` no Termux |
+| C10 | `PARCIAL` | `record.test.cjs`, `artifact-store.test.cjs`, `render-report.test.cjs` | envelope por capability não implementado (decisão) |
+| C11 | `PARCIAL` | `sanitize-value.test.cjs` | falsos negativos semânticos (F02) |
+| C12 | `PARCIAL` | `global-teardown.test.cjs`, `retention.test.cjs` | execução real de teardown |
+| C13 | `PARCIAL` | CI success no SHA (`49161577061`, `49163029246`, `49164977311`); último `C.O.D.E. E2E` `49206491902` | novo HEAD exige nova execução |
+| C14 | `PARCIAL` | `incident.test.cjs` (11/11), `c16-conformance.test.cjs` (9/9) | validação independente; Q12 decidida em 13/12/2026 |
+| C15 | `BLOCKED` / `EXTERNAL_DEPENDENCY` | retenção **77/77** (`retention` 34 + `retention-async` 30 + `retention-github` 13); `C15-OPERACAO-RETENCAO.md` | agendador e storage externos reais |
+| C16 | `PARCIAL` | `authorization-ledger.test.cjs` 11/11 (9 C16 + 1 C14 + 1 F07) | consumidor de produção |
+
+### Fatos verdes desta rodada (14/12/2026)
+
+- A11Y **312/312**; PERF **123/123**; retenção **77/77**; sintaxe OK. Segurança serial: **95/95** (última execução na sessão).
+- CIs verdes do branch por SHA: `49161577061` e `49163029246` (C.O.D.E. A11Y), `49164977311`, e `49206491902` (C.O.D.E. E2E em `0af62316`).
+- Documentação corrigida nesta rodada: `C16-CONTRATO-INTEGRACAO.md` (escopo dos 11 testes, sem troca cega do número) e a seção de contagens de `RASTREABILIDADE.md`.
+
+### Parecer de encerramento desta rodada
+
+Os critérios C01–C16 estão implementados no escopo documentado, com testes que os exercitam. Não há `PASS` contratual: todos permanecem `PARCIAL`, e C15 está `BLOCKED` por dependência externa, até revisão independente e aceite humano. As pendências que ainda impedem o encerramento são a revisão independente final, o aceite humano, a infraestrutura externa de C15 e as decisões humanas já registradas (P06 Alternativa A, integração do lifecycle, CSS de P11, policy PERF). Nenhuma delas é um defeito técnico novo desta rodada.
