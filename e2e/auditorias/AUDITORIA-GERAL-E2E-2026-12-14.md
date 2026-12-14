@@ -886,6 +886,24 @@ Decisões: E2E-18 remover só os órfãos; E2E-12 manter `NOT RUN` por agora; ga
 
 ---
 
+## 28. Triagem das falhas de CI da run `49364508624` (HEAD `72e48fbc`)
+
+Primeira execução real dos projetos recém-gateados. Resultado do job: `FAIL` (`PASS` nos demais; 3 testes falharam, cada um com retry também falho). Triagem a partir de `results.json` publicado no artefato `code-e2e-report-49364508624-1` e do código-fonte.
+
+| Falha | Causa-raiz | Correção | Validação local | Estado |
+|---|---|---|---|---|
+| `integracao/mov-dashboard.spec.js:43` — `patrimonioComMovimentacao` `toBeCloseTo(4524.75)` | A fixture de `entries` não tinha `bank`; `accountBalance` escopa por `e.bank === bankId` (`oracles/balance.js:11-20`), então nada era atribuído a `b1` → resultado `275.25`. | Cada entry recebeu `bank: 'b1'` e o comentário foi alinhado à regra real. | `node`: oráculo retorna `4524.75`; `ledgerDashboardSummary`/`entradasPorTipo` seguem iguais; `node --check` OK | CORRIGIDO |
+| `cartoes/cartoes.spec.js:51` (retry1 idem) | O locator `#cardsGrid` filtrado por `CODE_TEST_CARD_ORACLE` não casa nunca: o nome do cartão é renderizado no hero (`#cardHero`, `js/27-cards.js:608`), enquanto os boxes de `#cardsGrid` (`js/27-cards.js:807-885`) só mostram fatura/compra. Riscos adicionais: `criarCompra` sem escopo por `NOME`, fallback morto, clique em box oculto, `NOME` não único entre retries, período fixo `202601` e checagem de limite na grade que nunca rodava. | Asserção ancorada no hero; `NOME` único por execução (`Date.now()`); compra aberta por `window.openPurchaseModal()` + `selectOption('#purchaseCard', {label:NOME})`; período da fatura derivado da data atual; comparações oráculo × oráculo (a comparação UI × oráculo morta foi removida). | `node --check` OK; execução Playwright `NOT RUN` no Termux | CORRIGIDO (spec); execução pendente em CI |
+| `receivables/receivables.spec.js:96` (retry1 idem) | Corrida read-after-write: o texto "Recebido" vem do snapshot **otimista** do `onSnapshot` (`hasPendingWrites:true`, latency compensation) antes do ack do commit; a spec lia o Firestore REST em seguida. A guarda de buffer (`js/17-sync-persistence.js:62`) está inerte porque `resolved` nunca vira `true` no caminho de sucesso (só em `:54`/`:78`). | A spec passou a sondar o Firestore (`expect.poll`) até o status **durável** virar `recebido`, em vez de ler logo após o texto da UI. | `node --check` OK; execução Playwright `NOT RUN` no Termux | CORRIGIDO (spec); execução pendente em CI |
+
+Observações de confiabilidade (§60):
+- **Fato observado:** as três falhas acima, com o texto de erro e as linhas reproduzidos do `results.json`; `PASS` nas demais suítes (p.ex. `investimentos` 107-113).
+- **Interpretação:** as causas-raiz acima. Para `receivables`, a corrida otimista é a hipótese mais forte; "escrita falhou e a UI reverteu depois" (H4) e "diff não gravou por `lastSynced` já igual" (H3) não puderam ser separadas sem reprodução em CI → **não verificado**.
+- **Bug real do app (fora do escopo E2E, não corrigido aqui):** `resolved` nunca `true` em `js/17-sync-persistence.js:49-76`, tornando morta a guarda de buffer da linha 62. Correção exigiria regressão da sincronização; registrado como pendência.
+- **Não verificado:** nenhuma das três correções foi executada em navegador (Playwright indisponível no Termux/Android); a validação local limitou-se a `node --check`, execução dos oráculos em Node e `syntax-check.cjs`. A execução real depende de re-disparo do workflow `code-e2e.yml`.
+
+---
+
 ## Regras gerais de uso deste modelo
 
 Aplicadas conforme `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` e `AGENTS.md` §§53, 60 e 61: distinção entre fato observado, interpretação, hipótese e item não verificado; nenhum agente que implementou declara aprovação independente; `N/A` quando não aplicável.
@@ -896,4 +914,4 @@ Aplicadas conforme `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` e `AGENTS.md` §
 
 | Data | Auditoria | Commit-base | Veredito | Responsável |
 |---|---|---|---|---|
-| 14/12/2026 | Auditoria geral `e2e/` por domínios | `9b74d05c` (conteúdo); HEAD `c3933436` → `0af62316` | INCONCLUSIVA (com subvereditos); E2E em CI: FAIL em `c3933436`, PASS em `0af62316` | OpenCode + subagentes |
+| 14/12/2026 | Auditoria geral `e2e/` por domínios | `9b74d05c` (conteúdo); HEAD `c3933436` → `0af62316` → `72e48fbc` | INCONCLUSIVA (com subvereditos); E2E em CI: FAIL em `c3933436`, PASS em `0af62316`, FAIL em `72e48fbc` (run 49364508624; triagem no §28) | OpenCode + subagentes |

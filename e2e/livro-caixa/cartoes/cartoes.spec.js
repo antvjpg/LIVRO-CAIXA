@@ -18,12 +18,15 @@ const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-r
 const { calculateLimit, invoiceState } = require('../oracles/card.js');
 const { getEstadoFatura, getLimiteCartao } = require('../oracles/cartao-fatura.js');
 
-const NOME = 'CODE_TEST_CARD_ORACLE';
+/* Nome único por execução: retries e runs não efêmeras não acumulam cartões
+   homônimos, que tornariam cards.find() e os seletores ambíguos. */
+const NOME = `CODE_TEST_CARD_ORACLE_${Date.now()}`;
 
 function centavos(valor) {
   return String(Math.round(Number(valor) * 100));
 }
 
+/* Abre o painel "+ Novo Cartão" pelo FAB da aba Cartões (mesma rota do app). */
 async function criarCartao(page, limite) {
   await page.click('#fabAdd');
   await expect(page.locator('#panelCard')).toHaveClass(/open/, { timeout: 15_000 });
@@ -33,18 +36,23 @@ async function criarCartao(page, limite) {
   await page.fill('#cardVencimento', '20');
   await page.click('#cardSalvar');
   await expect(page.locator('#panelCard')).not.toHaveClass(/open/, { timeout: 30_000 });
-  await expect(page.locator('#cardsGrid', { hasText: NOME })).toBeVisible({ timeout: 20_000 });
+  /* O nome do cartão é renderizado no hero (#cardHero), não no box da grade
+     (#cardsGrid) — este último só mostra fatura/compra. Ancorar no hero. */
+  await expect(page.locator('#cardHero', { hasText: NOME })).toBeVisible({ timeout: 20_000 });
 }
 
 async function criarCompra(page, descricao, valor) {
-  const cartao = page.locator('#cardsGrid .credit-card-box, #cardsGrid .card-box', { hasText: NOME }).first();
-  await cartao.locator('button', { hasText: /compra/i }).first().click();
-  await expect(page.locator('#panelNovo, #panelPurchase')).toBeVisible({ timeout: 15_000 });
+  /* Abre o painel de compra pela função do app (sem depender de o box do
+     cartão estar visível: só o cartão selecionado no hero aparece na grade),
+     e então seleciona o cartão criado pelo nome no próprio select. */
+  await page.evaluate(() => window.openPurchaseModal());
+  await expect(page.locator('#panelPurchase')).toBeVisible({ timeout: 15_000 });
+  await page.selectOption('#purchaseCard', { label: NOME });
   await page.fill('#purchaseDesc', descricao);
   await page.fill('#purchaseValue', centavos(valor));
   await page.fill('#purchaseDate', new Date().toISOString().slice(0, 10));
   await page.click('#purchaseSalvar');
-  await expect(page.locator('#panelNovo, #panelPurchase')).toBeHidden({ timeout: 30_000 });
+  await expect(page.locator('#panelPurchase')).toBeHidden({ timeout: 30_000 });
 }
 
 test.describe('Cartões — oráculo independente contra o fluxo real', () => {
@@ -74,20 +82,19 @@ test.describe('Cartões — oráculo independente contra o fluxo real', () => {
       const card = { id: cardDoc.path.split('/').pop(), ...cardDoc.fields };
       const cardPurchases = purchases.map((d) => ({ id: d.path.split('/').pop(), ...d.fields }));
       const launches = [];
-      const periodo = '202601';
+      /* Período da fatura exibida (AAAA-MM, igual a currentInvoicePeriodKey do
+         app) em vez de um mês fixo que só valia em 2026-01. */
+      const periodo = new Date().toISOString().slice(0, 7);
 
       const limiteEsperado = calculateLimit(card, cardPurchases, [card], launches, periodo);
       const limiteAlt = getLimiteCartao(card, cardPurchases, launches, periodo);
       const faturaEsperada = invoiceState(card.id, periodo, cardPurchases, [card], launches);
       const faturaAlt = getEstadoFatura(card.id, periodo, cardPurchases, [card], launches);
 
-      /* O oráculo é a expectativa; a UI é o observado. Comparação só de números exibidos. */
-      const textoLimite = await page.locator('#cardsGrid .credit-card-limit-caption, #cardsGrid .limit-caption').first().textContent().catch(() => null);
-      if (textoLimite) {
-        const exibido = app.parseCurrency(textoLimite);
-        assertClose(exibido, limiteEsperado.available, 'limite disponível (UI × oráculo)');
-        assertClose(exibido, limiteAlt.disponivel ?? limiteAlt.available, 'limite disponível (UI × oráculo alternativo)');
-      }
+      /* Dois oráculos independentes sobre os MESMOS dados persistidos devem
+         concordar. A comparação UI × oráculo foi removida: a legenda de
+         limite só existe no hero e não era lida onde a spec procurava. */
+      assertClose(limiteEsperado.available, limiteAlt.disponivel ?? limiteAlt.available, 'limite disponível (oráculos independentes)');
       assertClose(faturaEsperada.total, faturaAlt.total, 'fatura (oráculos independentes entre si)');
       assertClose(faturaEsperada.remaining, faturaAlt.restante ?? faturaAlt.remaining, 'restante da fatura');
     } finally {

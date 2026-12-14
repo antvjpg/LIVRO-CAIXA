@@ -69,7 +69,7 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
       await expect(row).toContainText(formatBRL(amount));
 
       rest = await signIn(creds.email, creds.password);
-      let docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
+      const docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
       const saved = docs.find((d) => d.fields.desc === desc);
       expect(saved, 'recebível persistido no Firestore').toBeTruthy();
       createdId = saved.path;
@@ -90,10 +90,14 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
       await expect(page.locator('#receivablesList .receivable-item', { hasText: desc }))
         .toContainText('Recebido', { timeout: 30_000 });
 
-      docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
-      const received = docs.find((d) => d.path === createdId);
-      expect(received).toBeTruthy();
-      expect(receivableIsReceived(received.fields)).toBe(true);
+      /* O texto "Recebido" vem do snapshot otimista do onSnapshot (hasPendingWrites)
+         antes do ack do commit. Sondar o Firestore até o status DURÁVEL virar
+         'recebido' evita ler o backend enquanto a escrita ainda está em voo. */
+      await expect.poll(async () => {
+        const atual = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
+        const d = atual.find((x) => x.path === createdId);
+        return d ? receivableIsReceived(d.fields) : false;
+      }, { timeout: 20_000, message: 'recebível persistido como recebido no Firestore' }).toBe(true);
 
       expect(watchAtual.pageErrors(), 'erros não tratados na página').toHaveLength(0);
     } finally {

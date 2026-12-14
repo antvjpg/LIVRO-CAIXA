@@ -19,11 +19,15 @@ const {
 const { entriesByDescription } = require('../oracles/movement.js');
 
 test.describe('Phase 2 — Integração Movimentações → Dashboard', () => {
+  /* As entries pertencem ao banco b1: o oráculo escopa o saldo por
+     e.bank === conta.id (balance.js), então sem o vínculo nada seria
+     atribuído à conta e o patrimônio sairia só com inicial + caixinhas
+     + investimentos. */
   const entries = [
-    { id: 'e1', desc: 'Depósito inicial', type: 'in', amount: '1000.00', date: '2024-01-01' },
-    { id: 'e2', desc: 'Compra mercado', type: 'out', amount: '250.50', date: '2024-01-02' },
-    { id: 'e3', desc: 'Salário', type: 'in', amount: '5000.00', date: '2024-01-10' },
-    { id: 'e4', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15' },
+    { id: 'e1', desc: 'Depósito inicial', type: 'in', amount: '1000.00', date: '2024-01-01', bank: 'b1' },
+    { id: 'e2', desc: 'Compra mercado', type: 'out', amount: '250.50', date: '2024-01-02', bank: 'b1' },
+    { id: 'e3', desc: 'Salário', type: 'in', amount: '5000.00', date: '2024-01-10', bank: 'b1' },
+    { id: 'e4', desc: 'Aluguel', type: 'out', amount: '1500.00', date: '2024-01-15', bank: 'b1' },
   ];
 
   test('ledgerDashboardSummary: retorna count/inflow/outflow/net e rows', () => {
