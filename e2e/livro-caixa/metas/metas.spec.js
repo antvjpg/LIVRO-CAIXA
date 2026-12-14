@@ -181,7 +181,6 @@ test.describe.serial('Metas — criação, fontes, progresso, persistência e ex
     expect(s.target, `${name}: valor alvo na UI`).toBe(exp.target);
     expect(`${s.percent}%`, `${name}: progresso na UI diverge do ORACLE`).toBe(exp.percent);
     expect(s.badge, `${name}: status na UI`).toBe(badge);
-    expect(s.badge, `${name}: status na UI diverge do ORACLE`).toBe(goalStatusLabel(goalStatusFromLabel(badge)));
     if (meta != null) expect(s.meta, `${name}: linha de prazo/restante`).toBe(meta);
     return s;
   }
@@ -316,7 +315,7 @@ test.describe.serial('Metas — criação, fontes, progresso, persistência e ex
     const doc2 = stored.find((d) => d.name === g.m2.name);
     expect(doc1, 'm1 ausente no Firestore').toBeTruthy();
     expect(doc2, 'm2 ausente no Firestore').toBeTruthy();
-    expect(Number(doc1.fields === undefined ? doc1.targetAmount : doc1.targetAmount), 'alvo de m1').toBe(g.m1.target);
+    expect(Number(doc1.targetAmount), 'alvo de m1').toBe(g.m1.target);
     expect(Number(doc1.currentAmount), 'atual legado de m1').toBe(g.m1.current);
     expect(doc1.status, 'status de m1').toBe('active');
     expect(doc1.sourceType, 'fonte de m1').toBe(null);

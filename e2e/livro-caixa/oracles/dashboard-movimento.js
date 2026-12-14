@@ -5,7 +5,8 @@
    adequado para o painel dashboard do aplicativo.
    Dados esperados em localStorage: entries (lista de movimentações). */
 
-const { round2, accountBalance, banksBalance, patrimonio } = require('./balance');
+const { accountBalance, banksBalance, patrimonio } = require('./balance');
+const { round2 } = require('./money');
 const { ledgerSummary, expectedRows, entriesByDescription } = require('./movement');
 
 /* --- Resumo do Ledger de Movimentações --- */
@@ -30,8 +31,8 @@ function patrimonioComMovimentacao({ banks = [], entries = [], pockets = [], inv
     0
   );
   const investmentsTotal = investments.reduce((sum, i) => sum + Number(i.value ?? 0), 0);
-  const banks Total = banksBalance(banks, entries);
-  return round2(banks Total + pocketsTotal + investmentsTotal);
+  const banksTotal = banksBalance(banks, entries);
+  return round2(banksTotal + pocketsTotal + investmentsTotal);
 }
 
 /* --- Filtrar entradas por tipo para o Dashboard --- */
