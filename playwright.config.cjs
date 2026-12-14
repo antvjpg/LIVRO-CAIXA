@@ -114,6 +114,24 @@ module.exports = defineConfig({
       testMatch: /livro-caixa\/investimentos\/.*\.spec\.js$/,
       use: { storageState: STATE },
     },
+    {
+      name: 'cartoes',
+      dependencies: ['setup'],
+      testMatch: /livro-caixa\/cartoes\/.*\.spec\.js$/,
+      use: { storageState: STATE },
+    },
+    {
+      name: 'integracao',
+      dependencies: ['setup'],
+      testMatch: /livro-caixa\/integracao\/.*\.spec\.js$/,
+      use: { storageState: STATE },
+    },
+    {
+      name: 'receivables',
+      dependencies: ['setup'],
+      testMatch: /livro-caixa\/receivables\/.*\.spec\.js$/,
+      use: { storageState: STATE },
+    },
   ],
   webServer: {
     command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,

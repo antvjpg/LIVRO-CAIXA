@@ -873,6 +873,17 @@ O lote 7 fecha E2E-24, E2E-08, E2E-10, E2E-07 e E2E-20.
 
 Restantes do lote 8 (dependem de execução Playwright/CI): E2E-06, 11, 13, 14, 15, 17 e os restos de E2E-01/09. Execução em navegador: `NOT RUN` no Termux; sem CI disparada para este SHA.
 
+
+## 27. Lote 9 — decisões do proprietário (14/12/2026) e execução
+
+Decisões: E2E-18 remover só os órfãos; E2E-12 manter `NOT RUN` por agora; gate sim, adicionar.
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-18 | Varredura dos 248 PNGs rastreados contra referências em código e manifests (`manifest.json` C3: 110 refs/110 arquivos; `auditoria-modais.json`: 28): **0 órfãos**. Nada removido, conforme a decisão de remover só órfãos. | contagem por script | RESOLVIDO (sem órfãos) |
+| E2E-12 | Mantido `NOT RUN`, por decisão do proprietário. | — | ACEITO COMO NOT RUN |
+| Gate | Projetos Playwright `cartoes`, `integracao` e `receivables` adicionados ao `playwright.config.cjs` (mesmo padrão de `dependencies: ['setup']` + `storageState`). | `node --check` OK; execução Playwright `NOT RUN` no Termux | CORRIGIDO (config); execução pendente em CI |
+
 ---
 
 ## Regras gerais de uso deste modelo
