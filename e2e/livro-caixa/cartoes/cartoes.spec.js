@@ -87,7 +87,8 @@ test.describe('Cartões — oráculo independente contra o fluxo real', () => {
       const periodo = new Date().toISOString().slice(0, 7);
 
       const limiteEsperado = calculateLimit(card, cardPurchases, [card], launches, periodo);
-      const limiteAlt = getLimiteCartao(card, cardPurchases, launches, periodo);
+      /* Assinatura de getLimiteCartao: (cardId, purchases, cards, invoiceLaunches, referencePeriod). */
+      const limiteAlt = getLimiteCartao(card.id, cardPurchases, [card], launches, periodo);
       const faturaEsperada = invoiceState(card.id, periodo, cardPurchases, [card], launches);
       const faturaAlt = getEstadoFatura(card.id, periodo, cardPurchases, [card], launches);
 
