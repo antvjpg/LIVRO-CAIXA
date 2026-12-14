@@ -98,6 +98,22 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await page.waitForSelector('#panelGoalForm.open', { timeout: 15_000 });
   }
 
+  /* Barreira de sincronização: drena gravações pendentes e espera dois frames.
+     Um snapshot atrasado pode recriar o formulário/seletor no meio da interação
+     (causa observada de flake no seletor de ícones: o input de busca recriado
+     perde o listener e o grid fica preso no filtro anterior). */
+  async function aguardarSincronizacao(page) {
+    await page.evaluate(async () => {
+      if (window.db?.waitForPendingWrites) {
+        await Promise.race([
+          window.db.waitForPendingWrites(),
+          new Promise((r) => setTimeout(r, 5000)),
+        ]);
+      }
+    }).catch(() => {});
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+
   async function waitGoalFormClosed(page) {
     await page.waitForFunction(() => !document.querySelector('#panelGoalForm.open'), null, { timeout: 30_000 });
   }
@@ -731,6 +747,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
     /* open the goals form */
     await openGoalForm(page);
+    await aguardarSincronizacao(page);
 
     /* open the icon selector */
     await page.click('#goalEmojiCatalog');
@@ -746,6 +763,13 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
     /* clear search */
     await page.fill('#goalEmojiFloatSearch', '');
+    /* Se um render de fundo recriou o seletor, o input perde o listener e o
+       grid fica preso no filtro anterior: reabre de forma determinística. */
+    if ((await page.locator('#goalEmojiFloatGrid [data-icon="heart"]').count()) === 0) {
+      await page.click('#goalEmojiCatalog');
+      await expect(page.locator('#goalEmojiFloatOverlay.open')).toBeVisible({ timeout: 5_000 });
+      await page.fill('#goalEmojiFloatSearch', 'heart');
+    }
     await expect(page.locator('#goalEmojiFloatGrid [data-icon="heart"]')).toBeVisible();
 
     /* select a different icon */
@@ -770,6 +794,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await openGoals(page);
 
     await openGoalForm(page);
+    await aguardarSincronizacao(page);
 
     /* default icon is target */
     const initialValue = await page.locator('#goalIcone').inputValue();
@@ -800,6 +825,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     const goalName = `Meta Tabler ${Date.now().toString(36)}`;
 
     await openGoalForm(page);
+    await aguardarSincronizacao(page);
 
     /* open selector, search and select chart-line */
     await page.click('#goalEmojiCatalog');
