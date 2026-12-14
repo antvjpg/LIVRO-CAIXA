@@ -10,24 +10,24 @@ function budgetStatus(pct) {
   return { label: 'Normal', class: 'normal' };
 }
 
-test('oráculo: status Normal para pct < 80', () => {
+test('[especificação de comportamento] oráculo: status Normal para pct < 80', () => {
   assert.deepEqual(budgetStatus(0), { label: 'Normal', class: 'normal' });
   assert.deepEqual(budgetStatus(50), { label: 'Normal', class: 'normal' });
   assert.deepEqual(budgetStatus(79), { label: 'Normal', class: 'normal' });
 });
 
-test('oráculo: status Atenção para 80 <= pct < 100', () => {
+test('[especificação de comportamento] oráculo: status Atenção para 80 <= pct < 100', () => {
   assert.deepEqual(budgetStatus(80), { label: 'Atenção', class: 'atencao' });
   assert.deepEqual(budgetStatus(85), { label: 'Atenção', class: 'atencao' });
   assert.deepEqual(budgetStatus(99), { label: 'Atenção', class: 'atencao' });
 });
 
-test('oráculo: status Excedido para pct >= 100', () => {
+test('[especificação de comportamento] oráculo: status Excedido para pct >= 100', () => {
   assert.deepEqual(budgetStatus(100), { label: 'Excedido', class: 'excedido' });
   assert.deepEqual(budgetStatus(150), { label: 'Excedido', class: 'excedido' });
 });
 
-test('oráculo: nome da categoria NÃO contém emoji', () => {
+test('[especificação de comportamento] oráculo: nome da categoria NÃO contém emoji', () => {
   const categoryName = 'Alimentação';
   const status = budgetStatus(90);
   const renderedLabel = `${categoryName}`; // sem emoji
@@ -37,7 +37,7 @@ test('oráculo: nome da categoria NÃO contém emoji', () => {
   assert.equal(renderedLabel, 'Alimentação');
 });
 
-test('oráculo: status é apresentado separadamente (badge)', () => {
+test('[especificação de comportamento] oráculo: status é apresentado separadamente (badge)', () => {
   const categoryName = 'Transporte';
   const status = budgetStatus(110);
   // Simula estrutura: label da categoria + badge de status separado
@@ -50,7 +50,7 @@ test('oráculo: status é apresentado separadamente (badge)', () => {
   assert.ok(!label.includes('🟢'));
 });
 
-test('oráculo: thresholds preservados (80% e 100%)', () => {
+test('[especificação de comportamento] oráculo: thresholds preservados (80% e 100%)', () => {
   assert.deepEqual(budgetStatus(79), { label: 'Normal', class: 'normal' });
   assert.deepEqual(budgetStatus(80), { label: 'Atenção', class: 'atencao' });
   assert.deepEqual(budgetStatus(99), { label: 'Atenção', class: 'atencao' });

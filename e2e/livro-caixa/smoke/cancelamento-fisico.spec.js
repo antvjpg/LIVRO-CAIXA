@@ -10,7 +10,7 @@
 
 const { test, expect } = require('@playwright/test');
 
-test('B7: fechar o contexto interrompe a operação em andamento', async ({ browser }) => {
+test('B7 (harness, não produto): fechar o contexto interrompe a operação em andamento', async ({ browser }) => {
   test.setTimeout(90_000);
   const context = await browser.newContext();
   const page = await context.newPage();

@@ -62,20 +62,20 @@ function getLocalPinRecordFromStorage() {
 
 // === Tests ===
 
-test('lógica checkLocalPinLock: sem PIN local, lockOnOpen=false mantém bloqueado', () => {
+test('[especificação de comportamento] lógica checkLocalPinLock: sem PIN local, lockOnOpen=false mantém bloqueado', () => {
   clearLocalPinRecord();
   const pinRecord = getLocalPinRecordFromStorage();
   assert.strictEqual(pinRecord, null, 'Não deve haver PIN quando nenhum configurado');
 });
 
-test('lógica checkLocalPinLock: PIN corrompido (hash inválido) mantém app bloqueado', () => {
+test('[especificação de comportamento] lógica checkLocalPinLock: PIN corrompido (hash inválido) mantém app bloqueado', () => {
   setLocalPinRecord('short'); // hash inválido
   const pinRecord = getLocalPinRecordFromStorage();
   const isValidHash = typeof pinRecord?.hash === 'string' && pinRecord.hash.length === 64;
   assert.strictEqual(isValidHash, false, 'Hash de PIN corrompido não deve ser considerado válido');
 });
 
-test('lógica checkLocalPinLock: PIN válido dentro do grace period desbloqueia', () => {
+test('[especificação de comportamento] lógica checkLocalPinLock: PIN válido dentro do grace period desbloqueia', () => {
   const validHash = 'a'.repeat(64);
   setLocalPinRecord(validHash, 300000);
   // Set session grace to a past timestamp (within grace period)
@@ -90,7 +90,7 @@ test('lógica checkLocalPinLock: PIN válido dentro do grace period desbloqueia'
   assert.strictEqual(isWithinGrace, true, 'Deve estar dentro do grace period');
 });
 
-test('lógica checkLocalPinLock: PIN válido fora do grace period bloqueia', () => {
+test('[especificação de comportamento] lógica checkLocalPinLock: PIN válido fora do grace period bloqueia', () => {
   const validHash = 'a'.repeat(64);
   setLocalPinRecord(validHash);
   try { window.sessionStorage.removeItem('livrocaixa-pin-grace'); } catch (e) {}
@@ -101,7 +101,7 @@ test('lógica checkLocalPinLock: PIN válido fora do grace period bloqueia', () 
   assert.strictEqual(isOutsideGrace, true, 'Deve estar fora do grace period quando não há salvamento');
 });
 
-test('isolation por usuário: pendingOperations filtra por uid corretamente', () => {
+test('[especificação de comportamento] isolation por usuário: pendingOperations filtra por uid corretamente', () => {
   window.pendingOperations = {
     op1: { startedAt: Date.now(), userId: 'uid-user-1' },
     op2: { startedAt: Date.now(), userId: 'uid-user-2' },
@@ -122,7 +122,7 @@ test('isolation por usuário: pendingOperations filtra por uid corretamente', ()
   assert.deepStrictEqual(remainingIds, ['op1', 'op3'], 'Ops de usuário diferente removidas; ops sem userId mantidas');
 });
 
-test('isolation por usuário: pendingOperations limpas ao trocar de usuário', () => {
+test('[especificação de comportamento] isolation por usuário: pendingOperations limpas ao trocar de usuário', () => {
   window.pendingOperations = {
     op1: { startedAt: Date.now(), userId: 'old-uid' },
     op2: { startedAt: Date.now(), userId: 'new-uid' },
@@ -142,7 +142,7 @@ test('isolation por usuário: pendingOperations limpas ao trocar de usuário', (
   assert.deepStrictEqual(remainingIds, ['op2'], 'Apenas ops do novo usuário devem permanecer');
 });
 
-test('estado transitório loading: checkLocalPinLock early return', () => {
+test('[especificação de comportamento] estado transitório loading: checkLocalPinLock early return', () => {
   const origState = window.initialisationState;
   window.initialisationState = 'loading';
   
@@ -152,7 +152,7 @@ test('estado transitório loading: checkLocalPinLock early return', () => {
   window.initialisationState = origState;
 });
 
-test('estado transitório ready: checkLocalPinLock procede normalmente', () => {
+test('[especificação de comportamento] estado transitório ready: checkLocalPinLock procede normalmente', () => {
   const origState = window.initialisationState;
   window.initialisationState = 'ready';
   
@@ -162,7 +162,7 @@ test('estado transitório ready: checkLocalPinLock procede normalmente', () => {
   window.initialisationState = origState;
 });
 
-test('estado transitório error: checkLocalPinLock trata error gracefully', () => {
+test('[especificação de comportamento] estado transitório error: checkLocalPinLock trata error gracefully', () => {
   const origState = window.initialisationState;
   window.initialisationState = 'error';
   
@@ -172,7 +172,7 @@ test('estado transitório error: checkLocalPinLock trata error gracefully', () =
   window.initialisationState = origState;
 });
 
-test('divergência local/cloud: PIN configurado localmente respeitado após init complete', () => {
+test('[especificação de comportamento] divergência local/cloud: PIN configurado localmente respeitado após init complete', () => {
   setLocalPinRecord('a'.repeat(64));
   
   window.initialisationState = 'ready';
@@ -184,7 +184,7 @@ test('divergência local/cloud: PIN configurado localmente respeitado após init
   assert.strictEqual(hasLocalPin, true, 'PIN localizado deve ser respeitado quando initState === ready');
 });
 
-test('divergência local/cloud: sem PIN local, lockOnOpen=false impede desbloqueio', () => {
+test('[especificação de comportamento] divergência local/cloud: sem PIN local, lockOnOpen=false impede desbloqueio', () => {
   clearLocalPinRecord();
   
   window.initialisationState = 'ready';
@@ -197,6 +197,6 @@ test('divergência local/cloud: sem PIN local, lockOnOpen=false impede desbloque
 });
 
 // Summary test
-test('resumo: todos os cenários de divergência validados', () => {
+test('[especificação de comportamento] resumo: todos os cenários de divergência validados', () => {
   assert(true, 'Testes de divergência local/cloud executados com sucesso');
 });

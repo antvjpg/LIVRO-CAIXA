@@ -853,6 +853,17 @@ As expectativas foram conferidas executando os próprios oráculos em Node (saí
 
 Restantes do lote 7: E2E-10 (consolidação dos oráculos de cartão), E2E-07 (renomear testes placebo) e E2E-20 (rótulo do cancelamento físico).
 
+
+## 25. Execução das correções do E2E padrão (Livro-Caixa) — lote 7 concluído
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-10 | `oracles/cartao-fatura.js` passou a delegar a aritmética a `oracles/card.js` (fonte única), preservando a API pública (`getEstadoFatura`, `getLimiteCartao`, `validarPagamentoCartao`) e as formas de retorno; a diferença intencional de `available` limitado a zero permanece documentada no código. Novo teste `cartao-fatura.test.mjs` cobre casos convencionais e não convencionais (fatura com e sem período, limite estourado, cartão inexistente, pagamento válido/acima/zero). | 4/4 no arquivo novo; suíte de oráculos 161/161 | CORRIGIDO |
+| E2E-07 | Títulos dos testes que reimplementam a regra localmente prefixados com `[especificação de comportamento]` (`pin-divergence`, `v20-02-budget-status`, `v20-02-contextual-suggestions`, `v20-02-prompt-injection`), deixando explícito que não são oráculos independentes. | Suíte de oráculos 161/161 | CORRIGIDO (rótulo); reescrita funcional permanece |
+| E2E-20 | Título de `cancelamento-fisico.spec.js` marcado como cobertura do harness, não do produto. | `node --check` OK | CORRIGIDO (rótulo) |
+
+O lote 7 fecha E2E-24, E2E-08, E2E-10, E2E-07 e E2E-20.
+
 ---
 
 ## Regras gerais de uso deste modelo
