@@ -64,19 +64,93 @@ function isPlainRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function ownValue(record, key) {
-  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+/* Shape estrito (complementar, 13/12/2026): os produtores do módulo emitem
+ * objetos literais com protótipo Object.prototype. Protótipo nulo também é
+ * aceito porque já é o objeto simples aceito pelo restante do C.O.D.E.; Date,
+ * classes e protótipos personalizados não são registros do lifecycle. */
+function ownShape(record, allowedKeys, label) {
+  let prototype;
+  let keys;
+  try {
+    prototype = Object.getPrototypeOf(record);
+    keys = Reflect.ownKeys(record);
+  } catch {
+    throw invalidLifecycle(`${label} could not be inspected safely`);
+  }
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw invalidLifecycle(`${label} has an incompatible prototype`);
+  }
+  if (!Array.isArray(keys) || keys.length !== allowedKeys.length) {
+    throw invalidLifecycle(`${label} must have exactly the contracted fields`);
+  }
+  for (const key of keys) {
+    if (typeof key !== 'string' || !allowedKeys.includes(key)) {
+      throw invalidLifecycle(`${label} has an unauthorized field`);
+    }
+  }
+  const values = {};
+  for (const key of allowedKeys) {
+    let descriptor;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(record, key);
+    } catch {
+      throw invalidLifecycle(`${label} could not be inspected safely`);
+    }
+    if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      throw invalidLifecycle(`${label}.${key} must be a data property`);
+    }
+    values[key] = descriptor.value;
+  }
+  return values;
 }
 
 function assertHistory(history, currentState) {
   if (!Array.isArray(history)) throw invalidLifecycle('history must be an array');
+  let prototype; let keys; let lengthDescriptor;
+  try {
+    prototype = Object.getPrototypeOf(history);
+    keys = Reflect.ownKeys(history);
+    lengthDescriptor = Object.getOwnPropertyDescriptor(history, 'length');
+  } catch {
+    throw invalidLifecycle('history could not be inspected safely');
+  }
+  if (prototype !== Array.prototype && prototype !== null) {
+    throw invalidLifecycle('history has an incompatible prototype');
+  }
+  if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, 'value')
+    || !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 0) {
+    throw invalidLifecycle('history length is invalid');
+  }
+  const length = lengthDescriptor.value;
+  if (!Array.isArray(keys) || keys.length !== length + 1) {
+    throw invalidLifecycle('history must have exactly its indexed entries');
+  }
+  for (const key of keys) {
+    if (typeof key !== 'string') throw invalidLifecycle('history has an unauthorized field');
+    if (key === 'length') continue;
+    const index = Number(key);
+    if (!Number.isSafeInteger(index) || String(index) !== key || index < 0 || index >= length) {
+      throw invalidLifecycle('history has an unauthorized field');
+    }
+  }
+
+  const entries = [];
   let expectedFrom = 'received';
-  for (const entry of history) {
-    if (!isPlainRecord(entry)) throw invalidLifecycle('history entries must be objects');
-    for (const field of ['from', 'to', 'reason']) {
-      if (!Object.prototype.hasOwnProperty.call(entry, field)) {
-        throw invalidLifecycle(`history entry is missing ${field}`);
-      }
+  for (let index = 0; index < length; index += 1) {
+    let descriptor;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(history, String(index));
+    } catch {
+      throw invalidLifecycle('history could not be inspected safely');
+    }
+    if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      throw invalidLifecycle('history entries must be data properties');
+    }
+    const rawEntry = descriptor.value;
+    if (!isPlainRecord(rawEntry)) throw invalidLifecycle('history entries must be objects');
+    const entry = ownShape(rawEntry, ['from', 'to', 'reason'], 'history entry');
+    if (entry.reason !== null && typeof entry.reason !== 'string') {
+      throw invalidLifecycle('history entry reason must be null or a string');
     }
     if (allowedNext(entry.from) === null || allowedNext(entry.to) === null) {
       throw invalidLifecycle('history entry has an unknown state');
@@ -85,69 +159,71 @@ function assertHistory(history, currentState) {
     if (!allowedNext(entry.from).includes(entry.to)) {
       throw invalidLifecycle(`history transition ${entry.from} -> ${entry.to} is not allowed`);
     }
+    entries.push(Object.freeze({ from: entry.from, to: entry.to, reason: entry.reason }));
     expectedFrom = entry.to;
   }
-  if (history.length === 0 && currentState !== 'received') {
+  if (length === 0 && currentState !== 'received') {
     throw invalidLifecycle('non-received state requires history');
   }
-  if (history.length > 0 && expectedFrom !== currentState) {
+  if (length > 0 && expectedFrom !== currentState) {
     throw invalidLifecycle('history does not end at the current state');
   }
+  return { entries: Object.freeze(entries), lastTo: length > 0 ? expectedFrom : null };
 }
 
-function assertCancellation(cancellation, state, history) {
+function assertCancellation(cancellation, state, lastHistoryTo) {
   if (cancellation === null) {
-    if (state === 'cancelled') {
-      const last = history[history.length - 1];
-      if (!last || last.to !== 'cancelled') throw invalidLifecycle('cancelled state requires a cancellation history entry');
+    if (state === 'cancelled' && lastHistoryTo !== 'cancelled') {
+      throw invalidLifecycle('cancelled state requires a cancellation history entry');
     }
-    return;
+    return null;
   }
   if (!isPlainRecord(cancellation)) throw invalidLifecycle('cancellation must be null or an object');
-  for (const field of ['requested', 'confirmed', 'interruption']) {
-    if (!Object.prototype.hasOwnProperty.call(cancellation, field)) {
-      throw invalidLifecycle(`cancellation is missing ${field}`);
-    }
-  }
-  if (typeof cancellation.requested !== 'boolean' || typeof cancellation.confirmed !== 'boolean') {
+  const value = ownShape(cancellation, ['requested', 'confirmed', 'interruption'], 'cancellation');
+  if (typeof value.requested !== 'boolean' || typeof value.confirmed !== 'boolean') {
     throw invalidLifecycle('cancellation requested/confirmed must be booleans');
   }
-  if (cancellation.confirmed && !cancellation.requested) {
+  if (value.confirmed && !value.requested) {
     throw invalidLifecycle('confirmed cancellation requires a prior request');
   }
-  if (cancellation.confirmed) {
+  if (value.confirmed) {
     if (state !== 'cancelled') throw invalidLifecycle('confirmed cancellation requires cancelled state');
-    if (cancellation.interruption !== 'NOT VERIFIED') throw invalidLifecycle('confirmed cancellation interruption must be NOT VERIFIED');
-  } else if (cancellation.requested) {
+    if (value.interruption !== 'NOT VERIFIED') throw invalidLifecycle('confirmed cancellation interruption must be NOT VERIFIED');
+  } else if (value.requested) {
     if (state === 'cancelled') throw invalidLifecycle('pending cancellation cannot be in cancelled state');
-    if (cancellation.interruption !== null) throw invalidLifecycle('pending cancellation interruption must be null');
+    if (value.interruption !== null) throw invalidLifecycle('pending cancellation interruption must be null');
   } else {
     throw invalidLifecycle('cancellation object must represent a requested cancellation');
   }
+  return Object.freeze({
+    requested: value.requested,
+    confirmed: value.confirmed,
+    interruption: value.interruption,
+  });
 }
 
-function readState(lifecycle) {
-  if (!isPlainRecord(lifecycle)) throw invalidLifecycle('lifecycle must be a plain object');
-  const state = ownValue(lifecycle, 'state');
-  if (typeof state !== 'string' || allowedNext(state) === null) {
-    throw invalidLifecycle('state is missing or unknown');
-  }
-  return state;
-}
-
-/* Validação estrutural centralizada. Lê cada campo uma única vez por meio de
- * propriedades próprias e converte falhas de getters/Proxy em LifecycleError;
- * nenhum consumidor acessa history/cancellation antes desta validação. */
+/* Validação estrutural centralizada e estrita. Inspeciona protótipo, chaves
+ * próprias (inclusive símbolos) e descritores sem invocar accessors; falhas
+ * de traps reflexivos viram invalid_lifecycle. Retorna um snapshot imutável
+ * (cópias congeladas de history/cancellation) para que mutações posteriores
+ * do objeto de entrada não afetem as operações. Um Proxy transparente com a
+ * estrutura exata permitida é aceito pelo seu shape observável — JS não tem
+ * detecção universal confiável de Proxy e nenhuma garantia falsa é feita. */
 function assertLifecycle(lifecycle) {
+  let shape;
   let state;
   let history;
   let cancellation;
   try {
-    state = readState(lifecycle);
-    history = ownValue(lifecycle, 'history');
-    cancellation = ownValue(lifecycle, 'cancellation');
-    assertHistory(history, state);
-    assertCancellation(cancellation, state, history);
+    if (!isPlainRecord(lifecycle)) throw invalidLifecycle('lifecycle must be a plain object');
+    shape = ownShape(lifecycle, ['state', 'history', 'cancellation'], 'lifecycle');
+    state = shape.state;
+    if (typeof state !== 'string' || allowedNext(state) === null) {
+      throw invalidLifecycle('state is missing or unknown');
+    }
+    const checkedHistory = assertHistory(shape.history, state);
+    history = checkedHistory.entries;
+    cancellation = assertCancellation(shape.cancellation, state, checkedHistory.lastTo);
   } catch (error) {
     if (error instanceof LifecycleError) throw error;
     throw invalidLifecycle('fields could not be read safely');
@@ -166,8 +242,12 @@ function createLifecycle() {
 
 function transition(lifecycle, next, { reason = null } = {}) {
   const current = assertLifecycle(lifecycle);
+  if (reason !== null && typeof reason !== 'string') {
+    throw new LifecycleError('invalid_lifecycle', 'transition reason must be null or a string');
+  }
   if (!allowedNext(current.state).includes(next)) {
-    throw new LifecycleError('invalid_transition', `${current.state} -> ${next} is not allowed`);
+    const label = typeof next === 'string' ? next : typeof next;
+    throw new LifecycleError('invalid_transition', `${current.state} -> ${label} is not allowed`);
   }
   const entry = Object.freeze({ from: current.state, to: next, reason });
   return Object.freeze({

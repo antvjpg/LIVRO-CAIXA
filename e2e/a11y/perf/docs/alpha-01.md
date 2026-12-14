@@ -93,3 +93,8 @@ Runtime real de navegador: **NOT RUN** neste Alpha (nenhum adapter CDP).
 ## Validação estrutural do lifecycle (P05, 13/12/2026)
 
 `assertLifecycle` valida o objeto completo antes de qualquer leitura de `history`/`cancellation`: estado próprio conhecido, histórico como cadeia coerente a partir de `received`, entradas com `from`/`to`/`reason`, transições permitidas pela tabela e término no estado atual; `cancellation` só `null` ou objeto com booleanos consistentes e `interruption` (`null` quando pendente, `NOT VERIFIED` quando confirmada). Getters/Proxy hostis e propriedades herdadas são recusados como `invalid_lifecycle`. O módulo continua isolado do Core.
+
+
+## Validação estrutural estrita (complementar, 13/12/2026)
+
+`assertLifecycle` também rejeita propriedades extras/simbólicas, protótipos personalizados, classes/`Date`, accessors e estruturas de array inválidas nos três níveis; inspeciona descritores sem invocar getters/setters, converte traps reflexivos de Proxy em `invalid_lifecycle` e devolve snapshot imutável. `history` só aceita entradas com `reason` `null`/string. Limitação: um Proxy transparente que exponha exatamente o shape permitido é aceito pelo shape observável; JS não oferece detecção universal confiável de Proxy. O lifecycle continua isolado do Core.

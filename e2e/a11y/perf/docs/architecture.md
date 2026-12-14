@@ -60,7 +60,7 @@ PASS e não preenche `performance`.
 | `core/versions.cjs` | `contractVersion` 1.0.0, `schemaVersion` `perf-result/1.0`, classificação de mudanças |
 | `core/errors.cjs` | schema de erro sanitizado (allowlist de campos, causalidade preservada) |
 | `core/shared.cjs` | primitivas + pseudonimização de `requestId` (HMAC-SHA256, salt por processo) |
-| `core/lifecycle.cjs` | estados/transições explícitos com validação estrutural centralizada (`assertLifecycle`: estado, cadeia coerente de `history` e metadados de `cancellation`); **não conectado ao Core atual** (`core.cjs` não a utiliza); cancelamento `NOT VERIFIED` |
+| `core/lifecycle.cjs` | estados/transições explícitos com validação estrutural estrita e centralizada (`assertLifecycle`: allowlists exatas sem símbolos/extras, protótipos `Object.prototype`/nulo, descritores de dados sem invocar accessors, cadeia coerente de `history` e metadados de `cancellation`; Proxy transparente com shape exato é aceito pelo shape observável); **não conectado ao Core atual** (`core.cjs` não a utiliza); cancelamento `NOT VERIFIED` |
 | `core/record.cjs` | record canônico minimizado (`toPerfRecord`) e exportação fail-closed; desde 13/12/2026 valida semanticamente os campos conhecidos do produtor (`targetsResolved`, `truncated`, thresholds com allowlist e invariantes) mantendo o envelope aberto a adapters |
 | `core/publication-gate.cjs` | gate mínimo: sanitização + identidade do artefato + reviewer/owner |
 | `core/metrics.cjs` | agregações puras (percentil, resumo de durações, frames, heap, ranking) |
