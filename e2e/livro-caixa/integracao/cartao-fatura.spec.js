@@ -8,9 +8,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Phase 2 — Integração Cartão → Fatura → Saldo', () => {
-  beforeEach(() => {
-    return page.evaluate(() => localStorage.clear());
-  });
+  beforeEach(({ page }) => page.evaluate(() => localStorage.clear()));
 
   test('getEstadoFatura: retorna total/paid/remaining corretos', async ({ page }) => {
     // Arrange

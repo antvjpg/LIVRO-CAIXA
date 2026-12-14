@@ -9,9 +9,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Phase 2 — Integração Movimentações → Dashboard', () => {
-  beforeEach(() => {
-    return page.evaluate(() => localStorage.clear());
-  });
+  beforeEach(({ page }) => page.evaluate(() => localStorage.clear()));
 
   test('ledgerDashboardSummary: retorna count/inflow/outflow/net e rows', async ({ page }) => {
     // Arrange

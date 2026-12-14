@@ -76,12 +76,6 @@ module.exports = defineConfig({
       use: { storageState: STATE },
     },
     {
-      name: 'lia',
-      dependencies: ['setup'],
-      testMatch: /livro-caixa\/lia\/.*\.spec\.js$/,
-      use: { storageState: STATE },
-    },
-    {
       /* Nome do projeto preservado por compatibilidade com scripts existentes.
          A infraestrutura atual vive em e2e/cdp/; C4 permanece como nome histórico da fase. */
       name: 'c4-cdp',

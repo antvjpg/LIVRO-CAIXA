@@ -793,6 +793,16 @@ Cenários cobertos pelo novo teste do oráculo (convencionais e não convenciona
 
 Pendências da frente E2E ainda abertas: E2E-01/02/03/06/07/08/09/10/11/12/13..24 (ver §§13–16 para a solução estudada de cada uma).
 
+
+## 19. Execução das correções do E2E padrão (Livro-Caixa) — lote 2
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-01 / INFRA-01 | Projeto `lia` removido de `playwright.config.cjs` (o diretório `e2e/livro-caixa/lia` não existe). Os 4 specs sem projeto (`cartoes`, `integracao`, `receivables`) permanecem sem projeto até serem consertados; correção do README pendente. | `node --check playwright.config.cjs`; `npx playwright test --list` NOT RUN (Termux) | PARCIAL |
+| E2E-03 | `beforeEach(({ page }) => page.evaluate(...))` nas duas specs de integração (o `page` não existia no escopo). As referências a `window.*` inexistentes e `round2` no navegador seguem pendentes de reescrita funcional. | `node --check` nas duas specs | PARCIAL |
+
+Pendências da frente E2E: E2E-02/03(resto)/06/07/08/09/10/11/12/13..24.
+
 ---
 
 ## Regras gerais de uso deste modelo
