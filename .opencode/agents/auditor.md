@@ -14,7 +14,29 @@ permission:
     "git log*": allow
     "git show*": allow
     "git grep *": allow
+    "git rev-parse *": allow
+    "git ls-files*": allow
+    "git blame *": allow
+    "git remote -v": allow
     "node --check *": allow
+    "node --test": allow
+    "node --test *": allow
+    "rg": allow
+    "rg *": allow
+    "grep": allow
+    "grep *": allow
+    "jq *": allow
+    "tree": allow
+    "tree *": allow
+    "ls": allow
+    "ls *": allow
+    "wc *": allow
+    "head *": allow
+    "tail *": allow
+    "file *": allow
+    "du *": allow
+    "df *": allow
+    "sha256sum *": allow
     "git push*": deny
     "git commit*": deny
     "git merge*": deny
