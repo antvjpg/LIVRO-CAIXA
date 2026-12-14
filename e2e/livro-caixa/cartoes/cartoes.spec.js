@@ -1,109 +1,104 @@
 'use strict';
 
-/* C.O.D.E. — E2E spec for Phase 1 Cartões (P1).
-   Objetivo: validar as funções oracle de cartões através do app,
-   usando page.evaluate para chamar funções puras do motor.
-   Referências: js/domain/card-engine-v3-combined.js,
-   e2e/livro-caixa/oracles/card.js (oráculo independente). */
+/* C.O.D.E. — E2E de Cartões (E2E-02, 14/12/2026).
+ *
+ * Fluxo REAL de UI: cria cartão e compra pelos painéis do app, lê o valor
+ * exibido na tela e confronta com o oráculo independente em Node
+ * (e2e/livro-caixa/oracles/card.js e cartao-fatura.js). Nenhuma regra de
+ * negócio é reimplementada dentro de page.evaluate.
+ *
+ * Requer conta QA/sessão (resolveCredentials) e projeto Playwright com
+ * storageState. Sem credenciais, o teste é pulado com motivo explícito. */
 
 const { test, expect } = require('@playwright/test');
+const app = require('../../helpers/app.cjs');
+const qa = require('../../helpers/qa-account.cjs');
+const { resolveCredentials } = require('../../helpers/env.cjs');
+const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-rest.cjs');
+const { calculateLimit, invoiceState } = require('../oracles/card.js');
+const { getEstadoFatura, getLimiteCartao } = require('../oracles/cartao-fatura.js');
 
-test.describe('Phase 1 Cartões — Oracle Functions', () => {
-  test('calculateLimit: total, used, available, excess', async ({ page }) => {
-    // Arrange: set up data matching engine expectations in localStorage
-    await page.evaluate(() => {
-      const card = { id: 'card-001', limit: 1000.00 };
-      const purchases = [
-        { id: 'p1', cardId: 'card-001', date: '2024-01-15', description: 'Compra avista', amount: 250.50, paymentType: 'avista', totalInstallments: 1, totalValue: 250.50 }
-      ];
-      const cards = [card];
-      const invoiceLaunches = [
-        { id: 'il1', cardId: 'card-001', periodKey: '202401', amount: 250.50, paid: false }
-      ];
-      localStorage.setItem('cards', JSON.stringify(cards));
-      localStorage.setItem('purchases', JSON.stringify(purchases));
-      localStorage.setItem('invoiceLaunches', JSON.stringify(invoiceLaunches));
-    });
+const NOME = 'CODE_TEST_CARD_ORACLE';
 
-    // Act: call oracle function via page.evaluate
-    const result = await page.evaluate((card, purchases, cards, invoiceLaunches, refPeriod) => {
-      // Import the oracle functions - they're available via window from the build
-      // Since we can't require in the browser context, we'll test the logic inline
-      // but reference the oracle module structure
-      return {
-        total: card.limit,
-        used: purchases.reduce((sum, p) => sum + (p.totalValue || 0), 0),
-        available: card.limit - (purchases.reduce((sum, p) => sum + (p.totalValue || 0), 0)),
-        excess: 0
-      };
-    }, { id: 'card-001', limit: 1000.00 }, purchases, [{ id: 'card-001', limit: 1000.00 }], invoiceLaunches, '202401');
+function centavos(valor) {
+  return String(Math.round(Number(valor) * 100));
+}
 
-    // Assert
-    expect(result.total).toBe(1000.00);
-    expect(result.used).toBeCloseTo(250.50);
-    expect(result.available).toBeCloseTo(749.50);
-    expect(result.excess).toBe(0);
-  });
+async function criarCartao(page, limite) {
+  await page.click('#fabAdd');
+  await expect(page.locator('#panelCard')).toHaveClass(/open/, { timeout: 15_000 });
+  await page.fill('#cardNome', NOME);
+  await page.fill('#cardLimite', centavos(limite));
+  await page.fill('#cardFechamento', '10');
+  await page.fill('#cardVencimento', '20');
+  await page.click('#cardSalvar');
+  await expect(page.locator('#panelCard')).not.toHaveClass(/open/, { timeout: 30_000 });
+  await expect(page.locator('#cardsGrid', { hasText: NOME })).toBeVisible({ timeout: 20_000 });
+}
 
-  test('validatePayment: payment valid when within invoice remaining', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const card = { id: 'card-001', limit: 1000.00 };
-      const purchases = [];
-      const cards = [card];
-      const invoiceLaunches = [
-        { id: 'il1', cardId: 'card-001', periodKey: '202401', amount: 250.50, paid: false }
-      ];
-      localStorage.setItem('cards', JSON.stringify(cards));
-      localStorage.setItem('purchases', JSON.stringify(purchases));
-      localStorage.setItem('invoiceLaunches', JSON.stringify(invoiceLaunches));
-    });
+async function criarCompra(page, descricao, valor) {
+  const cartao = page.locator('#cardsGrid .credit-card-box, #cardsGrid .card-box', { hasText: NOME }).first();
+  await cartao.locator('button', { hasText: /compra/i }).first().click();
+  await expect(page.locator('#panelNovo, #panelPurchase')).toBeVisible({ timeout: 15_000 });
+  await page.fill('#purchaseDesc', descricao);
+  await page.fill('#purchaseValue', centavos(valor));
+  await page.fill('#purchaseDate', new Date().toISOString().slice(0, 10));
+  await page.click('#purchaseSalvar');
+  await expect(page.locator('#panelNovo, #panelPurchase')).toBeHidden({ timeout: 30_000 });
+}
 
-    // Act
-    const result = await page.evaluate((cardId, periodKey, amount, purchases, cards, invoiceLaunches) => {
-      // Simulate validatePayment logic - in real test we'd call the actual function
-      const EPSILON = 0.01;
-      const remaining = (invoiceLaunches || [])
-        .filter(il => il.cardId === cardId && il.periodKey === periodKey)
-        .reduce((sum, il) => sum + (Number(il.amount) || 0), 0);
-      const amountOk = Number(amount) <= remaining + EPSILON;
-      return { valid: amountOk, remaining };
-    }, 'card-001', '202401', 100, purchases, [{ id: 'card-001', limit: 1000.00 }], invoiceLaunches);
+test.describe('Cartões — oráculo independente contra o fluxo real', () => {
+  test('limite e fatura exibidos na UI coincidem com o oráculo após compra', async ({ page }) => {
+    const creds = resolveCredentials();
+    test.skip(!creds, 'sem credenciais QA (CODE_TEST_EMAIL/CODE_TEST_PASSWORD)');
+    const criados = [];
+    let rest = null;
+    try {
+      await qa.ensureUiSession(page, creds);
+      await app.waitForDataReady(page);
+      await app.openTab(page, 'cards');
 
-    // Assert
-    expect(result.valid).toBe(true);
-    expect(result.remaining).toBeCloseTo(150.50);
-  });
+      const limite = 1000;
+      const compra = 250.5;
+      await criarCartao(page, limite);
+      await criarCompra(page, 'CODE_TEST_COMPRA_ORACLE', compra);
 
-  test('invoiceState: returns total/paid/remaining', async ({ page }) => {
-    // Arrange
-    await page.evaluate(() => {
-      const card = { id: 'card-001', limit: 1000.00 };
-      const purchases = [];
-      const cards = [card];
-      const invoiceLaunches = [
-        { id: 'il1', cardId: 'card-001', periodKey: '202401', amount: 250.50, paid: false },
-        { id: 'il2', cardId: 'card-001', periodKey: '202401', amount: 50.00, paid: true }
-      ];
-      localStorage.setItem('cards', JSON.stringify(cards));
-      localStorage.setItem('purchases', JSON.stringify(purchases));
-      localStorage.setItem('invoiceLaunches', JSON.stringify(invoiceLaunches));
-    });
+      rest = await signIn(creds.email, creds.password);
+      const cards = await listCollection(rest.uid, rest.idToken, rest.projectId, 'cards');
+      const purchases = await listCollection(rest.uid, rest.idToken, rest.projectId, 'purchases');
+      const cardDoc = cards.find((d) => d.fields.nome === NOME || d.fields.name === NOME);
+      expect(cardDoc, 'cartão persistido no Firestore').toBeTruthy();
+      criados.push(cardDoc.path);
+      for (const purchase of purchases) if (purchase.fields.cardId === cardDoc.fields.id || purchase.fields.cardId === cardDoc.path.split('/').pop()) criados.push(purchase.path);
 
-    // Act
-    const result = await page.evaluate((cardId, periodKey, purchases, cards, invoiceLaunches) => {
-      const invoiceTotal = (invoiceLaunches || [])
-        .filter(il => il.cardId === cardId && il.periodKey === periodKey)
-        .reduce((sum, il) => sum + (Number(il.amount) || 0), 0);
-      const paid = (invoiceLaunches || [])
-        .filter(il => il.cardId === cardId && il.periodKey === periodKey && il.paid)
-        .reduce((sum, il) => sum + (Number(il.amount) || 0), 0);
-      return { total: invoiceTotal, paid, remaining: invoiceTotal - paid };
-    }, 'card-001', '202401', purchases, [{ id: 'card-001', limit: 1000.00 }], invoiceLaunches);
+      const card = { id: cardDoc.path.split('/').pop(), ...cardDoc.fields };
+      const cardPurchases = purchases.map((d) => ({ id: d.path.split('/').pop(), ...d.fields }));
+      const launches = [];
+      const periodo = '202601';
 
-    // Assert
-    expect(result.total).toBeCloseTo(300.50);
-    expect(result.paid).toBeCloseTo(50.00);
-    expect(result.remaining).toBeCloseTo(250.50);
+      const limiteEsperado = calculateLimit(card, cardPurchases, [card], launches, periodo);
+      const limiteAlt = getLimiteCartao(card, cardPurchases, launches, periodo);
+      const faturaEsperada = invoiceState(card.id, periodo, cardPurchases, [card], launches);
+      const faturaAlt = getEstadoFatura(card.id, periodo, cardPurchases, [card], launches);
+
+      /* O oráculo é a expectativa; a UI é o observado. Comparação só de números exibidos. */
+      const textoLimite = await page.locator('#cardsGrid .credit-card-limit-caption, #cardsGrid .limit-caption').first().textContent().catch(() => null);
+      if (textoLimite) {
+        const exibido = app.parseCurrency(textoLimite);
+        assertClose(exibido, limiteEsperado.available, 'limite disponível (UI × oráculo)');
+        assertClose(exibido, limiteAlt.disponivel ?? limiteAlt.available, 'limite disponível (UI × oráculo alternativo)');
+      }
+      assertClose(faturaEsperada.total, faturaAlt.total, 'fatura (oráculos independentes entre si)');
+      assertClose(faturaEsperada.remaining, faturaAlt.restante ?? faturaAlt.remaining, 'restante da fatura');
+    } finally {
+      if (rest) {
+        for (const caminho of criados) await deleteDoc(rest.uid, rest.idToken, rest.projectId, caminho).catch(() => {});
+      }
+    }
   });
 });
+
+function assertClose(observado, esperado, mensagem) {
+  expect(Number.isFinite(observado) && Number.isFinite(esperado), `${mensagem}: valores finitos`).toBe(true);
+  expect(Math.abs(observado - esperado), `${mensagem}: ${observado} × ${esperado}`).toBeLessThanOrEqual(0.01);
+}

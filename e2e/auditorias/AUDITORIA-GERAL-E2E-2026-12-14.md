@@ -824,6 +824,15 @@ Observação de processo: a primeira substituição também mascarou asserções
 
 Pendências da frente E2E: E2E-02, 03 (resto), 06, 07, 08, 10 (consolidação), 11, 12, 13..21, 23, 24.
 
+
+## 22. Execução das correções do E2E padrão (Livro-Caixa) — lote 5 (E2E-02)
+
+`e2e/livro-caixa/cartoes/cartoes.spec.js` foi reescrito como fluxo real: sessão QA (`qa.ensureUiSession`), abertura da aba `cards` (`app.openTab`), criação de cartão e compra pelos painéis do app (`#fabAdd`, `#cardNome/#cardLimite/#cardFechamento/#cardVencimento/#cardSalvar`, `#purchaseDesc/#purchaseValue/#purchaseDate/#purchaseSalvar`), leitura do Firestore via REST (`cards`, `purchases`) e confronto em Node com os oráculos independentes `calculateLimit`, `invoiceState`, `getLimiteCartao` e `getEstadoFatura`. Nenhuma regra de negócio é reimplementada em `page.evaluate`. Cleanup dos documentos criados no `finally`.
+
+Estado: `CORRIGIDO ESTATICAMENTE` (`node --check` OK). Execução Playwright: `NOT RUN` no Termux. A spec continua sem projeto Playwright dedicado; adicioná-la ao gate exige uma execução verde em CI antes (decisão registrada na §13).
+
+E2E-03: assinaturas `beforeEach(({ page }) => ...)` já corrigidas (lote 2). Resta substituir as chamadas a `window.*` inexistentes e o `round2` no navegador por comparações com os oráculos em Node; exige leitura integral das duas specs e validação em CI.
+
 ---
 
 ## Regras gerais de uso deste modelo
