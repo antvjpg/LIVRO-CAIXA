@@ -3,6 +3,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
+const identity = require('../../helpers/identity.cjs');
 const app = require('../../helpers/app');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
@@ -540,7 +541,7 @@ test.describe('Início — navegação e renderização', () => {
     await testInfo.attach('inicio-fab-novo-lancamento.txt', {
       body: [
         `url=${page.url()}`,
-        `usuario=${creds ? creds.email : 'n/d'}`,
+        `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
         `aba=${await page.locator('body').getAttribute('data-tab')}`,
         `painelNovoAberto=${await page.locator('#panelNovo').evaluate((el) => el.classList.contains('open'))}`,
         `ledgerAntes=${ledgerAntes}`,

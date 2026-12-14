@@ -813,6 +813,17 @@ Pendências da frente E2E: E2E-02/03(resto)/06/07/08/09/10/11/12/13..24.
 
 Pendências da frente E2E: E2E-02, 03 (resto), 06, 07, 08, 10 (consolidação), 11, 12, 13..21, 23, 24.
 
+
+## 21. Execução das correções do E2E padrão (Livro-Caixa) — lote 4
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-16 | `smoke.spec.js` e `inicio.spec.js`: o e-mail QA nos anexos textuais passou a ser mascarado com `identity.maskEmail` (importado de `e2e/helpers/identity.cjs`); as asserções de UI continuam comparando o e-mail exibido. | `node --check` OK | CORRIGIDO (execução Playwright NOT RUN) |
+
+Observação de processo: a primeira substituição também mascarou asserções de UI; detectada por `node --check`/inspeção e revertida antes do commit (somente os anexos são mascarados).
+
+Pendências da frente E2E: E2E-02, 03 (resto), 06, 07, 08, 10 (consolidação), 11, 12, 13..21, 23, 24.
+
 ---
 
 ## Regras gerais de uso deste modelo

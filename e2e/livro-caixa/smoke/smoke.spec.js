@@ -5,6 +5,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
+const identity = require('../../helpers/identity.cjs');
 const app = require('../../helpers/app');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
@@ -71,7 +72,7 @@ test.describe('Smoke — aplicação operacional', () => {
       body: [
         `url=${page.url()}`,
         `titulo=${await page.title()}`,
-        `usuario=${creds ? creds.email : 'n/d'}`,
+        `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
         `dialogos=${dialogs.length}`,
         `console=${JSON.stringify(watch.counts())}`,
       ].join('\n'),
