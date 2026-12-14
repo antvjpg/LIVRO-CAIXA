@@ -223,3 +223,14 @@ O produtor real (`core/request-contract.cjs`, `isPositiveInteger`) não impõe t
 - Revisão independente e aceite humano continuam pendentes; C05/C10 permanecem `PARCIAL`, sem `PASS` final da B6.
 - `e2e/a11y/perf/*` não foi alterado (fora do escopo).
 - As datas documentais anteriores (14/12/2026) foram corrigidas para 13/12/2026 nos .md do A11Y, pois a sessão ocorreu em 13/12/2026 (hoje no ambiente).
+
+
+## Execução corretiva integral (13/12/2026)
+
+Sonda adversarial reproduzível no HEAD de partida encontrou três desalinhamentos produtor×validador, não uma abertura semântica nova:
+
+1. `target.origin` com a forma emitida pela política sanitizada (`https://host/`) era rejeitada pelo validador A11Y, embora o PERF já a aceitasse.
+2. Strings truncadas com marcador podiam ter 512 caracteres e objetos podiam ter até 50 chaves, acima dos limites antigos de 500/32.
+3. O record PERF descartava `cleanupError`/`cleanupWarning`.
+
+Correções aplicadas apenas em `e2e/`: A11Y aceita a origem normalizada com ou sem `/` final; ambos os validadores usam `maxString: 512` e `maxKeys: 50`; `warnings` são produzidos com teto de 300; PERF projeta `cleanupError` pela allowlist e deriva `warnings` de `cleanupWarning`; a redação textual F01 foi portada para o PERF. Os envelopes de payload continuam deliberadamente abertos e limitados; eles não são tratados como defeito novo. Nenhum PASS contratual é declarado por esta correção.

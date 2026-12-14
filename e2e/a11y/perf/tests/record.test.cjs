@@ -105,6 +105,7 @@ function canonicalRecord() {
     performance: { component: { measures: [{ name: 'renderLedger', startTime: 0, duration: 12.5 }] } },
     provenance: { capabilityId: 'fake' },
     operationError: null,
+    cleanupError: null,
     cleanup: null,
     artifacts: [],
     warnings: [],
@@ -321,4 +322,41 @@ test('P06 targetsResolved, truncated and thresholds follow the producer contract
     mutate(altered);
     assert.throws(() => assertRecordShape(altered), (error) => error.code === 'record_shape_invalid', label);
   }
+});
+
+test('PERF cleanupError and cleanupWarning are preserved separately', () => {
+  const record = toPerfRecord(validRequest({ requestId: 'perf-cleanup-1' }), completedResult({
+    cleanupError: { name: 'CleanupError', code: 'close_failed', message: 'close failed for perf-cleanup-1' },
+    cleanupWarning: 'CLEANUP_WARNING',
+  }));
+  assert.equal(record.cleanupError.name, 'CleanupError');
+  assert.deepEqual(record.warnings, ['CLEANUP_WARNING']);
+  assert.ok(!JSON.stringify(record).includes('perf-cleanup-1'));
+  assert.doesNotThrow(() => assertRecordShape(record));
+  assert.throws(() => assertRecordShape({ ...record, cleanupError: { name: 'X', extra: true } }), (e) => e.code === 'record_shape_invalid');
+});
+
+test('PERF producer-validator alignment: 512-char strings and 50 keys are accepted, 513/51 rejected', () => {
+  const long = toPerfRecord(validRequest({ requestId: 'perf-long-1' }), completedResult({
+    provenance: { source: 'word '.repeat(150) },
+    performance: { fields: Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`f${i}`, i])) },
+  }));
+  assert.doesNotThrow(() => assertRecordShape(long));
+  assert.throws(() => assertRecordShape({ ...long, provenance: { source: 'x'.repeat(513) } }), (e) => e.code === 'record_shape_invalid');
+  assert.throws(() => assertRecordShape({ ...long, performance: { fields: Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`f${i}`, i])) } }), (e) => e.code === 'record_shape_invalid');
+});
+
+
+test('PERF errors redact raw requestId from message, cause and stack', () => {
+  const { normalizeOperationError } = require('../core/errors.cjs');
+  const raw = 'a11y-runtime-1765600000000';
+  const out = normalizeOperationError({
+    name: 'Op', message: `falhou ${raw}`,
+    stack: `Error: ${raw}\n at x (a.js:1:1)`,
+    originalCause: { message: raw },
+  }, 'n', 'm', raw);
+  assert.ok(!JSON.stringify(out).includes(raw));
+  assert.match(out.message, /req_[0-9a-f]{20}/);
+  assert.match(out.stack, /req_[0-9a-f]{20}/);
+  assert.match(out.originalCause.message, /req_[0-9a-f]{20}/);
 });

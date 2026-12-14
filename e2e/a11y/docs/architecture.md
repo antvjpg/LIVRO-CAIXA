@@ -75,7 +75,7 @@ Requests inválidos viram `rejected` com `operationError.context.validationError
 Desde 13/12/2026 `assertRecordShape` também impõe o contrato semântico dos campos aninhados:
 
 - `execution`, `target`, `viewport`, `scenario` e `profile` são estruturas fechadas (chaves desconhecidas rejeitadas; podem ser nulas somente quando `executionStatus` é `rejected`);
-- `accessibility`/`provenance` são envelopes sanitizados limitados (`RECORD_LIMITS`: profundidade 6, 32 chaves, 50 itens, strings de 500 caracteres);
+- `accessibility`/`provenance` são envelopes sanitizados limitados (`RECORD_LIMITS`: profundidade 6, 50 chaves, 50 itens, strings de 512 caracteres);
 - `operationError`/`cleanupError` projetam apenas `kind, name, code, message, requestId, operation, context, secondary, stack, omitted` (o `originalCause` bruto não é serializado; o manifesto de minimização o registra como `omitted`/`raw-cause-not-projected`);
 - `cleanup` é sempre nulo e `artifacts` sempre `[]`.
 

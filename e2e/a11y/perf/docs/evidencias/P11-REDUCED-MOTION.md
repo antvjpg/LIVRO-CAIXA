@@ -246,3 +246,16 @@ Nova coleta real em Chromium local (Termux/Android) no HEAD `08eae152d1fec8e1076
 - `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path / --reduced-motion reduce` → `e2e/.artifacts/performance/perf-2026-12-13T19-45-43-489Z.json` (sha256 `8f1cfaff35944c7eb8d5792305df37f46bd77d3762115926b4be3360881ebdda`), `reducedMotionActive: true`.
 
 Resultado idêntico ao extrato anterior no critério `nome|alvo|tipo`: 56 registros em no-preference e 32 sob reduce, 10 identidades (5 presentes nas duas condições, 5 só em no-preference, 0 só sob reduce), mesma tabela np→rd. A conclusão anterior permanece válida no SHA atual; os artefatos brutos ficam em diretório gitignored e o extrato versionado continua sendo a evidência auditável. Nenhum PASS.
+
+## Recoleta no HEAD d7e24806 (13/12/2026)
+
+Comandos executados no Chromium local do Termux/Android:
+
+- `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path /`
+- `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --path / --reduced-motion reduce`
+
+Artefatos brutos (gitignored): `perf-2026-12-14T00-24-13-436Z.json` sha256 `72183807fbc26610f319f67a960e1aa4ee37a62df8777a509851e22759b5e1c8`; `perf-2026-12-14T00-24-23-905Z.json` sha256 `2114721f2f5c0462d18db20c1393eef3f50f88ed1c9f783f5a5dacd665199f47`. Ambos `executionStatus: completed`, exit 0.
+
+Resumo recalculado por `nome|alvo|tipo`: no-preference 56 registros (withJank 45, suppressedCount 0, maxDroppedFrames 17, fps 43.84); reduce 32 (withJank 33, suppressedCount 0, maxDroppedFrames 14, fps 47.63); `reducedMotionActive:false` vs `true` e `reducedMotionForced:null` vs `'reduce'`. As 10 identidades e a tabela são idênticas à recoleta anterior: 5 presentes nas duas condições, 5 somente em no-preference, 0 somente sob reduce. Nenhuma duração declarada mudou de identidade; ruído sub-ms permanece dentro da tolerância de 10 ms somente para comparação de declaradas.
+
+Classificação permanece: 5 identidades suprimidas; `color|button` e `color|span` preservadas por feedback sem deslocamento; `diag-pulse|span`, `dashSlideDown|div#dashCommitmentsContent` e `transform|span` como candidatas/decisão humana. Nenhum CSS de produto foi alterado nesta rodada; portanto esta recoleta comprova estabilidade da evidência no HEAD testado, não conformidade global de acessibilidade.

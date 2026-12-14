@@ -750,3 +750,15 @@ Correções aplicadas nesta rodada: F08 (texto da cobertura) e F12 (contagem do 
 ## Lifecycle PERF (P05) — correções internas (13/12/2026)
 
 Continuando isolado do Core (decisão de 13/12/2026), `e2e/a11y/perf/core/lifecycle.cjs` corrigiu problemas internos: pedido de cancelamento em estado que não pode ir para `cancelled` agora é recusado (`cannot_cancel`, ex.: `finishing`) em vez de aceito e nunca confirmável; confirmação após estado terminal usa `already_terminal`; entradas inválidas e estados herdados de `Object.prototype` são recusados com `invalid_lifecycle`; pedido repetido é idempotente. A transição direta para `cancelled` permanece permitida e mantém `cancellation: null` (comportamento declarado em teste). `lifecycle.test.cjs` 12/12; suíte PERF 106/106. Integração ao Core continua dependente de aprovação humana.
+
+
+## Execução corretiva integral A11Y/PERF (13/12/2026)
+
+> Não encerra B6/B7/PERF e não declara PASS contratual. Correções restritas a `e2e/`; CSS/HTML/JS de produto não alterados.
+
+- **C05/C10 — alinhamento produtor×validador:** origem sanitizada com `/` final aceita no A11Y; `RECORD_LIMITS` alinhado ao sanitizador (`maxString: 512`, `maxKeys: 50`); `warnings` produzidos com teto de 300. Testes A11Y 312/312 e PERF 109/109 no working tree antes do commit.
+- **PERF F01:** redação textual de `requestId` em mensagens, causas, contexto, secondary e stack portada de `core/shared.cjs`/`core/errors.cjs` do A11Y; regressão direta em `perf/tests/record.test.cjs`.
+- **PERF cleanup:** `cleanupError` passou a ser campo do record via allowlist e `cleanupWarning` deriva `warnings`; manifesto PERF declara `cleanupError`. Registro antigo sem o campo continua validável (ausência tratada como `null` apenas para esse campo).
+- **P11:** recoleta real no HEAD `d7e24806` com Chromium local: no-preference `perf-2026-12-14T00-24-13-436Z.json` sha256 `72183807…b5e1c8`, reduce `perf-2026-12-14T00-24-23-905Z.json` sha256 `2114721f…199f47`; 56→32 registros, 10 identidades, 5 nas duas condições, 5 só em no-preference, 0 só sob reduce. As candidatas de produto permanecem decisão humana e nenhum CSS foi alterado.
+- **P05:** lifecycle interno endurecido em commit anterior (`d7e24806`, CI 49178506194); integração ao Core preservada como decisão humana.
+- **Validações locais executadas:** A11Y 312/312; PERF 109/109; retenção 47/47; segurança serial 95/95; sintaxe OK. CI do SHA final deve ser anexada após o push.

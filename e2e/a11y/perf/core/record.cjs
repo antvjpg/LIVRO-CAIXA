@@ -12,7 +12,7 @@
 const { CONTRACT_VERSION, SCHEMA_VERSION } = require('./versions.cjs');
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind, OPAQUE_REF, pseudonymizeRequestId, pseudonymizeRequestIds } = require('./shared.cjs');
+const { isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind, OPAQUE_REF, pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdTextDeep } = require('./shared.cjs');
 const { THRESHOLD_KEYS } = require('./request-contract.cjs');
 const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../../helpers/sanitize.cjs');
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
@@ -32,6 +32,7 @@ const MINIMIZATION_ENTRIES = Object.freeze([
   Object.freeze({ field: 'performance', action: 'sanitized', reason: 'class-policy' }),
   Object.freeze({ field: 'provenance', action: 'sanitized', reason: 'class-policy' }),
   Object.freeze({ field: 'operationError', action: 'sanitized', reason: 'class-policy' }),
+  Object.freeze({ field: 'cleanupError', action: 'sanitized', reason: 'class-policy' }),
   Object.freeze({ field: 'warnings', action: 'reduced', reason: 'contract-warning-only' }),
   Object.freeze({ field: 'cleanup', action: 'omitted', reason: 'not-owned-by-record' }),
   Object.freeze({ field: 'artifacts', action: 'omitted', reason: 'artifact-channel-separate' }),
@@ -109,7 +110,7 @@ const OPERATION_ERROR_KEYS = Object.freeze([
 const REDACTED = '[REDACTED]';
 
 function projectOperationError(value) {
-  const sanitized = pseudonymizeRequestIds(sanitizeValue(value));
+  const sanitized = pseudonymizeRequestIds(sanitizeValue(pseudonymizeRequestIdTextDeep(value)));
   if (sanitized === null || sanitized === undefined) return null;
   if (!isObject(sanitized)) return sanitized;
   const projected = {};
@@ -120,13 +121,16 @@ function projectOperationError(value) {
 }
 
 function toPerfRecord(request, result) {
+  const safeRequestId = pseudonymizeRequestId(result.requestId);
+  if (isObject(request) && typeof request.requestId === 'string' && request.requestId !== '') pseudonymizeRequestId(request.requestId);
+
   if (!isObject(request) || !isObject(result)) {
     throw new TypeError('toPerfRecord requires the request and the Core result');
   }
   return attachMinimizationManifest({
     contractVersion: CONTRACT_VERSION,
     schemaVersion: SCHEMA_VERSION,
-    requestId: pseudonymizeRequestId(result.requestId),
+    requestId: safeRequestId,
     execution: copyExecution(request.execution),
     target: copyTarget(request.target),
     scenario: isObject(request.scenario) ? { id: tokenOrMask(request.scenario.id) } : null,
@@ -136,28 +140,29 @@ function toPerfRecord(request, result) {
     performance: pseudonymizeRequestIds(sanitizeValue(result.performance)),
     provenance: pseudonymizeRequestIds(sanitizeValue(result.provenance)),
     operationError: projectOperationError(result.operationError),
+    cleanupError: projectOperationError(result.cleanupError ?? null),
     cleanup: null,
     artifacts: [],
-    warnings: [],
+    warnings: result.cleanupWarning == null ? [] : sanitizeValue([result.cleanupWarning], { maxString: RECORD_LIMITS.maxWarningLength }),
   });
 }
 
 const RECORD_FIELDS = new Set([
   'contractVersion', 'schemaVersion', 'requestId', 'execution', 'target', 'scenario',
   'viewport', 'profile', 'executionStatus', 'performance', 'provenance', 'operationError',
-  'cleanup', 'artifacts', 'warnings',
+  'cleanupError', 'cleanup', 'artifacts', 'warnings',
 ]);
 const EXECUTION_STATUSES = new Set(['completed', 'incomplete', 'failed', 'rejected']);
 const REQUEST_ID = /^req_[0-9a-f]{20}$/;
 const ORIENTATIONS = Object.freeze(['portrait', 'landscape']);
 
 /* Limites do registro: espelham o que o sanitizador da política pode emitir
-   (profundidade 6, 500 caracteres, 50 itens) e limitam chaves/avisos. */
+   (profundidade 6, 512 caracteres, 50 itens/chaves) e limitam chaves/avisos. */
 const RECORD_LIMITS = Object.freeze({
   maxDepth: 6,
-  maxKeys: 32,
+  maxKeys: 50,
   maxItems: 50,
-  maxString: 500,
+  maxString: 512,
   maxWarnings: 20,
   maxWarningLength: 300,
   maxRoute: 2000,
@@ -438,6 +443,7 @@ function checkProvenance(value) {
 }
 
 function checkOperationError(path, value) {
+  if (value === undefined) value = null;
   if (value === null) return;
   if (!isObject(value)) recordFail('record_shape_invalid', path, 'expected object or null');
   expectAllowedKeys(path, value, OPERATION_ERROR_KEYS);
@@ -492,6 +498,7 @@ function checkRecordFields(record) {
   checkPerformance(record.performance);
   checkProvenance(record.provenance);
   checkOperationError('operationError', record.operationError);
+  checkOperationError('cleanupError', record.cleanupError);
   if (record.cleanup !== null) recordFail('record_shape_invalid', 'cleanup', 'cleanup is not owned by the record');
   if (!Array.isArray(record.artifacts) || record.artifacts.length !== 0) {
     recordFail('record_shape_invalid', 'artifacts', 'artifacts belong to the artifact channel');

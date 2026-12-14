@@ -74,8 +74,46 @@ function pseudonymizeRequestIds(value) {
   return out;
 }
 
+/* F01: redação textual do requestId original em mensagens/stacks. O mapa só
+ * contém IDs já pseudonimizados; cada substituição exige comprimento mínimo
+ * para não corromper trechos curtos (ex.: 'r') que coincidam com um ID. */
+const MIN_TEXT_REQUEST_ID = 8;
+
+function pseudonymizeRequestIdText(text) {
+  if (typeof text !== 'string' || text === '') return text;
+  let out = text;
+  for (const [raw, pseudonym] of emittedRequestIds) {
+    if (raw.length < MIN_TEXT_REQUEST_ID) continue;
+    if (out.includes(raw)) out = out.split(raw).join(pseudonym);
+  }
+  return out;
+}
+
+/* Mesma redação aplicada recursivamente a dados de diagnóstico brutos
+ * (strings, arrays, objetos e Error) antes da sanitização. */
+function pseudonymizeRequestIdTextDeep(value, seen = new WeakSet()) {
+  if (typeof value === 'string') return pseudonymizeRequestIdText(value);
+  if (value instanceof Error) {
+    return { name: value.name, message: pseudonymizeRequestIdText(value.message) };
+  }
+  if (Array.isArray(value)) {
+    if (seen.has(value)) return '[circular]';
+    seen.add(value);
+    return value.map((item) => pseudonymizeRequestIdTextDeep(item, seen));
+  }
+  if (isObject(value)) {
+    if (seen.has(value)) return '[circular]';
+    seen.add(value);
+    const out = {};
+    for (const [key, item] of Object.entries(value)) out[key] = pseudonymizeRequestIdTextDeep(item, seen);
+    return out;
+  }
+  return value;
+}
+
+
 module.exports = {
   isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind,
   SHA256_HEX, OPAQUE_REF, UTC_DAY,
-  pseudonymizeRequestId, pseudonymizeRequestIds,
+  pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdText, pseudonymizeRequestIdTextDeep,
 };

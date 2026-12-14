@@ -137,7 +137,7 @@ function toA11yRecord(request, result) {
     cleanupError: projectOperationError(result.cleanupError),
     cleanup: null,
     artifacts: [],
-    warnings: result.cleanupWarning == null ? [] : sanitizeValue([result.cleanupWarning]),
+    warnings: result.cleanupWarning == null ? [] : sanitizeValue([result.cleanupWarning], { maxString: RECORD_LIMITS.maxWarningLength }),
   });
 }
 
@@ -156,13 +156,13 @@ const ORIENTATIONS = Object.freeze(['portrait', 'landscape']);
 const REDACTED = '[REDACTED]';
 
 /* Limites próprios do registro. Os payloads externos já passaram pela
-   sanitização da política (profundidade 6, 500 caracteres, 50 itens); estes
+   sanitização da política (profundidade 6, 512 caracteres, 50 itens/chaves); estes
    limites espelham o que o sanitizador pode emitir e limitam chaves/avisos. */
 const RECORD_LIMITS = Object.freeze({
   maxDepth: 6,
-  maxKeys: 32,
+  maxKeys: 50,
   maxItems: 50,
-  maxString: 500,
+  maxString: 512,
   maxWarnings: 20,
   maxWarningLength: 300,
   maxRoute: 2000,
@@ -189,18 +189,14 @@ function isPlainObject(value) {
 
 /* Origin normalizada: http(s) puro, sem credenciais, path, query ou fragmento. */
 function isNormalizedOrigin(value) {
-  if (typeof value !== 'string' || !value) return false;
-  let parsed;
+  if (value === null) return true;
+  if (typeof value !== 'string') return false;
   try {
-    parsed = new URL(value);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-  return parsed.origin === value;
+    const parsed = new URL(value);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+      && (parsed.origin === value || `${parsed.origin}/` === value);
+  } catch { return false; }
 }
-
-/* Rota projetada: pathname iniciando em /, sem query nem fragmento. */
 function isRoutePath(value) {
   return typeof value === 'string' && value.startsWith('/')
     && !value.includes('?') && !value.includes('#');

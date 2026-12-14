@@ -276,7 +276,7 @@ test('C05 payload envelopes reject non-finite numbers and oversized content', as
   const nonFinite = { ...record, accessibility: { state: 'unknown', score: Infinity } };
   assert.throws(() => assertRecordShape(nonFinite), (error) => error.code === 'record_shape_invalid');
 
-  const tooLong = { ...record, provenance: { source: 'x'.repeat(501) } };
+  const tooLong = { ...record, provenance: { source: 'x'.repeat(513) } };
   assert.throws(() => assertRecordShape(tooLong), (error) => error.code === 'record_shape_invalid');
 
   const tooDeep = { ...record, accessibility: { a: { b: { c: { d: { e: { f: { g: 1 } } } } } } } };
@@ -382,4 +382,17 @@ test('C05 residual record: payloads accept only plain objects', async () => {
     assert.throws(() => assertRecordShape({ ...record, accessibility: payload }), (error) => error.code === 'record_shape_invalid');
   }
   assert.doesNotThrow(() => assertRecordShape({ ...record, accessibility: Object.create(null) }));
+});
+
+test('C05/C10 producer-validator alignment: policy-sanitized origin and bucket limits are accepted', async () => {
+  const { request, result } = await buildRecord({ requestId: 'rec-aligned-1' }, {
+    accessibility: { state: 'unknown', note: 'word '.repeat(150), fields: Object.fromEntries(Array.from({ length: 35 }, (_, i) => [`f${i}`, i])) },
+    provenance: { source: 'fake' },
+  });
+  const record = toA11yRecord(request, result);
+  assert.doesNotThrow(() => assertRecordShape(record));
+  const withSlashOrigin = { ...record, target: { ...record.target, origin: 'https://example.test/' } };
+  assert.doesNotThrow(() => assertRecordShape(withSlashOrigin));
+  assert.equal(record.accessibility.note.length, 512);
+  assert.equal(Object.keys(record.accessibility.fields).length, 35);
 });
