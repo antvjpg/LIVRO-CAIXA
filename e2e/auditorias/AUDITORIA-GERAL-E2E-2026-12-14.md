@@ -661,6 +661,52 @@ Itens fora do escopo que não geram tarefa nesta rodada: `tab-content-enter` ref
 
 Estas soluções são estudos de implementação (não executadas). A onda INFRA restante (INFRA-01/05/08..18) e os achados sem estudo ainda estão na §12.
 
+
+---
+
+## 15. Soluções aprofundadas — onda 3 (INFRA)
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| INFRA-05 | `.github/workflows/code-e2e.yml:6-9,84,171`; `e2e/README.md:273` | Adicionar gatilho `pull_request` (as guardas de cache para PR já existem) ou remover guardas e alegações do README | Teste de YAML conferindo o conjunto de gatilhos | Decisão: custo de CI em PR e conta QA efêmera |
+| INFRA-08 | `e2e/scripts/syntax-check.cjs:4-7,38-70` | Derivar a lista dos `src` locais de `index.html` (ou acrescentar os 4 módulos omitidos) e corrigir o comentário (0 blocos inline) | Todo `src` local é verificado e o inline conta 0 | Módulos omitidos passam sem validação |
+| INFRA-09 | `e2e/cdp/tests/*.test.cjs` | Criar `code:cdp-unit` e incluir no CI (`node --test e2e/cdp/tests/*.test.cjs`) | O step executa os 30 testes CDP | Testes apodrecem sem execução |
+| INFRA-10 | `e2e/cdp/tools/app-check.mjs:108-117,135,144` | Aplicar `maskEmail`/`maskUid`/`sanitizeText` a todas as strings antes de gravar o JSON | Exceção com e-mail/token sai mascarada | Identidade/token QA em artefato |
+| INFRA-11 | `e2e/cdp/core/panel-catalog.cjs:10-17,29-30` | Remover `panelDiagnostico`/`panelOcrReview`; adicionar `panelAvatar`, `panelLOG`, `panelOrcamento`, `panelThemePicker` com openers reais | Teste catálogo × IDs estáticos do DOM (allowlist de dinâmicos) | Opener nulo/lançando em E2E |
+| INFRA-12 | `e2e/reports/generate-report.cjs:15-21,136-141,243,262` | Exigir frescor do results (mtime/runId), renderizar `raw.errors`, reconciliar contagens com `stats`, data local, rótulo "Testes" | Results velho → BLOCKED explícito; erro global visível | Run antiga apresentada como atual |
+| INFRA-13 | `docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md:104-108,280,319`; `e2e/README.md:12,262` | Regenerar os trechos a partir da config/workflow reais (trace off, caminho do results, nome do artefato, statuses) | Teste documental de caminhos/status | Evidência procurada no lugar errado |
+| INFRA-14 | `.github/workflows/code-e2e.yml:66-81` | Remover o step morto (modo real vem de `cache-decision.cjs`) ou declarar o input e consumir o output | Verificação YAML de referências mortas | Lógica de modo enganosa |
+| INFRA-15 | `e2e/scripts/run-code-lock.cjs:144-149,196-201` | Escrever em arquivo temporário e publicar por `rename` atômico, ou repetir o parse brevemente antes de declarar inválido; nunca apagar automaticamente | Corrida de dois processos: o segundo nunca vê "JSON ilegível" com dono ativo | Lock falso-inválido força recuperação manual |
+| INFRA-16 | `e2e/scripts/list-tests.cjs:29-35` | Usar `process.execPath` + `require.resolve('@playwright/test/cli.js')`; `res.signal` → exit 1 e `res.status ?? 1` | Stub `{status:null, signal:'SIGINT'}` → exit 1 | Listagem abortada parece sucesso |
+| INFRA-17 | `e2e/scripts/run-c4-r26.cjs:79-80,267-269` | Adquirir `run-code-lock`, usar portas efêmeras, limpar artefatos antes e só ler com `status === 0` | Execução concorrente recusada; falha do validador não consome matriz antiga | Colisão de porta/perfil e artefato antigo como PASS |
+| INFRA-18 | `e2e/a11y/perf/tools/perf-run.cjs:1-14` | Registrar manual-only no `e2e/README` ou criar job de runtime com Chromium e upload do JSON | Busca no workflow ou smoke do job | Decisão: custo/estabilidade do runtime PERF na CI |
+
+Complemento: INFRA-01 foi estudado junto de E2E-01 (§13). Com esta onda, todos os IDs consolidados A11Y, PERF, HELP e INFRA têm solução aprofundada; os E2E-13..24 completam a cobertura na onda seguinte.
+
+
+---
+
+## 16. Soluções aprofundadas — onda 4 (E2E-13..24)
+
+> Com esta onda, todos os 96 IDs consolidados têm solução aprofundada ou correção comprovada (E2E-25). Reclassificações desta onda: E2E-13 NÃO CONFIRMADO; E2E-16 e E2E-23 PARCIAL.
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| E2E-13 | `categorias.spec.js:255-277` | **NÃO CONFIRMADO**: `hasText` do Playwright é case-insensitive, então `toHaveCount(1)` já pegaria a duplicata em maiúsculas. Falta apenas asserção do toast de erro. Manter a contagem com regex exata e adicionar o toast | Forçar duplicata pela UI → toast + contagem 1 | Baixo |
+| E2E-14 | `orcamento.spec.js:111,183-237,239-266` | Calcular contraste real por tema; ler `getComputedStyle(...).gridTemplateColumns` em 375px; ler Firestore via `firestore-rest`; poll de `input2` após `waitForDataReady` em vez de esperar texto vazio | Semear orçamento em A, trocar para B e poll do Firestore de B vazio | Falso verde/flake |
+| E2E-15 | `a11y-runtime.spec.js:30`; `orcamento.spec.js:62,201,256`; `investimentos.spec.js:119`; `visual/c3/*` | Trocar sleeps fixos (400 ms, 1 s, 200 ms, 5 s, 9 s) por condição observável (aba `.active`, locator, axe ocioso); manter o de 9 s só com justificativa escrita | Três execuções consecutivas sem flake | Baixo |
+| E2E-16 | `smoke.spec.js:74`; `inicio.spec.js:543`; `qa.setup.js:158` | **PARCIAL**: `qa.setup.js:158` já mascara; mascarar `creds.email` nos corpos de anexos de `smoke`/`inicio` | Teste de política sem e-mail completo nos artefatos | PII em artefato |
+| E2E-17 | `smoke/cdp-smoke.sh:11,17-18,40-45,57-62,169-170` | Perfil temporário + `trap`, falha explícita nos loops de espera, kill por PID (sem `pkill` amplo), capturar exit codes antes de `set -e` abortar | Duas execuções com perfil antigo: isolamento e falha não-zero quando o check falha | Falso verde / kill colateral |
+| E2E-18 | `e2e/livro-caixa/visual/**/*.png` | `git rm --cached` dos 248 PNGs (~40 MB) + ignore das saídas (manter manifestos), ou política de retenção documentada | `git ls-files` sem PNGs | Decisão do proprietário |
+| E2E-19 | `visual/c3/captura-evidencias.mjs:347-388,438-443` | `exit 2` quando houver qualquer item em `manifest.falhas` (`verificar-paletas.mjs:131` já é o modelo) | Falha forçada → exit não-zero | Falso verde |
+| E2E-20 | `smoke/cancelamento-fisico.spec.js:13-41` | Rotular como cobertura do harness (about:blank prova `context.close()` interrompendo `evaluate`), não do produto; ou rodar o mesmo cenário contra `index.html` com operação longa real | Documento/matriz sem apresentá-lo como CAN-02 do produto | Cobertura mal rotulada |
+| E2E-21 | `metas.spec.js:184,319` | `:319` remover o ternário de ramos iguais; `:184` comparar com o badge esperado/oráculo, não com o round-trip do próprio valor | Mutar badge/status → teste falha | Tautologia esconde regressão |
+| E2E-22 | `a11y-runtime.spec.js:2-7,30,47-49` | Decidir: filtrar `impact` critical/serious (como o comentário diz) ou corrigir o comentário; trocar a espera de 400 ms por aba ativa | Injetar violação minor e definir o resultado esperado | Contrato ambíguo/flake |
+| E2E-23 | `seguranca/regras-firestore.spec.js:33-63` | **PARCIAL**: já há leitura do dono e leitura/escrita anônima e cruzada; a sonda de escrita grava payload incompleto (403 pode vir do schema, não do uid) e o cleanup não verifica ausência. Gravar payload completo válido (deve ser 403 pela regra de uid), ler de volta 404 após remoção | Dono grava o mesmo payload OK; outra conta negada; ausência confirmada no fim | Passa pelo motivo errado; exige CI Linux |
+| E2E-24 | `auth/qa.setup.js:116-121` | `storageState({indexedDB:true})` grava tokens Firebase em `e2e/.state/qa-session.json` (0600, gitignored), mas `artifact-policy.cjs` não tem regra explícita e o README diz "cookies+localStorage". Negar o arquivo na política, atualizar o README | `validateCollectableArtifact({name:'qa-session.json', ...})` negado | Vazamento de token; baixo localmente |
+
+Cobertura final do estudo: A11Y 20/20, PERF 19/19, HELP 14/14, INFRA 18/18, E2E 24 estudados + E2E-25 corrigido = 96/96 IDs.
+
 ---
 
 ## Regras gerais de uso deste modelo
