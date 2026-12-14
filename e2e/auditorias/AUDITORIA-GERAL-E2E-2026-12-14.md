@@ -207,6 +207,75 @@ Consolidados nos relatórios de evidência (IDs F/A11Y-08..20, PERF-02..19, HELP
 - **Evidências adicionais:** run E2E no HEAD (`49203931853`), runtime axe no HEAD, spec Firestore em CI Linux, storage externo real.
 - **Próxima etapa autorizada:** aguarda decisão do proprietário; esta rodada não implementa correções.
 
+
+---
+
+## 11. Reconciliação com auditorias anteriores do `e2e/`
+
+> Validação dos achados antigos contra o código atual (HEAD `6c9df0b5`+), executada com subagentes em paralelo. As auditorias originais foram lidas e **permanecem intocadas como histórico**.
+
+### 11.1 Auditorias reconciliadas
+
+| Documento | Data | HEAD do registro | Veredito original |
+|---|---|---|---|
+| `docs/auditorias/AUDITORIA-CONFORMIDADE-E2E-DIRETRIZES-2026-12-11.md` (CFG-01..17) | 11/12/2026 | `1fc0e5d7` | INCONCLUSIVA — NÃO APROVADA |
+| `docs/auditorias/REVISAO-DOCUMENTAL-A11Y-2026-12-11.md` (REV-01..23) | 11/12/2026 | `df19bb01` | PARCIAL |
+| `docs/auditorias/PACOTE-REVISAO-EXTERNA-B6.md` | 11/12/2026 | `31853de4` | Pacote para revisor externo (não é parecer) |
+
+### 11.2 Resultado da validação (34 achados reconferidos)
+
+- **RESOLVIDO:** 5
+- **PARCIAL:** 12
+- **ABERTA CONFIRMADA:** 16
+- **NÃO REPRODUZIDO:** 1
+- **HISTÓRICO / não reconferido:** 3 (REV-08, REV-11, REV-13)
+
+| ID | Classificação atual | Evidência atual | Observação |
+|---|---|---|---|
+| CFG-01 | RESOLVIDO | `e2e/livro-caixa/security/security.test.mjs:526-584` | Teste reescrito (commit `812787bd`): parseia o YAML, valida `GITHUB_STEP_SUMMARY`, allowlist de paths e provas de mutação |
+| CFG-02 | PARCIAL | `e2e/README.md:150`; `e2e/helpers/qa-account.cjs:141`; `e2e/livro-caixa/auth/qa.setup.js:116-120` | `qa-session.json` não está mais no worktree, mas a doc ainda diz "apenas cookies + localStorage" enquanto o setup grava `storageState(..., indexedDB: true)` |
+| CFG-03 | ABERTA CONFIRMADA | `playwright.config.cjs:54-122`; `e2e/README.md:215,222,223` | Sem projetos para `cartoes/`, `integracao/`, `receivables/` (também E2E-01/INFRA-01) |
+| CFG-04 | ABERTA CONFIRMADA | `e2e/helpers/qa-account.cjs:154-161,202-208`; `playwright.config.cjs:44` | `tracing.start()` no `finally` pós-login apesar de `trace: 'off'`; trace em disco não comprovado |
+| CFG-05 | ABERTA CONFIRMADA | `e2e/helpers/retention.cjs:36-42,45-62,128-147` | `planRetention` expira `BACKUP` por mtime; `planBackupExpiry` usa origem + 30 d; políticas desvinculadas |
+| CFG-06 | ABERTA CONFIRMADA | `oracles/money.js:5`; `oracles/card.js:5-7`; `oracles/cartao-fatura.js:8-10` | `round2` divergente (EPSILON × Math.round); casos `1.005`/`-1.005` sem teste (também E2E-09) |
+| CFG-07 | ABERTA CONFIRMADA | `e2e/README.md:10,62,109,204,213,214,261` | README mantém `PASS=34` (run de 07/11), 89 garantias, 37 casos, 116 oráculos; atual: 95 garantias, 46 casos, 150 oráculos |
+| CFG-08 | RESOLVIDO | `e2e/a11y/docs/b6/registro-correcoes.md:7-9` | Cabeçalho rotulado como histórico e apontando a seção vigente |
+| CFG-09 | PARCIAL | `e2e/a11y/docs/README.md:7` | 198 virou histórico e o PASS foi desambiguado, mas o snapshot "atual" 294 está desatualizado: reexecução em 14/12/2026 deu 312/312 |
+| CFG-10 | ABERTA CONFIRMADA | `docs/README.md` | 89 `.md` em `docs/` (excluindo README), 60 sem link, incluindo `METODOLOGIA-REVISAO-LIVRO-CAIXA.md` |
+| CFG-11 | ABERTA CONFIRMADA | `e2e/helpers/env.cjs:86-87`; `e2e/livro-caixa/auth/qa.setup.js:65` | E-mail cru em skip/erro; sem artefato vazado hoje (`e2e/.artifacts/raw/` vazio) |
+| CFG-12 | NÃO REPRODUZIDO | `e2e/scripts/list-tests.cjs:30`; `node_modules/.bin/playwright` | Exit 127 não reproduz: o binário existe; script usa `npx` (não executado) |
+| CFG-13 | ABERTA CONFIRMADA | `e2e/README.md:52`; `oracles/invoice-cycle.test.mjs:16`; `icon-system.test.mjs:9`; `pin-protection.test.mjs:6` | Oráculos importam código real do app (também E2E-08); o exemplo `pin-divergence` antigo não se aplica mais |
+| CFG-14 | ABERTA CONFIRMADA | `playwright.config.cjs:79-81` | Projeto `lia` órfão |
+| CFG-15 | ABERTA CONFIRMADA | `e2e/helpers/identity.cjs:52,150`; `e2e/cdp/core/qa-session.cjs:24,36` | Identidade e `maskEmail` duplicados com formatos divergentes (também HELP-11) |
+| CFG-16 | PARCIAL | `.github/workflows/retention.yml:16,46`; `e2e/helpers/retention.cjs:459` | Scheduler e storage de artifacts existem, mas chamam `retention-github.cjs`; `runDailyRetention` segue só em CLI/testes |
+| CFG-17 | ABERTA CONFIRMADA | `categorias.spec.js:98`; `e2e/fixtures/v20-01-fixtures.js`; `e2e/e2e/.state/` | Resíduos históricos permanecem |
+| REV-01 | RESOLVIDO | `e2e/a11y/adapters/axe-adapter.cjs:5-8,47-51`; `runtime/axe-runner.cjs:5-7,56-61` | Adapter recebe Page emprestada; runner é dono de Browser/Context/Page |
+| REV-02 | RESOLVIDO | `e2e/livro-caixa/smoke/a11y-runtime.spec.js:18,28-29`; commit `aaf3c726` | Spec multiaba versionado (9 abas); runs recentes em CI |
+| REV-03 | PARCIAL | `e2e/reports/generate-report.cjs:69-79`; `helpers/artifact-policy.cjs:68-69` | Descartar não é mais silencioso (`console.warn`) e há exceção `github-actions-artifact`; resumo axe autenticado segue C5 negado |
+| REV-04 | ABERTA CONFIRMADA | `helpers/policy-vocabulary.cjs:52,60`; `RASTREABILIDADE.md:38` | Origem literal da delegação não localizada (`VALIDATION_PENDING`; também F09/HELP-13) |
+| REV-05 | PARCIAL | `core/lifecycle.cjs:70,84`; `e2e/livro-caixa/smoke/cancelamento-fisico.spec.js` | Interrupção física tem spec separado; runtime segue sem AbortSignal e lifecycle `NOT VERIFIED` |
+| REV-06 | PARCIAL | `smoke/a11y-runtime.spec.js:7,20,47-49`; `.github/workflows/a11y.yml:86`; `runtime/run-axe.cjs:105` | Spec autenticado reprova qualquer violação apesar do texto falar em críticas/sérias; `incomplete` sem gate |
+| REV-07 | PARCIAL | `runtime/run-axe.cjs:43,76`; `core/request-contract.cjs:38`; `runtime/axe-runner.cjs:65-69` | Redirect cross-origin recusado; sem allowlist de origem inicial |
+| REV-09 | PARCIAL | `RASTREABILIDADE.md:23`; `registro-correcoes.md:649,688` | C13 rebaixada para `PARCIAL` com nota por SHA; runs antigos seguem citados |
+| REV-10 | ABERTA CONFIRMADA | `package.json:33`; `INVENTARIO-ACHADOS.md:32` | `@axe-core/playwright` não instalado; P07 sem decisão final |
+| REV-12 | PARCIAL | `e2e/helpers/global-teardown.cjs:33-34,60-64`; `session-state.cjs:22-38` | `qa-session.json` ausente no disco atual e o teardown o descarta com verificação; run abortada ainda pode deixá-lo |
+| REV-17 | PARCIAL | `smoke/a11y-runtime.spec.js:34`; `adapters/axe-adapter.cjs:55-64,82-90` | Adapter aplica include/exclude/scopeSelector; spec autenticado continua `axe.run(document)` |
+| REV-18 | PARCIAL | `core/request-contract.cjs:118`; `runtime/run-axe.cjs:44` | Query/fragment agora rejeitados; `--tags` vazio cai no default (adapter lança se explícito vazio) |
+| REV-19 | ABERTA CONFIRMADA | `.github/workflows/a11y.yml:9-22`; `.github/workflows/code-e2e.yml:8-9` | `a11y.yml` não inclui `smoke/**`; `code-e2e` só `main`/dispatch (também INFRA-05) |
+| REV-20 | RESOLVIDO | `e2e/a11y/core/core.cjs:116,128` | `{accessibility:null, operationError}` resulta `failed` nos dois caminhos |
+| REV-21 | ABERTA CONFIRMADA | `smoke/a11y-runtime.spec.js:30` | Espera fixa de 400 ms mantida (também E2E-15) |
+| REV-22 | PARCIAL | `docs/auditorias/extracao-helpers-visual-a11y.md:1`; `reaproveitamento-visual-a11y.md:1` | Um documento ganhou cabeçalho histórico; os demais seguem sem rótulo |
+| REV-23 | ABERTA CONFIRMADA | `e2e/a11y/docs/b7/README.md:60`; `b7/estado-e-pendencias-2026-12-11.md:68` | Dois documentos sobrepostos coexistindo |
+
+Achados REV-08 (revisões "independentes" sem identidade), REV-11 (B5/Q1) e REV-13 (snapshots do Notion) não foram reconferidos nesta rodada por serem históricos ou externos ao `e2e/`.
+
+### 11.3 Leitura
+
+- As auditorias antigas **não são descartadas**: elas continuam válidas como histórico em seus SHAs.
+- Nenhum achado antigo foi reclassificado sem evidência do código atual.
+- Os achados ainda abertos foram absorvidos pela auditoria geral desta rodada (IDs novos) e permanecem pendências reais.
+- Nenhuma das auditorias originais foi alterada.
+
 ---
 
 ## Regras gerais de uso deste modelo
