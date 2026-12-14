@@ -276,6 +276,391 @@ Achados REV-08 (revisões "independentes" sem identidade), REV-11 (B5/Q1) e REV-
 - Os achados ainda abertos foram absorvidos pela auditoria geral desta rodada (IDs novos) e permanecem pendências reais.
 - Nenhuma das auditorias originais foi alterada.
 
+
+---
+
+## 12. Plano de correção dos achados
+
+> Estudo de correção de cada achado consolidado (§5) e dos antigos reconciliados (§11). Nenhuma correção foi executada nesta seção: é plano técnico com arquivos, teste de encerramento e dependências de decisão. Restrição da branch preservada: somente arquivos em `e2e/`; correções de CSS/HTML/JS de produto (P11, F-01) dependem de decisão humana.
+
+### 12.1 Ondas de execução
+
+| Onda | Objetivo | Achados |
+|---|---|---|
+| **0 — bloqueadores de contrato** | integridade de autorização e registro antes de qualquer uso de publicação | A11Y-05, A11Y-01..04, PERF-01, HELP-06, HELP-01, HELP-02 |
+| **1 — cobertura E2E real** | specs que não provam nada ou não rodam | E2E-01..05, INFRA-01, INFRA-02, INFRA-03, INFRA-04 |
+| **2 — endurecimento** | paridade produtor×validador, limites, falha fechada | demais MÉDIOS |
+| **3 — higiene e documentação** | BAIXOS/INFORMATIVOS e docs | demais |
+
+### 12.2 A11Y (`e2e/a11y/`)
+
+| ID | Correção | Arquivos | Teste de encerramento | Risco/dependência |
+|---|---|---|---|---|
+| A11Y-01 | Alinhar limites do validador aos efetivamente emitidos (contar marcador `…[truncated]`/`…` ou reservar espaço no produtor) para `maxString`, `maxItems` e `maxKeys` | `core/record.cjs`, `helpers/sanitize.cjs` | Objeto com 51 chaves e warning de 312 chars serializam | Baixo |
+| A11Y-02 | `isPositiveInteger` do request passa a exigir inteiro seguro (`Number.isSafeInteger`) | `core/request-contract.cjs` | Request com `1e21` rejeitado; `0`, `1.5`, `'1'` continuam rejeitados | Baixo |
+| A11Y-03 | Consultar a política por `capabilityPolicy(id)`/`Object.hasOwn`, não por indexação que resolve `Object.prototype` | `core/request-contract.cjs:243` | `__proto__`, `constructor`, `toString` rejeitados | Baixo |
+| A11Y-04 | Acumulador com protótipo nulo ou `defineProperty` em `pseudonymizeRequestIds` | `core/shared.cjs` | `__proto__` próprio preservado como chave, protótipo inalterado | Baixo |
+| A11Y-05 | Canonicalização com protótipo nulo e tratamento explícito de `undefined`/buracos de array (rejeitar ou codificar); regenerar digests | `core/publication-gate.cjs` | Artefatos não `isDeepStrictEqual` nunca compartilham digest; autorização de A não aprova B | **Decisão**: formato de codificação canônica muda digests |
+| A11Y-06 | Acessos guardados por campo em `buildSafeError`, `request.theme` e `sanitizeValue(instanceof)`; fallback final no `catch` do Core | `core/errors.cjs`, `core/core.cjs`, `core/request-contract.cjs`, `helpers/sanitize.cjs` | Getter/Proxy hostil resulta em resultado resolvido (`failed`/`rejected`) | Baixo |
+| A11Y-07 | Validar `classification` contra `CLASSES` e `agora` como número finito antes das comparações | `core/incident.cjs` | `C9`/`undefined` e `agora:NaN` rejeitados | Baixo |
+| A11Y-08 | Tornar `approved` imutável ou criar revogação explícita com motivo e trilha | `core/incident.cjs` | Teste da re-decisão | **Decisão**: intenção de re-decidir não documentada |
+| A11Y-09 | Guardas de entrada e `Object.hasOwn` na tabela do lifecycle A11Y (mesma metodologia do PERF, contrato separado) | `core/lifecycle.cjs` | Estado herdado, `null` e `history` inválido com `LifecycleError` | Baixo |
+| A11Y-10 | `parseArgs` trata próximo argumento iniciado por `--` como valor ausente | `runtime/run-axe.cjs` | Flag sem valor com mensagem explícita | Baixo |
+| A11Y-11 | Sanitizar `engineVersion` com `isSafeToken`/`sanitizeText` e limite | `runtime/artifact-store.cjs` | Canário/CRLF ausente do `axe-summary.json` | Baixo |
+| A11Y-12 | `hasAccessibility` exige objeto ou `null`; tipo inválido vira `invalidAccessibilityResult` | `core/core.cjs` | Capability retornando string não resulta `completed` | Baixo |
+| A11Y-13 | Validar o resultado serializado ou alinhar profundidade/limites entre record e sanitizador | `core/record.cjs` | Record validado igual ao JSON persistido | Baixo |
+| A11Y-14 | `get` devolve a view no instante (ou documenta estado bruto); `revokeByIncident` valida `at` antes do loop | `core/authorization-ledger.cjs` | Teste de expiração e `at` inválido | Baixo |
+| A11Y-15 | Congelar profundamente o `value` selado ou reverificar no uso | `helpers/sanitize.cjs` | Mutação do selado falha ou é detectada | Baixo |
+| A11Y-16 | Redação textual em passada única com placeholders, sem reprocessar pseudônimos já emitidos | `core/shared.cjs` | IDs aninhados não corrompem pseudônimos | Baixo |
+| A11Y-17 | `verify-run-artifacts` exige arquivo regular (`isFile()`), recusando symlink | `runtime/verify-run-artifacts.cjs` | Symlink recusado | Baixo |
+| A11Y-18 | Alinhar `field-levels` ao request contract ou marcar explicitamente como aspiracional | `core/field-levels.cjs`, docs | Teste de coerência | Baixo |
+| A11Y-19 | Decidir se `runId` numérico é token seguro (ajustar `SAFE_TOKEN` ou o contrato) e documentar | `core/shared.cjs`, `core/record.cjs` | `runId:'12345'` preservado ou decisão registrada | **Decisão de intenção** |
+| A11Y-20 | Recusar run dir existente ou versionar (`runId` + sufixo) | `runtime/artifact-store.cjs` | Duas execuções com mesmo `runId` não se sobrescrevem | Baixo |
+
+### 12.3 PERF (`e2e/a11y/perf/`)
+
+| ID | Correção | Arquivos | Teste de encerramento | Risco/dependência |
+|---|---|---|---|---|
+| PERF-01 | Definir forma canônica única entre record e publicação (aplicar a policy na projeção ou comparar formas normalizadas no gate); alinhar profundidade (`> 6` × `>= 6`), origem com `/`, URL com query e renomeação de chaves | `perf/core/record.cjs`, `helpers/sanitize.cjs` | `toPerfRecord(saída real) → sanitizeForDestination → exportPerfRecord` aprova com autorização válida e nega sem ela | **Decisão**: forma canônica |
+| PERF-02 | Projeção limitada explícita de arrays com marcador/contador; não contar o marcador em `maxKeys`; registrar no manifesto | `perf/core/record.cjs` | 50/51 itens e chaves com contagem no manifesto | Baixo |
+| PERF-03 | Aplicar redação textual ao record final; mínimo de 8 no contrato ou redação por fronteira de token para IDs curtos | `perf/core/record.cjs`, `perf/core/shared.cjs`, `perf/core/request-contract.cjs` | Canário em todos os campos textuais e ID curto | Baixo |
+| PERF-04 | Em `rejected`, projetar `null` no campo estrutural inválido preservando `validationErrors` | `perf/core/record.cjs` | Cada campo inválido serializa com `null` e erro | Baixo |
+| PERF-05 | Impor invariantes status×evidência do Core no record (ou declarar envelope puro e documentar) | `perf/core/record.cjs` | Uma asserção por combinação | **Decisão** |
+| PERF-06 | Vincular `sanitized.destination`/`outputType`/`capability` aos argumentos do gate quando houver policy PERF; documentar o interino | `perf/core/publication-gate.cjs` | Destino/outputType divergente negado | Depende da policy de performance |
+| PERF-07 | Regra própria de projeção de IDs de execução (dígitos permitidos) em vez de `SAFE_TOKEN` | `perf/core/record.cjs` | `runId` numérico de CI preservado ou decisão documentada | Baixo |
+| PERF-08 | Atribuir `performance.trace` antes de calcular `scopeCollected` | `perf/adapters/cdp-perf-adapter.cjs` | `['trace']` e `['trace','paint']` em `scopeCollected` | Baixo |
+| PERF-09 | Implementar injeção de sessão no contexto ou recusar `authenticated` para `cdp` com código próprio; no mínimo nota em `meta.notes` | `perf/core/request-contract.cjs`, `perf/adapters/cdp-perf-adapter.cjs` | Teste por opção escolhida | **Decisão** (nunca simular autenticação) |
+| PERF-10 | Implementar, recusar por capability ou registrar nota para `sampleIntervalMs`, `theme`, `hasTouch`, `orientation`, `scenario.interactions`; documentar tabela em `cdp-adapter.md` | adapter, request-contract, docs | Um teste por campo | Baixo |
+| PERF-11 | Propagar `state.*Error` para `meta.observerErrors`/notas; `cls:null` quando observer falhou sem entradas | `perf/adapters/cdp-perf-adapter.cjs`, `perf/core/vitals.cjs` | Sandbox `vm` com observer que lança | Baixo |
+| PERF-12 | Contar animação descartada uma vez (conjunto de ids) e documentar `withJank` como frames perdidos | `perf/adapters/cdp-perf-adapter.cjs`, `cdp-adapter.md` | 501 animações × 3 ticks → `dropped.animations === 1` | Baixo |
+| PERF-13 | Adicionar `complete`/`error` ao resumo do trace e nota em `meta` | `perf/adapters/cdp-perf-adapter.cjs` | Timeout de `tracingComplete` marca incompleto | Baixo |
+| PERF-14 | Ligar falha de `uninstall`/screencast a `cleanupError`+`cleanupWarning` (sem mudar status), ou documentar notas; impedir restauração falha silenciosa | `perf/core/core.cjs`, adapter, `perf/core/record.cjs` | `uninstall` falhando → aviso presente | **Decisão** sobre status |
+| PERF-15 | Congelar o objeto externo devolvido por `assertLifecycle` | `perf/core/lifecycle.cjs` | `Object.isFrozen` | Baixo |
+| PERF-16 | Script de reconciliação dos números do P11 a partir do extrato + correção do texto | `perf/docs/evidencias/`, doc | Todo número reproduzível por script | Baixo |
+| PERF-17 | Rastrear individualmente os 10 registros `color|button` ou reclassificar como candidata | evidência P11 | Classificação por registro | Baixo |
+| PERF-18 | Marcar `performance.md` como histórico datado ou atualizar com ponteiro | `perf/performance.md` | Sem afirmação de ausência de medições como atual | Baixo |
+| PERF-19 | Limitação declarada do envelope aberto (Alternativa B); sem denylist improvisada | docs | Decisão A/B do proprietário | **Decisão** |
+
+### 12.4 Helpers e segurança (`e2e/helpers/`)
+
+| ID | Correção | Arquivos | Teste de encerramento | Risco/dependência |
+|---|---|---|---|---|
+| HELP-01 | Derivar a alternância textual da mesma regra normalizada de `isSensitiveKey` (case-insensitive, separadores opcionais, remoção de format chars) | `helpers/sanitize.cjs` | Paridade `isSensitiveKey(k)` × `sanitizeText(k=X)` para toda chave, incluindo camelCase e zero-width | Médio (falsos positivos textuais) |
+| HELP-02 | Para `cookie`/`set-cookie`, mascarar até o fim da linha ou cada par; para valor iniciado por `{`/`[`, mascarar o bloco balanceado | `helpers/sanitize.cjs` | Cookie multipar e JSON embutido sem valores originais | Baixo |
+| HELP-03 | Regra explícita de userinfo em qualquer esquema (`scheme://user:senha@`), substituindo só a senha | `helpers/sanitize.cjs` | DSN em `localhost`/host interno mascarado | Baixo |
+| HELP-04 | Aplicar `maxString` (truncar/bloquear) aos ramos URL e BigInt | `helpers/sanitize.cjs` | URL longa e BigInt dentro do limite | Baixo |
+| HELP-05 | Antes do rename de volta, exigir que o diretório não exista; depois, reler `owner.json` e conferir identidade, falhando fechado | `helpers/retention-async.cjs` | Teste multiprocesso com janela do diretório vazio sem dois donos | Médio |
+| HELP-06 | Normalizar `agora` uma única vez (timestamp validado por `utcDay`) ou rejeitar string com `rejected` | `helpers/retention.cjs` | ISO string remove expirado ou retorna `rejected`; nunca `completed` com expirados não processados | Baixo |
+| HELP-07 | Reutilizar `secureSessionFile` (chmod + verificação) ou escrever tmp 0600 + rename; recusar symlink | `helpers/identity.cjs` | Arquivo 0644 reescrito fica 0600; symlink recusado | Baixo |
+| HELP-08 | Recusar/omitir Buffer e typed arrays; `WeakSet` de ciclos; `setOwn`; preservar e-mail só escalar na chave própria | `helpers/identity.cjs` | Testes Buffer, ciclo, `__proto__` e array sob `email` | Baixo |
+| HELP-09 | Não exportar o Set mutável; exportar só o predicado ou cópia congelada | `helpers/policy-vocabulary.cjs` | Mutação externa não altera `isSupportedPolicyVersion` | Baixo |
+| HELP-10 | Memoizar por identidade (`WeakMap`) mantendo detecção de ciclo por caminho, e/ou contador de nós | `helpers/sanitize.cjs` | DAG compartilhado com visitas lineares | Médio |
+| HELP-11 | Fonte única de mascaramento ou justificar/documentar a diferença com teste do máximo exposto | `helpers/identity.cjs`, `helpers/sanitize.cjs` | Teste cruzado das implementações | Baixo |
+| HELP-12 | Sanitizar `Error.name` em `sanitizeValue` | `helpers/sanitize.cjs` | Nome com e-mail/token ausente na saída | Baixo |
+| HELP-13 | Manter `VALIDATION_PENDING`: o proprietário apresenta a evidência ou re-ratifica a aprovação C07 | `helpers/policy-vocabulary.cjs`, docs | Evidência anexada ou re-ratificação registrada | **Decisão humana** |
+| HELP-14 | Módulo compartilhado de formas de segredo/marcadores + teste round-trip sanitização→classificação | `helpers/sanitize.cjs`, `a11y/core/classification.cjs` | Teste de contrato cruzado que falha na divergência | Baixo |
+
+### 12.5 Specs E2E (`e2e/livro-caixa/`)
+
+| ID | Correção | Arquivos | Teste de encerramento | Risco/dependência |
+|---|---|---|---|---|
+| E2E-01 | Remover projeto `lia`; adicionar projetos para `cartoes`, `integracao`, `receivables` somente após consertá-las, ou corrigir README para "não executado" | `playwright.config.cjs`, `e2e/README.md` | `--list` cobre todos os specs | **Decisão A/B** |
+| E2E-02 | Reescrever `cartoes.spec.js` como fluxo real de UI e oráculo no processo Node; remover regra duplicada no `evaluate` | spec de cartões | Mutação na regra do app faz falhar | Alto esforço |
+| E2E-03 | Corrigir `beforeEach(({ page }))`; importar oráculos no Node; comparar DOM/Firestore; remover `window.*` inexistentes e `round2` no browser | specs de integração | Executa sem `ReferenceError` e detecta alteração do oráculo | Alto esforço |
+| E2E-04 | Corrigir `const banksTotal` e importar `round2` de `./money`; criar `dashboard-movimento.test.mjs`; ou remover o módulo e a spec | `oracles/dashboard-movimento.js` | `node --check` e teste importando | Baixo |
+| E2E-05 | `d.fields.desc`; id por `saved.path.split('/').pop()`; cleanup garantido | `receivables.spec.js` | Passa em conta limpa e sem documento órfão | Baixo |
+| E2E-06 | O teste cria seus próprios investimentos (ou reset+seed); segundo teste com caso vazio explícito | `agrupamento.spec.js` | Passa isolado em conta nova e detecta alteração do agrupamento | Baixo |
+| E2E-07 | Reescrever testes placebo para importar o módulo real ou removê-los; renomear os que restarem; ajustar contagens | testes de oráculo | Cada teste importa artefato real | Baixo |
+| E2E-08 | Separar "testes de domínio" de "oráculos independentes"; revisar a regra no README | `oracles/*`, `e2e/README.md` | `rg "from .*js/"` só em casos rotulados | Baixo |
+| E2E-09 | Centralizar `round2` em `money.js`; decidir a regra de percentual de progresso; endurecer `parseBRL` sem vírgula | `oracles/money.js`, `card.js`, `goal.js` | Casos `1.005`, 99,5% e `R$ 1.234` | Baixo |
+| E2E-10 | Consolidar oráculo de cartão; extrair `expandAllInstitutionGroups`; reutilizar `money.round2` | `oracles/card.js`, `cartao-fatura.js`, specs | Sem duplicatas por `rg` | Baixo |
+| E2E-11 | Cada teste cria o estado que consome ou `beforeEach` com reset; cleanup por suíte; `.serial` só onde a sequência é o objeto | specs seriais | Teste isolado por `--grep` em conta limpa | Médio |
+| E2E-12 | Substituir valores absolutos por invariantes; derivar contagens do catálogo | `inicio.spec.js`, `metas.spec.js`, `categorias.spec.js` | Mudança de tema/catálogo sem mudança de regra não falha | Baixo |
+| E2E-13 | Contar subcategorias por texto normalizado (`/^...$/i`) ou lista sem duplicata `toLowerCase()` | `categorias.spec.js` | Duplicata com caixa diferente falha | Baixo |
+| E2E-14 | Calcular contraste real; ler `gridTemplateColumns`; conferir Firestore e reload; poll de "não-Salvo"; isolamento com valor distinto na conta B | `orcamento.spec.js` | Mutações de layout/cor/vazamento falham | Médio |
+| E2E-15 | Substituir esperas fixas por condição observável; manter e justificar as exceções | `a11y-runtime.spec.js`, `orcamento.spec.js`, `investimentos.spec.js`, visual | Três runs consecutivas sem flake | Baixo |
+| E2E-16 | Mascarar e-mail na origem (`identity.maskEmail`) em anexos/logs | `smoke.spec.js`, `inicio.spec.js`, `qa.setup.js` | Busca sem e-mail completo nos anexos | Baixo |
+| E2E-17 | `cdp-smoke.sh`: perfil temporário por execução, estado QA explícito, checar exit codes, sem `pkill` amplo | `smoke/cdp-smoke.sh` | Duas execuções limpas idênticas e sem processo residual | Baixo |
+| E2E-18 | Remover PNGs/saídas do versionamento ou definir política de retenção documentada | `visual/**`, `.gitignore` | `git ls-files 'e2e/livro-caixa/visual/**/*.png'` vazio ou política | Baixo |
+| E2E-19 | Scripts visuais encerram ≠ 0 quando o manifesto contiver falhas; adicionar asserts | `visual/*.mjs`, `*.cjs` | Captura com falha encerra ≠ 0 | Baixo |
+| E2E-20 | Mover/renomear `cancelamento-fisico` como cobertura do harness, não do produto | `smoke/cancelamento-fisico.spec.js`, README | Matriz não o apresenta como cobertura funcional | Baixo |
+| E2E-21 | Remover ternário tautológico e round-trip do próprio oráculo | `metas.spec.js:184,319` | Linhas substituídas e testes verdes | Baixo |
+| E2E-22 | Filtrar por `impact` ou corrigir o comentário/título; aguardar renderização observável | `a11y-runtime.spec.js` | Mutação: violação moderada não falha, séria falha | Baixo |
+| E2E-23 | Criar documento real como dono (leitura/atualização/exclusão); tentativa cross-account com token B exigindo 403 e ausência confirmada; cleanup com asserção | `seguranca/regras-firestore.spec.js` | Falha se as regras permitirem escrita cruzada | Médio; exige CI Linux |
+| E2E-24 | Documentar o risco residual do `storageState` com `indexedDB` e garantir que a artifact-policy o exclui | `auth/qa.setup.js`, `e2e/README.md`, `helpers/artifact-policy.cjs` | Teste que falha se o arquivo entrar em artefato | Baixo |
+| E2E-25 | Já corrigido (`0af62316`): `waitDialog(page, dialogs, texto)` | `investimentos/crud.spec.js` | E2E CI 113/113 | Encerrado |
+
+### 12.6 Infraestrutura (`e2e/scripts`, `e2e/cdp`, workflows)
+
+| ID | Correção | Arquivos | Teste de encerramento | Risco/dependência |
+|---|---|---|---|---|
+| INFRA-01 | Mesma correção de E2E-01 (projetos + remoção de `lia`) | `playwright.config.cjs` | `--list` completo | Decisão A/B |
+| INFRA-02 | Definir `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE=e2e/.artifacts/last-run.json` no job (vale para FULL e LAST-FAILED) ou cachear o caminho real `test-results/.last-run.json` | `.github/workflows/code-e2e.yml` | Run seguinte registra `CACHE MODE: LAST-FAILED` e restaura | Baixo |
+| INFRA-03 | Unificar o vocabulário de cleanup (`OK`/`OK (já excluída)` × `PASS`) com teste unitário de `resumirCleanup` | `e2e/scripts/cache-meta.cjs` | Summary real → `ok:true` | Baixo |
+| INFRA-04 | `set -o pipefail` (ou capturar `$?` em arquivo antes do `tee`) | `.github/workflows/retention.yml` | Token inválido falha o job e dispara alerta | Baixo |
+| INFRA-05 | Adicionar gatilho `pull_request` (guardas de cache já existem) ou documentar E2E como pós-merge/manual | `.github/workflows/code-e2e.yml` | Run com `event: pull_request` | **Decisão** (custo de CI) |
+| INFRA-06 | Exit 1 quando `cleanup.firestore`/`cleanup.auth` não forem OK, houver `errosDoHarness`, ou conta criada sem exclusão confirmada | `e2e/cdp/tools/app-check.mjs` | Cleanup FAIL injetado → exit 1 com motivo | Baixo |
+| INFRA-07 | Allowlist do que servir (ou diretório temporário), negar dotfiles e `e2e/.state`, validar `realpath` | `e2e/cdp/core/static-server.cjs` | `.env.local`/`qa-session.json` → 403/404; `index.html` → 200 | Médio |
+| INFRA-08 | Derivar os arquivos dos `src` de `index.html` ou varrer `js/` recursivamente; corrigir o comentário | `e2e/scripts/syntax-check.cjs` | Contagem = módulos carregados; arquivo inválido reprova | Baixo |
+| INFRA-09 | Criar `code:cdp` e incluir no CI | `package.json`, workflows | CI executa 30 testes CDP | Baixo |
+| INFRA-10 | Aplicar `sanitizeText` nos campos livres do `app-check` antes de gravar | `e2e/cdp/tools/app-check.mjs` | Mensagem com e-mail/token mascarada no artefato | Baixo |
+| INFRA-11 | Reconciliar catálogo com o DOM estático + teste com allowlist de dinâmicos | `e2e/cdp/core/panel-catalog.cjs` | Teste catálogo×DOM | Baixo |
+| INFRA-12 | Exigir proveniência/frescor do results; renderizar `raw.errors`; reconciliar `stats`; data em `America/Sao_Paulo` (ou rotular UTC); renomear "Specs"→"Testes" | `e2e/reports/generate-report.cjs` | Sem raw fresco → BLOCKED explícito; erro global visível | Baixo |
+| INFRA-13 | Atualizar guia/README ao estado real (trace off é decisão de segurança; caminhos reais; nome do artefato/job) | docs | Guia confere com `playwright.config.cjs` e workflow | Baixo |
+| INFRA-14 | Remover o step morto e usar o output `flags` (ou eliminar a duplicação) | `.github/workflows/code-e2e.yml` | YAML sem referências mortas | Baixo |
+| INFRA-15 | Reler com backoff antes de declarar lock inválido, ou publicar por `link`/`rename` atômico | `e2e/scripts/run-code-lock.cjs` | Teste concorrente com atraso injetado → "lock ativo" | Médio (hipótese) |
+| INFRA-16 | Tratar `res.signal` como falha; usar o `cli.js` local do Playwright | `e2e/scripts/list-tests.cjs` | `spawnSync` com signal → exit ≠ 0 | Baixo |
+| INFRA-17 | Adquirir `run-code-lock`, portas efêmeras, limpar artefatos antes e só ler com `status === 0` | `e2e/scripts/run-c4-r26.cjs` | Concorrência recusada; artefato antigo não lido | Médio |
+| INFRA-18 | Decisão registrada: manter runtime PERF manual documentado ou criar job `workflow_dispatch` no `a11y.yml` com upload do JSON | `a11y.yml`, docs | Decisão registrada | **Decisão** |
+
+### 12.7 Achados antigos ainda abertos (§11)
+
+Os 16 `ABERTA CONFIRMADA` e 12 `PARCIAL` já estão mapeados acima por ID novo quando aplicável (ex.: CFG-03 ↔ E2E-01/INFRA-01, CFG-06 ↔ E2E-09, CFG-13 ↔ E2E-08, CFG-15 ↔ HELP-11, REV-21 ↔ E2E-15, REV-19 ↔ INFRA-05). Os sem equivalente direto (CFG-04 trace reativado, CFG-05 backup duplo, CFG-07 contagens do README, CFG-10 índice de docs, CFG-11 e-mail cru, CFG-17 resíduos, REV-10 P07) recebem correção própria nas ondas 2–3.
+
+### 12.8 Dependências de decisão humana
+
+| Decisão | Achados dependentes |
+|---|---|
+| Formato de codificação canônica / regeneração de digests | A11Y-05 |
+| Intenção de re-decidir exceção aprovada | A11Y-08 |
+| `runId` numérico é token seguro? | A11Y-19 |
+| Invariantes status×evidência no record PERF | PERF-05 |
+| Perfil autenticado no adapter CDP (aplicar, recusar ou notar) | PERF-09 |
+| Falha de cleanup PERF altera status? | PERF-14 |
+| Projetos Playwright: adicionar (A) ou corrigir README (B) | E2E-01, INFRA-01 |
+| E2E em pull request? | INFRA-05 |
+| Runtime PERF na CI? | INFRA-18 |
+| Evidência da delegação C07 de 10/12 ou re-ratificação | HELP-13 (F09) |
+| CSS/HTML de produto para as candidatas de reduced motion | P11 (fora desta branch) |
+| Schema discriminado por capability (Alternativa A) | P06 PERF |
+| Integração do lifecycle ao Core | P05 |
+
+### 12.9 Observações não bloqueantes
+
+Itens fora do escopo que não geram tarefa nesta rodada: `tab-content-enter` referenciado sem keyframes (higiene de CSS), duplicação documental B7 (REV-23) e snapshots antigos do Notion (REV-13). Registrados apenas para não se perderem.
+
+
+---
+
+## 13. Soluções aprofundadas (estudo de implementação)
+
+> Estudos derivados da leitura do código no HEAD por subagentes dedicados. Nenhuma solução foi executada nem testada neste relatório; os testes de encerramento indicam como validar.
+
+### 13.1 A11Y
+
+**A11Y-01 — limites do validador menores que a saída emitida**
+- Atual: `record.cjs:140,168,227,369`; `sanitize.cjs:73-76,142` (também 116,134).
+- Solução: reservar espaço para o marcador em `truncateUnicode` (`maxString - MARKER.length` + `MARKER`) e, em objetos/Map/Set, percorrer `maxItems - 1` quando houver excedente antes de gravar o marcador `…`; no Set, só empurrar o marcador se `out.length < maxItems`. Alternativa restrita ao record: passar `maxItems: maxKeys - 1` e `maxString: maxWarningLength - marcador`.
+- Testes: `sanitize-value.test.cjs` (truncamento em code points; nunca exceder `maxItems`); `record.test.cjs` (objeto de 50 chaves e warning de 300 chars serializam sem lançar).
+- Risco: `sanitizeValue` é compartilhado por PERF/relatórios/evidência → saídas encolhem 1 item/marcador. `record.cjs:168 maxRoute` ainda sem alinhamento (truncar ou anular).
+
+**A11Y-02 — inteiros não seguros aceitos no request**
+- Atual: `request-contract.cjs:17-19,167-168,229` (`Number.isInteger && > 0`).
+- Solução: `Number.isSafeInteger(value) && value > 0` (mesmo predicado do record em `record.cjs:253-255,284-288`). Espelhar no PERF (`perf/core/request-contract.cjs`).
+- Testes: viewport/runAttempt com `1e21` e `2**53` rejeitados; `1` ok.
+- Risco: nenhum para valores válidos.
+
+**A11Y-03 — allowlist de capability contornável**
+- Atual: `request-contract.cjs:243` `CAPABILITY_POLICIES[request.capability.id] || null`.
+- Solução: reutilizar `capabilityPolicy(id)` de `helpers/policy-vocabulary.cjs` (usa `hasOwnProperty`) e ler `request.capability.id` uma única vez.
+- Testes: `__proto__`, `constructor`, `toString` → `capability_not_allowed`; `collectAccessibility` ok.
+- Risco: nenhum.
+
+**A11Y-04 — `__proto__` próprio perdido na pseudonimização**
+- Atual: `shared.cjs:60-68` (e `:101`) `out[key] = ...`.
+- Solução: `Object.defineProperty(out, key, { value: ..., enumerable: true, writable: true, configurable: true })` mantendo `out = {}` (protótipo nulo quebraria `deepStrictEqual` de consumidores). Idem em `pseudonymizeRequestIdTextDeep`.
+- Testes: `non-conventional.test.cjs` com `__proto__` próprio: `hasOwn`, `getPrototypeOf === Object.prototype`, sem poluição global.
+
+**A11Y-05 (ALTO) — digest canônico não injetivo**
+- Atual: `publication-gate.cjs:41-49` `out[key] = canonicalize(value[key])`; `digestOf` em 55-57; uso em 222/233.
+- Solução: `canonicalize` com acumulador `Object.create(null)` + `defineProperty`; rejeitar (via try/catch existente em 221-225 → `artifact_unserializable`) `undefined`, funções/símbolos, buracos de array, não-finitos e objetos não simples; detectar ciclos por caminho. Para artefatos JSON comuns a saída é byte-idêntica, preservando digests existentes.
+- Testes: `publication-gate.test.cjs` — `{a:undefined}` e `[,1]` lançam; `__proto__` é chave própria; autorização de A não aprova B.
+- **Decisão**: formato de codificação canônica e regeneração de digests de autorizações antigas.
+
+**A11Y-06 — getters/proxies hostis escapam do Core**
+- Atual: `errors.cjs:87-108`; `core.cjs:121-131`; `request-contract.cjs:261-270`; `sanitize.cjs:107-111`.
+- Solução: `safeGet(o,k)` com try/catch em todas as leituras de `buildSafeError`, `contextWithCapabilityRequestId` e `normalizeCause`; `Object.keys` guardado em `camposOmitidos`; `validateRequest` e o `catch` do Core com fallback literal; `instanceof` guardado no sanitizador e retorno `[unreadable]` antes do `finally`.
+- Testes: getter hostil em `operationError` → `runCore` resolve `failed`; `theme` com getter → `rejected`; Proxy com `getPrototypeOf` hostil → `sanitizeValue` devolve `[unreadable]`.
+- Risco: `[unreadable]` pode mascarar bugs reais do sanitizador.
+
+**A11Y-07 — classe e relógio da exceção não validados**
+- Atual: `incident.cjs:120-127`.
+- Solução: importar `CLASSES`; exigir classe conhecida (`invalid_classification`) e `agora` número finito (`invalid_agora`) antes da expiração e da regra de 30 dias; endurecer `isExceptionExpired` para `at` inválido.
+- Testes: `C9`/`undefined` rejeitados; `agora: NaN/Infinity` rejeitados.
+
+### 13.2 PERF
+
+**PERF-01 (MÉDIO) — record real não é publicável**
+- Atual: `perf/core/record.cjs:123-148`; `helpers/sanitize.cjs:204,283`. Reproduzido: `sanitizeForDestination(toPerfRecord(saída CDP))` → `blocked:true / limit_cycle_or_unsupported_type`; folhas em profundidade 7 contra `policyWalk` que bloqueia em `depth >= 6`.
+- Solução: alinhar forma canônica única — `safeOrigin` com `/` final; iniciar `checkSanitized` na profundidade do record (performance = 1, operationError.context = 2); usar os MESMOS limites da policy do gate em vez de constantes paralelas; normalizar URL (sem query) e chaves como o sanitizador já fará na publicação; e trocar o teste sintético por saída real do adapter.
+- Testes: `perf/tests/record.test.cjs` "real adapter record is publishable" (fake CDP → adapter → Core → toPerfRecord → sanitizeForDestination → `blocked:false`, `deepEqual(sanitized.value, record)`, `exportPerfRecord` aprovado com autorização); origem `'https://example.test/'`.
+- **Decisão**: forma canônica e limites (policy própria PERF × reutilizar A11Y) e se a profundidade sobe na policy ou o payload é achatado.
+
+**PERF-09 (MÉDIO) — perfil autenticado aceito e não aplicado**
+- Atual: `perf/core/request-contract.cjs:239-263`; adapter `:620-684`; record `:138`.
+- Solução recomendada (sem simular autenticação): recusar quando a capability não suporta sessão — `profiles: ['public']` em `PERF_CAPABILITY_POLICIES.cdp` e `profile_authenticated_unsupported`. Alternativa mínima: nota explícita em `meta.notes`. Aplicar sessão real exigiria storageState/cookies e é grande.
+- Testes: request authenticated → erro; Core rejeita antes de `collect`.
+- **Decisão**: aplicar, recusar ou notar.
+
+**PERF-11 — erros de observer não propagados; CLS 0 sem observação**
+- Atual: adapter `:231-317,339-393,806-931`; `vitals.cjs:64-86`.
+- Solução: após o collect, mapear `collected.*Error` para `meta.observerErrors` + notas; no paint, quando `layoutShiftError` e lista vazia, passar `layoutShifts: null`; em `vitals.cjs`, `computeCls(null) → null` (mantendo `[] → 0`).
+- Testes: sandbox `vm` com observer que lança → erro visível; `cdp-adapter.test.cjs` espera `vitals.cls === null` e nota; `vitals.test.cjs` cobre null × [].
+
+**PERF-12 — contagem de animações descartadas por frame**
+- Atual: adapter `:45-54,164-171,194-229,205-208`; resumo `:550-572,853`.
+- Solução: `Set` de chaves descartadas → incrementar `dropped.animations` uma vez por animação; renomear/documentar `withJank` como frames perdidos (alias mantém compatibilidade).
+- Testes: `page-scripts.test.cjs` 501 animações × 3 ticks → `dropped.animations === 1`; `summary.droppedFrames === frames.droppedFrames`.
+
+**PERF-13 — trace incompleto indistinguível**
+- Atual: adapter `:124-127` (`waitForEvent(...).catch(() => null)`), resumo `:139-150`.
+- Solução: guardar o resultado do `waitForEvent` e o erro de `Tracing.end`; devolver `complete`/`traceError` no resumo; nota em `meta.notes` quando incompleto; timeout injetável para teste.
+- Testes: sessão que não emite `tracingComplete` → `trace.complete === false` e nota.
+
+**PERF-14 — falhas de cleanup só em notas**
+- Atual: `perf/core/errors.cjs:127-133` (`composeErrors` sem uso); `core.cjs:126-132`; adapter `:785-797`; `perf-run.cjs:115-120`; `record.cjs:143`. O campo `cleanupError` recente só tem consumidor, nenhum produtor.
+- Solução: o adapter deve devolver `cleanupError` (ex.: `UninstallFailed`, `ScreencastStopFailed`) em vez de só nota; o Core usa `composeErrors` para derivar `cleanupWarning`; o record já o projeta.
+- Testes: `core.test.cjs` (adapter devolve performance+cleanupError → `result.cleanupError` e `cleanupWarning`); `cdp-adapter.test.cjs` (`PERF:uninstall` com erro → `cleanupError.name`).
+- **Decisão**: falha de cleanup mantém `completed` com aviso ou vira `incomplete`/exit ≥ 1.
+
+### 13.3 E2E
+
+**E2E-02 — spec de cartões sem UI nem oráculo**
+- Solução: reescrever como fluxo real (QA session + `app.openTab('cards')` + criar cartão/compra pelos seletores `#cardNome/#cardLimite/...`, `#purchaseDesc/#purchaseValue/...`), ler UI (`parseCurrency`) e persistência (`listCollection` cards/purchases), comparar no Node com `oracles/card.js`/`cartao-fatura.js`, cleanup em `finally`.
+- Encerramento: mutação na regra do app faz falhar; teste `oracles/card.test.mjs` para os casos puros.
+
+**E2E-05 — receivables `d.desc`/`saved.id`**
+- Solução: `listCollection` devolve `{ path, fields }`; usar `d.fields.desc`, `createdId = saved.path`, `receivableAmount({ id: saved.path.split('/').pop(), ...saved.fields })` e cleanup no `finally` com o path completo.
+- Encerramento: passa em conta limpa e não deixa `CODE_TEST_RECV_*`.
+
+**E2E-01/INFRA-01 — specs sem projeto e `lia` órfão**
+- Opção B (recomendada agora): corrigir README (`--project=<nome>` só para suítes configuradas; `cartoes/integracao/receivables` rodam pelo caminho do arquivo; "sim (CI, sem projeto dedicado)") e remover o projeto `lia`.
+- Opção A: adicionar projetos `cartoes`, `integracao`, `receivables` após as specs serem consertadas; muda a seleção padrão e o tempo de run.
+- Teste estático: toda pasta com `*.spec.js` tem projeto ou exceção documentada.
+
+### 13.4 Helpers
+
+**HELP-06 — `agora` ISO desativa a retenção**
+- Atual: `retention.cjs:55-56` e o mesmo bug em `filterRestorable:207`.
+- Solução: normalizador `timestampMs(valor)` (número finito ou string parsável; senão `null`), aplicado uma vez a `agora` (lançar/ser `rejected` se inválido) e a `modificadoEm` (manter com motivo `mtime-invalido`).
+- Testes: `agora` ISO com item de 8 dias → expira; `agora` inválido → erro; `modificadoEm` inválido → preservado.
+
+**HELP-01 — vocabulário textual diverge de `isSensitiveKey`**
+- Atual: `sanitize.cjs:19-25` × `:70-71`.
+- Solução: derivar a alternância textual da mesma regra normalizada (`sessionid`, `clientSecret`, `privateKey`, `xapikey`, `setCookie`, `refreshToken`, `accessToken` etc. já são sensíveis em `isSensitiveKey`) ou aplicar o predicado sobre o nome capturado.
+- Testes: para toda chave `k` com `isSensitiveKey(k)`, `sanitizeText(`${k}=SEGREDO`)` não contém o segredo.
+
+**HELP-02 — chave sensível mascara só o primeiro token**
+- Atual: `sanitize.cjs:40-46`.
+- Solução: para `cookie`/`set-cookie`, mascarar até o fim da linha; para valor iniciado por `{`/`[`, mascarar o bloco balanceado; manter `***` para caber no vocabulário atual.
+- Testes: `cookie: sid=abc; theme=dark` → sem valores; `{"client_secret":"a b c"}` mascarado.
+
+**HELP-05 — renovação/liberação sobre diretório vazio de concorrente**
+- Atual: `retention-async.cjs:344-402`.
+- Solução fail-closed: nunca `rename` de volta sobre caminho existente; antes do rename, exigir ausência do destino (ou lock `${dir}.restore` com `wx`); se houver diretório sem dono, preservar a quarentena em `quarentenasOrfas` e retornar falha. No release já se remove a quarentena (não há rename), corrigir só os rollbacks.
+- Testes: multiprocesso com hook de pausa → `renovar()` false, dono do concorrente nunca sobrescrito, quarentena preservada.
+
+### 13.5 Infraestrutura
+
+**INFRA-02 — cache LAST-FAILED inalcançável**
+- Solução: definir `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE=e2e/.artifacts/last-run.json` no step de execução (leitura e escrita usam o mesmo arquivo) ou cachear `e2e/.artifacts/test-results/.last-run.json`.
+- Teste: `cache-workflow.test.cjs` verifica a variável no YAML ou o caminho cacheado.
+
+**INFRA-03 — vocabulário de cleanup divergente**
+- Solução: aceitar `OK`/`OK (já excluída)` (e manter `PASS`/`SKIP` legados) em `cache-meta.cjs:39-40`; teste unitário de `resumirCleanup` com summary real.
+
+**INFRA-04 — falha de retenção mascarada por `tee`**
+- Solução: `set -euo pipefail` no step de `.github/workflows/retention.yml:46` (ou capturar `$?` em arquivo antes do `tee`).
+- Teste: lint do YAML ou shellcheck em CI.
+
+**INFRA-06 — `app-check` sai 0 com cleanup FAIL**
+- Solução: exit 1 quando `cleanup.firestore/auth` não forem OK, houver `errosDoHarness` ou conta criada sem exclusão confirmada; extrair `exitCode(relatorio)` testável.
+
+**INFRA-07 — servidor estático expõe o repo inteiro**
+- Solução: negar dotfiles, `.git`, `.github`, `node_modules`, `.state`, `.env*`, `.artifacts`, `.bak/.backup-*`; manter allowlist de extensões; validar `realpath`; teste com `index.html` 200 e `.env`/`.state` 403.
+- **Decisão**: lista exata do que o servidor deve servir.
+
+### 13.6 Observações do estudo
+- Os estudos confirmam que os problemas A11Y-02/-03/-05 se repetem nas cópias PERF (`perf/core/shared.cjs`, `errors.cjs`, `request-contract.cjs`, `publication-gate.cjs`); a correção deve ser aplicada por contrato, sem fundir os módulos.
+- Nenhuma solução proposta nesta seção foi executada; o estado da B6/B7/PERF não muda.
+
+
+---
+
+## 14. Soluções aprofundadas — onda 2
+
+> Verificados no HEAD atual por subagentes; nenhum destes estava `RESOLVIDO` até a data. Formato: local · correção · teste de encerramento · risco/decisão.
+
+### 14.1 A11Y (restantes)
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| A11Y-08 | `incident.cjs:170-201` | `approved` é terminal: rejeitar re-decisão, ou criar `revokeException(reason,actor,at)` que registra nova trilha em vez de sobrescrever | Re-decidir aprovada → `terminal_state`; `revokeException` registra motivo | Decisão: intenção de re-decidir não documentada |
+| A11Y-09 | `lifecycle.cjs:41-72` | Guardas `invalid_lifecycle` para `null`/não-objeto e `Object.hasOwn(ALLOWED_TRANSITIONS, state)` | `isTerminal(null)`, estado herdado, lifecycle `null` → `LifecycleError` | Baixo |
+| A11Y-10 | `run-axe.cjs:43-50` | Só consumir como valor se `!next.startsWith('--')`; senão erro explícito "argumento exige valor" | `--url --store` falha com mensagem | Baixo |
+| A11Y-11 | `artifact-store.cjs:78` | `engineVersion` com `isSafeToken` (ou `'redacted'`) | Canário/CRLF ausente do `axe-summary.json` | Baixo |
+| A11Y-12 | `core.cjs:85-109` | `hasAccessibility` exige objeto ou `null`; tipo inválido → `invalidAccessibilityResult` | `accessibility:'x'` → `failed` | Baixo |
+| A11Y-13 | `record.cjs:407-410` | Validar o resultado serializado (`assertRecordShape(JSON.parse(out))`) ou alinhar limites | Record de 512 chars/51 chaves: validado = persistido | Baixo |
+| A11Y-14 | `authorization-ledger.cjs:82-86,118-132` | `get` devolve `view(entry, at)`; `requireInstant(at)` antes do loop em `revokeByIncident` | Expirada → `expired`; `at:'x'` → `invalid_at` | Baixo |
+| A11Y-15 | `helpers/sanitize.cjs:285-301` | Congelar profundamente o `value` selado ou guardar digest e revalidar no uso | Mutação do selado falha ou invalida o selo | Baixo |
+| A11Y-16 | `core/shared.cjs:75-83` | Substituição em passada única (placeholders), do ID mais longo para o mais curto, ignorando pseudônimos já emitidos | IDs aninhados não corrompem pseudônimos | Baixo |
+| A11Y-17 | `verify-run-artifacts.cjs:24-32` | `entrada.isFile()` e `lstatSync(runDir)` sem symlink | Symlink em artefato e no run dir recusados | Baixo |
+| A11Y-18 | `field-levels.cjs:15-36` | Derivar os níveis de `TOP_LEVEL_FIELDS` do request-contract ou rotular como aspiracional com teste de coerência | Todo MUST/SHOULD existe no request-contract e vice-versa | Baixo |
+| A11Y-19 | `core/shared.cjs:18` | Regra própria para IDs de execução com dígitos iniciais (`RUN_ID_CI`) ou documentar o mascaramento | `runId:'12345'` preservado ou decisão registrada | Decisão de intenção |
+| A11Y-20 | `artifact-store.cjs:115-141` | `run_dir_exists` se o diretório existir, ou versionar com sufixo | Duas execuções com mesmo `runId` não se sobrescrevem | Baixo |
+
+### 14.2 PERF (restantes)
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| PERF-02 | `perf/core/record.cjs:140-141,161-170` | Projeção limitada explícita com contador/marcador; não contar o marcador em `maxKeys`; registrar no manifesto | 50/51 itens e 51 chaves serializam | Baixo |
+| PERF-03 | `perf/core/record.cjs:130-148` | `pseudonymizeRequestIdTextDeep` no record inteiro; fronteira de token para IDs curtos | Canário em todo campo textual; ID curto redigido por fronteira | Baixo |
+| PERF-04 | `perf/core/record.cjs:240-246` | Em `rejected`, projetar `null` no campo estrutural inválido mantendo `validationErrors` | Cada campo inválido → `null` + erro | Baixo |
+| PERF-05 | `perf/core/record.cjs:420-433,492-507` | Impor invariante do Core por status (rejected: perf null + erro; completed: perf objeto + erro null) ou declarar envelope puro | Asserção por combinação status×evidência | Decisão |
+| PERF-07 | `perf/core/record.cjs:52-56,85-92` | Regra de projeção própria de IDs de execução espelhando `RUN_ID_CI`/`RUN_ID_LOCAL` | `runId` numérico preservado ou decisão | Baixo |
+| PERF-08 | `perf/adapters/cdp-perf-adapter.cjs:966-975` | Calcular `scopeCollected` depois de atribuir `performance.trace` | `['trace']` e `['trace','paint']` em `scopeCollected` | Baixo |
+| PERF-10 | `perf/adapters/cdp-perf-adapter.cjs:987-989` | Implementar, recusar por capability ou registrar nota para `sampleIntervalMs`, `theme`, `hasTouch`, `orientation`, `scenario.interactions`; documentar em `cdp-adapter.md` | Um teste por campo | Baixo |
+| PERF-12 | `perf/adapters/cdp-perf-adapter.cjs:45-54,164-171,194-229,205-208` | `Set` de animações descartadas (contar 1× por animação); documentar `withJank` como frames perdidos (alias) | 501 animações × 3 ticks → `dropped.animations === 1`; `summary.droppedFrames === frames.droppedFrames` | Renomeação afeta perf-run/evidência |
+| PERF-13 | `perf/adapters/cdp-perf-adapter.cjs:124-127,139-150` | Guardar resultado de `waitForEvent` e erro de `Tracing.end`; `complete`/`traceError` no resumo; timeout injetável | Sessão sem `tracingComplete` → `trace.complete === false` + nota | Baixo |
+| PERF-15 | `perf/core/lifecycle.cjs:231` | `return Object.freeze({ state, history: Object.freeze(history), cancellation })` | `Object.isFrozen(assertLifecycle(createLifecycle()))` | Baixo |
+| PERF-16 | `perf/docs/evidencias/P11-REDUCED-MOTION.md:222-223` | Criar `tools/reconcile-p11.cjs` que recalcula contagens/somas do extrato e corrigir o texto para a saída do script | Todo número do doc = saída do script | Baixo |
+| PERF-17 | `perf/docs/evidencias/P11-REDUCED-MOTION.md:212` | Rastrear os 10 registros `color|button` individualmente (alvo/especificidade/inline) ou reclassificar como candidata | Classificação por registro | Baixo |
+| PERF-18 | `perf/performance.md:10` | Marcar como histórico datado ou atualizar com ponteiro para `docs/evidencias/P11-REDUCED-MOTION.md` | Sem afirmação atual de "nenhuma medição" | Baixo |
+| PERF-19 | `perf/docs/architecture.md:93-110` | Manter como limitação declarada da Alternativa B; sem denylist improvisada | Decisão A/B registrada | Decisão |
+
+### 14.3 Helpers (restantes)
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| HELP-03 | `sanitize.cjs:34` | Antes da regra de e-mail: `t.replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi,'$1[REDACTED]@')` | DSN sem TLD não contém a senha | Baixo |
+| HELP-04 | `sanitize.cjs:185-200,208` | Aplicar `maxString` (bloquear/truncar) aos ramos URL e BigInt | URL longa e BigInt → `blocked` | Policy pode bloquear mais |
+| HELP-07 | `identity.cjs:93,136` | `lstatSync` recusa symlink; tmp 0600 + rename ou `chmodSync(0600)` após escrita | Arquivo 0644 → 0600; symlink não seguido | Baixo |
+| HELP-08 | `identity.cjs:76-88` | `WeakSet` para ciclos, Buffer → `{type,bytes}`, `defineProperty` para chaves, arrays sem herdar `email` | Ciclo, `{email:['a@b.com']}`, Buffer, `__proto__` | Shape do resumo muda |
+| HELP-09 | `policy-vocabulary.cjs:8,121` | Manter array privado congelado para o predicado; parar de exportar o Set | Mutar o export não habilita `b6/2` | Dois consumidores importam |
+| HELP-10 | `sanitize.cjs:93,107,152-154` | Memoizar por objeto (`WeakMap`) mantendo detecção de ciclo por caminho | DAG diamante profundo em tempo limitado | Referências compartilhadas na saída |
+| HELP-11 | `identity.cjs:150-158`, `sanitize.cjs:13-17`, `cdp/core/qa-session.cjs:36-40` | Exportar um `maskEmail` único de `sanitize.cjs` e reutilizá-lo | Mesmo e-mail → mesma saída nas três | Snapshots de relatório |
+| HELP-12 | `sanitize.cjs:110` | `name: truncateUnicode(sanitizeText(String(v.name)), maxString)` | `err.name='token=abc123'` sanitizado | Baixo |
+| HELP-13 | `policy-vocabulary.cjs:52`, `RASTREABILIDADE.md:38` | Sem mudança de código: manter `VALIDATION_PENDING` até o proprietário fornecer evidência/re-ratificar | Checagem documental citando o estado pendente | Decisão humana |
+| HELP-14 | `a11y/core/classification.cjs:6-13` | Lista de padrões de redação compartilhada exportada pelo sanitizador | Todo marcador emitido reconhecido por `isRedacted` | Reclassificação C5→C1 possível |
+
+### 14.4 E2E (restantes)
+
+| ID | Local | Correção | Teste | Risco |
+|---|---|---|---|---|
+| E2E-03 | `integracao/mov-dashboard.spec.js:12-14,31,60,81,108`; `cartao-fatura.spec.js:11-13,45` | `beforeEach(async ({page}) => ...)`; importar oráculos no Node e comparar valores; remover `window.*` inexistentes e `round2` no browser | Spec sem `ReferenceError` e sensível à mutação do oráculo | Reescrever 2 specs |
+| E2E-04 | `oracles/dashboard-movimento.js:8,33` | `const banksTotal = ...`; `const {round2} = require('./money')`; adicionar `dashboard-movimento.test.mjs` (ou remover módulo+spec) | `node --check` e teste importando | Baixo |
+| E2E-06 | `investimentos/agrupamento.spec.js:49-84` | Criar os investimentos necessários (ou reset+seed) por teste; caso explícito de lista vazia | Cada teste passa isolado via `--grep` em conta limpa | Conta QA com dados |
+| E2E-07 | `pin-divergence.test.mjs:65-202`, `v20-02-*`, `prompt-injection` | Importar os módulos reais ou remover/renomear como documentação | Mutação no módulo real faz falhar | Parte do código é browser-only |
+| E2E-08 | `icon-system.test.mjs:9-10`, `legacy-icon-compat.test.mjs:22`, `pin-protection.test.mjs:6`, `invoice-cycle.test.mjs:11-12` | Rotular como testes de domínio e documentar a exceção no README | `rg "from .*js/"` só em casos rotulados | Oráculos independentes intactos |
+| E2E-09 | `money.js:5` × `card.js:5-7` × `cartao-fatura.js:8-10`; `pocket.js:16-21`; `money.js:8-21` | Centralizar `round2` em `money.js`; alinhar percentual (`null` × clamp) e `parseBRL` ao parser estrito do app | `1.005`, `-1.005`, 99,5%, `R$ 1.234`, valor inválido | Decisão: percentual `null` × `0` |
+| E2E-10 | `card.js:5-58` × `cartao-fatura.js:8-82`; `investimentos.spec.js:56` e `crud.spec.js:67` | Consolidar oráculo de cartão; extrair `expandAllInstitutionGroups` para `e2e/helpers` | `rg` encontra uma única definição | Baixo |
+| E2E-11 | `metas.spec.js:253,346,...` e demais `.serial` | Cada teste cria o estado que consome ou `beforeEach` com reset; `.serial` só onde a sequência é o objeto; cleanup por suíte | Teste isolado por `--grep` em conta limpa | Runtime cresce |
+| E2E-12 | `inicio.spec.js:51-52`; `categorias.spec.js:291`; `metas.spec.js:728` | Derivar contagens do catálogo/seed ou usar invariantes (`>=1`, relações) em vez de valores absolutos | Mudança de catálogo/tema sem regra não falha | Asserções mais fracas se sem invariantes |
+
+### 14.5 Nota de estado
+
+Estas soluções são estudos de implementação (não executadas). A onda INFRA restante (INFRA-01/05/08..18) e os achados sem estudo ainda estão na §12.
+
 ---
 
 ## Regras gerais de uso deste modelo
