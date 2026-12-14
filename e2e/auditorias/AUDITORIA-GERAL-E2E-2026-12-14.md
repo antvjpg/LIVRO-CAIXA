@@ -864,6 +864,15 @@ Restantes do lote 7: E2E-10 (consolidação dos oráculos de cartão), E2E-07 (r
 
 O lote 7 fecha E2E-24, E2E-08, E2E-10, E2E-07 e E2E-20.
 
+
+## 26. Execução das correções do E2E padrão (Livro-Caixa) — lote 8
+
+| Achado | Ação | Validação | Estado |
+|---|---|---|---|
+| E2E-23 | `seguranca/regras-firestore.spec.js`: além de exigir 401/403 na leitura anônima, leitura e escrita cross-account, agora comprova o efeito: após a sonda, a listagem como dono não contém o documento `prova-c.o.d.e-sonda`. O 403 da escrita ainda pode vir da validação de schema (payload mínimo), o que fica registrado como limitação; a prova positiva de escrita do dono continua ausente. | `node --check` OK; execução Firestore `NOT RUN` no Termux (exige conta QA e rede) | PARCIAL |
+
+Restantes do lote 8 (dependem de execução Playwright/CI): E2E-06, 11, 13, 14, 15, 17 e os restos de E2E-01/09. Execução em navegador: `NOT RUN` no Termux; sem CI disparada para este SHA.
+
 ---
 
 ## Regras gerais de uso deste modelo

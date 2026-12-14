@@ -50,6 +50,20 @@ test.describe('Segurança — regras do Firestore em produção', () => {
         [401, 403],
         `escrita cross-account deve ser negada (recebido ${son.escrita})`
       ).toContain(son.escrita);
+
+      /* O 403 da sonda de escrita pode vir tanto da regra de uid quanto de
+         validação de schema. Esta verificação comprova o efeito que importa:
+         a escrita da conta alheia NÃO persistiu nada na coleção do dono. */
+      const aposSonda = await rest.listCollection(
+        sessaoA.uid,
+        sessaoA.idToken,
+        sessaoA.projectId,
+        'entries'
+      );
+      expect(
+        aposSonda.some((doc) => String(doc.path || '').endsWith('/prova-c.o.d.e-sonda')),
+        'a sonda cross-account não pode persistir documento'
+      ).toBe(false);
     } finally {
       try {
         await rest.deleteDoc(
