@@ -796,3 +796,7 @@ Continuando isolado do Core (decisão de 13/12/2026), `e2e/a11y/perf/core/lifecy
 ### Parecer de encerramento desta rodada
 
 Os critérios C01–C16 estão implementados no escopo documentado, com testes que os exercitam. Não há `PASS` contratual: todos permanecem `PARCIAL`, e C15 está `BLOCKED` por dependência externa, até revisão independente e aceite humano. As pendências que ainda impedem o encerramento são a revisão independente final, o aceite humano, a infraestrutura externa de C15 e as decisões humanas já registradas (P06 Alternativa A, integração do lifecycle, CSS de P11, policy PERF). Nenhuma delas é um defeito técnico novo desta rodada.
+
+### A11Y-05 corrigido (14/12/2026)
+
+`core/publication-gate.cjs` `canonicalize` passou a ser injetivo: acumulador com protótipo nulo + `defineProperty` (`__proto__` como chave própria), rejeição de `undefined`, funções/símbolos, buracos de array, números não finitos, objetos não simples e ciclos. Artefatos JSON comuns mantêm a mesma codificação; valores antes ambíguos são negados como `artifact_unserializable` em vez de autorizar outro artefato. `publication-gate.test.cjs` cobre a injetividade.

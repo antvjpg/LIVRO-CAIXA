@@ -37,15 +37,44 @@ function deny(reason) {
 
 /* Serialização canônica: chaves de objeto ordenadas, para que a mesma
    estrutura semântica produza o mesmo digest independente da ordem de inserção.
-   A ordem de arrays é preservada (é significativa). */
-function canonicalize(value) {
-  if (Array.isArray(value)) return value.map(canonicalize);
-  if (isObject(value)) {
-    const out = {};
-    for (const key of Object.keys(value).sort()) out[key] = canonicalize(value[key]);
-    return out;
+   A ordem de arrays é preservada (é significativa).
+   Injetividade (A11Y-05): cada valor aceito tem uma única codificação. Valores
+   que o JSON colapsaria (`undefined`, funções/símbolos, buracos de array,
+   números não finitos, objetos com protótipo estranho ou ciclos) são recusados
+   em vez de virarem `{}`, `null` ou uma chave ausente. `__proto__` é gravado com
+   `defineProperty` como chave própria, sem alterar o protótipo do acumulador. */
+function canonicalize(value, seen = new Set()) {
+  if (value === null) return null;
+  const type = typeof value;
+  if (type === 'string' || type === 'boolean') return value;
+  if (type === 'number') {
+    if (!Number.isFinite(value)) throw new TypeError('non-finite number');
+    return value === 0 ? 0 : value;
   }
-  return value;
+  if (type !== 'object') throw new TypeError(`unsupported type: ${type}`);
+  if (seen.has(value)) throw new TypeError('circular reference');
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      const out = [];
+      for (let index = 0; index < value.length; index += 1) {
+        if (!(index in value)) throw new TypeError('array hole');
+        out.push(canonicalize(value[index], seen));
+      }
+      return out;
+    }
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null) throw new TypeError('non-plain object');
+    const out = Object.create(null);
+    for (const key of Object.keys(value).sort()) {
+      Object.defineProperty(out, key, {
+        value: canonicalize(value[key], seen), enumerable: true, writable: true, configurable: true,
+      });
+    }
+    return out;
+  } finally {
+    seen.delete(value);
+  }
 }
 
 function canonicalStringify(value) {

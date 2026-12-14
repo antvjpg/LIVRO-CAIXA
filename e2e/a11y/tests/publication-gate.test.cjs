@@ -272,3 +272,17 @@ test('F06: instantes futuros, revogação malformada e now inválido são fail-c
   assert.equal(isPublicationApproved(pub({ revokedAt: null, incidentRef: null })), true);
   assert.equal(evaluatePublication({ ...base, now: NaN, authorization }).reason, 'authorization_now_invalid');
 });
+
+test('A11Y-05: o digest canônico é injetivo', () => {
+  const a = JSON.parse('{"__proto__":{"x":1},"ok":1}');
+  const b = { ok: 1 };
+  assert.notDeepEqual(a, b);
+  assert.notEqual(canonicalStringify(a), canonicalStringify(b));
+  assert.equal(canonicalStringify(JSON.parse('{"__proto__":1}')), '{"__proto__":1}');
+  assert.throws(() => canonicalStringify({ a: undefined }), /unsupported type/);
+  assert.throws(() => canonicalStringify([, 1]), /array hole/);
+  assert.throws(() => canonicalStringify({ a: Infinity }), /non-finite/);
+  assert.throws(() => canonicalStringify(new Date(0)), /non-plain/);
+  const circular = {}; circular.self = circular;
+  assert.throws(() => canonicalStringify(circular), /circular/);
+});
