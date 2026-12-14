@@ -899,7 +899,7 @@ Primeira execução real dos projetos recém-gateados. Resultado do job: `FAIL` 
 Observações de confiabilidade (§60):
 - **Fato observado:** as três falhas acima, com o texto de erro e as linhas reproduzidos do `results.json`; `PASS` nas demais suítes (p.ex. `investimentos` 107-113).
 - **Interpretação:** as causas-raiz acima. Para `receivables`, a corrida otimista é a hipótese mais forte; "escrita falhou e a UI reverteu depois" (H4) e "diff não gravou por `lastSynced` já igual" (H3) não puderam ser separadas sem reprodução em CI → **não verificado**.
-- **Bug real do app (fora do escopo E2E, não corrigido aqui):** `resolved` nunca `true` em `js/17-sync-persistence.js:49-76`, tornando morta a guarda de buffer da linha 62. Correção exigiria regressão da sincronização; registrado como pendência.
+- **Bug real do app (corrigido com autorização do proprietário):** `resolved` nunca virava `true` no caminho de sucesso do `onSnapshot` (`js/17-sync-persistence.js`), tornando morta a guarda de buffer da linha 62. Correção em `143eda31` (opção A): `resolved = true` antes de `resolve()`, e `flushSnapshotBuffer` só espelha em `lastSynced` quando o snapshot não tem escrita pendente (mesma regra do caminho vivo). Validação: `node --check` + `syntax-check.cjs` OK; regressão Playwright completa em CI na run `49400489405` (SHA `143eda31`) → SUCCESS (`expected 124, unexpected 0, flaky 0`). Isso autorizou sair do escopo `e2e/`-only para esta correção.
 - **Não verificado:** nenhuma das três correções foi executada em navegador (Playwright indisponível no Termux/Android); a validação local limitou-se a `node --check`, execução dos oráculos em Node e `syntax-check.cjs`. A execução real depende de re-disparo do workflow `code-e2e.yml`.
 
 ### Execução em CI das correções
