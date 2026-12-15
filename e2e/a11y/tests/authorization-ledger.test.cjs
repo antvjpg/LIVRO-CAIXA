@@ -184,3 +184,20 @@ test('F07: revogação exige ator autorizado (owner ou approver concedente)', ()
   assert.equal(outro.revoke('auth-2', { at: LATER, reason: 'y', actor: 'dono', role: 'owner' }).state, 'revoked');
   assert.throws(() => outro.revokeByIncident('incident:x', { at: LATER, reason: 'z', actor: 'operador', role: 'approver' }), (e) => e.code === 'revoke_not_authorized');
 });
+
+
+test('C16 get can expose effective expiry when an observation instant is supplied', () => {
+  const ledger = issuedLedger();
+  assert.equal(ledger.get('auth-1').state, 'active', 'sem instante, get preserva o estado armazenado');
+  assert.equal(ledger.get('auth-1', { at: EXPIRES }).state, 'expired');
+  assert.equal(ledger.get('auth-1', { at: EXPIRES }).effectiveState, 'expired');
+  assert.throws(() => ledger.get('auth-1', { at: 'invalid' }), (error) => error.code === 'invalid_at');
+});
+
+test('C16 incident revocation validates its clock even when no entry matches', () => {
+  const ledger = issuedLedger();
+  assert.throws(
+    () => ledger.revokeByIncident('incident:missing', { at: 'invalid', reason: 'reason', actor: 'owner', role: 'owner' }),
+    (error) => error.code === 'invalid_at'
+  );
+});

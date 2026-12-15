@@ -57,12 +57,16 @@ function pseudonymizeRequestIdValue(value) {
   return pseudonymizeRequestId(value);
 }
 
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: true });
+}
+
 function pseudonymizeRequestIds(value) {
   if (Array.isArray(value)) return value.map(pseudonymizeRequestIds);
   if (!isObject(value)) return value;
   const out = {};
   for (const [key, item] of Object.entries(value)) {
-    out[key] = /request_?ids?$/i.test(key) ? pseudonymizeRequestIdValue(item) : pseudonymizeRequestIds(item);
+    setOwn(out, key, /request_?ids?$/i.test(key) ? pseudonymizeRequestIdValue(item) : pseudonymizeRequestIds(item));
   }
   return out;
 }
@@ -74,12 +78,22 @@ const MIN_TEXT_REQUEST_ID = 8;
 
 function pseudonymizeRequestIdText(text) {
   if (typeof text !== 'string' || text === '') return text;
+  const entries = [...emittedRequestIds.entries()]
+    .filter(([raw]) => raw.length >= MIN_TEXT_REQUEST_ID)
+    .sort((a, b) => b[0].length - a[0].length);
+  if (!entries.length) return text;
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\function pseudonymizeRequestIdText(text) {
+  if (typeof text !== 'string' || text === '') return text;
   let out = text;
   for (const [raw, pseudonym] of emittedRequestIds) {
     if (raw.length < MIN_TEXT_REQUEST_ID) continue;
     if (out.includes(raw)) out = out.split(raw).join(pseudonym);
   }
   return out;
+}');
+  const pattern = new RegExp(entries.map(([raw]) => escapeRegex(raw)).join('|'), 'g');
+  const replacements = new Map(entries);
+  return text.replace(pattern, (raw) => replacements.get(raw));
 }
 
 /* Mesma redação aplicada recursivamente a dados de diagnóstico brutos

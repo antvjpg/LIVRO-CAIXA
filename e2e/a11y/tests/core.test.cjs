@@ -529,3 +529,20 @@ test('Q3: null accessibility plus operational error is failed, not incomplete', 
   assert.equal(result.accessibility, null);
   assert.equal(result.operationError.name, 'collectFailed');
 });
+
+
+test('A11Y-12: accessibility result must be an object or null', async () => {
+  for (const accessibility of ['invalid', 42, true, [], undefined]) {
+    const result = await runCore(validRequest({ requestId: `invalid-a11y-${String(accessibility)}` }), {
+      async collect() { return { accessibility }; },
+    });
+    assert.equal(result.executionStatus, 'failed');
+    assert.equal(result.accessibility, null);
+    assert.equal(result.operationError.name, 'invalidAccessibilityResult');
+  }
+  const explicitNull = await runCore(validRequest({ requestId: 'explicit-null-a11y' }), {
+    async collect() { return { accessibility: null }; },
+  });
+  assert.equal(explicitNull.executionStatus, 'completed');
+  assert.equal(explicitNull.accessibility, null);
+});

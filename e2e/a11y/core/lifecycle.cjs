@@ -38,8 +38,18 @@ class LifecycleError extends Error {
   }
 }
 
+function assertLifecycle(lifecycle) {
+  if (lifecycle === null || typeof lifecycle !== 'object' || Array.isArray(lifecycle)
+    || typeof lifecycle.state !== 'string' || !Object.hasOwn(ALLOWED_TRANSITIONS, lifecycle.state)
+    || !Array.isArray(lifecycle.history)) {
+    throw new LifecycleError('invalid_lifecycle', 'lifecycle is not a valid state object');
+  }
+  return lifecycle;
+}
+
 function isTerminal(lifecycle) {
-  return TERMINAL_STATES.includes(lifecycle.state);
+  const current = assertLifecycle(lifecycle);
+  return TERMINAL_STATES.includes(current.state);
 }
 
 function createLifecycle() {
@@ -47,11 +57,9 @@ function createLifecycle() {
 }
 
 function transition(lifecycle, next, { reason = null } = {}) {
-  if (!lifecycle || !ALLOWED_TRANSITIONS[lifecycle.state]) {
-    throw new LifecycleError('invalid_lifecycle', 'lifecycle is not a valid state object');
-  }
-  if (!ALLOWED_TRANSITIONS[lifecycle.state].includes(next)) {
-    throw new LifecycleError('invalid_transition', `${lifecycle.state} -> ${next} is not allowed`);
+  const current = assertLifecycle(lifecycle);
+  if (!ALLOWED_TRANSITIONS[current.state].includes(next)) {
+    throw new LifecycleError('invalid_transition', `${current.state} -> ${next} is not allowed`);
   }
   const entry = Object.freeze({ from: lifecycle.state, to: next, reason });
   return Object.freeze({
@@ -72,13 +80,14 @@ function requestCancellation(lifecycle) {
 }
 
 function confirmCancellation(lifecycle) {
-  if (!lifecycle.cancellation || lifecycle.cancellation.requested !== true) {
+  const current = assertLifecycle(lifecycle);
+  if (!current.cancellation || current.cancellation.requested !== true) {
     throw new LifecycleError('not_requested', 'cancellation was not requested');
   }
-  if (lifecycle.cancellation.confirmed) {
+  if (current.cancellation.confirmed) {
     throw new LifecycleError('already_confirmed', 'cancellation was already confirmed');
   }
-  const cancelled = transition(lifecycle, 'cancelled', { reason: 'cancellation confirmed' });
+  const cancelled = transition(current, 'cancelled', { reason: 'cancellation confirmed' });
   return Object.freeze({
     ...cancelled,
     cancellation: Object.freeze({ requested: true, confirmed: true, interruption: 'NOT VERIFIED' }),

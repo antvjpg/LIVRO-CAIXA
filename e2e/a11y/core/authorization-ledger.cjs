@@ -79,10 +79,13 @@ function createAuthorizationLedger() {
     return view(entry, at);
   }
 
-  function get(id) {
+  function get(id, { at } = {}) {
     requireId(id);
     const entry = entries.get(id);
-    return entry ? Object.freeze({ ...entry }) : null;
+    if (!entry) return null;
+    if (at === undefined) return Object.freeze({ ...entry });
+    requireInstant(at);
+    return view(entry, at);
   }
 
   /* Q12 decisão 3 (13/12/2026): revoga o owner ou o approver que concedeu;
@@ -116,6 +119,7 @@ function createAuthorizationLedger() {
   }
 
   function revokeByIncident(incidentRef, { at, reason, actor, role } = {}) {
+    requireInstant(at);
     if (!isNonEmptyString(incidentRef)) throw new AuthorizationLedgerError('invalid_incident', 'incidentRef is required');
     if (!isNonEmptyString(actor) || !['owner', 'incident-operator'].includes(role)) {
       throw new AuthorizationLedgerError('revoke_not_authorized', 'incident revocation requires the incident operator or the owner');
@@ -124,7 +128,6 @@ function createAuthorizationLedger() {
     const revoked = [];
     for (const entry of entries.values()) {
       if (entry.incidentRef === incidentRef && entry.state === 'active') {
-        requireInstant(at);
         revoked.push(doRevoke(entry, { at, reason, actor, role }));
       }
     }

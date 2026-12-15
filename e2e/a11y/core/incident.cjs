@@ -1,5 +1,7 @@
 'use strict';
 
+const { CLASSES } = require('../../helpers/policy-vocabulary.cjs');
+
 /* B6/C14 aprovado em 10/12/2026: fluxo de incidente e exceção.
  *
  * Incidente: detectar → bloquear → quarentena → preservar evidência mínima →
@@ -109,6 +111,8 @@ function requestException({
   nonEmpty(evidenceRef, 'evidenceRef');
   nonEmpty(rollbackPlan, 'rollbackPlan');
   instant(expiresAt, 'expiresAt');
+  if (!CLASSES.includes(classification)) throw new IncidentError('invalid_classification', 'classification must be a supported class');
+  if (typeof agora !== 'number' || !Number.isFinite(agora)) throw new IncidentError('invalid_now', 'agora must be a finite timestamp');
   if (new Set([requester, reviewer, approver]).size !== 3) throw new IncidentError('roles_not_independent', 'requester, reviewer and approver must be distinct');
   /* Q12 decisão 4: substituto só vale se predesignado e independente dos demais papéis. */
   if (substituteApprover !== null) {

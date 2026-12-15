@@ -82,3 +82,16 @@ test('lifecycle states never include PASS', () => {
   const completed = transition(transition(transition(transition(transition(createLifecycle(), 'validating'), 'ready'), 'collecting'), 'finishing'), 'completed');
   assert.notEqual(completed.state, 'PASS');
 });
+
+
+test('A11Y-09: lifecycle rejects null, primitives and inherited states with invalid_lifecycle', () => {
+  for (const value of [null, undefined, false, 0, 'received', [], {}]) {
+    assert.throws(() => isTerminal(value), (error) => error instanceof LifecycleError && error.code === 'invalid_lifecycle');
+    assert.throws(() => transition(value, 'validating'), (error) => error instanceof LifecycleError && error.code === 'invalid_lifecycle');
+    assert.throws(() => requestCancellation(value), (error) => error instanceof LifecycleError && error.code === 'invalid_lifecycle');
+    assert.throws(() => confirmCancellation(value), (error) => error instanceof LifecycleError && error.code === 'invalid_lifecycle');
+  }
+  const inherited = Object.assign(Object.create({ state: 'received' }), { history: [], cancellation: null });
+  assert.throws(() => transition(inherited, 'validating'), (error) => error.code === 'invalid_lifecycle');
+  assert.throws(() => isTerminal({ state: 'toString', history: [], cancellation: null }), (error) => error.code === 'invalid_lifecycle');
+});

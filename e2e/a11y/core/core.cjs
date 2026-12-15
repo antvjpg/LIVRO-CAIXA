@@ -6,7 +6,11 @@ const { normalizeOperationError, errorOperationError } = require('./errors.cjs')
 const { validateRequest } = require('./request-contract.cjs');
 
 function hasAccessibility(value) {
-  return isObject(value) && Object.prototype.hasOwnProperty.call(value, 'accessibility');
+  if (!isObject(value)) return false;
+  let descriptor;
+  try { descriptor = Object.getOwnPropertyDescriptor(value, 'accessibility'); } catch { return false; }
+  if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) return false;
+  return descriptor.value === null || isObject(descriptor.value);
 }
 
 function normalizeAccessibility(value) {

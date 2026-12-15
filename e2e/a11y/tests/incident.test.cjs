@@ -185,3 +185,12 @@ test('F07: substituto do approver só aprova se predesignado e independente', ()
     decision: 'approved', actor: 'dora', at: new Date(Date.parse(AT) + 2000).toISOString(), evidenceRef: 'ev:3',
   }), (e) => e.code === 'not_approver');
 });
+
+
+test('C14 rejects unsupported classifications and non-finite clocks', () => {
+  assert.throws(() => requestException(exceptionBase({ classification: 'C9' })), (error) => error.code === 'invalid_classification');
+  assert.throws(() => requestException(exceptionBase({ classification: undefined })), (error) => error.code === 'invalid_classification');
+  assert.throws(() => requestException(exceptionBase({ agora: Number.NaN })), (error) => error.code === 'invalid_now');
+  assert.throws(() => requestException(exceptionBase({ agora: Infinity })), (error) => error.code === 'invalid_now');
+  assert.throws(() => requestException(exceptionBase({ agora: '2026-12-10T12:00:00Z' })), (error) => error.code === 'invalid_now');
+});

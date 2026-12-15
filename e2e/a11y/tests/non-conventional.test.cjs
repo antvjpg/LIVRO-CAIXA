@@ -17,7 +17,7 @@ const { runCore } = require('../core/core.cjs');
 const { toA11yRecord, serializeA11yRecord, exportA11yRecord } = require('../core/record.cjs');
 const { evaluatePublication, isPublicationApproved } = require('../core/publication-gate.cjs');
 const { validRequest } = require('./support/valid-request.cjs');
-const { pseudonymizeRequestId, pseudonymizeRequestIds } = require('../core/shared.cjs');
+const { pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdText } = require('../core/shared.cjs');
 
 const policy = (classification = 'C2') => ({
   capability: 'collectAccessibility',
@@ -339,4 +339,24 @@ test('C02 requestId é pseudonimizado e nunca confiado pela aparência', () => {
   const nested = pseudonymizeRequestIds({ requestIds: ['raw-2', 'raw-3'], requestId: 'raw-4' });
   assert.equal(nested.requestIds.every((value) => /^req_/.test(value)), true);
   assert.match(nested.requestId, /^req_/);
+});
+
+
+test('A11Y-04: pseudonymizeRequestIds preserves own __proto__ keys without changing the prototype', () => {
+  const input = JSON.parse('{"requestIds":["request-id-12345678"],"__proto__":{"safe":true}}');
+  const output = pseudonymizeRequestIds(input);
+  assert.equal(Object.getPrototypeOf(output), Object.prototype);
+  assert.equal(Object.prototype.hasOwnProperty.call(output, '__proto__'), true);
+  assert.deepEqual(output.__proto__, { safe: true });
+  assert.equal({}.safe, undefined);
+});
+
+test('A11Y-16: textual pseudonymization replaces overlapping request IDs in one pass', () => {
+  const shorter = 'overlap-id-12345678';
+  const longer = 'prefix-overlap-id-12345678';
+  const shortPseudonym = pseudonymizeRequestId(shorter);
+  const longPseudonym = pseudonymizeRequestId(longer);
+  assert.match(shortPseudonym, /^req_[0-9a-f]{20}$/);
+  assert.equal(pseudonymizeRequestIdText(longer), longPseudonym);
+  assert.equal(pseudonymizeRequestIdText(`IDs: ${longer} and ${shorter}`), `IDs: ${longPseudonym} and ${shortPseudonym}`);
 });
