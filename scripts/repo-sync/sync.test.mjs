@@ -147,7 +147,13 @@ function head(bare, branch) {
 
 function runSync({ source, dest, branch, allowlist, extra = [], cwd, env = TRANSFER }) {
   const args = [SCRIPT, '--source', source, '--dest', dest, '--branch', branch, '--allowlist', allowlist, ...extra];
-  const res = spawnSync(process.execPath, args, { encoding: 'utf8', cwd, env: { ...process.env, ...env } });
+  /* Isola a política do processo pai/CI: variáveis globais do projeto não
+     podem contaminar cenários que testam explicitamente o modo desativado. */
+  const childEnv = { ...process.env };
+  delete childEnv.REPO_SYNC_ENABLED;
+  delete childEnv.REPO_SYNC_DRY_RUN;
+  Object.assign(childEnv, env);
+  const res = spawnSync(process.execPath, args, { encoding: 'utf8', cwd, env: childEnv });
   const linhas = (res.stdout || '').trim().split('\n').filter(Boolean);
   const record = linhas.length ? JSON.parse(linhas[linhas.length - 1]) : null;
   return { status: res.status, record, stderr: res.stderr || '' };
