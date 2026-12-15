@@ -194,3 +194,16 @@ test('C14 rejects unsupported classifications and non-finite clocks', () => {
   assert.throws(() => requestException(exceptionBase({ agora: Infinity })), (error) => error.code === 'invalid_now');
   assert.throws(() => requestException(exceptionBase({ agora: '2026-12-10T12:00:00Z' })), (error) => error.code === 'invalid_now');
 });
+
+
+test('C14 rejects malformed incident objects before reading their state', () => {
+  for (const incident of [null, undefined, false, {}, { state: 'open', steps: [], history: [] }, { state: 'closed', blocked: false, steps: ['detected'], history: [] }]) {
+    assert.throws(() => advanceIncident(incident, { step: 'blocked', actor: 'operator', at: AT }), (error) => error.code === 'invalid_incident');
+  }
+});
+
+test('C14 exception expiry helper validates the observation instant', () => {
+  const exception = requestException(exceptionBase());
+  assert.throws(() => isExceptionExpired(exception, 'invalid'), (error) => error.code === 'invalid_at');
+  assert.throws(() => isExceptionExpired({ expiresAt: 'invalid' }, AT), (error) => error.code === 'invalid_expiresAt');
+});

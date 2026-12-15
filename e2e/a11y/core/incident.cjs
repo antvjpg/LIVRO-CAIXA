@@ -62,8 +62,25 @@ function createIncident({ id, detectedAt, actor, reason } = {}) {
   });
 }
 
+function assertIncident(incident) {
+  if (!incident || typeof incident !== 'object' || Array.isArray(incident)
+    || !Object.prototype.hasOwnProperty.call(incident, 'state')
+    || !Array.isArray(incident.steps) || !Array.isArray(incident.history)
+    || incident.steps.length === 0 || incident.steps.length !== incident.history.length
+    || incident.steps.some((step, index) => step !== INCIDENT_STEPS[index])) {
+    throw new IncidentError('invalid_incident', 'incident state and ordered history are required');
+  }
+  const lastStep = incident.steps[incident.steps.length - 1];
+  const expectedState = lastStep === 'detected' ? 'open' : lastStep === 'closed' ? 'closed' : 'contained';
+  if (incident.state !== expectedState || incident.blocked !== (lastStep !== 'closed')) {
+    throw new IncidentError('invalid_incident', 'incident state does not match its recorded steps');
+  }
+  return incident;
+}
+
 function advanceIncident(incident, { step, actor, at, evidenceRef, revokedRef, reviewerId } = {}) {
-  if (!incident || incident.state === 'closed') throw new IncidentError('incident_closed', 'incident is already closed');
+  assertIncident(incident);
+  if (incident.state === 'closed') throw new IncidentError('incident_closed', 'incident is already closed');
   nonEmpty(step, 'step');
   nonEmpty(actor, 'actor');
   instant(at, 'at');
@@ -168,7 +185,13 @@ function registerReview(exception, { reviewer, decision, at, reason } = {}) {
 }
 
 function isExceptionExpired(exception, at) {
-  return !exception || Date.parse(exception.expiresAt) <= Date.parse(at);
+  if (!exception) return true;
+  if (typeof exception !== 'object' || Array.isArray(exception)) {
+    throw new IncidentError('invalid_exception', 'exception must be an object');
+  }
+  instant(exception.expiresAt, 'expiresAt');
+  instant(at, 'at');
+  return Date.parse(exception.expiresAt) <= Date.parse(at);
 }
 
 function decideException(exception, { decision, actor, at, reason, rule, evidenceRef } = {}) {

@@ -104,7 +104,9 @@ function pseudonymizeRequestIdTextDeep(value, seen = new WeakSet()) {
     if (seen.has(value)) return '[circular]';
     seen.add(value);
     const out = {};
-    for (const [key, item] of Object.entries(value)) out[key] = pseudonymizeRequestIdTextDeep(item, seen);
+    for (const [key, item] of Object.entries(value)) {
+      setOwn(out, key, pseudonymizeRequestIdTextDeep(item, seen));
+    }
     return out;
   }
   return value;

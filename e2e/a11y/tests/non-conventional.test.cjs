@@ -360,3 +360,14 @@ test('A11Y-16: textual pseudonymization replaces overlapping request IDs in one 
   assert.equal(pseudonymizeRequestIdText(longer), longPseudonym);
   assert.equal(pseudonymizeRequestIdText(`IDs: ${longer} and ${shorter}`), `IDs: ${longPseudonym} and ${shortPseudonym}`);
 });
+
+
+test('A11Y-04: deep textual pseudonymization preserves an own __proto__ key safely', () => {
+  const { pseudonymizeRequestIdTextDeep } = require('../core/shared.cjs');
+  const input = JSON.parse('{"message":"safe","__proto__":{"polluted":true}}');
+  const output = pseudonymizeRequestIdTextDeep(input);
+  assert.equal(Object.getPrototypeOf(output), Object.prototype);
+  assert.equal(Object.prototype.hasOwnProperty.call(output, '__proto__'), true);
+  assert.deepEqual(output.__proto__, { polluted: true });
+  assert.equal({}.polluted, undefined);
+});
