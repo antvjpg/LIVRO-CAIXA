@@ -40,8 +40,9 @@ class LifecycleError extends Error {
 
 function assertLifecycle(lifecycle) {
   if (lifecycle === null || typeof lifecycle !== 'object' || Array.isArray(lifecycle)
-    || typeof lifecycle.state !== 'string' || !Object.hasOwn(ALLOWED_TRANSITIONS, lifecycle.state)
-    || !Array.isArray(lifecycle.history)) {
+    || !Object.hasOwn(lifecycle, 'state') || typeof lifecycle.state !== 'string'
+    || !Object.hasOwn(ALLOWED_TRANSITIONS, lifecycle.state)
+    || !Object.hasOwn(lifecycle, 'history') || !Array.isArray(lifecycle.history)) {
     throw new LifecycleError('invalid_lifecycle', 'lifecycle is not a valid state object');
   }
   return lifecycle;
