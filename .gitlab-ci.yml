@@ -15,6 +15,10 @@
 # Jobs pesados (navegador/E2E) são manuais fora da branch padrão.
 # Nenhum segredo é versionado: use variáveis protegidas/mascaradas no projeto.
 
+# Nome legível para TODAS as pipelines (lista e página da pipeline).
+workflow:
+  name: 'LIVRO-CAIXA · $CI_PIPELINE_SOURCE · $CI_COMMIT_REF_NAME · $CI_COMMIT_SHORT_SHA'
+
 stages:
   - test
   - browser
