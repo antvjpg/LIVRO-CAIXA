@@ -1,6 +1,7 @@
 # LIVRO-CAIXA · sincronização GitLab (Lab) -> GitHub (Hub)
-# Inativo por padrão: nenhum job roda sem REPO_SYNC_ENABLED=true.
-# Nunca toca em main. Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
+# Inativo por padrão: nenhum job roda sem REPO_SYNC_ENABLED=true e, sem
+# REPO_SYNC_DRY_RUN=false, apenas simula. Nunca toca em main.
+# Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
 stages:
   - sync
 
@@ -17,10 +18,11 @@ repo-sync-to-github:
     # Histórico completo: a checagem de ancestralidade (fast-forward) precisa
     # dele; o padrão de clone raso do GitLab daria falso "diverged".
     GIT_DEPTH: "0"
-    # Padrão seguro: só valida. A transferência exige REPO_SYNC_DRY_RUN=false.
-    REPO_SYNC_DRY_RUN: "true"
   before_script:
     - if ! command -v git >/dev/null; then apt-get update -qq && apt-get install -y -qq --no-install-recommends git; fi
+    # Checkout da CI costuma ser destacado: busca a branch explicitamente
+    # para que a origem seja comprovável (ref local real), nunca o HEAD solto.
+    - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
   script:
     - node --test scripts/repo-sync/sync.test.mjs
     - |
@@ -28,15 +30,13 @@ repo-sync-to-github:
         echo "GITHUB_SYNC_TOKEN não configurado (fine-grained PAT, contents:write, somente neste repositório)."
         exit 1
       fi
-      ARGS=""
-      if [ "${REPO_SYNC_DRY_RUN}" = "true" ]; then ARGS="--dry-run"; fi
       STATUS=0
       node scripts/repo-sync/sync.mjs \
         --source . \
+        --source-sha "$CI_COMMIT_SHA" \
         --dest "https://x-access-token:${GITHUB_SYNC_TOKEN}@github.com/antvjpg/LIVRO-CAIXA.git" \
         --branch "$CI_COMMIT_BRANCH" \
-        --direction gitlab-to-github \
-        $ARGS || STATUS=$?
+        --direction gitlab-to-github || STATUS=$?
       # 0 = transferido/would-sync; 2 = ignorado (fora da allowlist, já em
       # sincronia, main). 3/4 são interrupção/falha e derrubam o job.
       if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 2 ]; then exit "$STATUS"; fi

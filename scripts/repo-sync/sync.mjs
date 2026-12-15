@@ -10,6 +10,11 @@
    - divergência de histórico interrompe a sincronização;
    - idempotente: SHAs iguais viram no-op (quebra natural de loops);
    - marcador [repo-sync-skip] no commit de topo interrompe a sincronização;
+   - política única de ativação: só transfere com REPO_SYNC_ENABLED=true
+     (nem execução manual contorna); o padrão é desativado e em modo simulação
+     (REPO_SYNC_DRY_RUN diferente de 'false');
+   - a origem precisa ser um repositório local com a referência da branch
+     comprovada (ou o SHA do evento conferido); nunca usa HEAD por conta própria;
    - credenciais vêm da URL injetada pela CI e nunca são logadas.
 
    Saída: uma linha JSON com branch, SHA de origem/destino, direção e resultado.
@@ -95,6 +100,18 @@ export function classify({ srcSha, dstSha, dstIsAncestorOfSrc, srcIsAncestorOfDs
   return { action: 'stop', reason: 'diverged histories' };
 }
 
+/* Política única de execução (igual nos dois provedores):
+   - REPO_SYNC_ENABLED diferente de 'true' => desativado (nem execução manual);
+   - habilitado e REPO_SYNC_DRY_RUN diferente de 'false' (ou --dry-run) => simula;
+   - habilitado e REPO_SYNC_DRY_RUN=false => transfere.
+   O padrão (variáveis ausentes) é desativado + simulação. */
+export function activationPolicy({ enabled, dryRunFlag = false, dryRunEnv } = {}) {
+  if (String(enabled ?? '').trim().toLowerCase() !== 'true') return { mode: 'disabled' };
+  const env = String(dryRunEnv ?? '').trim().toLowerCase();
+  const dryRun = dryRunFlag === true || env !== 'false';
+  return { mode: dryRun ? 'dry-run' : 'transfer' };
+}
+
 /* ---------- git ---------- */
 
 function git(args, { cwd, allowFailure = false } = {}) {
@@ -123,14 +140,31 @@ function lsRemote(url, branch, cwd) {
   return line ? line.split('\t')[0] : null;
 }
 
-/* Checkout da CI pode ter a branch só como ref remota (refs/remotes/origin/x):
-   resolve o primeiro ref disponível para saber o que buscar. */
-function resolveSourceRef(url, branch, cwd) {
-  const head = lsRemote(url, branch, cwd);
-  if (head) return { sha: head, ref: `refs/heads/${branch}` };
-  const res = git(['ls-remote', url, `refs/remotes/origin/${branch}`], { cwd, allowFailure: true });
-  const line = res.status === 0 ? res.stdout.split('\n').find((l) => l.endsWith(`\trefs/remotes/origin/${branch}`)) : null;
-  return line ? { sha: line.split('\t')[0], ref: `refs/remotes/origin/${branch}` } : null;
+/* Comprova a origem: só aceita um ref local real da branch pedida (local ou
+   origin/<branch>) e, se a CI informar o SHA do evento, exige que ele seja
+   exatamente esse. Nunca usa HEAD do checkout como substituto. */
+function resolveSourceCommit(repo, branch, expectedSha) {
+  if (!existsSync(repo)) return { error: 'source must be a local repository to prove the origin' };
+  if (expectedSha && !/^[0-9a-f]{40,64}$/i.test(String(expectedSha))) {
+    return { error: `invalid source SHA: ${String(expectedSha).slice(0, 80)}` };
+  }
+  const candidates = [`refs/heads/${branch}`, `refs/remotes/origin/${branch}`];
+  const found = [];
+  for (const ref of candidates) {
+    const res = git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { cwd: repo, allowFailure: true });
+    if (res.status === 0 && res.stdout) found.push({ ref, sha: res.stdout });
+  }
+  if (!found.length) return { error: `source branch ref not found for ${branch} (fetch it explicitly)` };
+  let chosen;
+  if (expectedSha) {
+    chosen = found.find((f) => f.sha.toLowerCase() === String(expectedSha).toLowerCase());
+    if (!chosen) return { error: `event SHA ${expectedSha} does not match any local ref of ${branch}` };
+  } else {
+    chosen = found[0];
+  }
+  const tipo = git(['cat-file', '-t', chosen.sha], { cwd: repo, allowFailure: true });
+  if (tipo.status !== 0 || tipo.stdout !== 'commit') return { error: `source object ${chosen.sha} is not a commit` };
+  return chosen;
 }
 
 function isAncestor(ancestor, descendant, cwd) {
@@ -161,6 +195,7 @@ function parseArgs(argv) {
       return value;
     };
     if (arg === '--source') opts.source = next();
+    else if (arg === '--source-sha') opts.sourceSha = next();
     else if (arg === '--dest') opts.dest = next();
     else if (arg === '--branch') opts.branch = next();
     else if (arg === '--allowlist') opts.allowlist = next();
@@ -185,11 +220,15 @@ function usage() {
   return `Uso: node scripts/repo-sync/sync.mjs --source <repo-local> --dest <url-ou-caminho> --branch <nome> [opções]
 
   --source <repo>       repositório de origem (checkout local da CI)
+  --source-sha <sha>    SHA do evento (opcional): precisa corresponder à branch
   --dest <url|caminho>  repositório de destino (URL pode conter credencial da CI)
   --branch <nome>       branch a sincronizar (precisa estar na allowlist)
   --allowlist <arquivo> allowlist (padrão: scripts/repo-sync/allowlist.txt)
   --direction <texto>   rótulo no log (ex.: github-to-gitlab)
-  --dry-run             valida e reporta sem transferir`;
+  --dry-run             força simulação (nunca transfere)
+
+Política: só transfere com REPO_SYNC_ENABLED=true e REPO_SYNC_DRY_RUN=false;
+com as variáveis ausentes, fica desativado e em simulação.`;
 }
 
 /* ---------- execução ---------- */
@@ -207,14 +246,21 @@ function main(argv) {
   opts.source = resolveEndpoint(opts.source);
   opts.dest = resolveEndpoint(opts.dest);
 
+  const policy = activationPolicy({
+    enabled: process.env.REPO_SYNC_ENABLED,
+    dryRunFlag: opts.dryRun,
+    dryRunEnv: process.env.REPO_SYNC_DRY_RUN,
+  });
+
   const record = {
     ts: new Date().toISOString(),
     direction: opts.direction || 'source-to-dest',
     branch: opts.branch,
-    dryRun: opts.dryRun,
+    dryRun: policy.mode !== 'transfer',
     result: 'error',
     reason: '',
     sourceSha: null,
+    sourceRef: null,
     destShaBefore: null,
     destShaAfter: null,
   };
@@ -232,15 +278,18 @@ function main(argv) {
 
   const patterns = parseAllowlist(readFileSync(opts.allowlist, 'utf8'));
   if (!matchesAllowlist(opts.branch, patterns)) return finish('skipped', 'branch is not in the allowlist', EXIT.skip);
+  /* Nem execução manual contorna a ativação: desativado é desativado. */
+  if (policy.mode === 'disabled') return finish('skipped', 'sync disabled (REPO_SYNC_ENABLED is not true)', EXIT.skip);
 
   const work = mkdtempSync(path.join(tmpdir(), 'repo-sync-'));
   try {
     git(['init', '-q', '--bare'], { cwd: work });
 
-    const src = resolveSourceRef(opts.source, opts.branch, work);
-    const srcSha = src?.sha || null;
+    const src = resolveSourceCommit(opts.source, opts.branch, opts.sourceSha);
+    if (src.error) return finish('stopped', src.error, EXIT.stop);
+    const srcSha = src.sha;
     record.sourceSha = srcSha;
-    if (!srcSha) return finish('stopped', 'source branch not found', EXIT.stop);
+    record.sourceRef = src.ref;
 
     const dstSha = lsRemote(opts.dest, opts.branch, work);
     record.destShaBefore = dstSha;
@@ -270,9 +319,16 @@ function main(argv) {
     const tipMessage = git(['log', '-1', '--format=%B', srcSha], { cwd: work }).stdout;
     if (tipMessage.includes(LOOP_MARKER)) return finish('skipped', `loop marker ${LOOP_MARKER} present`, EXIT.skip);
 
-    if (opts.dryRun) {
+    if (policy.mode === 'dry-run') {
       record.wouldSetTo = srcSha;
       return finish('would-sync', `dry-run: ${decision.reason}`, EXIT.sync);
+    }
+
+    /* Revalida o destino imediatamente antes do push: se outra execução mudou
+       a branch nesse intervalo, aborta sem tentar sobrescrever. */
+    const dstNow = lsRemote(opts.dest, opts.branch, work);
+    if (dstNow !== dstSha) {
+      return finish('stopped', `destination changed during validation (${dstSha} -> ${dstNow})`, EXIT.stop);
     }
 
     const push = git(['push', '--porcelain', opts.dest, `${srcSha}:refs/heads/${opts.branch}`], { cwd: work, allowFailure: true });

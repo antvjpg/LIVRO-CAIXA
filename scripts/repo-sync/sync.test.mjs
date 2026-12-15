@@ -20,9 +20,14 @@ import {
   isValidBranchName,
   sanitizeRemote,
   classify,
+  activationPolicy,
 } from './sync.mjs';
 
 const SCRIPT = fileURLToPath(new URL('./sync.mjs', import.meta.url));
+
+/* Política que autoriza transferência efetiva: usada por padrão nos cenários
+   de comportamento; os testes de política passam env próprio. */
+const TRANSFER = { REPO_SYNC_ENABLED: 'true', REPO_SYNC_DRY_RUN: 'false' };
 
 /* ---------- funções puras ---------- */
 
@@ -139,9 +144,9 @@ function head(bare, branch) {
   return res.status === 0 ? (res.stdout || '').trim() : null;
 }
 
-function runSync({ source, dest, branch, allowlist, extra = [], cwd }) {
+function runSync({ source, dest, branch, allowlist, extra = [], cwd, env = TRANSFER }) {
   const args = [SCRIPT, '--source', source, '--dest', dest, '--branch', branch, '--allowlist', allowlist, ...extra];
-  const res = spawnSync(process.execPath, args, { encoding: 'utf8', cwd });
+  const res = spawnSync(process.execPath, args, { encoding: 'utf8', cwd, env: { ...process.env, ...env } });
   const linhas = (res.stdout || '').trim().split('\n').filter(Boolean);
   const record = linhas.length ? JSON.parse(linhas[linhas.length - 1]) : null;
   return { status: res.status, record, stderr: res.stderr || '' };
@@ -297,7 +302,7 @@ test('branch de origem ausente interrompe com diagnóstico', () => {
   const { hub, lab, allowlist } = setup();
   const r = runSync({ source: hub, dest: lab, branch: 'pilot/inexistente', allowlist });
   assert.equal(r.status, 3, r.stderr);
-  assert.match(r.record.reason, /source branch not found/);
+  assert.match(r.record.reason, /source branch ref not found/);
 });
 
 test('nome de branch inválido é rejeitado antes de qualquer git', () => {
@@ -347,4 +352,111 @@ test('origem e destino iguais são recusados', () => {
   const r = runSync({ source: hub, dest: hub, branch: 'pilot/x', allowlist });
   assert.equal(r.status, 2, r.stderr);
   assert.match(r.record.reason, /same repository/);
+});
+
+/* ---------- política de ativação (Problema B) ---------- */
+
+test('política de ativação: desativado por padrão, simula por padrão, transfere só com autorização explícita', () => {
+  assert.equal(activationPolicy({}).mode, 'disabled');
+  assert.equal(activationPolicy({ enabled: 'false', dryRunEnv: 'false' }).mode, 'disabled');
+  assert.equal(activationPolicy({ enabled: 'true' }).mode, 'dry-run');
+  assert.equal(activationPolicy({ enabled: 'true', dryRunEnv: 'true' }).mode, 'dry-run');
+  assert.equal(activationPolicy({ enabled: 'true', dryRunEnv: 'false' }).mode, 'transfer');
+  assert.equal(activationPolicy({ enabled: 'true', dryRunEnv: 'false', dryRunFlag: true }).mode, 'dry-run');
+});
+
+test('desativado: nenhuma transferência e destino intacto', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/off', 'x');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/off', allowlist, env: {} });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /disabled/);
+  assert.equal(r.record.dryRun, true);
+  assert.equal(head(lab, 'pilot/off'), null);
+});
+
+test('habilitado sem REPO_SYNC_DRY_RUN=false: apenas simula', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/dry', 'x');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/dry', allowlist, env: { REPO_SYNC_ENABLED: 'true' } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.record.result, 'would-sync');
+  assert.equal(head(lab, 'pilot/dry'), null);
+});
+
+/* ---------- resolução comprovada da origem (Problema A) ---------- */
+
+test('checkout destacado: sem ref comprovada para; após fetch explícito sincroniza', () => {
+  const { lab, allowlist, workHub } = setup();
+  const sha = commitOn(workHub, 'pilot/detached', 'x');
+  const root = path.dirname(lab);
+  const det = path.join(root, 'detached');
+  git(root, 'clone', '-q', workHub, det);
+  config(det);
+  git(det, 'checkout', '-q', '--detach', sha);
+  git(det, 'branch', '-q', '-D', 'pilot/detached');
+  git(det, 'update-ref', '-d', 'refs/remotes/origin/pilot/detached');
+
+  const semRef = runSync({ source: '.', dest: lab, branch: 'pilot/detached', allowlist, cwd: det, extra: ['--source-sha', sha] });
+  assert.equal(semRef.status, 3, semRef.stderr);
+  assert.match(semRef.record.reason, /source branch ref not found/);
+  assert.equal(head(lab, 'pilot/detached'), null);
+
+  git(det, 'fetch', '-q', 'origin', '+refs/heads/pilot/detached:refs/remotes/origin/pilot/detached');
+  const comRef = runSync({ source: '.', dest: lab, branch: 'pilot/detached', allowlist, cwd: det, extra: ['--source-sha', sha] });
+  assert.equal(comRef.status, 0, comRef.stderr);
+  assert.equal(head(lab, 'pilot/detached'), sha);
+});
+
+test('disparo manual: sincroniza a branch pedida, não o HEAD do checkout', () => {
+  const { lab, allowlist, workHub } = setup();
+  const a = commitOn(workHub, 'pilot/a', 'a');
+  const b = commitOn(workHub, 'pilot/b', 'b');
+  git(workHub, 'checkout', '-q', 'pilot/a');
+  assert.notEqual(a, b);
+  const r = runSync({ source: '.', dest: lab, branch: 'pilot/b', allowlist, cwd: workHub });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(head(lab, 'pilot/b'), b);
+  assert.equal(head(lab, 'pilot/a'), null);
+});
+
+test('SHA do evento inválido ou inexistente para sem alterar o destino', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/sha', 'x');
+  for (const sha of ['nao-e-sha', '0'.repeat(40)]) {
+    const r = runSync({ source: hub, dest: lab, branch: 'pilot/sha', allowlist, extra: ['--source-sha', sha] });
+    assert.equal(r.status, 3, r.stderr);
+    assert.equal(head(lab, 'pilot/sha'), null);
+  }
+});
+
+test('SHA do evento que não corresponde à branch declarada para', () => {
+  const { hub, lab, allowlist, workHub } = setup();
+  commitOn(workHub, 'pilot/m1', 'x');
+  const outro = commitOn(workHub, 'pilot/m2', 'y');
+  const r = runSync({ source: hub, dest: lab, branch: 'pilot/m1', allowlist, extra: ['--source-sha', outro] });
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.record.reason, /does not match/);
+  assert.equal(head(lab, 'pilot/m1'), null);
+});
+
+/* ---------- concorrência e integridade (Problema C) ---------- */
+
+test('o refspec usado nunca sobrescreve: push não fast-forward é recusado pelo git', () => {
+  const { hub, lab, allowlist, workHub, workLab } = setup();
+  commitOn(workHub, 'pilot/nff', 'hub');
+  runSync({ source: hub, dest: lab, branch: 'pilot/nff', allowlist });
+  git(workLab, 'fetch', '-q', 'origin');
+  git(workLab, 'checkout', '-q', '-B', 'pilot/nff', 'origin/pilot/nff');
+  config(workLab);
+  writeFileSync(path.join(workLab, 'lab.txt'), 'lab\n');
+  git(workLab, 'add', '-A');
+  git(workLab, 'commit', '-q', '-m', 'lado lab');
+  git(workLab, 'push', '-q', 'origin', 'HEAD:refs/heads/pilot/nff');
+  const labSha = head(lab, 'pilot/nff');
+  const srcSha = head(hub, 'pilot/nff');
+  const push = spawnSync('git', ['push', lab, `${srcSha}:refs/heads/pilot/nff`], { cwd: hub, encoding: 'utf8' });
+  assert.notEqual(push.status, 0);
+  assert.match(`${push.stdout}${push.stderr}`, /non-fast-forward|fetch first|rejected/i);
+  assert.equal(head(lab, 'pilot/nff'), labSha);
 });
