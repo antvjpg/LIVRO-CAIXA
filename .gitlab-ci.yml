@@ -79,11 +79,11 @@ repo-sync-dry-run-from-github:
       git -C "$SOURCE_DIR" fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
       git init -q --bare "$DEST_DIR"
       git push --quiet "$DEST_DIR" "refs/remotes/origin/${CI_COMMIT_BRANCH}:refs/heads/${CI_COMMIT_BRANCH}"
-      node scripts/repo-sync/sync.mjs \\
-        --source "$SOURCE_DIR" \\
-        --dest "$DEST_DIR" \\
-        --branch "$CI_COMMIT_BRANCH" \\
-        --direction github-to-gitlab \\
+      node scripts/repo-sync/sync.mjs \
+        --source "$SOURCE_DIR" \
+        --dest "$DEST_DIR" \
+        --branch "$CI_COMMIT_BRANCH" \
+        --direction github-to-gitlab \
         --dry-run
 
 # Transferência real permanece separada e exige contexto confiável + segredo.
