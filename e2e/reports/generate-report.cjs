@@ -182,13 +182,20 @@ function walk(suite, titles, out) {
   const chain = suite.title ? [...titles, suite.title] : titles;
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
-      const result = (t.results || [])[0];
+      const results = t.results || [];
+      const failedResult = results.find((r) => r?.status === 'failed' || r?.status === 'timedOut');
+      const passedResult = results.find((r) => r?.status === 'passed');
+      const result = failedResult || results[results.length - 1] || null;
+      const statuses = results.map((r) => r?.status);
       const status = t.status || result?.status || 'unknown';
-      const skipped = status === 'skipped' || result?.status === 'skipped';
+      const skipped = status === 'skipped' || statuses.includes('skipped');
+      const hadFailure = statuses.some((s) => s === 'failed' || s === 'timedOut');
+      const hadPass = statuses.includes('passed');
       let cls;
       let reason = '';
-      if (status === 'expected' || status === 'passed') cls = 'PASS';
-      else if (status === 'flaky') cls = 'FLAKY';
+      if (status === 'flaky' || (hadFailure && hadPass)) cls = 'FLAKY';
+      else if (status === 'expected' || status === 'passed') cls = hadFailure ? 'FAIL' : 'PASS';
+      else if (status === 'unexpected' || status === 'failed' || status === 'timedOut') cls = 'FAIL';
       else if (skipped) {
         /* Sem anotação de skip registrada => o teste não rodou por falha de
            ambiente/execução (ex.: Playwright abortado). Tratar como BLOCKED,
@@ -245,9 +252,10 @@ const lines = [];
 const w = (s = '') => lines.push(s);
 
 const requestedExecutionMode = process.env.CODE_E2E_MODE;
+const normalizedExecutionMode = String(requestedExecutionMode || '').trim().toUpperCase();
 
-const executionMode = ['FULL', 'LAST-FAILED', 'UNKNOWN'].includes(requestedExecutionMode)
-  ? requestedExecutionMode
+const executionMode = ['FULL', 'LAST-FAILED'].includes(normalizedExecutionMode)
+  ? normalizedExecutionMode
   : 'UNKNOWN';
 
 if (executionMode === 'UNKNOWN') {

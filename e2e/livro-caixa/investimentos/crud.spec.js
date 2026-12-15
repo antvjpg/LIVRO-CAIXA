@@ -170,7 +170,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     }, timeoutMs);
   }
 
-  async function confirmAssetPersisted(page, name, timeoutMs = 45_000) {
+  async function confirmAssetPersisted(page, name, timeoutMs = PERSIST_TIMEOUT_MS) {
     await expect
       .poll(
         async () => {
@@ -178,13 +178,21 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
           const docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'investments');
           return docs.filter((doc) => doc.fields.name === name).length;
         },
-        { timeout: timeoutMs, message: `ativo ${name} confirmado no Firestore por listagem REST` }
+        { timeout: timeoutMs, intervals: PERSIST_INTERVALS_MS, message: `ativo ${name} confirmado no Firestore por listagem REST` }
       )
       .toBeGreaterThan(0);
   }
 
-  function fillMoney(page, selector, value) {
-    return page.fill(selector, String(Math.round(value * 100)));
+  async function fillMoney(page, selector, value) {
+    const esperado = Number(value);
+    const locator = page.locator(selector);
+    await locator.fill(String(Math.round(esperado * 100)));
+    const valorExibido = await locator.inputValue();
+    const interpretado = Number(String(valorExibido).replace(/\\D/g, '')) / 100;
+    expect(
+      interpretado,
+      `máscara monetária de ${selector}: valor informado deve ser interpretado como ${esperado.toFixed(2)} (campo: "${valorExibido}")`
+    ).toBeCloseTo(esperado, 2);
   }
 
   async function clickGuarded(page, selector) {

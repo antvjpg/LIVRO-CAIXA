@@ -167,7 +167,7 @@ code-e2e:
   variables:
     CODE_BASE_URL: http://127.0.0.1:8000
     # Sem o cache seletivo do GitHub Actions: sempre suíte completa.
-    CODE_E2E_MODE: full
+    CODE_E2E_MODE: FULL
   script:
     - npm ci
     - node e2e/scripts/syntax-check.cjs
