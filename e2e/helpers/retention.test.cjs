@@ -417,21 +417,22 @@ test('C15-A1 raiz inexistente é rejeitada, nunca concluída', () => {
   assert.notEqual(r.executionStatus, 'PASS');
 });
 
-test('C15-A2 falha de listagem é relatada sem lançar stack trace', (t) => {
-  /* root ignora bits de permissão: o cenário exige usuário não-root (CI do GitHub). */
-  if (typeof process.getuid === 'function' && process.getuid() === 0) {
-    t.skip('executando como root; falha de permissão não é reproduzível');
-    return;
-  }
+test('C15-A2 falha de listagem é relatada sem lançar stack trace', () => {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-acesso-'));
   try {
-    fs.chmodSync(raiz, 0);
-    const r = runDailyRetention({ agora: AGORA, raizes: [raiz], storage: storageExterno() });
+    /* Falha injetada: determinística em qualquer usuário (root ignora chmod). */
+    const r = runDailyRetention({
+      agora: AGORA,
+      raizes: [raiz],
+      storage: storageExterno(),
+      listar: () => {
+        throw new Error('EACCES simulado');
+      },
+    });
     assert.equal(r.executionStatus, 'failed');
     assert.equal(r.cleanupState, 'CLEANUP_WARNING');
     assert.equal(r.warnings.some((w) => w.includes('falha ao listar')), true);
   } finally {
-    fs.chmodSync(raiz, 0o700);
     fs.rmSync(raiz, { recursive: true, force: true });
   }
 });

@@ -243,6 +243,7 @@ function runDailyRetention({
   storage = null,
   ignorar = OPERATIONAL_STATE_FILES,
   dryRun = false,
+  listar = listarArquivos,
 } = {}) {
   let day;
   try {
@@ -316,7 +317,7 @@ function runDailyRetention({
 
   let arquivos = [];
   try {
-    arquivos = raizes.flatMap((raiz) => listarArquivos(raiz));
+    arquivos = raizes.flatMap((raiz) => listar(raiz));
   } catch (error) {
     falhas += 1;
     avisos.push(`retencao: falha ao listar: ${mensagemErro(error)}`);
