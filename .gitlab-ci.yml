@@ -20,6 +20,34 @@ repo-sync-tests:
   script:
     - node --test scripts/repo-sync/sync.test.mjs
 
+# Simulação manual, sem segredo e sem branch protegida. Usa apenas a branch
+# explicitamente allowlisted para smoke test; não realiza push.
+repo-sync-dry-run-to-github:
+  stage: sync
+  image: node:20
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+      when: manual
+    - when: never
+  variables:
+    REPO_SYNC_ENABLED: "true"
+    REPO_SYNC_DRY_RUN: "true"
+    GIT_DEPTH: "0"
+  before_script:
+    - git check-ref-format --branch "pilot/repo-sync-smoke" >/dev/null
+    - git fetch --no-tags origin "+refs/heads/pilot/repo-sync-smoke:refs/remotes/origin/pilot/repo-sync-smoke"
+  script:
+    - node --test scripts/repo-sync/sync.test.mjs
+    - |
+      SOURCE_SHA="$(git rev-parse refs/remotes/origin/pilot/repo-sync-smoke^{commit})"
+      node scripts/repo-sync/sync.mjs \\
+        --source . \\
+        --source-sha "$SOURCE_SHA" \\
+        --dest "https://github.com/antvjpg/LIVRO-CAIXA.git" \\
+        --branch "pilot/repo-sync-smoke" \\
+        --direction gitlab-to-github \\
+        --dry-run
+
 repo-sync-to-github:
   stage: sync
   image: node:20

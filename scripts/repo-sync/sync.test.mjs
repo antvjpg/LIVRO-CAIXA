@@ -499,9 +499,16 @@ test('workflows: segredo só no job de contexto confiável e política única', 
   assert.ok(testes.length > 0, 'job de testes presente');
   assert.equal(/secrets\./.test(testes), false, 'job de testes não pode receber segredos');
 
-  /* GitLab: token protegido só em branch protegida. */
+  /* GitLab: token protegido só no job de transferência; dry-run manual sem segredo. */
   assert.match(gl, /CI_COMMIT_REF_PROTECTED == "true"/);
   assert.match(gl, /repo-sync-tests:/);
+  const dryRun = gl.slice(gl.indexOf("repo-sync-dry-run-to-github:"), gl.indexOf("repo-sync-to-github:"));
+  assert.ok(dryRun.length > 0, "job de dry-run presente");
+  assert.match(dryRun, /when: manual/);
+  assert.match(dryRun, /REPO_SYNC_ENABLED: "true"/);
+  assert.match(dryRun, /REPO_SYNC_DRY_RUN: "true"/);
+  assert.match(dryRun, /--dry-run/);
+  assert.equal(/GITHUB_SYNC_TOKEN|CI_COMMIT_REF_PROTECTED/.test(dryRun), false, "dry-run não pode exigir segredo ou branch protegida");
 
   /* Nenhum token literal versionado. */
   assert.equal(/(glpat-|ghp_|github_pat_)/.test(gh + gl), false);
