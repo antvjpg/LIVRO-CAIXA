@@ -89,6 +89,10 @@ code-e2e:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
+    # Permite disparar a suíte por pipeline criada via API (ferramenta do agente),
+    # sempre manual e sem segredos.
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+      when: manual
     - when: never
   variables:
     CODE_BASE_URL: http://127.0.0.1:8000
