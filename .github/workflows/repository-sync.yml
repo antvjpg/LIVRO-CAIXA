@@ -1,7 +1,12 @@
 # LIVRO-CAIXA · sincronização GitHub (Hub) -> GitLab (Lab)
-# Inativo por padrão: o job só executa com a variável de repositório
-# REPO_SYNC_ENABLED=true (o disparo manual NÃO contorna isso) e, sem
-# REPO_SYNC_DRY_RUN=false, apenas simula. Nunca toca em main.
+#
+# Contexto confiável: o job de sincronização (único com segredo) só roda a
+# partir da branch padrão, executando o código dela. As branches a sincronizar
+# são apenas DADOS (fetch explícito) e nunca controlam o código executado.
+#
+# Inativo por padrão: exige a variável de repositório REPO_SYNC_ENABLED=true
+# (o disparo manual NÃO contorna isso) e, sem REPO_SYNC_DRY_RUN=false, apenas
+# simula. Nunca toca em main.
 # Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
 name: Repository sync (GitHub → GitLab)
 
@@ -13,8 +18,13 @@ on:
         required: true
         type: string
   push:
-    branches-ignore:
-      - main
+    paths:
+      - 'scripts/repo-sync/**'
+      - '.github/workflows/repository-sync.yml'
+  pull_request:
+    paths:
+      - 'scripts/repo-sync/**'
+      - '.github/workflows/repository-sync.yml'
 
 permissions:
   contents: read
@@ -24,9 +34,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Sem segredos: roda sempre que o código de sincronização muda, mesmo com a
+  # automação desativada.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do sincronizador
+        run: node --test scripts/repo-sync/sync.test.mjs
+
   sync-to-gitlab:
-    # Ativação única: nem o disparo manual contorna REPO_SYNC_ENABLED.
-    if: ${{ vars.REPO_SYNC_ENABLED == 'true' }}
+    needs: tests
+    # Contexto confiável: somente a branch padrão (código confiável) e com
+    # ativação explícita. Branches de terceiros nunca recebem o segredo.
+    if: ${{ vars.REPO_SYNC_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -35,6 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -49,15 +72,16 @@ jobs:
             printf 'branch=%s\n' "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Buscar explicitamente a branch pedida
-        # Mesmo em disparo manual de outra branch, garante a ref local real
-        # (nunca presume HEAD do checkout).
+      - name: Validar e buscar explicitamente a branch pedida
+        # Valida ANTES de montar o refspec; a branch é dado, não código.
         env:
           BRANCH: ${{ steps.cfg.outputs.branch }}
-        run: git fetch --no-tags origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
-
-      - name: Testes do sincronizador
-        run: node --test scripts/repo-sync/sync.test.mjs
+        run: |
+          if ! git check-ref-format --branch "$BRANCH" >/dev/null 2>&1; then
+            echo "::error::Branch inválida: $BRANCH"
+            exit 1
+          fi
+          git fetch --no-tags origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
 
       - name: Sincronizar
         env:
@@ -70,8 +94,6 @@ jobs:
           fi
           args=(--source . --dest "https://oauth2:${GITLAB_SYNC_TOKEN}@gitlab.com/antvjpg/LIVRO-CAIXA.git"
                 --branch "$BRANCH" --direction github-to-gitlab)
-          # Só valida o SHA do evento quando a branch pedida é a do próprio evento.
-          if [ "$BRANCH" = "$GITHUB_REF_NAME" ]; then args+=(--source-sha "$GITHUB_SHA"); fi
           status=0
           node scripts/repo-sync/sync.mjs "${args[@]}" || status=$?
           # 0 = transferido/would-sync; 2 = ignorado (fora da allowlist, já em

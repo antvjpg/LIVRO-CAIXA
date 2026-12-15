@@ -1,17 +1,32 @@
 # LIVRO-CAIXA · sincronização GitLab (Lab) -> GitHub (Hub)
-# Inativo por padrão: nenhum job roda sem REPO_SYNC_ENABLED=true e, sem
-# REPO_SYNC_DRY_RUN=false, apenas simula. Nunca toca em main.
+#
+# O token GITHUB_SYNC_TOKEN deve ser uma variável PROTEGIDA: jobs em branches
+# não protegidas não o recebem. As regras abaixo exigem branch protegida, de
+# modo que código de branch não confiável nunca executa com o segredo.
+#
+# Inativo por padrão: nenhum job de sincronização roda sem
+# REPO_SYNC_ENABLED=true e, sem REPO_SYNC_DRY_RUN=false, apenas simula.
+# Nunca toca em main.
 # Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
 stages:
   - sync
+
+# Sem segredos: roda em push/MR/disparo web mesmo com a automação desativada.
+repo-sync-tests:
+  stage: sync
+  image: node:20
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
+  script:
+    - node --test scripts/repo-sync/sync.test.mjs
 
 repo-sync-to-github:
   stage: sync
   image: node:20
   resource_group: repo-sync-${CI_COMMIT_BRANCH}
   rules:
-    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "push"'
-    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "web"'
+    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$REPO_SYNC_ENABLED == "true" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "web"'
       when: manual
     - when: never
   variables:
@@ -22,6 +37,7 @@ repo-sync-to-github:
     - if ! command -v git >/dev/null; then apt-get update -qq && apt-get install -y -qq --no-install-recommends git; fi
     # Checkout da CI costuma ser destacado: busca a branch explicitamente
     # para que a origem seja comprovável (ref local real), nunca o HEAD solto.
+    - git check-ref-format --branch "$CI_COMMIT_BRANCH" >/dev/null
     - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
   script:
     - node --test scripts/repo-sync/sync.test.mjs

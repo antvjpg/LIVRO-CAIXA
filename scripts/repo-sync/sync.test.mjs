@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,7 @@ import {
   sanitizeRemote,
   classify,
   activationPolicy,
+  remoteKey,
 } from './sync.mjs';
 
 const SCRIPT = fileURLToPath(new URL('./sync.mjs', import.meta.url));
@@ -459,4 +460,49 @@ test('o refspec usado nunca sobrescreve: push não fast-forward é recusado pelo
   assert.notEqual(push.status, 0);
   assert.match(`${push.stdout}${push.stderr}`, /non-fast-forward|fetch first|rejected/i);
   assert.equal(head(lab, 'pilot/nff'), labSha);
+});
+
+/* ---------- mesmo repositório por identidade remota (P2) ---------- */
+
+test('remoteKey equipara https/ssh/scp do mesmo repositório', () => {
+  assert.equal(remoteKey('https://github.com/antvjpg/LIVRO-CAIXA.git'), remoteKey('git@github.com:antvjpg/LIVRO-CAIXA.git'));
+  assert.equal(remoteKey('https://oauth2:tok@gitlab.com/antvjpg/LIVRO-CAIXA.git'), remoteKey('ssh://git@gitlab.com/antvjpg/LIVRO-CAIXA'));
+  assert.notEqual(remoteKey('https://github.com/a/b.git'), remoteKey('https://github.com/a/c.git'));
+});
+
+test('destino igual a um remoto configurado do checkout é recusado', () => {
+  const { allowlist, workHub } = setup();
+  git(workHub, 'remote', 'set-url', 'origin', 'https://example.invalid/livro.git');
+  const r = runSync({ source: workHub, dest: 'https://example.invalid/livro.git', branch: 'pilot/x', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /same repository/);
+});
+
+/* ---------- contexto confiável (P1) ---------- */
+
+test('origem não local é recusada: não há como comprovar a origem', () => {
+  const { lab, allowlist } = setup();
+  const r = runSync({ source: 'https://example.invalid/repo.git', dest: lab, branch: 'pilot/x', allowlist });
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.record.reason, /local repository/);
+  assert.equal(head(lab, 'pilot/x'), null);
+});
+
+test('workflows: segredo só no job de contexto confiável e política única', () => {
+  const gh = readFileSync(new URL('../../.github/workflows/repository-sync.yml', import.meta.url), 'utf8');
+  const gl = readFileSync(new URL('../../.gitlab-ci.yml', import.meta.url), 'utf8');
+
+  /* GitHub: ativação + branch padrão no job que tem o segredo. */
+  assert.match(gh, /vars\.REPO_SYNC_ENABLED == 'true' && github\.ref_name == github\.event\.repository\.default_branch/);
+  assert.match(gh, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
+  const testes = gh.slice(gh.indexOf('\n  tests:'), gh.indexOf('\n  sync-to-gitlab:'));
+  assert.ok(testes.length > 0, 'job de testes presente');
+  assert.equal(/secrets\./.test(testes), false, 'job de testes não pode receber segredos');
+
+  /* GitLab: token protegido só em branch protegida. */
+  assert.match(gl, /CI_COMMIT_REF_PROTECTED == "true"/);
+  assert.match(gl, /repo-sync-tests:/);
+
+  /* Nenhum token literal versionado. */
+  assert.equal(/(glpat-|ghp_|github_pat_)/.test(gh + gl), false);
 });

@@ -176,11 +176,45 @@ function isAncestor(ancestor, descendant, cwd) {
   throw err;
 }
 
+/* Chave comparável de um endpoint: host + caminho, ignorando esquema,
+   credenciais e sufixo .git (https, ssh e scp-like do mesmo repo coincidem). */
+export function remoteKey(url) {
+  const value = String(url == null ? '' : url).trim();
+  try {
+    const parsed = new URL(value);
+    const caminho = parsed.pathname.replace(/^\/+|\/+$/g, '').replace(/\.git$/i, '');
+    return `${parsed.hostname.toLowerCase()}/${caminho}`.replace(/\/+$/, '');
+  } catch {
+    const scp = /^(?:[^@/]+@)?([^:/]+)[:/](.+)$/.exec(value);
+    if (scp) return `${scp[1].toLowerCase()}/${scp[2].replace(/\.git$/i, '').replace(/\/+$/, '')}`;
+    return value.toLowerCase();
+  }
+}
+
+function configuredRemotes(repoDir) {
+  const nomes = git(['remote'], { cwd: repoDir, allowFailure: true });
+  if (nomes.status !== 0) return [];
+  return nomes.stdout
+    .split('\n')
+    .filter(Boolean)
+    .flatMap((nome) => {
+      const url = git(['remote', 'get-url', nome], { cwd: repoDir, allowFailure: true });
+      return url.status === 0 && url.stdout ? [url.stdout] : [];
+    });
+}
+
 function sameRemote(a, b) {
   const asPath = existsSync(a) ? realpathSync(a) : null;
   const bsPath = existsSync(b) ? realpathSync(b) : null;
   if (asPath && bsPath) return asPath === bsPath;
-  return sanitizeRemote(a).toLowerCase() === sanitizeRemote(b).toLowerCase();
+  const chaveA = remoteKey(a);
+  const chaveB = remoteKey(b);
+  if (chaveA === chaveB) return true;
+  /* Origem é um checkout: compara o destino com os remotos configurados nele
+     (ex.: --dest igual ao origin do checkout). */
+  if (asPath) return configuredRemotes(asPath).some((url) => remoteKey(url) === chaveB);
+  if (bsPath) return configuredRemotes(bsPath).some((url) => remoteKey(url) === chaveA);
+  return false;
 }
 
 /* ---------- argumentos ---------- */

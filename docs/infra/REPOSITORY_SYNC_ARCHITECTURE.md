@@ -105,6 +105,10 @@ O padrão (variáveis ausentes) é desativado e em simulação. `--dry-run` só 
 
 Concorrência: cada provedor serializa execuções da mesma branch (`concurrency` no GitHub, `resource_group` no GitLab). Não há lock global entre os dois provedores; a garantia contra sobrescrita é o push não forçado mais a revalidação do SHA do destino imediatamente antes do push e após ele. Se o destino mudar no meio, a execução para sem alterar nada; divergências nunca são reconciliadas automaticamente.
 
+Contexto confiável e segredos: o código executado com token nunca vem da branch sincronizada. No GitHub, o job com segredo só roda a partir da branch padrão (com checkout explícito dela) e a branch pedida é apenas dado (fetch após `git check-ref-format`); os testes rodam em job separado, sem segredos. No GitLab, o job com token exige branch protegida (`CI_COMMIT_REF_PROTECTED`) e o token deve ser variável protegida; os testes também rodam em job separado.
+
+Mesmo repositório: além de comparar caminhos e URLs normalizadas (host + caminho, ignorando esquema e credenciais), o destino é comparado com os remotos configurados no checkout de origem.
+
 Limitação dos testes locais: `sync.test.mjs` usa repositórios Git temporários e prova o núcleo nos dois sentidos, mas **não** comprova autenticação, permissões, regras de proteção nem o comportamento real dos runners de GitHub/GitLab.
 
 ## 8. Configurações externas e ativação
@@ -118,4 +122,4 @@ Pré-condições (nenhuma foi aplicada por esta implementação):
    - GitLab CI/CD → variável protegida/mascarada `GITHUB_SYNC_TOKEN` (fine-grained PAT, `contents: write`, somente este repositório).
 4. Variável `REPO_SYNC_ENABLED=true` só no momento da ativação (em ambos os provedores); `REPO_SYNC_DRY_RUN=false` somente quando a transferência real for desejada.
 
-Procedimento: (a) manter `REPO_SYNC_ENABLED` ausente; (b) criar a branch descartável `pilot/repo-sync-smoke`; (c) com `REPO_SYNC_ENABLED=true` e `REPO_SYNC_DRY_RUN=true`, rodar manualmente nos dois sentidos e conferir os logs JSON (SHA de origem resolvido, destino previsto); (d) definir `REPO_SYNC_DRY_RUN=false` e executar uma transferência real de cada lado na branch piloto, conferindo os SHAs; (e) expandir a allowlist gradualmente. Reversão: remover/desativar `REPO_SYNC_ENABLED` e, se necessário, revogar os tokens.
+Procedimento: (a) manter `REPO_SYNC_ENABLED` ausente; (b) criar a branch descartável `pilot/repo-sync-smoke` e marcá-la como protegida no GitLab (o token é variável protegida); (c) com `REPO_SYNC_ENABLED=true` e `REPO_SYNC_DRY_RUN=true`, rodar manualmente nos dois sentidos e conferir os logs JSON (SHA de origem resolvido, destino previsto); (d) definir `REPO_SYNC_DRY_RUN=false` e executar uma transferência real de cada lado na branch piloto, conferindo os SHAs; (e) expandir a allowlist gradualmente. Reversão: remover/desativar `REPO_SYNC_ENABLED` e, se necessário, revogar os tokens.
