@@ -33,17 +33,7 @@ default:
 a11y-contract:
   stage: test
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      changes:
-        - e2e/a11y/**/*
-        - e2e/helpers/**/*
-        - e2e/reports/**/*
-        - package.json
-        - package-lock.json
-        - .gitlab-ci.yml
-        - .github/workflows/a11y.yml
+    - when: always
   script:
     - npm ci
     - find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
@@ -57,6 +47,7 @@ a11y-runtime:
   timeout: 20 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - e2e/a11y/**/*
@@ -110,6 +101,7 @@ a11y-authenticated-runtime:
     CI: "true"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - index.html
@@ -137,6 +129,7 @@ perf-runtime:
   timeout: 20 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - e2e/a11y/perf/**/*
