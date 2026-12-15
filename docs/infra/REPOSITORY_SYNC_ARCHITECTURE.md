@@ -75,4 +75,51 @@
 
 ## 6. Estado desta preparação
 
-Esta branch contém somente o plano técnico. Nenhum workflow foi criado ou ativado, nenhuma configuração de proteção foi alterada e nenhum commit foi aplicado a `main`. A branch de infraestrutura no GitHub ainda precisa ser criada; a integração conectada não autorizou a operação de criação de refs (HTTP 403).
+A implementação técnica existe na branch `chore/repository-sync-infrastructure` (ver §7), mas a automação permanece desativada: nenhuma variável de ativação foi definida, nenhuma proteção foi alterada e nenhum commit foi aplicado a `main`. A sincronização não foi validada em produção.
+
+## 7. Implementação (Etapa B, automação desativada)
+
+Arquivos:
+
+- `scripts/repo-sync/sync.mjs` — sincronizador (Git puro, Node sem dependências extras).
+- `scripts/repo-sync/allowlist.txt` — branches elegíveis.
+- `scripts/repo-sync/sync.test.mjs` — testes com repositórios Git locais temporários (`node --test`).
+- `.github/workflows/repository-sync.yml` — GitHub → GitLab (Hub → Lab).
+- `.gitlab-ci.yml` — GitLab → GitHub (Lab → Hub).
+
+Fluxos: cada provedor roda o mesmo script a partir do próprio checkout (`--source .`) e envia para o outro; o par cobre os dois sentidos.
+
+Garantias no código: `main`/`master` sempre bloqueadas (mesmo na allowlist, comparação sem diferenciar maiúsculas); nunca force-push; só fast-forward; nunca move branch para trás; divergência interrompe; SHA igual é no-op (quebra de loop); marcador `[repo-sync-skip]` no commit de topo interrompe; nomes de branch validados contra refspec/opção; credenciais da URL nunca são logadas (saída final é uma linha JSON com branch, SHAs, direção e resultado).
+
+Resolução da origem: a origem precisa ser um repositório local e a referência da branch precisa existir de fato (`refs/heads/<branch>` ou `refs/remotes/origin/<branch>`). Quando a CI informa o SHA do evento (`--source-sha`), ele precisa ser exatamente o SHA dessa referência; SHA inválido, inexistente ou divergente interrompe. O HEAD do checkout nunca é usado como substituto. Por isso os pipelines buscam a branch explicitamente antes de executar.
+
+Política única de ativação (igual nos dois provedores):
+
+| `REPO_SYNC_ENABLED` | `REPO_SYNC_DRY_RUN` | Comportamento |
+|---|---|---|
+| diferente de `true` | qualquer | nenhuma transferência (nem no disparo manual) |
+| `true` | diferente de `false` | apenas simulação (dry-run) |
+| `true` | `false` | transferência permitida, sujeita à allowlist e aos demais bloqueios |
+
+O padrão (variáveis ausentes) é desativado e em simulação. `--dry-run` só reforça a simulação; nunca a desliga.
+
+Concorrência: cada provedor serializa execuções da mesma branch (`concurrency` no GitHub, `resource_group` no GitLab). Não há lock global entre os dois provedores; a garantia contra sobrescrita é o push não forçado mais a revalidação do SHA do destino imediatamente antes do push e após ele. Se o destino mudar no meio, a execução para sem alterar nada; divergências nunca são reconciliadas automaticamente.
+
+Contexto confiável e segredos: o código executado com token nunca vem da branch sincronizada. No GitHub, o job com segredo só roda a partir da branch padrão (com checkout explícito dela) e a branch pedida é apenas dado (fetch após `git check-ref-format`); os testes rodam em job separado, sem segredos. No GitLab, o job com token exige branch protegida (`CI_COMMIT_REF_PROTECTED`) e o token deve ser variável protegida; os testes também rodam em job separado.
+
+Mesmo repositório: além de comparar caminhos e URLs normalizadas (host + caminho, ignorando esquema e credenciais), o destino é comparado com os remotos configurados no checkout de origem.
+
+Limitação dos testes locais: `sync.test.mjs` usa repositórios Git temporários e prova o núcleo nos dois sentidos, mas **não** comprova autenticação, permissões, regras de proteção nem o comportamento real dos runners de GitHub/GitLab.
+
+## 8. Configurações externas e ativação
+
+Pré-condições (nenhuma foi aplicada por esta implementação):
+
+1. Proteção de `main` no GitHub (requer PR + checagens + revisão).
+2. Merge Requests habilitadas no GitLab.
+3. Tokens de menor privilégio, guardados como segredos mascarados/protegidos:
+   - GitHub Actions → secret `GITLAB_SYNC_TOKEN` (GitLab, `write_repository`).
+   - GitLab CI/CD → variável protegida/mascarada `GITHUB_SYNC_TOKEN` (fine-grained PAT, `contents: write`, somente este repositório).
+4. Variável `REPO_SYNC_ENABLED=true` só no momento da ativação (em ambos os provedores); `REPO_SYNC_DRY_RUN=false` somente quando a transferência real for desejada.
+
+Procedimento: (a) manter `REPO_SYNC_ENABLED` ausente; (b) criar a branch descartável `pilot/repo-sync-smoke` e marcá-la como protegida no GitLab (o token é variável protegida); (c) com `REPO_SYNC_ENABLED=true` e `REPO_SYNC_DRY_RUN=true`, rodar manualmente nos dois sentidos e conferir os logs JSON (SHA de origem resolvido, destino previsto); (d) definir `REPO_SYNC_DRY_RUN=false` e executar uma transferência real de cada lado na branch piloto, conferindo os SHAs; (e) expandir a allowlist gradualmente. Reversão: remover/desativar `REPO_SYNC_ENABLED` e, se necessário, revogar os tokens.
