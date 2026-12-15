@@ -48,6 +48,44 @@ repo-sync-dry-run-to-github:
         --direction gitlab-to-github \
         --dry-run
 
+# Simulação manual Hub -> Lab. Não usa token nem toca em qualquer remoto.
+# O destino é um bare repo temporário sem remotos; a branch do Lab é semeada
+# nele apenas para comparar ancestralidade. Nenhum push externo é possível.
+repo-sync-dry-run-from-github:
+  stage: sync
+  image: node:20
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  variables:
+    REPO_SYNC_ENABLED: "true"
+    REPO_SYNC_DRY_RUN: "true"
+    GIT_DEPTH: "0"
+  before_script:
+    - git check-ref-format --branch "$CI_COMMIT_BRANCH" >/dev/null
+    - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
+  script:
+    - node --test scripts/repo-sync/sync.test.mjs
+    - |
+      set -eu
+      SOURCE_DIR="$(mktemp -d)"
+      DEST_DIR="$(mktemp -d)"
+      trap 'rm -rf "$SOURCE_DIR" "$DEST_DIR"' EXIT
+      git init -q "$SOURCE_DIR"
+      git -C "$SOURCE_DIR" remote add origin "https://github.com/antvjpg/LIVRO-CAIXA.git"
+      git -C "$SOURCE_DIR" fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
+      git init -q --bare "$DEST_DIR"
+      git push --quiet "$DEST_DIR" "refs/remotes/origin/${CI_COMMIT_BRANCH}:refs/heads/${CI_COMMIT_BRANCH}"
+      node scripts/repo-sync/sync.mjs \\
+        --source "$SOURCE_DIR" \\
+        --dest "$DEST_DIR" \\
+        --branch "$CI_COMMIT_BRANCH" \\
+        --direction github-to-gitlab \\
+        --dry-run
+
 # Transferência real permanece separada e exige contexto confiável + segredo.
 repo-sync-to-github:
   stage: sync
