@@ -311,3 +311,14 @@ Mantido o estado corrigido (`bf52469b`, preservado): filho já encerrado antes d
 - **Operacionais:** `cron` do `retention.yml` só roda em `main` após merge; conferir a primeira execução agendada; instabilidade do runner observada em um run (cancelamento por timeout, reexecutado com sucesso).
 - **Contratuais/documentais:** revisão independente desta consolidação; aceite humano; nenhum PASS contratual declarado.
 - **Humanas:** somente a avaliação final e o aceite do proprietário.
+
+
+## Retificação vigente — operação C15 após migração para GitLab (15/12/2026)
+
+- A referência operacional desta rodada é o GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEAD `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+- Pipeline #34 (`3204586125`) executou somente `a11y-contract` e `worker-tests`; não executou o runtime A11Y, o CODE E2E nem comprova execução da rotina de retenção.
+- O pipeline #33 falhou em `code-e2e` (job `19014443227`); essa falha não é evidência de regressão da retenção, mas impede declarar a suíte E2E global verde.
+- Estado C15: **BLOCKED / EXTERNAL_DEPENDENCY** para dependências externas de armazenamento/execução contínua não disponíveis nesta configuração. Não afirmar equivalência de workflows: `.github/workflows/retention.yml` e `model-failed-alert.yml` não foram portados para GitLab nesta migração.
+- Decisão humana LCK-07 permanece vigente: aceitar consistência entre marcador e owner para o lock local, com a limitação contra fabricação deliberada explicitamente registrada. Não reabrir essa decisão como defeito técnico sem evidência nova.
+- Cron/agendamento não é critério de encerramento da B6 nesta fase, conforme decisão do proprietário. Isso não prova execução agendada nem elimina a dependência externa documentada.
+- C15 não recebe PASS contratual; revisão independente final e aceite humano de B6 continuam pendentes.

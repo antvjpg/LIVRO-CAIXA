@@ -82,3 +82,14 @@ Decisão do proprietário: manifesto e resumo axe em diretório isolado por `run
 - O runner usa `--store`; o CI publica somente `proveniencia/minimization-manifest.json` e `axe-summary.json` (allowlist do registry) como artifact do GitHub, com retenção de 30 dias.
 - `runId` é validado como segmento de caminho seguro (sem `..`/separadores).
 - Testes: `artifact-store.test.cjs` 5/5; A11Y **281/281** (snapshot daquele momento; atual 294/294 em 13/12/2026, após o schema semântico do `a11y-record`).
+
+
+## Retificação vigente — estado de runtime no GitLab (15/12/2026)
+
+Fonte atual: GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEAD `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+
+- Pipeline #34 (`3204586125`) SUCCESS executou apenas `a11y-contract` e `worker-tests`; `a11y-runtime` e `code-e2e` não foram executados.
+- O job `a11y-runtime` está configurado como manual e não foi disparado nesta execução. Logo, este pipeline não comprova execução axe/Chromium.
+- Pipeline #33 (`3204554847`, SHA `79dce287`) falhou em `code-e2e`: duas violações serious `label-content-name-mismatch` na aba Caixa e timeout ao aguardar o fechamento de `#panelInvestMovement` no teste de Investimentos (job `19014443227`). Não há comprovação de correção desses achados.
+- O teste histórico de nove abas não é prova de cobertura reproduzida no HEAD atual.
+- Estado B7: **PARCIAL / ABERTA**. Permanecem necessários runtime real executado no SHA candidato, inspeção dos artefatos, reconciliação dos achados E2E e revisão/aceite aplicáveis. Nenhum PASS contratual.

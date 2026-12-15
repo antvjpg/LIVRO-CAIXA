@@ -22,3 +22,17 @@ Experimental C.O.D.E. Accessibility Audit module. Current scope is minimal Core 
 - Artefatos originais J1/F, checkout axe-core e cópias B4B-OC/B4B-OC-RECOVER vivem fora do repositório (Notion/Termux); os documentos os citam por caminho histórico.
 - No no-pass conversions; `executionStatus` never `PASS`; `completed` not `PASS`.
 - Transições proibidas (nenhuma pode virar `PASS`): `unknown`, `not-applicable`, `notApplicable`, `inapplicable`, `NOT RUN`, `BLOCKED`, `SKIPPED`, `FLAKY`, `CLEANUP_WARNING`, `PARCIAL`, `PARTIAL`, `EM CONFLITO`, `operationError`, `cleanupError`, `originalCause`, `secondary`, `not-applicable→unknown`, `not-applicable→NOT RUN`, `unknown→not-applicable`, `not-applicable→PASS`, `unknown→PASS`, `not-applicable+completed→PASS`, `CLEANUP_WARNING+completed→PASS`, `CLEANUP_WARNING→PASS`, `operationError→PASS`, `cleanupError→PASS`, `PASS no efeito colateral`.
+
+
+## Retificação vigente — reconciliação GitLab (15/12/2026)
+
+Esta seção prevalece sobre os snapshots históricos acima até nova reconciliação. Repositório vigente: GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEAD consultado `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+
+- Pipeline GitLab #34 (`3204586125`): **SUCCESS** no SHA `a0527f3f`; executou somente `a11y-contract` e `worker-tests`. Os jobs `a11y-runtime` e `code-e2e` não foram executados.
+- Pipeline #33 (`3204554847`, SHA `79dce287`): **FAILED** no job `19014443227`. Log registra duas violações `label-content-name-mismatch` (serious) na aba Caixa e timeout de 25 s aguardando fechamento de `#panelInvestMovement` no teste de Investimentos. A correção dessas falhas ainda não foi comprovada.
+- O job `a11y-runtime` permanece manual e não executado no pipeline #34. O estado B7 é **PARCIAL / ABERTA**; cobertura histórica de nove abas não é evidência reproduzível no HEAD atual.
+- B6 permanece **EM REVISÃO**, sem PASS contratual. As decisões humanas Q12 estão registradas; revisão independente final e aceite humano permanecem gates. C15 continua **BLOCKED / EXTERNAL_DEPENDENCY** nos limites documentados; LCK-07 mantém a decisão humana de aceitar o lock local com a limitação contra fabricação deliberada explicitada. Cron não é critério de encerramento desta fase.
+- O PERF é subdomínio da extensão A11Y, localizado em `e2e/a11y/perf/`; não é uma oitava fase nem contrato externo à extensão. O lifecycle `perf/core/lifecycle.cjs` permanece testado isoladamente e **não está conectado** ao Core PERF. Pipeline #34 não comprova runtime A11Y nem execução integral de PERF.
+- GitLab está sem Merge Requests e Issues habilitados; workflows GitHub `retention.yml` e `model-failed-alert.yml` não foram portados. Não declarar equivalência operacional integral.
+
+Nenhum PASS global A11Y/PERF é declarado. Esta atualização é documental; não altera código funcional nem reclassifica evidência histórica.

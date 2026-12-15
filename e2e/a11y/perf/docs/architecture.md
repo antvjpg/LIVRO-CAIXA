@@ -132,3 +132,14 @@ for f in $(find e2e/a11y/perf -name '*.cjs'); do node --check "$f" || falhas=$((
 node --test e2e/a11y/perf/tests/
 node e2e/a11y/perf/tools/perf-run.cjs   # execução real no Chromium do Termux (grava artefato)
 ```
+
+
+## Retificação vigente — posicionamento e estado (15/12/2026)
+
+PERF é um **subdomínio da extensão C.O.D.E. A11Y**, mantido em `e2e/a11y/perf/`. A pasta própria separa módulos, Core, adapters, testes e documentação; não cria uma oitava fase B nem um contrato externo à extensão A11Y.
+
+- Referência GitLab: `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEAD consultado `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+- Pipeline #34 (`3204586125`) executou `a11y-contract` e `worker-tests`; não executou `a11y-runtime` nem `code-e2e`. Não atribuir a esse pipeline validação de runtime PERF ou cobertura integral da extensão.
+- `core/lifecycle.cjs` do PERF continua uma máquina de estados com testes isolados; **não é importada pelo Core PERF atual**. A integração permanece pendente e não deve ser descrita como concluída.
+- Estado PERF: **PARCIAL / EM REVISÃO**, sem PASS global. Testes unitários, quando executados, não substituem runtime CDP nem aprovação de performance do app.
+- A extensão A11Y permanece sem PASS global; B6 EM REVISÃO e B7 PARCIAL/ABERTA.

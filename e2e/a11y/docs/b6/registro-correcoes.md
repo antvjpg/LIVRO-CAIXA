@@ -800,3 +800,17 @@ Os critérios C01–C16 estão implementados no escopo documentado, com testes q
 ### A11Y-05 corrigido (14/12/2026)
 
 `core/publication-gate.cjs` `canonicalize` passou a ser injetivo: acumulador com protótipo nulo + `defineProperty` (`__proto__` como chave própria), rejeição de `undefined`, funções/símbolos, buracos de array, números não finitos, objetos não simples e ciclos. Artefatos JSON comuns mantêm a mesma codificação; valores antes ambíguos são negados como `artifact_unserializable` em vez de autorizar outro artefato. `publication-gate.test.cjs` cobre a injetividade.
+
+
+## Retificação vigente — reconciliação GitLab (15/12/2026)
+
+Esta seção atualiza o espelho do contrato B6 sem apagar o histórico das rodadas anteriores. Branch `feat/code-accessibility`; HEAD consultado `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+
+- GitLab pipeline #34 (`3204586125`) SUCCESS no SHA `a0527f3f`, limitado aos jobs `a11y-contract` e `worker-tests`. Não executou `a11y-runtime` nem `code-e2e`; portanto não valida runtime A11Y nem a suíte E2E.
+- Pipeline #33 (`3204554847`, SHA `79dce287`) FAILED no job `19014443227`: duas violações serious `label-content-name-mismatch` na aba Caixa e timeout no fechamento de `#panelInvestMovement` no teste de Investimentos. Correção ainda não comprovada por nova execução.
+- B6 permanece **EM REVISÃO**, sem PASS contratual. Revisão independente final e aceite humano permanecem pendentes. Q12: cinco decisões humanas registradas.
+- C15 permanece **BLOCKED / EXTERNAL_DEPENDENCY** nos limites aceitos. LCK-07: lock local aceito por decisão humana, com limitação contra fabricação deliberada documentada. Cron não é critério de encerramento desta fase.
+- B7 permanece **PARCIAL / ABERTA**; runtime manual não executado no pipeline #34.
+- PERF é subdomínio A11Y em `e2e/a11y/perf/`, não oitava fase. O lifecycle permanece isolado, não importado pelo Core PERF.
+
+Nenhuma atualização documental equivale a aceite, aprovação independente ou PASS.

@@ -77,3 +77,14 @@ Resultado no Termux: `NOT RUN` (plataforma sem X11/Playwright).
 - `e2e/a11y/docs/architecture.md`
 - `e2e/a11y/docs/b6/registro-correcoes.md`
 - `e2e/a11y/docs/b7/estado-e-pendencias-2026-12-11.md`
+
+
+## Retificação vigente — escopo PERF dentro de A11Y (15/12/2026)
+
+PERF é subdomínio da extensão C.O.D.E. A11Y, organizado em `e2e/a11y/perf/`. Esta separação de diretórios e módulos não significa contrato paralelo fora da extensão nem uma oitava fase B.
+
+- Estado: **PARCIAL / EM REVISÃO**; não há PASS global de PERF ou A11Y.
+- O lifecycle `core/lifecycle.cjs` permanece testado isoladamente e não está conectado/importado pelo Core PERF atual.
+- Pipeline GitLab #34 (`3204586125`, SHA `a0527f3f`) executou somente `a11y-contract` e `worker-tests`; não executou runtime A11Y nem CODE E2E. Não usar esse resultado como evidência de runtime PERF.
+- A medição de performance do app LIVRO-CAIXA (componentes, animações e velocidade geral) exige cenário, ambiente, métricas e evidência reproduzíveis; os testes de contrato do módulo não equivalem a essa medição.
+- Referência de estado integrada: `e2e/a11y/docs/README.md` e `e2e/a11y/docs/b6/RASTREABILIDADE.md`.

@@ -70,3 +70,17 @@ Regras:
 - Os 5 itens de contraste da B7 seguem `incomplete` (inspeção visual indisponível no Termux).
 - Cancelamento/interrupção física permanece `NOT VERIFIED`.
 - A matriz não substitui a revisão externa nem o aceite humano.
+
+
+## Retificação vigente — estado observado no GitLab (15/12/2026)
+
+> Esta seção prevalece sobre as referências históricas a GitHub/SHAs anteriores até a próxima reconciliação. Fonte consultada: projeto GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEAD `a0527f3f2b8fcf4715217be0f9802f670b4b8cc1`.
+
+- Pipeline #34 (`3204586125`) SUCCESS no SHA `a0527f3f`; jobs executados: `a11y-contract` e `worker-tests`. `a11y-runtime` e `code-e2e` não executaram.
+- Pipeline #33 (`3204554847`, SHA `79dce287`) FAILED. Job `19014443227`: duas ocorrências `label-content-name-mismatch` (serious) na aba Caixa e timeout de 25 s no fechamento de `#panelInvestMovement` no teste de Investimentos. Sem evidência posterior suficiente para marcar essas falhas como corrigidas.
+- **B6: EM REVISÃO; nenhum PASS contratual.** Revisão independente final e aceite humano continuam pendentes. Q12: cinco decisões humanas registradas.
+- **C15: BLOCKED / EXTERNAL_DEPENDENCY.** Preservar a decisão LCK-07: lock local aceito com limitação contra fabricação deliberada explicitada. Cron não é gate desta fase. Não afirmar storage externo ou execução agendada contínua comprovados.
+- **B7: PARCIAL / ABERTA.** O job runtime é manual e não foi executado no pipeline #34. A cobertura histórica de nove abas não deve ser tratada como reproduzida no HEAD atual.
+- PERF integra a extensão A11Y em `e2e/a11y/perf/`; lifecycle isolado não conectado ao Core. Nenhum PASS global.
+
+O sucesso do pipeline #34 vale somente para os jobs efetivamente executados e para o SHA indicado; não substitui revisão independente nem aceite humano.
