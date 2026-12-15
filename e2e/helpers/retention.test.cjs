@@ -417,7 +417,12 @@ test('C15-A1 raiz inexistente é rejeitada, nunca concluída', () => {
   assert.notEqual(r.executionStatus, 'PASS');
 });
 
-test('C15-A2 falha de listagem é relatada sem lançar stack trace', () => {
+test('C15-A2 falha de listagem é relatada sem lançar stack trace', (t) => {
+  /* root ignora bits de permissão: o cenário exige usuário não-root (CI do GitHub). */
+  if (typeof process.getuid === 'function' && process.getuid() === 0) {
+    t.skip('executando como root; falha de permissão não é reproduzível');
+    return;
+  }
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'retencao-acesso-'));
   try {
     fs.chmodSync(raiz, 0);
