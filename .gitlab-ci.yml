@@ -40,13 +40,37 @@ repo-sync-dry-run-to-github:
   script:
     - node --test scripts/repo-sync/sync.test.mjs
     - |
+      STATUS=0
+      OUTPUT_FILE="$(mktemp)"
       node scripts/repo-sync/sync.mjs \
         --source . \
         --source-sha "$CI_COMMIT_SHA" \
         --dest "https://github.com/antvjpg/LIVRO-CAIXA.git" \
         --branch "$CI_COMMIT_BRANCH" \
         --direction gitlab-to-github \
-        --dry-run
+        --dry-run >"$OUTPUT_FILE" || STATUS=$?
+      cat "$OUTPUT_FILE"
+      if [ "$STATUS" -eq 0 ]; then
+        rm -f "$OUTPUT_FILE"
+        exit 0
+      fi
+      if [ "$STATUS" -eq 2 ] && node -e '
+        let data = "";
+        process.stdin.setEncoding("utf8");
+        process.stdin.on("data", (chunk) => { data += chunk; });
+        process.stdin.on("end", () => {
+          try {
+            const record = JSON.parse(data.trim());
+            process.exit(record.result === "skipped" && record.reason === "already in sync" ? 0 : 1);
+          } catch { process.exit(1); }
+        });
+      ' < "$OUTPUT_FILE"; then
+        echo "Dry-run válido: origem e destino já estão sincronizados."
+        rm -f "$OUTPUT_FILE"
+        exit 0
+      fi
+      rm -f "$OUTPUT_FILE"
+      exit "$STATUS"
 
 # Simulação manual Hub -> Lab. Não usa token nem toca em qualquer remoto.
 # O destino é um bare repo temporário sem remotos; a branch do Lab é semeada
@@ -79,12 +103,32 @@ repo-sync-dry-run-from-github:
       git -C "$SOURCE_DIR" fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
       git init -q --bare "$DEST_DIR"
       git push --quiet "$DEST_DIR" "refs/remotes/origin/${CI_COMMIT_BRANCH}:refs/heads/${CI_COMMIT_BRANCH}"
+      STATUS=0
+      OUTPUT_FILE="$(mktemp)"
+      trap 'rm -rf "$SOURCE_DIR" "$DEST_DIR"; rm -f "$OUTPUT_FILE"' EXIT
       node scripts/repo-sync/sync.mjs \
         --source "$SOURCE_DIR" \
         --dest "$DEST_DIR" \
         --branch "$CI_COMMIT_BRANCH" \
         --direction github-to-gitlab \
-        --dry-run
+        --dry-run >"$OUTPUT_FILE" || STATUS=$?
+      cat "$OUTPUT_FILE"
+      if [ "$STATUS" -eq 0 ]; then exit 0; fi
+      if [ "$STATUS" -eq 2 ] && node -e '
+        let data = "";
+        process.stdin.setEncoding("utf8");
+        process.stdin.on("data", (chunk) => { data += chunk; });
+        process.stdin.on("end", () => {
+          try {
+            const record = JSON.parse(data.trim());
+            process.exit(record.result === "skipped" && record.reason === "already in sync" ? 0 : 1);
+          } catch { process.exit(1); }
+        });
+      ' < "$OUTPUT_FILE"; then
+        echo "Dry-run válido: origem e destino já estão sincronizados."
+        exit 0
+      fi
+      exit "$STATUS"
 
 # Transferência real permanece separada e exige contexto confiável + segredo.
 repo-sync-to-github:
