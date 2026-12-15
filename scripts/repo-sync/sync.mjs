@@ -15,9 +15,11 @@
    Saída: uma linha JSON com branch, SHA de origem/destino, direção e resultado.
 
    Códigos de saída:
-     0 = transferido ou já sincronizado (no-op);
-     2 = ignorado (fora da allowlist, branch protegida, loop, destino à frente);
-     3 = interrompido (divergência, branch de origem ausente);
+     0 = transferido (ou would-sync em dry-run);
+     2 = ignorado (fora da allowlist, branch protegida, loop, SHAs iguais,
+         destino à frente);
+     3 = interrompido (divergência, origem ausente, nome inválido, push
+         rejeitado);
      4 = falha de infraestrutura/autenticação/verificação. */
 
 'use strict';
@@ -53,14 +55,14 @@ export function matchesAllowlist(branch, patterns) {
 }
 
 export function isProtectedBranch(branch) {
-  return PROTECTED_BRANCHES.has(String(branch || ''));
+  return PROTECTED_BRANCHES.has(String(branch || '').trim().toLowerCase());
 }
 
 /* Rejeita nomes que possam injetar opções ou refspecs no git. */
 export function isValidBranchName(branch) {
   const name = String(branch || '');
   if (!name || name.length > 200) return false;
-  if (name.startsWith('-') || name.startsWith('/') || name.endsWith('/') || name.endsWith('.')) return false;
+  if (name.startsWith('-') || name.startsWith('/') || name.startsWith('refs/') || name.endsWith('/') || name.endsWith('.')) return false;
   if (name.includes('..') || name.includes('//') || name.includes('@{')) return false;
   if (/[\s~^:?*[\\\x00-\x1f\x7f]/.test(name)) return false;
   return name.split('/').every((part) => part && !part.startsWith('.') && !part.endsWith('.lock'));
@@ -68,7 +70,19 @@ export function isValidBranchName(branch) {
 
 /* Remove credenciais embutidas na URL antes de qualquer log. */
 export function sanitizeRemote(url) {
-  return String(url == null ? '' : url).replace(/\/\/[^/@]*@/, '//***@');
+  const value = String(url == null ? '' : url);
+  try {
+    const parsed = new URL(value);
+    if (parsed.username || parsed.password) {
+      parsed.username = '***';
+      parsed.password = '';
+      return parsed.toString();
+    }
+    return value;
+  } catch {
+    /* URL não parseável (ex.: scp-like git@host:path): sem senha embutida. */
+    return value.replace(/\/\/[^/@]*@/, '//***@');
+  }
 }
 
 /* Decide a ação a partir apenas dos SHAs e da ancestralidade. */
@@ -138,7 +152,7 @@ function sameRemote(a, b) {
 /* ---------- argumentos ---------- */
 
 function parseArgs(argv) {
-  const opts = { dryRun: false, json: false, direction: '', allowlist: DEFAULT_ALLOWLIST };
+  const opts = { dryRun: false, direction: '', allowlist: DEFAULT_ALLOWLIST };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const next = () => {
@@ -152,11 +166,19 @@ function parseArgs(argv) {
     else if (arg === '--allowlist') opts.allowlist = next();
     else if (arg === '--direction') opts.direction = next();
     else if (arg === '--dry-run') opts.dryRun = true;
-    else if (arg === '--json') opts.json = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else throw new Error(`argumento desconhecido: ${arg}`);
   }
   return opts;
+}
+
+/* Um endpoint local relativo (--source .) resolveria dentro do diretório
+   temporário onde o git roda; fixa contra o cwd da invocação. URLs e formas
+   scp-like (git@host:path) passam intactas. */
+function resolveEndpoint(value) {
+  const text = String(value);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^[^/]+@[^:]+:/.test(text)) return text;
+  return path.resolve(process.cwd(), text);
 }
 
 function usage() {
@@ -167,8 +189,7 @@ function usage() {
   --branch <nome>       branch a sincronizar (precisa estar na allowlist)
   --allowlist <arquivo> allowlist (padrão: scripts/repo-sync/allowlist.txt)
   --direction <texto>   rótulo no log (ex.: github-to-gitlab)
-  --dry-run             valida e reporta sem transferir
-  --json                aceito por compatibilidade; o log final já é JSON`;
+  --dry-run             valida e reporta sem transferir`;
 }
 
 /* ---------- execução ---------- */
@@ -180,6 +201,11 @@ function main(argv) {
     return EXIT.sync;
   }
   if (!opts.source || !opts.dest || !opts.branch) throw new Error('--source, --dest e --branch são obrigatórios');
+  for (const [nome, valor] of [['--source', opts.source], ['--dest', opts.dest]]) {
+    if (String(valor).startsWith('-')) throw new Error(`${nome} não pode começar com '-'`);
+  }
+  opts.source = resolveEndpoint(opts.source);
+  opts.dest = resolveEndpoint(opts.dest);
 
   const record = {
     ts: new Date().toISOString(),
@@ -245,7 +271,7 @@ function main(argv) {
     if (tipMessage.includes(LOOP_MARKER)) return finish('skipped', `loop marker ${LOOP_MARKER} present`, EXIT.skip);
 
     if (opts.dryRun) {
-      record.destShaAfter = srcSha;
+      record.wouldSetTo = srcSha;
       return finish('would-sync', `dry-run: ${decision.reason}`, EXIT.sync);
     }
 
@@ -260,7 +286,7 @@ function main(argv) {
 
     const confirmed = lsRemote(opts.dest, opts.branch, work);
     record.destShaAfter = confirmed;
-    if (confirmed !== srcSha) return finish('stopped', `verification failed: destination at ${confirmed}`, EXIT.error);
+    if (confirmed !== srcSha) return finish('error', `verification failed: destination at ${confirmed}`, EXIT.error);
 
     return finish('synced', decision.reason, EXIT.sync);
   } catch (err) {
@@ -272,5 +298,13 @@ function main(argv) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  process.exitCode = main(process.argv.slice(2));
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (err) {
+    /* Erros de argumento/allowlist ocorrem antes do registro: ainda assim
+       emite a linha JSON padronizada em vez de um stack trace. */
+    process.stdout.write(JSON.stringify({ ts: new Date().toISOString(), result: 'error', reason: String(err?.message || err) }) + '\n');
+    process.stderr.write(`[repo-sync] error (${String(err?.message || err)})\n`);
+    process.exitCode = EXIT.error;
+  }
 }

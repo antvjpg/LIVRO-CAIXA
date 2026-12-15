@@ -47,14 +47,19 @@ test('isProtectedBranch cobre main e master', () => {
 test('isValidBranchName rejeita refspec/opção maliciosos', () => {
   assert.equal(isValidBranchName('pilot/ok'), true);
   assert.equal(isValidBranchName('feat/x-1.2'), true);
-  for (const bad of ['', '-x', '../x', 'a..b', 'a b', 'a:b', 'a?b', 'a*b', 'a[b', 'a//b', '/a', 'a/', 'a/.hidden', 'a.lock']) {
+  for (const bad of ['', '-x', '../x', 'a..b', 'a b', 'a:b', 'a?b', 'a*b', 'a[b', 'a//b', '/a', 'a/', 'a/.hidden', 'a.lock', 'refs/heads/main']) {
     assert.equal(isValidBranchName(bad), false, `deveria rejeitar ${JSON.stringify(bad)}`);
   }
+});
+
+test('allowlist "*" não é curinga global (fail-safe)', () => {
+  assert.equal(matchesAllowlist('qualquer/branch', ['*']), false);
 });
 
 test('sanitizeRemote esconde credenciais da URL', () => {
   assert.equal(sanitizeRemote('https://oauth2:segredo@gitlab.com/g/p.git'), 'https://***@gitlab.com/g/p.git');
   assert.equal(sanitizeRemote('https://user:s3nh4@github.com/o/r.git'), 'https://***@github.com/o/r.git');
+  assert.equal(sanitizeRemote('https://user:pa%2Fss@host/x'), 'https://***@host/x');
   assert.equal(sanitizeRemote('git@github.com:o/r.git'), 'git@github.com:o/r.git');
 });
 
@@ -134,9 +139,9 @@ function head(bare, branch) {
   return res.status === 0 ? (res.stdout || '').trim() : null;
 }
 
-function runSync({ source, dest, branch, allowlist, extra = [] }) {
+function runSync({ source, dest, branch, allowlist, extra = [], cwd }) {
   const args = [SCRIPT, '--source', source, '--dest', dest, '--branch', branch, '--allowlist', allowlist, ...extra];
-  const res = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  const res = spawnSync(process.execPath, args, { encoding: 'utf8', cwd });
   const linhas = (res.stdout || '').trim().split('\n').filter(Boolean);
   const record = linhas.length ? JSON.parse(linhas[linhas.length - 1]) : null;
   return { status: res.status, record, stderr: res.stderr || '' };
@@ -149,12 +154,24 @@ test.after(() => {
 test('GitHub -> GitLab: cria a branch ausente no destino', () => {
   const { hub, lab, allowlist, workHub } = setup();
   const sha = commitOn(workHub, 'pilot/nova', 'primeira');
+  git(workHub, 'tag', 'v-smoke');
+  git(workHub, 'push', '-q', 'origin', 'v-smoke');
   const r = runSync({ source: hub, dest: lab, branch: 'pilot/nova', allowlist });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.record.result, 'synced');
   assert.equal(r.record.destShaBefore, null);
   assert.equal(r.record.destShaAfter, sha);
   assert.equal(head(lab, 'pilot/nova'), sha);
+  /* tags ficam fora da sincronização (Etapa B) */
+  assert.equal(spawnSync('git', ['tag'], { cwd: lab, encoding: 'utf8' }).stdout.trim(), '');
+});
+
+test('--source relativo (.) resolve contra o cwd da invocação', () => {
+  const { lab, allowlist, workHub } = setup();
+  const sha = commitOn(workHub, 'pilot/relativo', 'x');
+  const r = runSync({ source: '.', dest: lab, branch: 'pilot/relativo', allowlist, cwd: workHub });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(head(lab, 'pilot/relativo'), sha);
 });
 
 test('GitLab -> GitHub: sentido inverso também transfere', () => {
@@ -303,4 +320,31 @@ test('credencial embutida na URL nunca aparece nos logs', () => {
   assert.notEqual(r.status, 0);
   assert.equal(r.record.result, 'error');
   assert.equal(`${JSON.stringify(r.record)}\n${r.stderr}`.includes(segredo), false);
+});
+
+test('proteção de main é case-insensitive (Main também bloqueada)', () => {
+  const { hub, lab, workHub } = setup();
+  const root = path.dirname(hub);
+  const allow = path.join(root, 'allow-main.txt');
+  writeFileSync(allow, 'Main\n');
+  commitOn(workHub, 'Main', 'x');
+  const antes = head(lab, 'Main');
+  const r = runSync({ source: hub, dest: lab, branch: 'Main', allowlist: allow });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /protected/);
+  assert.equal(head(lab, 'Main'), antes);
+});
+
+test('--dest iniciando com - é rejeitado', () => {
+  const { hub, allowlist } = setup();
+  const r = runSync({ source: hub, dest: '-x', branch: 'pilot/x', allowlist });
+  assert.equal(r.status, 4, r.stderr);
+  assert.match(r.record.reason, /não pode começar/);
+});
+
+test('origem e destino iguais são recusados', () => {
+  const { hub, allowlist } = setup();
+  const r = runSync({ source: hub, dest: hub, branch: 'pilot/x', allowlist });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.record.reason, /same repository/);
 });

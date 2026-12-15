@@ -14,6 +14,9 @@ repo-sync-to-github:
       when: manual
     - when: never
   variables:
+    # Histórico completo: a checagem de ancestralidade (fast-forward) precisa
+    # dele; o padrão de clone raso do GitLab daria falso "diverged".
+    GIT_DEPTH: "0"
     # Padrão seguro: só valida. A transferência exige REPO_SYNC_DRY_RUN=false.
     REPO_SYNC_DRY_RUN: "true"
   before_script:
@@ -27,9 +30,13 @@ repo-sync-to-github:
       fi
       ARGS=""
       if [ "${REPO_SYNC_DRY_RUN}" = "true" ]; then ARGS="--dry-run"; fi
+      STATUS=0
       node scripts/repo-sync/sync.mjs \
         --source . \
         --dest "https://x-access-token:${GITHUB_SYNC_TOKEN}@github.com/antvjpg/LIVRO-CAIXA.git" \
         --branch "$CI_COMMIT_BRANCH" \
         --direction gitlab-to-github \
-        $ARGS
+        $ARGS || STATUS=$?
+      # 0 = transferido/would-sync; 2 = ignorado (fora da allowlist, já em
+      # sincronia, main). 3/4 são interrupção/falha e derrubam o job.
+      if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 2 ]; then exit "$STATUS"; fi

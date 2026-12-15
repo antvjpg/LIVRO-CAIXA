@@ -41,13 +41,16 @@ jobs:
 
       - name: Definir branch e modo
         id: cfg
+        env:
+          INPUT_BRANCH: ${{ inputs.branch }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "branch=${{ inputs.branch }}" >> "$GITHUB_OUTPUT"
-            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            printf 'branch=%s\n' "$INPUT_BRANCH" >> "$GITHUB_OUTPUT"
+            printf 'dry_run=%s\n' "$INPUT_DRY_RUN" >> "$GITHUB_OUTPUT"
           else
-            echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+            printf 'branch=%s\n' "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            printf 'dry_run=false\n' >> "$GITHUB_OUTPUT"
           fi
 
       - name: Testes do sincronizador
@@ -66,4 +69,8 @@ jobs:
           args=(--source . --dest "https://oauth2:${GITLAB_SYNC_TOKEN}@gitlab.com/antvjpg/LIVRO-CAIXA.git"
                 --branch "$BRANCH" --direction github-to-gitlab)
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          node scripts/repo-sync/sync.mjs "${args[@]}"
+          status=0
+          node scripts/repo-sync/sync.mjs "${args[@]}" || status=$?
+          # 0 = transferido/would-sync; 2 = ignorado (fora da allowlist, já em
+          # sincronia, main). 3/4 são interrupção/falha e derrubam o job.
+          if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then exit "$status"; fi
