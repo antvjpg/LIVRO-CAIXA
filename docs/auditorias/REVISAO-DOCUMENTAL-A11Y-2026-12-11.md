@@ -146,3 +146,210 @@ O proprietário aceitou subagentes como revisão independente em 11/12/2026. Dua
 Corrigidos após a revisão: liberação falsa de ownership em falha de launch; segundo erro de `close` descartado; manifesto do store sem estado de execução; documentação de ownership, gate e multiaba contraditória.
 
 Permanecem registrados, sem alteração por suposição: contraste não medido nos demais temas claros (layout, outra branch); `completed` com `accessibility: null` sem erro (ambiguidade pré-existente); referência resumo→manifesto sem hash (circular por natureza); contagem histórica atribuída a commit posterior. Contagem vigente após as correções: A11Y 266/266.
+
+---
+
+## 11. Rodada técnica de 14/12/2026 (A11Y)
+
+> Rodada consolidada a partir de três auditorias paralelas (orquestrador + subagentes), aplicada
+> neste relatório em 14/12/2026 com autorização do proprietário para trabalhar em
+> `feat/code-accessibility`.
+
+### 11.1 Manifesto
+
+- **Auditoria:** A11Y — rodada técnica cruzada (harness, runtime/produto, documentação/CI).
+- **Data/hora:** 14/12/2026 (`America/Sao_Paulo`).
+- **Repositório:** LIVRO-CAIXA.
+- **Branch de referência:** `feat/code-accessibility`.
+- **Commits examinados:**
+  - dimensão 1 (contrato/core): `7e7d709a`, com verificação de que o conteúdo de
+    `e2e/a11y` e `package.json` é idêntico em `e2416747`;
+  - dimensão 2 (runtime/produto): leitura estática de `feat/code-accessibility` em `383bcc77`
+    (o branch ativo no momento da leitura não continha os arquivos; lidos via `git show`);
+  - dimensão 3 (documentação/CI): `7e7d709a`.
+- **Estado do working tree:** na aplicação desta seção, branch `feat/code-accessibility` em
+  `383bcc77`, apenas `server.heapsnapshot` e `tui.heapsnapshot` não rastreados. Durante a rodada
+  havia alterações locais do usuário em specs (`categorias`, `orcamento`, `metas`,
+  `investimentos/agrupamento`, `smoke/a11y-runtime.spec.js`, `smoke/cdp-smoke.sh`); nada foi
+  sobrescrito.
+- **Ambiente:** Termux/Android; Node v26; sem browser; Playwright incompatível com Android.
+- **Natureza:** observacional + execução controlada das suítes Node (nenhuma alteração de
+  produto, dados, commit ou push).
+- **BugHunter:** I1 (dimensões 2 e 3); I1–I2 (dimensão 1, com sondas `node -e` em memória).
+- **Instrumentos temporários:** nenhum persistido.
+
+### 11.2 Comparabilidade com a rodada de 11/12
+
+- Rodada anterior: `df19bb01`, 11/12/2026, contagem de abertura A11Y **251/251** e
+  helpers/relatórios 45/45; veredito **PARCIAL** para a documentação.
+- Após as correções de 11/12 o registro B6 registrou **266/266**.
+- Nesta rodada, medido em 14/12: **313/313** A11Y, **123/123** PERF e 31/31 em
+  `incident` + `authorization-ledger` + `c16-conformance`.
+- Diferenças de método: a rodada anterior era documental; esta inclui execução das suítes
+  Node, reauditoria dos 23 REV no HEAD e mapeamento do runtime. O runtime axe/Playwright
+  continua **NOT RUN** no Termux.
+- Nenhuma contagem foi escolhida por conveniência: 294, 281, 260, 310, 312 e 313 são
+  snapshots de datas/commits distintos, e apenas 313 é o estado atual medido.
+
+### 11.3 Resultado por dimensão
+
+| Dimensão | Cobertura | Veredito | Base |
+|---|---|---|---|
+| 1 — Contrato/core do harness | CONCLUÍDA (com ressalvas) | **APROVADA COM RESSALVAS** | suíte 313/313 executada |
+| 2 — Runtime axe e produto | PARCIAL (estática) | **INCONCLUSIVA** (runtime NOT RUN) | leitura de código |
+| 3 — Documentação/CI | CONCLUÍDA | **PARCIAL** | leitura + medições |
+
+A suíte A11Y executou 313 testes, 313 pass, 0 fail, sem skip/todo/only. Isso é um PASS de
+execução, **não** um PASS contratual nem aprovação de acessibilidade.
+
+### 11.4 Achados consolidados
+
+#### Dimensão 1 — contrato/core
+
+| ID | Sev. | Conf. | Estado | Local | Resumo |
+|---|---|---|---|---|---|
+| H1-01 | MÉDIO | ALTA | CONFIRMADA | `core/render-report.cjs:57,67,100` | `renderA11yReport` propaga `executionStatus` arbitrário, inclusive `PASS`, sem validar o record; `run-axe.cjs:90` grava o markdown. |
+| H1-02 | MÉDIO | ALTA | CONFIRMADA | `core/record.cjs:390-405,373-388,153` | `assertRecordShape` aceita `completed` + `operationError` e não correlaciona status com `accessibility`/erro. |
+| H1-03 | BAIXO | ALTA | CONFIRMADA | `core/incident.cjs:97-127` | `requestException` aceita classificação fora do vocabulário (`'c4'`, `'PUBLIC'`, `undefined`) e finalidade/destino arbitrários. |
+| H1-04 | BAIXO | ALTA | CONFIRMADA | `core/incident.cjs:121-127` | `agora` inválido (`NaN`) desativa expiração e a exigência de validade > 30 dias. |
+| H1-05 | BAIXO | ALTA | CONFIRMADA | `shared.cjs:29-33`, `evidence.cjs:38-42`, `incident.cjs:37-44`, `artifact-contract.cjs:27-36` | Validadores de instante e enums duplicados, sem teste de identidade. |
+| H1-06 | BAIXO | ALTA | CONFIRMADA | `core/shared.cjs:5-7,43-52` | Estado global mutável (`REQUEST_ID_SALT`, `emittedRequestIds`, `knownPseudonyms`) contradiz `architecture.md:88`. Decisão humana necessária. |
+| H1-07 | BAIXO | ALTA | CONFIRMADA | `docs/README.md:7` | Documento afirma 294 testes; o estado atual é 313. |
+| H1-08 | BAIXO | ALTA | CONFIRMADA | `architecture.md:73` × `record.cjs:140` | Documentação diz `warnings` vazios; o código popula `CLEANUP_WARNING`. |
+| H1-09 | BAIXO | ALTA | CONFIRMADA | `authorization-ledger.cjs:82-86,118-132` | `get()` ignora expiração; `revokeByIncident` valida `at` apenas quando há correspondência. |
+| H1-10 | INFO | ALTA | CONFIRMADA | `classification.cjs:198-204` | Ramo morto na classificação de URL. |
+| H1-11 | BAIXO | ALTA | CONFIRMADA | `cleanup.cjs:47-50,52-67` | Erro antigo permanece após nova tentativa e após release. |
+| H1-12 | BAIXO | ALTA | CONFIRMADA | `request-contract.cjs:148-158,10` | `scenario.interactions[]` não é fechado; extensões autorizadas são inalcançáveis. |
+| H1-13 | BAIXO | ALTA | CONFIRMADA | `lifecycle.cjs:19-31,64-86` | Cancelamento não pode ser confirmado em `finishing`; pedido duplicado permitido. Política é decisão humana. |
+| H1-14 | BAIXO | MÉDIA | CONFIRMADA (fatos) | testes | Lacunas de independência: `cross-conformance` compara cópias quase idênticas; `status-taxonomy` circular; asserções `notEqual(status,'PASS')` tautológicas; ramos sem teste; sem teste dedicado de `shared.cjs`. |
+| H1-15 | BAIXO | ALTA | CONFIRMADA | `artifact-contract.cjs:161-188` × `274-288` | `error-summary.errorCount` não é reconciliado com `errors.length` (aceita 999 com 1 erro), embora o manifesto de evidência seja. |
+
+#### Dimensão 2 — runtime axe e produto
+
+| ID | Sev. | Conf. | Estado | Local | Resumo |
+|---|---|---|---|---|---|
+| H2-01 | MÉDIO | ALTA | CONFIRMADA | `adapters/axe-adapter.cjs:17`; `smoke/a11y-runtime.spec.js:37` | Tags limitadas a `wcag2a/2aa/21a/21aa`; sem WCAG 2.2 nem `best-practice`. |
+| H2-02 | MÉDIO | ALTA | CONFIRMADA | `axe-adapter.cjs:34-40`; `runtime/run-axe.cjs:105` | Ausência de violações vira `unknown`; `incomplete` não bloqueia e `--fail-on-violations` só olha violações. Exit 0 não significa conformidade. |
+| H2-03 | MÉDIO | ALTA | CONFIRMADA | `.github/workflows/a11y.yml:9-23` | O workflow não dispara em mudanças de `index.html`, `style/**`, `js/**` ou `sw.js`, apesar de varrer a página pública. |
+| H2-04 | MÉDIO | ALTA | CONFIRMADA | `a11y.yml`; `code-e2e.yml:6-9`; `playwright.config.cjs:60-65` | Cobertura autenticada multiaba e de teclado não roda no `a11y.yml` nem em PRs. |
+| H2-05 | MÉDIO | ALTA | CONFIRMADA | `runtime/verify-run-artifacts.cjs:39-42`; `artifact-store.cjs:110,124`; `run-axe.cjs:96` | Verificador valida só nomes de arquivo: sem parse, schema ou recálculo de hash; `manifest.references` incompleto e hash do manifesto descartado. |
+| H2-06 | MÉDIO | MÉDIA | PROVÁVEL | `a11y-runtime.spec.js:32-33`; `js/99-init.js:414-415` | A espera determinística cobre a transição CSS (`tab-changing`, 240 ms), não a renderização assíncrona; corrida residual. |
+| H2-07 | MÉDIO | ALTA | CONFIRMADA | `index.html:887` (383bcc77) / `804` (7e7d709a) | `#filterChoiceSheet` é `role="dialog" aria-modal` sem `aria-label`/`aria-labelledby`, embora `#filterChoiceTitle` exista. |
+| H2-08 | BAIXO | ALTA | CONFIRMADA | `index.html:165,1702` | Dois landmarks `nav` com o mesmo nome acessível "Navegação principal". |
+| H2-09 | MÉDIO | ALTA | CONFIRMADA | `smoke/teclado-foco.spec.js:88-91`; `INVENTARIO-ACHADOS.md:320-373` | Retorno de foco (A11Y-018) é calculado e anexado, mas não assertado; contraste (A11Y-017) não é gated. |
+| H2-10 | BAIXO | MÉDIA | PROVÁVEL | `js/18-render-core.js:1043-1069` | Overlays `aria-modal="true"` não movem nem prendem foco; fechamento não devolve ao gatilho. |
+| H2-11 | BAIXO | ALTA | CONFIRMADA | `runtime/axe-runner.cjs:63` | Runtime avalia apenas o DOM inicial após `load`; sem interação, modais, menu ou estados de erro. |
+| H2-12 | INFO | ALTA | CONFIRMADA | `axe-adapter.cjs:36-41` | `counts.violations` conta grupos de regra, não nós. |
+| H2-13 | BAIXO | MÉDIA | PROVÁVEL | `a11y.yml:82-86,88-90` | `sleep 1` fixo para o servidor; verificação `if: always()` pode mascarar a causa raiz. |
+
+Verificações sem achado: nenhum ID duplicado em `index.html`; todos os alvos de
+`aria-labelledby`/`aria-describedby` existem; `tabindex` só 0 e -1; nenhum caso confirmado de
+`aria-hidden` em conteúdo focável; `sw.js` irrelevante para o runtime (service worker
+bloqueado). `aria-controls="investTotalBox"` foi descartado como falso positivo (alvo criado
+dinamicamente em `js/18-render-core.js:2000`).
+
+#### Dimensão 3 — documentação, rastreabilidade e CI
+
+| ID | Sev. | Conf. | Estado | Local | Resumo |
+|---|---|---|---|---|---|
+| H3-01 | MÉDIO | ALTA | CONFIRMADO | `b6/RASTREABILIDADE.md:50-51`; `b6/registro-correcoes.md:792` | Contagem "vigente" 312/312 com a premissa falsa de que `e2e/a11y` não mudou; houve 2 commits e o estado é 313. |
+| H3-02 | BAIXO | ALTA | CONFIRMADO | `registro-correcoes.md:596,627,694,738,769`; `docs/README.md:3-7` | Cinco seções autodeclaradas "vigentes" no mesmo registro; README abre "Estado atual" com 294. |
+| H3-03 | MÉDIO | ALTA | CONFIRMADO | `INVENTARIO-ACHADOS.md:49,51,541,622,698` | A11Y-026 e A11Y-028 aparecem "Validado" na tabela/§9 e "Aguardando decisão" no cabeçalho. |
+| H3-04 | MÉDIO | ALTA | CONFIRMADO | `docs/README.md:19`; `INVENTARIO-ACHADOS.md` | Inventário não indexado, congelado em 12/12, 28 achados declarados mas só 16 detalhados; estados não refletem o HEAD. |
+| H3-05 | BAIXO | ALTA | CONFIRMADO | `INVENTARIO-ACHADOS.md:46,672`; `a11y-runtime.spec.js:30` | A11Y-023 "Correção local" sem correção versionada (o HEAD ainda tem `waitForTimeout(400)`) e listado como dependente de redesign. |
+| H3-06 | MÉDIO | ALTA | CONFIRMADO | `architecture.md:97` | Documento afirma ausência de axe-core/Playwright/CDP/chrome-remote-interface/firebase-tools; `package.json:32-35` os declara e `axe-adapter.cjs:15` usa axe-core. |
+| H3-07 | MÉDIO | ALTA (ausência) / MÉDIA (estado individual) | PARCIAL | `REVISAO-DOCUMENTAL-A11Y-2026-12-11.md:96-114` | REV-01..23 sem estado individual de fechamento; reauditoria no HEAD abaixo. |
+| H3-08 | BAIXO | ALTA | CONFIRMADO | `INTEGRACAO-A11Y-PERF-2026-12-13.md:121` × `:5` | "A11Y: VALIDADO COM RESSALVAS" em documento que nega aprovação global. |
+| H3-09 | MÉDIO | ALTA | CONFIRMADO | `a11y.yml:52-59,80-86`; `code-e2e.yml:7-11` | Multiaba autenticado só via `code-e2e.yml` (main/dispatch); PRs não têm cobertura A11Y autenticada. Lacuna já conhecida (REV-19). |
+| H3-10 | BAIXO | ALTA | CONFIRMADO | `b7/README.md:18` × `:82`; `a11y.yml:92-101` | README diz que o diretório inteiro é publicado; o CI publica só 2 arquivos. |
+| H3-11 | MÉDIO | ALTA | CONFIRMADO | `b7/README.md`; `b7/estado-e-pendencias-2026-12-11.md` | Documentos duplicados (REV-23) e quatro contagens dentro do README da B7. |
+| H3-12 | INFO | ALTA | CONFIRMADO | `docs/README.md:8`; `RASTREABILIDADE.md:11-27` | "B7 iniciada" × `PARCIAL`; 15 `PARCIAL` + 1 `BLOCKED` (C15), sem fechamento indevido. |
+| H3-13 | INFO | ALTA | CONFIRMADO | `README.md:23`, `traceability.md:5`, `architecture.md:89-90`, `alpha-02.md:21-23` | Invariantes no-PASS duplicados em quatro documentos. |
+
+### 11.5 Reconciliação A11Y-026 e A11Y-028 (H3-03)
+
+A evidência não sustenta um estado único em nenhum dos dois:
+
+- **A11Y-026:** há correção autorizada e reauditoria com `acimaDoLimite=0` (§4.10), mas o
+  cabeçalho (§4.1) segue "Aguardando decisão".
+- **A11Y-028:** há decisão do proprietário de 12/12, mas o próprio §4.10 registra que
+  "storage durável permanece decisão futura".
+
+Conclusão: rotular ambos como "Validado" é precipitado, e rotular ambos como puramente
+"Aguardando decisão" esconde a correção já feita. Recomendação: separar as colunas
+**Correção** (`AUSENTE` / `APLICADA` / `APLICADA NÃO COMMITADA`) e **Decisão**
+(`PENDENTE` / `RESOLVIDA`), atualizando tabela, cabeçalho e §9 juntos. Enquanto a decisão não
+for registrada, o estado de encerramento é **ABERTO**.
+
+### 11.6 Reauditoria dos REV-01..23 no HEAD (H3-07)
+
+- **Fechados ou sem evidência de persistência:** REV-02 (spec percorre as 9 abas; run
+  `48972742672` success), REV-06 (spec falha em qualquer violação), REV-12 (`qa-session.json`
+  ausente), REV-17 (`axeContext` aplica include/exclude/scopeSelector).
+- **Abertos:** REV-04, REV-05, REV-07, REV-08, REV-10, REV-14, REV-15, REV-19, REV-21 e REV-23.
+- **Parciais/presumidos:** REV-03, REV-09, REV-13, REV-18, REV-20 (o caminho `operationError`
+  agora é `failed`, mas `completed` + `accessibility:null` persiste como A11Y-016) e REV-22.
+- **Não verificáveis nesta rodada:** REV-01, REV-11 (Notion) e REV-16.
+
+Nenhum REV foi declarado fechado sem evidência; a ausência de status individual no relatório
+original permanece o problema principal.
+
+### 11.7 Temas transversais
+
+1. **Contagens sem fonte única:** 294, 281, 260, 310, 312 e 313 coexistem; só 313 é medido
+   agora. A correção é registrar número + SHA + data em um único lugar e marcar o restante
+   como histórico.
+2. **Vocabulário duplicado:** enums/validadores repetidos entre módulos core e entre
+   documentação (H1-05, H3-13), sem teste de identidade.
+3. **Documentação afirmando o oposto do código:** `warnings` (H1-08), dependências
+   (H3-06) e contagem (H1-07/H3-01).
+4. **Cobertura de CI enganosa:** exit 0 do axe não significa conformidade (H2-02); PRs não
+   rodam o multiaba (H2-04/H3-09); o workflow não dispara em mudanças de produto (H2-03).
+5. **Evidência publicada sem verificação de conteúdo:** H2-05.
+6. **Contratos vivos que aceitam estado contraditório:** H1-01 e H1-02.
+
+### 11.8 Plano de prioridade recomendado
+
+1. **Contratos vivos:** H1-01 e H1-02 (validar record e status no relatório; invariantes
+   cruzadas), com testes negativos.
+2. **Gate e evidência:** H2-02 (política de `incomplete`) e H2-05 (parse/schema/hash do
+   verificador).
+3. **Cobertura de CI:** H2-03 (filtros de produto), H2-04/H3-09 (multiaba em PR ou lacuna
+   documentada explicitamente).
+4. **Acessibilidade do produto:** H2-07 (nome do diálogo), H2-08 (landmarks), H2-09/H2-10
+   (foco), H2-06 (espera de render).
+5. **Validação e duplicação:** H1-03, H1-04, H1-05, H1-15.
+6. **Documentação:** H3-01/H3-02/H3-03/H3-04/H3-05/H3-06/H3-08/H3-10/H3-11 e o estado dos REV.
+7. **Decisões humanas pendentes:** H1-06, H1-13, semântica de H1-02, A11Y-026/028 e redesign
+   de A11Y-017/018.
+
+### 11.9 Veredito da rodada
+
+- **Dimensão 1 (contrato/core):** APROVADA COM RESSALVAS.
+- **Dimensão 2 (runtime/produto):** INCONCLUSIVA — runtime axe/Playwright **NOT RUN** no
+  Termux; os achados são estáticos.
+- **Dimensão 3 (documentação/CI):** PARCIAL.
+- **Veredito global desta rodada:** **APROVADA COM RESSALVAS** para o harness de contrato,
+  mantendo-se **PARCIAL** para documentação e **INCONCLUSIVA** para runtime/produto. Nenhum
+  `PASS` contratual de acessibilidade é declarado.
+
+### 11.10 Limitações
+
+- Sem browser: axe, smoke autenticado, teclado/foco em tela, contraste medido e leitores de
+  tela não foram executados.
+- O branch ativo mudou durante a sessão (processo concorrente): `feat/code-accessibility`
+  (`7e7d709a` → `383bcc77`) para `chore/repository-sync-infrastructure` (`55a1bd98` →
+  `12746750`). A dimensão 2 leu os arquivos de `383bcc77` via `git show`, sem checkout.
+- Notion, artefatos publicados no GitHub, retenção real, suíte E2E completa, `retention`
+  77/77 e `code:security` 95/95 não foram verificados.
+- `e2e/a11y/perf/**` não foi auditado além das dependências dos testes A11Y.
+- `e2e/helpers/**` não foi auditado a fundo.
+- `incident.cjs` e `authorization-ledger.cjs` não têm consumidor de produção hoje; achados
+  neles são de contrato de referência.
+
+### 11.11 Preservação
+
+A investigação não criou, editou ou removeu arquivos do repositório; a única alteração é a
+aplicação desta Seção 11 neste relatório (append), autorizada pelo proprietário. Nenhum
+commit, push ou deploy; nenhum instrumento temporário persistiu. As alterações locais do
+usuário, quando existentes, foram mantidas intactas.
