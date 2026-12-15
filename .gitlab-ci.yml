@@ -1,10 +1,9 @@
 # LIVRO-CAIXA · sincronização GitLab (Lab) -> GitHub (Hub)
 #
 # O token GITHUB_SYNC_TOKEN deve ser uma variável PROTEGIDA: jobs em branches
-# não protegidas não o recebem. As regras abaixo exigem branch protegida, de
-# modo que código de branch não confiável nunca executa com o segredo.
+# não protegidas não o recebem. O job de transferência exige branch protegida.
 #
-# Inativo por padrão: nenhum job de sincronização roda sem
+# Inativo por padrão: nenhum job de transferência roda sem
 # REPO_SYNC_ENABLED=true e, sem REPO_SYNC_DRY_RUN=false, apenas simula.
 # Nunca toca em main.
 # Arquitetura: docs/infra/REPOSITORY_SYNC_ARCHITECTURE.md
@@ -20,13 +19,15 @@ repo-sync-tests:
   script:
     - node --test scripts/repo-sync/sync.test.mjs
 
-# Simulação manual, sem segredo e sem branch protegida. Usa apenas a branch
-# explicitamente allowlisted para smoke test; não realiza push.
+# Simulação manual da própria branch do pipeline. Sem segredo, sem proteção
+# de branch e sem push: a política é forçada para dry-run neste job.
 repo-sync-dry-run-to-github:
   stage: sync
   image: node:20
   rules:
-    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE == "web"'
       when: manual
     - when: never
   variables:
@@ -34,20 +35,20 @@ repo-sync-dry-run-to-github:
     REPO_SYNC_DRY_RUN: "true"
     GIT_DEPTH: "0"
   before_script:
-    - git check-ref-format --branch "pilot/repo-sync-smoke" >/dev/null
-    - git fetch --no-tags origin "+refs/heads/pilot/repo-sync-smoke:refs/remotes/origin/pilot/repo-sync-smoke"
+    - git check-ref-format --branch "$CI_COMMIT_BRANCH" >/dev/null
+    - git fetch --no-tags origin "+refs/heads/${CI_COMMIT_BRANCH}:refs/remotes/origin/${CI_COMMIT_BRANCH}"
   script:
     - node --test scripts/repo-sync/sync.test.mjs
     - |
-      SOURCE_SHA="$(git rev-parse refs/remotes/origin/pilot/repo-sync-smoke^{commit})"
-      node scripts/repo-sync/sync.mjs \\
-        --source . \\
-        --source-sha "$SOURCE_SHA" \\
-        --dest "https://github.com/antvjpg/LIVRO-CAIXA.git" \\
-        --branch "pilot/repo-sync-smoke" \\
-        --direction gitlab-to-github \\
+      node scripts/repo-sync/sync.mjs \
+        --source . \
+        --source-sha "$CI_COMMIT_SHA" \
+        --dest "https://github.com/antvjpg/LIVRO-CAIXA.git" \
+        --branch "$CI_COMMIT_BRANCH" \
+        --direction gitlab-to-github \
         --dry-run
 
+# Transferência real permanece separada e exige contexto confiável + segredo.
 repo-sync-to-github:
   stage: sync
   image: node:20

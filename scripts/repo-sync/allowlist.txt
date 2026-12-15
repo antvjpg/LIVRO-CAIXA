@@ -8,3 +8,4 @@
 # feat/code-accessibility NÃO entra até a divergência entre os remotos ser
 # reconciliada; incluir branches de backup também não é permitido.
 pilot/repo-sync-smoke
+chore/repository-sync-infrastructure
