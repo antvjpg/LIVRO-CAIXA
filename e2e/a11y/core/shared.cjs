@@ -82,15 +82,7 @@ function pseudonymizeRequestIdText(text) {
     .filter(([raw]) => raw.length >= MIN_TEXT_REQUEST_ID)
     .sort((a, b) => b[0].length - a[0].length);
   if (!entries.length) return text;
-  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\function pseudonymizeRequestIdText(text) {
-  if (typeof text !== 'string' || text === '') return text;
-  let out = text;
-  for (const [raw, pseudonym] of emittedRequestIds) {
-    if (raw.length < MIN_TEXT_REQUEST_ID) continue;
-    if (out.includes(raw)) out = out.split(raw).join(pseudonym);
-  }
-  return out;
-}');
+  const escapeRegex = (value) => value.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
   const pattern = new RegExp(entries.map(([raw]) => escapeRegex(raw)).join('|'), 'g');
   const replacements = new Map(entries);
   return text.replace(pattern, (raw) => replacements.get(raw));

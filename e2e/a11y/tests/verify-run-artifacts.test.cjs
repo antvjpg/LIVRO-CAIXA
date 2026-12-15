@@ -79,12 +79,14 @@ test('B6/C07-C10 workflow publishes only the authorized paths after verification
 test('B6/C07-C10 verifier rejects symbolic links in artifact files', () => {
   const { base, runDir } = runDirCom([...PERMITIDOS]);
   try {
-    const external = path.join(base, 'outside.json');
+    const externalBase = fs.mkdtempSync(path.join(os.tmpdir(), 'a11y-verify-outside-'));
+    const external = path.join(externalBase, 'outside.json');
     fs.writeFileSync(external, '{}\\n');
     fs.unlinkSync(path.join(runDir, 'axe-summary.json'));
     fs.symlinkSync(external, path.join(runDir, 'axe-summary.json'));
     assert.throws(() => verifyRunDir(runDir, PERMITIDOS), (error) => error instanceof VerifyError && error.code === 'symlink_not_allowed');
     assert.throws(() => verifyBaseDir(base), (error) => error instanceof VerifyError && error.code === 'symlink_not_allowed');
+    fs.rmSync(externalBase, { recursive: true, force: true });
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
