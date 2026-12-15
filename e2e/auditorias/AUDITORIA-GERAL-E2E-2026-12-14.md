@@ -909,6 +909,32 @@ Observações de confiabilidade (§60):
 
 ---
 
+## 29. Lote 10 (14/12/2026) — E2E-06, 11, 13, 14, 15, 17
+
+Executado com subagentes em paralelo (escopos de arquivo disjuntos) e consolidado/validado pelo orquestrador. Commits `e2416747` (lote) e `3f946456` (estabilização do seletor de ícones).
+
+| Achado | Ação | Validação local | Estado |
+|---|---|---|---|
+| E2E-06 | `agrupamento.spec.js` autocontido: o 1º teste cria o próprio investimento (nome/instituição únicos por run), valida o agrupamento e limpa no `finally`, comparando a contagem de `institution-card` ao baseline; o 2º decide entre estado vazio e com dados a partir do Firestore, com asserção em ambos os ramos (sem `if` que engole). | `node --check`; oráculos 161/161 | CORRIGIDO; execução Playwright só em CI |
+| E2E-11 | `metas.spec.js`: a cadeia dependente de ordem continua `.serial` de propósito (documentada); testes de ícones/legado saíram do bloco serial; `afterAll` de cleanup remove só o que o arquivo criou (sem reset executado, nada é apagado; falha de cleanup é anotada, nunca vira sucesso). | `node --check`; `git diff -w` (+54/−2 semânticos); 12 testes e 138 `expect` preservados | CORRIGIDO; execução Playwright só em CI |
+| E2E-13 | `categorias.spec.js`: adicionada a asserção do toast de erro ao duplicar subcategoria (a contagem `toHaveCount(1)` já cobria a duplicata em maiúsculas, pois `hasText` é case-insensitive). | `node --check` | CORRIGIDO; execução Playwright só em CI |
+| E2E-14 | `orcamento.spec.js`: persistência provada via Firestore (`expect.poll`), contraste real WCAG por tema (com status garantido), layout real em 375px (`gridTemplateColumns`, overflow, caixa do input) e isolamento de contas provado nos dois lados (Firestore de B vazio e A intacto). | `node --check` | CORRIGIDO; execução Playwright só em CI |
+| E2E-15 | Esperas fixas trocadas por condição observável: transição de aba (`body.tab-changing` + dois frames) em `a11y-runtime`; dois frames após alternância de tema; overlay de login após `signOut`; removida a espera de 1 s após “Salvo” (o texto só aparece após o commit). Backoff de retry de sessão em `investimentos.spec.js` mantido por ser retry deliberado. | `node --check` | CORRIGIDO; execução Playwright só em CI |
+| E2E-17 | `cdp-smoke.sh`: perfil temporário por execução, `trap cleanup EXIT`, falha explícita quando portas ocupadas, loops de espera que falham, sem `pkill` amplo, transporte CDP trocado do HTTP `/session/...` (inexistente) por `chrome-remote-interface`, checks alinhados à API atual do app e `ROOT` corrigido (estava em `e2e/`, servia 404). | `bash -n`; **duas execuções locais consecutivas** exit 0, saída idêntica, sem processos residuais nem perfis temporários | CORRIGIDO E VALIDADO (local) |
+| E2E-09 | Diagnóstico (subagente explore, read-only): `round2` já está unificada em `money.js` (EPSILON), mas diverge do `Intl` do app (`1.005`, `4.015`, `-1.005`); percentual de progresso divergente (`null` em caixinha/perfil, `0` em aba/dashboard); `parseBRL` trata `R$ 1.234` como 1,234 (app: 12,34) e inverte o sinal ASCII; `pocketsTotal` arredonda duas vezes. | diagnóstico | **PENDENTE DE DECISÃO HUMANA** (contrato de arredondamento, semântica do percentual, parsing) |
+
+### Execução em CI do lote 10
+
+- Run `49409725301` (SHA `e2416747`) → **FAIL** apenas por `flaky: 1` (`expected 123, unexpected 0`): o seletor de ícones de metas falhou na 1ª tentativa e passou na 2ª. Causa identificada: um snapshot atrasado do Firestore recriou o input de busca, que perdeu o listener, deixando o grid preso no filtro `target` (por isso `[data-icon="heart"]` não existia). O relatório é estrito e trata flaky como falha.
+- Correção `3f946456`: barreira de sincronização (`waitForPendingWrites` com limite de 5 s + dois frames) antes de interagir com o seletor e reabertura determinística se o grid continuar filtrado.
+- Run `49413599701` (SHA `3f946456`) → **SUCCESS**: `expected 124, unexpected 0, flaky 0, skipped 0`.
+
+### Observação nova (fora do escopo, não corrigida)
+
+- `js/99-init.js:1420` chama `logSyncError(...)`, mas nenhuma definição de `logSyncError` existe no código. No caminho de erro de `persistProfileSettings`, isso lançaria `ReferenceError` em vez de exibir a mensagem. Registrado como pendência; correção exigiria decidir a função de log correta.
+
+---
+
 ## Regras gerais de uso deste modelo
 
 Aplicadas conforme `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` e `AGENTS.md` §§53, 60 e 61: distinção entre fato observado, interpretação, hipótese e item não verificado; nenhum agente que implementou declara aprovação independente; `N/A` quando não aplicável.
