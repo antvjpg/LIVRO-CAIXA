@@ -228,7 +228,7 @@ function assertLifecycle(lifecycle) {
     if (error instanceof LifecycleError) throw error;
     throw invalidLifecycle('fields could not be read safely');
   }
-  return { state, history, cancellation };
+  return Object.freeze({ state, history, cancellation });
 }
 
 function isTerminal(lifecycle) {

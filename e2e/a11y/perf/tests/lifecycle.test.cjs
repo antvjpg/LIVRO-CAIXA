@@ -381,3 +381,11 @@ test('P05 estrito: reason só aceita null/string e transições inválidas não 
   assert.equal(lifecycle.state, 'received');
   assert.equal(lifecycle.history.length, 0);
 });
+
+
+test('P05 estrito: snapshot devolvido por assertLifecycle também é imutável', () => {
+  const snapshot = require('../core/lifecycle.cjs').assertLifecycle(createLifecycle());
+  assert.equal(Object.isFrozen(snapshot), true);
+  assert.equal(Object.isFrozen(snapshot.history), true);
+  assert.throws(() => { snapshot.state = 'failed'; }, TypeError);
+});

@@ -74,3 +74,28 @@ test('B6/C07-C10 workflow publishes only the authorized paths after verification
   assert.equal(/path:\s*e2e\/\.artifacts\/a11y\/\s*$/m.test(wf), false, 'diretório inteiro não pode ser publicado');
   assert.ok(wf.indexOf('verify-run-artifacts.cjs') < wf.indexOf('uses: actions/upload-artifact'), 'a verificação precisa vir antes do upload');
 });
+
+
+test('B6/C07-C10 verifier rejects symbolic links in artifact files', () => {
+  const { base, runDir } = runDirCom([...PERMITIDOS]);
+  try {
+    const external = path.join(base, 'outside.json');
+    fs.writeFileSync(external, '{}\\n');
+    fs.unlinkSync(path.join(runDir, 'axe-summary.json'));
+    fs.symlinkSync(external, path.join(runDir, 'axe-summary.json'));
+    assert.throws(() => verifyRunDir(runDir, PERMITIDOS), (error) => error instanceof VerifyError && error.code === 'symlink_not_allowed');
+    assert.throws(() => verifyBaseDir(base), (error) => error instanceof VerifyError && error.code === 'symlink_not_allowed');
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+test('B6/C07-C10 verifier rejects a symbolic-link run directory', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'a11y-verify-link-'));
+  const target = runDirCom([...PERMITIDOS]);
+  try {
+    fs.symlinkSync(target.runDir, path.join(base, RUN_ID), 'dir');
+    assert.throws(() => verifyBaseDir(base), (error) => error instanceof VerifyError && error.code === 'symlink_not_allowed');
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+    fs.rmSync(target.base, { recursive: true, force: true });
+  }
+});

@@ -25,8 +25,10 @@ function arquivosRelativos(dir, prefixo = '') {
   const saida = [];
   for (const entrada of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = prefixo ? `${prefixo}/${entrada.name}` : entrada.name;
+    if (entrada.isSymbolicLink()) throw new VerifyError('symlink_not_allowed', `link simbólico não autorizado: ${rel}`);
     if (entrada.isDirectory()) saida.push(...arquivosRelativos(path.join(dir, entrada.name), rel));
-    else saida.push(rel);
+    else if (entrada.isFile()) saida.push(rel);
+    else throw new VerifyError('invalid_artifact_type', `tipo de arquivo não autorizado: ${rel}`);
   }
   return saida.sort();
 }
@@ -34,7 +36,9 @@ function arquivosRelativos(dir, prefixo = '') {
 function verifyRunDir(runDir, permitidos) {
   const runId = path.basename(runDir);
   assertRunId(runId);
-  if (!fs.statSync(runDir).isDirectory()) throw new VerifyError('invalid_run_dir', 'run path is not a directory');
+  const runStat = fs.lstatSync(runDir);
+  if (runStat.isSymbolicLink()) throw new VerifyError('symlink_not_allowed', 'run directory cannot be a symbolic link');
+  if (!runStat.isDirectory()) throw new VerifyError('invalid_run_dir', 'run path is not a directory');
   const arquivos = arquivosRelativos(runDir);
   const extras = arquivos.filter((arquivo) => !permitidos.includes(arquivo));
   const faltando = permitidos.filter((arquivo) => !arquivos.includes(arquivo));
@@ -45,9 +49,13 @@ function verifyRunDir(runDir, permitidos) {
 
 function verifyBaseDir(baseDir, permitidos = POLICY_REGISTRY[POLICY_VERSION].ciArtifactException.files) {
   if (!fs.existsSync(baseDir)) throw new VerifyError('missing_base', 'diretório de execução ausente');
-  const dirs = fs.readdirSync(baseDir, { withFileTypes: true })
-    .filter((entrada) => entrada.isDirectory())
-    .map((entrada) => path.join(baseDir, entrada.name));
+  const baseStat = fs.lstatSync(baseDir);
+  if (baseStat.isSymbolicLink()) throw new VerifyError('symlink_not_allowed', 'base directory cannot be a symbolic link');
+  if (!baseStat.isDirectory()) throw new VerifyError('invalid_base_dir', 'base path is not a directory');
+  const entries = fs.readdirSync(baseDir, { withFileTypes: true });
+  if (entries.some((entry) => entry.isSymbolicLink())) throw new VerifyError('symlink_not_allowed', 'base directory contains a symbolic link');
+  if (entries.some((entry) => !entry.isDirectory())) throw new VerifyError('invalid_base_entry', 'base directory contains a non-run entry');
+  const dirs = entries.map((entrada) => path.join(baseDir, entrada.name));
   if (!dirs.length) throw new VerifyError('missing_run', 'nenhum diretório de execução');
   return Object.freeze(dirs.map((dir) => verifyRunDir(dir, [...permitidos])));
 }

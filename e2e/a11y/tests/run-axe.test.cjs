@@ -48,3 +48,11 @@ test('parseArgs mantém os argumentos do CLI', () => {
   assert.equal(args.store, true);
   assert.throws(() => parseArgs(['--desconhecido']), /argumento desconhecido/);
 });
+
+
+test('parseArgs rejects missing values and flags consumed as values', () => {
+  for (const args of [
+    ['--url'], ['--url', '--store'], ['--tags'], ['--tags', '--store'], ['--tags', ',,,'],
+    ['--json-out'], ['--json-out', '--store'], ['--md-out'], ['--md-out', '--store'],
+  ]) assert.throws(() => parseArgs(args), /argumento exige/);
+});

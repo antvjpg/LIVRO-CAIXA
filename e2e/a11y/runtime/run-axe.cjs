@@ -40,10 +40,18 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const item = argv[i];
     const next = argv[i + 1];
-    if (item === '--url' && next) { args.url = next; i += 1; }
-    else if (item === '--tags' && next) { args.tags = next.split(',').map((t) => t.trim()).filter(Boolean); i += 1; }
-    else if (item === '--json-out' && next) { args.jsonOut = next; i += 1; }
-    else if (item === '--md-out' && next) { args.mdOut = next; i += 1; }
+    const requireValue = () => {
+      if (typeof next !== 'string' || next === '' || next.startsWith('--')) throw new Error(`argumento exige valor: ${item}`);
+      return next;
+    };
+    if (item === '--url') { args.url = requireValue(); i += 1; }
+    else if (item === '--tags') {
+      const tags = requireValue().split(',').map((tag) => tag.trim()).filter(Boolean);
+      if (!tags.length) throw new Error('argumento exige ao menos uma tag: --tags');
+      args.tags = tags; i += 1;
+    }
+    else if (item === '--json-out') { args.jsonOut = requireValue(); i += 1; }
+    else if (item === '--md-out') { args.mdOut = requireValue(); i += 1; }
     else if (item === '--fail-on-violations') { args.failOnViolations = true; }
     else if (item === '--store') { args.store = true; }
     else if (item === '--help' || item === '-h') { args.help = true; }

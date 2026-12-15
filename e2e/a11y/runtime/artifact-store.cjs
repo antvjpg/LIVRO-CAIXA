@@ -75,7 +75,7 @@ function buildAxeSummary(result) {
   return {
     schemaVersion: SUMMARY_SCHEMA,
     engine: isSafeToken(a.engine) ? a.engine.trim() : 'unknown',
-    engineVersion: typeof a.engineVersion === 'string' ? a.engineVersion : null,
+    engineVersion: isSafeToken(a.engineVersion) ? a.engineVersion.trim() : 'redacted',
     state: isSafeToken(a.state) ? a.state : 'unknown',
     tags: Array.isArray(a.tags) ? a.tags.filter(isSafeToken).map((t) => t.trim()).sort() : [],
     counts: {
@@ -118,6 +118,15 @@ function storeRunArtifacts({ baseDir, runId, record, result } = {}) {
   const runDir = path.join(baseDir, runId);
   const manifestPath = path.join(runDir, MANIFEST_REL);
   const summaryPath = path.join(runDir, SUMMARY_REL);
+  fs.mkdirSync(baseDir, { recursive: true, mode: 0o700 });
+  const baseStat = fs.lstatSync(baseDir);
+  if (!baseStat.isDirectory() || baseStat.isSymbolicLink()) throw new ArtifactStoreError('invalid_base_dir', 'baseDir must be a real directory');
+  try {
+    fs.mkdirSync(runDir, { mode: 0o700 });
+  } catch (error) {
+    if (error && error.code === 'EEXIST') throw new ArtifactStoreError('run_dir_exists', 'runId already has an artifact directory; refusing overwrite');
+    throw error;
+  }
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true, mode: 0o700 });
 
   const summary = buildAxeSummary(result);

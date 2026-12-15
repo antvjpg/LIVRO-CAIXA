@@ -108,23 +108,32 @@ test('B7 stored artifacts never carry raw node content or canaries', async () =>
   }
 });
 
-test('B7 storage is deterministic and refuses unsafe runIds', async () => {
+test('B7 storage refuses runId reuse and unsafe runIds without overwriting evidence', async () => {
   const base = tmpBase();
   try {
     const { record, result } = await build();
     const first = storeRunArtifacts({ baseDir: base, runId: RUN_ID, record, result });
     const manifest1 = fs.readFileSync(first.manifestPath, 'utf8');
     const summary1 = fs.readFileSync(first.summaryPath, 'utf8');
-    const second = storeRunArtifacts({ baseDir: base, runId: RUN_ID, record, result });
-    assert.equal(fs.readFileSync(second.manifestPath, 'utf8'), manifest1);
-    assert.equal(fs.readFileSync(second.summaryPath, 'utf8'), summary1);
-
+    assert.throws(() => storeRunArtifacts({ baseDir: base, runId: RUN_ID, record, result }), (e) => e instanceof ArtifactStoreError && e.code === 'run_dir_exists');
+    assert.equal(fs.readFileSync(first.manifestPath, 'utf8'), manifest1);
+    assert.equal(fs.readFileSync(first.summaryPath, 'utf8'), summary1);
     for (const runId of ['../x', 'a/b', '', '.hidden', 'x'.repeat(65)]) {
       assert.throws(() => storeRunArtifacts({ baseDir: base, runId, record, result }), (e) => e instanceof ArtifactStoreError && e.code === 'invalid_run_id', runId);
     }
-  } finally {
-    fs.rmSync(base, { recursive: true, force: true });
-  }
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+test('B7 summary redacts unsafe engineVersion values', async () => {
+  const base = tmpBase();
+  try {
+    const { record, result, canary } = await build();
+    result.accessibility.engineVersion = `4.14.1 ${canary}\\r\\nforged=true`;
+    const out = storeRunArtifacts({ baseDir: base, runId: RUN_ID, record, result });
+    const summary = JSON.parse(fs.readFileSync(out.summaryPath, 'utf8'));
+    assert.equal(summary.engineVersion, 'redacted');
+    assert.equal(fs.readFileSync(out.summaryPath, 'utf8').includes(canary), false);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
 test('B7 stored manifest keeps the execution state', async () => {
