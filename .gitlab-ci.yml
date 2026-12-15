@@ -1,0 +1,242 @@
+# LIVRO-CAIXA · CI no GitLab (porte dos workflows do GitHub)
+#
+# Mapeamento:
+#   a11y.yml          -> a11y-contract, a11y-runtime
+#   code-e2e.yml      -> code-e2e
+#   c4-r26.yml        -> c4-r26
+#   worker.yml        -> worker-tests, worker-deploy
+#   firestore.yml     -> firestore-deploy
+#   pages.yml         -> create-pages
+#   eol-check.yml     -> eol-check
+#   retention.yml     -> NÃO portado: audita artifacts do GitHub via API do GitHub
+#   model-failed-alert.yml -> NÃO portado: abre issues no GitHub via gh
+#
+# Os path filters do GitHub foram traduzidos para `changes:` em `rules`.
+# Jobs pesados (navegador/E2E) são manuais fora da branch padrão.
+# Nenhum segredo é versionado: use variáveis protegidas/mascaradas no projeto.
+
+stages:
+  - test
+  - browser
+  - e2e
+  - deploy
+  - pages
+
+default:
+  image: node:24
+
+# ---------------- C.O.D.E. A11Y (contrato, sem browser) ----------------
+a11y-contract:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - e2e/a11y/**/*
+        - e2e/helpers/**/*
+        - e2e/reports/**/*
+        - package.json
+        - package-lock.json
+        - .gitlab-ci.yml
+  script:
+    - npm ci
+    - find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
+    - node --test "e2e/a11y/tests/*.test.cjs"
+    - npm run code:perf
+    - node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
+
+# ---------------- C.O.D.E. A11Y (runtime, axe + Chromium) ----------------
+a11y-runtime:
+  stage: browser
+  timeout: 20 minutes
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - e2e/a11y/**/*
+        - e2e/helpers/**/*
+        - e2e/reports/**/*
+      when: manual
+    - when: never
+  script:
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - |
+      apt-get update -qq && apt-get install -y -qq python3
+      python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
+      SERVER=$!
+      trap "kill $SERVER" EXIT
+      sleep 1
+      node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
+        --json-out a11y-runtime.json --md-out a11y-runtime.md --store --fail-on-violations
+  after_script:
+    - node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y || true
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - a11y-runtime.json
+      - a11y-runtime.md
+      - e2e/.artifacts/a11y/**/proveniencia/minimization-manifest.json
+      - e2e/.artifacts/a11y/**/axe-summary.json
+
+# ---------------- C.O.D.E. E2E (QA efêmera, sem segredos) ----------------
+code-e2e:
+  stage: e2e
+  timeout: 30 minutes
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  variables:
+    CODE_BASE_URL: http://127.0.0.1:8000
+    # Sem o cache seletivo do GitHub Actions: sempre suíte completa.
+    CODE_E2E_MODE: full
+  script:
+    - npm ci
+    - node e2e/scripts/syntax-check.cjs
+    - node --test "e2e/livro-caixa/oracles/*.test.mjs"
+    - node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"
+    - node --test "e2e/a11y/tests/*.test.cjs"
+    - node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"
+    - npx playwright install --with-deps chromium
+    - |
+      node e2e/scripts/run-code.cjs \
+        --code-report --code-report-strict --code-report-on-failure \
+        --config playwright.config.cjs
+  after_script:
+    - |
+      if [ -f e2e/.state/qa-identity.json ]; then
+        node -e "const i=require('./e2e/.state/qa-identity.json');console.log('AVISO: identidade órfã da run '+(i.runId||'?'))"
+      fi
+      if [ -f e2e/.state/qa-summary.json ]; then
+        node -e "const s=require('./e2e/.state/qa-summary.json');console.log('cleanup | created='+(s.createdByCode?'SIM':'NAO')+' | firestore='+s.firestoreCleanup+' | auth='+s.authCleanup)"
+      fi
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - e2e/reports/results.json
+      - e2e/reports/CODE-relatorio-*.md
+
+# ---------------- C.4 — R2.6 ----------------
+c4-r26:
+  stage: e2e
+  timeout: 30 minutes
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  script:
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - node e2e/scripts/run-c4-r26.cjs
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - e2e/.artifacts/r2-6-*.json
+      - e2e/.artifacts/r2-6-*.log
+
+# ---------------- Worker (testes + dry-run) ----------------
+worker-tests:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - worker/**/*
+        - index.html
+        - sw.js
+        - js/**/*
+        - .gitlab-ci.yml
+  script:
+    - npm ci --prefix worker
+    - node --test worker/test/*.test.mjs
+    - cd worker && npx --yes wrangler@4 deploy --dry-run
+
+# ---------------- Worker (deploy real + smoke) ----------------
+worker-deploy:
+  stage: deploy
+  # optional: worker-tests pode não existir em pipelines sem mudanças em worker/**
+  needs: [{ job: worker-tests, optional: true }]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq jq curl
+  script:
+    - |
+      if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+        echo "CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID não configurados (variáveis protegidas)."
+        exit 1
+      fi
+      set -o pipefail
+      cd worker
+      npx --yes wrangler@4 deploy 2>&1 | tee "$CI_PROJECT_DIR/deploy.log"
+    - |
+      set -eu
+      nome=$(sed -nE 's/^name[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' worker/wrangler.toml)
+      [ -n "$nome" ] || { echo "Nome do Worker não encontrado em worker/wrangler.toml."; exit 1; }
+      base="${SMOKE_BASE_URL:-}"
+      if [ -z "$base" ] && [ -f deploy.log ]; then
+        base=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | sed -n '1p' || true)
+      fi
+      if [ -z "$base" ]; then
+        resp=$(curl -fsS --max-time 20 -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+          "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/subdomain") || true
+        sub=$(printf '%s' "$resp" | jq -r '.result.subdomain // empty' 2>/dev/null || true)
+        [ -n "$sub" ] && base="https://${nome}.${sub}.workers.dev"
+      fi
+      [ -n "$base" ] || { echo "URL do Worker não determinada — defina SMOKE_BASE_URL."; exit 1; }
+      corpo=""; tentativa=1
+      while [ "$tentativa" -le 12 ]; do
+        if corpo=$(curl -fsS --max-time 15 "$base/health"); then break; fi
+        echo "GET /health indisponível (tentativa $tentativa/12); nova tentativa em 5s"
+        corpo=""; tentativa=$((tentativa + 1)); sleep 5
+      done
+      [ -n "$corpo" ] || { echo "Smoke falhou: $base/health sem resposta."; exit 1; }
+      printf '%s' "$corpo" | jq -e '.ok == true' >/dev/null || { echo "Smoke falhou: resposta sem ok:true -> $corpo"; exit 1; }
+      echo "Smoke ok: $base/health -> $corpo"
+
+# ---------------- Firestore rules ----------------
+firestore-deploy:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  script:
+    - npm install -g firebase-tools
+    - |
+      if [ -z "${FIREBASE_TOKEN:-}" ]; then
+        echo "FIREBASE_TOKEN não configurado (variável protegida/mascarada)."
+        exit 1
+      fi
+      firebase deploy --only firestore:rules --project livro-caixa-54357
+
+# ---------------- EOL / supply chain (agendado ou manual) ----------------
+eol-check:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - when: never
+  script:
+    - bash .github/scripts/eol-check.sh
+
+# ---------------- GitLab Pages (app estático) ----------------
+create-pages:
+  stage: pages
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  pages:
+    publish: public
+  script:
+    - mkdir -p public && cp index.html manifest.webmanifest sw.js icon-*.png public/ && cp -r js style src vendor assets public/
