@@ -101,3 +101,8 @@ Fonte atual: GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEA
 - O runtime PERF (CDP + Chromium) ganha job próprio nos dois provedores, com coletas de movimento normal (componentes/animações/paint) e `prefers-reduced-motion: reduce`; os JSONs são publicados como artifacts por 30 dias.
 - A verificação da allowlist dos artifacts A11Y passa a fazer parte do resultado do job GitLab; falha de verificação não pode ser ignorada por `after_script`.
 - Execução automatizada não converte achados em aprovação: violações axe continuam falhando o gate e os artefatos precisam ser inspecionados no SHA efetivo.
+
+
+## Runtime autenticado B7 nos dois provedores (15/12/2026)
+
+Além do scan axe público, GitHub Actions e GitLab CI executam a suíte B7 autenticada de nove abas com conta QA efêmera, usando o global setup/teardown já existente e sem credenciais persistentes. A execução só é evidência de runtime no SHA quando o job correspondente termina com sucesso; violações axe mantêm o job vermelho. O teste não publica HTML, texto de nó ou seletores.

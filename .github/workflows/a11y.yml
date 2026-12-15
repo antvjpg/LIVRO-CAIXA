@@ -1,9 +1,8 @@
 name: C.O.D.E. A11Y
 
-# Workflow dedicado ao contrato A11Y: sem browser, sem segredos e sem
-# dependências externas (o módulo usa apenas builtins do Node).
-# Não substitui o C.O.D.E. E2E; cobre apenas o A11Y e a camada de helpers
-# que ele reutiliza, para que o HEAD de trabalho tenha CI própria.
+# Workflow A11Y: contrato unitário, runtime axe/Chromium, runtime autenticado B7
+# com conta QA efêmera e runtime PERF/CDP. O job autenticado usa o fluxo de
+# provisionamento/teardown já existente; não usa credenciais persistentes.
 on:
   push:
     paths:
@@ -14,6 +13,12 @@ on:
       - 'package-lock.json'
       - '.github/workflows/a11y.yml'
       - '.gitlab-ci.yml'
+      - 'index.html'
+      - 'js/**'
+      - 'style/**'
+      - 'playwright.config.cjs'
+      - 'e2e/livro-caixa/smoke/a11y-runtime.spec.js'
+      - 'e2e/scripts/run-code.cjs'
   pull_request:
     paths:
       - 'e2e/a11y/**'
@@ -23,6 +28,12 @@ on:
       - 'package-lock.json'
       - '.github/workflows/a11y.yml'
       - '.gitlab-ci.yml'
+      - 'index.html'
+      - 'js/**'
+      - 'style/**'
+      - 'playwright.config.cjs'
+      - 'e2e/livro-caixa/smoke/a11y-runtime.spec.js'
+      - 'e2e/scripts/run-code.cjs'
   workflow_dispatch:
 
 permissions:
@@ -101,6 +112,32 @@ jobs:
             e2e/.artifacts/a11y/*/axe-summary.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  a11y-authenticated-runtime:
+    name: Runtime A11Y autenticado (B7)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CODE_BASE_URL: http://127.0.0.1:8000
+      CI: "true"
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Runtime B7 autenticado — nove abas com conta QA efêmera
+        run: node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"
 
   perf-runtime:
     name: Runtime PERF (CDP + Chromium)

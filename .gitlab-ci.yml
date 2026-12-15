@@ -63,6 +63,14 @@ a11y-runtime:
         - e2e/reports/**/*
         - .gitlab-ci.yml
         - .github/workflows/a11y.yml
+        - package-lock.json
+        - package.json
+        - e2e/scripts/run-code.cjs
+        - e2e/livro-caixa/smoke/a11y-runtime.spec.js
+        - playwright.config.cjs
+        - style/**/*
+        - js/**/*
+        - index.html
     - when: never
   script:
     - npm ci
@@ -83,7 +91,37 @@ a11y-runtime:
       set -e
       if [ "$runtime_status" -ne 0 ]; then exit "$runtime_status"; fi
       exit "$verify_status"
-  artifacts:
+  a# ---------------- B7 A11Y autenticado (conta QA efêmera) ----------------
+a11y-authenticated-runtime:
+  stage: browser
+  timeout: 20 minutes
+  variables:
+    CODE_BASE_URL: "http://127.0.0.1:8000"
+    CI: "true"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - index.html
+        - js/**/*
+        - style/**/*
+        - playwright.config.cjs
+        - e2e/livro-caixa/smoke/a11y-runtime.spec.js
+        - e2e/scripts/run-code.cjs
+        - e2e/helpers/**/*
+        - e2e/a11y/**/*
+        - package.json
+        - package-lock.json
+        - .gitlab-ci.yml
+        - .github/workflows/a11y.yml
+    - when: never
+  script:
+    - apt-get update -qq && apt-get install -y -qq python3
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"
+
+rtifacts:
     when: always
     expire_in: 30 days
     paths:
