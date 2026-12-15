@@ -93,3 +93,11 @@ Fonte atual: GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEA
 - Pipeline #33 (`3204554847`, SHA `79dce287`) falhou em `code-e2e`: duas violações serious `label-content-name-mismatch` na aba Caixa e timeout ao aguardar o fechamento de `#panelInvestMovement` no teste de Investimentos (job `19014443227`). Não há comprovação de correção desses achados.
 - O teste histórico de nove abas não é prova de cobertura reproduzida no HEAD atual.
 - Estado B7: **PARCIAL / ABERTA**. Permanecem necessários runtime real executado no SHA candidato, inspeção dos artefatos, reconciliação dos achados E2E e revisão/aceite aplicáveis. Nenhum PASS contratual.
+
+
+## Atualização de execução cruzada GitHub × GitLab (15/12/2026)
+
+- O runtime A11Y passa a executar automaticamente em push/merge request com mudanças no escopo A11Y nos dois provedores.
+- O runtime PERF (CDP + Chromium) ganha job próprio nos dois provedores, com coletas de movimento normal (componentes/animações/paint) e `prefers-reduced-motion: reduce`; os JSONs são publicados como artifacts por 30 dias.
+- A verificação da allowlist dos artifacts A11Y passa a fazer parte do resultado do job GitLab; falha de verificação não pode ser ignorada por `after_script`.
+- Execução automatizada não converte achados em aprovação: violações axe continuam falhando o gate e os artefatos precisam ser inspecionados no SHA efetivo.

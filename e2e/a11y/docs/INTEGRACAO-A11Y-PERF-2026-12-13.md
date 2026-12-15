@@ -129,3 +129,13 @@ O hardening anterior do lifecycle PERF foi complementado com validação estrutu
 
 
 Complemento estrito P05 (13/12/2026): a validação do lifecycle PERF passou a exigir allowlists exatas de `state/history/cancellation`, entradas de histórico e `cancellation`; protótipos permitidos são `Object.prototype` ou `null` (arrays usam `Array.prototype`); accessors são rejeitados por descritor sem invocação; traps reflexivos viram `invalid_lifecycle`; o validador devolve snapshot congelado para imunidade a mutações posteriores. Proxy transparente com shape exato permanece aceito (limitação documentada). Integração ao Core continua dependente de decisão humana.
+
+
+## Correções adicionais — hardening e CI dual-provider (15/12/2026)
+
+- A11Y artifact store: `engineVersion` passa por allowlist de token; valores fora do formato são redigidos. Reutilização de `runId` é recusada (`run_dir_exists`) para impedir sobrescrita de evidência.
+- Verificador de artifacts: links simbólicos e entradas de tipo não regular são recusados na árvore de cada execução e no diretório base.
+- CLI A11Y: flags `--url`, `--tags`, `--json-out` e `--md-out` recusam valores ausentes, flags consumidas como valores e listas de tags vazias.
+- PERF lifecycle: o snapshot externo de `assertLifecycle` também é congelado.
+- GitHub Actions e GitLab CI passam a executar o runtime A11Y automaticamente quando os arquivos do contrato mudam e adicionam runtime PERF CDP em Chromium (coleta normal e reduced-motion). A verificação da allowlist A11Y no GitLab deixa de ser ignorável.
+- Nenhum lifecycle foi integrado ao Core PERF: a decisão humana de manter o módulo isolado permanece preservada. Nenhum PASS global é declarado.

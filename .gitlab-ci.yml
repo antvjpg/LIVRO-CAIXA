@@ -12,7 +12,7 @@
 #   model-failed-alert.yml -> NÃO portado: abre issues no GitHub via gh
 #
 # Os path filters do GitHub foram traduzidos para `changes:` em `rules`.
-# Jobs pesados (navegador/E2E) são manuais fora da branch padrão.
+# Runtime A11Y/PERF roda automaticamente quando os módulos mudam; CODE E2E continua manual fora da branch padrão.
 # Nenhum segredo é versionado: use variáveis protegidas/mascaradas no projeto.
 
 # Nome legível para TODAS as pipelines (lista e página da pipeline).
@@ -42,6 +42,7 @@ a11y-contract:
         - package.json
         - package-lock.json
         - .gitlab-ci.yml
+        - .github/workflows/a11y.yml
   script:
     - npm ci
     - find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
@@ -55,27 +56,33 @@ a11y-runtime:
   timeout: 20 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - e2e/a11y/**/*
         - e2e/helpers/**/*
         - e2e/reports/**/*
-      when: manual
+        - .gitlab-ci.yml
+        - .github/workflows/a11y.yml
     - when: never
   script:
     - npm ci
     - npx playwright install --with-deps chromium
     - |
+      set -euo pipefail
       apt-get update -qq && apt-get install -y -qq python3
       python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
       SERVER=$!
-      trap "kill $SERVER" EXIT
+      trap 'kill "$SERVER" 2>/dev/null || true' EXIT
       sleep 1
+      set +e
       node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
         --json-out a11y-runtime.json --md-out a11y-runtime.md --store --fail-on-violations
-  after_script:
-    - node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y || true
+      runtime_status=$?
+      node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y
+      verify_status=$?
+      set -e
+      if [ "$runtime_status" -ne 0 ]; then exit "$runtime_status"; fi
+      exit "$verify_status"
   artifacts:
     when: always
     expire_in: 30 days
@@ -84,6 +91,33 @@ a11y-runtime:
       - a11y-runtime.md
       - e2e/.artifacts/a11y/**/proveniencia/minimization-manifest.json
       - e2e/.artifacts/a11y/**/axe-summary.json
+
+# ---------------- C.O.D.E. PERF (runtime CDP + Chromium) ----------------
+perf-runtime:
+  stage: browser
+  timeout: 20 minutes
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - e2e/a11y/perf/**/*
+        - e2e/cdp/**/*
+        - e2e/helpers/**/*
+        - package.json
+        - package-lock.json
+        - .gitlab-ci.yml
+        - .github/workflows/a11y.yml
+    - when: never
+  script:
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - node e2e/a11y/perf/tools/perf-run.cjs --dims component,animation,paint
+    - node e2e/a11y/perf/tools/perf-run.cjs --dims animation --reduced-motion reduce
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - e2e/.artifacts/performance/*.json
 
 # ---------------- C.O.D.E. E2E (QA efêmera, sem segredos) ----------------
 code-e2e:
