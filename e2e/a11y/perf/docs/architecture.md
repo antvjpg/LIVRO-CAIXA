@@ -143,3 +143,12 @@ PERF é um **subdomínio da extensão C.O.D.E. A11Y**, mantido em `e2e/a11y/perf
 - `core/lifecycle.cjs` do PERF continua uma máquina de estados com testes isolados; **não é importada pelo Core PERF atual**. A integração permanece pendente e não deve ser descrita como concluída.
 - Estado PERF: **PARCIAL / EM REVISÃO**, sem PASS global. Testes unitários, quando executados, não substituem runtime CDP nem aprovação de performance do app.
 - A extensão A11Y permanece sem PASS global; B6 EM REVISÃO e B7 PARCIAL/ABERTA.
+
+
+## Retificação integrada A11Y × PERF — evidência GitLab (16/12/2026)
+
+- Pipeline #58 (`3207571284`), SHA `35c82105581b45167818873f70bfa9116fa4a5bf`: `perf-runtime` SUCCESS, coleta normal e `prefers-reduced-motion: reduce` concluídas.
+- A11Y e PERF mantêm contratos separados; invariantes comuns são verificadas pela suíte de conformidade cruzada A11Y. O runtime PERF é job CDP/Chromium independente, não é confundido com a suíte Node de contrato.
+- Medições desta execução são descritivas: CLS 0,693; INP indisponível sem interação real confiável; 5 frames perdidos em cada execução. Não há threshold aprovado que transforme esses valores em PASS/FAIL.
+- A integração de código A11Y foi refinada no SHA `61155e8a` para que a varredura autenticada também use Caller/Core/Adapter; o próximo pipeline de alinhamento deve reexecutar PERF nesse SHA final.
+- `core/lifecycle.cjs` permanece isolado do Core PERF, conforme decisão humana anterior. Não integrar sem nova decisão.

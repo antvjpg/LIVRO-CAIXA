@@ -157,3 +157,14 @@ Complemento estrito P05 (13/12/2026): a validação do lifecycle PERF passou a e
 **Integração técnica A11Y × PERF: EXECUTADA EM CI, COM RESSALVAS.** Contratos separados, invariantes cruzadas, jobs de runtime e artifacts estão conectados no GitLab. O lifecycle PERF permanece isolado do Core por decisão humana anterior; não é defeito a corrigir nesta rodada. A integração não declara qualidade de performance, conformidade WCAG global nem PASS contratual. Revisão independente e aceite humano continuam necessários.
 
 Fontes: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284), [job PERF](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734530), [job A11Y público](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734528), [job A11Y autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734529).
+
+
+## Retificação — runtime autenticado sob Caller/Core/Adapter (16/12/2026)
+
+- Commit de código: `61155e8a4e953692b396914d79d2c4b546a81972`; GitLab pipeline #60 (`3207599760`) SUCCESS.
+- `e2e/livro-caixa/smoke/a11y-runtime.spec.js` deixou de invocar `window.axe.run(document)` diretamente. Agora monta request autenticado, chama `runAlpha02`, injeta `createAxeAdapter({ page })` com Page emprestada e valida `toRuntimeRecord` (schema B5) por aba.
+- Runtime autenticado: 9 abas + 3 testes teclado/foco/reduced-motion + CAN-02; 5 passed, 0 falhas.
+- Runtime público: completed, 0 violações, 1 incomplete, accessibility unknown, sem operationError.
+- O job PERF do pipeline #58 continua sendo a evidência runtime mais recente no SHA `35c82105`; será reexecutado no próximo SHA documental para alinhar a evidência PERF ao candidato final.
+
+A integração técnica A11Y × PERF já passou no pipeline #58; o pipeline de alinhamento final ainda precisa executar `perf-runtime` no mesmo SHA do fechamento documental. Nenhum PASS global é declarado.

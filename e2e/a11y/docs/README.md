@@ -49,3 +49,12 @@ Nenhum PASS global A11Y/PERF é declarado. Esta atualização é documental; nã
 - A integração técnica A11Y × PERF está executada em CI no GitLab, com ressalvas. A falha anterior do GitHub A11Y permanece fora desta rodada, conforme escopo definido.
 
 Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284).
+
+
+## Retificação — runtime autenticado Caller/Core/Adapter (16/12/2026)
+
+- SHA `61155e8a4e953692b396914d79d2c4b546a81972`; pipeline GitLab #60 (`3207599760`) SUCCESS.
+- A varredura autenticada de nove abas agora percorre Caller → Core → Adapter axe-core com Page emprestada e valida o registro B5 via `toRuntimeRecord`; não há mais chamada direta `window.axe.run()` no spec B7.
+- Job autenticado: 5 passed, incluindo nove abas, teclado/foco/reduced-motion e CAN-02.
+- B7 continua PARCIAL: CAN-01/CAN-03–07, F-01, estados internos/assistivos, item axe incomplete, revisão independente e aceite humano pendentes.
+- Runtime PERF segue comprovado no pipeline #58; será reexecutado no mesmo SHA da próxima revisão documental.

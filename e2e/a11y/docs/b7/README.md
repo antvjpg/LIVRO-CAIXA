@@ -134,3 +134,17 @@ Além do scan axe público, GitHub Actions e GitLab CI executam a suíte B7 aute
 **Parecer B7:** runtime real e gates automatizados executados no SHA candidato; B7 continua **PARCIAL / ABERTA**. Não há PASS contratual nem declaração de conformidade WCAG global.
 
 Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284), [job runtime autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734529), [job runtime público](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734528).
+
+
+## Retificação de integração Caller/Core/Adapter — GitLab pipeline #60 (16/12/2026)
+
+- SHA: `61155e8a4e953692b396914d79d2c4b546a81972`.
+- Pipeline #60: `3207599760` — SUCCESS; `a11y-contract`, `a11y-runtime` e `a11y-authenticated-runtime` SUCCESS.
+- O spec autenticado foi corrigido para percorrer **Caller → Core → Adapter axe-core** com a Page emprestada pelo fixture; não chama mais `window.axe.run()` diretamente. Cada aba usa request com perfil autenticado, capability `collectAccessibility` e validação do registro canônico via `toRuntimeRecord`.
+- Job autenticado `19036955991`: nove abas axe + CAN-02 + três cenários de teclado/foco/reduced-motion; **5 passed**, 0 falhas.
+- Job público `19036955990`: completed, 0 violações, 1 incomplete, accessibility unknown, sem operationError.
+- F-01 segue aberto: o teste de modal registra o retorno do foco, mas não o exige; correção continua coordenada com `feat/app-layout-redesign`.
+
+**Parecer:** integração do runtime autenticado ao contrato Caller/Core/Adapter comprovada no GitLab. B7 permanece **PARCIAL / ABERTA** por cobertura interna/assistiva incompleta, CAN-01/CAN-03–07 não verificados, F-01, item axe incomplete, revisão independente e aceite humano pendentes.
+
+Fonte: [pipeline #60](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207599760), [job autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036955991).

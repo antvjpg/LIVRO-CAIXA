@@ -28,3 +28,10 @@
 - `teclado-foco.spec.js`: os três testes foram executados e aprovados — foco visível/ordem Tab e Shift+Tab; modal recebe foco e fecha com Esc; teclado sob `prefers-reduced-motion: reduce`.
 - A execução registra `focoRetornou`, mas o teste ainda não exige `true`; portanto, não considerar F-01 corrigido nem validado.
 - F-01 permanece aberto e coordenado com a branch `feat/app-layout-redesign`; nenhuma alteração de produção foi feita nesta rodada.
+
+
+## Revalidação com Core/Adapter — pipeline #60 (16/12/2026)
+
+- SHA `61155e8a4e953692b396914d79d2c4b546a81972`; job autenticado `19036955991` SUCCESS.
+- Os três testes de teclado/foco/reduced-motion passaram junto com a varredura axe autenticada e CAN-02 (5 testes aprovados no job).
+- F-01 continua **ABERTO**. O spec apenas anexa o booleano `focoRetornou`; não há asserção de que o foco retorne ao `#fabAdd`. A aprovação do teste não pode ser interpretada como correção do achado.
