@@ -2297,7 +2297,7 @@ header.app-header{
 #panelNovo label{
   display:block;
   margin:0 0 7px;
-  color:var(--accent);
+  color:var(--ink);
   font-size:10px;
   font-weight:800;
   letter-spacing:.09em;

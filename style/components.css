@@ -164,8 +164,6 @@
     display:block;
     margin-bottom:5px;
   }
-  /* B7 — contraste dos rótulos do modal de novo lançamento; escopo local. */
-  #panelNovo label{color:var(--ink);}
   input,select,textarea{
     width:100%;
     font-family:'Inter',sans-serif;
