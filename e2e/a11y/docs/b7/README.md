@@ -176,3 +176,15 @@ Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617
 ## Matriz responsiva autenticada — implementação 16/12/2026
 
 O spec `e2e/livro-caixa/smoke/a11y-runtime.spec.js` amplia a varredura das nove abas para viewports de 320×640, 768×1024 e 1280×800. Em cada combinação, executa axe pelo Caller → Core → Adapter, valida o registro B5 e verifica ausência de overflow horizontal no documento. O anexo `matriz-responsiva.json` registra larguras, quantidade de scans e eventuais transbordamentos. A implementação está no código; resultados dependem da próxima execução do workflow e não são presumidos.
+
+
+## Retificação — implementação B7 em 16/12/2026
+
+As limitações históricas acima são snapshots. No HEAD atual `c523d108`:
+
+- cancelamento externo e deadline global foram implementados em `runtime/axe-runner.cjs`, com fechamento do Browser e registro de ownership/cleanup; a API de Playwright ainda não cancela um `launch()` que nunca retorna;
+- retorno de foco ao gatilho foi implementado em `openModal()` / `closeAllPanels()`, com teste que agora exige retorno verdadeiro;
+- o runtime autenticado percorre nove abas em 320, 768 e 1280 px e reprova overflow horizontal, além das violações axe;
+- diagnóstico ampliado de contraste registra os alvos externos ao modal e os checks de cor sem HTML/texto de nó.
+
+**Não executado após estas alterações:** testes unitários, Playwright e workflow. A implementação está no GitLab; validação técnica permanece pendente. Leitor de tela real, inspeção manual de contraste/incompletos e revisão/aceite não são substituídos por axe nem por viewport automatizado.
