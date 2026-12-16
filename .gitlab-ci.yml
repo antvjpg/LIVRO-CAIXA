@@ -121,7 +121,7 @@ a11y-authenticated-runtime:
     - apt-get update -qq && apt-get install -y -qq python3
     - npm ci
     - npx playwright install --with-deps chromium
-    - 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"'
+    - 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7"'
 
 # ---------------- C.O.D.E. PERF (runtime CDP + Chromium) ----------------
 perf-runtime:
