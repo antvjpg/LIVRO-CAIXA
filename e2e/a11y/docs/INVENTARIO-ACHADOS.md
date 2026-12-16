@@ -43,7 +43,7 @@ Este documento é um inventário de investigação. O registro de um achado não
 | A11Y-020 | Registros com alegações de evidência não sustentadas | Defeito | Alta | Validado |
 | A11Y-021 | C15 sem infraestrutura operacional | Lacuna | Alta | Aguardando decisão |
 | A11Y-022 | C16 sem consumidor de produto | Lacuna | Média | Aguardando decisão |
-| A11Y-023 | Espera fixa de 400 ms no spec autenticado | Melhoria | Baixa | Correção local |
+| A11Y-023 | Espera fixa de 400 ms no spec autenticado | Melhoria | Baixa | Validado |
 | A11Y-024 | Referência resumo→manifesto sem hash | Melhoria | Baixa | Identificado |
 | A11Y-025 | Documentos históricos sem rótulo de recorte | Defeito | Baixa | Validado |
 | A11Y-026 | 2 artifacts com retenção de 90 dias acima do limite Q8 de 30 | Risco | Média | Validado |
@@ -697,3 +697,10 @@ Total de achados: 28
 - Aguardando decisão: A11Y-007, A11Y-009, A11Y-016, A11Y-021, A11Y-022
 - Validados: A11Y-001, A11Y-002, A11Y-005, A11Y-008, A11Y-010, A11Y-014, A11Y-015, A11Y-019, A11Y-020, A11Y-025, A11Y-026, A11Y-028
 - Descartados com justificativa: nenhum
+
+
+## Atualização A11Y-023 — estabilização por condição observável (16/12/2026)
+
+- O spec `e2e/livro-caixa/smoke/a11y-runtime.spec.js` não usa mais espera fixa de 400 ms: aguarda a remoção de `body.tab-changing` e dois `requestAnimationFrame` antes da coleta axe.
+- Evidência no HEAD `8655ad9f6137c1687e972b43693efeb1c32e2705`: GitLab pipeline #53 (`3205428742`) SUCCESS; job `a11y-authenticated-runtime` (`19021053167`) executou o spec B7 em 9 abas e terminou com `2 passed` (25,0 s). Job `a11y-runtime` (`19021053166`) também SUCCESS.
+- Classificação: corrigido e validado no CI GitLab. A validação cobre o sincronismo da varredura; não amplia a cobertura de estados internos nem representa conformidade WCAG global.

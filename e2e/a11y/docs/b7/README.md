@@ -106,3 +106,15 @@ Fonte atual: GitLab `antvjpg/LIVRO-CAIXA`, branch `feat/code-accessibility`, HEA
 ## Runtime autenticado B7 nos dois provedores (15/12/2026)
 
 Além do scan axe público, GitHub Actions e GitLab CI executam a suíte B7 autenticada de nove abas com conta QA efêmera, usando o global setup/teardown já existente e sem credenciais persistentes. A execução só é evidência de runtime no SHA quando o job correspondente termina com sucesso; violações axe mantêm o job vermelho. O teste não publica HTML, texto de nó ou seletores.
+
+
+## Evidência atualizada no GitLab (16/12/2026)
+
+- Branch: `feat/code-accessibility`.
+- HEAD: `8655ad9f6137c1687e972b43693efeb1c32e2705` (`fix(a11y): remove mismatched labels from balance cards`).
+- Pipeline #53: `3205428742` — **SUCCESS**.
+- `a11y-runtime`: job `19021053166` — SUCCESS.
+- `a11y-authenticated-runtime`: job `19021053167` — SUCCESS; executou `B7: abas autenticadas sem violações de axe`, cobrindo as 9 abas principais; Playwright reportou `2 passed` (25,0 s).
+- `a11y-contract` e `worker-tests`: SUCCESS.
+- Esta pipeline não executou `code-e2e`; portanto, não revalida as falhas de CRUD de orçamento/investimentos registradas na execução E2E anterior.
+- Limite: aprovação dos jobs confirma a execução técnica no SHA indicado, não constitui PASS contratual, revisão independente nem aceite humano.
