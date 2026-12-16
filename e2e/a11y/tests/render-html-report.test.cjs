@@ -56,12 +56,14 @@ test('HTML report escapes untrusted selector and rule text', () => {
 test('HTML report includes coverage, keyboard, reduced motion and manual screen-reader status', () => {
   const html = renderA11yHtmlReport({
     summaries: { 'inicio@320': { counts: {} } },
-    coverage: { 'inicio@320': { status: 'OBSERVED', controls: [{ id: 'save' }], states: { loading: 0, error: 1, syncOverlayVisible: true } } },
+    coverage: { 'inicio@320': { status: 'OBSERVED', controls: [{ id: 'save' }], interactions: [{ id: 'filterToggle', status: 'INTERACTION_VERIFIED' }], states: { loading: 0, error: 1, syncOverlayVisible: true } } },
     keyboard: { inicio: { tag: 'BUTTON', id: 'fabAdd', visible: true, indicator: false } },
     reducedMotion: { preference: 'reduce', animatedElements: 2 },
     manualChecks: [{ id: 'screenreader-talkback', status: 'MANUAL_REQUIRED', task: 'Validar anúncios' }],
   });
   assert.match(html, /Matriz de cobertura observada/);
+  assert.match(html, /Disclosures testados/);
+  assert.match(html, /INTERACTION_VERIFIED/);
   assert.match(html, /syncOverlayVisible: sim/);
   assert.match(html, /Teclado e foco/);
   assert.match(html, /indicador: não/);
