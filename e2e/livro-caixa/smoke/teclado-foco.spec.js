@@ -13,6 +13,7 @@ const app = require('../../helpers/app');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
 const { fixtures } = require('../../fixtures/fixtures');
+const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
 
 async function publicarEvidencia(testInfo, nome, payload) {
@@ -126,4 +127,25 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }) => {
   await page.keyboard.press('Tab');
   const foco = await lerFoco(page);
   await publicarEvidencia(testInfo, 'a11y-reduced-motion-keyboard.json', { preference: 'reduce', focus: foco, status: 'OBSERVED_NOT_CERTIFIED' });
+
+  /* O job usa --workers=1: esta etapa consolida as evidências B7 no HTML final. */
+  const dir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
+  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw] = await Promise.all([
+    fs.readFile(path.join(dir, 'axe-autenticado.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'axe-diagnostico-detalhado.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'matriz-responsiva.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'a11y-keyboard.json'), 'utf8'),
+  ]);
+  const diagnostics = JSON.parse(diagnosticRaw);
+  const matrix = JSON.parse(matrixRaw);
+  const keyboard = JSON.parse(keyboardRaw);
+  const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, item.tab || {}]));
+  const html = renderA11yHtmlReport({
+    summaries: JSON.parse(summaryRaw), diagnostics: diagnostics.scans || {},
+    overflow: matrix.overflow || [], coverage: matrix.coverage || {},
+    keyboard: keyboardSummary, reducedMotion: matrix.reducedMotion || null,
+    manualChecks: matrix.manualChecks || [],
+  });
+  await fs.writeFile(path.join(dir, 'relatorio-a11y.html'), html, 'utf8');
+  await testInfo.attach('relatorio-a11y-consolidado.html', { body: html, contentType: 'text/html' });
 });
