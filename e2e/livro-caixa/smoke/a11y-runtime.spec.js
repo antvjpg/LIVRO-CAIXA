@@ -175,14 +175,12 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
         })),
       })),
     }));
-    const [foraDoModal, modal] = await Promise.all([
-      window.axe.run({ exclude: [['#panelNovo']] }, {
-        runOnly: { type: 'rule', values: ['color-contrast'] },
-      }),
-      window.axe.run(document.querySelector('#panelNovo'), {
-        runOnly: { type: 'rule', values: ['color-contrast'] },
-      }),
-    ]);
+    const foraDoModal = await window.axe.run({ exclude: [['#panelNovo']] }, {
+      runOnly: { type: 'rule', values: ['color-contrast'] },
+    });
+    const modal = await window.axe.run(document.querySelector('#panelNovo'), {
+      runOnly: { type: 'rule', values: ['color-contrast'] },
+    });
     return {
       state: 'new-entry-modal-open',
       rule: 'color-contrast',
