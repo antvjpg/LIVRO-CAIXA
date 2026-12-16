@@ -42,7 +42,7 @@ a11y-contract:
     - npm run code:perf
     - node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
     - mkdir -p e2e/.artifacts/contract
-    - printf '%s\\n' '{"status":"PASS","scope":"a11y-contract + code:perf + helpers"}' > e2e/.artifacts/contract/result.json
+    - printf '%s' '{"status":"PASS","scope":"a11y-contract + code:perf + helpers"}' > e2e/.artifacts/contract/result.json
   artifacts:
     when: always
     expire_in: 30 days
