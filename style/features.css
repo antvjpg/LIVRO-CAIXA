@@ -5079,7 +5079,8 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
 .profile-heading-integrated .profile-avatar svg,
 .profile-heading-integrated .profile-avatar i{font-size:26px;line-height:1;}
 .profile-heading-integrated h2{margin:0;font-size:var(--font-size-title);}
-.profile-heading-integrated p{margin:2px 0 0;font-size:var(--font-size-small);color:var(--ink-soft);}
+.profile-heading-integrated p{margin:2px 0 0;font-size:var(--font-size-small);color:var(--ink-soft);max-width:100%;}
+.profile-heading-integrated > div{flex:1;min-width:0;}
 /* F06b — o cartão integrado mantém borda própria mesmo nas regras de tela pequena */
 #viewProfile .profile-heading.profile-heading-integrated{
   padding:14px;gap:13px;
