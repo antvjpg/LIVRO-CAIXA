@@ -24,6 +24,10 @@ function section(title, status, detail, rows = []) {
   sections.push({ title, status, detail, rows });
 }
 
+const contract = readJson('e2e/.artifacts/contract/result.json');
+if (contract?.status === 'PASS') section('Contrato A11Y + PERF', 'PASS', contract.scope || 'Suítes de contrato concluídas.');
+else section('Contrato A11Y + PERF', 'NÃO EXECUTADO', 'Não há marcador de conclusão das suítes de contrato.');
+
 const axe = readJson('a11y-runtime.json');
 if (axe) {
   const counts = axe.accessibility?.counts || axe.counts || {};

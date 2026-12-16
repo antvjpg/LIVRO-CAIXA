@@ -170,7 +170,7 @@ a11y-report:
   when: always
   needs:
     - job: a11y-contract
-      artifacts: false
+      artifacts: true
       optional: true
     - job: a11y-runtime
       artifacts: true
