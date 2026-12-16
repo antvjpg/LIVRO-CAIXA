@@ -137,7 +137,20 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Runtime B7 autenticado — nove abas com conta QA efêmera
-        run: 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"'
+        run: 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: auditoria A11Y autenticada"'
+
+      - name: Publicar relatório da auditoria autenticada (mesmo com achados/falhas)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: a11y-b7-authenticated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/.artifacts/test-results/**/axe-autenticado.json
+            e2e/.artifacts/test-results/**/axe-diagnostico-detalhado.json
+            e2e/.artifacts/test-results/**/matriz-responsiva.json
+            e2e/.artifacts/raw/results.json
+          if-no-files-found: warn
+          retention-days: 30
 
   perf-runtime:
     name: Runtime PERF (CDP + Chromium)
