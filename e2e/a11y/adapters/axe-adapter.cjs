@@ -66,6 +66,7 @@ function axeContext(accessibilityScope = {}, target = {}) {
 function diagnosticFindings(raw) {
   const rules = [
     ...(Array.isArray(raw && raw.violations) ? raw.violations.map((rule) => ({ ...rule, result: 'violation' })) : []),
+    ...(Array.isArray(raw && raw.passes) ? raw.passes.map((rule) => ({ ...rule, result: 'pass' })) : []),
     ...(Array.isArray(raw && raw.incomplete) ? raw.incomplete.map((rule) => ({ ...rule, result: 'incomplete' })) : []),
   ];
   return rules.filter((rule) => rule && typeof rule.id === 'string').slice(0, 50).map((rule) => ({
