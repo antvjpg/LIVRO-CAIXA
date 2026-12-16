@@ -2060,7 +2060,8 @@ window.deletePocket = function(id) {
     window.__a11yModalReturnFocus = null;
     if (returnFocus && returnFocus.isConnected && !returnFocus.disabled
       && returnFocus.getClientRects().length > 0
-      && returnFocus.getAttribute('aria-hidden') !== 'true') {
+      && !returnFocus.closest('[hidden], [aria-hidden="true"], [inert]')
+      && getComputedStyle(returnFocus).visibility !== 'hidden') {
       try { returnFocus.focus({ preventScroll: true }); }
       catch { try { returnFocus.focus(); } catch (_) {} }
     }
