@@ -68,8 +68,8 @@ test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, test
     porAba[aba] = {
       tab: primeiro,
       shiftTab: reverso,
-      findings: [primeiro, reverso].filter((f) => f.tag !== 'BODY' && (!f.visivel || !f.indicador))
-        .map((f) => ({ type: !f.visivel ? 'focus_not_visible' : 'focus_indicator_missing', target: f.id || f.tag })),
+      findings: [primeiro, reverso].filter((f) => f.tag === 'BODY' || !f.visivel || !f.indicador)
+        .map((f) => ({ type: f.tag === 'BODY' ? 'no_focus_target' : !f.visivel ? 'focus_not_visible' : 'focus_indicator_missing', target: f.id || f.tag })),
       status: 'OBSERVED_NOT_CERTIFIED',
     };
   }
@@ -131,20 +131,34 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }) => {
 
   /* O job usa --workers=1: esta etapa consolida as evidências B7 no HTML final. */
   const dir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
-  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw] = await Promise.all([
+  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw, modalRaw] = await Promise.all([
     fs.readFile(path.join(dir, 'axe-autenticado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'axe-diagnostico-detalhado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'matriz-responsiva.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-keyboard.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'a11y-modal-keyboard.json'), 'utf8'),
   ]);
   const diagnostics = JSON.parse(diagnosticRaw);
   const matrix = JSON.parse(matrixRaw);
   const keyboard = JSON.parse(keyboardRaw);
+  const modal = JSON.parse(modalRaw);
   const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, {
     tag: item.tab?.tag || 'BODY', id: item.tab?.id || null,
     visible: item.tab?.visivel === true, indicator: item.tab?.indicador === true,
     findings: item.findings || [],
   }]));
+  keyboardSummary.modal = {
+    tag: 'DIALOG', id: 'panelNovo', visible: modal.entrou === true,
+    indicator: modal.focoRetornou === true,
+    findings: [
+      ...(!modal.entrou ? [{ type: 'focus_not_entered' }] : []),
+      ...(!modal.raizContida ? [{ type: 'focus_escape_shift_tab' }] : []),
+      ...(modal.contencao || []).some((value) => !value) ? [{ type: 'focus_escape_tab' }] : [],
+      ...(modal.contencaoReversa || []).some((value) => !value) ? [{ type: 'focus_escape_shift_tab' }] : [],
+      ...(!modal.modalFechou ? [{ type: 'escape_did_not_close' }] : []),
+      ...(!modal.focoRetornou ? [{ type: 'focus_not_restored' }] : []),
+    ],
+  };
   const html = renderA11yHtmlReport({
     summaries: JSON.parse(summaryRaw), diagnostics: diagnostics.scans || {},
     overflow: matrix.overflow || [], coverage: matrix.coverage || {},
