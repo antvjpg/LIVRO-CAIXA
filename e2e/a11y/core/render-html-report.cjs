@@ -93,14 +93,31 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
 
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
     '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
-  const status = violations.length || overflow.length ? 'Foram encontrados achados de acessibilidade/responsividade.' : 'Nenhuma violação foi identificada nas regras executadas.';
+  const screenReaderAudits = Object.values(srTabs);
+  const screenReaderViolations = screenReaderAudits.flatMap((audit) => [
+    ...(Array.isArray(audit && audit.ax && audit.ax.findings) ? audit.ax.findings : []),
+    ...(Array.isArray(audit && audit.dom && audit.dom.findings) ? audit.dom.findings : []),
+  ]).filter((item) => item && item.result === 'violation');
+  const screenReaderIncomplete = screenReaderAudits.flatMap((audit) => [
+    ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
+    ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
+    ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
+      ? audit.dom.reconciliation.unresolvedFindings : []),
+  ]);
+  const status = violations.length || overflow.length || screenReaderViolations.length
+    ? 'Foram encontrados achados de acessibilidade/responsividade.'
+    : screenReaderIncomplete.length
+      ? 'Nenhuma violação confirmada; há verificações inconclusivas que exigem revisão.'
+      : 'Nenhuma violação foi identificada nas verificações automatizadas executadas.';
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>Relatório A11Y</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#20242a}'
     + '.metrics{display:flex;flex-wrap:wrap;gap:.75rem}.metric,article,details{border:1px solid #d8dde3;border-radius:9px;padding:1rem;margin:.75rem 0}'
     + '.metric strong{display:block;font-size:1.6rem}summary{cursor:pointer;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}'
     + 'code{overflow-wrap:anywhere}small{display:block;color:#59636e}a{color:#1557a0} .note{color:#59636e}</style></head><body>'
     + '<h1>Relatório de acessibilidade</h1><p>' + status + ' · ' + scans.length + ' varreduras</p><div class="metrics">'
-    + '<div class="metric"><strong>' + violations.length + '</strong>ocorrências de violações</div>'
+    + '<div class="metric"><strong>' + violations.length + '</strong>ocorrências de violações axe-core</div>'
+    + '<div class="metric"><strong>' + screenReaderViolations.length + '</strong>violações semânticas (AX/DOM)</div>'
+    + '<div class="metric"><strong>' + screenReaderIncomplete.length + '</strong>inconclusivos semânticos (AX/DOM)</div>'
     + '<div class="metric"><strong>' + uniqueRules(violations) + '</strong>regras únicas com violações</div>'
     + '<div class="metric"><strong>' + nodes(violations) + '</strong>elementos afetados</div>'
     + '<div class="metric"><strong>' + (Array.isArray(overflow) ? overflow.length : 0) + '</strong>ocorrências de overflow horizontal</div>'

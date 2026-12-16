@@ -92,3 +92,40 @@ test('HTML report includes automated screen-reader findings without certifying r
   assert.match(html, /sr-heading-structure/);
   assert.match(html, /não simulam fala/);
 });
+
+test('HTML report global status includes automated screen-reader violations', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'caixa@320': { counts: {} } },
+    diagnostics: { 'caixa@320': [] },
+    screenReader: {
+      tabs: {
+        caixa: {
+          ax: { status: 'OBSERVED', findings: [{ id: 'sr-accessible-name', result: 'violation', message: 'Controle sem nome' }], incomplete: [] },
+          dom: { controlsInspected: 10, findings: [], incomplete: [] },
+        },
+      },
+    },
+  });
+  assert.match(html, /Foram encontrados achados de acessibilidade\/responsividade/);
+  assert.match(html, /1<\/strong>violações semânticas \(AX\/DOM\)/);
+  assert.match(html, /0<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
+});
+
+test('HTML report distinguishes inconclusive screen-reader checks from confirmed violations', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'caixa@320': { counts: {} } },
+    diagnostics: { 'caixa@320': [] },
+    screenReader: {
+      tabs: {
+        caixa: {
+          ax: { status: 'OBSERVED', findings: [], incomplete: [] },
+          dom: { controlsInspected: 10, findings: [], incomplete: [], reconciliation: {
+            unresolvedFindings: [{ id: 'btnPeriodAll', result: 'incomplete' }],
+          } },
+        },
+      },
+    },
+  });
+  assert.match(html, /Nenhuma violação confirmada; há verificações inconclusivas/);
+  assert.match(html, /1<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
+});
