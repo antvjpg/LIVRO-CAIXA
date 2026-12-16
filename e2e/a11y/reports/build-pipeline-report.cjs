@@ -93,6 +93,41 @@ const cards = sections.map((s) => '<section><header><h2>' + esc(s.title) + '</h2
 const html = '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório A11Y · LIVRO-CAIXA</title><style>' +
   'body{font:15px system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 18px;background:#f5f6f8;color:#20242a}h1{margin-bottom:6px}h2{font-size:18px;margin:0}header{display:flex;justify-content:space-between;gap:12px;align-items:center}section{background:white;border:1px solid #dfe3e8;border-radius:12px;padding:18px;margin:14px 0}p{color:#5c6672}table{border-collapse:collapse;width:100%;margin-top:12px}td{border-top:1px solid #e8ebef;padding:8px;text-align:left;overflow-wrap:anywhere}.pill{font-weight:700;border-radius:20px;padding:5px 10px;font-size:12px}.pass{background:#d9f5e4;color:#14532d}.fail{background:#fee2e2;color:#991b1b}.na{background:#e8edf3;color:#334155}.summary{font-size:20px;font-weight:700}</style><body><h1>LIVRO-CAIXA · Relatório A11Y + PERF</h1><div class="summary">' + esc(overall) + '</div><p>Branch: ' + esc(process.env.CI_COMMIT_REF_NAME || 'local') + ' · Commit: ' + esc(process.env.CI_COMMIT_SHORT_SHA || 'local') + ' · Pipeline: ' + esc(process.env.CI_PIPELINE_URL || 'execução local') + '</p>' + cards +
   '<section><h2>Como interpretar</h2><p>PASS significa que a evidência disponível concluiu sem falhas no escopo executado. NÃO EXECUTADO indica ausência de artefato; não equivale a aprovação. Métricas PERF são observacionais e não constituem limites de conformidade. Este relatório não declara conformidade WCAG global nem encerramento contratual da B7.</p></section></body></html>';
+
+/* JUnit nativo: resultados visíveis na aba Tests da pipeline. */
+const xmlEsc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&apos;'}[c]));
+const cases = [];
+for (const s of sections) {
+  if (s.rows.length) {
+    for (const row of s.rows) {
+      const label = String(row[0] ?? s.title);
+      const detail = row.slice(1).join(' · ');
+      const status = /FAIL|failed|timedOut|interrupted/i.test(detail) ? 'FAIL' :
+        /NÃO EXECUTADO|unknown|not run|ausente|não informado/i.test(detail) ? 'NÃO EXECUTADO' : s.status;
+      cases.push({ name: s.title + ' — ' + label, status, detail });
+    }
+  } else cases.push({ name: s.title, status: s.status, detail: s.detail });
+}
+const failures = cases.filter((c) => c.status === 'FAIL');
+const skipped = cases.filter((c) => c.status === 'NÃO EXECUTADO');
+const junit = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+  '<testsuites tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
+  '<testsuite name="LIVRO-CAIXA A11Y + B7 + PERF" tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
+  cases.map((c) => '<testcase classname="' + xmlEsc(c.name.split(' — ')[0]) + '" name="' + xmlEsc(c.name) + '">' +
+    (c.status === 'FAIL' ? '<failure message="' + xmlEsc(c.detail || 'Falha reportada') + '">' + xmlEsc(c.detail) + '</failure>' :
+      c.status === 'NÃO EXECUTADO' ? '<skipped message="' + xmlEsc(c.detail || 'Sem evidência') + '"/>' : '') +
+    '</testcase>').join('') +
+  '</testsuite></testsuites>';
+fs.writeFileSync('e2e/.artifacts/pipeline-report/junit.xml', junit);
+console.log('========== RESUMO A11Y + B7 + PERF ==========');
+console.log('RESULTADO GERAL: ' + overall);
+for (const s of sections) {
+  console.log('[' + s.status + '] ' + s.title + ' — ' + s.detail);
+  for (const row of s.rows) console.log('  • ' + row.map((v) => String(v ?? '')).join(' | '));
+}
+console.log('JUnit: ' + cases.length + ' casos · ' + failures.length + ' falhas · ' + skipped.length + ' não executados');
+console.log('=============================================');
+
 fs.mkdirSync('e2e/.artifacts/pipeline-report', { recursive: true });
 fs.writeFileSync('e2e/.artifacts/pipeline-report/index.html', html);
 fs.writeFileSync('e2e/.artifacts/pipeline-report/summary.json', JSON.stringify({ overall, sections }, null, 2));

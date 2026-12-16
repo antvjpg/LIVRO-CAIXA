@@ -186,10 +186,13 @@ a11y-report:
   artifacts:
     when: always
     expire_in: 30 days
+    reports:
+      junit: e2e/.artifacts/pipeline-report/junit.xml
     expose_as: 'Relatorio A11Y e PERF'
     paths:
       - e2e/.artifacts/pipeline-report/index.html
       - e2e/.artifacts/pipeline-report/summary.json
+      - e2e/.artifacts/pipeline-report/junit.xml
 
 # ---------------- C.O.D.E. E2E (QA efêmera, sem segredos) ----------------
 code-e2e:
