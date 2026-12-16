@@ -14,6 +14,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] 
   const passes = all.filter((x) => x.result === 'pass');
   const incomplete = all.filter((x) => x.result === 'incomplete');
   const nodes = (items) => items.reduce((sum, x) => sum + (Array.isArray(x.nodes) ? x.nodes.length : 0), 0);
+  const uniqueRules = (items) => new Set(items.map((item) => item.id).filter((id) => typeof id === 'string' && id)).size;
   const section = (scan, items, kind) => {
     if (!items.length) return '';
     const title = kind === 'violation' ? 'Violações' : kind === 'pass' ? 'Regras aprovadas' : 'Verificações inconclusivas';
@@ -56,11 +57,14 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] 
     + '.metric strong{display:block;font-size:1.6rem}summary{cursor:pointer;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}'
     + 'code{overflow-wrap:anywhere}small{display:block;color:#59636e}a{color:#1557a0} .note{color:#59636e}</style></head><body>'
     + '<h1>Relatório de acessibilidade</h1><p>' + status + ' · ' + scans.length + ' varreduras</p><div class="metrics">'
-    + '<div class="metric"><strong>' + violations.length + '</strong>regras com violações</div>'
+    + '<div class="metric"><strong>' + violations.length + '</strong>ocorrências de violações</div>'
+    + '<div class="metric"><strong>' + uniqueRules(violations) + '</strong>regras únicas com violações</div>'
     + '<div class="metric"><strong>' + nodes(violations) + '</strong>elementos afetados</div>'
-    + '<div class="metric"><strong>' + passes.length + '</strong>regras aprovadas</div>'
+    + '<div class="metric"><strong>' + passes.length + '</strong>ocorrências de regras aprovadas</div>'
+    + '<div class="metric"><strong>' + uniqueRules(passes) + '</strong>regras únicas aprovadas</div>'
     + '<div class="metric"><strong>' + nodes(passes) + '</strong>elementos em regras aprovadas</div>'
-    + '<div class="metric"><strong>' + incomplete.length + '</strong>regras inconclusivas</div></div>'
+    + '<div class="metric"><strong>' + incomplete.length + '</strong>ocorrências inconclusivas</div>'
+    + '<div class="metric"><strong>' + uniqueRules(incomplete) + '</strong>regras únicas inconclusivas</div></div>'
     + '<h2>Detalhamento por aba e estado</h2>' + (cards || '<p>Nenhuma varredura registrada.</p>')
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
     + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
