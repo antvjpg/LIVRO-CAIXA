@@ -115,7 +115,7 @@ for (const s of sections) {
 }
 const failures = cases.filter((c) => c.status === 'FAIL');
 const skipped = cases.filter((c) => c.status === 'NÃO EXECUTADO');
-const junit = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+const junit = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<testsuites tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
   '<testsuite name="LIVRO-CAIXA A11Y + B7 + PERF" tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
   cases.map((c) => '<testcase classname="' + xmlEsc(c.name.split(' — ')[0]) + '" name="' + xmlEsc(c.name) + '">' +
