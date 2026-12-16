@@ -88,6 +88,57 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
     };
   }
 
+
+
+  /* Estados internos adicionais: drawer aberto e modal de novo lançamento.
+     São varreduras autenticadas reais, além das nove abas. */
+  const scanState = async (stateId) => {
+    const request = requestAutenticado(page, stateId);
+    request.scenario = { id: `b7-authenticated-state-${stateId}` };
+    const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS }));
+    toRuntimeRecord(request, resultado);
+    if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
+      falhasOperacionais.push({
+        state: stateId,
+        executionStatus: resultado.executionStatus || 'unknown',
+        operationError: resultado.operationError
+          ? { code: resultado.operationError.code || null, stage: resultado.operationError.stage || null }
+          : null,
+      });
+    }
+    const accessibility = resultado.accessibility;
+    resumos[`state:${stateId}`] = accessibility ? {
+      executionStatus: resultado.executionStatus,
+      engine: accessibility.engine,
+      engineVersion: accessibility.engineVersion,
+      state: accessibility.state,
+      tags: accessibility.tags,
+      counts: accessibility.counts,
+      violations: accessibility.violations,
+      incomplete: accessibility.incomplete,
+    } : {
+      executionStatus: resultado.executionStatus,
+      state: 'unknown',
+      counts: { violations: 0, incomplete: 0 },
+      violations: [],
+      incomplete: [],
+    };
+  };
+
+  await app.openTab(page, 'inicio');
+  await page.locator('#btnOpenDrawer').click();
+  await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+  await scanState('drawer-open');
+  await page.locator('[data-close-drawer]').click();
+  await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
+
+  await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
+  await app.openNewEntry(page, fixtures.bank.name);
+  await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+  await scanState('new-entry-modal-open');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+
   await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
 
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);

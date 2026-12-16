@@ -40,3 +40,73 @@ test('B7 (harness, não produto): fechar o contexto interrompe a operação em a
     await novo.close();
   }
 });
+
+
+test('B7 CAN-03 (harness): fechar o contexto impede continuação assíncrona', async ({ browser }) => {
+  test.setTimeout(30_000);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let chamadasPosteriores = 0;
+  await page.exposeFunction('registrarEfeitoPosterior', () => { chamadasPosteriores += 1; });
+  await page.goto('about:blank');
+  const operacao = page.evaluate(() => new Promise((resolve) => {
+    setTimeout(async () => {
+      await window.registrarEfeitoPosterior();
+      resolve('concluiu');
+    }, 1_000);
+  }));
+  await page.waitForTimeout(50);
+  await context.close();
+  await expect(operacao).rejects.toThrow();
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  expect(chamadasPosteriores).toBe(0);
+});
+
+test('B7 CAN-04 (harness): falha primária permanece identificável após fechar o contexto', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('about:blank');
+  let falhaPrimaria;
+  try {
+    await page.evaluate(() => { throw new Error('falha-primaria-controlada'); });
+  } catch (error) {
+    falhaPrimaria = error;
+  }
+  await context.close();
+  expect(falhaPrimaria).toBeTruthy();
+  expect(falhaPrimaria.message).toContain('falha-primaria-controlada');
+});
+
+test('B7 CAN-05 (harness): nova tentativa usa contexto limpo após interrupção', async ({ browser }) => {
+  const contextoAnterior = await browser.newContext();
+  const paginaAnterior = await contextoAnterior.newPage();
+  await paginaAnterior.goto('about:blank');
+  await paginaAnterior.evaluate(() => { localStorage.setItem('b7-cancel-marker', 'stale'); });
+  const operacao = paginaAnterior.evaluate(() => new Promise((resolve) => setTimeout(resolve, 5_000)));
+  await contextoAnterior.close();
+  await expect(operacao).rejects.toThrow();
+
+  const novoContexto = await browser.newContext();
+  try {
+    const novaPagina = await novoContexto.newPage();
+    await novaPagina.goto('about:blank');
+    expect(await novaPagina.evaluate(() => localStorage.getItem('b7-cancel-marker'))).toBeNull();
+  } finally {
+    await novoContexto.close();
+  }
+});
+
+test('B7 CAN-06 (harness): fechar sessão encerra todas as páginas ativas', async ({ browser }) => {
+  const context = await browser.newContext();
+  const primeira = await context.newPage();
+  const segunda = await context.newPage();
+  await Promise.all([primeira.goto('about:blank'), segunda.goto('about:blank')]);
+  const operacoes = [
+    primeira.evaluate(() => new Promise((resolve) => setTimeout(resolve, 5_000))),
+    segunda.evaluate(() => new Promise((resolve) => setTimeout(resolve, 5_000))),
+  ];
+  await context.close();
+  await Promise.all(operacoes.map((operation) => expect(operation).rejects.toThrow()));
+  expect(primeira.isClosed()).toBe(true);
+  expect(segunda.isClosed()).toBe(true);
+});

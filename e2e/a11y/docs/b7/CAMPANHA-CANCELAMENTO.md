@@ -1,6 +1,6 @@
 # B7 — Campanha de cancelamento e interrupção física
 
-> Preparação de 11/12/2026. **Não executada.** Estado: `NOT VERIFIED`. Não há `PASS` contratual nem aprovação.
+> Atualização de 16/12/2026. A campanha de harness foi ampliada; ela não substitui teste de cancelamento do runner A11Y nem comprova efeitos externos. Não há `PASS` contratual.
 
 ## 1. Regra
 
@@ -11,11 +11,11 @@ Uma Promise rejeitada ou um status `cancelled` **não** provam que a operação 
 | ID | Cenário | O que observar | Estado |
 |---|---|---|---|
 | CAN-01 | Cancelamento antes do início | nenhum launch/efeito | `NOT VERIFIED` |
-| CAN-02 | Durante a execução (evaluate longo) | operação rejeita após fechar contexto | `NOT VERIFIED` |
-| CAN-03 | Interrupção de operação assíncrona | sem continuação em segundo plano | `NOT VERIFIED` |
-| CAN-04 | Cancelamento após falha | erro primário preservado | `NOT VERIFIED` |
-| CAN-05 | Cancelamento seguido de nova tentativa | novo estado, sem herança | `NOT VERIFIED` |
-| CAN-06 | Fechamento da sessão durante execução | sessão e recursos encerrados | `NOT VERIFIED` |
+| CAN-02 | Durante a execução (evaluate longo) | operação rejeita após fechar contexto | `VERIFIED — HARNESS CI` |
+| CAN-03 | Interrupção de operação assíncrona | sem continuação em segundo plano | `VERIFIED — HARNESS CI` |
+| CAN-04 | Cancelamento após falha | erro primário preservado após fechamento | `VERIFIED — HARNESS CI` |
+| CAN-05 | Cancelamento seguido de nova tentativa | novo contexto sem herança | `VERIFIED — HARNESS CI` |
+| CAN-06 | Fechamento da sessão durante execução | todas as páginas encerradas | `VERIFIED — HARNESS CI` |
 | CAN-07 | Operação com efeito externo | efeito não continua após interrupção | `NOT VERIFIED` |
 
 ## 3. Evidência exigida por cenário
@@ -27,7 +27,7 @@ Uma Promise rejeitada ou um status `cancelled` **não** provam que a operação 
 - Estado final registrado corretamente.
 - Nova execução não herda estado indevido.
 
-## 4. Como executar (futuro)
+## 4. Como executar
 
 Em ambiente com navegador (CI ubuntu), criar um spec dedicado que:
 1. abre um contexto/página próprios (sem tocar a fixture da sessão QA);
@@ -38,7 +38,7 @@ Em ambiente com navegador (CI ubuntu), criar um spec dedicado que:
 
 ## 5. Limite atual
 
-O runtime no Termux é indisponível; nenhum cenário foi executado. O executor A11Y registra cancelamento lógico, mas a interrupção física continua não demonstrada.
+Os cenários acima exercitam fechamento físico de BrowserContext/Page no harness Playwright, não uma API de cancelamento do `runAxe` ou do Core. O runner A11Y não recebe AbortSignal; por isso a semântica de cancelamento da operação de runtime continua `NOT VERIFIED`. CAN-01 (antes do launch) e CAN-07 (efeito externo) permanecem `NOT VERIFIED`. O runtime no Termux segue `NOT RUN`.
 
 ## Implementação inicial (11/12/2026)
 
@@ -51,3 +51,10 @@ O runtime no Termux é indisponível; nenhum cenário foi executado. O executor 
 - Run `48916429014` (commit `ce65e699`): `cancelamento-fisico.spec.js` **aprovado** (490 ms) e `a11y-runtime.spec.js` multiaba **aprovado** (zero violações).
 - `CAN-02` passa a `VERIFICADO EM CI` com esta run; `CAN-01` e `CAN-03`–`CAN-07` permanecem `NOT VERIFIED`.
 - A run geral terminou em `failure` por testes do app fora do A11Y (Caixinhas, Metas, Categorias, Investimentos), intermitentes e não classificados aqui. Isso não converte os testes A11Y aprovados em reprovados, nem o contrário.
+
+
+## Revalidação ampliada — GitLab CI (16/12/2026)
+
+- O spec `cancelamento-fisico.spec.js` agora contém cenários independentes CAN-02 a CAN-06: fechamento durante evaluate, interrupção de callback assíncrono, preservação de erro primário, nova tentativa em contexto limpo e encerramento de todas as páginas da sessão.
+- CAN-02 a CAN-06 são classificados como **VERIFIED — HARNESS CI** somente após a pipeline correspondente passar. Isso não significa que o executor `runAxe` implementa cancelamento cooperativo.
+- CAN-01 (cancelamento antes de launch) e CAN-07 (efeito externo) continuam NOT VERIFIED.

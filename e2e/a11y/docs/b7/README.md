@@ -163,3 +163,11 @@ Fonte: [pipeline #60](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207599
 **Estado B7: PARCIAL / ABERTA.** A execução integrada e a CI no SHA candidato estão comprovadas; não estão satisfeitos todos os critérios de encerramento (cobertura, cancelamento, revisão independente e aceite explícito). Nenhum PASS contratual nem conformidade WCAG global.
 
 Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617729).
+
+
+## Ampliação de estados internos e campanha CAN — 16/12/2026
+
+- O spec autenticado foi ampliado para executar axe-core também em dois estados internos reais: drawer aberto e modal de novo lançamento aberto, além das nove abas.
+- A campanha CAN agora inclui testes separados de harness para CAN-02 a CAN-06. Eles demonstram encerramento físico de contexto/páginas e ausência de continuação no navegador, mas **não** provam cancelamento cooperativo do runner A11Y.
+- CAN-01 e CAN-07 permanecem NOT VERIFIED. O runner `runAxe` não aceita AbortSignal; não atribuir status de cancelamento do Core com base nesses testes.
+- Esta ampliação aguarda execução CI antes de qualquer mudança de status.
