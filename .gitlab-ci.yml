@@ -151,7 +151,7 @@ perf-runtime:
     - if: '$CI_PIPELINE_SOURCE == "api"'
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
-        - e2e/a11y/perf/**/*
+        - e2e/a11y/**/*
         - e2e/cdp/**/*
         - e2e/helpers/**/*
         - package.json
