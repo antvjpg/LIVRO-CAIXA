@@ -33,6 +33,11 @@ test('HTML A11Y report separates violations, passed rules and incomplete checks'
   assert.match(html, /Regras aprovadas/);
   assert.match(html, /Violações/);
   assert.match(html, /Verificações inconclusivas/);
+  assert.match(html, /1<\/strong>regras únicas com violações/);
+  assert.match(html, /1<\/strong>regras únicas aprovadas/);
+  assert.match(html, /1<\/strong>regras únicas inconclusivas/);
+  assert.match(html, /ocorrências de violações/);
+  assert.match(html, /ocorrências inconclusivas/);
   assert.match(html, /#main \.label/);
   assert.match(html, /não certifica conformidade integral com WCAG/);
 });
