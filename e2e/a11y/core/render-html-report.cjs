@@ -51,7 +51,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const coverageRows = Object.entries(coverage).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => {
     const states = item && item.states || {};
     const controls = Array.isArray(item && item.controls) ? item.controls : [];
-    const stateText = Object.entries(states).map(([name, count]) => `${name}: ${n(count)}`).join(' · ');
+    const stateText = Object.entries(states).map(([name, value]) => `${name}: ${typeof value === 'boolean' ? (value ? 'sim' : 'não') : n(value)}`).join(' · ');
     return '<tr><td>' + escapeHtml(key) + '</td><td>' + escapeHtml(item.status || 'NOT_RECORDED') + '</td><td>'
       + controls.length + '</td><td>' + escapeHtml(stateText || 'sem estado observável') + '</td></tr>';
   }).join('');
