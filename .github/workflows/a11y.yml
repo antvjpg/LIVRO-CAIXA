@@ -18,6 +18,7 @@ on:
       - 'style/**'
       - 'playwright.config.cjs'
       - 'e2e/livro-caixa/smoke/a11y-runtime.spec.js'
+      - 'e2e/livro-caixa/smoke/teclado-foco.spec.js'
       - 'e2e/scripts/run-code.cjs'
   pull_request:
     paths:
