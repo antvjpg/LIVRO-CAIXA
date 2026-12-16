@@ -68,3 +68,5 @@ Os cenários acima exercitam fechamento físico de BrowserContext/Page no harnes
 - O teste unitário CAN-02 do runner simula navegação em andamento, dispara o sinal e exige `AbortError`, ownership `RELEASED` e cleanup `released`.
 - CAN-01 e CAN-07 já possuem cenários no spec Playwright; seus status continuam `NOT VERIFIED` até execução real do spec. CAN-02–CAN-06 do harness continuam evidência de fechamento físico do contexto, distinta do teste unitário do runner.
 - Limite: a alteração não integra o modelo `lifecycle.cjs` ao Core, não implementa compensação de efeitos externos e não transforma ausência de violações em PASS.
+
+- Cobertura unitária ampliada: há cenários para abort durante launch (o recurso é fechado assim que launch resolve), navegação e coleta axe. O cenário de coleta confirma que o Core retorna falha operacional quando o evaluate é interrompido, enquanto o runner preserva `AbortError` e registra cleanup liberado.

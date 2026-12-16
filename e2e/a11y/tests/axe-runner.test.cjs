@@ -156,6 +156,85 @@ test('B7 runner aborts an in-flight navigation and records physical cleanup', as
   assert.equal(browserClose, 1, 'browser deve ser fechado exatamente uma vez');
 });
 
+test('B7 runner closes a browser when cancellation arrives during launch', async () => {
+  const controller = new AbortController();
+  let launchStarted;
+  let resolveLaunch;
+  const started = new Promise((resolve) => { launchStarted = resolve; });
+  const launchResult = new Promise((resolve) => { resolveLaunch = resolve; });
+  let browserClose = 0;
+  let contextCreated = 0;
+  const browser = {
+    async newContext() { contextCreated += 1; throw new Error('context não deveria ser criado'); },
+    async close() { browserClose += 1; },
+  };
+  const engine = {
+    async launch() {
+      launchStarted();
+      return launchResult;
+    },
+  };
+
+  const running = runAxe({ url: URL_OK, browserType: engine, signal: controller.signal });
+  await started;
+  controller.abort('cancelamento durante launch');
+  resolveLaunch(browser);
+  const out = await running;
+
+  assert.equal(out.error?.name, 'AbortError');
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(browserClose, 1);
+  assert.equal(contextCreated, 0);
+});
+
+test('B7 runner aborts axe collection and releases the browser', async () => {
+  const controller = new AbortController();
+  let evaluationStarted;
+  const started = new Promise((resolve) => { evaluationStarted = resolve; });
+  let rejectEvaluation;
+  let browserClose = 0;
+  const engine = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async newPage() {
+              return {
+                setDefaultTimeout() {},
+                async goto() {},
+                url() { return URL_OK; },
+                async addScriptTag() {},
+                async evaluate() {
+                  evaluationStarted();
+                  return new Promise((resolve, reject) => { rejectEvaluation = reject; });
+                },
+              };
+            },
+          };
+        },
+        async close() {
+          browserClose += 1;
+          const error = new Error('browser closed during axe evaluate');
+          error.name = 'TargetClosedError';
+          rejectEvaluation(error);
+        },
+      };
+    },
+  };
+
+  const running = runAxe({ url: URL_OK, browserType: engine, signal: controller.signal });
+  await started;
+  controller.abort('cancelamento durante axe');
+  const out = await running;
+
+  assert.equal(out.error?.name, 'AbortError');
+  assert.equal(out.result?.executionStatus, 'failed');
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(browserClose, 1);
+});
+
 test('B7 runner does not fabricate an ownership release when launch fails', async () => {
   const engine = { async launch() { throw new Error('launch failed'); } };
   const out = await runAxe({ url: URL_OK, browserType: engine });
