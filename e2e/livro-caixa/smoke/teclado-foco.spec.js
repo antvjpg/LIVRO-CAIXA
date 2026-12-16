@@ -140,7 +140,11 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }) => {
   const diagnostics = JSON.parse(diagnosticRaw);
   const matrix = JSON.parse(matrixRaw);
   const keyboard = JSON.parse(keyboardRaw);
-  const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, item.tab || {}]));
+  const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, {
+    tag: item.tab?.tag || 'BODY', id: item.tab?.id || null,
+    visible: item.tab?.visivel === true, indicator: item.tab?.indicador === true,
+    findings: item.findings || [],
+  }]));
   const html = renderA11yHtmlReport({
     summaries: JSON.parse(summaryRaw), diagnostics: diagnostics.scans || {},
     overflow: matrix.overflow || [], coverage: matrix.coverage || {},
