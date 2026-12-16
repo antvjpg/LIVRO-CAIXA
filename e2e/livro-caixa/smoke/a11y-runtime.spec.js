@@ -19,6 +19,7 @@ const { runAlpha02 } = require('../../a11y/caller.cjs');
 const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
 const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
 const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
+const { collectScreenReaderAudit } = require('../../a11y/screen-reader/audit.cjs');
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
@@ -175,6 +176,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const overflowResponsivo = [];
   const cobertura = {};
   const teclado = {};
+  const screenReader = {};
   let reducedMotion = null;
   const manualChecks = [
     { id: 'screenreader-nvda', status: 'MANUAL_REQUIRED', task: 'Percorrer as nove abas com NVDA + Firefox/Chrome; validar nome, função, estado, ordem e anúncios de atualização.' },
@@ -229,6 +231,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
       }));
       if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
       cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
+      if (width === 1280) screenReader[aba] = await collectScreenReaderAudit(page);
       if (aba === 'inicio' && width === 320) {
         await page.keyboard.press('Tab');
         const focus = await page.evaluate(() => {
@@ -360,6 +363,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
   const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
+  const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', tabs: screenReader }, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
   await fs.mkdir(artifactDir, { recursive: true });
   await Promise.all([
@@ -369,12 +373,14 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     fs.writeFile(path.join(artifactDir, 'matriz-responsiva.json'), matrizResponsiva, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizResponsiva, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'screen-reader-audit.json'), screenReaderJson, 'utf8'),
   ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
   await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
   await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
   await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
   await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizResponsiva, contentType: 'application/json' });
+  await testInfo.attach('screen-reader-audit.json', { body: screenReaderJson, contentType: 'application/json' });
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
     (resumo.violations || []).map((v) => ({ estado, ...v })));
