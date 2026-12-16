@@ -60,7 +60,7 @@ test('B7: foco visível e ordem de teclado na Início (Tab e Shift+Tab)', async 
   expect(focos.some((f) => f.tag !== 'BODY'), 'Tab precisa alcançar algum elemento').toBe(true);
 });
 
-test('B7: modal recebe foco e fecha com Esc (retorno de foco documentado como pendente)', async ({ page }, testInfo) => {
+test('B7: modal contém foco, fecha com Esc e restaura o gatilho', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await sessaoPronta(page);
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
@@ -73,6 +73,15 @@ test('B7: modal recebe foco e fecha com Esc (retorno de foco documentado como pe
   const dentro = async () => page.evaluate(() => document.getElementById('panelNovo')?.contains(document.activeElement) === true);
   await expect.poll(dentro, { message: 'o foco inicial deve entrar no modal' }).toBe(true);
   const entrou = await dentro();
+
+  /* Também cobre o caso data-no-autofocus: o próprio painel recebe foco.
+     Shift+Tab a partir da raiz do diálogo deve ir ao último controle interno,
+     nunca escapar para o conteúdo de fundo. */
+  await page.locator('#panelNovo').focus();
+  await page.keyboard.press('Shift+Tab');
+  const raizContida = await dentro();
+  expect(raizContida, 'Shift+Tab a partir da raiz do diálogo deve permanecer no modal').toBe(true);
+
   const contencao = [];
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press('Tab');
