@@ -51,3 +51,22 @@ test('HTML report escapes untrusted selector and rule text', () => {
   assert.equal(html.includes('<img src=x onerror=alert(1)>'), false);
   assert.equal(escapeHtml('<tag>'), '&lt;tag&gt;');
 });
+
+
+test('HTML report includes coverage, keyboard, reduced motion and manual screen-reader status', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'inicio@320': { counts: {} } },
+    coverage: { 'inicio@320': { status: 'OBSERVED', controls: [{ id: 'save' }], states: { loading: 0, error: 1, syncOverlayVisible: true } } },
+    keyboard: { inicio: { tag: 'BUTTON', id: 'fabAdd', visible: true, indicator: false } },
+    reducedMotion: { preference: 'reduce', animatedElements: 2 },
+    manualChecks: [{ id: 'screenreader-talkback', status: 'MANUAL_REQUIRED', task: 'Validar anúncios' }],
+  });
+  assert.match(html, /Matriz de cobertura observada/);
+  assert.match(html, /syncOverlayVisible: sim/);
+  assert.match(html, /Teclado e foco/);
+  assert.match(html, /indicador: não/);
+  assert.match(html, /Movimento reduzido/);
+  assert.match(html, /elementos com animação\/transição computada: 2/);
+  assert.match(html, /Leitor de tela — validação manual/);
+  assert.match(html, /MANUAL_REQUIRED/);
+});
