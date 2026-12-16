@@ -5132,7 +5132,7 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
 #universalPeriodBar .period-bar-toggle{
   width:100%;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border:0;background:transparent;color:inherit;text-align:right;cursor:pointer;
+  padding:10px 12px;border:0;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer;
 }
 #universalPeriodBar .period-bar-chevron{
   transition:transform .2s ease;font-size:14px;opacity:1;
