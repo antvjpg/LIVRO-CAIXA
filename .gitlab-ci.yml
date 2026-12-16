@@ -186,7 +186,7 @@ a11y-report:
   artifacts:
     when: always
     expire_in: 30 days
-    expose_as: 'Relatório A11Y + PERF'
+    expose_as: 'Relatorio A11Y e PERF'
     paths:
       - e2e/.artifacts/pipeline-report/index.html
       - e2e/.artifacts/pipeline-report/summary.json
