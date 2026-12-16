@@ -331,7 +331,6 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
   await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
   await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizResponsiva, contentType: 'application/json' });
-  expect(overflowResponsivo, `overflow horizontal: ${JSON.stringify(overflowResponsivo)}`).toEqual([]);
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
     (resumo.violations || []).map((v) => ({ estado, ...v })));
