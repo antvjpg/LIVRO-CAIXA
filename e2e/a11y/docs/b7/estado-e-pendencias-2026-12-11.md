@@ -97,4 +97,4 @@ As alterações abaixo ampliam a coleta B7 sem alterar componentes, estilos ou d
 - Falha de sessão QA, navegação, coleta axe, criação/leitura de artefatos ou integridade do cenário pode reprovar a execução.
 - `OBSERVED` significa que o DOM foi inspecionado naquele instante; não equivale a validação funcional do estado.
 - Leitor de tela permanece `MANUAL_REQUIRED`.
-- **Validação pendente:** os arquivos foram atualizados no GitLab, mas não foram executados localmente nem em pipeline nesta etapa. A implementação não é declarada aprovada até a verificação de sintaxe/testes e uma execução autorizada.
+- **Validação realizada nesta etapa:** sintaxe JavaScript dos quatro arquivos alterados foi verificada por compilação (`new Function`) sem execução; o renderer HTML foi exercitado com dados sintéticos e os oito blocos esperados foram encontrados. **Ainda pendente:** suíte Node `code:a11y`, testes Playwright B7 e pipeline. Nenhuma pipeline foi disparada manualmente; a consulta de status no GitLab retornou 403. A implementação não é declarada aprovada até a execução dos testes e revisão dos artefatos reais.
