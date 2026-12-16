@@ -188,7 +188,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Runtime B7 autenticado — nove abas com conta QA efêmera
-        run: 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: auditoria A11Y autenticada"'
+        run: 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --workers=1 --grep "B7: auditoria A11Y autenticada|B7: teclado e foco nas nove abas|B7: modal contém foco|B7: teclado funciona com movimento reduzido"'
 
       - name: Publicar relatório da auditoria autenticada (mesmo com achados/falhas)
         if: always()
