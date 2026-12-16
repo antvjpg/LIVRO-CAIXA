@@ -313,6 +313,34 @@
     if (!panel.hasAttribute('role')) panel.setAttribute('role', 'dialog');
     if (!panel.hasAttribute('aria-modal')) panel.setAttribute('aria-modal', 'true');
     if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+    /* Trap de Tab no diálogo ativo: impede que a navegação por teclado escape
+       para o conteúdo de fundo enquanto o painel modal está aberto. */
+    if (!window.__a11yModalTabTrapInstalled) {
+      window.__a11yModalTabTrapInstalled = true;
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const activePanel = document.querySelector('.panel.open[aria-modal="true"]');
+        if (!activePanel) return;
+        const focusables = Array.from(activePanel.querySelectorAll(
+          'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => element.getAttribute('aria-hidden') !== 'true'
+          && element.getClientRects().length > 0);
+        if (!focusables.length) {
+          event.preventDefault();
+          activePanel.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !activePanel.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !activePanel.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }, true);
+    }
     if (!panel.hasAttribute('aria-labelledby') && !panel.hasAttribute('aria-label')) {
       const titleEl = panel.querySelector('h3');
       if (titleEl) {
