@@ -72,3 +72,23 @@ test('HTML report includes coverage, keyboard, reduced motion and manual screen-
   assert.match(html, /Leitor de tela — validação manual/);
   assert.match(html, /MANUAL_REQUIRED/);
 });
+
+
+test('HTML report includes automated screen-reader findings without certifying real assistive technology', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'inicio@1280': { counts: {} } },
+    screenReader: {
+      tabs: {
+        inicio: {
+          ax: { status: 'OBSERVED', findings: [{ id: 'sr-accessible-name', message: 'Controle sem nome' }], incomplete: [] },
+          dom: { controlsInspected: 12, findings: [], incomplete: [{ id: 'sr-heading-structure', message: 'Requer revisão' }] },
+        },
+      },
+    },
+  });
+  assert.match(html, /auditoria semântica automatizada/);
+  assert.match(html, /sr-accessible-name/);
+  assert.match(html, /Controle sem nome/);
+  assert.match(html, /sr-heading-structure/);
+  assert.match(html, /não simulam fala/);
+});
