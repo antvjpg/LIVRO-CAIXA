@@ -5,7 +5,7 @@
  * Uso:
  *   node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
  *     [--tags wcag2a,wcag2aa] [--json-out caminho.json] [--md-out caminho.md] \
- *     [--fail-on-violations] [--store]
+ *     [--diagnostic-out arquivo.json] [--fail-on-violations] [--store]
  *
  * Não roda no Termux (Playwright: Unsupported platform: android); a execução
  * real ocorre no CI ubuntu. Saída estruturada e minimizada; nunca declara PASS.
@@ -36,7 +36,7 @@ function serializeJsonOut(record) {
 }
 
 function parseArgs(argv) {
-  const args = { url: null, tags: null, jsonOut: null, mdOut: null, failOnViolations: false, store: false };
+  const args = { url: null, tags: null, jsonOut: null, mdOut: null, diagnosticOut: null, failOnViolations: false, store: false };
   for (let i = 0; i < argv.length; i += 1) {
     const item = argv[i];
     const next = argv[i + 1];
@@ -52,6 +52,7 @@ function parseArgs(argv) {
     }
     else if (item === '--json-out') { args.jsonOut = requireValue(); i += 1; }
     else if (item === '--md-out') { args.mdOut = requireValue(); i += 1; }
+    else if (item === '--diagnostic-out') { args.diagnosticOut = requireValue(); i += 1; }
     else if (item === '--fail-on-violations') { args.failOnViolations = true; }
     else if (item === '--store') { args.store = true; }
     else if (item === '--help' || item === '-h') { args.help = true; }
@@ -77,7 +78,7 @@ function resumo(result) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || !args.url) {
-    process.stdout.write('uso: node e2e/a11y/runtime/run-axe.cjs --url <http(s)://...> [--tags a,b] [--json-out arquivo] [--md-out arquivo] [--fail-on-violations] [--store]\n');
+    process.stdout.write('uso: node e2e/a11y/runtime/run-axe.cjs --url <http(s)://...> [--tags a,b] [--json-out arquivo] [--md-out arquivo] [--diagnostic-out arquivo.json] [--fail-on-violations] [--store]\n');
     return args.help ? 0 : 1;
   }
 
@@ -98,6 +99,10 @@ async function main() {
   const runId = execucao.request.execution.runId;
   const record = args.jsonOut || args.store ? toRuntimeRecord(execucao.request, result) : null;
   process.stdout.write(`${JSON.stringify(resumo(result), null, 2)}\n`);
+  if (args.diagnosticOut) {
+    fs.mkdirSync(path.dirname(path.resolve(args.diagnosticOut)), { recursive: true });
+    fs.writeFileSync(args.diagnosticOut, `${JSON.stringify({ schema: 'code-a11y-findings/1.0', scans: [{ state: 'public-document', findings: diagnosticos }] }, null, 2)}\\n`, { mode: 0o600 });
+  }
   if (args.mdOut) {
     const relatorio = renderA11yReport({ request: execucao.request, result });
     fs.mkdirSync(path.dirname(path.resolve(args.mdOut)), { recursive: true });
