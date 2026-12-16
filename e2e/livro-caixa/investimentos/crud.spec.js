@@ -188,7 +188,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     const locator = page.locator(selector);
     await locator.fill(String(Math.round(esperado * 100)));
     const valorExibido = await locator.inputValue();
-    const interpretado = Number(String(valorExibido).replace(/\\D/g, '')) / 100;
+    const interpretado = Number(String(valorExibido).replace(/\D/g, '')) / 100;
     expect(
       interpretado,
       `máscara monetária de ${selector}: valor informado deve ser interpretado como ${esperado.toFixed(2)} (campo: "${valorExibido}")`
