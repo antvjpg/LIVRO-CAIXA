@@ -22,6 +22,86 @@ const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
+const VIEWPORTS = [320, 768, 1280];
+
+/* Espera condição de navegação e estabilidade observável do DOM, sem sleep fixo. */
+async function waitForTabStable(page, aba) {
+  await page.waitForFunction((tab) => {
+    const view = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    return !document.body.classList.contains('tab-changing') && !!view && view.classList.contains('active');
+  }, aba, { polling: 'raf', timeout: 10_000 });
+  await page.evaluate(async (tab) => {
+    const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    const signature = () => root
+      ? [root.textContent.length, root.querySelectorAll('*').length,
+        root.querySelectorAll('button,input,select,textarea,[tabindex]').length].join(':')
+      : 'missing';
+    let previous = signature();
+    let stableFrames = 0;
+    for (let frame = 0; frame < 20 && stableFrames < 2; frame += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const current = signature();
+      stableFrames = current === previous ? stableFrames + 1 : 0;
+      previous = current;
+    }
+  }, aba);
+}
+
+/* Inventário sem mutação: identifica estados visíveis e controles por aba. */
+async function inspectUiCoverage(page, aba) {
+  return page.evaluate((tab) => {
+    const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    if (!root) return { status: 'ERROR', reason: 'view_not_found' };
+    const visible = (el) => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+    const count = (selector) => [...root.querySelectorAll(selector)].filter(visible).length;
+    const controls = [...root.querySelectorAll('button,a,input,select,textarea,[role="button"],[role="tab"],[tabindex]')]
+      .filter(visible).slice(0, 120).map((el) => ({
+        tag: el.tagName.toLowerCase(), role: el.getAttribute('role'),
+        id: el.id || null, type: el.getAttribute('type'),
+        name: el.getAttribute('name') || null,
+        hasAccessibleName: Boolean((el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')
+          || el.labels?.length || el.innerText?.trim() || el.getAttribute('title'))),
+        ariaExpanded: el.getAttribute('aria-expanded'),
+        ariaInvalid: el.getAttribute('aria-invalid'),
+      }));
+    return {
+      status: 'OBSERVED',
+      controls,
+      states: {
+        loading: count('[aria-busy="true"],[data-loading="true"],.loading,.skeleton'),
+        empty: count('[data-empty-state],.empty-state,.state-empty'),
+        error: count('[role="alert"],[aria-invalid="true"],.error,.alert'),
+        validation: count(':invalid,[aria-invalid="true"]'),
+        liveRegions: count('[aria-live],[role="status"],[role="alert"]'),
+        expanded: count('[aria-expanded="true"]'),
+      },
+      syncOverlayVisible: visible(document.getElementById('syncOverlay'))
+        && !document.getElementById('syncOverlay').classList.contains('hidden'),
+    };
+  }, aba);
+}
+
+async function inspectReducedMotion(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const result = await page.evaluate(() => {
+    const elements = [...document.querySelectorAll('body *')].filter((el) => {
+      const cs = getComputedStyle(el);
+      return cs.animationName !== 'none' || cs.transitionDuration.split(',').some((v) => parseFloat(v) > 0);
+    });
+    return {
+      preference: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'not-reduce',
+      animatedElements: elements.length,
+      samples: elements.slice(0, 40).map((el) => {
+        const cs = getComputedStyle(el);
+        return { tag: el.tagName.toLowerCase(), id: el.id || null,
+          animationName: cs.animationName, animationDuration: cs.animationDuration,
+          transitionDuration: cs.transitionDuration };
+      }),
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  return result;
+}
 
 function requestAutenticado(page, aba) {
   const target = new URL(page.url());
@@ -51,6 +131,15 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const diagnosticos = {};
   const falhasOperacionais = [];
   const overflowResponsivo = [];
+  const cobertura = {};
+  const teclado = {};
+  let reducedMotion = null;
+  const manualChecks = [
+    { id: 'screenreader-nvda', status: 'MANUAL_REQUIRED', task: 'Percorrer as nove abas com NVDA + Firefox/Chrome; validar nome, função, estado, ordem e anúncios de atualização.' },
+    { id: 'screenreader-talkback', status: 'MANUAL_REQUIRED', task: 'Percorrer fluxos essenciais em Android com TalkBack; validar foco, rótulos, gestos e anúncios.' },
+    { id: 'screenreader-voiceover', status: 'MANUAL_REQUIRED', task: 'Validar fluxos essenciais com VoiceOver em ambiente Apple, se suportado.' },
+    { id: 'dynamic-status', status: 'MANUAL_REQUIRED', task: 'Validar anúncios de loading, vazio, erro, sincronização e validação com leitor de tela.' },
+  ];
   const registrarScan = (key, request, resultado, findings = []) => {
     if (findings.length) diagnosticos[key] = findings;
     toRuntimeRecord(request, resultado);
@@ -84,12 +173,11 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
 
   /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito),
      768px (tablet) e 1280px (desktop). */
-  for (const width of [320, 768, 1280]) {
+  for (const width of VIEWPORTS) {
     await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
     for (const aba of ABAS) {
       await app.openTab(page, aba);
-      await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await waitForTabStable(page, aba);
       const overflow = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
@@ -98,6 +186,17 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
           > document.documentElement.clientWidth + 1,
       }));
       if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
+      cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
+      if (aba === 'inicio' && width === 320) {
+        await page.keyboard.press('Tab');
+        const focus = await page.evaluate(() => {
+          const el = document.activeElement; const cs = el ? getComputedStyle(el) : null;
+          return { tag: el?.tagName || 'BODY', id: el?.id || null,
+            visible: Boolean(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)),
+            indicator: Boolean(cs && ((cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none')) };
+        });
+        teclado[`${aba}@${width}`] = focus;
+      }
       const request = requestAutenticado(page, `responsive-${width}-${aba}`);
       request.scenario = { id: `b7-responsive-${width}-${aba}` };
       const findings = [];
@@ -106,6 +205,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     }
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+  reducedMotion = await inspectReducedMotion(page);
 
 
 
@@ -149,8 +249,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await app.openTab(page, 'inicio');
   await page.locator('#btnOpenDrawer').click();
   await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-  await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await waitForTabStable(page, 'inicio');
   await scanState('drawer-open');
   await page.locator('[data-close-drawer]').click();
   await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
@@ -158,7 +257,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
   await app.openNewEntry(page, fixtures.bank.name);
   await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await waitForTabStable(page, 'inicio');
   await scanState('new-entry-modal-open');
 
   /* Diagnóstico do documento inteiro, excluindo o modal, para localizar
@@ -204,10 +303,10 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
-  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo });
+  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks });
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
-  const matrizResponsiva = JSON.stringify({ widths: [320, 768, 1280], scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo }, null, 2);
+  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
   await fs.mkdir(artifactDir, { recursive: true });
@@ -217,11 +316,13 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     fs.writeFile(path.join(artifactDir, 'axe-diagnostico-detalhado.json'), relatorioDiagnostico, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'matriz-responsiva.json'), matrizResponsiva, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizResponsiva, 'utf8'),
   ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
   await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
   await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
   await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
+  await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizResponsiva, contentType: 'application/json' });
   expect(overflowResponsivo, `overflow horizontal: ${JSON.stringify(overflowResponsivo)}`).toEqual([]);
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
