@@ -2058,7 +2058,9 @@ window.deletePocket = function(id) {
        removidos ou ocultos não recebem foco. */
     const returnFocus = window.__a11yModalReturnFocus;
     window.__a11yModalReturnFocus = null;
-    if (returnFocus && returnFocus.isConnected && !returnFocus.disabled
+    const authOverlay = document.getElementById('authOverlay');
+    const authenticatedUiVisible = !authOverlay || authOverlay.classList.contains('hidden');
+    if (authenticatedUiVisible && returnFocus && returnFocus.isConnected && !returnFocus.disabled
       && returnFocus.getClientRects().length > 0
       && !returnFocus.closest('[hidden], [aria-hidden="true"], [inert]')
       && getComputedStyle(returnFocus).visibility !== 'hidden') {
