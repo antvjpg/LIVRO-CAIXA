@@ -153,8 +153,8 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }) => {
     findings: [
       ...(!modal.entrou ? [{ type: 'focus_not_entered' }] : []),
       ...(!modal.raizContida ? [{ type: 'focus_escape_shift_tab' }] : []),
-      ...(modal.contencao || []).some((value) => !value) ? [{ type: 'focus_escape_tab' }] : [],
-      ...(modal.contencaoReversa || []).some((value) => !value) ? [{ type: 'focus_escape_shift_tab' }] : [],
+      ...((modal.contencao || []).some((value) => !value) ? [{ type: 'focus_escape_tab' }] : []),
+      ...((modal.contencaoReversa || []).some((value) => !value) ? [{ type: 'focus_escape_shift_tab' }] : []),
       ...(!modal.modalFechou ? [{ type: 'escape_did_not_close' }] : []),
       ...(!modal.focoRetornou ? [{ type: 'focus_not_restored' }] : []),
     ],
