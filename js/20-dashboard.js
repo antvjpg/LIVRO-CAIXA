@@ -1889,12 +1889,21 @@
 
   let isSaving;
 
+  let featureSettingsSavePending = false;
+
   function scheduleFeatureSettingsAutosave() {
-    if (isSaving) return;
     clearTimeout(featureSettingsAutosaveTimer);
+    if (isSaving) {
+      featureSettingsSavePending = true;
+      return;
+    }
     featureSettingsAutosaveTimer = setTimeout(async () => {
       isSaving = true;
       await saveFeatureSettings({ silent: true });
       isSaving = false;
+      if (featureSettingsSavePending) {
+        featureSettingsSavePending = false;
+        scheduleFeatureSettingsAutosave();
+      }
     }, 700);
   }
