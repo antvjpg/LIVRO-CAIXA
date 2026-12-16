@@ -57,7 +57,7 @@ async function inspectDomSemantics(page) {
     const visible = (el) => !!(el && (el.getClientRects().length || el.offsetWidth || el.offsetHeight));
     const nameOf = (el) => {
       const labelledBy = el.getAttribute('aria-labelledby');
-      const refs = labelledBy ? labelledBy.split(/\\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
+      const refs = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
       const labels = el.labels ? [...el.labels] : [];
       return (el.getAttribute('aria-label') || refs.map((x) => x.textContent).join(' ')
         || labels.map((x) => x.textContent).join(' ') || el.innerText || el.getAttribute('title') || '').trim();
