@@ -7,7 +7,7 @@ function escapeHtml(value) {
 }
 function n(value) { return Number.isInteger(value) && value >= 0 ? value : 0; }
 
-function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] } = {}) {
+function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [], coverage = {}, keyboard = {}, reducedMotion = null, manualChecks = [] } = {}) {
   const scans = Object.entries(summaries).sort(([a], [b]) => a.localeCompare(b));
   const all = Object.values(diagnostics).flatMap((items) => Array.isArray(items) ? items : []);
   const violations = all.filter((x) => x.result === 'violation');
@@ -48,6 +48,19 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] 
       + section(key, items.filter((x) => x.result === 'incomplete'), 'incomplete')
       + (!items.length ? '<p>Sem achados detalhados registrados.</p>' : '') + '</details>';
   }).join('');
+  const coverageRows = Object.entries(coverage).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => {
+    const states = item && item.states || {};
+    const controls = Array.isArray(item && item.controls) ? item.controls : [];
+    const stateText = Object.entries(states).map(([name, count]) => `${name}: ${n(count)}`).join(' · ');
+    return '<tr><td>' + escapeHtml(key) + '</td><td>' + escapeHtml(item.status || 'NOT_RECORDED') + '</td><td>'
+      + controls.length + '</td><td>' + escapeHtml(stateText || 'sem estado observável') + '</td></tr>';
+  }).join('');
+  const keyboardRows = Object.entries(keyboard).map(([key, item]) => '<li>' + escapeHtml(key)
+    + ' · ' + escapeHtml(item.tag || 'sem foco') + (item.id ? ' #' + escapeHtml(item.id) : '')
+    + ' · visível: ' + (item.visible ? 'sim' : 'não') + ' · indicador: ' + (item.indicator ? 'sim' : 'não') + '</li>').join('');
+  const manualRows = (Array.isArray(manualChecks) ? manualChecks : []).map((item) => '<li><strong>'
+    + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
+  const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
     '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
   const status = violations.length ? 'Foram encontradas violações.' : 'Nenhuma violação foi identificada nas regras executadas.';
@@ -66,6 +79,12 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] 
     + '<div class="metric"><strong>' + incomplete.length + '</strong>ocorrências inconclusivas</div>'
     + '<div class="metric"><strong>' + uniqueRules(incomplete) + '</strong>regras únicas inconclusivas</div></div>'
     + '<h2>Detalhamento por aba e estado</h2>' + (cards || '<p>Nenhuma varredura registrada.</p>')
+    + '<h2>Matriz de cobertura observada</h2>'
+    + '<p>Inventário não destrutivo dos controles e estados presentes no DOM. Estados não exibidos durante a coleta não são considerados testados.</p>'
+    + (coverageRows ? '<table><thead><tr><th>Aba/viewport</th><th>Coleta</th><th>Controles visíveis</th><th>Estados observados</th></tr></thead><tbody>' + coverageRows + '</tbody></table>' : '<p>Inventário não executado.</p>')
+    + '<h2>Teclado e foco</h2>' + (keyboardRows ? '<ul>' + keyboardRows + '</ul>' : '<p>Sem evidência de teclado registrada.</p>')
+    + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
+    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
     + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
 }
