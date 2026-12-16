@@ -103,7 +103,9 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + (coverageRows ? '<table><thead><tr><th>Aba/viewport</th><th>Coleta</th><th>Controles visíveis</th><th>Disclosures testados</th><th>Estados observados</th></tr></thead><tbody>' + coverageRows + '</tbody></table>' : '<p>Inventário não executado.</p>')
     + '<h2>Teclado e foco</h2>' + (keyboardRows ? '<ul>' + keyboardRows + '</ul>' : '<p>Sem evidência de teclado registrada.</p>')
     + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
-    + '<h2>Leitor de tela — auditoria semântica automatizada</h2>' + (srRows || '<p>Auditoria automatizada não executada.</p>')\n    + '<p class="note">A árvore AX do Chromium e a inspeção DOM não simulam fala nem substituem leitores de tela reais.</p>'\n    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
+    + '<h2>Leitor de tela — auditoria semântica automatizada</h2>' + (srRows || '<p>Auditoria automatizada não executada.</p>')
+    + '<p class="note">A árvore AX do Chromium e a inspeção DOM não simulam fala nem substituem leitores de tela reais.</p>'
+    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
     + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
 }
