@@ -455,7 +455,6 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (e) {}
   COLLECTIONS = ['banks', 'categories', 'entries', 'investments', 'pockets', 'yieldsLog', 'recurringBills', 'receivables', 'budgets', 'goals', 'cards', 'purchases', 'invoiceLaunches'];
   lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
-  realtimeUnsubscribers = [];
 
   window.moveInvestment = (id, direction) => moveDisplayItem('investments', id, direction);
   window.movePocket = (id, direction) => moveDisplayItem('pockets', id, direction);
