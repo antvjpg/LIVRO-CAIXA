@@ -314,7 +314,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks });
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
-  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
+  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
   await fs.mkdir(artifactDir, { recursive: true });
