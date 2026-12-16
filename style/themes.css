@@ -129,22 +129,23 @@
     --toggle-active-foreground:var(--accent-foreground);
     --toggle-active-border:var(--accent);
   }
+  /* Terracota claro: endpoint do gradiente escurecido para preservar contraste AA. */
   body:not(.dark-mode)[data-light-theme="4"] {
     --paper:#FBF6EF; --paper-2:#F2E8DC; --ink:#342C25; --ink-soft:#81766B; --color-green:#5F8A70; --color-green-subtle:#E0ECE2; --line:#E2D3C0; --color-gold:#C66F50; --gold-rgb:198,111,80; --color-gold-subtle:#F7E7E0; --color-red:#B3432B; --color-red-subtle:#F3E2DC;
-    --surface:#FFFDF8; --surface-raised:#FFFBF5; --surface-accent:#8F4F3C; --accent:#C66F50; --accent-rgb:198,111,80; --accent-to:#D88766; --accent-foreground:#FFFFFF; --accent-subtle:#F7E7E0; --header-from:#8F4F3C; --header-to:#BD7657; --header-foreground:#FFFFFF; --header-control-bg:rgba(74,37,27,.30); --action-border:#E1C8B5;
+    --surface:#FFFDF8; --surface-raised:#FFFBF5; --surface-accent:#8F4F3C; --accent:#C66F50; --accent-rgb:198,111,80; --accent-to:#D88766; --accent-foreground:#FFFFFF; --accent-subtle:#F7E7E0; --header-from:#8F4F3C; --header-to:#9F6349; --header-foreground:#FFFFFF; --header-control-bg:rgba(74,37,27,.30); --action-border:#E1C8B5;
   }
-  /* Branding Orange — modo claro */
+  /* Branding Orange — modo claro. Header-to ajustado para contraste AA (texto branco ≥4.5:1). */
   body:not(.dark-mode)[data-light-theme="5"] {
     --paper:#F9F9F9; --paper-2:#F0F0F0; --ink:#1A1A1A; --ink-soft:#646464;
     --color-green:#E85002; --color-green-subtle:#FFF0E8; --line:#E8E8E8; --color-gold:#F16001; --gold-rgb:241,96,1; --color-gold-subtle:#FFEDDF;
     --color-red:#C10801; --color-red-subtle:#FFE8E0;
     --surface:#FFFFFF; --surface-raised:#F4F4F4; --surface-accent:#E85002;
     --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#FFFFFF; --accent-subtle:#FFF0E8;
-    --header-from:#C10801; --header-to:#E85002; --header-foreground:#FFFFFF;
+    --header-from:#C10801; --header-to:#CA4602; --header-foreground:#FFFFFF;
     --header-control-bg:rgba(0,0,0,.28); --action-border:#FFD4B8;
     --on-solid:#FFFFFF; --shadow-color:rgba(232,80,2,.12); --hover-soft:rgba(232,80,2,.06);
   }
-  /* Forest / Grass — modo claro */
+  /* Forest / Grass — modo claro. Header-to ajustado para contraste AA (texto claro ≥4.5:1). */
   body:not(.dark-mode)[data-light-theme="3"] {
     --paper:#FAF9F6; --paper-2:#eeeee5; --ink:#31572C; --ink-soft:#3D7A5C;
     --line:color-mix(in srgb,#90A955 35%,#FAF9F6);
@@ -153,7 +154,7 @@
     --color-gold:#90A955; --gold-rgb:144,169,85; --color-gold-subtle:#f2f6c6; --color-red:#90A955; --color-red-subtle:#e8efe0;
     --accent:#40916C; --accent-rgb:64,145,108; --accent-to:#4EA77B; --accent-foreground:#FAF9F6; --accent-subtle:color-mix(in srgb,#ECF39E 55%,#FAF9F6);
     --on-solid:#FAF9F6; --action-border:color-mix(in srgb,var(--accent) 35%,var(--line));
-    --header-from:#31572C; --header-to:#40916C; --header-foreground:#FAF9F6; --header-control-bg:rgba(49,87,44,.32);
+    --header-from:#31572C; --header-to:#38805F; --header-foreground:#FAF9F6; --header-control-bg:rgba(49,87,44,.32);
   }
   /* Soft Sage / Deep Olive — modo claro (chrome neutro creme + oliva com
      croma de verdade no accent/header/verde: antes a oliva era S≈13% e o

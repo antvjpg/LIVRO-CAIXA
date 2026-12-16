@@ -5135,7 +5135,7 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
   padding:10px 12px;border:0;background:transparent;color:inherit;text-align:right;cursor:pointer;
 }
 #universalPeriodBar .period-bar-chevron{
-  transition:transform .2s ease;font-size:14px;opacity:.7;
+  transition:transform .2s ease;font-size:14px;opacity:1;
 }
 #universalPeriodBar:not(.is-collapsed) .period-bar-chevron{
   transform:rotate(180deg);
