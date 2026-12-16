@@ -40,7 +40,7 @@ function buildRequest(url, tags) {
 
 /* Executa o runtime e devolve resultado e registros de lifecycle.
    Nunca lança por falha de navegação ou limpeza: devolve `error`/`cleanup`. */
-async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null } = {}) {
+async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null, onDiagnostic = null } = {}) {
   const request = buildRequest(url, tags);
   const validacao = validateRequest(request);
   if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
@@ -73,7 +73,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     try { observed = new URL(finalUrl).origin; } catch { observed = null; }
     if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
 
-    result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS }));
+    result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic }));
   } catch (caught) {
     error = caught;
   }

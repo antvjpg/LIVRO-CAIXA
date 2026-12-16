@@ -81,7 +81,11 @@ async function main() {
     return args.help ? 0 : 1;
   }
 
-  const execucao = await runAxe({ url: args.url, tags: args.tags });
+  const execucao = await runAxe({
+    url: args.url,
+    tags: args.tags,
+    onDiagnostic: (findings) => process.stdout.write('[A11Y][COLOR_CONTRAST_DIAGNOSTIC] ' + JSON.stringify(findings) + '\n'),
+  });
   if (execucao.error && execucao.result === null) {
     process.stderr.write(`runtime A11Y falhou: ${execucao.error.message || String(execucao.error)}\n`);
   }
