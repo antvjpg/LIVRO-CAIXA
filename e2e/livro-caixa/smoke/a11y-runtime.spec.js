@@ -291,6 +291,8 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     };
   };
 
+  await app.openTab(page, 'inicio');
+  await waitForTabStable(page, 'inicio');
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
   for (const width of VIEWPORTS) {
     await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
