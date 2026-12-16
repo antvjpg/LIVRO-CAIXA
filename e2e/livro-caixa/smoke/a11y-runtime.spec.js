@@ -48,6 +48,15 @@ async function waitForTabStable(page, aba) {
 }
 
 /* Inventário sem mutação: identifica estados visíveis e controles por aba. */
+async function waitForTransitions(page, selector) {
+  await page.waitForFunction((sel) => {
+    const element = document.querySelector(sel);
+    if (!element || typeof element.getAnimations !== 'function') return true;
+    return !element.getAnimations().some((animation) =>
+      animation.constructor?.name === 'CSSTransition' && animation.playState === 'running');
+  }, selector, { polling: 'raf', timeout: 5_000 });
+}
+
 async function inspectUiCoverage(page, aba) {
   return page.evaluate((tab) => {
     const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
@@ -254,12 +263,14 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
 
     await page.locator('#btnOpenDrawer').click();
     await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+    await waitForTransitions(page, '#appDrawerOverlay');
     await scanState(`drawer-open@${width}`);
     await page.locator('[data-close-drawer]').click();
     await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
 
     await app.openNewEntry(page, fixtures.bank.name);
     await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+    await waitForTransitions(page, '#panelNovo');
     await waitForTabStable(page, 'inicio');
     await scanState(`new-entry-modal-open@${width}`);
     if (width !== 1280) {
