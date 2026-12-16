@@ -7,7 +7,7 @@ function escapeHtml(value) {
 }
 function n(value) { return Number.isInteger(value) && value >= 0 ? value : 0; }
 
-function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [], coverage = {}, keyboard = {}, reducedMotion = null, manualChecks = [] } = {}) {
+function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [], coverage = {}, keyboard = {}, reducedMotion = null, manualChecks = [], screenReader = {} } = {}) {
   const scans = Object.entries(summaries).sort(([a], [b]) => a.localeCompare(b));
   const all = Object.values(diagnostics).flatMap((items) => Array.isArray(items) ? items : []);
   const violations = all.filter((x) => x.result === 'violation');
@@ -66,6 +66,19 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const manualRows = (Array.isArray(manualChecks) ? manualChecks : []).map((item) => '<li><strong>'
     + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
   const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
+  const srTabs = screenReader && screenReader.tabs && typeof screenReader.tabs === 'object' ? screenReader.tabs : {};
+  const srRows = Object.entries(srTabs).sort(([a], [b]) => a.localeCompare(b)).map(([tab, audit]) => {
+    const ax = audit && audit.ax || {};
+    const dom = audit && audit.dom || {};
+    const findings = [...(Array.isArray(ax.findings) ? ax.findings : []), ...(Array.isArray(dom.findings) ? dom.findings : [])];
+    const incompleteItems = [...(Array.isArray(ax.incomplete) ? ax.incomplete : []), ...(Array.isArray(dom.incomplete) ? dom.incomplete : [])];
+    const detail = findings.map((item) => '<li><strong>' + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.message || item.role || 'Achado sem descrição') + '</li>').join('');
+    const pending = incompleteItems.map((item) => '<li>' + escapeHtml(item.id || 'verificação') + ' · ' + escapeHtml(item.message || 'Requer validação complementar') + '</li>').join('');
+    return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + ' · controles DOM: ' + n(dom.controlsInspected) + ' · violações: ' + findings.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
+      + (detail ? '<h5>Achados</h5><ul>' + detail + '</ul>' : '<p>Sem violações semânticas automatizadas registradas.</p>')
+      + (pending ? '<h5>Inconclusivos</h5><ul>' + pending + '</ul>' : '') + '</article>';
+  }).join('');
+
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
     '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
   const status = violations.length || overflow.length ? 'Foram encontrados achados de acessibilidade/responsividade.' : 'Nenhuma violação foi identificada nas regras executadas.';
@@ -90,7 +103,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + (coverageRows ? '<table><thead><tr><th>Aba/viewport</th><th>Coleta</th><th>Controles visíveis</th><th>Disclosures testados</th><th>Estados observados</th></tr></thead><tbody>' + coverageRows + '</tbody></table>' : '<p>Inventário não executado.</p>')
     + '<h2>Teclado e foco</h2>' + (keyboardRows ? '<ul>' + keyboardRows + '</ul>' : '<p>Sem evidência de teclado registrada.</p>')
     + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
-    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
+    + '<h2>Leitor de tela — auditoria semântica automatizada</h2>' + (srRows || '<p>Auditoria automatizada não executada.</p>')\n    + '<p class="note">A árvore AX do Chromium e a inspeção DOM não simulam fala nem substituem leitores de tela reais.</p>'\n    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
     + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
 }
