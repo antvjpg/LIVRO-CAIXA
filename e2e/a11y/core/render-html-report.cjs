@@ -51,9 +51,12 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const coverageRows = Object.entries(coverage).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => {
     const states = item && item.states || {};
     const controls = Array.isArray(item && item.controls) ? item.controls : [];
+    const interactions = Array.isArray(item && item.interactions) ? item.interactions : [];
+    const interactionText = interactions.map((entry) => `${entry.id || 'controle'}: ${entry.status}`).join(' · ');
     const stateText = Object.entries(states).map(([name, value]) => `${name}: ${typeof value === 'boolean' ? (value ? 'sim' : 'não') : n(value)}`).join(' · ');
     return '<tr><td>' + escapeHtml(key) + '</td><td>' + escapeHtml(item.status || 'NOT_RECORDED') + '</td><td>'
-      + controls.length + '</td><td>' + escapeHtml(stateText || 'sem estado observável') + '</td></tr>';
+      + controls.length + '</td><td>' + interactions.length + (interactionText ? ' · ' + escapeHtml(interactionText) : '')
+      + '</td><td>' + escapeHtml(stateText || 'sem estado observável') + '</td></tr>';
   }).join('');
   const keyboardRows = Object.entries(keyboard).map(([key, item]) => '<li>' + escapeHtml(key)
     + ' · ' + escapeHtml(item.tag || 'sem foco') + (item.id ? ' #' + escapeHtml(item.id) : '')
@@ -84,7 +87,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + '<h2>Detalhamento por aba e estado</h2>' + (cards || '<p>Nenhuma varredura registrada.</p>')
     + '<h2>Matriz de cobertura observada</h2>'
     + '<p>Inventário não destrutivo dos controles e estados presentes no DOM. Estados não exibidos durante a coleta não são considerados testados.</p>'
-    + (coverageRows ? '<table><thead><tr><th>Aba/viewport</th><th>Coleta</th><th>Controles visíveis</th><th>Estados observados</th></tr></thead><tbody>' + coverageRows + '</tbody></table>' : '<p>Inventário não executado.</p>')
+    + (coverageRows ? '<table><thead><tr><th>Aba/viewport</th><th>Coleta</th><th>Controles visíveis</th><th>Disclosures testados</th><th>Estados observados</th></tr></thead><tbody>' + coverageRows + '</tbody></table>' : '<p>Inventário não executado.</p>')
     + '<h2>Teclado e foco</h2>' + (keyboardRows ? '<ul>' + keyboardRows + '</ul>' : '<p>Sem evidência de teclado registrada.</p>')
     + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
     + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
