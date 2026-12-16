@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, contrastDiagnostic, axeContext, createAxeAdapter } = require('../adapters/axe-adapter.cjs');
+const { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, diagnosticFindings, contrastDiagnostic, axeContext, createAxeAdapter } = require('../adapters/axe-adapter.cjs');
 
 function raw({ violations = [], incomplete = [], inapplicable = [], passes = [] } = {}) {
   return { violations, incomplete, inapplicable, passes };
@@ -31,6 +31,31 @@ test('B7 contrast diagnostics expose selectors and numeric evidence, never node 
   assert.deepEqual(findings[0].nodes[0].target, ['#main .muted-label']);
   assert.deepEqual(findings[0].nodes[0].checks[0].data, { fgColor: '#777777', bgColor: '#ffffff', contrastRatio: 4.48, expectedContrastRatio: 4.5 });
   assert.equal(JSON.stringify(findings).includes('PRIVATE TEXT'), false);
+});
+
+test('B7 detailed diagnostics retain rule, selector and contrast evidence without node content', () => {
+  const findings = diagnosticFindings(raw({
+    violations: [{
+      id: 'color-contrast',
+      impact: 'serious',
+      help: 'Elements must have sufficient color contrast',
+      helpUrl: 'https://dequeuniversity.com/rules/axe/4.10/color-contrast',
+      tags: ['wcag2aa', 'wcag21aa'],
+      nodes: [{
+        target: ['#invest .muted-label'],
+        html: '<span>PRIVATE ACCOUNT CONTENT</span>',
+        any: [{ id: 'color-contrast', data: { fgColor: '#777777', bgColor: '#ffffff', contrastRatio: 4.48, expectedContrastRatio: 4.5, fontSize: '12px', fontWeight: '400' } }],
+      }],
+    }],
+  }));
+  assert.equal(findings[0].result, 'violation');
+  assert.equal(findings[0].id, 'color-contrast');
+  assert.deepEqual(findings[0].nodes[0].target, ['#invest .muted-label']);
+  assert.deepEqual(findings[0].nodes[0].checks[0].data, {
+    fgColor: '#777777', bgColor: '#ffffff', contrastRatio: 4.48,
+    expectedContrastRatio: 4.5, fontSize: '12px', fontWeight: '400',
+  });
+  assert.equal(JSON.stringify(findings).includes('PRIVATE ACCOUNT CONTENT'), false);
 });
 
 test('B7 absence of violations remains unknown, not approval', () => {
