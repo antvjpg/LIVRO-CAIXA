@@ -65,11 +65,11 @@ function axeContext(accessibilityScope = {}, target = {}) {
 
 function diagnosticFindings(raw) {
   const rules = [
-    ...(Array.isArray(raw && raw.violations) ? raw.violations.map((rule) => ({ ...rule, result: 'violation' })) : []),
-    ...(Array.isArray(raw && raw.passes) ? raw.passes.map((rule) => ({ ...rule, result: 'pass' })) : []),
-    ...(Array.isArray(raw && raw.incomplete) ? raw.incomplete.map((rule) => ({ ...rule, result: 'incomplete' })) : []),
+    ...(Array.isArray(raw && raw.violations) ? raw.violations.slice(0, 50).map((rule) => ({ ...rule, result: 'violation' })) : []),
+    ...(Array.isArray(raw && raw.incomplete) ? raw.incomplete.slice(0, 50).map((rule) => ({ ...rule, result: 'incomplete' })) : []),
+    ...(Array.isArray(raw && raw.passes) ? raw.passes.slice(0, 50).map((rule) => ({ ...rule, result: 'pass' })) : []),
   ];
-  return rules.filter((rule) => rule && typeof rule.id === 'string').slice(0, 50).map((rule) => ({
+  return rules.filter((rule) => rule && typeof rule.id === 'string').map((rule) => ({
     id: rule.id,
     result: rule.result,
     impact: typeof rule.impact === 'string' ? rule.impact : null,
