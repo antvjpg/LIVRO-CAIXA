@@ -1,52 +1,96 @@
 /* B7 (11/12/2026) — varredura A11Y autenticada das abas principais.
  *
  * Reutiliza a sessão QA criada pela UI pelo fluxo E2E existente (sem GitHub
- * Secrets; a conta é excluída no teardown) e o axe-core já declarado. A saída
- * é minimizada dentro do navegador: só id de regra, impacto e contagem saem
- * da página. Sem violações não é aprovação; o teste barra regressões
- * de qualquer impacto nas abas varridas. */
+ * Secrets; a conta é excluída no teardown). A coleta autenticada percorre
+ * Caller → Core → Adapter axe-core usando a Page emprestada pelo fixture.
+ * A saída é minimizada pelo adapter: somente regra, impacto e contagem saem
+ * da página. Sem violações não é aprovação; o estado permanece unknown.
+ */
 'use strict';
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../helpers/app');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
-
-const AXE_PATH = require.resolve('axe-core/axe.min.js');
+const { runAlpha02 } = require('../../a11y/caller.cjs');
+const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
+const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
+
+function requestAutenticado(page, aba) {
+  const target = new URL(page.url());
+  target.search = '';
+  target.hash = '';
+  const request = buildRequest(target.href, DEFAULT_TAGS);
+  request.requestId = `${request.requestId}-${aba}`;
+  request.scenario = { id: `b7-authenticated-${aba}` };
+  request.profile = {
+    mode: 'authenticated',
+    optIn: true,
+    sessionRef: `qa-session-${request.execution.runId}`,
+    sessionOwner: 'playwright-qa-fixture',
+    source: 'qa.ensureUiSession',
+    invalidSession: 'fail',
+  };
+  return request;
+}
 
 test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
   expect(sessao.status, `sessão QA: ${sessao.status}`).toBe('ok');
-  await page.addScriptTag({ path: AXE_PATH });
 
   const resumos = {};
+  const falhasOperacionais = [];
   for (const aba of ABAS) {
     await app.openTab(page, aba);
     /* switchTab marca body.tab-changing por ~240 ms durante a transição;
        esperar a transição terminar (e dois frames) substitui a espera fixa. */
     await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    /* Minimização dentro do navegador: nenhum HTML, texto de nó ou seletor
-       atravessa para o processo Node ou para o artefato. */
-    resumos[aba] = await page.evaluate(async () => {
-      const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-      const regras = (itens) => itens.map((v) => ({ id: String(v.id), impact: v.impact || null, count: (v.nodes || []).length }));
-      return {
-        violations: regras(r.violations),
-        incomplete: regras(r.incomplete),
-        inapplicable: (r.inapplicable || []).length,
-        passes: (r.passes || []).length,
-      };
-    });
+
+    const request = requestAutenticado(page, aba);
+    const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS }));
+
+    /* Verifica o schema B5 no mesmo caminho autenticado, antes de anexar
+       qualquer resumo. O registro é minimizado pelo runtime canônico. */
+    toRuntimeRecord(request, resultado);
+
+    if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
+      falhasOperacionais.push({
+        aba,
+        executionStatus: resultado.executionStatus || 'unknown',
+        operationError: resultado.operationError
+          ? { code: resultado.operationError.code || null, stage: resultado.operationError.stage || null }
+          : null,
+      });
+    }
+
+    const acessibilidade = resultado.accessibility;
+    resumos[aba] = acessibilidade ? {
+      executionStatus: resultado.executionStatus,
+      engine: acessibilidade.engine,
+      engineVersion: acessibilidade.engineVersion,
+      state: acessibilidade.state,
+      tags: acessibilidade.tags,
+      counts: acessibilidade.counts,
+      violations: acessibilidade.violations,
+      incomplete: acessibilidade.incomplete,
+    } : {
+      executionStatus: resultado.executionStatus,
+      state: 'unknown',
+      counts: { violations: 0, incomplete: 0 },
+      violations: [],
+      incomplete: [],
+    };
   }
 
   await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
 
+  expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const graves = Object.entries(resumos).flatMap(([aba, resumo]) => resumo.violations
     .map((v) => ({ aba, ...v })));
   expect(graves, `violações: ${JSON.stringify(graves)}`).toEqual([]);
