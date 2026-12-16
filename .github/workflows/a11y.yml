@@ -137,7 +137,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Runtime B7 autenticado — nove abas com conta QA efêmera
-        run: node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"
+        run: 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"'
 
   perf-runtime:
     name: Runtime PERF (CDP + Chromium)
