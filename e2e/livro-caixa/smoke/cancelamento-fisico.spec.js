@@ -10,6 +10,7 @@
 
 const { test, expect } = require('@playwright/test');
 const { runAxe } = require('../../a11y/runtime/axe-runner.cjs');
+const http = require('node:http');
 
 test('B7 (harness, não produto): fechar o contexto interrompe a operação em andamento', async ({ browser }) => {
   test.setTimeout(90_000);
@@ -131,4 +132,43 @@ test('B7 CAN-06 (harness): fechar sessão encerra todas as páginas ativas', asy
   await Promise.all(operacoes.map((operation) => expect(operation).rejects.toThrow()));
   expect(primeira.isClosed()).toBe(true);
   expect(segunda.isClosed()).toBe(true);
+});
+
+
+test('B7 CAN-07 (limite): fechar o cliente não desfaz efeito externo já aceito', async ({ browser }) => {
+  test.setTimeout(30_000);
+  let efeitosConfirmados = 0;
+  let sinalAceito;
+  let sinalConcluido;
+  const aceito = new Promise((resolve) => { sinalAceito = resolve; });
+  const concluido = new Promise((resolve) => { sinalConcluido = resolve; });
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'POST' || req.url !== '/efeito-controlado') {
+      res.writeHead(404).end();
+      return;
+    }
+    sinalAceito();
+    setTimeout(() => {
+      efeitosConfirmados += 1;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ committed: true }));
+      sinalConcluido();
+    }, 150);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`http://127.0.0.1:${address.port}/`);
+    const requisicao = page.evaluate(() => fetch('/efeito-controlado', { method: 'POST' })).catch(() => null);
+    await aceito;
+    await context.close();
+    await requisicao;
+    await concluido;
+    expect(efeitosConfirmados).toBe(1);
+  } finally {
+    await context.close().catch(() => {});
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
