@@ -71,6 +71,30 @@ jobs:
       - name: Helpers e relatórios (camada compartilhada)
         run: node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
 
+      - name: Resumo operacional A11Y
+        if: always()
+        env:
+          CURRENT_SHA: ${{ github.sha }}
+          CURRENT_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          {
+            echo "### C.O.D.E. A11Y — execução"
+            echo ""
+            echo "- MODE: FULL"
+            echo "- REASON: auditoria_completa_sem_cache"
+            echo "- CACHE: não utilizado"
+            echo "- CACHED SHA: (não aplicável)"
+            echo "- CURRENT SHA: ${CURRENT_SHA}"
+            echo "- REF: ${CURRENT_REF}"
+            echo "- EVENTO: ${EVENT_NAME}"
+            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
+            echo ""
+            echo "Esta etapa executa os testes de contrato A11Y/PERF e helpers. Não publica artefatos."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   runtime:
     name: Runtime A11Y (axe + Chromium)
     runs-on: ubuntu-24.04
@@ -116,6 +140,30 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Resumo de publicação A11Y runtime
+        if: always()
+        env:
+          CURRENT_SHA: ${{ github.sha }}
+          CURRENT_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          {
+            echo "### C.O.D.E. A11Y — evidências runtime"
+            echo ""
+            echo "- MODE: FULL"
+            echo "- REASON: auditoria_completa_sem_cache"
+            echo "- CACHE: não utilizado"
+            echo "- CACHED SHA: (não aplicável)"
+            echo "- CURRENT SHA: ${CURRENT_SHA}"
+            echo "- REF: ${CURRENT_REF}"
+            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
+            echo ""
+            echo "Publicado: JSON/Markdown do runtime axe, diagnósticos, summaries e manifests de minimização encontrados nos caminhos configurados."
+            echo "Retenção: 30 dias."
+            echo "Não configurado para publicação: arquivos brutos fora da lista explícita de caminhos do upload."
+          } >> "$GITHUB_STEP_SUMMARY"
+
 
   a11y-authenticated-runtime:
     name: Runtime A11Y autenticado (B7)
@@ -153,6 +201,30 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Resumo de publicação A11Y autenticado
+        if: always()
+        env:
+          CURRENT_SHA: ${{ github.sha }}
+          CURRENT_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          {
+            echo "### C.O.D.E. A11Y — auditoria autenticada"
+            echo ""
+            echo "- MODE: FULL"
+            echo "- REASON: auditoria_autenticada_sem_cache"
+            echo "- CACHE: não utilizado"
+            echo "- CACHED SHA: (não aplicável)"
+            echo "- CURRENT SHA: ${CURRENT_SHA}"
+            echo "- REF: ${CURRENT_REF}"
+            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
+            echo ""
+            echo "Publicado: conteúdo presente em e2e/.artifacts/a11y/authenticated/** e e2e/.artifacts/html/**."
+            echo "Retenção: 30 dias."
+            echo "A lista efetiva depende dos arquivos gerados e encontrados pelo upload."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   perf-runtime:
     name: Runtime PERF (CDP + Chromium)
     runs-on: ubuntu-24.04
@@ -186,3 +258,26 @@ jobs:
           path: e2e/.artifacts/performance/*.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Resumo de publicação PERF
+        if: always()
+        env:
+          CURRENT_SHA: ${{ github.sha }}
+          CURRENT_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          {
+            echo "### C.O.D.E. A11Y — evidências PERF"
+            echo ""
+            echo "- MODE: FULL"
+            echo "- REASON: medicao_perf_completa_sem_cache"
+            echo "- CACHE: não utilizado"
+            echo "- CACHED SHA: (não aplicável)"
+            echo "- CURRENT SHA: ${CURRENT_SHA}"
+            echo "- REF: ${CURRENT_REF}"
+            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
+            echo ""
+            echo "Publicado: arquivos JSON encontrados em e2e/.artifacts/performance/."
+            echo "Retenção: 30 dias."
+          } >> "$GITHUB_STEP_SUMMARY"
