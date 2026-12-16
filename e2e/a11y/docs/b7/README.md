@@ -118,3 +118,19 @@ Além do scan axe público, GitHub Actions e GitLab CI executam a suíte B7 aute
 - `a11y-contract` e `worker-tests`: SUCCESS.
 - Esta pipeline não executou `code-e2e`; portanto, não revalida as falhas de CRUD de orçamento/investimentos registradas na execução E2E anterior.
 - Limite: aprovação dos jobs confirma a execução técnica no SHA indicado, não constitui PASS contratual, revisão independente nem aceite humano.
+
+
+## Evidência atualizada — GitLab pipeline #58 (16/12/2026)
+
+- Branch: `feat/code-accessibility`.
+- SHA: `35c82105581b45167818873f70bfa9116fa4a5bf`.
+- Pipeline #58: `3207571284` — SUCCESS; os cinco jobs terminaram SUCCESS.
+- `a11y-runtime` (`19036734528`): `executionStatus: completed`, `accessibilityState: unknown`, 0 violações, 1 item `incomplete`, `operationError: null`. O item incompleto exige inspeção; zero violações não equivale a PASS.
+- `a11y-authenticated-runtime` (`19036734529`): executou o spec multiaba (9 abas), teclado/foco (Tab/Shift+Tab, modal/Esc e reduced motion) e interrupção física CAN-02. Playwright: **6 passed** (inclui setup), 0 falhas; execução de testes 30,9 s.
+- CAN-02: verificado em CI no SHA acima. CAN-01 e CAN-03–CAN-07 continuam `NOT VERIFIED`.
+- O teste de modal registra `focoRetornou`, mas não faz asserção de retorno ao gatilho. O achado F-01 permanece aberto; a correção depende da coordenação com a branch de redesign.
+- Limites restantes: estados internos de cada aba e demais páginas não cobertos sistematicamente; leitor de tela, contraste manual e matriz responsiva não comprovados; revisão independente e aceite humano não realizados.
+
+**Parecer B7:** runtime real e gates automatizados executados no SHA candidato; B7 continua **PARCIAL / ABERTA**. Não há PASS contratual nem declaração de conformidade WCAG global.
+
+Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284), [job runtime autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734529), [job runtime público](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734528).

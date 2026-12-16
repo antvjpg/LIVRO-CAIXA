@@ -139,3 +139,21 @@ Complemento estrito P05 (13/12/2026): a validação do lifecycle PERF passou a e
 - PERF lifecycle: o snapshot externo de `assertLifecycle` também é congelado.
 - GitHub Actions e GitLab CI passam a executar o runtime A11Y automaticamente quando os arquivos do contrato mudam e adicionam runtime PERF CDP em Chromium (coleta normal e reduced-motion). A verificação da allowlist A11Y no GitLab deixa de ser ignorável.
 - Nenhum lifecycle foi integrado ao Core PERF: a decisão humana de manter o módulo isolado permanece preservada. Nenhum PASS global é declarado.
+
+
+## Retificação de execução integrada — GitLab pipeline #58 (16/12/2026)
+
+- Branch `feat/code-accessibility`; SHA `35c82105581b45167818873f70bfa9116fa4a5bf`.
+- Pipeline #58 (`3207571284`) **SUCCESS**; jobs `a11y-contract`, `a11y-runtime`, `a11y-authenticated-runtime`, `perf-runtime` e `worker-tests` todos SUCCESS.
+- Contratos no job `a11y-contract`: A11Y **327/327**, PERF **124/124**, helpers/relatórios **95/95**, sintaxe OK.
+- Runtime A11Y público: `executionStatus: completed`, `accessibilityState: unknown`, 0 violações, 1 `incomplete`, sem `operationError`. O estado `unknown` e o item incompleto são preservados; não declarar aprovação.
+- Runtime A11Y autenticado: 9 abas axe + três testes de teclado/foco/reduced-motion + CAN-02; **6 passed** incluindo setup. F-01 retorno de foco permanece não corrigido, pois o spec registra, mas não asserta, o retorno.
+- Runtime PERF normal: `completed`; boot.response 9,7 ms, DOMContentLoaded 657,6 ms, load 221,4 ms, appReady 22,1 ms, renderAdvancedDashboard 57,7 ms; 5 frames perdidos (máximo 2 por intervalo); TTFB 9,7 ms, FCP 624 ms, LCP 1.908 ms, CLS 0,693, INP indisponível. O runner registrou 0 cliques reais via CDP Input e 10 trocas de aba programáticas.
+- Runtime PERF reduced-motion: `completed`, emulação `reduce` registrada; 5 frames perdidos; também sem cliques reais via Input (10 trocas programáticas).
+- Os resultados PERF são medições descritivas, não PASS. CLS 0,693 requer investigação de layout shift; INP permanece indisponível nesta campanha por falta de interação real confiável. Não inventar thresholds ou limites de aprovação.
+
+### Parecer integrado vigente
+
+**Integração técnica A11Y × PERF: EXECUTADA EM CI, COM RESSALVAS.** Contratos separados, invariantes cruzadas, jobs de runtime e artifacts estão conectados no GitLab. O lifecycle PERF permanece isolado do Core por decisão humana anterior; não é defeito a corrigir nesta rodada. A integração não declara qualidade de performance, conformidade WCAG global nem PASS contratual. Revisão independente e aceite humano continuam necessários.
+
+Fontes: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284), [job PERF](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734530), [job A11Y público](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734528), [job A11Y autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036734529).

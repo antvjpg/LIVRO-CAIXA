@@ -20,3 +20,11 @@
 ## Limites
 
 - Cobertura restrita às abas principais e às interações descritas; estados internos, leitor de tela e matriz responsiva permanecem pendentes.
+
+
+## Revalidação em CI — pipeline #58 (16/12/2026)
+
+- SHA `35c82105581b45167818873f70bfa9116fa4a5bf`, GitLab pipeline #58, job autenticado `19036734529`.
+- `teclado-foco.spec.js`: os três testes foram executados e aprovados — foco visível/ordem Tab e Shift+Tab; modal recebe foco e fecha com Esc; teclado sob `prefers-reduced-motion: reduce`.
+- A execução registra `focoRetornou`, mas o teste ainda não exige `true`; portanto, não considerar F-01 corrigido nem validado.
+- F-01 permanece aberto e coordenado com a branch `feat/app-layout-redesign`; nenhuma alteração de produção foi feita nesta rodada.

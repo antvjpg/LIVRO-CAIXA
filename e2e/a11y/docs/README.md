@@ -36,3 +36,16 @@ Esta seção prevalece sobre os snapshots históricos acima até nova reconcilia
 - GitLab está sem Merge Requests e Issues habilitados; workflows GitHub `retention.yml` e `model-failed-alert.yml` não foram portados. Não declarar equivalência operacional integral.
 
 Nenhum PASS global A11Y/PERF é declarado. Esta atualização é documental; não altera código funcional nem reclassifica evidência histórica.
+
+
+## Retificação vigente — execução A11Y + PERF no GitLab (16/12/2026)
+
+- Branch `feat/code-accessibility`, SHA `35c82105581b45167818873f70bfa9116fa4a5bf`.
+- Pipeline #58 (`3207571284`) SUCCESS: `a11y-contract`, `a11y-runtime`, `a11y-authenticated-runtime`, `perf-runtime` e `worker-tests`.
+- Contratos: A11Y 327/327, PERF 124/124, helpers/relatórios 95/95; sintaxe OK.
+- Runtime público: completed, 0 violações, 1 incomplete, estado accessibility unknown.
+- Runtime autenticado: 9 abas, teclado/foco, reduced motion e CAN-02; 6 passed incluindo setup. B7 continua PARCIAL por cobertura de estados internos, CAN-01/CAN-03–07, F-01, revisão independente e aceite humano pendentes.
+- Runtime PERF: movimento normal e reduced-motion concluídos. Achados medidos: CLS 0,693; INP indisponível sem interação real confiável; 5 frames perdidos em cada execução. São métricas/achados, não aprovação.
+- A integração técnica A11Y × PERF está executada em CI no GitLab, com ressalvas. A falha anterior do GitHub A11Y permanece fora desta rodada, conforme escopo definido.
+
+Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571284).
