@@ -60,6 +60,7 @@ test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, test
       const view = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
       return !document.body.classList.contains('tab-changing') && !!view && view.classList.contains('active');
     }, aba, { polling: 'raf', timeout: 10_000 });
+    await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press('Tab');
     const primeiro = await lerFoco(page);
     await page.keyboard.press('Shift+Tab');
