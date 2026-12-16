@@ -132,19 +132,21 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
 
   /* O job usa --workers=1: esta etapa consolida as evidências B7 no HTML final. */
   const dir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
-  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw, modalRaw, reducedKeyboardRaw] = await Promise.all([
+  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw, modalRaw, reducedKeyboardRaw, screenReaderRaw] = await Promise.all([
     fs.readFile(path.join(dir, 'axe-autenticado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'axe-diagnostico-detalhado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'matriz-responsiva.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-keyboard.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-modal-keyboard.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-reduced-motion-keyboard.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'screen-reader-audit.json'), 'utf8').catch(() => JSON.stringify({ tabs: {} })),
   ]);
   const diagnostics = JSON.parse(diagnosticRaw);
   const matrix = JSON.parse(matrixRaw);
   const keyboard = JSON.parse(keyboardRaw);
   const modal = JSON.parse(modalRaw);
   const reducedKeyboard = JSON.parse(reducedKeyboardRaw);
+  const screenReader = JSON.parse(screenReaderRaw);
   const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, {
     tag: item.tab?.tag || 'BODY', id: item.tab?.id || null,
     visible: item.tab?.visivel === true, indicator: item.tab?.indicador === true,
@@ -176,6 +178,7 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
     overflow: matrix.overflow || [], coverage: matrix.coverage || {},
     keyboard: keyboardSummary, reducedMotion: matrix.reducedMotion || null,
     manualChecks: matrix.manualChecks || [],
+    screenReader,
   });
   await fs.writeFile(path.join(dir, 'relatorio-a11y.html'), html, 'utf8');
   await testInfo.attach('relatorio-a11y-consolidado.html', { body: html, contentType: 'text/html' });
