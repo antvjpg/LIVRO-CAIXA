@@ -12,7 +12,7 @@ const { test, expect } = require('@playwright/test');
 const { runAxe } = require('../../a11y/runtime/axe-runner.cjs');
 const http = require('node:http');
 
-test('B7 (harness, não produto): fechar o contexto interrompe a operação em andamento', async ({ browser }) => {
+test('B7 CAN-02 (harness): fechar o contexto interrompe a operação em andamento', async ({ browser }) => {
   test.setTimeout(90_000);
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -66,14 +66,17 @@ test('B7 CAN-03 (harness): fechar o contexto impede continuação assíncrona', 
   let chamadasPosteriores = 0;
   await page.exposeFunction('registrarEfeitoPosterior', () => { chamadasPosteriores += 1; });
   await page.goto('about:blank');
-  const operacao = page.evaluate(() => new Promise((resolve) => {
+  await page.evaluate(() => {
     window.__b7Started = true;
-    setTimeout(async () => {
-      await window.registrarEfeitoPosterior();
-      resolve('concluiu');
-    }, 1_000);
-  }));
+    window.__b7Operation = new Promise((resolve) => {
+      setTimeout(async () => {
+        await window.registrarEfeitoPosterior();
+        resolve('concluiu');
+      }, 1_000);
+    });
+  });
   await page.waitForFunction(() => window.__b7Started === true);
+  const operacao = page.evaluate(() => window.__b7Operation);
   await context.close();
   await expect(operacao).rejects.toThrow();
   await new Promise((resolve) => setTimeout(resolve, 150));
@@ -101,7 +104,12 @@ test('B7 CAN-05 (harness): nova tentativa usa contexto limpo após interrupção
   const origin = process.env.CODE_BASE_URL || `http://127.0.0.1:${process.env.CODE_PORT || 8000}`;
   await paginaAnterior.goto(origin);
   await paginaAnterior.evaluate(() => { localStorage.setItem('b7-cancel-marker', 'stale'); });
-  const operacao = paginaAnterior.evaluate(() => new Promise((resolve) => setTimeout(resolve, 5_000)));
+  await paginaAnterior.evaluate(() => {
+    window.__b7Started = true;
+    window.__b7Operation = new Promise((resolve) => setTimeout(resolve, 5_000));
+  });
+  await paginaAnterior.waitForFunction(() => window.__b7Started === true);
+  const operacao = paginaAnterior.evaluate(() => window.__b7Operation);
   await contextoAnterior.close();
   await expect(operacao).rejects.toThrow();
 
@@ -120,14 +128,18 @@ test('B7 CAN-06 (harness): fechar sessão encerra todas as páginas ativas', asy
   const primeira = await context.newPage();
   const segunda = await context.newPage();
   await Promise.all([primeira.goto('about:blank'), segunda.goto('about:blank')]);
-  const operacoes = [
-    primeira.evaluate(() => new Promise((resolve) => { window.__b7Started = true; setTimeout(resolve, 5_000); })),
-    segunda.evaluate(() => new Promise((resolve) => { window.__b7Started = true; setTimeout(resolve, 5_000); })),
-  ];
+  await Promise.all([
+    primeira.evaluate(() => { window.__b7Started = true; window.__b7Operation = new Promise((resolve) => setTimeout(resolve, 5_000)); }),
+    segunda.evaluate(() => { window.__b7Started = true; window.__b7Operation = new Promise((resolve) => setTimeout(resolve, 5_000)); }),
+  ]);
   await Promise.all([
     primeira.waitForFunction(() => window.__b7Started === true),
     segunda.waitForFunction(() => window.__b7Started === true),
   ]);
+  const operacoes = [
+    primeira.evaluate(() => window.__b7Operation),
+    segunda.evaluate(() => window.__b7Operation),
+  ];
   await context.close();
   await Promise.all(operacoes.map((operation) => expect(operation).rejects.toThrow()));
   expect(primeira.isClosed()).toBe(true);

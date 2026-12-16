@@ -122,6 +122,17 @@ a11y-authenticated-runtime:
     - npm ci
     - npx playwright install --with-deps chromium
     - 'node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7"'
+  artifacts:
+    when: always
+    expire_in: 30 days
+    reports:
+      junit: e2e/.artifacts/raw/junit.xml
+    paths:
+      - e2e/.artifacts/raw/results.json
+      - e2e/.artifacts/raw/junit.xml
+      - e2e/.artifacts/test-results/**/*
+      - e2e/.artifacts/html/**/*
+      - e2e/.artifacts/axe-reports/**/*
 
 # ---------------- C.O.D.E. PERF (runtime CDP + Chromium) ----------------
 perf-runtime:

@@ -33,6 +33,8 @@ module.exports = defineConfig({
   reporter: [
     ['list'],
     ['json', { outputFile: 'e2e/.artifacts/raw/results.json' }],
+    ['junit', { outputFile: 'e2e/.artifacts/raw/junit.xml', includeProjectInTestName: true }],
+    ['html', { outputFolder: 'e2e/.artifacts/html', open: 'never' }],
   ],
   use: {
     baseURL,

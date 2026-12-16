@@ -140,6 +140,37 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   await expect(page.locator('#panelNovo')).toHaveClass(/open/);
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await scanState('new-entry-modal-open');
+
+  /* Diagnóstico adicional seguro para o relatório: somente seletores CSS,
+     IDs das verificações e valores numéricos de contraste; sem HTML/texto. */
+  const diagnosticoContraste = await page.evaluate(async () => {
+    const modal = document.querySelector('#panelNovo');
+    const resultado = await window.axe.run(modal, { runOnly: { type: 'rule', values: ['color-contrast'] } });
+    return {
+      state: 'new-entry-modal-open',
+      rule: 'color-contrast',
+      violations: resultado.violations.map((rule) => ({
+        id: rule.id,
+        impact: rule.impact,
+        nodes: rule.nodes.map((node) => ({
+          target: node.target,
+          checks: [...node.any, ...node.all, ...node.none].map((check) => ({
+            id: check.id,
+            data: check.data && {
+              fgColor: check.data.fgColor ?? null,
+              bgColor: check.data.bgColor ?? null,
+              contrastRatio: check.data.contrastRatio ?? null,
+              expectedContrastRatio: check.data.expectedContrastRatio ?? null,
+            },
+          })),
+        })),
+      })),
+    };
+  });
+  await testInfo.attach('diagnostico-contraste-modal.json', {
+    body: JSON.stringify(diagnosticoContraste, null, 2),
+    contentType: 'application/json',
+  });
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
