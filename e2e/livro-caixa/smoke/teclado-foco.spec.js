@@ -121,7 +121,7 @@ test('B7: modal contém foco, fecha com Esc e restaura o gatilho', async ({ page
   await publicarEvidencia(testInfo, 'a11y-modal-keyboard.json', { entrou, raizContida, contencao, contencaoReversa, modalFechou, focoRetornou, status: 'OBSERVED_NOT_CERTIFIED', note: 'Achados de foco e Escape não reprovam a execução.' });
 });
 
-test('B7: teclado funciona com movimento reduzido', async ({ page }) => {
+test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await sessaoPronta(page);
