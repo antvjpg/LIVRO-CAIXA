@@ -63,6 +63,30 @@ function axeContext(accessibilityScope = {}, target = {}) {
   return Object.freeze({ include: Object.freeze(include), exclude: Object.freeze(exclude) });
 }
 
+function diagnosticFindings(raw) {
+  const rules = [
+    ...(Array.isArray(raw && raw.violations) ? raw.violations.map((rule) => ({ ...rule, result: 'violation' })) : []),
+    ...(Array.isArray(raw && raw.incomplete) ? raw.incomplete.map((rule) => ({ ...rule, result: 'incomplete' })) : []),
+  ];
+  return rules.filter((rule) => rule && typeof rule.id === 'string').slice(0, 50).map((rule) => ({
+    id: rule.id,
+    result: rule.result,
+    impact: typeof rule.impact === 'string' ? rule.impact : null,
+    help: typeof rule.help === 'string' ? rule.help.slice(0, 240) : null,
+    helpUrl: typeof rule.helpUrl === 'string' ? rule.helpUrl.slice(0, 500) : null,
+    tags: Array.isArray(rule.tags) ? rule.tags.filter((tag) => typeof tag === 'string').slice(0, 20) : [],
+    nodes: (Array.isArray(rule.nodes) ? rule.nodes : []).slice(0, 100).map((node) => ({
+      target: (Array.isArray(node && node.target) ? node.target : []).filter((v) => typeof v === 'string').map((v) => v.slice(0, 256)),
+      checks: [...(node && Array.isArray(node.any) ? node.any : []), ...(node && Array.isArray(node.all) ? node.all : []), ...(node && Array.isArray(node.none) ? node.none : [])].slice(0, 30).map((check) => ({
+        id: typeof check.id === 'string' ? check.id : null,
+        data: check.data && typeof check.data === 'object' && rule.id === 'color-contrast'
+          ? { fgColor: check.data.fgColor ?? null, bgColor: check.data.bgColor ?? null, contrastRatio: check.data.contrastRatio ?? null, expectedContrastRatio: check.data.expectedContrastRatio ?? null, fontSize: check.data.fontSize ?? null, fontWeight: check.data.fontWeight ?? null }
+          : null,
+      })),
+    })),
+  }));
+}
+
 function contrastDiagnostic(raw) {
   const rules = [...(Array.isArray(raw && raw.incomplete) ? raw.incomplete : []),
     ...(Array.isArray(raw && raw.violations) ? raw.violations : [])].filter((rule) => rule && rule.id === 'color-contrast');
@@ -108,7 +132,7 @@ function createAxeAdapter({ page, tags = DEFAULT_TAGS, onDiagnostic = null } = {
         { runOnly: scopeTags, ctx: contexto }
       );
       if (typeof onDiagnostic === 'function') {
-        try { const findings = contrastDiagnostic(raw); if (findings.length) onDiagnostic(findings); }
+        try { const findings = diagnosticFindings(raw); if (findings.length) onDiagnostic(findings); }
         catch { /* diagnóstico auxiliar nunca interrompe a coleta A11Y */ }
       }
       return { accessibility: toAccessibility(raw, scopeTags), provenance: { source: 'axe-core' } };
@@ -116,4 +140,4 @@ function createAxeAdapter({ page, tags = DEFAULT_TAGS, onDiagnostic = null } = {
   };
 }
 
-module.exports = { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, contrastDiagnostic, axeContext, createAxeAdapter };
+module.exports = { DEFAULT_TAGS, ENGINE_VERSION, countByRule, toAccessibility, diagnosticFindings, contrastDiagnostic, axeContext, createAxeAdapter };
