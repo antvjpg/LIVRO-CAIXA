@@ -70,3 +70,13 @@ Os cenários acima exercitam fechamento físico de BrowserContext/Page no harnes
 - Limite: a alteração não integra o modelo `lifecycle.cjs` ao Core, não implementa compensação de efeitos externos e não transforma ausência de violações em PASS.
 
 - Cobertura unitária ampliada: há cenários para abort durante launch (o recurso é fechado assim que launch resolve), navegação e coleta axe. O cenário de coleta confirma que o Core retorna falha operacional quando o evaluate é interrompido, enquanto o runner preserva `AbortError` e registra cleanup liberado.
+
+
+## Deadline global do runtime — implementação 16/12/2026
+
+- `runAxe()` valida `timeoutMs` como inteiro positivo e inicia um deadline que cobre launch, criação de BrowserContext/Page, navegação e coleta axe.
+- Ao vencer o prazo, o runner aborta o sinal interno e fecha o Browser para interromper operações pendentes; a liberação de ownership/cleanup só é registrada após o fechamento confirmado.
+- O timeout é diferenciado de cancelamento solicitado: `TimeoutError` com código `A11Y_RUNTIME_TIMEOUT`; cancelamento externo continua `AbortError`.
+- Limite da API: Playwright não oferece cancelamento nativo de `browserType.launch()`. Se launch não retornar, não há Browser para fechar e a Promise pode continuar pendente; se retornar após o deadline, o recurso é fechado antes de prosseguir.
+- A limpeza física em si não tem deadline independente nesta implementação; falha/recusa de fechamento não é convertida em liberação.
+- Foi acrescentado teste unitário que mantém navegação pendente até o fechamento do Browser e exige TimeoutError + ownership/cleanup liberados. **Não executado nesta rodada**; workflow posterior deve confirmar o comportamento.
