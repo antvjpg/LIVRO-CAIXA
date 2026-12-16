@@ -48,17 +48,35 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     || typeof signal.removeEventListener !== 'function')) {
     throw new TypeError('signal deve ser um AbortSignal válido');
   }
+  if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new TypeError('timeoutMs deve ser inteiro positivo');
   const engine = browserType || require('@playwright/test').chromium;
+  const callerSignal = signal;
+  const abortController = new AbortController();
+  const forwardAbort = () => abortController.abort(callerSignal && callerSignal.reason);
+  if (callerSignal) callerSignal.addEventListener('abort', forwardAbort, { once: true });
+  if (callerSignal && callerSignal.aborted) forwardAbort();
+  signal = abortController.signal;
   const abortError = (cause = null) => {
-    const error = new Error('runtime A11Y cancelado');
-    error.name = 'AbortError';
+    const timedOut = signal && signal.reason && signal.reason.name === 'TimeoutError';
+    const error = new Error(timedOut ? `runtime A11Y excedeu ${timeoutMs}ms` : 'runtime A11Y cancelado');
+    error.name = timedOut ? 'TimeoutError' : 'AbortError';
     if (signal && signal.reason !== undefined) error.reason = signal.reason;
+    if (timedOut) error.code = 'A11Y_RUNTIME_TIMEOUT';
     if (cause) error.cause = cause;
     return error;
   };
   if (signal && signal.aborted) {
+    if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
     return Object.freeze({ request, result: null, error: abortError(), ownership: null, cleanup: null });
   }
+  /* Deadline cobre launch, criação de contexto/página, navegação e coleta.
+     Playwright não cancela launch() nativamente: se ele estiver pendente, o
+     recurso será fechado assim que launch devolver o Browser. */
+  const timeoutHandle = setTimeout(() => {
+    const reason = new Error('runtime deadline exceeded');
+    reason.name = 'TimeoutError';
+    abortController.abort(reason);
+  }, timeoutMs);
 
   const resource = 'browser:a11y-runtime';
   let ownership = null;
@@ -122,6 +140,8 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
       : caught;
   } finally {
     if (signal) signal.removeEventListener('abort', onAbort);
+    clearTimeout(timeoutHandle);
+    if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
   }
 
   /* Sem Browser criado (falha de launch) não há recurso a liberar: nenhum
