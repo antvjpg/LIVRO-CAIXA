@@ -150,6 +150,7 @@ jobs:
           path: |
             e2e/.artifacts/test-results/**/axe-autenticado.json
             e2e/.artifacts/test-results/**/axe-diagnostico-detalhado.json
+            e2e/.artifacts/test-results/**/relatorio-a11y.html
             e2e/.artifacts/test-results/**/matriz-responsiva.json
             e2e/.artifacts/html/**
           if-no-files-found: warn
