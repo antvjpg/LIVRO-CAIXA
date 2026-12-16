@@ -20,7 +20,7 @@
 
   let lastSynced;
 
-  let realtimeUnsubscribers;
+  let realtimeUnsubscribers = [];
 
 
   /* Firestore rejeita undefined ("Unsupported field value") e rejeita o
