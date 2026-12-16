@@ -77,8 +77,12 @@ test('B7 CAN-03 (harness): fechar o contexto impede continuação assíncrona', 
   });
   await page.waitForFunction(() => window.__b7Started === true);
   const operacao = page.evaluate(() => window.__b7Operation);
+  const desfecho = operacao.then(
+    () => ({ status: 'resolved' }),
+    (error) => ({ status: 'rejected', name: error?.name || 'Error' }),
+  );
   await context.close();
-  await expect(operacao).rejects.toThrow();
+  expect((await desfecho).status).toBe('rejected');
   await new Promise((resolve) => setTimeout(resolve, 150));
   expect(chamadasPosteriores).toBe(0);
 });
@@ -110,8 +114,12 @@ test('B7 CAN-05 (harness): nova tentativa usa contexto limpo após interrupção
   });
   await paginaAnterior.waitForFunction(() => window.__b7Started === true);
   const operacao = paginaAnterior.evaluate(() => window.__b7Operation);
+  const desfecho = operacao.then(
+    () => ({ status: 'resolved' }),
+    (error) => ({ status: 'rejected', name: error?.name || 'Error' }),
+  );
   await contextoAnterior.close();
-  await expect(operacao).rejects.toThrow();
+  expect((await desfecho).status).toBe('rejected');
 
   const novoContexto = await browser.newContext();
   try {
@@ -139,9 +147,13 @@ test('B7 CAN-06 (harness): fechar sessão encerra todas as páginas ativas', asy
   const operacoes = [
     primeira.evaluate(() => window.__b7Operation),
     segunda.evaluate(() => window.__b7Operation),
-  ];
+  ].map((operation) => operation.then(
+    () => ({ status: 'resolved' }),
+    (error) => ({ status: 'rejected', name: error?.name || 'Error' }),
+  ));
   await context.close();
-  await Promise.all(operacoes.map((operation) => expect(operation).rejects.toThrow()));
+  const desfechos = await Promise.all(operacoes);
+  expect(desfechos.map((item) => item.status)).toEqual(['rejected', 'rejected']);
   expect(primeira.isClosed()).toBe(true);
   expect(segunda.isClosed()).toBe(true);
 });

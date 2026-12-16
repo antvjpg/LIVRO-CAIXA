@@ -97,14 +97,19 @@ const html = '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name
 /* JUnit nativo: resultados visíveis na aba Tests da pipeline. */
 const xmlEsc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&apos;'}[c]));
 const cases = [];
+const mkdirp = 'e2e/.artifacts/pipeline-report';
+fs.mkdirSync(mkdirp, { recursive: true });
+const rowStatus = (row, fallback) => {
+  const explicit = [...row].reverse().map((v) => String(v ?? '').trim().toUpperCase())
+    .find((v) => ['PASS', 'FAIL', 'NÃO EXECUTADO', 'SKIPPED'].includes(v));
+  return explicit === 'SKIPPED' ? 'NÃO EXECUTADO' : explicit || fallback;
+};
 for (const s of sections) {
   if (s.rows.length) {
     for (const row of s.rows) {
       const label = String(row[0] ?? s.title);
       const detail = row.slice(1).join(' · ');
-      const status = /FAIL|failed|timedOut|interrupted/i.test(detail) ? 'FAIL' :
-        /NÃO EXECUTADO|unknown|not run|ausente|não informado/i.test(detail) ? 'NÃO EXECUTADO' : s.status;
-      cases.push({ name: s.title + ' — ' + label, status, detail });
+      cases.push({ name: s.title + ' — ' + label, status: rowStatus(row, s.status), detail });
     }
   } else cases.push({ name: s.title, status: s.status, detail: s.detail });
 }
@@ -118,7 +123,7 @@ const junit = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
       c.status === 'NÃO EXECUTADO' ? '<skipped message="' + xmlEsc(c.detail || 'Sem evidência') + '"/>' : '') +
     '</testcase>').join('') +
   '</testsuite></testsuites>';
-fs.writeFileSync('e2e/.artifacts/pipeline-report/junit.xml', junit);
+fs.writeFileSync(path.join(mkdirp, 'junit.xml'), junit);
 console.log('========== RESUMO A11Y + B7 + PERF ==========');
 console.log('RESULTADO GERAL: ' + overall);
 for (const s of sections) {
@@ -128,7 +133,6 @@ for (const s of sections) {
 console.log('JUnit: ' + cases.length + ' casos · ' + failures.length + ' falhas · ' + skipped.length + ' não executados');
 console.log('=============================================');
 
-fs.mkdirSync('e2e/.artifacts/pipeline-report', { recursive: true });
 fs.writeFileSync('e2e/.artifacts/pipeline-report/index.html', html);
 fs.writeFileSync('e2e/.artifacts/pipeline-report/summary.json', JSON.stringify({ overall, sections }, null, 2));
 console.log('Relatório consolidado gerado: e2e/.artifacts/pipeline-report/index.html');
