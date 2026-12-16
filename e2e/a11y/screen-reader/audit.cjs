@@ -97,6 +97,60 @@ async function inspectDomSemantics(page) {
   });
 }
 
+
+/* Correlaciona suspeitas DOM com o nó AX do mesmo elemento.
+   A heurística DOM isolada nunca deve confirmar uma violação quando a AX
+   oferece um nome acessível para o mesmo nó. */
+function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {}) {
+  const axByElement = new Map();
+  for (const node of Array.isArray(axNodes) ? axNodes : []) {
+    const backendId = node && node.backendDOMNodeId;
+    if (backendId == null) continue;
+    const identity = domNodeMap[String(backendId)];
+    if (!identity || !identity.id) continue;
+    const key = `${identity.tag}#${identity.id}`;
+    const axName = String(node.name && node.name.value || '').trim();
+    if (!axByElement.has(key) || axName) axByElement.set(key, { axName, role: node.role && node.role.value || null });
+  }
+  const confirmed = [];
+  const resolved = [];
+  const unresolved = [];
+  for (const finding of Array.isArray(domFindings) ? domFindings : []) {
+    const key = `${finding.tag}#${finding.id}`;
+    const ax = finding.id ? axByElement.get(key) : null;
+    if (ax && ax.axName) {
+      resolved.push({ ...finding, result: 'pass', reconciliation: 'ax_name_confirmed', axRole: ax.role });
+    } else if (ax) {
+      confirmed.push({ ...finding, result: 'violation', reconciliation: 'ax_same_node_without_name', axRole: ax.role });
+    } else {
+      unresolved.push({ ...finding, result: 'incomplete', reconciliation: 'ax_node_not_correlated' });
+    }
+  }
+  return { confirmed, resolved, unresolved };
+}
+
+async function collectDomNodeMap(session) {
+  const map = {};
+  const root = await session.send('DOM.getDocument', { depth: -1, pierce: true });
+  const selector = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="combobox"]';
+  const result = await session.send('DOM.querySelectorAll', { nodeId: root.root.nodeId, selector });
+  for (const nodeId of (result.nodeIds || []).slice(0, 500)) {
+    try {
+      const described = await session.send('DOM.describeNode', { nodeId });
+      const node = described.node || {};
+      const attrs = node.attributes || [];
+      const idIndex = attrs.indexOf('id');
+      const id = idIndex >= 0 ? attrs[idIndex + 1] : null;
+      if (node.backendNodeId != null) {
+        map[String(node.backendNodeId)] = { tag: String(node.nodeName || '').toLowerCase(), id: id || null };
+      }
+    } catch (_) {
+      /* Um nó não descritível fica sem correlação e será classificado como inconclusivo. */
+    }
+  }
+  return map;
+}
+
 async function collectScreenReaderAudit(page) {
   if (!page || typeof page.evaluate !== 'function' || !page.context) {
     throw new TypeError('collectScreenReaderAudit requires a Playwright Page');
@@ -115,6 +169,23 @@ async function collectScreenReaderAudit(page) {
     await session.send('Accessibility.enable');
     const response = await session.send('Accessibility.getFullAXTree');
     ax = classifyAxTree(response && response.nodes);
+    const domNodeMap = await collectDomNodeMap(session);
+    const reconciliation = reconcileAccessibleNames(
+      dom.findings.filter((finding) => finding.id === 'sr-dom-accessible-name'),
+      response && response.nodes,
+      domNodeMap,
+    );
+    dom.findings = [
+      ...dom.findings.filter((finding) => finding.id !== 'sr-dom-accessible-name'),
+      ...reconciliation.confirmed,
+    ];
+    dom.reconciliation = {
+      confirmedViolations: reconciliation.confirmed.length,
+      resolvedByAx: reconciliation.resolved.length,
+      unresolved: reconciliation.unresolved.length,
+      resolved: reconciliation.resolved,
+      unresolvedFindings: reconciliation.unresolved,
+    };
   } catch (error) {
     ax.status = 'UNAVAILABLE';
     ax.incomplete = [{
@@ -138,10 +209,10 @@ async function collectScreenReaderAudit(page) {
     dom,
     totals: {
       violations: ax.findings.length + dom.findings.filter((x) => x.result === 'violation').length,
-      passes: ax.passes.length + dom.passes.length,
-      incomplete: ax.incomplete.length + dom.incomplete.length,
+      passes: ax.passes.length + dom.passes.length + (dom.reconciliation?.resolvedByAx || 0),
+      incomplete: ax.incomplete.length + dom.incomplete.length + (dom.reconciliation?.unresolved || 0),
     },
   };
 }
 
-module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, collectScreenReaderAudit };
+module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, collectScreenReaderAudit };
