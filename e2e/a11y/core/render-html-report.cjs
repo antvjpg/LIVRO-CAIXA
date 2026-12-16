@@ -1,0 +1,68 @@
+'use strict';
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+}
+function n(value) { return Number.isInteger(value) && value >= 0 ? value : 0; }
+
+function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [] } = {}) {
+  const scans = Object.entries(summaries).sort(([a], [b]) => a.localeCompare(b));
+  const all = Object.values(diagnostics).flatMap((items) => Array.isArray(items) ? items : []);
+  const violations = all.filter((x) => x.result === 'violation');
+  const passes = all.filter((x) => x.result === 'pass');
+  const incomplete = all.filter((x) => x.result === 'incomplete');
+  const nodes = (items) => items.reduce((sum, x) => sum + (Array.isArray(x.nodes) ? x.nodes.length : 0), 0);
+  const section = (scan, items, kind) => {
+    if (!items.length) return '';
+    const title = kind === 'violation' ? 'Violações' : kind === 'pass' ? 'Regras aprovadas' : 'Verificações inconclusivas';
+    const rows = items.map((item) => {
+      const targets = (Array.isArray(item.nodes) ? item.nodes : []).map((node) => {
+        const selectors = (Array.isArray(node.target) ? node.target : []).slice(0, 8);
+        const contrast = (Array.isArray(node.checks) ? node.checks : []).map((c) => c && c.data).filter(Boolean)
+          .map((d) => [d.fgColor && 'texto ' + d.fgColor, d.bgColor && 'fundo ' + d.bgColor,
+            Number.isFinite(d.contrastRatio) && 'razão ' + d.contrastRatio,
+            Number.isFinite(d.expectedContrastRatio) && 'mínimo ' + d.expectedContrastRatio].filter(Boolean).join(' · '));
+        return kind === 'pass' ? '' : '<li>' + (selectors.length ? selectors.map((s) => '<code>' + escapeHtml(s) + '</code>').join(', ') : 'Elemento não detalhado')
+          + contrast.filter(Boolean).map((v) => '<small>' + escapeHtml(v) + '</small>').join('') + '</li>';
+      }).join('');
+      const count = Array.isArray(item.nodes) ? item.nodes.length : 0;
+      return '<article><strong>' + escapeHtml(item.id || 'regra desconhecida') + '</strong> · ' + escapeHtml(item.impact || 'sem impacto')
+        + (kind === 'pass' ? '<p>' + count + ' elemento(s) avaliados sem falha nesta regra.</p>' : '<ul>' + targets + '</ul>')
+        + (item.help ? '<p>' + escapeHtml(item.help) + '</p>' : '')
+        + (item.helpUrl && /^https:\/\/[a-z0-9.-]+\//i.test(item.helpUrl)
+          ? '<p><a rel="noopener noreferrer" href="' + escapeHtml(item.helpUrl) + '">Orientação da regra</a></p>' : '')
+        + '</article>';
+    }).join('');
+    return '<section><h4>' + title + '</h4>' + rows + '</section>';
+  };
+  const cards = scans.map(([key, summary]) => {
+    const items = Array.isArray(diagnostics[key]) ? diagnostics[key] : [];
+    const c = summary && summary.counts || {};
+    return '<details open><summary><strong>' + escapeHtml(key) + '</strong><span>violações: ' + n(c.violations)
+      + ' · aprovadas: ' + n(c.passes) + ' · inconclusivas: ' + n(c.incomplete) + '</span></summary>'
+      + section(key, items.filter((x) => x.result === 'violation'), 'violation')
+      + section(key, items.filter((x) => x.result === 'pass'), 'pass')
+      + section(key, items.filter((x) => x.result === 'incomplete'), 'incomplete')
+      + (!items.length ? '<p>Sem achados detalhados registrados.</p>' : '') + '</details>';
+  }).join('');
+  const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
+    '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
+  const status = violations.length ? 'Foram encontradas violações.' : 'Nenhuma violação foi identificada nas regras executadas.';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>Relatório A11Y</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#20242a}'
+    + '.metrics{display:flex;flex-wrap:wrap;gap:.75rem}.metric,article,details{border:1px solid #d8dde3;border-radius:9px;padding:1rem;margin:.75rem 0}'
+    + '.metric strong{display:block;font-size:1.6rem}summary{cursor:pointer;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}'
+    + 'code{overflow-wrap:anywhere}small{display:block;color:#59636e}a{color:#1557a0} .note{color:#59636e}</style></head><body>'
+    + '<h1>Relatório de acessibilidade</h1><p>' + status + ' · ' + scans.length + ' varreduras</p><div class="metrics">'
+    + '<div class="metric"><strong>' + violations.length + '</strong>regras com violações</div>'
+    + '<div class="metric"><strong>' + nodes(violations) + '</strong>elementos afetados</div>'
+    + '<div class="metric"><strong>' + passes.length + '</strong>regras aprovadas</div>'
+    + '<div class="metric"><strong>' + nodes(passes) + '</strong>elementos em regras aprovadas</div>'
+    + '<div class="metric"><strong>' + incomplete.length + '</strong>regras inconclusivas</div></div>'
+    + '<h2>Detalhamento por aba e estado</h2>' + (cards || '<p>Nenhuma varredura registrada.</p>')
+    + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
+    + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
+}
+module.exports = { escapeHtml, renderA11yHtmlReport };
