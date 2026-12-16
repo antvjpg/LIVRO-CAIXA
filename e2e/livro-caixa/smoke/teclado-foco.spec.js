@@ -71,19 +71,23 @@ test('B7: modal recebe foco e fecha com Esc (retorno de foco documentado como pe
   await expect(page.locator('#panelNovo')).toHaveClass(/open/);
 
   const dentro = async () => page.evaluate(() => document.getElementById('panelNovo')?.contains(document.activeElement) === true);
-  let entrou = await dentro();
-  for (let i = 0; i < 5 && !entrou; i += 1) {
-    await page.keyboard.press('Tab');
-    entrou = await dentro();
-  }
+  await expect.poll(dentro, { message: 'o foco inicial deve entrar no modal' }).toBe(true);
+  const entrou = await dentro();
   const contencao = [];
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press('Tab');
     contencao.push(await dentro());
   }
-  await testInfo.attach('modal-foco.json', { body: JSON.stringify({ entrou, contencao }, null, 2), contentType: 'application/json' });
+  const contencaoReversa = [];
+  for (let i = 0; i < 8; i += 1) {
+    await page.keyboard.press('Shift+Tab');
+    contencaoReversa.push(await dentro());
+  }
+  await testInfo.attach('modal-foco.json', { body: JSON.stringify({ entrou, contencao, contencaoReversa }, null, 2), contentType: 'application/json' });
 
-  expect(entrou, 'o foco deve entrar no modal').toBe(true);
+  expect(entrou, 'o foco deve entrar no modal sem Tab manual').toBe(true);
+  expect(contencao.every(Boolean), 'Tab não pode escapar do modal').toBe(true);
+  expect(contencaoReversa.every(Boolean), 'Shift+Tab não pode escapar do modal').toBe(true);
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/, { timeout: 5_000 });
