@@ -8,6 +8,8 @@
  */
 'use strict';
 
+const fs = require('node:fs/promises');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const app = require('../../helpers/app');
 const { resolveCredentials } = require('../../helpers/env');
@@ -203,12 +205,23 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
   const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo });
+  const relatorioResumo = JSON.stringify(resumos, null, 2);
+  const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
+  const matrizResponsiva = JSON.stringify({ widths: [320, 768, 1280], scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo }, null, 2);
+  const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
+  const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
+  await fs.mkdir(artifactDir, { recursive: true });
+  await Promise.all([
+    fs.writeFile(path.join(artifactDir, 'relatorio-a11y.html'), relatorioHtml, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'axe-autenticado.json'), relatorioResumo, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'axe-diagnostico-detalhado.json'), relatorioDiagnostico, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-responsiva.json'), matrizResponsiva, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
+  ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
-
-  await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
-  await testInfo.attach('axe-diagnostico-detalhado.json', { body: JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2), contentType: 'application/json' });
-
-  await testInfo.attach('matriz-responsiva.json', { body: JSON.stringify({ widths: [320, 768, 1280], scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo }, null, 2), contentType: 'application/json' });
+  await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
+  await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
+  await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
   expect(overflowResponsivo, `overflow horizontal: ${JSON.stringify(overflowResponsivo)}`).toEqual([]);
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
