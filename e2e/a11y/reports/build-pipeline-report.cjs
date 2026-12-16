@@ -118,7 +118,11 @@ for (const s of sections) {
   } else cases.push({ name: s.title, status: s.status, detail: s.detail });
 }
 const failures = cases.filter((c) => c.status === 'FAIL');
-const skipped = cases.filter((c) => c.status === 'NÃO EXECUTADO');
+const reviewRequired = cases.filter((c) => c.status === 'REVISÃO NECESSÁRIA');
+const notExecuted = cases.filter((c) => c.status === 'NÃO EXECUTADO');
+/* JUnit só oferece skipped para estados sem aprovação automática: inclui
+   revisão manual pendente, sem classificá-la como falha nem como PASS. */
+const skipped = [...reviewRequired, ...notExecuted];
 const junit = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<testsuites tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
   '<testsuite name="LIVRO-CAIXA A11Y + B7 + PERF" tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
@@ -134,7 +138,7 @@ for (const s of sections) {
   console.log('[' + s.status + '] ' + s.title + ' — ' + s.detail);
   for (const row of s.rows) console.log('  • ' + row.map((v) => String(v ?? '')).join(' | '));
 }
-console.log('JUnit: ' + cases.length + ' casos · ' + failures.length + ' falhas · ' + skipped.length + ' não executados');
+console.log('JUnit: ' + cases.length + ' casos · ' + failures.length + ' falhas · ' + reviewRequired.length + ' exigem revisão manual · ' + notExecuted.length + ' não executados');
 console.log('=============================================');
 
 fs.writeFileSync('e2e/.artifacts/pipeline-report/index.html', html);
