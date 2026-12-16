@@ -141,39 +141,48 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await scanState('new-entry-modal-open');
 
-  /* Diagnóstico adicional seguro para o relatório: somente seletores CSS,
-     IDs das verificações e valores numéricos de contraste; sem HTML/texto. */
+  /* Diagnóstico do documento inteiro, excluindo o modal, para localizar
+     violações externas sem expor texto visível ou markup da aplicação. */
   const diagnosticoContraste = await page.evaluate(async () => {
-    const modal = document.querySelector('#panelNovo');
-    const resultado = await window.axe.run(modal, { runOnly: { type: 'rule', values: ['color-contrast'] } });
+    const resumir = (resultado) => resultado.violations.map((rule) => ({
+      id: rule.id,
+      impact: rule.impact,
+      nodes: rule.nodes.map((node) => ({
+        target: node.target,
+        checks: [...node.any, ...node.all, ...node.none].map((check) => ({
+          id: check.id,
+          message: check.message ?? null,
+          data: check.data && {
+            fgColor: check.data.fgColor ?? null,
+            bgColor: check.data.bgColor ?? null,
+            contrastRatio: check.data.contrastRatio ?? null,
+            expectedContrastRatio: check.data.expectedContrastRatio ?? null,
+            fontSize: check.data.fontSize ?? null,
+            fontWeight: check.data.fontWeight ?? null,
+          },
+        })),
+      })),
+    }));
+    const [foraDoModal, modal] = await Promise.all([
+      window.axe.run({ exclude: [['#panelNovo']] }, {
+        runOnly: { type: 'rule', values: ['color-contrast'] },
+      }),
+      window.axe.run(document.querySelector('#panelNovo'), {
+        runOnly: { type: 'rule', values: ['color-contrast'] },
+      }),
+    ]);
     return {
       state: 'new-entry-modal-open',
       rule: 'color-contrast',
-      violations: resultado.violations.map((rule) => ({
-        id: rule.id,
-        impact: rule.impact,
-        nodes: rule.nodes.map((node) => ({
-          target: node.target,
-          checks: [...node.any, ...node.all, ...node.none].map((check) => ({
-            id: check.id,
-            data: check.data && {
-              fgColor: check.data.fgColor ?? null,
-              bgColor: check.data.bgColor ?? null,
-              contrastRatio: check.data.contrastRatio ?? null,
-              expectedContrastRatio: check.data.expectedContrastRatio ?? null,
-            },
-          })),
-        })),
-      })),
+      outsideModal: resumir(foraDoModal),
+      modalOnly: resumir(modal),
     };
   });
-  await testInfo.attach('diagnostico-contraste-modal.json', {
+  await testInfo.attach('diagnostico-contraste-documento.json', {
     body: JSON.stringify(diagnosticoContraste, null, 2),
     contentType: 'application/json',
   });
-  /* Reproduz somente seletores e valores de contraste no trace do job,
-     permitindo diagnóstico sem depender de baixar o pacote de artefatos. */
-  console.log('[B7][CONTRASTE_MODAL] ' + JSON.stringify(diagnosticoContraste));
+  console.log('[B7][CONTRASTE_DOCUMENTO] ' + JSON.stringify(diagnosticoContraste));
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
