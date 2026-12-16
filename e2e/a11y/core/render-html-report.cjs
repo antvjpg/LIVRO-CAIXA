@@ -74,9 +74,20 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     const incompleteItems = [...(Array.isArray(ax.incomplete) ? ax.incomplete : []), ...(Array.isArray(dom.incomplete) ? dom.incomplete : [])];
     const detail = findings.map((item) => '<li><strong>' + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.message || item.role || 'Achado sem descrição') + '</li>').join('');
     const pending = incompleteItems.map((item) => '<li>' + escapeHtml(item.id || 'verificação') + ' · ' + escapeHtml(item.message || 'Requer validação complementar') + '</li>').join('');
+    const reconciliation = dom.reconciliation || {};
+    const reconciliationText = reconciliation.confirmedViolations != null
+      ? '<p>Conciliação DOM ↔ AX: ' + n(reconciliation.confirmedViolations) + ' violações confirmadas · '
+        + n(reconciliation.resolvedByAx) + ' suspeitas resolvidas pela AX · '
+        + n(reconciliation.unresolved) + ' inconclusivas sem correlação.</p>'
+      : '';
+    const unresolvedDetails = (Array.isArray(reconciliation.unresolvedFindings) ? reconciliation.unresolvedFindings : [])
+      .map((item) => '<li>' + escapeHtml(item.id || 'nome acessível') + ' · ' + escapeHtml(item.tag || 'controle')
+        + (item.id ? ' #' + escapeHtml(item.id) : '') + ' · ' + escapeHtml(item.reconciliation || 'sem correlação') + '</li>').join('');
     return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + ' · controles DOM: ' + n(dom.controlsInspected) + ' · violações: ' + findings.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
+      + reconciliationText
       + (detail ? '<h5>Achados</h5><ul>' + detail + '</ul>' : '<p>Sem violações semânticas automatizadas registradas.</p>')
-      + (pending ? '<h5>Inconclusivos</h5><ul>' + pending + '</ul>' : '') + '</article>';
+      + (pending ? '<h5>Inconclusivos</h5><ul>' + pending + '</ul>' : '')
+      + (unresolvedDetails ? '<h5>Suspeitas sem correlação AX</h5><ul>' + unresolvedDetails + '</ul>' : '') + '</article>';
   }).join('');
 
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>

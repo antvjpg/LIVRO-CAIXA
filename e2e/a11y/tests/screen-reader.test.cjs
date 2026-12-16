@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyAxTree, LIMITS } = require('../screen-reader/audit.cjs');
+const { classifyAxTree, reconcileAccessibleNames, LIMITS } = require('../screen-reader/audit.cjs');
 
 test('classifies unnamed interactive AX nodes as violations', () => {
   const result = classifyAxTree([
@@ -36,4 +36,37 @@ test('bounds AX tree processing', () => {
   const result = classifyAxTree(nodes);
   assert.equal(result.totalNodes, LIMITS.nodes);
   assert.equal(result.truncated, true);
+});
+
+test('reconciles a DOM name suspicion when the same AX node has a name', () => {
+  const result = reconcileAccessibleNames(
+    [{ id: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodPicker', result: 'violation' }],
+    [{ backendDOMNodeId: 42, role: { value: 'button' }, name: { value: 'Selecionar período' } }],
+    { '42': { tag: 'button', id: 'btnPeriodPicker' } },
+  );
+  assert.equal(result.confirmed.length, 0);
+  assert.equal(result.resolved.length, 1);
+  assert.equal(result.unresolved.length, 0);
+  assert.equal(result.resolved[0].reconciliation, 'ax_name_confirmed');
+});
+
+test('confirms an unnamed control only when the same DOM node is correlated in AX', () => {
+  const result = reconcileAccessibleNames(
+    [{ id: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodAll', result: 'violation' }],
+    [{ backendDOMNodeId: 43, role: { value: 'button' }, name: { value: '' } }],
+    { '43': { tag: 'button', id: 'btnPeriodAll' } },
+  );
+  assert.equal(result.confirmed.length, 1);
+  assert.equal(result.confirmed[0].reconciliation, 'ax_same_node_without_name');
+});
+
+test('keeps an uncorrelated DOM suspicion inconclusive', () => {
+  const result = reconcileAccessibleNames(
+    [{ id: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodAll', result: 'violation' }],
+    [{ backendDOMNodeId: 44, role: { value: 'button' }, name: { value: '' } }],
+    {},
+  );
+  assert.equal(result.confirmed.length, 0);
+  assert.equal(result.unresolved.length, 1);
+  assert.equal(result.unresolved[0].result, 'incomplete');
 });
