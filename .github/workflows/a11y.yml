@@ -96,7 +96,7 @@ jobs:
           SERVER=$!
           trap "kill $SERVER" EXIT
           sleep 1
-          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --store --diagnostic-out "$RUNNER_TEMP/a11y-diagnostics.json"
+          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "${{ runner.temp }}/a11y-runtime.json" --md-out "${{ runner.temp }}/a11y-runtime.md" --store --diagnostic-out "${{ runner.temp }}/a11y-diagnostics.json"
 
       - name: Verificar artefatos autorizados
         if: always()
@@ -110,9 +110,9 @@ jobs:
           path: |
             e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json
             e2e/.artifacts/a11y/*/axe-summary.json
-            $RUNNER_TEMP/a11y-runtime.json
-            $RUNNER_TEMP/a11y-runtime.md
-            $RUNNER_TEMP/a11y-diagnostics.json
+            ${{ runner.temp }}/a11y-runtime.json
+            ${{ runner.temp }}/a11y-runtime.md
+            ${{ runner.temp }}/a11y-diagnostics.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -148,10 +148,7 @@ jobs:
         with:
           name: a11y-b7-authenticated-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            e2e/.artifacts/test-results/**/axe-autenticado.json
-            e2e/.artifacts/test-results/**/axe-diagnostico-detalhado.json
-            e2e/.artifacts/test-results/**/relatorio-a11y.html
-            e2e/.artifacts/test-results/**/matriz-responsiva.json
+            e2e/.artifacts/a11y/authenticated/**
             e2e/.artifacts/html/**
           if-no-files-found: warn
           retention-days: 30
