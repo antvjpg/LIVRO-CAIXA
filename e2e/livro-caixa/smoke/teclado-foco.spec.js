@@ -132,22 +132,33 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
 
   /* O job usa --workers=1: esta etapa consolida as evidências B7 no HTML final. */
   const dir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
-  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw, modalRaw] = await Promise.all([
+  const [summaryRaw, diagnosticRaw, matrixRaw, keyboardRaw, modalRaw, reducedKeyboardRaw] = await Promise.all([
     fs.readFile(path.join(dir, 'axe-autenticado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'axe-diagnostico-detalhado.json'), 'utf8'),
     fs.readFile(path.join(dir, 'matriz-responsiva.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-keyboard.json'), 'utf8'),
     fs.readFile(path.join(dir, 'a11y-modal-keyboard.json'), 'utf8'),
+    fs.readFile(path.join(dir, 'a11y-reduced-motion-keyboard.json'), 'utf8'),
   ]);
   const diagnostics = JSON.parse(diagnosticRaw);
   const matrix = JSON.parse(matrixRaw);
   const keyboard = JSON.parse(keyboardRaw);
   const modal = JSON.parse(modalRaw);
+  const reducedKeyboard = JSON.parse(reducedKeyboardRaw);
   const keyboardSummary = Object.fromEntries(Object.entries(keyboard.tabs || {}).map(([tab, item]) => [tab, {
     tag: item.tab?.tag || 'BODY', id: item.tab?.id || null,
     visible: item.tab?.visivel === true, indicator: item.tab?.indicador === true,
     findings: item.findings || [],
   }]));
+  keyboardSummary.reducedMotion = {
+    tag: reducedKeyboard.focus?.tag || 'BODY', id: reducedKeyboard.focus?.id || null,
+    visible: reducedKeyboard.focus?.visivel === true, indicator: reducedKeyboard.focus?.indicador === true,
+    findings: [
+      ...(reducedKeyboard.focus?.tag === 'BODY' ? [{ type: 'no_focus_target' }] : []),
+      ...(reducedKeyboard.focus?.visivel === false ? [{ type: 'focus_not_visible' }] : []),
+      ...(reducedKeyboard.focus?.indicador === false ? [{ type: 'focus_indicator_missing' }] : []),
+    ],
+  };
   keyboardSummary.modal = {
     tag: 'DIALOG', id: 'panelNovo', visible: modal.focoInicial?.visivel === true,
     indicator: modal.focoInicial?.indicador === true,
