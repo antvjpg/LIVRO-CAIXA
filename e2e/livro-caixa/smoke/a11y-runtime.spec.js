@@ -102,12 +102,16 @@ async function probeDisclosures(page, aba) {
     const control = page.locator(`[id="${item.id}"]`);
     try {
       await control.click({ timeout: 2_000 });
+      const changed = await page.waitForFunction(({ id, before }) =>
+        document.getElementById(id)?.getAttribute('aria-expanded') !== before,
+      { id: item.id, before: item.before }, { polling: 'raf', timeout: 1_500 }).then(() => true).catch(() => false);
       const after = await control.getAttribute('aria-expanded');
-      const changed = after !== item.before;
       let restored = false;
       if (changed) {
         await control.click({ timeout: 2_000 });
-        restored = (await control.getAttribute('aria-expanded')) === item.before;
+        restored = await page.waitForFunction(({ id, before }) =>
+          document.getElementById(id)?.getAttribute('aria-expanded') === before,
+        { id: item.id, before: item.before }, { polling: 'raf', timeout: 1_500 }).then(() => true).catch(() => false);
       }
       results.push({ id: item.id, before: item.before, after, changed, restored,
         status: changed && restored ? 'INTERACTION_VERIFIED' : changed ? 'RESTORE_INCOMPLETE' : 'NO_STATE_CHANGE' });
