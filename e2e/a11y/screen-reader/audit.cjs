@@ -101,6 +101,15 @@ async function inspectDomSemantics(page) {
 /* Correlaciona suspeitas DOM com o nó AX do mesmo elemento.
    A heurística DOM isolada nunca deve confirmar uma violação quando a AX
    oferece um nome acessível para o mesmo nó. */
+function applyNameReconciliation(domFindings = [], reconciliation = {}) {
+  const retained = (Array.isArray(domFindings) ? domFindings : [])
+    .filter((finding) => finding.ruleId !== 'sr-dom-accessible-name');
+  return [
+    ...retained,
+    ...(Array.isArray(reconciliation.confirmed) ? reconciliation.confirmed : []),
+  ];
+}
+
 function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {}) {
   const axByElement = new Map();
   for (const node of Array.isArray(axNodes) ? axNodes : []) {
@@ -175,10 +184,7 @@ async function collectScreenReaderAudit(page) {
       response && response.nodes,
       domNodeMap,
     );
-    dom.findings = [
-      ...dom.findings.filter((finding) => finding.id !== 'sr-dom-accessible-name'),
-      ...reconciliation.confirmed,
-    ];
+    dom.findings = applyNameReconciliation(dom.findings, reconciliation);
     dom.reconciliation = {
       confirmedViolations: reconciliation.confirmed.length,
       resolvedByAx: reconciliation.resolved.length,
@@ -215,4 +221,4 @@ async function collectScreenReaderAudit(page) {
   };
 }
 
-module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, collectScreenReaderAudit };
+module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, collectScreenReaderAudit };
