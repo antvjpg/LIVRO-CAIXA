@@ -156,6 +156,45 @@ test('B7 runner aborts an in-flight navigation and records physical cleanup', as
   assert.equal(browserClose, 1, 'browser deve ser fechado exatamente uma vez');
 });
 
+test('B7 runner enforces a global deadline and releases an in-flight browser', async () => {
+  let browserClosed = false;
+  let browserClose = 0;
+  const engine = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async newPage() {
+              return {
+                setDefaultTimeout() {},
+                async goto() {
+                  await new Promise((resolve, reject) => {
+                    const check = () => {
+                      if (browserClosed) reject(new Error('navigation interrupted by deadline'));
+                      else setImmediate(check);
+                    };
+                    check();
+                  });
+                },
+                url() { return URL_OK; },
+                async addScriptTag() {},
+                async evaluate() { return { violations: [], incomplete: [], inapplicable: [], passes: [] }; },
+              };
+            },
+          };
+        },
+        async close() { browserClose += 1; browserClosed = true; },
+      };
+    },
+  };
+  const out = await runAxe({ url: URL_OK, browserType: engine, timeoutMs: 15 });
+  assert.equal(out.error?.name, 'TimeoutError');
+  assert.equal(out.error?.code, 'A11Y_RUNTIME_TIMEOUT');
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(browserClose, 1);
+});
+
 test('B7 runner closes a browser when cancellation arrives during launch', async () => {
   const controller = new AbortController();
   let launchStarted;
