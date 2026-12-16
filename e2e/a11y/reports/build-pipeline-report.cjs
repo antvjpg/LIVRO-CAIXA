@@ -32,12 +32,16 @@ const axe = readJson('a11y-runtime.json');
 if (axe) {
   const counts = axe.accessibility?.counts || axe.counts || {};
   const violations = Number(counts.violations ?? axe.violations?.length ?? 0);
+  const incomplete = Number(counts.incomplete ?? axe.accessibility?.incomplete?.length ?? 0);
   const complete = axe.executionStatus === 'completed' || axe.execution?.status === 'completed';
-  const status = !complete ? 'FAIL' : violations > 0 ? 'FAIL' : 'PASS';
-  section('Runtime A11Y público', status, 'Evidência runtime axe-core', [
+  const status = !complete || violations > 0 ? 'FAIL' : incomplete > 0 ? 'REVISÃO NECESSÁRIA' : 'PASS';
+  const incompleteRules = Array.isArray(axe.accessibility?.incomplete) ? axe.accessibility.incomplete : [];
+  section('Runtime A11Y público', status,
+    incomplete > 0 ? 'Há regras axe inconclusivas; exigem inspeção manual antes de considerar a varredura encerrada.' : 'Evidência runtime axe-core', [
     ['Execução', axe.executionStatus || axe.execution?.status || 'não informado'],
     ['Violações', violations],
-    ['Incompletos', counts.incomplete ?? 'não informado'],
+    ['Incompletos', incomplete],
+    ...incompleteRules.map((rule) => ['Regra incompleta', String(rule.id || 'unknown') + (rule.impact ? ':' + rule.impact : '') + '(' + String(rule.count ?? 0) + ')']),
     ['Estado', axe.accessibility?.state || axe.accessibilityState || 'não informado'],
   ]);
 } else section('Runtime A11Y público', 'NÃO EXECUTADO', 'Artefato a11y-runtime.json ausente.');
@@ -101,7 +105,7 @@ const mkdirp = 'e2e/.artifacts/pipeline-report';
 fs.mkdirSync(mkdirp, { recursive: true });
 const rowStatus = (row, fallback) => {
   const explicit = [...row].reverse().map((v) => String(v ?? '').trim().toUpperCase())
-    .find((v) => ['PASS', 'FAIL', 'NÃO EXECUTADO', 'SKIPPED'].includes(v));
+    .find((v) => ['PASS', 'FAIL', 'REVISÃO NECESSÁRIA', 'NÃO EXECUTADO', 'SKIPPED'].includes(v));
   return explicit === 'SKIPPED' ? 'NÃO EXECUTADO' : explicit || fallback;
 };
 for (const s of sections) {
@@ -120,7 +124,7 @@ const junit = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<testsuite name="LIVRO-CAIXA A11Y + B7 + PERF" tests="' + cases.length + '" failures="' + failures.length + '" skipped="' + skipped.length + '">' +
   cases.map((c) => '<testcase classname="' + xmlEsc(c.name.split(' — ')[0]) + '" name="' + xmlEsc(c.name) + '">' +
     (c.status === 'FAIL' ? '<failure message="' + xmlEsc(c.detail || 'Falha reportada') + '">' + xmlEsc(c.detail) + '</failure>' :
-      c.status === 'NÃO EXECUTADO' ? '<skipped message="' + xmlEsc(c.detail || 'Sem evidência') + '"/>' : '') +
+      ['NÃO EXECUTADO', 'REVISÃO NECESSÁRIA'].includes(c.status) ? '<skipped message="' + xmlEsc(c.detail || 'Sem evidência') + '"/>' : '') +
     '</testcase>').join('') +
   '</testsuite></testsuites>';
 fs.writeFileSync(path.join(mkdirp, 'junit.xml'), junit);
