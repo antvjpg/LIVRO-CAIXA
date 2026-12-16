@@ -106,6 +106,7 @@ test('B7 runner aborts an in-flight navigation and records physical cleanup', as
   let started;
   const navigationStarted = new Promise((resolve) => { started = resolve; });
   let contextClose = 0;
+  let contextReleased = false;
   let browserClose = 0;
   let browserClosed = false;
   const engine = {
@@ -134,10 +135,10 @@ test('B7 runner aborts an in-flight navigation and records physical cleanup', as
                 async evaluate() { return { violations: [], incomplete: [], inapplicable: [], passes: [] }; },
               };
             },
-            async close() { contextClose += 1; },
+            async close() { contextClose += 1; contextReleased = true; },
           };
         },
-        async close() { browserClose += 1; browserClosed = true; },
+        async close() { browserClose += 1; browserClosed = true; contextReleased = true; },
       };
     },
   };
@@ -150,7 +151,8 @@ test('B7 runner aborts an in-flight navigation and records physical cleanup', as
   assert.equal(out.error?.name, 'AbortError');
   assert.equal(out.cleanup.state, 'released');
   assert.equal(out.ownership.state, 'RELEASED');
-  assert.equal(contextClose, 0, 'browser.close encerra o contexto durante abort');
+  assert.equal(contextClose, 0, 'abort fecha o browser sem competir com context.close');
+  assert.equal(contextReleased, true, 'browser.close deve liberar o contexto ativo');
   assert.equal(browserClose, 1, 'browser deve ser fechado exatamente uma vez');
 });
 
