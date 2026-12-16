@@ -1,390 +1,329 @@
-# Inventário de workflows/CI e runs do GitHub — LIVRO-CAIXA
+# Inventário do CI do GitHub e das runs do GitHub Actions
 
-- Repositório: `antvjpg/LIVRO-CAIXA`
-- Data da coleta: `2026-12-15` (timestamps das runs em UTC, conforme retornados pela API do GitHub)
-- Fonte: arquivos versionados em `.github/workflows/`, scripts em `.github/scripts/` e consulta `gh run list`
-- Escopo das runs: últimas 5 runs por workflow + últimas 100 runs globais + falhas históricas relevantes
-- Convenção: `success`, `failure`, `cancelled` e `skipped` abaixo são a **conclusão bruta informada pelo GitHub Actions**. Não são convertidas em `PASS` contratual; o estado contratual do C.O.D.E. continua separado e segue a regra no-PASS do AGENTS.md.
-- Segredos: apenas os **nomes** das variáveis/segredos foram inventariados; nenhum valor foi copiado.
+Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`.
+
+- Coletado em: 2026-12-16T02:03Z (UTC).
+- Fontes: arquivos em `.github/workflows/`, `.github/scripts/`, `package.json` e consultas `gh run list`.
+- Escopo das runs: últimas 100 runs globais e últimas 5 runs por workflow; não é o histórico completo.
+- Este documento descreve o estado observado. Alterações futuras nos workflows podem torná-lo desatualizado.
 
 ## 1. Visão geral
 
-| # | Arquivo | Nome exibido | Gatilhos | Finalidade |
-|---|---|---|---|---|
-| 1 | `.github/workflows/a11y.yml` | `C.O.D.E. A11Y` | `push`, `pull_request`, `workflow_dispatch` | Contrato A11Y sem browser + runtime axe/Chromium |
-| 2 | `.github/workflows/code-e2e.yml` | `C.O.D.E. E2E` | `push` em `main`, `workflow_dispatch` | Suíte E2E C.O.D.E. com identidade QA efêmera |
-| 3 | `.github/workflows/c4-r26.yml` | `C.4 — R2.6` | `workflow_dispatch` | Matriz manual R2.6 e regressão 393 |
-| 4 | `.github/workflows/eol-check.yml` | `eol-check` | `schedule`, `workflow_dispatch` | Aviso de EOL do runner/toolchain e supply chain de Actions |
-| 5 | `.github/workflows/firestore.yml` | `Deploy Firestore Rules` | `push`, `pull_request`, `workflow_dispatch` | Deploy das regras do Firestore |
-| 6 | `.github/workflows/model-failed-alert.yml` | `model-failed-alert` | `schedule`, `workflow_dispatch` | Alerta de `model_failed` nos Workers Logs |
-| 7 | `.github/workflows/pages.yml` | `Deploy to GitHub Pages` | `push` em `main`, `workflow_dispatch` | Publicação do site no GitHub Pages |
-| 8 | `.github/workflows/retention.yml` | `Retenção A11Y (artifacts)` | `push`, `schedule`, `workflow_dispatch` | Auditoria diária da retenção de artifacts A11Y |
-| 9 | `.github/workflows/worker.yml` | `worker` | `push`, `pull_request`, `workflow_dispatch` | Testes/dry-run e deploy do Worker Cloudflare |
+Existem 9 workflows versionados em `.github/workflows/` e 2 scripts auxiliares em `.github/scripts/`. O GitHub também mantém o workflow interno `pages-build-deployment`, que não é um arquivo do repositório.
 
-Superfícies relacionadas sem arquivo próprio em `.github/workflows/`:
+| Workflow | Arquivo | Gatilhos principais | Segredos usados |
+|---|---|---|---|
+| C.O.D.E. A11Y | `a11y.yml` | push/PR com filtros de paths; dispatch | nenhum |
+| C.O.D.E. E2E | `code-e2e.yml` | push em `main`; dispatch | nenhum |
+| C.4 — R2.6 | `c4-r26.yml` | dispatch manual | nenhum |
+| eol-check | `eol-check.yml` | agenda mensal; dispatch | nenhum |
+| Deploy Firestore Rules | `firestore.yml` | push/PR em `main` com paths; dispatch | `FIREBASE_TOKEN` |
+| model-failed-alert | `model-failed-alert.yml` | agenda horária; dispatch | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`; usa `github.token` |
+| Deploy to GitHub Pages | `pages.yml` | push em `main`; dispatch | nenhum |
+| Retenção A11Y (artifacts) | `retention.yml` | push com paths; agenda diária; dispatch | usa `github.token` |
+| worker | `worker.yml` | push/PR em `main` com paths; dispatch | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variável `SMOKE_BASE_URL` |
 
-- `pages-build-deployment`: workflow **dinâmico** do GitHub Pages, gerado automaticamente em conjunto com `Deploy to GitHub Pages`. Aparece nas runs, mas não é um arquivo versionado.
-- `.github/scripts/eol-check.sh`: executado por `eol-check`.
-- `.github/scripts/model-failed-alert.sh`: executado por `model-failed-alert`.
-- `package.json`: fornece scripts usados pela CI, especialmente `code:perf` (`node --test "e2e/a11y/perf/tests/*.test.cjs"`).
-- Workflows históricos `Repository sync (GitHub → GitLab)` e `Repository sync trigger`: ainda possuem runs no histórico, mas os arquivos foram removidos e a branch `chore/repository-sync-infrastructure` foi excluída; não fazem parte da CI ativa.
+Observação: os workflows de sincronização `Repository sync (GitHub → GitLab)` e `Repository sync trigger` aparecem no histórico de runs, mas não estão mais versionados neste checkout; a branch `chore/repository-sync-infrastructure` já foi excluída.
 
-## 2. Detalhamento dos workflows versionados
+## 2. Workflows em detalhe
 
-### 2.1 `.github/workflows/a11y.yml` — `C.O.D.E. A11Y`
+### 2.1 C.O.D.E. A11Y
 
+- Arquivo: `.github/workflows/a11y.yml`
+- Nome: `C.O.D.E. A11Y`
 - Gatilhos:
-  - `push` e `pull_request` com filtros de path: `e2e/a11y/**`, `e2e/helpers/**`, `e2e/reports/**`, `package.json`, `package-lock.json`, `.github/workflows/a11y.yml`, `.gitlab-ci.yml`, `index.html`, `js/**`, `style/**`, `playwright.config.cjs`, `e2e/livro-caixa/smoke/a11y-runtime.spec.js`, `e2e/scripts/run-code.cjs`.
+  - `push` e `pull_request` com paths: `e2e/a11y/**`, `e2e/helpers/**`, `e2e/reports/**`, `package.json`, `package-lock.json`, `.github/workflows/a11y.yml`.
   - `workflow_dispatch`.
-- Finalidade atual: contrato unitário, runtime axe/Chromium, runtime autenticado B7 com conta QA efêmera e runtime PERF/CDP; nenhum job usa credenciais persistentes.
 - Permissões: `contents: read`.
-- Concorrência: `group: a11y-${{ github.ref }}`, `cancel-in-progress: true`.
-- Runner: `ubuntu-24.04`.
-
-**Job `contract` — Contrato A11Y (Node, sem browser)**
-
-- Timeout: 10 min.
-- Etapas: `actions/checkout`, `actions/setup-node` (Node 24), `npm ci`.
-- Sintaxe: `find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check`.
-- Testes: `node --test "e2e/a11y/tests/*.test.cjs"`.
-- Performance: `npm run code:perf`.
-- Camada compartilhada: `node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs`.
-
-**Job `runtime` — Runtime A11Y (axe + Chromium)**
-
-- Timeout: 20 min.
-- Etapas: checkout, setup-node 24 com cache npm, `npm ci`, `npx playwright install --with-deps chromium`.
-- Execução: servidor local `python3 -m http.server 8000 --bind 127.0.0.1 --directory .` seguido de `node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --store --fail-on-violations`.
-- Verificação sempre executada (`if: always()`): `node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y`.
-- Artefato: `a11y-runtime-${{ github.run_id }}-${{ github.run_attempt }}`.
-  - Inclui `e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json` e `e2e/.artifacts/a11y/*/axe-summary.json`.
-  - `if-no-files-found: warn`, retenção 30 dias.
-
-**Job `a11y-authenticated-runtime` — Runtime A11Y autenticado (B7)**
-
-- Runner: `ubuntu-24.04`, timeout 20 min.
-- Env: `CODE_BASE_URL=http://127.0.0.1:8000`, `CI=true`.
-- Etapas: checkout, setup-node 24 com cache npm, `npm ci`, `npx playwright install --with-deps chromium`.
-- Execução: `node e2e/scripts/run-code.cjs --config playwright.config.cjs --project smoke --grep "B7: abas autenticadas sem violações de axe"`.
-- Conta QA efêmera provisionada e removida pelo fluxo já existente; sem credenciais persistentes.
-
-**Job `perf-runtime` — Runtime PERF (CDP + Chromium)**
-
-- Runner: `ubuntu-24.04`, timeout 20 min.
-- Etapas: checkout, setup-node 24 com cache npm, `npm ci`, `npx playwright install --with-deps chromium`.
-- Execuções:
-  - `node e2e/a11y/perf/tools/perf-run.cjs --dims component,animation,paint`.
-  - `node e2e/a11y/perf/tools/perf-run.cjs --dims animation --reduced-motion reduce`.
-- Artefato: `perf-runtime-${{ github.run_id }}-${{ github.run_attempt }}`.
-  - Inclui `e2e/.artifacts/performance/*.json`.
-  - `if-no-files-found: warn`, retenção 30 dias.
-- Segredos: nenhum em todo o workflow.
-
-### 2.2 `.github/workflows/code-e2e.yml` — `C.O.D.E. E2E`
-
-- Gatilhos: `push` em `main` e `workflow_dispatch`.
-- Permissões: `contents: read`.
-- Concorrência: `group: code-e2e-${{ github.ref }}`, `cancel-in-progress: false` (uma run por branch).
-- Runner: `ubuntu-24.04`, timeout 30 min.
-- Variáveis de ambiente do job: `CODE_BASE_URL=http://127.0.0.1:8000`, `CI=true`.
-- Segredos: **nenhum**. A identidade QA (e-mail/senha) é efêmera, gerada em memória e removida no teardown.
-- Etapas principais:
-  - checkout; `actions/setup-node` Node 24 com cache npm; `npm ci`.
-  - Sintaxe: `node e2e/scripts/syntax-check.cjs`.
-  - Oracles: `node --test "e2e/livro-caixa/oracles/*.test.mjs"`.
-  - Segurança: `node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"`.
-  - A11Y contrato: `node --test "e2e/a11y/tests/*.test.cjs"`.
-  - Cache/relatórios: `node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"`.
-  - Chromium: `npx playwright install --with-deps chromium`.
-  - Decisão de modo: `e2e/scripts/cache-decision.cjs`, com fallback conservador para `full` quando `CODE_E2E_MODE` está vazio, `undefined` ou inválido.
-  - Restauração/salvamento de estado do Playwright via `actions/cache/restore` e `actions/cache/save`:
-    - Chave completa: `coded-e2e-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}`.
-    - Chave de restauração: prefixo até `${{ github.sha }}-`.
-    - Arquivos: `e2e/.artifacts/last-run.json` e `e2e/.artifacts/last-run-meta.json`.
-    - `pull_request` não restaura nem salva esse estado.
-  - Flags: `LAST-FAILED` usa `--last-failed --last-failed-file=e2e/.artifacts/last-run.json`; caso contrário, execução completa com `--config playwright.config.cjs`.
-  - Suíte: `node e2e/scripts/run-code.cjs --code-report --code-report-strict --code-report-on-failure ...`.
-  - Confirmação de limpeza sempre executada: verifica `e2e/.state/qa-identity.json` e `e2e/.state/qa-summary.json`.
-  - Resumo de publicação: apenas relatório sanitizado é publicado; bruto, sessão/identidade, forense, dependências e configuração local não são publicados.
-- Artefato: `code-e2e-report-${{ github.run_id }}-${{ github.run_attempt }}`.
-  - Inclui `e2e/reports/results.json` e `e2e/reports/CODE-relatorio-*.md`.
-  - `if-no-files-found: warn`, retenção 14 dias.
-
-### 2.3 `.github/workflows/c4-r26.yml` — `C.4 — R2.6`
-
-- Gatilho: apenas `workflow_dispatch`.
-- Permissões: `contents: read`.
-- Runner: `ubuntu-24.04`, timeout 30 min.
-- Etapas: checkout, setup-node 24, `npm ci`, `npx playwright install --with-deps chromium`, `node e2e/scripts/run-c4-r26.cjs`.
-- Artefato: `c4-r2-6-evidencias`.
-  - Inclui `e2e/.artifacts/r2-6-*.json` e `e2e/.artifacts/r2-6-*.log`.
-  - `include-hidden-files: true`, `if-no-files-found: error`, retenção 14 dias.
+- Concorrência: grupo `a11y-${{ github.ref }}`, `cancel-in-progress: true`.
+- Jobs:
+  - `contract` — "Contrato A11Y (Node, sem browser)"; `ubuntu-24.04`; timeout 10 min.
+    - `actions/checkout` (pin `v5.1.0`), `actions/setup-node` (pin `v5.0.0`, Node 24).
+    - `npm ci`.
+    - `find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check`.
+    - `node --test "e2e/a11y/tests/*.test.cjs"`.
+    - `npm run code:perf` (testes PERF de contrato/Core/record/lifecycle, sem browser).
+    - `node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs`.
+  - `runtime` — "Runtime A11Y (axe + Chromium)"; `ubuntu-24.04`; timeout 20 min.
+    - Checkout, Node 24 com cache npm, `npm ci`, `npx playwright install --with-deps chromium`.
+    - Sobe `python3 -m http.server 8000 --bind 127.0.0.1 --directory .` e executa `node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "$RUNNER_TEMP/a11y-runtime.json" --md-out "$RUNNER_TEMP/a11y-runtime.md" --store --fail-on-violations`.
+    - `if: always()`: `node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y`.
+    - `if: always()`: publica o artefato `a11y-runtime-${{ github.run_id }}-${{ github.run_attempt }}` com `e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json` e `e2e/.artifacts/a11y/*/axe-summary.json`; retenção 30 dias.
 - Segredos: nenhum.
 
-### 2.4 `.github/workflows/eol-check.yml` — `eol-check`
+### 2.2 C.O.D.E. E2E
 
+- Arquivo: `.github/workflows/code-e2e.yml`
+- Nome: `C.O.D.E. E2E`
+- Gatilhos: `push` em `main`; `workflow_dispatch` (sem inputs declarados no arquivo atual).
+- Permissões: `contents: read`.
+- Concorrência: grupo `code-e2e-${{ github.ref }}`, `cancel-in-progress: false`.
+- Job `e2e` — "Smoke + Movimentações (QA)"; `ubuntu-24.04`; timeout 30 min; env `CODE_BASE_URL=http://127.0.0.1:8000` e `CI=true`.
+  - Checkout, Node 24 com cache npm, `npm ci`.
+  - `node e2e/scripts/syntax-check.cjs`.
+  - `node --test "e2e/livro-caixa/oracles/*.test.mjs"`.
+  - `node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"`.
+  - `node --test "e2e/a11y/tests/*.test.cjs"`.
+  - `node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"`.
+  - `npx playwright install --with-deps chromium`.
+  - Decide o modo de execução (`full` por padrão; `auto` reutiliza `CODE_E2E_MODE` quando definido), restaura `e2e/.artifacts/last-run.json` e `last-run-meta.json` via `actions/cache/restore` em execuções que não são PR, executa `node e2e/scripts/cache-decision.cjs` e prepara flags `FULL` ou `LAST-FAILED`.
+  - Executa `node e2e/scripts/run-code.cjs` com `--code-report`, `--code-report-strict`, `--code-report-on-failure` e `--config playwright.config.cjs`; no modo `LAST-FAILED`, acrescenta `--last-failed --last-failed-file=e2e/.artifacts/last-run.json`.
+  - `if: always()`: confirma limpeza da identidade efêmera e imprime o resumo de cleanup.
+  - `if: always()`: publica o artefato sanitizado `code-e2e-report-${{ github.run_id }}-${{ github.run_attempt }}` com `e2e/reports/results.json` e `e2e/reports/CODE-relatorio-*.md`; retenção 14 dias.
+  - `if: always() && github.event_name != 'pull_request'`: executa `node e2e/scripts/cache-meta.cjs` e salva o cache de estado seletivo.
+- Segredos: nenhum. A identidade QA é efêmera e gerada em memória pelo processo; a conta é criada pela UI real e removida no teardown quando foi criada pela run.
+
+### 2.3 C.4 — R2.6
+
+- Arquivo: `.github/workflows/c4-r26.yml`
+- Nome: `C.4 — R2.6`
+- Gatilho: `workflow_dispatch` apenas.
+- Permissões: `contents: read`.
+- Job `r2-6` — "Matriz 10 + regressao 393"; `ubuntu-24.04`; timeout 30 min.
+  - Checkout, Node 24, `npm ci`, `npx playwright install --with-deps chromium`.
+  - `node e2e/scripts/run-c4-r26.cjs`.
+  - `if: always()`: publica o artefato `c4-r2-6-evidencias` com `e2e/.artifacts/r2-6-*.json` e `e2e/.artifacts/r2-6-*.log`; `include-hidden-files: true`; `if-no-files-found: error`; retenção 14 dias.
+- Segredos: nenhum.
+
+### 2.4 eol-check
+
+- Arquivo: `.github/workflows/eol-check.yml`
+- Nome: `eol-check`
+- Gatilhos: agenda mensal (`cron: "17 8 1 * *"`) e `workflow_dispatch`.
+- Permissões: `contents: read`.
+- Job `eol` — "EOL do runner, toolchain e Actions"; `ubuntu-24.04`; timeout 10 min.
+  - Checkout e `bash .github/scripts/eol-check.sh`.
+- O script verifica fim de vida do runner/toolchain e se Actions pinadas tiveram tag reescrita/removida ou nova major.
+- Segredos: nenhum.
+
+### 2.5 Deploy Firestore Rules
+
+- Arquivo: `.github/workflows/firestore.yml`
+- Nome: `Deploy Firestore Rules`
 - Gatilhos:
-  - `schedule`: cron `17 8 1 * *` (mensal).
+  - `push` em `main` com paths `firestore.rules`, `firebase.json`, `.github/workflows/firestore.yml`.
+  - `pull_request` em `main` com os mesmos paths.
   - `workflow_dispatch`.
 - Permissões: `contents: read`.
-- Runner: `ubuntu-24.04`, timeout 10 min.
-- Etapa principal: `bash .github/scripts/eol-check.sh`.
-- Finalidade: avisar por anotações e resumo quando runner/toolchain se aproximam do fim de vida e quando uma Action pinada teve tag reescrita/removida ou ganhou nova major.
-- Secrets/variáveis: nenhuma declarada no workflow.
+- Job `deploy-firestore-rules`; `ubuntu-24.04`.
+  - Checkout, Node 24, `npm install -g firebase-tools`.
+  - O deploy (`firebase deploy --only firestore:rules --project livro-caixa-54357`) só executa quando `github.ref == 'refs/heads/main'`, usando o segredo `FIREBASE_TOKEN`.
+- Segredos: `FIREBASE_TOKEN`.
 
-### 2.5 `.github/workflows/firestore.yml` — `Deploy Firestore Rules`
+### 2.6 model-failed-alert
 
-- Gatilhos:
-  - `push` em `main` e `pull_request` para `main` com filtros: `firestore.rules`, `firebase.json`, `.github/workflows/firestore.yml`.
-  - `workflow_dispatch`.
-- Permissões: `contents: read`.
-- Runner: `ubuntu-24.04`.
-- Etapas: checkout, setup-node 24, `npm install -g firebase-tools`.
-- Deploy somente em `main` (`if: github.ref == 'refs/heads/main'`): `firebase deploy --only firestore:rules --project livro-caixa-54357`.
-- Segredo: `FIREBASE_TOKEN`.
-- Observação: em `pull_request`, o job é executado até a etapa anterior ao deploy; o deploy real é condicionado a `main`.
-
-### 2.6 `.github/workflows/model-failed-alert.yml` — `model-failed-alert`
-
-- Gatilhos:
-  - `schedule`: cron `17 * * * *` (hourly).
-  - `workflow_dispatch` com input opcional `janela_minutos`, padrão `75`, descrito como validação até `10080` (7 dias).
+- Arquivo: `.github/workflows/model-failed-alert.yml`
+- Nome: `model-failed-alert`
+- Gatilhos: agenda horária (`cron: "17 * * * *"`) e `workflow_dispatch` com input `janela_minutos` (string, opcional, default `75`; a descrição cita 10080 = 7 dias).
 - Permissões: `contents: read`, `issues: write`.
-- Runner: `ubuntu-24.04`, timeout 10 min.
-- Etapa principal: `bash .github/scripts/model-failed-alert.sh`.
-- Variáveis/segredos:
-  - `CLOUDFLARE_ACCOUNT_ID` (segredo).
-  - `CLOUDFLARE_API_TOKEN` (segredo).
-  - `GH_TOKEN: ${{ github.token }}` (token automático do GitHub).
-  - `JANELA_MINUTOS: ${{ inputs.janela_minutos || '75' }}`.
-- Finalidade: consultar Workers Logs e abrir/comentar issue quando há `model_failed`.
+- Job `alerta` — "Alerta de model_failed (Workers Logs)"; `ubuntu-24.04`; timeout 10 min.
+  - Checkout.
+  - Executa `bash .github/scripts/model-failed-alert.sh` com `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` (segredos), `GH_TOKEN=${{ github.token }}` e `JANELA_MINUTOS=${{ inputs.janela_minutos || '75' }}`.
+- Segredos: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`; usa `github.token`.
 
-### 2.7 `.github/workflows/pages.yml` — `Deploy to GitHub Pages`
+### 2.7 Deploy to GitHub Pages
 
-- Gatilhos: `push` em `main` e `workflow_dispatch`.
+- Arquivo: `.github/workflows/pages.yml`
+- Nome: `Deploy to GitHub Pages`
+- Gatilhos: `push` em `main`; `workflow_dispatch`.
 - Permissões: `contents: read`, `pages: write`, `id-token: write`.
-- Concorrência: `group: "pages"`, `cancel-in-progress: false`.
-- Runner: `ubuntu-latest`.
-- Environment obrigatório: `github-pages`, com URL retornada por `steps.deployment.outputs.page_url`.
-- Etapas:
-  - `actions/checkout` (v4.4.0 pinada).
-  - `actions/configure-pages`.
-  - `actions/upload-pages-artifact` com `path: '.'`.
-  - `actions/deploy-pages` (step id `deployment`).
+- Concorrência: grupo `pages`, `cancel-in-progress: false`.
+- Job `deploy`; environment `github-pages`; `ubuntu-latest`.
+  - Checkout (`v4.4.0`), `actions/configure-pages` (`v4.0.0`), `actions/upload-pages-artifact` (`v3.0.1`, path `.`), `actions/deploy-pages` (`v4.0.5`).
 - Segredos: nenhum.
-- Relação: gera a run dinâmica `pages-build-deployment`, listada separadamente nas runs.
+- O workflow interno `pages-build-deployment` também aparece nas runs, mas é gerenciado pelo GitHub Pages.
 
-### 2.8 `.github/workflows/retention.yml` — `Retenção A11Y (artifacts)`
+### 2.8 Retenção A11Y (artifacts)
 
+- Arquivo: `.github/workflows/retention.yml`
+- Nome: `Retenção A11Y (artifacts)`
 - Gatilhos:
-  - `push` com filtros: `e2e/helpers/retention-github.cjs`, `retention-github.test.cjs`, `retention.cjs`, `retention.test.cjs`, `retention-async.cjs`, `retention-async.test.cjs`, `.github/workflows/retention.yml`.
-  - `schedule`: cron `17 4 * * *` (diário).
+  - `push` com paths `e2e/helpers/retention-github.cjs`, `retention-github.test.cjs`, `retention.cjs`, `retention.test.cjs`, `retention-async.cjs`, `retention-async.test.cjs` e `.github/workflows/retention.yml`.
+  - Agenda diária (`cron: '17 4 * * *'`).
   - `workflow_dispatch`.
-- Concorrência: `group: retention-a11y`, `cancel-in-progress: false`.
 - Permissões: `contents: read`, `actions: read`, `issues: write`.
-- Runner: `ubuntu-24.04`, timeout 10 min.
-- Etapas:
-  - checkout; setup-node 24.
-  - Auditoria: `node e2e/helpers/retention-github.cjs | tee retention-audit.json`.
-  - Resumo com data UTC, run, evento, SHA e JSON da auditoria.
-  - Em `failure()`: `gh issue create --title "Retenção A11Y falhou (run ${{ github.run_id }})" ...`.
-- Variáveis: `GITHUB_TOKEN: ${{ github.token }}`, `GITHUB_REPOSITORY: ${{ github.repository }}`.
-- Regra explícita: **não apaga nada**; exclusão é operação destrutiva e exige autorização.
+- Concorrência: grupo `retention-a11y`, `cancel-in-progress: false`.
+- Job `relatorio` — "Conferir retenção"; `ubuntu-24.04`; timeout 10 min.
+  - Checkout, Node 24.
+  - Executa `node e2e/helpers/retention-github.cjs | tee retention-audit.json` e grava o JSON no Step Summary, com `GITHUB_TOKEN` e `GITHUB_REPOSITORY`.
+  - Em falha, abre issue com `gh issue create`.
+- Segredos: nenhum além do `github.token` automático.
 
-### 2.9 `.github/workflows/worker.yml` — `worker`
+### 2.9 worker
 
+- Arquivo: `.github/workflows/worker.yml`
+- Nome: `worker`
 - Gatilhos:
-  - `push` em `main` e `pull_request` para `main` com filtros: `worker/**`, `index.html`, `sw.js`, `js/**`, `.github/workflows/worker.yml`.
+  - `push` em `main` com paths `worker/**`, `index.html`, `sw.js`, `js/**`, `.github/workflows/worker.yml`.
+  - `pull_request` em `main` com os mesmos paths.
   - `workflow_dispatch`.
 - Permissões: `contents: read`.
+- Jobs:
+  - `test-and-dry-run`; `ubuntu-24.04`.
+    - Checkout, Node 24 com cache npm para `package-lock.json` e `worker/package-lock.json`.
+    - `npm ci --prefix worker`.
+    - `node --test worker/test/*.test.mjs`.
+    - `npx --yes wrangler@4 deploy --dry-run` em `worker`.
+  - `deploy-production`; executa em dispatch ou push em `main`, depende de `test-and-dry-run`, usa environment `production`, `ubuntu-24.04`.
+    - Checkout, Node 24 com cache npm.
+    - `npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"` com `set -o pipefail`, usando `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+    - Smoke pós-deploy de `GET /health`: determina a base por `SMOKE_BASE_URL` (variável), URL no log do deploy ou API Cloudflare; tenta até 12 vezes com intervalo de 5 s; exige `ok: true`.
+- Segredos: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variável `SMOKE_BASE_URL`.
 
-**Job `test-and-dry-run`**
+## 3. Scripts auxiliares e comandos npm
 
-- Runner: `ubuntu-24.04`.
-- Etapas: checkout, setup-node 24 com cache npm (`package-lock.json` e `worker/package-lock.json`), `npm ci --prefix worker`, `node --test worker/test/*.test.mjs`, `npx --yes wrangler@4 deploy --dry-run` em `worker/`.
+- `.github/scripts/eol-check.sh`: usado pelo workflow `eol-check`.
+- `.github/scripts/model-failed-alert.sh`: usado pelo workflow `model-failed-alert`.
+- Scripts de `package.json` relevantes para o CI:
+  - `code:test`: `node e2e/scripts/run-code.cjs --code-report-strict`
+  - `code:oracles`: `node --test "e2e/livro-caixa/oracles/*.test.mjs"`
+  - `code:security`: `node --test --test-concurrency=1 "e2e/livro-caixa/security/*.test.mjs"`
+  - `code:syntax`: `node e2e/scripts/syntax-check.cjs`
+  - `code:a11y`: `node --test "e2e/a11y/tests/*.test.cjs"`
+  - `code:perf`: `node --test "e2e/a11y/perf/tests/*.test.cjs"`
+  - `code:report`: `node e2e/scripts/run-code.cjs --code-lock-only -- node e2e/reports/generate-report.cjs`
+  - `code:report:strict`: `node e2e/scripts/run-code.cjs --code-lock-only -- node e2e/reports/generate-report.cjs --strict`
 
-**Job `deploy-production`**
+## 4. Runs do GitHub Actions
 
-- Condição: `workflow_dispatch` ou `push` em `refs/heads/main`; depende de `test-and-dry-run`.
-- Environment: `production`.
-- Etapas:
-  - checkout; setup-node 24.
-  - Deploy: `set -o pipefail; npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"` em `worker/`.
-  - Smoke pós-deploy (`GET /health`): até 12 tentativas com intervalo de 5s; aceita somente resposta com `ok: true` validada por `jq`.
-  - Ordem de descoberta da URL: variável `SMOKE_BASE_URL`, URL `*.workers.dev` extraída do log de deploy, ou API Cloudflare `workers/subdomain`.
-- Segredos: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-- Variável: `SMOKE_BASE_URL` (opcional; `vars.SMOKE_BASE_URL`).
-- Observação: falha de deploy sem resposta `/health` é tratada como falha, nunca sucesso.
-
-## 3. Inventário das runs do GitHub
-
-### 3.1 Como os dados foram coletados
-
-- Comando: `gh run list --limit 100 --json databaseId,workflowName,name,status,conclusion,headBranch,headSha,createdAt,event,url`.
-- Para detalhamento por workflow: `gh run list --workflow "<nome>" --limit 5 ...`.
-- A API retorna `status` (por exemplo, `completed`) e `conclusion` (por exemplo, `success`, `failure`, `cancelled`, `skipped`).
-- Limitação: as tabelas abaixo cobrem as últimas 5 runs por workflow e um recorte global das últimas 100 runs. Runs mais antigas podem existir fora desse recorte.
-
-### 3.2 Contagem nas últimas 100 runs globais
+### 4.1 Contagem nas últimas 100 runs
 
 | Workflow | Conclusões observadas | Total |
-|---|---|---:|
-| `C.O.D.E. A11Y` | 49 `success`, 4 `cancelled` | 53 |
-| `C.O.D.E. E2E` | 5 `success`, 4 `failure` | 9 |
-| `Retenção A11Y (artifacts)` | 16 `success` | 16 |
-| `Repository sync (GitHub → GitLab)` | 6 `success`, 2 `skipped` | 8 |
-| `Repository sync trigger` | 7 `success` | 7 |
-| `model-failed-alert` | 5 `success` | 5 |
-| `Deploy to GitHub Pages` | 1 `success` | 1 |
-| `pages-build-deployment` | 1 `success` | 1 |
+|---|---|---|
+| C.O.D.E. A11Y | 49 success, 4 cancelled | 53 |
+| C.O.D.E. E2E | 5 success, 4 failure | 9 |
+| Deploy to GitHub Pages | 1 success | 1 |
+| Repository sync (GitHub → GitLab) | 6 success, 2 skipped | 8 |
+| Repository sync trigger | 7 success | 7 |
+| Retenção A11Y (artifacts) | 16 success | 16 |
+| model-failed-alert | 5 success | 5 |
+| pages-build-deployment | 1 success | 1 |
 
-Workflows sem runs no recorte global das últimas 100: `C.4 — R2.6`, `eol-check`, `Deploy Firestore Rules`, `worker`. Suas runs mais recentes estão na seção 3.3.
+Total: 100 runs. Runs em andamento não aparecem nesta contagem.
 
-### 3.3 Últimas 5 runs por workflow
+### 4.2 Últimas 5 runs por workflow
 
-#### `C.O.D.E. A11Y`
+Os SHAs estão abreviados em 7 caracteres. Todas as datas são UTC.
 
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49652344077](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49652344077) | `c88b4af` | completed / success | `feat/code-accessibility` | push | 2026-12-15T21:31:07Z |
-| [49651996512](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49651996512) | `0541ead` | completed / success | `feat/code-accessibility` | push | 2026-12-15T21:29:26Z |
-| [49356742660](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49356742660) | `46a1ddf` | completed / success | `feat/code-accessibility` | push | 2026-12-14T18:09:55Z |
-| [49346415245](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49346415245) | `a2ec8ab` | completed / success | `feat/code-accessibility` | push | 2026-12-14T17:20:29Z |
-| [49342155863](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49342155863) | `1d5f2d9` | completed / success | `feat/code-accessibility` | push | 2026-12-14T17:00:41Z |
+#### C.O.D.E. A11Y
 
-#### `C.O.D.E. E2E`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49618577452](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618577452) | `d71e8a4` | completed / success | `main` | push | 2026-12-15T18:44:26Z |
-| [49413599701](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49413599701) | `3f94645` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-14T22:53:54Z |
-| [49409725301](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49409725301) | `e241674` | completed / failure | `feat/code-accessibility` | workflow_dispatch | 2026-12-14T22:32:36Z |
-| [49400489405](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49400489405) | `143eda3` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-14T21:44:37Z |
-| [49393842565](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49393842565) | `2e12097` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-14T21:11:33Z |
-
-#### `C.4 — R2.6`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [48081546066](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081546066) | `3652f99` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-08T14:27:05Z |
-| [45412967605](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45412967605) | `ba77545` | completed / success | `feat/app-layout-redesign` | push | 2026-11-24T14:20:21Z |
-| [45406434714](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45406434714) | `05a2822` | completed / success | `feat/app-layout-redesign` | push | 2026-11-24T13:43:46Z |
-| [45403289346](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45403289346) | `6e413a4` | completed / success | `feat/app-layout-redesign` | push | 2026-11-24T13:25:30Z |
-| [45396050813](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45396050813) | `3f3cfbe` | completed / success | `feat/app-layout-redesign` | push | 2026-11-24T12:42:04Z |
-
-#### `eol-check`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [48085093026](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48085093026) | `3dd8042` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-08T14:44:57Z |
-| [48081562287](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081562287) | `3652f99` | completed / failure | `feat/code-accessibility` | workflow_dispatch | 2026-12-08T14:27:10Z |
-| [46819832317](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/46819832317) | `f513611` | completed / failure | `main` | schedule | 2026-12-02T05:48:37Z |
-| [41320043861](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41320043861) | `b1eeb06` | completed / success | `main` | schedule | 2026-11-01T15:12:32Z |
-| [36884526765](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/36884526765) | `67a7266` | completed / success | `main` | schedule | 2026-10-01T15:28:23Z |
-
-#### `Deploy Firestore Rules`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [48081570189](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081570189) | `3652f99` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-08T14:27:12Z |
-| [41244722138](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41244722138) | `f69bf49` | completed / success | `main` | push | 2026-10-31T21:40:59Z |
-| [41074860005](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074860005) | `0ec9331` | completed / failure | `main` | push | 2026-10-30T14:48:09Z |
-| [41074577751](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074577751) | `a3ea757` | completed / failure | `main` | push | 2026-10-30T14:46:17Z |
-
-#### `model-failed-alert`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49542317022](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49542317022) | `f513611` | completed / success | `main` | schedule | 2026-12-15T12:41:14Z |
-| [49324774203](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49324774203) | `f513611` | completed / success | `main` | schedule | 2026-12-14T15:40:45Z |
-| [49188435762](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49188435762) | `f513611` | completed / success | `main` | schedule | 2026-12-14T00:57:37Z |
-| [49087955053](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49087955053) | `f513611` | completed / success | `main` | schedule | 2026-12-13T08:36:12Z |
-| [49017693218](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49017693218) | `f513611` | completed / success | `main` | schedule | 2026-12-12T19:41:47Z |
-
-#### `Deploy to GitHub Pages`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49618577239](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618577239) | `d71e8a4` | completed / success | `main` | push | 2026-12-15T18:44:26Z |
-| [44756565881](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44756565881) | `f513611` | completed / success | `main` | push | 2026-11-20T14:45:45Z |
-| [42534985733](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42534985733) | `9181d0d` | completed / success | `main` | push | 2026-11-08T23:23:57Z |
-| [42406296309](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42406296309) | `cfc7420` | completed / success | `main` | push | 2026-11-07T19:27:25Z |
-| [42405119182](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42405119182) | `0f14f0b` | completed / success | `main` | push | 2026-11-07T19:13:00Z |
-
-#### `Retenção A11Y (artifacts)`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49652343989](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49652343989) | `c88b4af` | completed / success | `feat/code-accessibility` | push | 2026-12-15T21:31:07Z |
-| [49651996762](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49651996762) | `0541ead` | completed / success | `feat/code-accessibility` | push | 2026-12-15T21:29:26Z |
-| [49044946212](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49044946212) | `68fd5c6` | completed / success | `feat/code-accessibility` | workflow_dispatch | 2026-12-13T00:18:50Z |
-| [49043612817](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49043612817) | `9a8adb3` | completed / success | `feat/code-accessibility` | push | 2026-12-13T00:04:23Z |
-| [49039096857](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49039096857) | `7766b6d` | completed / success | `feat/code-accessibility` | push | 2026-12-12T23:15:49Z |
-
-#### `worker`
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [45208593730](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45208593730) | `82b9e1b` | completed / success | `feat/app-layout-redesign` | push | 2026-11-23T15:44:29Z |
-| [44910774077](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44910774077) | `c04b6d7` | completed / success | `feat/app-layout-redesign` | workflow_dispatch | 2026-11-21T13:49:26Z |
-| [44793715704](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44793715704) | `23444f0` | completed / success | `feat/app-navigation-redesign` | push | 2026-11-20T18:32:23Z |
-| [42842050434](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42842050434) | `4539c5f` | completed / success | `feat/app-navigation-redesign` | push | 2026-11-10T15:13:10Z |
-| [42839132947](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42839132947) | `7633e36` | completed / success | `feat/app-navigation-redesign` | push | 2026-11-10T14:56:02Z |
-
-#### `pages-build-deployment` (dinâmico, sem arquivo versionado)
-
-| Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
-|---|---|---|---|---|---|
-| [49618573702](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618573702) | `d71e8a4` | completed / success | `main` | dynamic | 2026-12-15T18:44:25Z |
-| [44756562686](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44756562686) | `f513611` | completed / success | `main` | dynamic | 2026-11-20T14:45:44Z |
-| [42534985070](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42534985070) | `9181d0d` | completed / success | `main` | dynamic | 2026-11-08T23:23:57Z |
-| [42406296007](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42406296007) | `cfc7420` | completed / success | `main` | dynamic | 2026-11-07T19:27:25Z |
-| [42405118152](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42405118152) | `0f14f0b` | completed / success | `main` | dynamic | 2026-11-07T19:12:59Z |
-
-#### Workflows históricos removidos (runs ainda visíveis)
-
-| Workflow | Run | SHA | Status/conclusão | Branch | Evento | Criada em (UTC) |
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
 |---|---|---|---|---|---|---|
-| Repository sync trigger | [49643071561](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49643071561) | `f3914a9` | completed / success | `chore/repository-sync-infrastructure` | push | 2026-12-15T20:44:29Z |
-| Repository sync trigger | [49640345166](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49640345166) | `ebfae62` | completed / success | `chore/repository-sync-infrastructure` | push | 2026-12-15T20:30:53Z |
-| Repository sync trigger | [49636385139](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49636385139) | `d60cadd` | completed / success | `chore/repository-sync-infrastructure` | push | 2026-12-15T20:11:20Z |
-| Repository sync (GitHub → GitLab) | [49547828464](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49547828464) | `4f66005` | completed / success | `feat/code-accessibility` | push | 2026-12-15T13:10:53Z |
-| Repository sync (GitHub → GitLab) | [49451485829](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49451485829) | `915ff3e` | completed / success | `chore/repository-sync-infrastructure` | workflow_dispatch | 2026-12-15T03:00:40Z |
-| Repository sync (GitHub → GitLab) | [49430528189](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49430528189) | `1184ca5` | completed / skipped | `chore/repository-sync-infrastructure` | push | 2026-12-15T00:35:59Z |
-| Repository sync (GitHub → GitLab) | [49426612977](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49426612977) | `bb4976a` | completed / skipped | `chore/repository-sync-infrastructure` | push | 2026-12-15T00:10:52Z |
+| 49652344077 | c88b4af | success | feat/code-accessibility | push | 2026-12-15T21:31:07Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49652344077 |
+| 49651996512 | 0541ead | success | feat/code-accessibility | push | 2026-12-15T21:29:26Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49651996512 |
+| 49356742660 | 46a1ddf | success | feat/code-accessibility | push | 2026-12-14T18:09:55Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49356742660 |
+| 49346415245 | a2ec8ab | success | feat/code-accessibility | push | 2026-12-14T17:20:29Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49346415245 |
+| 49342155863 | 1d5f2d9 | success | feat/code-accessibility | push | 2026-12-14T17:00:41Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49342155863 |
 
-Esses workflows não devem ser reativados por iniciativa própria: o projeto de sincronização automática foi encerrado e a branch foi arquivada localmente como `refs/archive/repository-sync-infrastructure`.
+#### C.O.D.E. E2E
 
-### 3.4 Falhas e cancelamentos relevantes no histórico consultado
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 49618577452 | d71e8a4 | success | main | push | 2026-12-15T18:44:26Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618577452 |
+| 49413599701 | 3f94645 | success | feat/code-accessibility | workflow_dispatch | 2026-12-14T22:53:54Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49413599701 |
+| 49409725301 | e241674 | failure | feat/code-accessibility | workflow_dispatch | 2026-12-14T22:32:36Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49409725301 |
+| 49400489405 | 143eda3 | success | feat/code-accessibility | workflow_dispatch | 2026-12-14T21:44:37Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49400489405 |
+| 49393842565 | 2e12097 | success | feat/code-accessibility | workflow_dispatch | 2026-12-14T21:11:33Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49393842565 |
 
-| Workflow | Run | SHA | Conclusão | Registro/contexto |
-|---|---|---|---|---|
-| C.O.D.E. E2E | [49364508624](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49364508624) | `72e48fb` | failure | Run inicial da triagem: 3 falhas, corrigidas nos commits `5906ae2c`, `2e120976` e `e3dde14f`; run verde subsequente `49393842565`. |
-| C.O.D.E. E2E | [49390339140](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49390339140) | `5906ae2` | failure | `ReferenceError: waitDialog is not defined`; corrigido em `2e120976`. |
-| C.O.D.E. E2E | [49409725301](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49409725301) | `e241674` | failure | Falha intermitente do seletor de ícone; run verde posterior `49413599701`. |
-| C.O.D.E. E2E | [49203931853](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49203931853) | `c393343` | failure | Falha histórica de E2E com referência a `page` indefinida. |
-| eol-check | [48081562287](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081562287) | `3652f99` | failure | Falha em disparo manual; run manual posterior `48085093026` teve conclusão success. |
-| eol-check | [46819832317](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/46819832317) | `f513611` | failure | Falha na execução agendada de 2026-12-02. |
-| Deploy Firestore Rules | [41074860005](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074860005) | `0ec9331` | failure | Falha histórica de deploy; run verde posterior `41244722138`. |
-| Deploy Firestore Rules | [41074577751](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074577751) | `a3ea757` | failure | Falha histórica de deploy; run verde posterior `41244722138`. |
-| C.O.D.E. A11Y | [49043892601](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49043892601) | `65b1d42` | cancelled | Cancelada por concorrência (`cancel-in-progress: true`). |
-| C.O.D.E. A11Y | [49043700119](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49043700119) | `8a39ef7` | cancelled | Cancelada por concorrência. |
-| C.O.D.E. A11Y | [49043236918](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49043236918) | `7560755` | cancelled | Cancelada por concorrência. |
-| C.O.D.E. A11Y | [49041642079](https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49041642079) | `d95db82` | cancelled | Cancelada por concorrência. |
+#### C.4 — R2.6
 
-As execuções canceladas do A11Y são coerentes com a política de concorrência do workflow; não indicam, por si só, falha de teste.
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 48081546066 | 3652f99 | success | feat/code-accessibility | workflow_dispatch | 2026-12-08T14:27:05Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081546066 |
+| 45412967605 | ba77545 | success | feat/app-layout-redesign | push | 2026-11-24T14:20:21Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45412967605 |
+| 45406434714 | 05a2822 | success | feat/app-layout-redesign | push | 2026-11-24T13:43:46Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45406434714 |
+| 45403289346 | 6e413a4 | success | feat/app-layout-redesign | push | 2026-11-24T13:25:30Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45403289346 |
+| 45396050813 | 3f3cfbe | success | feat/app-layout-redesign | push | 2026-11-24T12:42:04Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45396050813 |
 
-## 4. Relação com o C.O.D.E. e com o GitLab
+#### eol-check
 
-- `C.O.D.E. E2E` e `C.O.D.E. A11Y` são as fontes de evidências usadas pelo processo C.O.D.E.; os status acima são **status de CI**, não rótulos contratuais de aprovação.
-- O inventário de runs do GitHub não substitui a auditoria C.O.D.E.: um run com conclusão `success` não autoriza registrar `PASS` contratual sem a verificação específica do agregador/relatório sanitizado.
-- Os workflows ativos foram portados para `.gitlab-ci.yml` na branch `feat/code-accessibility`; `retention.yml` e `model-failed-alert.yml` permanecem dependentes de APIs do GitHub e não têm equivalente completo no GitLab.
-- GitHub é mantido como espelho manual; a publicação de mudanças deve ser feita nos dois provedores quando autorizada.
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 48085093026 | 3dd8042 | success | feat/code-accessibility | workflow_dispatch | 2026-12-08T14:44:57Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48085093026 |
+| 48081562287 | 3652f99 | failure | feat/code-accessibility | workflow_dispatch | 2026-12-08T14:27:10Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081562287 |
+| 46819832317 | f513611 | failure | main | schedule | 2026-12-02T05:48:37Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/46819832317 |
+| 41320043861 | b1eeb06 | success | main | schedule | 2026-11-01T15:12:32Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41320043861 |
+| 36884526765 | 67a7266 | success | main | schedule | 2026-10-01T15:28:23Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/36884526765 |
 
-## 5. Limitações
+#### Deploy Firestore Rules
 
-- As tabelas de runs são um recorte; não representam o histórico completo do repositório.
-- Timestamps foram preservados em UTC exatamente como retornados pela API.
-- Não foi executada uma correlação automática entre cada conclusão de CI e o estado contratual do C.O.D.E.; essa correlação exige leitura dos relatórios sanitizados e do agregador.
-- Não foram lidos valores de secrets; apenas seus nomes aparecem neste inventário.
-- `pages-build-deployment` é gerado pelo GitHub e não pode ser editado diretamente neste repositório.
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 48081570189 | 3652f99 | success | feat/code-accessibility | workflow_dispatch | 2026-12-08T14:27:12Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/48081570189 |
+| 41244722138 | f69bf49 | success | main | push | 2026-10-31T21:40:59Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41244722138 |
+| 41074860005 | 0ec9331 | failure | main | push | 2026-10-30T14:48:09Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074860005 |
+| 41074577751 | a3ea757 | failure | main | push | 2026-10-30T14:46:17Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/41074577751 |
+
+#### model-failed-alert
+
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 49542317022 | f513611 | success | main | schedule | 2026-12-15T12:41:14Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49542317022 |
+| 49324774203 | f513611 | success | main | schedule | 2026-12-14T15:40:45Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49324774203 |
+| 49188435762 | f513611 | success | main | schedule | 2026-12-14T00:57:37Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49188435762 |
+| 49087955053 | f513611 | success | main | schedule | 2026-12-13T08:36:12Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49087955053 |
+| 49017693218 | f513611 | success | main | schedule | 2026-12-12T19:41:47Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49017693218 |
+
+#### Deploy to GitHub Pages
+
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 49618577239 | d71e8a4 | success | main | push | 2026-12-15T18:44:26Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618577239 |
+| 44756565881 | f513611 | success | main | push | 2026-11-20T14:45:45Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44756565881 |
+| 42534985733 | 9181d0d | success | main | push | 2026-11-08T23:23:57Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42534985733 |
+| 42406296309 | cfc7420 | success | main | push | 2026-11-07T19:27:25Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42406296309 |
+| 42405119182 | 0f14f0b | success | main | push | 2026-11-07T19:13:00Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42405119182 |
+
+#### Retenção A11Y (artifacts)
+
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 49652343989 | c88b4af | success | feat/code-accessibility | push | 2026-12-15T21:31:07Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49652343989 |
+| 49651996762 | 0541ead | success | feat/code-accessibility | push | 2026-12-15T21:29:26Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49651996762 |
+| 49044946212 | 68fd5c6 | success | feat/code-accessibility | workflow_dispatch | 2026-12-13T00:18:50Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49044946212 |
+| 49043612817 | 9a8adb3 | success | feat/code-accessibility | push | 2026-12-13T00:04:23Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49043612817 |
+| 49039096857 | 7766b6d | success | feat/code-accessibility | push | 2026-12-12T23:15:49Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49039096857 |
+
+#### worker
+
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 45208593730 | 82b9e1b | success | feat/app-layout-redesign | push | 2026-11-23T15:44:29Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/45208593730 |
+| 44910774077 | c04b6d7 | success | feat/app-layout-redesign | workflow_dispatch | 2026-11-21T13:49:26Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44910774077 |
+| 44793715704 | 23444f0 | success | feat/app-navigation-redesign | push | 2026-11-20T18:32:23Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44793715704 |
+| 42842050434 | 4539c5f | success | feat/app-navigation-redesign | push | 2026-11-10T15:13:10Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42842050434 |
+| 42839132947 | 7633e36 | success | feat/app-navigation-redesign | push | 2026-11-10T14:56:02Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42839132947 |
+
+#### pages-build-deployment (workflow interno)
+
+| Run | SHA | Conclusão | Branch | Evento | Criada em | URL |
+|---|---|---|---|---|---|---|
+| 49618573702 | d71e8a4 | success | main | dynamic | 2026-12-15T18:44:25Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/49618573702 |
+| 44756562686 | f513611 | success | main | dynamic | 2026-11-20T14:45:44Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/44756562686 |
+| 42534985070 | 9181d0d | success | main | dynamic | 2026-11-08T23:23:57Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42534985070 |
+| 42406296007 | cfc7420 | success | main | dynamic | 2026-11-07T19:27:25Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42406296007 |
+| 42405118152 | 0f14f0b | success | main | dynamic | 2026-11-07T19:12:59Z | https://github.com/antvjpg/LIVRO-CAIXA/actions/runs/42405118152 |
+
+### 4.3 Falhas e cancelamentos observados no snapshot
+
+- C.O.D.E. E2E:
+  - `49364508624` (SHA `72e48fb`): failure.
+  - `49390339140` (SHA `5906ae2`): failure.
+  - `49409725301` (SHA `e241674`): failure.
+  - `49203931853` (SHA `c393343`): failure.
+- eol-check:
+  - `48081562287` (SHA `3652f99`): failure.
+  - `46819832317` (SHA `f513611`): failure.
+- Deploy Firestore Rules:
+  - `41074860005` (SHA `0ec9331`): failure.
+  - `41074577751` (SHA `a3ea757`): failure.
+- C.O.D.E. A11Y canceladas no snapshot:
+  - `49043892601` (SHA `65b1d42`), `49043700119` (SHA `8a39ef7`), `49043236918` (SHA `7560755`), `49041642079` (SHA `d95db82`).
+- Repository sync (GitHub → GitLab) com conclusão `skipped`: `49430528189` (SHA `1184ca5`) e `49426612977` (SHA `bb4976a`).
+
+## 5. Limitações deste inventário
+
+- As runs foram consultadas com limite: 100 runs globais e 5 runs por workflow. Runs mais antigas não foram paginadas.
+- O `gh run list` retorna apenas runs visíveis para a conta autenticada no repositório.
+- A presença de um workflow no histórico não garante que ele ainda exista no checkout atual; é o caso dos workflows de sincronização.
+- Status `success` de uma run de CI não substitui aprovação contratual do C.O.D.E.; o invariante no-PASS continua valendo.
