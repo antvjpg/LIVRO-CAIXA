@@ -63,7 +63,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
     '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
-  const status = violations.length ? 'Foram encontradas violações.' : 'Nenhuma violação foi identificada nas regras executadas.';
+  const status = violations.length || overflow.length ? 'Foram encontrados achados de acessibilidade/responsividade.' : 'Nenhuma violação foi identificada nas regras executadas.';
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>Relatório A11Y</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#20242a}'
     + '.metrics{display:flex;flex-wrap:wrap;gap:.75rem}.metric,article,details{border:1px solid #d8dde3;border-radius:9px;padding:1rem;margin:.75rem 0}'
@@ -73,6 +73,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + '<div class="metric"><strong>' + violations.length + '</strong>ocorrências de violações</div>'
     + '<div class="metric"><strong>' + uniqueRules(violations) + '</strong>regras únicas com violações</div>'
     + '<div class="metric"><strong>' + nodes(violations) + '</strong>elementos afetados</div>'
+    + '<div class="metric"><strong>' + (Array.isArray(overflow) ? overflow.length : 0) + '</strong>ocorrências de overflow horizontal</div>'
     + '<div class="metric"><strong>' + passes.length + '</strong>ocorrências de regras aprovadas</div>'
     + '<div class="metric"><strong>' + uniqueRules(passes) + '</strong>regras únicas aprovadas</div>'
     + '<div class="metric"><strong>' + nodes(passes) + '</strong>elementos em regras aprovadas</div>'
