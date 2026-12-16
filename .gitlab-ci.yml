@@ -15,7 +15,6 @@
 # Runtime A11Y/PERF roda automaticamente quando os módulos mudam; CODE E2E continua manual fora da branch padrão.
 # Nenhum segredo é versionado: use variáveis protegidas/mascaradas no projeto.
 
-# Nome legível para TODAS as pipelines (lista e página da pipeline).
 workflow:
   name: 'LIVRO-CAIXA · $CI_PIPELINE_SOURCE · $CI_COMMIT_REF_NAME · $CI_COMMIT_SHORT_SHA'
 
@@ -30,7 +29,6 @@ stages:
 default:
   image: node:24
 
-# ---------------- C.O.D.E. A11Y (contrato, sem browser) ----------------
 a11y-contract:
   stage: test
   rules:
@@ -49,7 +47,6 @@ a11y-contract:
     paths:
       - e2e/.artifacts/contract/result.json
 
-# ---------------- C.O.D.E. A11Y (runtime, axe + Chromium) ----------------
 a11y-runtime:
   stage: browser
   timeout: 20 minutes
@@ -100,7 +97,6 @@ a11y-runtime:
       - e2e/.artifacts/a11y/**/proveniencia/minimization-manifest.json
       - e2e/.artifacts/a11y/**/axe-summary.json
 
-# ---------------- B7 A11Y autenticado (conta QA efêmera) ----------------
 a11y-authenticated-runtime:
   stage: browser
   timeout: 20 minutes
@@ -140,7 +136,6 @@ a11y-authenticated-runtime:
       - e2e/.artifacts/html/**/*
       - e2e/.artifacts/axe-reports/**/*
 
-# ---------------- C.O.D.E. PERF (runtime CDP + Chromium) ----------------
 perf-runtime:
   stage: browser
   timeout: 20 minutes
@@ -152,6 +147,10 @@ perf-runtime:
         - e2e/a11y/**/*
         - e2e/cdp/**/*
         - e2e/helpers/**/*
+        - index.html
+        - js/**/*
+        - style/**/*
+        - playwright.config.cjs
         - package.json
         - package-lock.json
         - .gitlab-ci.yml
@@ -168,7 +167,6 @@ perf-runtime:
     paths:
       - e2e/.artifacts/performance/*.json
 
-# ---------------- Relatório consolidado A11Y + B7 + PERF ----------------
 a11y-report:
   stage: report
   image: node:24
@@ -199,7 +197,6 @@ a11y-report:
       - e2e/.artifacts/pipeline-report/summary.json
       - e2e/.artifacts/pipeline-report/junit.xml
 
-# ---------------- C.O.D.E. E2E (QA efêmera, sem segredos) ----------------
 code-e2e:
   stage: e2e
   timeout: 30 minutes
@@ -207,14 +204,11 @@ code-e2e:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
-    # Permite disparar a suíte por pipeline criada via API (ferramenta do agente),
-    # sempre manual e sem segredos.
     - if: '$CI_PIPELINE_SOURCE == "api"'
       when: manual
     - when: never
   variables:
     CODE_BASE_URL: http://127.0.0.1:8000
-    # Sem o cache seletivo do GitHub Actions: sempre suíte completa.
     CODE_E2E_MODE: FULL
   script:
     - npm ci
@@ -243,7 +237,6 @@ code-e2e:
       - e2e/reports/results.json
       - e2e/reports/CODE-relatorio-*.md
 
-# ---------------- C.4 — R2.6 ----------------
 c4-r26:
   stage: e2e
   timeout: 30 minutes
@@ -262,7 +255,6 @@ c4-r26:
       - e2e/.artifacts/r2-6-*.json
       - e2e/.artifacts/r2-6-*.log
 
-# ---------------- Worker (testes + dry-run) ----------------
 worker-tests:
   stage: test
   rules:
@@ -279,10 +271,8 @@ worker-tests:
     - node --test worker/test/*.test.mjs
     - cd worker && npx --yes wrangler@4 deploy --dry-run
 
-# ---------------- Worker (deploy real + smoke) ----------------
 worker-deploy:
   stage: deploy
-  # optional: worker-tests pode não existir em pipelines sem mudanças em worker/**
   needs: [{ job: worker-tests, optional: true }]
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
@@ -325,7 +315,6 @@ worker-deploy:
       printf '%s' "$corpo" | jq -e '.ok == true' >/dev/null || { echo "Smoke falhou: resposta sem ok:true -> $corpo"; exit 1; }
       echo "Smoke ok: $base/health -> $corpo"
 
-# ---------------- Firestore rules ----------------
 firestore-deploy:
   stage: deploy
   rules:
@@ -342,7 +331,6 @@ firestore-deploy:
       fi
       firebase deploy --only firestore:rules --project livro-caixa-54357
 
-# ---------------- EOL / supply chain (agendado ou manual) ----------------
 eol-check:
   stage: test
   rules:
@@ -353,7 +341,6 @@ eol-check:
   script:
     - bash .github/scripts/eol-check.sh
 
-# ---------------- GitLab Pages (app estático) ----------------
 create-pages:
   stage: pages
   rules:
