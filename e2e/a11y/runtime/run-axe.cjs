@@ -82,10 +82,14 @@ async function main() {
     return args.help ? 0 : 1;
   }
 
+  const diagnosticos = [];
   const execucao = await runAxe({
     url: args.url,
     tags: args.tags,
-    onDiagnostic: (findings) => process.stdout.write('[A11Y][COLOR_CONTRAST_DIAGNOSTIC] ' + JSON.stringify(findings) + '\n'),
+    onDiagnostic: (findings) => {
+      diagnosticos.push(...findings);
+      process.stdout.write('[A11Y][FINDINGS] ' + JSON.stringify(findings) + '\n');
+    },
   });
   if (execucao.error && execucao.result === null) {
     process.stderr.write(`runtime A11Y falhou: ${execucao.error.message || String(execucao.error)}\n`);
@@ -101,7 +105,7 @@ async function main() {
   process.stdout.write(`${JSON.stringify(resumo(result), null, 2)}\n`);
   if (args.diagnosticOut) {
     fs.mkdirSync(path.dirname(path.resolve(args.diagnosticOut)), { recursive: true });
-    fs.writeFileSync(args.diagnosticOut, `${JSON.stringify({ schema: 'code-a11y-findings/1.0', scans: [{ state: 'public-document', findings: diagnosticos }] }, null, 2)}\\n`, { mode: 0o600 });
+    fs.writeFileSync(args.diagnosticOut, `${JSON.stringify({ schema: 'code-a11y-findings/1.0', scans: [{ state: 'public-document', findings: diagnosticos }] }, null, 2)}\n`, { mode: 0o600 });
   }
   if (args.mdOut) {
     const relatorio = renderA11yReport({ request: execucao.request, result });
