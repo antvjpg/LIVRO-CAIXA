@@ -43,7 +43,7 @@ function buildRequest(url, tags) {
 async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null, onDiagnostic = null } = {}) {
   const request = buildRequest(url, tags);
   const validacao = validateRequest(request);
-  if (!validacao.ok) throw new Error(\`request inválido: \${validacao.errors.map((e) => e.code).join(',')}\`);
+  if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
   if (signal !== null && (typeof signal.aborted !== 'boolean' || typeof signal.addEventListener !== 'function'
     || typeof signal.removeEventListener !== 'function')) {
     throw new TypeError('signal deve ser um AbortSignal válido');
@@ -112,7 +112,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     const expected = new URL(url).origin;
     let observed = null;
     try { observed = new URL(finalUrl).origin; } catch { observed = null; }
-    if (observed !== expected) throw new Error(\`origem final não autorizada: \${observed === null ? 'inválida' : observed}\`);
+    if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
 
     result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic }));
     if (signal && signal.aborted) throw abortError();
