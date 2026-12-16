@@ -16,6 +16,7 @@ const { fixtures } = require('../../fixtures/fixtures');
 const { runAlpha02 } = require('../../a11y/caller.cjs');
 const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
 const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
+const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
@@ -200,6 +201,9 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   console.log('[B7][CONTRASTE_DOCUMENTO] ' + JSON.stringify(diagnosticoContraste));
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+
+  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo });
+  await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
 
   await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
   await testInfo.attach('axe-diagnostico-detalhado.json', { body: JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2), contentType: 'application/json' });
