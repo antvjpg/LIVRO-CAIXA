@@ -291,6 +291,15 @@
   function openModal(panelId) {
     closeFilterChoice();
     const overlay = document.getElementById('modalOverlay');
+    /* Guarda o primeiro gatilho da cadeia de modais. Se um painel abrir outro,
+       a referência original é preservada para não devolver foco a um painel
+       que também será fechado. */
+    if (!document.querySelector('.panel.open')) {
+      const active = document.activeElement;
+      if (active && active !== document.body && typeof active.focus === 'function') {
+        window.__a11yModalReturnFocus = active;
+      }
+    }
     // Fecha TODOS os painéis antes de abrir um (evita modais lado a lado)
     document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
     const panel = document.getElementById(panelId);

@@ -89,6 +89,7 @@ test('B7: modal recebe foco e fecha com Esc (retorno de foco documentado como pe
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/, { timeout: 5_000 });
   const focoRetornou = await gatilho.evaluate((el) => document.activeElement === el);
   await testInfo.attach('foco-retorno.json', { body: JSON.stringify({ focoRetornou }), contentType: 'application/json' });
+  expect(focoRetornou, 'ao fechar o modal, o foco deve retornar ao gatilho que o abriu').toBe(true);
 });
 
 test('B7: teclado funciona com movimento reduzido', async ({ page }) => {

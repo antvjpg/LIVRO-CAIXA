@@ -46,40 +46,28 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
 
   const resumos = {};
   const falhasOperacionais = [];
-  for (const aba of ABAS) {
-    await app.openTab(page, aba);
-    /* switchTab marca body.tab-changing por ~240 ms durante a transição;
-       esperar a transição terminar (e dois frames) substitui a espera fixa. */
-    await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-
-    const request = requestAutenticado(page, aba);
-    const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS }));
-
-    /* Verifica o schema B5 no mesmo caminho autenticado, antes de anexar
-       qualquer resumo. O registro é minimizado pelo runtime canônico. */
-    toRuntimeRecord(request, resultado);
-
+  const overflowResponsivo = [];
+  const registrarScan = (key, resultado) => {
+    toRuntimeRecord(resultado.request, resultado);
     if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
       falhasOperacionais.push({
-        aba,
+        state: key,
         executionStatus: resultado.executionStatus || 'unknown',
         operationError: resultado.operationError
           ? { code: resultado.operationError.code || null, stage: resultado.operationError.stage || null }
           : null,
       });
     }
-
-    const acessibilidade = resultado.accessibility;
-    resumos[aba] = acessibilidade ? {
+    const accessibility = resultado.accessibility;
+    resumos[key] = accessibility ? {
       executionStatus: resultado.executionStatus,
-      engine: acessibilidade.engine,
-      engineVersion: acessibilidade.engineVersion,
-      state: acessibilidade.state,
-      tags: acessibilidade.tags,
-      counts: acessibilidade.counts,
-      violations: acessibilidade.violations,
-      incomplete: acessibilidade.incomplete,
+      engine: accessibility.engine,
+      engineVersion: accessibility.engineVersion,
+      state: accessibility.state,
+      tags: accessibility.tags,
+      counts: accessibility.counts,
+      violations: accessibility.violations,
+      incomplete: accessibility.incomplete,
     } : {
       executionStatus: resultado.executionStatus,
       state: 'unknown',
@@ -87,7 +75,31 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
       violations: [],
       incomplete: [],
     };
+  };
+
+  /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito) e
+     768px (tablet). 1280px continua coberto pelo loop-base abaixo. */
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
+    for (const aba of ABAS) {
+      await app.openTab(page, aba);
+      await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const overflow = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        hasHorizontalOverflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+          > document.documentElement.clientWidth + 1,
+      }));
+      if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
+      const request = requestAutenticado(page, `responsive-${width}-${aba}`);
+      request.scenario = { id: `b7-responsive-${width}-${aba}` };
+      const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS }));
+      registrarScan(`${aba}@${width}`, resultado);
+    }
   }
+  await page.setViewportSize({ width: 1280, height: 800 });
 
 
 
@@ -188,6 +200,8 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
 
   await testInfo.attach('axe-autenticado.json', { body: JSON.stringify(resumos, null, 2), contentType: 'application/json' });
 
+  await testInfo.attach('matriz-responsiva.json', { body: JSON.stringify({ widths: [320, 768, 1280], scans: Object.keys(resumos).filter((key) => key.includes('@')).length, overflow: overflowResponsivo }, null, 2), contentType: 'application/json' });
+  expect(overflowResponsivo, `overflow horizontal: ${JSON.stringify(overflowResponsivo)}`).toEqual([]);
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const graves = Object.entries(resumos).flatMap(([aba, resumo]) => resumo.violations
     .map((v) => ({ aba, ...v })));

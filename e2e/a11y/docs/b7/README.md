@@ -171,3 +171,8 @@ Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617
 - A campanha CAN agora inclui testes separados de harness para CAN-02 a CAN-06. Eles demonstram encerramento físico de contexto/páginas e ausência de continuação no navegador, mas **não** provam cancelamento cooperativo do runner A11Y.
 - CAN-01 e CAN-07 permanecem NOT VERIFIED. O runner `runAxe` não aceita AbortSignal; não atribuir status de cancelamento do Core com base nesses testes.
 - Esta ampliação aguarda execução CI antes de qualquer mudança de status.
+
+
+## Matriz responsiva autenticada — implementação 16/12/2026
+
+O spec `e2e/livro-caixa/smoke/a11y-runtime.spec.js` amplia a varredura das nove abas para viewports de 320×640, 768×1024 e 1280×800. Em cada combinação, executa axe pelo Caller → Core → Adapter, valida o registro B5 e verifica ausência de overflow horizontal no documento. O anexo `matriz-responsiva.json` registra larguras, quantidade de scans e eventuais transbordamentos. A implementação está no código; resultados dependem da próxima execução do workflow e não são presumidos.

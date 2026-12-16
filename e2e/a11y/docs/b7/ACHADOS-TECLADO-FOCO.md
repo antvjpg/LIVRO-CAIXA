@@ -35,3 +35,10 @@
 - SHA `61155e8a4e953692b396914d79d2c4b546a81972`; job autenticado `19036955991` SUCCESS.
 - Os três testes de teclado/foco/reduced-motion passaram junto com a varredura axe autenticada e CAN-02 (5 testes aprovados no job).
 - F-01 continua **ABERTO**. O spec apenas anexa o booleano `focoRetornou`; não há asserção de que o foco retorne ao `#fabAdd`. A aprovação do teste não pode ser interpretada como correção do achado.
+
+
+## Correção implementada no código — 16/12/2026
+
+- `openModal()` preserva o primeiro elemento que abriu a cadeia de painéis; a abertura de um segundo painel não substitui o gatilho original por um elemento do painel anterior.
+- `closeAllPanels()` restaura o foco somente se o gatilho ainda estiver conectado, visível e habilitado. Elementos removidos/ocultos em logout ou teardown não recebem foco.
+- `teclado-foco.spec.js` agora exige `focoRetornou === true`; a execução posterior no workflow é a prova final. Até essa execução, o achado está **corrigido no código, validação pendente**.

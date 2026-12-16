@@ -2052,6 +2052,18 @@ window.deletePocket = function(id) {
     overlay.classList.remove('open');
     document.querySelectorAll('.panel.open, .panel').forEach(p => p.classList.remove('open'));
     returnToEntryAfterCategory = false;
+
+    /* Restaura o foco ao gatilho original somente se ele ainda pertence ao
+       documento e continua visível/habilitado. Em logout/teardown, elementos
+       removidos ou ocultos não recebem foco. */
+    const returnFocus = window.__a11yModalReturnFocus;
+    window.__a11yModalReturnFocus = null;
+    if (returnFocus && returnFocus.isConnected && !returnFocus.disabled
+      && returnFocus.getClientRects().length > 0
+      && returnFocus.getAttribute('aria-hidden') !== 'true') {
+      try { returnFocus.focus({ preventScroll: true }); }
+      catch { try { returnFocus.focus(); } catch (_) {} }
+    }
   }
 
   window.applyCustomPeriod = function() {
