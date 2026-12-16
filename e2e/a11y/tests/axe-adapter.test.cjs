@@ -94,10 +94,10 @@ function contrastRatio(foreground, background) {
 
 function themeHeaderGradients(source) {
   const rules = [];
-  const pattern = /(^|\\n)\\s*((?::root)|(?:body\\.dark-mode(?:\\[data-dark-theme="\\d+"\\])?)|(?:body:not\\(\\.dark-mode\\)\\[data-light-theme="\\d+"\\]))\\s*\\{([^}]*)\\}/g;
+  const pattern = /(^|\n)\s*((?::root)|(?:body\.dark-mode(?:\[data-dark-theme="\d+"\])?)|(?:body:not\(\.dark-mode\)\[data-light-theme="\d+"\]))\s*\{([^}]*)\}/g;
   for (const match of source.matchAll(pattern)) {
     const selector = match[2];
-    const declarations = Object.fromEntries([...match[3].matchAll(/--([\\w-]+)\\s*:\\s*(#[0-9a-f]{3,8})\\s*;/gi)].map((entry) => [entry[1], entry[2]));
+    const declarations = Object.fromEntries([...match[3].matchAll(/--([\w-]+)\s*:\s*(#[0-9a-f]{3,8})\s*;/gi)].map((entry) => [entry[1], entry[2]]));
     if (!declarations['header-from'] || !declarations['header-to']) continue;
     rules.push({ selector, declarations });
   }
