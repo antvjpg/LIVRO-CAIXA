@@ -91,6 +91,7 @@ test('B7: modal contém foco, fecha com Esc e restaura o gatilho', async ({ page
 
   const dentro = async () => page.evaluate(() => document.getElementById('panelNovo')?.contains(document.activeElement) === true);
   const entrou = await dentro();
+  const focoInicial = await lerFoco(page);
 
   /* Também cobre o caso data-no-autofocus: o próprio painel recebe foco.
      Shift+Tab a partir da raiz do diálogo deve ir ao último controle interno,
@@ -118,7 +119,7 @@ test('B7: modal contém foco, fecha com Esc e restaura o gatilho', async ({ page
   await page.waitForFunction(() => !document.querySelector('#panelNovo.open'), null, { timeout: 5_000 }).catch(() => false);
   const modalFechou = !(await page.locator('#panelNovo').evaluate((el) => el.classList.contains('open')));
   const focoRetornou = await gatilho.evaluate((el) => document.activeElement === el);
-  await publicarEvidencia(testInfo, 'a11y-modal-keyboard.json', { entrou, raizContida, contencao, contencaoReversa, modalFechou, focoRetornou, status: 'OBSERVED_NOT_CERTIFIED', note: 'Achados de foco e Escape não reprovam a execução.' });
+  await publicarEvidencia(testInfo, 'a11y-modal-keyboard.json', { entrou, focoInicial, raizContida, contencao, contencaoReversa, modalFechou, focoRetornou, status: 'OBSERVED_NOT_CERTIFIED', note: 'Achados de foco e Escape não reprovam a execução.' });
 });
 
 test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) => {
@@ -148,8 +149,8 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
     findings: item.findings || [],
   }]));
   keyboardSummary.modal = {
-    tag: 'DIALOG', id: 'panelNovo', visible: modal.entrou === true,
-    indicator: modal.focoRetornou === true,
+    tag: 'DIALOG', id: 'panelNovo', visible: modal.focoInicial?.visivel === true,
+    indicator: modal.focoInicial?.indicador === true,
     findings: [
       ...(!modal.entrou ? [{ type: 'focus_not_entered' }] : []),
       ...(!modal.raizContida ? [{ type: 'focus_escape_shift_tab' }] : []),
