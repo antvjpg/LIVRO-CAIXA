@@ -68,3 +68,33 @@
 **Cobertura multiaba (fato observado):** a especificação versionada `e2e/livro-caixa/smoke/a11y-runtime.spec.js` (commit `aaf3c726`, espera de estabilização `ce65e699`) percorre 9 abas (`inicio, caixa, dashboard, pockets, cards, invest, goals, receivables, profile`) com a conta QA efêmera autenticada (sessão criada pela UI, excluída no teardown), executa axe após cada navegação e anexa o resumo por aba; violações críticas/sérias em qualquer aba falham o teste. Última execução real: workflow C.O.D.E. E2E run `48972742672` (success) no SHA `2e3a1c4b`, com a linha `[smoke] › a11y-runtime.spec.js:20:1 › B7: abas autenticadas...` aprovada. Limitações: espera de 400 ms fixa após a troca de aba (não é estabilização baseada em conteúdo), sem `executionStatus` por aba no relatório (só o resumo axe), e a run evidenciada é anterior ao HEAD atual. O workflow `a11y.yml` (runtime) roda apenas `run-axe.cjs` na página inicial sem autenticação; a multiaba roda pelo `code-e2e.yml` (projeto smoke).
 
 **Investimentos (crud.spec.js):** a falha da run `48845498958` (commit `ecb5042e`, teste 2, l. 473 → `saveCryptoMovement` resgate → `waitMovementPanelClosed` timeout 25 s) teve como último alerta "Informe uma cotação válida ou use o botão de cotação para buscá-la.", ou seja, o clique de salvamento atingiu o caminho de validação (`js/99-init.js:2666-2667`) e o painel permaneceu aberto por projeto (return antecipado), não por lentidão de persistência. Causa raiz do campo de cotação inválido NÃO confirmada: não há caminho de código que comprovadamente limpe `#imCotacao` entre o fill e o clique; a máscara (`js/10-state-utils.js:123-133`) reformata `530` → `R$ 5,30` e `readMoneyInput` lê `5,30` corretamente. Janela de corrida verificada: o handler de diálogo registra a mensagem antes de `dialog.accept()` (`e2e/helpers/app.cjs:8-13`), então o teste podia prosseguir com o alert ainda aberto (hipótese H1). Correção aplicada no spec: barreira `await page.evaluate(() => 0)` após cada `waitDialog` (sem `waitForTimeout`, sem aumentar timeout, sem alterar produção). Falta comprovar: valor de `#imCotacao` no instante do clique em execução completa de CI. Nenhum PASS.
+
+
+## Matriz de cobertura — implementação técnica (16/12/2026)
+
+As alterações abaixo ampliam a coleta B7 sem alterar componentes, estilos ou dados de produção. Achados de acessibilidade e responsividade são evidências; somente falhas operacionais/de integridade interrompem o cenário.
+
+| Eixo | Implementação | Evidência esperada | Limite conhecido |
+|---|---|---|---|
+| 1. Estados internos e interações | Inventário não destrutivo de controles visíveis nas nove abas e três larguras, incluindo papel, tipo, nome acessível, expansão e estado inválido | `matriz-cobertura-a11y.json` e seção de cobertura do HTML | O inventário não aciona ações destrutivas nem percorre todos os fluxos de cada controle; estados internos não presentes permanecem não testados |
+| 2. Loading/vazio/erro/sync/validação | Contagem de indicadores visíveis no DOM por aba/viewport e observação do overlay de sincronização | Campo `states` por aba/viewport | Estados transitórios não são forçados; zero observado não significa que o fluxo foi testado |
+| 3. Drawer/modal responsivos | Varreduras axe autenticadas com drawer e modal abertos em 320, 768 e 1280 px | Seis cenários adicionais no resumo/HTML | Abertura/fechamento é verificada operacionalmente; a análise de foco do modal é registrada pela suíte de teclado |
+| 4. Teclado/foco | Tab e Shift+Tab em cada uma das nove abas; contenção, Escape e retorno de foco no modal | `a11y-keyboard.json`, `a11y-modal-keyboard.json` e consolidação no HTML final | O probe de cada aba verifica amostra de foco, não uma sequência exaustiva de todos os controles |
+| 5. Leitor de tela | Protocolo manual NVDA, TalkBack e VoiceOver incluído no relatório | Itens `MANUAL_REQUIRED` no HTML e JSON | Não há execução automatizada real de leitor de tela; nenhum desses itens recebe PASS |
+| 6. Reduced motion e estabilização | Captura de animações/transições computadas sob `prefers-reduced-motion: reduce`; espera de navegação por condição e estabilidade do DOM em vez de sleep fixo | `matriz-responsiva.json` e seção Reduced Motion do HTML | A captura não decide sozinha se cada animação é inadequada; candidatos precisam de revisão. Não houve alteração CSS do produto |
+
+### Arquivos alterados
+
+- `e2e/livro-caixa/smoke/a11y-runtime.spec.js`: inventário por aba/viewport, seis varreduras adicionais de drawer/modal, reduced motion e estabilização observável.
+- `e2e/livro-caixa/smoke/teclado-foco.spec.js`: probes nas nove abas, evidências do modal e reduced motion; achados não reprovam a execução.
+- `e2e/a11y/core/render-html-report.cjs`: seções de cobertura, teclado, reduced motion, overflow e validação manual de leitor de tela.
+- `e2e/a11y/tests/render-html-report.test.cjs`: cobertura dos novos blocos do HTML.
+- `.github/workflows/a11y.yml`: execução serial dos cenários B7 e publicação dos artefatos.
+
+### Critérios de interpretação
+
+- `VIOLATION`/achado, overflow, ausência de foco visível, falha de contenção e candidato de movimento são resultados da auditoria; não devem reprovar a run.
+- Falha de sessão QA, navegação, coleta axe, criação/leitura de artefatos ou integridade do cenário pode reprovar a execução.
+- `OBSERVED` significa que o DOM foi inspecionado naquele instante; não equivale a validação funcional do estado.
+- Leitor de tela permanece `MANUAL_REQUIRED`.
+- **Validação pendente:** os arquivos foram atualizados no GitLab, mas não foram executados localmente nem em pipeline nesta etapa. A implementação não é declarada aprovada até a verificação de sintaxe/testes e uma execução autorizada.
