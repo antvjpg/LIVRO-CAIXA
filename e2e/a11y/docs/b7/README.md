@@ -188,3 +188,16 @@ As limitações históricas acima são snapshots. No HEAD atual `c523d108`:
 - diagnóstico ampliado de contraste registra os alvos externos ao modal e os checks de cor sem HTML/texto de nó.
 
 **Não executado após estas alterações:** testes unitários, Playwright e workflow. A implementação está no GitLab; validação técnica permanece pendente. Leitor de tela real, inspeção manual de contraste/incompletos e revisão/aceite não são substituídos por axe nem por viewport automatizado.
+
+
+## Roteiro de validação com leitor de tela — execução manual obrigatória
+
+A automação axe não substitui leitor de tela. Registrar evidência manual em dispositivo real, sem dados financeiros pessoais:
+
+1. **TalkBack + Chrome Android:** navegar por títulos, regiões, abas, botões, campos, drawer e modal; confirmar nome/função/estado anunciados e ordem lógica.
+2. **NVDA + Firefox ou Chrome (desktop):** navegar por landmarks e headings; percorrer formulários por campo; verificar rótulos, instruções, erros e anúncios após ações.
+3. **Modal de lançamento:** confirmar anúncio de diálogo e título, foco inicial, contenção de foco, fechamento por Esc/ação de fechar e retorno ao gatilho.
+4. **Drawer e abas:** confirmar anúncio de expansão/recolhimento, aba selecionada e mudança de conteúdo sem perda de contexto.
+5. **Conteúdo dinâmico:** confirmar anúncio de mensagens de sucesso/erro e alterações relevantes sem leitura excessiva de valores financeiros.
+
+Evidência mínima: leitor de tela/versão, navegador/versão, dispositivo/viewport, cenário, resultado observado, falha e referência ao artefato sanitizado. Marcar `NOT RUN` até haver execução humana; não converter axe zero em aprovação de leitor de tela.
