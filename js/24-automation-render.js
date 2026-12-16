@@ -291,9 +291,15 @@
   function openModal(panelId) {
     closeFilterChoice();
     const overlay = document.getElementById('modalOverlay');
+    const panel = document.getElementById(panelId);
+    if (!panel) {
+      console.warn('[openModal] painel não encontrado:', panelId);
+      return;
+    }
     /* Guarda o primeiro gatilho da cadeia de modais. Se um painel abrir outro,
        a referência original é preservada para não devolver foco a um painel
-       que também será fechado. */
+       que também será fechado. Só registra depois de confirmar que o destino
+       existe, evitando uma referência órfã em chamadas inválidas. */
     if (!document.querySelector('.panel.open')) {
       const active = document.activeElement;
       if (active && active !== document.body && typeof active.focus === 'function') {
@@ -302,11 +308,6 @@
     }
     // Fecha TODOS os painéis antes de abrir um (evita modais lado a lado)
     document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
-    const panel = document.getElementById(panelId);
-    if (!panel) {
-      console.warn('[openModal] painel não encontrado:', panelId);
-      return;
-    }
     if (!panel.classList.contains('open')) {
       panel.classList.add('open');
     }
