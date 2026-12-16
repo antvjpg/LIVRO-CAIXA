@@ -168,3 +168,18 @@ Fontes: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/320757
 - O job PERF do pipeline #58 continua sendo a evidência runtime mais recente no SHA `35c82105`; será reexecutado no próximo SHA documental para alinhar a evidência PERF ao candidato final.
 
 A integração técnica A11Y × PERF já passou no pipeline #58; o pipeline de alinhamento final ainda precisa executar `perf-runtime` no mesmo SHA do fechamento documental. Nenhum PASS global é declarado.
+
+
+## Fechamento técnico da integração A11Y × PERF — pipeline #61 (16/12/2026)
+
+- SHA único de código/documentação: `ad1b3c6fc67c8997be20edda5010316157c60580`.
+- Pipeline #61 (`3207617729`) **SUCCESS**; `a11y-contract`, `a11y-runtime`, `a11y-authenticated-runtime` e `perf-runtime` SUCCESS.
+- Contratos no mesmo SHA: A11Y **327/327**, PERF **124/124**, helpers/relatórios **95/95**, sintaxe OK.
+- A11Y autenticado: 9 abas sob Caller → Core → Adapter; registro B5 validado; teclado/foco/reduced-motion e CAN-02; **6 passed** incluindo setup.
+- A11Y público: completed, 0 violações, 1 incomplete, accessibility unknown, operationError null.
+- PERF normal: completed; boot.response 12,2 ms, DOMContentLoaded 662,6 ms, load 220,1 ms, appReady 14 ms, renderAdvancedDashboard 52,9 ms; 3 frames perdidos (máximo 1 por intervalo); TTFB 12,2 ms, FCP 644 ms, LCP 1.860 ms, CLS 0,693, INP indisponível. 0 cliques reais via Input; 10 trocas de aba programáticas.
+- PERF reduced-motion: completed, emulação `reduce`; 1 frame perdido; 0 cliques reais via Input e 10 trocas programáticas.
+
+**Parecer:** integração técnica A11Y × PERF **CONCLUÍDA EM CI NO MESMO SHA, COM RESSALVAS**. Contratos separados, invariantes cruzadas e runtimes automatizados executados. Métricas PERF são descritivas: CLS 0,693 e INP indisponível continuam achados/limitações, não aprovação. `perf/core/lifecycle.cjs` permanece isolado do Core conforme decisão humana anterior. Não há PASS global nem aprovação de qualidade/performance ou conformidade WCAG.
+
+Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617729), [job PERF](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19037099188), [job A11Y autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19037099187).

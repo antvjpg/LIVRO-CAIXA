@@ -152,3 +152,13 @@ PERF é um **subdomínio da extensão C.O.D.E. A11Y**, mantido em `e2e/a11y/perf
 - Medições desta execução são descritivas: CLS 0,693; INP indisponível sem interação real confiável; 5 frames perdidos em cada execução. Não há threshold aprovado que transforme esses valores em PASS/FAIL.
 - A integração de código A11Y foi refinada no SHA `61155e8a` para que a varredura autenticada também use Caller/Core/Adapter; o próximo pipeline de alinhamento deve reexecutar PERF nesse SHA final.
 - `core/lifecycle.cjs` permanece isolado do Core PERF, conforme decisão humana anterior. Não integrar sem nova decisão.
+
+
+## Evidência runtime no SHA alinhado — pipeline #61 (16/12/2026)
+
+- SHA: `ad1b3c6fc67c8997be20edda5010316157c60580`; pipeline #61 (`3207617729`) SUCCESS.
+- Job `perf-runtime` (`19037099188`) executou coleta normal e `prefers-reduced-motion: reduce` no mesmo SHA dos jobs A11Y público/autenticado.
+- Normal: completed; TTFB 12,2 ms, FCP 644 ms, LCP 1.860 ms, CLS 0,693, INP indisponível; 3 frames perdidos (máximo 1 por intervalo). Interações: 0 cliques reais via CDP Input, 10 trocas programáticas.
+- Reduced-motion: completed, preferência `reduce` emulada; 1 frame perdido; 0 cliques reais e 10 trocas programáticas.
+- Os valores não são PASS nem julgamento de qualidade. CLS 0,693 e ausência de INP real continuam limitações/achados a tratar em avaliação de performance.
+- O lifecycle PERF continua isolado do Core por decisão humana anterior.

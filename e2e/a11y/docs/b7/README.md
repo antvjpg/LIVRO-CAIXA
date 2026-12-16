@@ -148,3 +148,18 @@ Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571
 **Parecer:** integração do runtime autenticado ao contrato Caller/Core/Adapter comprovada no GitLab. B7 permanece **PARCIAL / ABERTA** por cobertura interna/assistiva incompleta, CAN-01/CAN-03–07 não verificados, F-01, item axe incomplete, revisão independente e aceite humano pendentes.
 
 Fonte: [pipeline #60](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207599760), [job autenticado](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/jobs/19036955991).
+
+
+## Evidência final alinhada — GitLab pipeline #61 (16/12/2026)
+
+- SHA documental e de execução: `ad1b3c6fc67c8997be20edda5010316157c60580`.
+- Pipeline #61 (`3207617729`) **SUCCESS**, quatro jobs SUCCESS: contrato, runtime público, runtime autenticado e PERF.
+- A11Y 327/327; PERF 124/124; helpers/relatórios 95/95; sintaxe OK.
+- Runtime autenticado no mesmo SHA: nove abas pelo Caller → Core → Adapter, validação do registro B5, teclado/foco/reduced-motion e CAN-02; **6 passed** incluindo setup.
+- Runtime público: completed, 0 violações, 1 incomplete, accessibility unknown, operationError null.
+- CAN-01 e CAN-03–CAN-07 continuam NOT VERIFIED. F-01 retorno de foco segue aberto e não é asserido pelo spec.
+- Estados internos além dos cenários listados, leitor de tela, contraste manual e matriz responsiva permanecem sem comprovação sistemática.
+
+**Estado B7: PARCIAL / ABERTA.** A execução integrada e a CI no SHA candidato estão comprovadas; não estão satisfeitos todos os critérios de encerramento (cobertura, cancelamento, revisão independente e aceite explícito). Nenhum PASS contratual nem conformidade WCAG global.
+
+Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617729).

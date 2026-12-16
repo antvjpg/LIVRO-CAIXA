@@ -58,3 +58,16 @@ Fonte: [pipeline #58](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207571
 - Job autenticado: 5 passed, incluindo nove abas, teclado/foco/reduced-motion e CAN-02.
 - B7 continua PARCIAL: CAN-01/CAN-03–07, F-01, estados internos/assistivos, item axe incomplete, revisão independente e aceite humano pendentes.
 - Runtime PERF segue comprovado no pipeline #58; será reexecutado no mesmo SHA da próxima revisão documental.
+
+
+## Retificação final — A11Y + PERF no mesmo SHA (16/12/2026)
+
+- SHA `ad1b3c6fc67c8997be20edda5010316157c60580`; GitLab pipeline #61 (`3207617729`) SUCCESS.
+- Quatro jobs SUCCESS: contrato A11Y/PERF, runtime A11Y público, runtime A11Y autenticado e runtime PERF.
+- Suítes: A11Y 327/327; PERF 124/124; helpers/relatórios 95/95; sintaxe OK.
+- B7 autenticado percorre nove abas via Caller → Core → Adapter e valida record B5; teclado/foco/reduced-motion e CAN-02; 6 passed incluindo setup.
+- B7 permanece PARCIAL: CAN-01/CAN-03–07, F-01, estados internos/assistivos, 1 incomplete, revisão independente e aceite humano pendentes.
+- PERF normal/reduced-motion completed no mesmo SHA. Achados: CLS 0,693, INP indisponível, 3 frames perdidos na coleta normal e 1 na coleta reduce; sem interação real via Input.
+- Integração técnica A11Y × PERF concluída em CI com ressalvas; a falha histórica do GitHub A11Y continua fora deste escopo.
+
+Fonte: [pipeline #61](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines/3207617729).
