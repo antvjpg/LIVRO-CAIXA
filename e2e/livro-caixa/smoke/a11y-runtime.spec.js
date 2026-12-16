@@ -246,19 +246,27 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     };
   };
 
-  await app.openTab(page, 'inicio');
-  await page.locator('#btnOpenDrawer').click();
-  await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-  await waitForTabStable(page, 'inicio');
-  await scanState('drawer-open');
-  await page.locator('[data-close-drawer]').click();
-  await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
-
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
-  await app.openNewEntry(page, fixtures.bank.name);
-  await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-  await waitForTabStable(page, 'inicio');
-  await scanState('new-entry-modal-open');
+  for (const width of VIEWPORTS) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
+    await app.openTab(page, 'inicio');
+    await waitForTabStable(page, 'inicio');
+
+    await page.locator('#btnOpenDrawer').click();
+    await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+    await scanState(`drawer-open@${width}`);
+    await page.locator('[data-close-drawer]').click();
+    await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
+
+    await app.openNewEntry(page, fixtures.bank.name);
+    await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+    await waitForTabStable(page, 'inicio');
+    await scanState(`new-entry-modal-open@${width}`);
+    if (width !== 1280) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+    }
+  }
 
   /* Diagnóstico do documento inteiro, excluindo o modal, para localizar
      violações externas sem expor texto visível ou markup da aplicação. */
