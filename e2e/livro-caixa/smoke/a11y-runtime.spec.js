@@ -12,6 +12,7 @@ const { test, expect } = require('@playwright/test');
 const app = require('../../helpers/app');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
+const { fixtures } = require('../../fixtures/fixtures');
 const { runAlpha02 } = require('../../a11y/caller.cjs');
 const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
 const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
@@ -128,6 +129,8 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   await app.openTab(page, 'inicio');
   await page.locator('#btnOpenDrawer').click();
   await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+  await page.waitForFunction(() => !document.body.classList.contains('tab-changing'));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await scanState('drawer-open');
   await page.locator('[data-close-drawer]').click();
   await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
@@ -135,6 +138,7 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
   await app.openNewEntry(page, fixtures.bank.name);
   await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await scanState('new-entry-modal-open');
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);

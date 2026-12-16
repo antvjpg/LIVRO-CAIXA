@@ -40,11 +40,16 @@ function buildRequest(url, tags) {
 
 /* Executa o runtime e devolve resultado e registros de lifecycle.
    Nunca lança por falha de navegação ou limpeza: devolve `error`/`cleanup`. */
-async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000 } = {}) {
+async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null } = {}) {
   const request = buildRequest(url, tags);
   const validacao = validateRequest(request);
   if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
   const engine = browserType || require('@playwright/test').chromium;
+  if (signal && signal.aborted) {
+    const error = new Error('runtime A11Y cancelado antes do launch');
+    error.name = 'AbortError';
+    return Object.freeze({ request, result: null, error, ownership: null, cleanup: null });
+  }
   const resource = 'browser:a11y-runtime';
   let ownership = null;
   let cleanup = null;
