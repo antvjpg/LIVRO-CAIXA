@@ -77,8 +77,8 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
     };
   };
 
-  /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito) e
-     768px (tablet). 1280px continua coberto pelo loop-base abaixo. */
+  /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito),
+     768px (tablet) e 1280px (desktop). */
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
     for (const aba of ABAS) {
