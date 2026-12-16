@@ -43,13 +43,23 @@ function buildRequest(url, tags) {
 async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null, onDiagnostic = null } = {}) {
   const request = buildRequest(url, tags);
   const validacao = validateRequest(request);
-  if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
-  const engine = browserType || require('@playwright/test').chromium;
-  if (signal && signal.aborted) {
-    const error = new Error('runtime A11Y cancelado antes do launch');
-    error.name = 'AbortError';
-    return Object.freeze({ request, result: null, error, ownership: null, cleanup: null });
+  if (!validacao.ok) throw new Error(\`request inválido: \${validacao.errors.map((e) => e.code).join(',')}\`);
+  if (signal !== null && (typeof signal.aborted !== 'boolean' || typeof signal.addEventListener !== 'function'
+    || typeof signal.removeEventListener !== 'function')) {
+    throw new TypeError('signal deve ser um AbortSignal válido');
   }
+  const engine = browserType || require('@playwright/test').chromium;
+  const abortError = (cause = null) => {
+    const error = new Error('runtime A11Y cancelado');
+    error.name = 'AbortError';
+    if (signal && signal.reason !== undefined) error.reason = signal.reason;
+    if (cause) error.cause = cause;
+    return error;
+  };
+  if (signal && signal.aborted) {
+    return Object.freeze({ request, result: null, error: abortError(), ownership: null, cleanup: null });
+  }
+
   const resource = 'browser:a11y-runtime';
   let ownership = null;
   let cleanup = null;
@@ -57,25 +67,61 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   let context = null;
   let result = null;
   let error = null;
+  let abortClosePromise = null;
+
+  /* AbortSignal não cancela launch() nativamente. Se o sinal chegar durante
+     launch, o browser é fechado assim que launch devolver o recurso. Depois
+     disso, fechar o browser interrompe navegação/evaluate e fecha seus
+     contextos. A Promise é compartilhada com o bloco de cleanup para evitar
+     duas tentativas concorrentes de fechamento. */
+  const closeForAbort = () => {
+    if (browser && !abortClosePromise) {
+      abortClosePromise = Promise.resolve().then(() => browser.close());
+      abortClosePromise.catch(() => {});
+    }
+    return abortClosePromise;
+  };
+  const onAbort = () => { closeForAbort(); };
+  if (signal) signal.addEventListener('abort', onAbort, { once: true });
 
   try {
+    if (signal && signal.aborted) throw abortError();
     browser = await engine.launch({ headless: true, ...launch });
     ownership = createOwnership({ resource, owner: OWNER });
     cleanup = createCleanup({ resource, owner: OWNER, required: true });
+
+    if (signal && signal.aborted) {
+      closeForAbort();
+      throw abortError();
+    }
     context = await browser.newContext({ viewport: request.viewport, serviceWorkers: 'block' });
+    if (signal && signal.aborted) {
+      closeForAbort();
+      throw abortError();
+    }
     const page = await context.newPage();
+    if (signal && signal.aborted) {
+      closeForAbort();
+      throw abortError();
+    }
     page.setDefaultTimeout(timeoutMs);
     await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+    if (signal && signal.aborted) throw abortError();
 
     const finalUrl = typeof page.url === 'function' ? page.url() : url;
     const expected = new URL(url).origin;
     let observed = null;
     try { observed = new URL(finalUrl).origin; } catch { observed = null; }
-    if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
+    if (observed !== expected) throw new Error(\`origem final não autorizada: \${observed === null ? 'inválida' : observed}\`);
 
     result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic }));
+    if (signal && signal.aborted) throw abortError();
   } catch (caught) {
-    error = caught;
+    error = signal && signal.aborted
+      ? (caught && caught.name === 'AbortError' ? caught : abortError(caught))
+      : caught;
+  } finally {
+    if (signal) signal.removeEventListener('abort', onAbort);
   }
 
   /* Sem Browser criado (falha de launch) não há recurso a liberar: nenhum
@@ -83,14 +129,19 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   if (browser === null) return Object.freeze({ request, result, error, ownership, cleanup });
   cleanup = recordAttempt(cleanup);
   try {
-    let closeError = null;
-    if (context) {
-      try { await context.close(); } catch (caught) { closeError = caught; }
+    if (signal && signal.aborted) {
+      if (!abortClosePromise) closeForAbort();
+      if (abortClosePromise) await abortClosePromise;
+    } else {
+      let closeError = null;
+      if (context) {
+        try { await context.close(); } catch (caught) { closeError = caught; }
+      }
+      if (browser) {
+        try { await browser.close(); } catch (caught) { closeError = closeError ? new Error(closeError.message + '; ' + caught.message) : caught; }
+      }
+      if (closeError) throw closeError;
     }
-    if (browser) {
-      try { await browser.close(); } catch (caught) { closeError = closeError ? new Error(closeError.message + '; ' + caught.message) : caught; }
-    }
-    if (closeError) throw closeError;
     const releasedOwnership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
     cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
     return Object.freeze({ request, result, error, ownership: releasedOwnership, cleanup });
@@ -105,7 +156,6 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     return Object.freeze({ request, result, error: error || cleanupError, ownership, cleanup });
   }
 }
-
 /* Registro B5 do runtime: projetado e validado antes de ser persistido.
    O JSON bruto do Core não é gravado como evidência. */
 function toRuntimeRecord(request, result) {

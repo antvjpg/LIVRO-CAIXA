@@ -58,3 +58,13 @@ Os cenários acima exercitam fechamento físico de BrowserContext/Page no harnes
 - O spec `cancelamento-fisico.spec.js` agora contém cenários independentes CAN-02 a CAN-06: fechamento durante evaluate, interrupção de callback assíncrono, preservação de erro primário, nova tentativa em contexto limpo e encerramento de todas as páginas da sessão.
 - CAN-02 a CAN-06 são classificados como **VERIFIED — HARNESS CI** somente após a pipeline correspondente passar. Isso não significa que o executor `runAxe` implementa cancelamento cooperativo.
 - CAN-01 (cancelamento antes de launch) e CAN-07 (efeito externo) continuam NOT VERIFIED.
+
+
+## Implementação do cancelamento no runner — 16/12/2026
+
+- `runAxe()` agora observa o `AbortSignal` durante launch, criação do contexto/página, navegação e coleta.
+- Cancelamento durante operação fecha o Browser (e, por consequência, seus contextos), interrompe a operação pendente e registra release/cleanup somente após o fechamento físico confirmado.
+- `launch()` não oferece cancelamento nativo: se o sinal chegar durante o launch, o runner fecha o Browser imediatamente quando o launch devolver o recurso. Não se afirma interrupção instantânea do processo de launch.
+- O teste unitário CAN-02 do runner simula navegação em andamento, dispara o sinal e exige `AbortError`, ownership `RELEASED` e cleanup `released`.
+- CAN-01 e CAN-07 já possuem cenários no spec Playwright; seus status continuam `NOT VERIFIED` até execução real do spec. CAN-02–CAN-06 do harness continuam evidência de fechamento físico do contexto, distinta do teste unitário do runner.
+- Limite: a alteração não integra o modelo `lifecycle.cjs` ao Core, não implementa compensação de efeitos externos e não transforma ausência de violações em PASS.

@@ -101,6 +101,59 @@ test('B7 runtime evidence is the validated B5 record, not the raw Core result', 
   assert.equal(Object.prototype.hasOwnProperty.call(record, 'accessibility'), true);
 });
 
+test('B7 runner aborts an in-flight navigation and records physical cleanup', async () => {
+  const controller = new AbortController();
+  let started;
+  const navigationStarted = new Promise((resolve) => { started = resolve; });
+  let contextClose = 0;
+  let browserClose = 0;
+  let browserClosed = false;
+  const engine = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async newPage() {
+              return {
+                setDefaultTimeout() {},
+                async goto() {
+                  started();
+                  await new Promise((resolve, reject) => {
+                    const check = () => {
+                      if (browserClosed) {
+                        const error = new Error('browser closed during navigation');
+                        error.name = 'TargetClosedError';
+                        reject(error);
+                      } else setImmediate(check);
+                    };
+                    check();
+                  });
+                },
+                url() { return URL_OK; },
+                async addScriptTag() {},
+                async evaluate() { return { violations: [], incomplete: [], inapplicable: [], passes: [] }; },
+              };
+            },
+            async close() { contextClose += 1; },
+          };
+        },
+        async close() { browserClose += 1; browserClosed = true; },
+      };
+    },
+  };
+
+  const running = runAxe({ url: URL_OK, browserType: engine, signal: controller.signal });
+  await navigationStarted;
+  controller.abort('teste CAN-02');
+  const out = await running;
+
+  assert.equal(out.error?.name, 'AbortError');
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(contextClose, 0, 'browser.close encerra o contexto durante abort');
+  assert.equal(browserClose, 1, 'browser deve ser fechado exatamente uma vez');
+});
+
 test('B7 runner does not fabricate an ownership release when launch fails', async () => {
   const engine = { async launch() { throw new Error('launch failed'); } };
   const out = await runAxe({ url: URL_OK, browserType: engine });
