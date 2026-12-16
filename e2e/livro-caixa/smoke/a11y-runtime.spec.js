@@ -171,6 +171,9 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
     body: JSON.stringify(diagnosticoContraste, null, 2),
     contentType: 'application/json',
   });
+  /* Reproduz somente seletores e valores de contraste no trace do job,
+     permitindo diagnóstico sem depender de baixar o pacote de artefatos. */
+  console.log('[B7][CONTRASTE_MODAL] ' + JSON.stringify(diagnosticoContraste));
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 

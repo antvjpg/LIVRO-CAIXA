@@ -133,8 +133,6 @@ a11y-authenticated-runtime:
   artifacts:
     when: always
     expire_in: 30 days
-    reports:
-      junit: e2e/.artifacts/raw/junit.xml
     paths:
       - e2e/.artifacts/raw/results.json
       - e2e/.artifacts/raw/junit.xml
