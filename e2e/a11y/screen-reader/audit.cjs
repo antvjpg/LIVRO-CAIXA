@@ -70,7 +70,7 @@ async function inspectDomSemantics(page) {
     for (const el of controls) {
       const name = nameOf(el);
       const item = { tag: el.tagName.toLowerCase(), role: el.getAttribute('role') || null, id: el.id || null };
-      if (!name) findings.push({ id: 'sr-dom-accessible-name', result: 'violation', impact: 'serious', ...item, message: 'Controle visível sem nome calculável pelo DOM.' });
+      if (!name) findings.push({ ruleId: 'sr-dom-accessible-name', result: 'violation', impact: 'serious', ...item, message: 'Controle visível sem nome calculável pelo DOM.' });
       else passes.push({ id: 'sr-dom-accessible-name', result: 'pass', ...item });
     }
     const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]')].filter(visible);
@@ -171,7 +171,7 @@ async function collectScreenReaderAudit(page) {
     ax = classifyAxTree(response && response.nodes);
     const domNodeMap = await collectDomNodeMap(session);
     const reconciliation = reconcileAccessibleNames(
-      dom.findings.filter((finding) => finding.id === 'sr-dom-accessible-name'),
+      dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name'),
       response && response.nodes,
       domNodeMap,
     );

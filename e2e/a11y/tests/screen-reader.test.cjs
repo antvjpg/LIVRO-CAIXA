@@ -40,7 +40,7 @@ test('bounds AX tree processing', () => {
 
 test('reconciles a DOM name suspicion when the same AX node has a name', () => {
   const result = reconcileAccessibleNames(
-    [{ id: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodPicker', result: 'violation' }],
+    [{ ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodPicker', result: 'violation' }],
     [{ backendDOMNodeId: 42, role: { value: 'button' }, name: { value: 'Selecionar período' } }],
     { '42': { tag: 'button', id: 'btnPeriodPicker' } },
   );
@@ -52,7 +52,7 @@ test('reconciles a DOM name suspicion when the same AX node has a name', () => {
 
 test('confirms an unnamed control only when the same DOM node is correlated in AX', () => {
   const result = reconcileAccessibleNames(
-    [{ id: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodAll', result: 'violation' }],
+    [{ ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'btnPeriodAll', result: 'violation' }],
     [{ backendDOMNodeId: 43, role: { value: 'button' }, name: { value: '' } }],
     { '43': { tag: 'button', id: 'btnPeriodAll' } },
   );

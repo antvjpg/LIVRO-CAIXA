@@ -64,7 +64,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + ' · achados: ' + (Array.isArray(item.findings) ? item.findings.length : 0)
     + (Array.isArray(item.findings) && item.findings.length ? ' (' + item.findings.map((finding) => escapeHtml(finding.type || 'achado') + (finding.target ? ': ' + escapeHtml(finding.target) : '')).join(', ') + ')' : '') + '</li>').join('');
   const manualRows = (Array.isArray(manualChecks) ? manualChecks : []).map((item) => '<li><strong>'
-    + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
+    + escapeHtml(item.ruleId || item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
   const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
   const srTabs = screenReader && screenReader.tabs && typeof screenReader.tabs === 'object' ? screenReader.tabs : {};
   const srRows = Object.entries(srTabs).sort(([a], [b]) => a.localeCompare(b)).map(([tab, audit]) => {
