@@ -323,7 +323,10 @@
         if (!activePanel) return;
         const focusables = Array.from(activePanel.querySelectorAll(
           'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter((element) => element.getAttribute('aria-hidden') !== 'true'
+        )).filter((element) => !element.matches(':disabled')
+          && element.getAttribute('aria-disabled') !== 'true'
+          && !element.closest('[hidden], [aria-hidden="true"], [inert]')
+          && getComputedStyle(element).visibility !== 'hidden'
           && element.getClientRects().length > 0);
         if (!focusables.length) {
           event.preventDefault();
@@ -332,10 +335,12 @@
         }
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (event.shiftKey && (document.activeElement === first || !activePanel.contains(document.activeElement))) {
+        const activeElement = document.activeElement;
+        const focusIsOnPanel = activeElement === activePanel;
+        if (event.shiftKey && (activeElement === first || focusIsOnPanel || !activePanel.contains(activeElement))) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !activePanel.contains(document.activeElement))) {
+        } else if (!event.shiftKey && (activeElement === last || focusIsOnPanel || !activePanel.contains(activeElement))) {
           event.preventDefault();
           first.focus();
         }
