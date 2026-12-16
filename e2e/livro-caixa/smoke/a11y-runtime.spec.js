@@ -47,8 +47,8 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
   const resumos = {};
   const falhasOperacionais = [];
   const overflowResponsivo = [];
-  const registrarScan = (key, resultado) => {
-    toRuntimeRecord(resultado.request, resultado);
+  const registrarScan = (key, request, resultado) => {
+    toRuntimeRecord(request, resultado);
     if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
       falhasOperacionais.push({
         state: key,
@@ -96,7 +96,7 @@ test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) 
       const request = requestAutenticado(page, `responsive-${width}-${aba}`);
       request.scenario = { id: `b7-responsive-${width}-${aba}` };
       const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS }));
-      registrarScan(`${aba}@${width}`, resultado);
+      registrarScan(`${aba}@${width}`, request, resultado);
     }
   }
   await page.setViewportSize({ width: 1280, height: 800 });
