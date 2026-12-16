@@ -94,7 +94,7 @@ async function inspectUiCoverage(page, aba) {
 async function probeDisclosures(page, aba) {
   const viewId = 'view' + aba.charAt(0).toUpperCase() + aba.slice(1);
   const candidates = await page.locator(`#${viewId} button[aria-expanded][aria-controls], #${viewId} [role="button"][aria-expanded][aria-controls]`)
-    .evaluateAll((elements) => elements.filter((el) => el.id && /^[A-Za-z][\\w:.-]*$/.test(el.id)
+    .evaluateAll((elements) => elements.filter((el) => el.id && /^[A-Za-z][\w:.-]*$/.test(el.id)
       && !el.disabled && (el.offsetWidth || el.offsetHeight || el.getClientRects().length))
       .slice(0, 3).map((el) => ({ id: el.id, before: el.getAttribute('aria-expanded') })));
   const results = [];
