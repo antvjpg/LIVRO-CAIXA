@@ -63,13 +63,22 @@ test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, test
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press('Tab');
     const primeiro = await lerFoco(page);
+    await page.keyboard.press('Tab');
+    const segundo = await lerFoco(page);
     await page.keyboard.press('Shift+Tab');
     const reverso = await lerFoco(page);
+    const reversoRetornaAoPrimeiro = primeiro.tag === reverso.tag && primeiro.id === reverso.id;
+    const focosVerificados = [primeiro, segundo, reverso];
+    const findings = focosVerificados
+      .filter((f) => f.tag === 'BODY' || !f.visivel || !f.indicador)
+      .map((f) => ({ type: f.tag === 'BODY' ? 'no_focus_target' : !f.visivel ? 'focus_not_visible' : 'focus_indicator_missing', target: f.id || f.tag }));
+    if (!reversoRetornaAoPrimeiro) findings.push({ type: 'shift_tab_order_mismatch', target: reverso.id || reverso.tag });
     porAba[aba] = {
       tab: primeiro,
+      secondTab: segundo,
       shiftTab: reverso,
-      findings: [primeiro, reverso].filter((f) => f.tag === 'BODY' || !f.visivel || !f.indicador)
-        .map((f) => ({ type: f.tag === 'BODY' ? 'no_focus_target' : !f.visivel ? 'focus_not_visible' : 'focus_indicator_missing', target: f.id || f.tag })),
+      reverseMatchesFirst: reversoRetornaAoPrimeiro,
+      findings,
       status: 'OBSERVED_NOT_CERTIFIED',
     };
   }
@@ -90,7 +99,11 @@ test('B7: modal contém foco, fecha com Esc e restaura o gatilho', async ({ page
   await expect(page.locator('#panelNovo')).toHaveClass(/open/);
 
   const dentro = async () => page.evaluate(() => document.getElementById('panelNovo')?.contains(document.activeElement) === true);
-  const entrou = await dentro();
+  const entrou = await page.waitForFunction(
+    () => document.getElementById('panelNovo')?.contains(document.activeElement) === true,
+    null,
+    { polling: 'raf', timeout: 1_500 },
+  ).then(() => true).catch(() => false);
   const focoInicial = await lerFoco(page);
 
   /* Também cobre o caso data-no-autofocus: o próprio painel recebe foco.
@@ -162,10 +175,12 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
     ],
   };
   keyboardSummary.modal = {
-    tag: 'DIALOG', id: 'panelNovo', visible: modal.focoInicial?.visivel === true,
+    tag: modal.focoInicial?.tag || 'BODY',
+    id: modal.focoInicial?.id || null,
+    visible: modal.focoInicial?.visivel === true,
     indicator: modal.focoInicial?.indicador === true,
     findings: [
-      ...(!modal.entrou ? [{ type: 'focus_not_entered' }] : []),
+      ...(!modal.entrou ? [{ type: 'focus_not_entered', target: modal.focoInicial?.id || modal.focoInicial?.tag || 'unknown' }] : []),
       ...(!modal.raizContida ? [{ type: 'focus_escape_shift_tab' }] : []),
       ...((modal.contencao || []).some((value) => !value) ? [{ type: 'focus_escape_tab' }] : []),
       ...((modal.contencaoReversa || []).some((value) => !value) ? [{ type: 'focus_escape_shift_tab' }] : []),

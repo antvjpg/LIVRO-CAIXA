@@ -62,7 +62,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + ' · ' + escapeHtml(item.tag || 'sem foco') + (item.id ? ' #' + escapeHtml(item.id) : '')
     + ' · visível: ' + (item.visible ? 'sim' : 'não') + ' · indicador: ' + (item.indicator ? 'sim' : 'não')
     + ' · achados: ' + (Array.isArray(item.findings) ? item.findings.length : 0)
-    + (Array.isArray(item.findings) && item.findings.length ? ' (' + item.findings.map((finding) => escapeHtml(finding.type || 'achado')).join(', ') + ')' : '') + '</li>').join('');
+    + (Array.isArray(item.findings) && item.findings.length ? ' (' + item.findings.map((finding) => escapeHtml(finding.type || 'achado') + (finding.target ? ': ' + escapeHtml(finding.target) : '')).join(', ') + ')' : '') + '</li>').join('');
   const manualRows = (Array.isArray(manualChecks) ? manualChecks : []).map((item) => '<li><strong>'
     + escapeHtml(item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
   const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
