@@ -38,7 +38,7 @@ function requestAutenticado(page, aba) {
   return request;
 }
 
-test('B7: abas autenticadas sem violações de axe', async ({ page }, testInfo) => {
+test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
