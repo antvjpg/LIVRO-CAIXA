@@ -12,11 +12,17 @@
 #   model-failed-alert.yml -> NÃO portado: abre issues no GitHub via gh
 #
 # Os path filters do GitHub foram traduzidos para `changes:` em `rules`.
-# Runtime A11Y/PERF roda automaticamente quando os módulos mudam; CODE E2E continua manual fora da branch padrão.
+# O GitHub Actions é o runner principal. No GitLab, pipelines por push/MR são bloqueadas;
+# execuções são manuais (web/api) e os jobs pesados ficam manuais. O schedule continua para eol-check.
 # Nenhum segredo é versionado: use variáveis protegidas/mascaradas no projeto.
 
 workflow:
   name: 'LIVRO-CAIXA · $CI_PIPELINE_SOURCE · $CI_COMMIT_REF_NAME · $CI_COMMIT_SHORT_SHA'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - when: never
 
 stages:
   - test
@@ -32,7 +38,9 @@ default:
 a11y-contract:
   stage: test
   rules:
-    - when: always
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
+      when: manual
+    - when: never
   script:
     - npm ci
     - find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
@@ -52,7 +60,9 @@ a11y-runtime:
   timeout: 20 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "api"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - e2e/a11y/**/*
@@ -105,7 +115,9 @@ a11y-authenticated-runtime:
     CI: "true"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "api"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - index.html
@@ -141,7 +153,9 @@ perf-runtime:
   timeout: 20 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "api"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - e2e/a11y/**/*
@@ -259,6 +273,7 @@ worker-tests:
   stage: test
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - worker/**/*
