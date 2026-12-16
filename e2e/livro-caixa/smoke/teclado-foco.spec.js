@@ -49,6 +49,41 @@ function lerFoco(page) {
   });
 }
 
+/* blur() não redefine o ponto de partida da navegação sequencial por Tab.
+   Foca temporariamente o body (tabindex=-1) para que cada aba comece a
+   medição do mesmo ponto, sem acrescentar um alvo Tab à interface. */
+async function resetarPontoNavegacao(page) {
+  return page.evaluate(() => {
+    const body = document.body;
+    const tabindexOriginal = body.getAttribute('tabindex');
+    body.setAttribute('tabindex', '-1');
+    body.focus({ preventScroll: true });
+    const resetado = document.activeElement === body;
+    if (tabindexOriginal === null) body.removeAttribute('tabindex');
+    else body.setAttribute('tabindex', tabindexOriginal);
+    return resetado;
+  });
+}
+
+async function contarAlvosFocaveisVisiveis(page) {
+  return page.evaluate(() => {
+    const selector = [
+      'a[href]', 'area[href]',
+      'input:not([disabled]):not([type="hidden"])',
+      'select:not([disabled])', 'textarea:not([disabled])',
+      'button:not([disabled])', 'iframe', 'object', 'embed',
+      '[contenteditable="true"]', '[tabindex]:not([tabindex="-1"])',
+    ].join(',');
+    return [...document.querySelectorAll(selector)].filter((el) => {
+      const style = getComputedStyle(el);
+      return Boolean(el.getClientRects().length)
+        && style.visibility !== 'hidden'
+        && style.display !== 'none'
+        && !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    }).length;
+  });
+}
+
 test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await sessaoPronta(page);
@@ -60,7 +95,9 @@ test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, test
       const view = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
       return !document.body.classList.contains('tab-changing') && !!view && view.classList.contains('active');
     }, aba, { polling: 'raf', timeout: 10_000 });
-    await page.evaluate(() => document.activeElement?.blur());
+    const pontoInicialResetado = await resetarPontoNavegacao(page);
+    expect(pontoInicialResetado, `ponto inicial de foco não pôde ser redefinido na aba ${aba}`).toBe(true);
+    const alvosFocaveisVisiveis = await contarAlvosFocaveisVisiveis(page);
     await page.keyboard.press('Tab');
     const primeiro = await lerFoco(page);
     await page.keyboard.press('Tab');
@@ -78,6 +115,8 @@ test('B7: teclado e foco nas nove abas (Tab e Shift+Tab)', async ({ page }, test
       secondTab: segundo,
       shiftTab: reverso,
       reverseMatchesFirst: reversoRetornaAoPrimeiro,
+      focusStartReset: pontoInicialResetado,
+      visibleFocusableTargets: alvosFocaveisVisiveis,
       findings,
       status: 'OBSERVED_NOT_CERTIFIED',
     };
