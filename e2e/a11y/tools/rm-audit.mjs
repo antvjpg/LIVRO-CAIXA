@@ -1,0 +1,311 @@
+#!/usr/bin/env node
+/* C.O.D.E. A11Y — sonda runtime de Reduced Motion.
+ * Executa no navegador real com conta QA efêmera, mede os efeitos do relatório
+ * e grava JSON sanitizado. O preview é recebido por PREVIEW_URL; nenhum token
+ * ou credencial é embutido no repositório.
+ *
+ * Uso: PREVIEW_URL='https://...' node e2e/a11y/tools/rm-audit.mjs [saida.json]
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..', '..', '..');
+const require = createRequire(import.meta.url);
+const requireRepo = createRequire(path.join(ROOT, 'package.json'));
+const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require(path.join(ROOT, 'e2e/cdp/core/browser-launch.cjs'));
+const protocolo = require(path.join(ROOT, 'e2e/cdp/core/cdp-protocol.cjs'));
+const qa = require(path.join(ROOT, 'e2e/cdp/core/qa-session.cjs'));
+const app = require(path.join(ROOT, 'e2e/helpers/app.cjs'));
+const { chromium } = withPlatform(PLATAFORMA_HOST, () => requireRepo('@playwright/test'));
+
+const PREVIEW = process.env.PREVIEW_URL;
+const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'e2e', '.artifacts', 'reduced-motion', 'runtime.json'));
+if (!PREVIEW) {
+  console.error('BLOCKED: defina PREVIEW_URL com a URL autorizada do preview.');
+  process.exit(2);
+}
+const VIEWPORT = { width: 1280, height: 649 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const identity = qa.generateIdentity();
+const report = { schema: 1, generatedAt: new Date().toISOString(), environment: { viewport: VIEWPORT, browser: null }, auth: null, items: {}, cleanup: null, harnessFailure: null };
+let browser = null;
+let session = null;
+let page = null;
+let createdByCode = false;
+let loggedIn = false;
+
+const evaluate = async (expr) => {
+  const r = await protocolo.evaluate(session, expr);
+  if (r.error) throw new Error(r.error);
+  return r.value;
+};
+const waitFor = async (expr, timeoutMs = 45_000) => {
+  const limit = Date.now() + timeoutMs;
+  for (;;) {
+    const r = await protocolo.evaluate(session, expr);
+    if (r.error) throw new Error(r.error);
+    if (r.value) return r.value;
+    if (Date.now() > limit) throw new Error(`timeout aguardando condição: ${expr.slice(0, 120)}`);
+    await sleep(300);
+  }
+};
+const HOOK = `(() => {
+  if (window.__rmAuditHook) return;
+  window.__rmAuditHook = true;
+  window.__ev = [];
+  const lab = (e) => e && e.target && e.target.nodeType === 1
+    ? e.target.tagName.toLowerCase() + (e.target.id ? '#' + e.target.id : '') + (typeof e.target.className === 'string' && e.target.className.trim() ? '.' + e.target.className.trim().split(/\\s+/)[0] : '')
+    : null;
+  for (const t of ['transitionrun','transitionend','transitioncancel','animationstart','animationend','animationcancel']) {
+    document.addEventListener(t, (e) => window.__ev.push({ t, el: lab(e), p: e.propertyName || e.animationName || null, elapsed: typeof e.elapsedTime === 'number' ? e.elapsedTime : null }), true);
+  }
+})();`;
+const recentEvents = () => evaluate('window.__ev.slice()');
+const resetEvents = () => evaluate('window.__ev = []');
+const closePanels = () => evaluate("(() => { try { window.closeAllPanels && window.closeAllPanels(); return true; } catch(e) { return false; } })()");
+const switchTab = async (tab) => {
+  await evaluate(`(() => { try { window.switchTab(${JSON.stringify(tab)}); return true; } catch (e) { return false; } })()`);
+  await sleep(600);
+};
+
+const CHART_FUNCTIONAL = (canvasId) => `(async () => {
+  const canvas = document.getElementById(${JSON.stringify(canvasId)});
+  const chart = canvas && window.Chart && Chart.getChart ? Chart.getChart(canvas) : null;
+  if (!chart) return { status: 'no-instance' };
+  const ds = chart.data.datasets.find(d => Array.isArray(d.data) && d.data.length);
+  if (!ds) return { status: 'no-data' };
+  const original = ds.data[0];
+  const numeric = typeof original === 'number' ? original : Number(original);
+  if (!Number.isFinite(numeric)) return { status: 'non-numeric' };
+  const meta = () => { const m = chart.getDatasetMeta(0)?.data?.[0]; return m ? { x: m.x, y: m.y } : null; };
+  const samples = [];
+  const started = performance.now();
+  const prevAnim = chart.options.animation;
+  const prevOnProgress = prevAnim && typeof prevAnim === 'object' ? prevAnim.onProgress : null;
+  if (prevAnim !== false) {
+    chart.options.animation = Object.assign({}, typeof prevAnim === 'object' ? prevAnim : {}, {
+      onProgress: (ctx) => { samples.push(Math.round(performance.now() - started)); if (typeof prevOnProgress === 'function') prevOnProgress(ctx); },
+    });
+  }
+  ds.data[0] = numeric + 1;
+  chart.update();
+  await new Promise(r => setTimeout(r, 1800));
+  const animatedFinal = meta();
+  ds.data[0] = numeric;
+  chart.update('none');
+  ds.data[0] = numeric + 1;
+  chart.update('none');
+  const noAnimationFinal = meta();
+  const finalEqual = !!animatedFinal && !!noAnimationFinal && Math.abs(animatedFinal.x - noAnimationFinal.x) < 0.01 && Math.abs(animatedFinal.y - noAnimationFinal.y) < 0.01;
+  ds.data[0] = original;
+  chart.update('none');
+  chart.options.animation = prevAnim;
+  return { status: samples.length ? 'ACHADO' : 'INCONCLUSIVO', animationDuration: prevAnim?.duration ?? null, sampleCount: samples.length, spanMs: samples.length ? samples[samples.length - 1] - samples[0] : 0, finalEqual };
+})()`;
+
+const STYLE_SNAPSHOT = (selector) => `(() => {
+  const el = document.querySelector(${JSON.stringify(selector)});
+  if (!el) return null;
+  const c = getComputedStyle(el);
+  return {
+    opacity: c.opacity, backgroundColor: c.backgroundColor, color: c.color,
+    borderTopColor: c.borderTopColor, borderRightColor: c.borderRightColor,
+    borderBottomColor: c.borderBottomColor, borderLeftColor: c.borderLeftColor,
+    transform: c.transform, tp: c.transitionProperty, td: c.transitionDuration,
+    running: document.getAnimations({ subtree: true }).filter(a => a.effect && a.effect.target === el).map(a => ({ kind: a.constructor && a.constructor.name, prop: a.transitionProperty || a.animationName || null, state: a.playState })),
+  };
+})()`;
+
+const sample = async (selector, trigger, durationMs = 350) => {
+  await resetEvents();
+  const before = await evaluate(STYLE_SNAPSHOT(selector));
+  const triggered = await trigger();
+  await sleep(durationMs);
+  return { triggered, before, after: await evaluate(STYLE_SNAPSHOT(selector)), events: await recentEvents() };
+};
+
+try {
+  browser = await chromium.launch(launchOptions(resolveChromiumExecutable()));
+  const context = await browser.newContext({ viewport: VIEWPORT, locale: 'pt-BR' });
+  page = await context.newPage();
+  session = await context.newCDPSession(page);
+  await session.send('Runtime.enable');
+  await session.send('Page.enable');
+  await protocolo.navigateAndWait(session, PREVIEW, { timeoutMs: 60_000 });
+  report.environment.browser = await evaluate('navigator.userAgent');
+
+  await waitFor(`(() => {
+    const o = document.getElementById('authOverlay');
+    const u = window.firebase && window.firebase.auth ? window.firebase.auth().currentUser : null;
+    return (o && !o.classList.contains('hidden') && !!document.getElementById('authSubmit')) || !!u;
+  })()`);
+
+  const authState = () => evaluate(`(() => { const o=document.getElementById('authOverlay'); const e=document.getElementById('authError'); const t=document.getElementById('authTitle'); return {visible:!!o&&!o.classList.contains('hidden'),title:(t?.textContent||'').trim(),error:(e?.textContent||'').trim()}; })()`);
+  const submitAuth = async () => {
+    await evaluate(`(() => {
+      const set = (id, v) => { const el = document.getElementById(id); if (!el) return false; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); return true; };
+      set('authEmail', ${JSON.stringify(identity.email)});
+      set('authPass', ${JSON.stringify(identity.password)});
+      document.getElementById('authSubmit')?.click();
+      return true;
+    })()`);
+    return waitFor(`(() => {
+      const o = document.getElementById('authOverlay');
+      if (o && o.classList.contains('hidden')) return { loggedIn: true };
+      const e = document.getElementById('authError');
+      const text = (e?.textContent || '').trim();
+      return text ? { loggedIn: false, error: text } : null;
+    })()`);
+  };
+  const estado = await authState();
+  let resultado;
+  let how = null;
+  if (!estado.visible) { resultado = { loggedIn: true }; how = 'sessao-ja-ativa'; }
+  else {
+    resultado = await submitAuth();
+    if (resultado.loggedIn) how = 'login';
+    if (!resultado.loggedIn) {
+      if (estado.title !== 'Criar conta') await evaluate("document.querySelector('#authToggleLink, #authToggleLink2')?.click()");
+      resultado = await submitAuth();
+      if (resultado.loggedIn) how = 'signup';
+      if (!resultado.loggedIn && String(resultado.error).includes('Já existe')) {
+        await evaluate("document.querySelector('#authToggleLink, #authToggleLink2')?.click()");
+        resultado = await submitAuth();
+        if (resultado.loggedIn) how = 'login-apos-colisao';
+      }
+    }
+  }
+  createdByCode = how === 'signup';
+  loggedIn = !!resultado.loggedIn;
+  await qa.limparSenhaDoFormulario(session);
+  report.auth = { status: loggedIn ? 'ok' : 'blocked', how, error: resultado.error || null, email: qa.maskEmail(identity.email) };
+  if (!loggedIn) throw new Error(`autenticação QA não concluída: ${resultado.error || 'sem mensagem'}`);
+
+  await app.waitForDataReady(page, 30_000).catch(() => {});
+  await sleep(1200);
+  await closePanels();
+  await app.openTab(page, 'caixa').catch(() => {});
+  await app.ensureBankExists(page, 'Banco QA', 1000);
+  await app.addEntry(page, { type: 'in', desc: 'QA Reduced Motion', amount: 123.45, bank: 'Banco QA', date: new Date().toISOString().slice(0, 10) });
+  await app.waitForDataReady(page, 30_000).catch(() => {});
+  await sleep(600);
+
+  for (const name of ['Cartão QA A', 'Cartão QA B']) {
+    await closePanels();
+    await switchTab('cards');
+    await page.click('#fabAdd');
+    await page.waitForSelector('#panelCard.open');
+    await page.fill('#cardNome', name);
+    await page.fill('#cardTitular', 'QA');
+    await page.fill('#cardFechamento', '10');
+    await page.fill('#cardVencimento', '17');
+    await page.click('#cardSalvar');
+    await page.waitForFunction(() => !document.querySelector('#panelCard.open'));
+  }
+
+  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await sleep(250);
+  const pref = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
+  if (!pref.reduce || pref.noPreference) throw new Error(`preferência reduce não comprovada: ${JSON.stringify(pref)}`);
+  await evaluate(HOOK);
+
+  await closePanels();
+  await switchTab('caixa');
+  const reload = page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+  const spinnerSamples = [];
+  for (let i = 0; i < 100; i++) {
+    try {
+      const s = await page.evaluate(() => {
+        const el = document.querySelector('.sync-spinner');
+        if (!el) return null;
+        const c = getComputedStyle(el);
+        return { an: c.animationName, ad: c.animationDuration, display: c.display, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'sync-spin').map(a => a.playState) };
+      });
+      if (s) spinnerSamples.push(s);
+    } catch {}
+    await sleep(100);
+  }
+  await reload;
+  await app.waitForDataReady(page, 30_000).catch(() => {});
+  await sleep(700);
+  const prefAfterReload = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
+  if (!prefAfterReload.reduce || prefAfterReload.noPreference) throw new Error(`preferência reduce não permaneceu após recarga: ${JSON.stringify(prefAfterReload)}`);
+  await evaluate(HOOK);
+  const runningSpinner = spinnerSamples.filter(s => s.running.length);
+  report.items.syncSpinner = { status: runningSpinner.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, animation: runningSpinner[0] || null };
+
+  await closePanels();
+  await switchTab('caixa');
+  if (!(await evaluate("document.getElementById('universalPeriodBar')?.classList.contains('is-collapsed')"))) await evaluate("document.getElementById('btnTogglePeriodBar')?.click()");
+  await sleep(400);
+  const periodExpand = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
+  const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
+  const periodProps = [...new Set([...periodExpand.events, ...periodCollapse.events].map(e => `${e.p}:${e.elapsed}`))];
+  report.items.periodBar = { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps };
+
+  await switchTab('cards');
+  const hero = await evaluate("(() => { const e=document.querySelector('.card-hero-viewport'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; })()");
+  if (hero) {
+    await resetEvents();
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hero.x, y: hero.y });
+    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hero.x, y: hero.y, button: 'left', clickCount: 1 });
+    for (let i = 1; i <= 6; i++) {
+      await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hero.x - (hero.w * 0.25 * i) / 6, y: hero.y, button: 'left' });
+      await sleep(50);
+    }
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hero.x - hero.w * 0.25, y: hero.y, button: 'left', clickCount: 1 });
+    await sleep(900);
+    const evs = await recentEvents();
+    report.items.carousel = { status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) ? 'ACHADO' : 'INCONCLUSIVO', events: evs.filter(e => e.p === 'transform' || e.p === 'filter' || e.p === 'box-shadow').slice(0, 20) };
+  } else {
+    report.items.carousel = { status: 'NOT OBSERVED', reason: 'hero ausente' };
+  }
+
+  await closePanels();
+  await switchTab('caixa');
+  const overlayOpen = await sample('#modalOverlay', () => evaluate("(() => { document.getElementById('btnOpenFilters')?.click(); return true; })()"), 350);
+  await sleep(350);
+  const overlayClose = await sample('#modalOverlay', () => evaluate("(() => { const b=document.querySelector('#panelFiltros .modal-close, #modalOverlay .modal-close'); if(!b) return false; b.click(); return true; })()"), 350);
+  const overlayEvents = [...overlayOpen.events, ...overlayClose.events].filter(e => e.p === 'opacity');
+  report.items.modalOverlay = { status: overlayEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: overlayEvents.slice(0, 20), exception: 'D.10' };
+
+  const qp = await evaluate("(() => { const e=document.querySelector('.toolbar .quick-action'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()");
+  let quickHover = { events: [] };
+  if (qp) {
+    quickHover = await sample('.toolbar .quick-action', async () => { await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: qp.x, y: qp.y }); return true; }, 300);
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await sleep(150);
+  }
+  const quickFocus = await sample('.toolbar .quick-action', () => evaluate("(() => { const e=document.querySelector('.toolbar .quick-action'); if(!e) return false; e.focus(); return true; })()"), 300);
+  await evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()");
+  const quickEvents = [...quickHover.events, ...quickFocus.events].filter(e => e.p && (e.p.includes('background') || e.p.includes('border') || e.p === 'color'));
+  const quickTransform = [...quickHover.before ? [quickHover.before.transform, quickHover.after.transform] : [], ...quickFocus.before ? [quickFocus.before.transform, quickFocus.after.transform] : []];
+  report.items.quickActionColor = { status: quickTransform.some(t => t && t !== 'none') ? 'ACHADO' : quickEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, exception: 'D.10' };
+
+  for (const [tab, id] of [['caixa', 'patrimonySparkline'], ['dash', 'dashFlowChart'], ['dashboard', 'dashMonthlyFlowChart']]) {
+    await closePanels();
+    await switchTab(tab);
+    const r = await evaluate(CHART_FUNCTIONAL(id));
+    report.items[`chartjs:${id}`] = r;
+  }
+  const chartStatuses = Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:')).map(([, v]) => v.status);
+  report.items.chartjs = { status: chartStatuses.includes('ACHADO') ? 'ACHADO' : chartStatuses.every(s => s === 'INCONCLUSIVO') ? 'INCONCLUSIVO' : 'BLOCKED', instances: Object.fromEntries(Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:'))) };
+} catch (e) {
+  report.harnessFailure = e.stack || e.message;
+} finally {
+  if (report.harnessFailure) report.harnessFailure = String(report.harnessFailure).split(PREVIEW).join('[PREVIEW]');
+  if (loggedIn) {
+    try {
+      const cleanup = await qa.cleanup({ ...identity, createdByCode });
+      report.cleanup = { ...cleanup, uid: cleanup.uid ? `${String(cleanup.uid).slice(0, 6)}***` : null };
+    } catch (e) { report.cleanup = { error: String(e.message).split(PREVIEW).join('[PREVIEW]') }; }
+  }
+  if (browser) await browser.close().catch(() => {});
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ auth: report.auth, items: Object.fromEntries(Object.entries(report.items).map(([k, v]) => [k, v.status])), harnessFailure: report.harnessFailure, cleanup: report.cleanup, out: OUT }));
+  if (report.harnessFailure) process.exitCode = 1;
+}

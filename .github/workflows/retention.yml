@@ -4,6 +4,7 @@ name: Retenção A11Y (artifacts)
 # Não apaga nada: exclusão é operação destrutiva e exige autorização explícita.
 on:
   push:
+    branches: [main]
     paths:
       - 'e2e/helpers/retention-github.cjs'
       - 'e2e/helpers/retention-github.test.cjs'

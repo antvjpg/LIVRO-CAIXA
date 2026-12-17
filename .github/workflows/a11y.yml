@@ -5,22 +5,7 @@ name: C.O.D.E. A11Y
 # provisionamento/teardown já existente; não usa credenciais persistentes.
 on:
   push:
-    paths:
-      - 'e2e/a11y/**'
-      - 'e2e/helpers/**'
-      - 'e2e/reports/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/a11y.yml'
-      - '.gitlab-ci.yml'
-      - 'index.html'
-      - 'js/**'
-      - 'style/**'
-      - 'playwright.config.cjs'
-      - 'e2e/livro-caixa/smoke/a11y-runtime.spec.js'
-      - 'e2e/livro-caixa/smoke/teclado-foco.spec.js'
-      - 'e2e/scripts/run-code.cjs'
-  pull_request:
+    branches: [main]
     paths:
       - 'e2e/a11y/**'
       - 'e2e/helpers/**'

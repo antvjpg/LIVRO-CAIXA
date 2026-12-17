@@ -290,3 +290,16 @@ As exceções abaixo reclassificam os itens correspondentes de D.3, D.7 e D.9. A
 | Transição de cor/borda | `.toolbar .quick-action` | Hover/focus | `0.16s` | Baixo: feedback de estado; `transform` sob `reduce` não executa | D.3, D.6 |
 
 Justificativa: as transições de opacidade/cor não produziram deslocamento, escala ou movimento contínuo observado, e a informação/função permanece disponível em estado estático. A exceção é restrita aos dois efeitos acima. Não há exceção para Chart.js, `sync-spin`, carrossel, barra de período, toast, scroll suave ou `dashSlideDown`.
+
+## D.11 Remedição dos efeitos cobertos pela exceção
+
+Uma nova conta QA efêmera foi autenticada e excluída ao final; a limpeza removeu 10 documentos. A medição amostrou estilos computados a cada 25 ms e registrou eventos de transição nos dois cenários.
+
+| Efeito | `no-preference` | `reduce` | Classificação |
+|---|---|---|---|
+| `#modalOverlay` — abrir | `opacity` de `0` a `1`, valores intermediários, `transitionend` de `opacity` em `0.2s`; fundo, borda e `transform` sem mudança | Mesmo comportamento: `0` a `1`, intermediários, `0.2s`; sem mudança de fundo, borda ou `transform` | **CONFORME** pela exceção de D.10 |
+| `#modalOverlay` — fechar | `opacity` de `1` a `0`, intermediários, `0.2s` | Mesmo comportamento: `1` a `0`, intermediários, `0.2s` | **CONFORME** pela exceção de D.10 |
+| `.toolbar .quick-action` — hover | `background-color` e `border-*-color` interpolados, `transitionend` em `0.16s`; `transform: none` | Mesmo comportamento, `0.16s`; `transform: none` | **CONFORME** pela exceção de D.10 |
+| `.toolbar .quick-action` — focus | `background-color` e `border-*-color` interpolados, `0.16s`; `transform: none` | Mesmo comportamento, `0.16s`; `transform: none` | **CONFORME** pela exceção de D.10 |
+
+Não houve novo **ACHADO** nesta remedição. As transições de opacidade/cor permanecem restritas aos efeitos aprovados em D.10, sem deslocamento ou escala observados.

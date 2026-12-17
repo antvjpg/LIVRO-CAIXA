@@ -13,14 +13,6 @@ on:
       - "sw.js"
       - "js/**"
       - ".github/workflows/worker.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "worker/**"
-      - "index.html"
-      - "sw.js"
-      - "js/**"
-      - ".github/workflows/worker.yml"
   workflow_dispatch:
 
 jobs:
