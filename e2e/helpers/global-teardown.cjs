@@ -75,3 +75,4 @@ module.exports = async () => {
 };
 
 module.exports.teardownArtifacts = teardownArtifacts;
+module.exports.isPreflightBlocked = require('./cleanup.cjs').isPreflightBlocked;
