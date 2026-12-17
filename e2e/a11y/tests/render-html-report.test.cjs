@@ -85,7 +85,7 @@ test('HTML report includes automated screen-reader findings without certifying r
     screenReader: {
       tabs: {
         inicio: {
-          ax: { status: 'OBSERVED', findings: [{ id: 'sr-accessible-name', message: 'Controle sem nome' }], incomplete: [] },
+          ax: { status: 'OBSERVED', findings: [{ id: 'sr-accessible-name', result: 'violation', message: 'Controle sem nome' }], incomplete: [] },
           dom: { controlsInspected: 12, findings: [], incomplete: [{ id: 'sr-heading-structure', message: 'Requer revisão' }] },
         },
       },
