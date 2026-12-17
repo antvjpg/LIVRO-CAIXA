@@ -9,7 +9,7 @@
 
 const LIMITS = Object.freeze({ nodes: 5000, controls: 500, findings: 500, sample: 80 });
 const INTERACTIVE_ROLES = Object.freeze(['button', 'link', 'textbox', 'checkbox', 'radio', 'switch', 'combobox', 'searchbox', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem']);
-const DOM_CONTROL_SELECTOR = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]'
+const DOM_CONTROL_SELECTOR = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]';
 
 function classifyAxTree(nodes = []) {
   const list = Array.isArray(nodes) ? nodes.slice(0, LIMITS.nodes) : [];
@@ -82,7 +82,7 @@ async function inspectDomSemantics(page) {
     const visible = (el) => !!(el && (el.getClientRects().length || el.offsetWidth || el.offsetHeight));
     const nameOf = (el) => {
       const labelledBy = el.getAttribute('aria-labelledby');
-      const refs = labelledBy ? labelledBy.split(/\\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
+      const refs = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
       const labels = el.labels ? [...el.labels] : [];
       const type = String(el.getAttribute('type') || '').toLowerCase();
       const nativeName = el.tagName === 'INPUT' && type === 'image'
