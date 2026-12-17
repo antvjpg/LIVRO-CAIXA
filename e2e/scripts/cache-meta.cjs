@@ -36,8 +36,8 @@ function resumirCleanup(summary) {
   const auth = String(summary.authCleanup || 'AUSENTE');
   const severity = summary.severity || null;
   const ok = !severity
-    && ['PASS', 'SKIP', 'SKIP-PREEXISTENTE'].includes(firestore)
-    && ['PASS', 'PASS (já excluída)', 'SKIP', 'SKIP-PREEXISTENTE'].includes(auth);
+    && ['OK', 'PASS', 'SKIP'].includes(firestore)
+    && ['OK', 'OK (já excluída)', 'PASS', 'PASS (já excluída)', 'SKIP', 'SKIP-PREEXISTENTE'].includes(auth);
   return { ok, firestore, auth, severity };
 }
 
@@ -48,6 +48,16 @@ function montarMeta(env = process.env) {
   const contagens = resumirPlaywright(resultados);
   const cleanup = resumirCleanup(qa);
   const complete = !!lastRun && !!contagens;
+  const completeness = {
+    lastRunPresent: !!lastRun,
+    playwrightResultsPresent: !!resultados,
+    playwrightStatsPresent: !!contagens,
+    missing: [
+      ...(!lastRun ? ['last-run.json'] : []),
+      ...(!resultados ? ['results.json'] : []),
+      ...(resultados && !contagens ? ['results.json.stats'] : []),
+    ],
+  };
   return {
     schemaVersion: SCHEMA,
     mode: env.MODE || 'UNKNOWN',
@@ -62,6 +72,7 @@ function montarMeta(env = process.env) {
     flaky: contagens ? contagens.flaky : 1,
     skipped: contagens ? contagens.skipped : 1,
     complete,
+    completeness,
     reusable: complete && cleanup.ok,
     cleanup,
   };

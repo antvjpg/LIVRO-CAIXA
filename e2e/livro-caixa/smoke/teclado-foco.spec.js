@@ -227,6 +227,21 @@ test('B7: teclado funciona com movimento reduzido', async ({ page }, testInfo) =
       ...(!modal.focoRetornou ? [{ type: 'focus_not_restored' }] : []),
     ],
   };
+  /* A matriz é consolidada somente após a coleta independente das nove abas. */
+  const coverageMatrixPath = path.join(dir, 'matriz-cobertura-a11y.json');
+  const coverageMatrix = JSON.parse(await fs.readFile(coverageMatrixPath, 'utf8'));
+  coverageMatrix.keyboard = {
+    status: Object.keys(keyboard.tabs || {}).length === ABAS.length ? 'OBSERVED' : 'PARTIAL',
+    expectedTabs: ABAS.length,
+    observedTabs: Object.keys(keyboard.tabs || {}).length,
+    scope: 'nove abas principais; Tab e Shift+Tab',
+    tabs: keyboardSummary,
+  };
+  await fs.writeFile(coverageMatrixPath, JSON.stringify(coverageMatrix, null, 2), 'utf8');
+  await testInfo.attach('matriz-cobertura-a11y-consolidada.json', {
+    body: JSON.stringify(coverageMatrix, null, 2), contentType: 'application/json',
+  });
+
   const html = renderA11yHtmlReport({
     summaries: JSON.parse(summaryRaw), diagnostics: diagnostics.scans || {},
     overflow: matrix.overflow || [], coverage: matrix.coverage || {},

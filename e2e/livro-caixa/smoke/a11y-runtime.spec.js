@@ -132,8 +132,21 @@ async function inspectReducedMotion(page) {
       const cs = getComputedStyle(el);
       return cs.animationName !== 'none' || cs.transitionDuration.split(',').some((v) => parseFloat(v) > 0);
     });
+    const activeAnimations = [...document.getAnimations()].filter((animation) => animation.playState === 'running');
+    const activeDetails = activeAnimations.slice(0, 100).map((animation) => {
+      const effect = animation.effect;
+      const target = effect?.target;
+      const timing = effect?.getComputedTiming?.();
+      return { id: target?.id || null, tag: target?.tagName?.toLowerCase() || null,
+        animationName: target ? getComputedStyle(target).animationName : null,
+        duration: Number(timing?.duration) || 0, playState: animation.playState,
+        kind: animation.constructor?.name || 'Animation' };
+    });
     return {
       preference: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'not-reduce',
+      policyStatus: activeAnimations.length ? 'MOTION_NOT_SUPPRESSED' : 'NO_ACTIVE_ANIMATIONS_OBSERVED',
+      activeAnimationCount: activeAnimations.length,
+      activeAnimations: activeDetails,
       animatedElements: elements.length,
       samples: elements.slice(0, 40).map((el) => {
         const cs = getComputedStyle(el);
@@ -180,6 +193,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const screenReader = {};
   let reducedMotion = null;
   const manualChecks = [
+    { id: 'reduced-motion-suppression', status: 'OBSERVED_PENDING_POLICY', task: 'A preferência reduce foi observada, mas a supressão de animações/transições deve ser verificada pela evidência ativa; elementos ainda animados são reportados, não causam falha operacional.' },
     { id: 'screenreader-nvda', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico NVDA não é gate obrigatório da B7 por decisão do proprietário; fala, pronúncia, entonação e interação real não são simuladas.' },
     { id: 'screenreader-talkback', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico TalkBack não é gate obrigatório da B7 por decisão do proprietário; gestos e anúncios falados não são simulados.' },
     { id: 'screenreader-voiceover', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico VoiceOver não é gate obrigatório da B7 por decisão do proprietário; compatibilidade Apple não é certificada por esta auditoria.' },
@@ -326,10 +340,10 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   /* Diagnóstico do documento inteiro, excluindo o modal, para localizar
      violações externas sem expor texto visível ou markup da aplicação. */
   const diagnosticoContraste = await page.evaluate(async () => {
-    const resumir = (resultado) => resultado.violations.map((rule) => ({
+    const resumirRegras = (rules) => (rules || []).map((rule) => ({
       id: rule.id,
-      impact: rule.impact,
-      nodes: rule.nodes.map((node) => ({
+      impact: rule.impact || null,
+      nodes: (rule.nodes || []).map((node) => ({
         target: node.target,
         checks: [...node.any, ...node.all, ...node.none].map((check) => ({
           id: check.id,
@@ -345,6 +359,12 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
         })),
       })),
     }));
+    const resumir = (resultado) => ({
+      violations: resumirRegras(resultado.violations),
+      incomplete: resumirRegras(resultado.incomplete),
+      passesCount: (resultado.passes || []).length,
+      inapplicableCount: (resultado.inapplicable || []).length,
+    });
     const foraDoModal = await window.axe.run({ exclude: [['#panelNovo']] }, {
       runOnly: { type: 'rule', values: ['color-contrast'] },
     });
