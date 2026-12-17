@@ -20,6 +20,7 @@ const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adap
 const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
 const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
 const { collectScreenReaderAudit } = require('../../a11y/screen-reader/audit.cjs');
+const { buildCoverageMatrix } = require('../../a11y/core/coverage-matrix.cjs');
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
@@ -369,6 +370,17 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
   const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
+  const matrizCobertura = JSON.stringify(buildCoverageMatrix({
+    tabs: ABAS,
+    viewports: VIEWPORTS,
+    coverage: cobertura,
+    axeSummaries: resumos,
+    screenReaderScope,
+    screenReaderTabs: Object.keys(screenReader),
+    keyboard: teclado,
+    reducedMotion,
+    manualChecks,
+  }), null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
   const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', scope: screenReaderScope, tabs: screenReader }, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
@@ -379,14 +391,14 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     fs.writeFile(path.join(artifactDir, 'axe-diagnostico-detalhado.json'), relatorioDiagnostico, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'matriz-responsiva.json'), matrizResponsiva, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
-    fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizResponsiva, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizCobertura, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'screen-reader-audit.json'), screenReaderJson, 'utf8'),
   ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
   await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
   await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
   await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
-  await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizResponsiva, contentType: 'application/json' });
+  await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizCobertura, contentType: 'application/json' });
   await testInfo.attach('screen-reader-audit.json', { body: screenReaderJson, contentType: 'application/json' });
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>

@@ -223,3 +223,12 @@ O auditor automatizado deve ser validado no runtime autenticado e no relatório 
 - A classificação `BLOCKED` é preservada no relatório estrito; o workflow inclui o Markdown gerado no artifact, além dos diretórios de evidência A11Y/HTML.
 - Teste adicionado em `e2e/helpers/global-teardown.test.cjs` cobre os três motivos de preflight e garante que estados com propriedade criada não sejam ignorados.
 - **Validação pendente:** testes locais, sintaxe, conciliação OpenCode→GitHub e nova execução CI. A implementação está no GitLab; nenhum workflow foi iniciado nesta alteração.
+
+
+## Matriz de cobertura B7 (16/12/2026)
+
+- `matriz-cobertura-a11y.json` agora possui schema próprio `a11y-coverage-matrix/1.0`, separado da matriz responsiva.
+- Declara abas e viewports esperados, coleta observada por combinação, contagem de controles, resultados axe, escopo semântico AX/DOM, teclado, movimento reduzido e limitações aceitas.
+- Combinações não coletadas permanecem `NOT_COLLECTED`; não são promovidas a PASS. O escopo semântico continua restrito a 1280px e às nove abas navegadas.
+- A função pura possui testes unitários de cobertura parcial e validação de entrada.
+- Validação local/CI pendente após conciliação; nenhuma execução foi iniciada nesta alteração.
