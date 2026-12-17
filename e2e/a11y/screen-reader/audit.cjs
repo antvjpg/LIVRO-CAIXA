@@ -206,11 +206,9 @@ function buildDomNodeMap(describedNodes = [], { totalNodes = describedNodes.leng
     if (!node || node.backendNodeId == null) continue;
     const identityKey = identityFor(node);
     if (identityKey && counts.get(identityKey) === 1) {
-      map[String(node.backendNodeId)] = {
-        tag: String(node.tag || '').toLowerCase(),
-        id: node.id || null,
-        identityKey,
-      };
+      map[String(node.backendNodeId)] = node.id
+        ? { tag: String(node.tag || '').toLowerCase(), id: node.id }
+        : { tag: String(node.tag || '').toLowerCase(), id: null, identityKey };
     }
   }
   return { map, totalNodes, processedNodes: nodes.length, truncated: false };
