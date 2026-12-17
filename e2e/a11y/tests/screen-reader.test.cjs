@@ -183,10 +183,18 @@ test('correlates controls without IDs only when their stable DOM identity is uni
     { backendNodeId: 13, tag: 'button', role: 'button', ariaLabel: 'Salvar' },
     { backendNodeId: 14, tag: 'button', role: 'button' },
   ]);
-  assert.equal(result.map['11'].identityKey, JSON.stringify(['button', 'button', '', '', 'Salvar', '', '']));
-  assert.equal(result.map['12'].id, null);
+  // Os controles 11 e 13 têm a mesma identidade observável; nenhum pode ser escolhido arbitrariamente.
+  assert.equal(result.map['11'], undefined);
+  assert.equal(result.map['12'].identityKey, JSON.stringify(['button', 'button', '', '', 'Cancelar', '', '']));
   assert.equal(result.map['13'], undefined);
   assert.equal(result.map['14'], undefined);
+});
+
+test('correlates a unique ID-less control by its stable DOM identity', () => {
+  const result = buildDomNodeMap([
+    { backendNodeId: 21, tag: 'button', role: 'button', ariaLabel: 'Salvar' },
+  ]);
+  assert.equal(result.map['21'].identityKey, JSON.stringify(['button', 'button', '', '', 'Salvar', '', '']));
 });
 
 test('reconciles an ID-less DOM finding by its unique stable identity', () => {

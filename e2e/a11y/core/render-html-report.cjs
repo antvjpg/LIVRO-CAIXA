@@ -38,11 +38,30 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     }).join('');
     return '<section><h4>' + title + '</h4>' + rows + '</section>';
   };
+  const srTabsForCards = screenReader && screenReader.tabs && typeof screenReader.tabs === 'object' ? screenReader.tabs : {};
   const cards = scans.map(([key, summary]) => {
     const items = Array.isArray(diagnostics[key]) ? diagnostics[key] : [];
     const c = summary && summary.counts || {};
+    const semanticAudits = Object.entries(srTabsForCards)
+      .filter(([tab]) => key === tab || key.startsWith(tab + '@'))
+      .map(([, audit]) => audit);
+    const semanticFindings = semanticAudits.flatMap((audit) => [
+      ...(Array.isArray(audit && audit.ax && audit.ax.findings) ? audit.ax.findings : []),
+      ...(Array.isArray(audit && audit.dom && audit.dom.findings) ? audit.dom.findings : []),
+    ]);
+    const semanticViolations = semanticFindings.filter((item) => item && item.result === 'violation').length;
+    const semanticIncomplete = [
+      ...semanticFindings.filter((item) => item && item.result === 'incomplete'),
+      ...semanticAudits.flatMap((audit) => [
+        ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
+        ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
+        ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
+          ? audit.dom.reconciliation.unresolvedFindings : []),
+      ]),
+    ].length;
     return '<details open><summary><strong>' + escapeHtml(key) + '</strong><span>violações: ' + n(c.violations)
       + ' · aprovadas: ' + n(c.passes) + ' · inconclusivas: ' + n(c.incomplete) + '</span></summary>'
+      + (semanticAudits.length ? '<p>Semântica AX/DOM: violações: ' + semanticViolations + ' · inconclusivos: ' + semanticIncomplete + '</p>' : '')
       + section(key, items.filter((x) => x.result === 'violation'), 'violation')
       + section(key, items.filter((x) => x.result === 'pass'), 'pass')
       + section(key, items.filter((x) => x.result === 'incomplete'), 'incomplete')
