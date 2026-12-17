@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyAxTree, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS } = require('../screen-reader/audit.cjs');
+const { classifyAxTree, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
 
 test('classifies unnamed interactive AX nodes as violations', () => {
   const result = classifyAxTree([
@@ -103,4 +103,33 @@ test('removes uncorrelated DOM name suspicions from violations and retains confi
   assert.deepEqual(result, [otherViolation, confirmed]);
   assert.equal(result.filter((item) => item.ruleId === 'sr-dom-accessible-name').length, 1);
   assert.equal(result[0].id, 'heading-1');
+});
+
+test('covers additional interactive roles in the AX tree', () => {
+  const roles = ['switch', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem'];
+  const result = classifyAxTree(roles.map((role, index) => ({
+    nodeId: String(index + 1), role: { value: role }, name: { value: 'Controle' }, ignored: false,
+  })));
+  assert.equal(result.passes.length, roles.length);
+  assert.ok(roles.every((role) => INTERACTIVE_ROLES.includes(role)));
+});
+
+test('reports AX result-list truncation as incomplete', () => {
+  const nodes = Array.from({ length: LIMITS.findings + 5 }, (_, index) => ({
+    nodeId: String(index + 1), role: { value: 'button' }, name: { value: '' }, ignored: false,
+  }));
+  const result = classifyAxTree(nodes);
+  assert.equal(result.findings.length, LIMITS.findings);
+  assert.ok(result.incomplete.some((item) => item.id === 'sr-ax-findings-truncated' && item.omitted === 5));
+});
+
+test('does not correlate duplicate DOM ids to an arbitrary AX node', () => {
+  const result = reconcileAccessibleNames(
+    [{ ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'duplicate', result: 'violation' }],
+    [{ nodeId: 'ax-1', backendDOMNodeId: 1, role: { value: 'button' }, name: { value: '' } }],
+    {},
+  );
+  assert.equal(result.confirmed.length, 0);
+  assert.equal(result.unresolved.length, 1);
+  assert.equal(result.unresolved[0].result, 'incomplete');
 });

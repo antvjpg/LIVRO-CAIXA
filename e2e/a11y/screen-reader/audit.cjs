@@ -7,7 +7,9 @@
  * Achados são dados da auditoria; somente erros de coleta são operacionais.
  */
 
-const LIMITS = Object.freeze({ nodes: 5000, findings: 500, sample: 80 });
+const LIMITS = Object.freeze({ nodes: 5000, controls: 500, findings: 500, sample: 80 });
+const INTERACTIVE_ROLES = Object.freeze(['button', 'link', 'textbox', 'checkbox', 'radio', 'switch', 'combobox', 'searchbox', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem']);
+const DOM_CONTROL_SELECTOR = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]'
 
 function classifyAxTree(nodes = []) {
   const list = Array.isArray(nodes) ? nodes.slice(0, LIMITS.nodes) : [];
@@ -38,7 +40,7 @@ function classifyAxTree(nodes = []) {
     if (id && seenIds.has(id)) continue;
     if (id) seenIds.add(id);
 
-    if (['button', 'link', 'textbox', 'checkbox', 'radio', 'combobox', 'searchbox', 'slider', 'spinbutton', 'tab'].includes(r)) {
+    if (INTERACTIVE_ROLES.includes(r)) {
       if (!n) findings.push({ id: 'sr-accessible-name', result: 'violation', impact: 'critical', role: r, nodeId: id, message: 'Controle exposto sem nome acessível na árvore AX.' });
       else passes.push({ id: 'sr-accessible-name', result: 'pass', role: r, nodeId: id });
     }
@@ -51,15 +53,27 @@ function classifyAxTree(nodes = []) {
       }
     }
   }
+  const limited = (items, id, label) => {
+    const kept = items.slice(0, LIMITS.findings);
+    if (items.length > LIMITS.findings) incomplete.push({
+      id, result: 'incomplete', total: items.length, processed: LIMITS.findings,
+      omitted: items.length - LIMITS.findings,
+      message: label + ': ' + (items.length - LIMITS.findings) + ' resultado(s) omitido(s) pelo limite de ' + LIMITS.findings + '.',
+    });
+    return kept;
+  };
+  const limitedFindings = limited(findings, 'sr-ax-findings-truncated', 'Achados AX');
+  const limitedPasses = limited(passes, 'sr-ax-passes-truncated', 'Conformidades AX');
+  const limitedIncomplete = incomplete.slice(0, LIMITS.findings);
+  if (incomplete.length > LIMITS.findings) limitedIncomplete.push({
+    id: 'sr-ax-incomplete-truncated', result: 'incomplete', total: incomplete.length,
+    processed: LIMITS.findings, omitted: incomplete.length - LIMITS.findings,
+    message: 'A lista de verificações inconclusivas AX atingiu o limite de apresentação.',
+  });
   return {
-    source: 'chromium-cdp-accessibility',
-    status: 'OBSERVED',
-    totalNodes,
-    processedNodes: list.length,
-    truncated,
-    findings: findings.slice(0, LIMITS.findings),
-    passes: passes.slice(0, LIMITS.findings),
-    incomplete: incomplete.slice(0, LIMITS.findings),
+    source: 'chromium-cdp-accessibility', status: 'OBSERVED',
+    totalNodes, processedNodes: list.length, truncated,
+    findings: limitedFindings, passes: limitedPasses, incomplete: limitedIncomplete,
   };
 }
 
@@ -68,16 +82,27 @@ async function inspectDomSemantics(page) {
     const visible = (el) => !!(el && (el.getClientRects().length || el.offsetWidth || el.offsetHeight));
     const nameOf = (el) => {
       const labelledBy = el.getAttribute('aria-labelledby');
-      const refs = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
+      const refs = labelledBy ? labelledBy.split(/\\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
       const labels = el.labels ? [...el.labels] : [];
+      const type = String(el.getAttribute('type') || '').toLowerCase();
+      const nativeName = el.tagName === 'INPUT' && type === 'image'
+        ? el.getAttribute('alt')
+        : el.tagName === 'INPUT' && ['button', 'submit', 'reset'].includes(type) ? el.value : '';
       return (el.getAttribute('aria-label') || refs.map((x) => x.textContent).join(' ')
-        || labels.map((x) => x.textContent).join(' ') || el.innerText || el.getAttribute('title') || '').trim();
+        || labels.map((x) => x.textContent).join(' ') || nativeName
+        || el.innerText || el.getAttribute('title') || '').trim();
     };
     const findings = [];
     const passes = [];
     const incomplete = [];
-    const controls = [...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="combobox"]')]
-      .filter(visible).slice(0, 500);
+    const allControls = [...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]')].filter(visible);
+    const controls = allControls.slice(0, 500);
+    if (allControls.length > controls.length) incomplete.push({
+      id: 'sr-dom-controls-truncated', result: 'incomplete',
+      total: allControls.length, processed: controls.length,
+      omitted: allControls.length - controls.length,
+      message: 'A inspeção DOM atingiu o limite de 500 controles visíveis; cobertura parcial.',
+    });
     for (const el of controls) {
       const name = nameOf(el);
       const item = { tag: el.tagName.toLowerCase(), role: el.getAttribute('role') || null, id: el.id || null };
@@ -98,6 +123,8 @@ async function inspectDomSemantics(page) {
       source: 'dom-semantic-inspection',
       status: 'OBSERVED',
       controlsInspected: controls.length,
+      totalVisibleControls: allControls.length,
+      controlsTruncated: allControls.length > controls.length,
       headingsInspected: headings.length,
       liveRegions: liveRegions.length,
       dialogs: dialogs.length,
@@ -152,21 +179,28 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
 async function collectDomNodeMap(session) {
   const map = {};
   const root = await session.send('DOM.getDocument', { depth: -1, pierce: true });
-  const selector = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="combobox"]';
+  const selector = DOM_CONTROL_SELECTOR;
   const result = await session.send('DOM.querySelectorAll', { nodeId: root.root.nodeId, selector });
-  for (const nodeId of (result.nodeIds || []).slice(0, 500)) {
+  const describedNodes = [];
+  for (const nodeId of (result.nodeIds || []).slice(0, LIMITS.controls)) {
     try {
       const described = await session.send('DOM.describeNode', { nodeId });
       const node = described.node || {};
       const attrs = node.attributes || [];
       const idIndex = attrs.indexOf('id');
       const id = idIndex >= 0 ? attrs[idIndex + 1] : null;
-      if (node.backendNodeId != null) {
-        map[String(node.backendNodeId)] = { tag: String(node.nodeName || '').toLowerCase(), id: id || null };
-      }
+      if (node.backendNodeId != null) describedNodes.push({ backendNodeId: node.backendNodeId, tag: String(node.nodeName || '').toLowerCase(), id: id || null });
     } catch (_) {
       /* Um nó não descritível fica sem correlação e será classificado como inconclusivo. */
     }
+  }
+  const idCounts = new Map();
+  for (const node of describedNodes) if (node.id) {
+    const key = node.tag + '#' + node.id;
+    idCounts.set(key, (idCounts.get(key) || 0) + 1);
+  }
+  for (const node of describedNodes) if (node.id && idCounts.get(node.tag + '#' + node.id) === 1) {
+    map[String(node.backendNodeId)] = { tag: node.tag, id: node.id };
   }
   return map;
 }
@@ -241,4 +275,4 @@ async function collectScreenReaderAudit(page) {
   };
 }
 
-module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };
+module.exports = { LIMITS, INTERACTIVE_ROLES, DOM_CONTROL_SELECTOR, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };

@@ -79,6 +79,10 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     const rawFindings = [...(Array.isArray(ax.findings) ? ax.findings : []), ...(Array.isArray(dom.findings) ? dom.findings : [])];
     const findings = rawFindings.filter((item) => item && item.result === 'violation');
     const reconciliation = dom.reconciliation || {};
+    const semanticPasses = [
+      ...(Array.isArray(ax.passes) ? ax.passes : []),
+      ...(Array.isArray(dom.passes) ? dom.passes.filter((item) => !(ax.status === 'OBSERVED' && item.id === 'sr-dom-accessible-name')) : []),
+    ];
     const incompleteItems = [
       ...rawFindings.filter((item) => item && item.result === 'incomplete'),
       ...(Array.isArray(ax.incomplete) ? ax.incomplete : []),
@@ -87,14 +91,19 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     ];
     const detail = findings.map((item) => '<li><strong>' + escapeHtml(item.ruleId || item.id) + '</strong>' + (item.id && item.ruleId ? ' · #' + escapeHtml(item.id) : '') + ' · ' + escapeHtml(item.message || item.role || 'Achado sem descrição') + '</li>').join('');
     const pending = incompleteItems.map((item) => '<li>' + escapeHtml(item.id || 'verificação') + ' · ' + escapeHtml(item.message || 'Requer validação complementar') + '</li>').join('');
+    const passed = semanticPasses.map((item) => '<li><strong>' + escapeHtml(item.id || item.ruleId || 'verificação semântica') + '</strong>'
+      + (item.role ? ' · papel: ' + escapeHtml(item.role) : '')
+      + (item.level ? ' · nível: ' + n(item.level) : '')
+      + (item.count ? ' · quantidade: ' + n(item.count) : '') + '</li>').join('');
     const reconciliationText = reconciliation.confirmedViolations != null
       ? '<p>Conciliação DOM ↔ AX: ' + n(reconciliation.confirmedViolations) + ' violações confirmadas · '
         + n(reconciliation.resolvedByAx) + ' suspeitas resolvidas pela AX · '
         + n(reconciliation.unresolved) + ' inconclusivas sem correlação.</p>'
       : '';
-    return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + ' · controles DOM: ' + n(dom.controlsInspected) + ' · violações: ' + findings.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
+    return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + ' · controles DOM: ' + n(dom.controlsInspected) + (dom.totalVisibleControls > dom.controlsInspected ? ' de ' + n(dom.totalVisibleControls) + ' (amostra parcial)' : '') + ' · violações: ' + findings.length + ' · conformidades semânticas: ' + semanticPasses.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
       + reconciliationText
       + (detail ? '<h5>Achados</h5><ul>' + detail + '</ul>' : '<p>Sem violações semânticas automatizadas registradas.</p>')
+      + (passed ? '<h5>Conformidades semânticas observadas</h5><ul>' + passed + '</ul>' : '')
       + (pending ? '<h5>Inconclusivos</h5><ul>' + pending + '</ul>' : '')
       + '</article>';
   }).join('');
@@ -107,6 +116,10 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     ...(Array.isArray(audit && audit.dom && audit.dom.findings) ? audit.dom.findings : []),
   ]);
   const screenReaderViolations = screenReaderFindings.filter((item) => item && item.result === 'violation');
+  const screenReaderPasses = screenReaderAudits.flatMap((audit) => [
+    ...(Array.isArray(audit && audit.ax && audit.ax.passes) ? audit.ax.passes : []),
+    ...(Array.isArray(audit && audit.dom && audit.dom.passes) ? audit.dom.passes.filter((item) => !(audit.ax && audit.ax.status === 'OBSERVED' && item.id === 'sr-dom-accessible-name')) : []),
+  ]);
   const screenReaderIncomplete = [
     ...screenReaderFindings.filter((item) => item && item.result === 'incomplete'),
     ...screenReaderAudits.flatMap((audit) => [
@@ -130,6 +143,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + '<div class="metric"><strong>' + violations.length + '</strong>ocorrências de violações axe-core</div>'
     + '<div class="metric"><strong>' + screenReaderViolations.length + '</strong>violações semânticas (AX/DOM)</div>'
     + '<div class="metric"><strong>' + screenReaderIncomplete.length + '</strong>inconclusivos semânticos (AX/DOM)</div>'
+    + '<div class="metric"><strong>' + screenReaderPasses.length + '</strong>conformidades semânticas observadas (AX/DOM)</div>'
     + '<div class="metric"><strong>' + uniqueRules(violations) + '</strong>regras únicas com violações</div>'
     + '<div class="metric"><strong>' + nodes(violations) + '</strong>elementos afetados</div>'
     + '<div class="metric"><strong>' + (Array.isArray(overflow) ? overflow.length : 0) + '</strong>ocorrências de overflow horizontal</div>'

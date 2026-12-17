@@ -172,3 +172,35 @@ test('HTML report global status includes inconclusive axe-core checks without co
   assert.match(html, /1<\/strong>ocorrências inconclusivas/);
   assert.match(html, /1<\/strong>regras únicas inconclusivas/);
 });
+
+test('HTML report exposes semantic AX and DOM passes', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'inicio@1280': { counts: {} } },
+    screenReader: { tabs: { inicio: {
+      ax: { status: 'OBSERVED', findings: [], incomplete: [], passes: [
+        { id: 'sr-accessible-name', result: 'pass', role: 'button' },
+      ] },
+      dom: { controlsInspected: 1, totalVisibleControls: 1, findings: [], incomplete: [], passes: [
+        { id: 'sr-dom-accessible-name', result: 'pass', tag: 'button' },
+        { id: 'sr-heading-structure', result: 'pass', count: 2 },
+      ] },
+    } } },
+  });
+  assert.match(html, /Conformidades semânticas observadas/);
+  assert.match(html, /sr-accessible-name/);
+  assert.match(html, /sr-heading-structure/);
+  assert.match(html, /conformidades semânticas observadas \(AX\/DOM\)/);
+  assert.match(html, /conformidades semânticas: 2/);
+});
+
+test('HTML report displays DOM control sample truncation', () => {
+  const html = renderA11yHtmlReport({
+    screenReader: { tabs: { inicio: {
+      ax: { status: 'UNAVAILABLE', findings: [], passes: [], incomplete: [] },
+      dom: { controlsInspected: 500, totalVisibleControls: 650, findings: [],
+        passes: [], incomplete: [{ id: 'sr-dom-controls-truncated', result: 'incomplete', message: 'Amostra parcial.' }] },
+    } } },
+  });
+  assert.match(html, /500 de 650 \(amostra parcial\)/);
+  assert.match(html, /Amostra parcial/);
+});
