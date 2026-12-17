@@ -157,7 +157,7 @@ test('BLOCKED operacional do setup interrompe dependências e permanece BLOCKED 
       `CODE-relatorio-${new Date().toISOString().slice(0, 10)}.md`);
     const generated = fs.readFileSync(reportPath, 'utf8');
     assert.match(generated, /BLOCKED \(não escondidos\)/);
-    assert.match(generated, /provedor de Autenticação indisponível|provedor de Autenticação indisponível/);
+    assert.match(generated, /provedor de Autenticação indisponível/);
     assert.match(String(r.stdout), /BLOCKED=1/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

@@ -32,7 +32,7 @@ test('C12 teardown aplica retenção sem remover estado operacional', () => {
 });
 
 
-test('setup bloqueado antes do signup não inicia cleanup remoto', () => {
+test('identifica somente bloqueios de preflight anteriores ao signup', () => {
   assert.equal(isPreflightBlocked({ state: 'blocked-preflight:auth-probe', createdByCode: false }), true);
   assert.equal(isPreflightBlocked({ state: 'blocked-preflight:firestore-quota', createdByCode: false }), true);
   assert.equal(isPreflightBlocked({ state: 'blocked-preflight:credentials-missing', createdByCode: false }), true);
