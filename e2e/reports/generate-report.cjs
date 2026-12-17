@@ -192,7 +192,7 @@ function walk(suite, titles, out) {
       const hadFailure = statuses.some((s) => s === 'failed' || s === 'timedOut');
       const hadPass = statuses.includes('passed');
       const failureMessage = failedResult?.error?.message || '';
-      const blockedFailure = hadFailure && /(?:^|\\n)\\s*(?:Error:\\s*)?BLOCKED:/m.test(failureMessage);
+      const blockedFailure = hadFailure && /(?:^|\n)\s*(?:Error:\s*)?BLOCKED:/m.test(failureMessage);
       let cls;
       let reason = '';
       if (blockedFailure) {
