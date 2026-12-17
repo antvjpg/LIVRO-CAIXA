@@ -450,7 +450,9 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 
 ---
 
-## 13. Pendências que exigem inspeção em runtime
+## 13. Pendências originais de runtime e evidências posteriores
+
+> Esta tabela preserva o escopo e as perguntas originais. O status vigente de cada item é o da matriz canônica da §15.1, que prevalece sobre os status históricos dos Apêndices A e B.
 
 | ID | Pendência | Por que não foi confirmado estaticamente | Evidência sugerida |
 |---|---|---|---|
@@ -475,7 +477,7 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 - JS de produção **não consulta** `prefers-reduced-motion`; todo o tratamento existente é CSS, com exceção dos harnesses de teste/PERF que simulam a preferência.
 - Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
 - Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
-- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário estático parcial e útil como linha de base**, com 11 itens de runtime em §13, 13 declarações `transition:` ainda sem classificação reconciliada e limites de escopo registrados em §12.
+- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário estático parcial e útil como linha de base**, com status runtime consolidados na §15.1, 13 declarações `transition:` ainda sem classificação reconciliada e limites de escopo registrados na §12.
 - Durante as coletas documentadas, nenhum arquivo de código de produção foi alterado e nenhum workflow oficial foi disparado. A presente revisão altera somente este relatório documental; o commit desta conciliação é registrado no histórico Git.
 
 ---
@@ -531,7 +533,8 @@ Conclusão: a regra `features.css:7928-7933` não suprime efetivamente o `style=
 | R03 | **Confirmado** | `diag-pulse` ativo sob `reduce` em 320 px e 800 px |
 | R04 | **Não confirmado por esta evidência** | `sync-spin` ativo sob `reduce` é um achado adicional, mas não é o spinner de cotação `.is-spinning` definido em R04 |
 | R05 | **Confirmado** | `v1616-pulse` ativo sob `reduce`, inclusive em `::after` |
-| R11 | **Permanece pendente** | Hook de Chart.js não capturou instâncias; `document.getAnimations()` não cobre desenho em canvas |
+| R06 | **BLOCKED / NOT RUN** | Hook de Chart.js não capturou instâncias; `document.getAnimations()` não cobre desenho em canvas |
+| R11 | **Não avaliado neste apêndice** | A recoleta PERF é tratada separadamente no Apêndice B |
 
 ## A.6 Limitações do apêndice
 
@@ -625,7 +628,7 @@ Não foi encontrada nenhuma animação fora daquelas já catalogadas no inventá
 
 | ID | Status final | Base |
 |---|---|---|
-| R01 | **Confirmado** | Regra CSSOM existe, nenhum `@keyframes` e nenhum objeto de animação `tab-content-enter` |
+| R01 | **Referência CSS confirmada; animação não observada** | Regra CSSOM existe, mas não foi observado `@keyframes` nem objeto de animação `tab-content-enter` |
 | R02 | **Confirmado** | CDP CSS domain: `.is-collapsed` vence a regra reduce |
 | R03 | **Confirmado** | `diag-pulse` ativo em 320 px e 800 px |
 | R04 | **Não confirmado por esta evidência** | `sync-spin` ativo sob `reduce` é um achado adicional, não o spinner de cotação de R04 |
