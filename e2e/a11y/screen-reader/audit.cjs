@@ -79,7 +79,7 @@ function classifyAxTree(nodes = []) {
 }
 
 async function inspectDomSemantics(page) {
-  return page.evaluate(() => {
+  return page.evaluate((controlSelector) => {
     const visible = (el) => !!(el && (el.getClientRects().length || el.offsetWidth || el.offsetHeight));
     const nameOf = (el) => {
       const labelledBy = el.getAttribute('aria-labelledby');
@@ -96,7 +96,7 @@ async function inspectDomSemantics(page) {
     const findings = [];
     const passes = [];
     const incomplete = [];
-    const allControls = [...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="link"],[role="textbox"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="searchbox"],[role="slider"],[role="spinbutton"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]')].filter(visible);
+    const allControls = [...document.querySelectorAll(controlSelector)].filter(visible);
     const controls = allControls.slice(0, 500);
     if (allControls.length > controls.length) incomplete.push({
       id: 'sr-dom-controls-truncated', result: 'incomplete',
@@ -111,7 +111,7 @@ async function inspectDomSemantics(page) {
       const identityParts = [tag, role || '', String(el.getAttribute('type') || '').toLowerCase(), el.getAttribute('name') || '', el.getAttribute('aria-label') || '', el.getAttribute('href') || '', el.getAttribute('data-testid') || ''];
       const identityKey = el.id ? tag + '#' + el.id : identityParts.slice(2).some(Boolean) ? JSON.stringify(identityParts) : null;
       const item = { tag, role, id: el.id || null, identityKey };
-      if (!name) findings.push({ ruleId: 'sr-dom-accessible-name', result: 'violation', impact: 'serious', ...item, message: 'Controle visível sem nome calculável pelo DOM.' });
+      if (!name) findings.push({ ruleId: 'sr-dom-accessible-name', result: 'incomplete', impact: 'serious', ...item, message: 'Suspeita DOM de nome ausente; requer confirmação no mesmo nó da árvore AX.' });
       else passes.push({ id: 'sr-dom-accessible-name', result: 'pass', ...item });
     }
     const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]')].filter(visible);
@@ -141,7 +141,7 @@ async function inspectDomSemantics(page) {
         ? [...incomplete.slice(0, 499), { id: 'sr-dom-incomplete-truncated', result: 'incomplete', total: incomplete.length, processed: 499, omitted: incomplete.length - 499, message: 'A lista de verificações inconclusivas DOM foi limitada; ' + (incomplete.length - 499) + ' item(ns), incluindo este resumo, não foram detalhados individualmente.' }]
         : incomplete,
     };
-  });
+  }, DOM_CONTROL_SELECTOR);
 }
 
 
@@ -248,6 +248,7 @@ async function collectScreenReaderAudit(page) {
   if (!page || typeof page.evaluate !== 'function' || !page.context) {
     throw new TypeError('collectScreenReaderAudit requires a Playwright Page');
   }
+
   const dom = await inspectDomSemantics(page);
   let ax = {
     source: 'chromium-cdp-accessibility',
@@ -257,32 +258,12 @@ async function collectScreenReaderAudit(page) {
     incomplete: [{ id: 'sr-ax-tree', result: 'incomplete', message: 'Árvore AX não coletada.' }],
   };
   let session;
+
   try {
     session = await page.context().newCDPSession(page);
     await session.send('Accessibility.enable');
     const response = await session.send('Accessibility.getFullAXTree');
     ax = classifyAxTree(response && response.nodes);
-    const domNodeMap = await collectDomNodeMap(session);
-    const reconciliation = reconcileAccessibleNames(
-      dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name'),
-      response && response.nodes,
-      domNodeMap.map,
-    );
-    if (domNodeMap.truncated) dom.incomplete.push({
-      id: 'sr-dom-ax-correlation-truncated', result: 'incomplete',
-      total: domNodeMap.totalNodes, processed: domNodeMap.processedNodes,
-      omitted: domNodeMap.totalNodes - domNodeMap.processedNodes,
-      message: 'Correlação DOM ↔ AX limitada a ' + LIMITS.controls + ' controles; suspeitas não correlacionadas permanecem inconclusivas.',
-    });
-    dom.findings = applyNameReconciliation(dom.findings, reconciliation);
-    ax.findings = removeReconciledAxNameFindings(ax.findings, reconciliation.matchedAxNodeIds);
-    dom.reconciliation = {
-      confirmedViolations: reconciliation.confirmed.length,
-      resolvedByAx: reconciliation.resolved.length,
-      unresolved: reconciliation.unresolved.length,
-      resolved: reconciliation.resolved,
-      unresolvedFindings: reconciliation.unresolved,
-    };
   } catch (error) {
     ax.status = 'UNAVAILABLE';
     ax.incomplete = [{
@@ -291,9 +272,79 @@ async function collectScreenReaderAudit(page) {
       message: 'CDP Accessibility indisponível nesta versão/contexto do Chromium.',
       errorName: String(error && error.name || 'Error').slice(0, 80),
     }];
-  } finally {
-    if (session) await session.detach().catch(() => {});
   }
+
+  if (session && ax.status === 'OBSERVED') {
+    try {
+      const domNodeMap = await collectDomNodeMap(session);
+      const response = await session.send('Accessibility.getFullAXTree');
+      const reconciliation = reconcileAccessibleNames(
+        dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name'),
+        response && response.nodes,
+        domNodeMap.map,
+      );
+      if (domNodeMap.truncated) dom.incomplete.push({
+        id: 'sr-dom-ax-correlation-truncated', result: 'incomplete',
+        total: domNodeMap.totalNodes, processed: domNodeMap.processedNodes,
+        omitted: domNodeMap.totalNodes - domNodeMap.processedNodes,
+        message: 'Correlação DOM ↔ AX limitada a ' + LIMITS.controls + ' controles; suspeitas não correlacionadas permanecem inconclusivas.',
+      });
+      dom.findings = applyNameReconciliation(dom.findings, reconciliation);
+      ax.findings = removeReconciledAxNameFindings(ax.findings, reconciliation.matchedAxNodeIds);
+      dom.reconciliation = {
+        confirmedViolations: reconciliation.confirmed.length,
+        resolvedByAx: reconciliation.resolved.length,
+        unresolved: reconciliation.unresolved.length,
+        resolved: reconciliation.resolved,
+        unresolvedFindings: reconciliation.unresolved,
+      };
+    } catch (error) {
+      // A falha de correlação não invalida a árvore AX já coletada.
+      const suspicions = dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name');
+      dom.findings = applyNameReconciliation(dom.findings, { confirmed: [] });
+      dom.reconciliation = {
+        confirmedViolations: 0,
+        resolvedByAx: 0,
+        unresolved: suspicions.length,
+        unresolvedFindings: suspicions.map((finding) => ({
+          ...finding,
+          result: 'incomplete',
+          reconciliation: 'ax_dom_correlation_unavailable',
+        })),
+      };
+      dom.incomplete.push({
+        id: 'sr-dom-ax-correlation-unavailable',
+        result: 'incomplete',
+        message: 'A árvore AX foi coletada, mas a correlação com o DOM falhou; suspeitas DOM permanecem inconclusivas.',
+        errorName: String(error && error.name || 'Error').slice(0, 80),
+      });
+    }
+  } else {
+    // Sem árvore AX observada, a heurística DOM não confirma ausência de nome acessível.
+    const suspicions = dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name');
+    dom.findings = applyNameReconciliation(dom.findings, { confirmed: [] });
+    dom.reconciliation = {
+      confirmedViolations: 0,
+      resolvedByAx: 0,
+      unresolved: suspicions.length,
+      unresolvedFindings: suspicions.map((finding) => ({
+        ...finding,
+        result: 'incomplete',
+        reconciliation: 'ax_unavailable',
+      })),
+    };
+    if (suspicions.length) dom.incomplete.push({
+      id: 'sr-dom-name-awaits-ax',
+      result: 'incomplete',
+      total: suspicions.length,
+      processed: 0,
+      omitted: 0,
+      message: 'Suspeitas DOM de nome acessível não foram promovidas a violações porque a árvore AX não estava disponível.',
+    });
+  }
+
+  if (session) await session.detach().catch(() => {});
+
   return {
     schema: 'a11y-screen-reader-audit/1.0',
     status: 'OBSERVED',

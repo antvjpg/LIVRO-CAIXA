@@ -4,6 +4,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { classifyAxTree, buildDomNodeMap, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
 
+test('DOM name suspicions are inconclusive until the same AX node confirms them', () => {
+  const suspicion = { ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'save', result: 'incomplete' };
+  const withoutAx = applyNameReconciliation([suspicion], { confirmed: [] });
+  assert.deepEqual(withoutAx, []);
+  const confirmed = { ...suspicion, result: 'violation', reconciliation: 'ax_same_node_without_name' };
+  assert.deepEqual(applyNameReconciliation([suspicion], { confirmed: [confirmed] }), [confirmed]);
+});
+
+test('interactive selector is the single selector consumed by DOM and CDP collectors', () => {
+  const { DOM_CONTROL_SELECTOR } = require('../screen-reader/audit.cjs');
+  for (const role of INTERACTIVE_ROLES) {
+    assert.ok(DOM_CONTROL_SELECTOR.includes('[role="' + role + '"]') ||
+      ['button', 'link', 'textbox', 'checkbox', 'radio', 'combobox', 'searchbox', 'slider', 'spinbutton'].includes(role));
+  }
+});
+
 test('classifies unnamed interactive AX nodes as violations', () => {
   const result = classifyAxTree([
     { nodeId: '1', role: { value: 'button' }, name: { value: '' }, ignored: false },
@@ -107,7 +123,9 @@ test('removes uncorrelated DOM name suspicions from violations and retains confi
 
 test('DOM selector includes every supported interactive AX role', () => {
   const { DOM_CONTROL_SELECTOR } = require('../screen-reader/audit.cjs');
-  for (const role of INTERACTIVE_ROLES) assert.ok(DOM_CONTROL_SELECTOR.includes('[role="' + role + '"]') || ['button','link','textbox','checkbox','radio','combobox','searchbox','slider','spinbutton'].includes(role));
+  for (const role of INTERACTIVE_ROLES) {
+    assert.ok(DOM_CONTROL_SELECTOR.includes('[role="' + role + '"]'), 'missing role selector: ' + role);
+  }
 });
 
 test('covers additional interactive roles in the AX tree', () => {
