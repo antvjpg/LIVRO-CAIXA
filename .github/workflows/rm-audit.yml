@@ -3,6 +3,8 @@ name: RM Audit
 # Sonda manual de Reduced Motion no preview autorizado.
 # Não altera produção; usa conta QA efêmera e confronta o JSON com o relatório.
 on:
+  push:
+    branches: [main, feat/code-accessibility]
   workflow_dispatch:
 
 permissions:
