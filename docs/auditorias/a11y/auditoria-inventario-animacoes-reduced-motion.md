@@ -12,17 +12,18 @@
 - **Branch:** `feat/code-accessibility`.
 - **Baseline do inventário estático:** `86254ba32fafde880739891f3740052c1b29a2f6` (contagens e referências estáticas originais).
 - **Rodadas runtime documentadas:** Apêndices A e B declaram ter examinado `1e1aea64`; evidências não devem ser atribuídas automaticamente ao HEAD atual.
-- **HEAD GitLab na revisão/conciliação documental:** `f6aed8d2856972c0168dae48a48828e9510f5ffc` (merge que contém a revisão do relatório; não é SHA de execução runtime).
+- **HEAD GitLab antes desta conciliação:** `f6aed8d2856972c0168dae48a48828e9510f5ffc`.
+- **Commit desta conciliação documental:** registrado no histórico da branch após a atualização deste arquivo.
 - **Responsável pela execução:** agente OpenCode (auditoria documental).
-- **Estado do working tree:** limpo no início e ao final da inspeção.
-- **Modelo documental reaproveitado:** `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`; a numeração deste relatório segue a solicitação específica do usuário (14 seções), preservando os campos de identificação, distinção entre fato/hipótese/limitação e o vocabulário de verificação.
+- **Estado do working tree na coleta original:** registrado como limpo no início e ao final daquela inspeção.
+- **Modelo documental reaproveitado:** `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`; a numeração deste relatório segue a solicitação específica do usuário (15 seções, incluindo a conciliação editorial), preservando os campos de identificação, distinção entre fato/hipótese/limitação e o vocabulário de verificação.
 
 ### Metodologia executada
 
 1. Busca recursiva por termos de movimento: `animation`, `animation-name`, `@keyframes`, `transition`, `transform`, `translate`, `rotate`, `scale`, `will-change`, `opacity`, `filter`, `box-shadow`, `requestAnimationFrame`, `cancelAnimationFrame`, `Element.animate()`, `getAnimations()`, `transitionend`, `animationend`, `prefers-reduced-motion`, `no-preference`, `matchMedia`, `emulateMedia`, `Emulation.setEmulatedMedia`, `behavior: 'smooth'`, `setTimeout`/`setInterval` de sincronização visual.
 2. Três passagens separadas: (a) definições em CSS de produção; (b) gatilhos em JS/HTML de produção; (c) testes, ferramentas, CI, documentação, dependências, backups/temp.
 3. Cruzamento manual de cada seletor/classe/variável CSS com seus consumidores em JS/HTML.
-4. Contagens revalidadas com buscas diretas no commit examinado (ver §3).
+4. Contagens estáticas revalidadas com buscas diretas no baseline indicado na §3.
 5. A fase estática não executou animações em navegador. As observações runtime foram realizadas separadamente e estão registradas nos Apêndices A e B, com escopo, SHA declarado e limitações próprios. Nenhum workflow A11Y/E2E do repositório foi disparado como parte da auditoria documental.
 
 **Regras de classificação adotadas:**
@@ -469,7 +470,7 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 
 ## 14. Conclusão técnica
 
-- O levantamento estático cobriu CSS, JS/HTML de produção, dependências declaradas, CI, testes relevantes, documentação e artefatos backup/temp dentro dos limites descritos na §2 e §12; não equivale a uma varredura integral de `node_modules` ou de todos os arquivos E2E.
+- O levantamento estático cobriu CSS, JS/HTML de produção, dependências declaradas, CI, testes relevantes, documentação e artefatos backup/temp dentro dos limites descritos na §2 e §12; não equivale a uma varredura integral de `node_modules` ou de todos os arquivos E2E. As evidências runtime exploratórias têm escopo próprio, descrito nos Apêndices A e B e consolidado na §15.
 - Foram confirmadas **13 definições de `@keyframes`**, **18 linhas com `animation:`** (13 usos ativos e 5 supressões explícitas), **66 declarações `transition:`** e **8 blocos `prefers-reduced-motion`** em CSS de produção.
 - JS de produção **não consulta** `prefers-reduced-motion`; todo o tratamento existente é CSS, com exceção dos harnesses de teste/PERF que simulam a preferência.
 - Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
@@ -627,7 +628,7 @@ Não foi encontrada nenhuma animação fora daquelas já catalogadas no inventá
 | R01 | **Confirmado** | Regra CSSOM existe, nenhum `@keyframes` e nenhum objeto de animação `tab-content-enter` |
 | R02 | **Confirmado** | CDP CSS domain: `.is-collapsed` vence a regra reduce |
 | R03 | **Confirmado** | `diag-pulse` ativo em 320 px e 800 px |
-| R04 | **Confirmado** | `sync-spin` ativo sob `reduce` |
+| R04 | **Não confirmado por esta evidência** | `sync-spin` ativo sob `reduce` é um achado adicional, não o spinner de cotação de R04 |
 | R05 | **Confirmado** | `v1616-pulse` ativo sob `reduce`, inclusive em `::after` |
 | R06 | **BLOCKED / NOT RUN** | Chart.js exige sessão autenticada com dados |
 | R07 | **NOT RUN** | Toast/confirmação inline não foram reproduzidos sob `reduce` nesta rodada |
