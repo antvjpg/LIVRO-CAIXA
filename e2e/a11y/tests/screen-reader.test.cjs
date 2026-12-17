@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyAxTree, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
+const { classifyAxTree, buildDomNodeMap, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
 
 test('classifies unnamed interactive AX nodes as violations', () => {
   const result = classifyAxTree([
@@ -132,4 +132,24 @@ test('does not correlate duplicate DOM ids to an arbitrary AX node', () => {
   assert.equal(result.confirmed.length, 0);
   assert.equal(result.unresolved.length, 1);
   assert.equal(result.unresolved[0].result, 'incomplete');
+});
+
+test('correlates only unique DOM ids and rejects duplicate identities', () => {
+  const result = buildDomNodeMap([
+    { backendNodeId: 1, tag: 'button', id: 'same' },
+    { backendNodeId: 2, tag: 'button', id: 'same' },
+    { backendNodeId: 3, tag: 'a', id: 'unique' },
+  ]);
+  assert.deepEqual(result.map, { '3': { tag: 'a', id: 'unique' } });
+  assert.equal(result.truncated, false);
+});
+
+test('disables DOM to AX correlation when its node inventory is truncated', () => {
+  const result = buildDomNodeMap(
+    [{ backendNodeId: 1, tag: 'button', id: 'unique' }],
+    { totalNodes: LIMITS.controls + 1, truncated: true },
+  );
+  assert.deepEqual(result.map, {});
+  assert.equal(result.truncated, true);
+  assert.equal(result.totalNodes, LIMITS.controls + 1);
 });

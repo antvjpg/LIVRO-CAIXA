@@ -119,6 +119,8 @@ async function inspectDomSemantics(page) {
 
     const liveRegions = [...document.querySelectorAll('[aria-live],[role="status"],[role="alert"]')].filter(visible);
     const dialogs = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"],dialog[open]')].filter(visible);
+    if (findings.length > 500) incomplete.push({ id: 'sr-dom-findings-truncated', result: 'incomplete', total: findings.length, processed: 500, omitted: findings.length - 500, message: 'Achados DOM excederam o limite de apresentação.' });
+    if (passes.length > 500) incomplete.push({ id: 'sr-dom-passes-truncated', result: 'incomplete', total: passes.length, processed: 500, omitted: passes.length - 500, message: 'Conformidades DOM excederam o limite de apresentação.' });
     return {
       source: 'dom-semantic-inspection',
       status: 'OBSERVED',
@@ -176,33 +178,44 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
   return { confirmed, resolved, unresolved, matchedAxNodeIds: [...new Set([...confirmed, ...resolved].map((item) => item.axNodeId).filter(Boolean))] };
 }
 
-async function collectDomNodeMap(session) {
+function buildDomNodeMap(describedNodes = [], { totalNodes = describedNodes.length, truncated = false } = {}) {
+  const nodes = Array.isArray(describedNodes) ? describedNodes : [];
+  if (truncated) return { map: {}, totalNodes, processedNodes: nodes.length, truncated: true };
+  const idCounts = new Map();
+  for (const node of nodes) if (node && node.id) {
+    const key = String(node.tag || '').toLowerCase() + '#' + node.id;
+    idCounts.set(key, (idCounts.get(key) || 0) + 1);
+  }
   const map = {};
+  for (const node of nodes) if (node && node.backendNodeId != null && node.id
+    && idCounts.get(String(node.tag || '').toLowerCase() + '#' + node.id) === 1) {
+    map[String(node.backendNodeId)] = { tag: String(node.tag).toLowerCase(), id: node.id };
+  }
+  return { map, totalNodes, processedNodes: nodes.length, truncated: false };
+}
+
+async function collectDomNodeMap(session) {
   const root = await session.send('DOM.getDocument', { depth: -1, pierce: true });
-  const selector = DOM_CONTROL_SELECTOR;
-  const result = await session.send('DOM.querySelectorAll', { nodeId: root.root.nodeId, selector });
+  const result = await session.send('DOM.querySelectorAll', { nodeId: root.root.nodeId, selector: DOM_CONTROL_SELECTOR });
+  const nodeIds = result.nodeIds || [];
   const describedNodes = [];
-  for (const nodeId of (result.nodeIds || []).slice(0, LIMITS.controls)) {
+  for (const nodeId of nodeIds.slice(0, LIMITS.controls)) {
     try {
       const described = await session.send('DOM.describeNode', { nodeId });
       const node = described.node || {};
       const attrs = node.attributes || [];
       const idIndex = attrs.indexOf('id');
       const id = idIndex >= 0 ? attrs[idIndex + 1] : null;
-      if (node.backendNodeId != null) describedNodes.push({ backendNodeId: node.backendNodeId, tag: String(node.nodeName || '').toLowerCase(), id: id || null });
+      if (node.backendNodeId != null) describedNodes.push({
+        backendNodeId: node.backendNodeId,
+        tag: String(node.nodeName || '').toLowerCase(),
+        id: id || null,
+      });
     } catch (_) {
       /* Um nó não descritível fica sem correlação e será classificado como inconclusivo. */
     }
   }
-  const idCounts = new Map();
-  for (const node of describedNodes) if (node.id) {
-    const key = node.tag + '#' + node.id;
-    idCounts.set(key, (idCounts.get(key) || 0) + 1);
-  }
-  for (const node of describedNodes) if (node.id && idCounts.get(node.tag + '#' + node.id) === 1) {
-    map[String(node.backendNodeId)] = { tag: node.tag, id: node.id };
-  }
-  return map;
+  return buildDomNodeMap(describedNodes, { totalNodes: nodeIds.length, truncated: nodeIds.length > LIMITS.controls });
 }
 
 function removeReconciledAxNameFindings(axFindings = [], matchedAxNodeIds = []) {
@@ -233,8 +246,14 @@ async function collectScreenReaderAudit(page) {
     const reconciliation = reconcileAccessibleNames(
       dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name'),
       response && response.nodes,
-      domNodeMap,
+      domNodeMap.map,
     );
+    if (domNodeMap.truncated) dom.incomplete.push({
+      id: 'sr-dom-ax-correlation-truncated', result: 'incomplete',
+      total: domNodeMap.totalNodes, processed: domNodeMap.processedNodes,
+      omitted: domNodeMap.totalNodes - domNodeMap.processedNodes,
+      message: 'Correlação DOM ↔ AX limitada a ' + LIMITS.controls + ' controles; suspeitas não correlacionadas permanecem inconclusivas.',
+    });
     dom.findings = applyNameReconciliation(dom.findings, reconciliation);
     ax.findings = removeReconciledAxNameFindings(ax.findings, reconciliation.matchedAxNodeIds);
     dom.reconciliation = {
@@ -275,4 +294,4 @@ async function collectScreenReaderAudit(page) {
   };
 }
 
-module.exports = { LIMITS, INTERACTIVE_ROLES, DOM_CONTROL_SELECTOR, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };
+module.exports = { LIMITS, INTERACTIVE_ROLES, DOM_CONTROL_SELECTOR, classifyAxTree, buildDomNodeMap, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };
