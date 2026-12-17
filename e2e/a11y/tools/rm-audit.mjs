@@ -131,6 +131,15 @@ try {
   browser = await chromium.launch(launchOptions(resolveChromiumExecutable()));
   const context = await browser.newContext({ viewport: VIEWPORT, locale: 'pt-BR' });
   page = await context.newPage();
+  const dialogs = [];
+  const consoleErrors = [];
+  page.on('dialog', async (dialog) => {
+    dialogs.push({ type: dialog.type(), message: dialog.message().slice(0, 200) });
+    await dialog.dismiss().catch(() => {});
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 300));
+  });
   session = await context.newCDPSession(page);
   await session.send('Runtime.enable');
   await session.send('Page.enable');
@@ -193,18 +202,54 @@ try {
   await app.waitForDataReady(page, 30_000).catch(() => {});
   await sleep(600);
 
+  const cardResults = [];
   for (const name of ['Cartão QA A', 'Cartão QA B']) {
-    await closePanels();
-    await switchTab('cards');
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelCard.open');
-    await page.fill('#cardNome', name);
-    await page.fill('#cardTitular', 'QA');
-    await page.fill('#cardFechamento', '10');
-    await page.fill('#cardVencimento', '17');
-    await page.click('#cardSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelCard.open'));
+    let saved = false;
+    for (let attempt = 1; attempt <= 2 && !saved; attempt += 1) {
+      try {
+        await closePanels();
+        await switchTab('cards');
+        await page.click('#fabAdd', { timeout: 15_000 });
+        await page.waitForSelector('#panelCard.open', { timeout: 15_000 });
+        await page.fill('#cardNome', name);
+        await page.fill('#cardTitular', 'QA');
+        await page.fill('#cardFechamento', '10');
+        await page.fill('#cardVencimento', '17');
+        await page.click('#cardSalvar');
+        await page.waitForFunction(() => !document.querySelector('#panelCard.open'), null, { timeout: 60_000 });
+        saved = true;
+        report.items.cards = { status: 'CONFORME', saved: cardResults.filter(Boolean).length + 1 };
+      } catch (e) {
+        const diagnostics = await page.evaluate(() => {
+          const panel = document.getElementById('panelCard');
+          const val = (id) => document.getElementById(id)?.value ?? null;
+          return {
+            panelOpen: !!panel && panel.classList.contains('open'),
+            nome: val('cardNome'),
+            banco: val('cardBanco'),
+            fechamento: val('cardFechamento'),
+            vencimento: val('cardVencimento'),
+            visiveis: [...document.querySelectorAll('[role="alert"], .error, .alert')]
+              .filter((n) => n.offsetParent !== null)
+              .map((n) => (n.textContent || '').trim())
+              .filter(Boolean)
+              .slice(0, 3),
+          };
+        }).catch(() => ({ erro: 'sem diagnóstico do painel' }));
+        report.items.cards = {
+          status: 'BLOCKED',
+          error: String(e.message || e).slice(0, 300),
+          attempt,
+          diagnostics,
+          dialogs: dialogs.slice(-5),
+          consoleErrors: consoleErrors.slice(-5),
+        };
+        await closePanels();
+      }
+    }
+    cardResults.push(saved);
   }
+  const cardsReady = cardResults.every(Boolean);
 
   await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await sleep(250);
@@ -261,7 +306,7 @@ try {
     const evs = await recentEvents();
     report.items.carousel = { status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) ? 'ACHADO' : 'INCONCLUSIVO', events: evs.filter(e => e.p === 'transform' || e.p === 'filter' || e.p === 'box-shadow').slice(0, 20) };
   } else {
-    report.items.carousel = { status: 'NOT OBSERVED', reason: 'hero ausente' };
+    report.items.carousel = { status: cardsReady ? 'NOT OBSERVED' : 'BLOCKED', reason: 'hero ausente' };
   }
 
   await closePanels();
