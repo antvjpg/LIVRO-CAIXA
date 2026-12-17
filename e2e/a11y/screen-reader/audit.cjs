@@ -11,9 +11,19 @@ const LIMITS = Object.freeze({ nodes: 5000, findings: 500, sample: 80 });
 
 function classifyAxTree(nodes = []) {
   const list = Array.isArray(nodes) ? nodes.slice(0, LIMITS.nodes) : [];
+  const totalNodes = Array.isArray(nodes) ? nodes.length : 0;
+  const truncated = totalNodes > LIMITS.nodes;
   const findings = [];
   const passes = [];
   const incomplete = [];
+  if (truncated) incomplete.push({
+    id: 'sr-ax-tree-truncated',
+    result: 'incomplete',
+    processedNodes: list.length,
+    totalNodes,
+    message: 'Árvore AX excedeu o limite de processamento; cobertura parcial: '
+      + list.length + ' de ' + totalNodes + ' nós foram processados.',
+  });
   const seenIds = new Set();
   const value = (node, name) => node && node[name] && node[name].value;
   const role = (node) => value(node, 'role') || 'unknown';
@@ -44,8 +54,9 @@ function classifyAxTree(nodes = []) {
   return {
     source: 'chromium-cdp-accessibility',
     status: 'OBSERVED',
-    totalNodes: list.length,
-    truncated: Array.isArray(nodes) && nodes.length > LIMITS.nodes,
+    totalNodes,
+    processedNodes: list.length,
+    truncated,
     findings: findings.slice(0, LIMITS.findings),
     passes: passes.slice(0, LIMITS.findings),
     incomplete: incomplete.slice(0, LIMITS.findings),

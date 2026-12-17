@@ -179,11 +179,16 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const screenReader = {};
   let reducedMotion = null;
   const manualChecks = [
-    { id: 'screenreader-nvda', status: 'MANUAL_REQUIRED', task: 'Percorrer as nove abas com NVDA + Firefox/Chrome; validar nome, função, estado, ordem e anúncios de atualização.' },
-    { id: 'screenreader-talkback', status: 'MANUAL_REQUIRED', task: 'Percorrer fluxos essenciais em Android com TalkBack; validar foco, rótulos, gestos e anúncios.' },
-    { id: 'screenreader-voiceover', status: 'MANUAL_REQUIRED', task: 'Validar fluxos essenciais com VoiceOver em ambiente Apple, se suportado.' },
-    { id: 'dynamic-status', status: 'MANUAL_REQUIRED', task: 'Validar anúncios de loading, vazio, erro, sincronização e validação com leitor de tela.' },
+    { id: 'screenreader-nvda', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico NVDA não é gate obrigatório da B7 por decisão do proprietário; fala, pronúncia, entonação e interação real não são simuladas.' },
+    { id: 'screenreader-talkback', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico TalkBack não é gate obrigatório da B7 por decisão do proprietário; gestos e anúncios falados não são simulados.' },
+    { id: 'screenreader-voiceover', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico VoiceOver não é gate obrigatório da B7 por decisão do proprietário; compatibilidade Apple não é certificada por esta auditoria.' },
+    { id: 'dynamic-status', status: 'LIMITATION_ACCEPTED', task: 'A auditoria inspeciona regiões live/status no DOM, mas não simula fala nem valida temporização e experiência de anúncios dinâmicos com leitor real.' },
   ];
+  const screenReaderScope = {
+    viewports: [1280],
+    states: ['nove abas principais após navegação'],
+    excluded: ['viewports 320x640 e 768x1024', 'drawer aberto', 'modal aberto'],
+  };
   const registrarScan = (key, request, resultado, findings = []) => {
     if (findings.length) diagnosticos[key] = findings;
     toRuntimeRecord(request, resultado);
@@ -360,12 +365,12 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
-  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks, screenReader: { tabs: screenReader } });
+  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks, screenReader: { scope: screenReaderScope, tabs: screenReader } });
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
   const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
-  const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', tabs: screenReader }, null, 2);
+  const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', scope: screenReaderScope, tabs: screenReader }, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
   await fs.mkdir(artifactDir, { recursive: true });
   await Promise.all([

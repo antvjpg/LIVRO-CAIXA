@@ -67,6 +67,12 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + escapeHtml(item.ruleId || item.id) + '</strong> · ' + escapeHtml(item.status) + '<p>' + escapeHtml(item.task) + '</p></li>').join('');
   const motionText = reducedMotion ? `preferência: ${reducedMotion.preference}; elementos com animação/transição computada: ${n(reducedMotion.animatedElements)}` : 'Não executado.';
   const srTabs = screenReader && screenReader.tabs && typeof screenReader.tabs === 'object' ? screenReader.tabs : {};
+  const srScope = screenReader && screenReader.scope && typeof screenReader.scope === 'object' ? screenReader.scope : {};
+  const srScopeText = Array.isArray(srScope.viewports)
+    ? 'Escopo semântico: viewports ' + srScope.viewports.map((width) => n(width) + 'px').join(', ')
+      + '; estados: ' + (Array.isArray(srScope.states) ? srScope.states.join(', ') : 'não especificados')
+      + '; fora do escopo: ' + (Array.isArray(srScope.excluded) ? srScope.excluded.join(', ') : 'não especificado') + '.'
+    : 'Escopo semântico não detalhado no artefato.';
   const srRows = Object.entries(srTabs).sort(([a], [b]) => a.localeCompare(b)).map(([tab, audit]) => {
     const ax = audit && audit.ax || {};
     const dom = audit && audit.dom || {};
@@ -139,6 +145,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + '<h2>Teclado e foco</h2>' + (keyboardRows ? '<ul>' + keyboardRows + '</ul>' : '<p>Sem evidência de teclado registrada.</p>')
     + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
     + '<h2>Leitor de tela — auditoria semântica automatizada</h2>' + (srRows || '<p>Auditoria automatizada não executada.</p>')
+    + '<p class="note">' + escapeHtml(srScopeText) + '</p>'
     + '<p class="note">A árvore AX do Chromium e a inspeção DOM não simulam fala nem substituem leitores de tela reais.</p>'
     + '<h2>Observações assistivas complementares</h2><ul>' + (manualRows || '<li>Não fazem parte do critério automatizado adotado; fala, pronúncia e gestos não são simulados.</li>') + '</ul>'
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')

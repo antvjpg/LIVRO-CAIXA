@@ -204,3 +204,12 @@ O auditor automatizado deve ser validado no runtime autenticado e no relatório 
 - publicação dos achados e totais no JSON/HTML sem expor conteúdo sensível.
 
 **Limite assumido:** este auditor não simula fala, pronúncia, entonação, gestos, nem comprova a experiência com tecnologias assistivas reais. Essa limitação deve permanecer explícita no relatório, mas a execução física com leitor de tela não é gate obrigatório de fechamento da B7 conforme a decisão acima. Não declarar certificação WCAG nem compatibilidade universal com leitores reais com base nesta automação.
+
+
+## Retificação de critério e escopo do auditor semântico — 16/12/2026
+
+- A execução física com NVDA, TalkBack ou VoiceOver **não é gate obrigatório** da B7, conforme decisão do proprietário. O relatório classifica esses itens como `LIMITATION_ACCEPTED`, e não como `MANUAL_REQUIRED`.
+- A inspeção de regiões `aria-live`, `status` e `alert` verifica sua presença no DOM; não comprova fala, temporização nem anúncio audível. Essa limitação também é aceita e declarada.
+- A coleta semântica é executada nas nove abas principais em **1280 px**. A varredura axe/cobertura responsiva ocorre em 320, 768 e 1280 px, mas isso não significa que o auditor semântico AX/DOM rode nos três viewports.
+- Drawer aberto, modal aberto e viewports 320×640/768×1024 permanecem fora do escopo semântico automatizado atual. O JSON e o HTML registram explicitamente esse recorte; não inferir cobertura que não foi coletada.
+- Quando a árvore AX ultrapassa 5.000 nós, o auditor registra `sr-ax-tree-truncated` como `incomplete`, informa total e quantidade processada e não apresenta a coleta parcial como completa.

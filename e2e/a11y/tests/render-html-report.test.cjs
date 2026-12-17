@@ -53,13 +53,14 @@ test('HTML report escapes untrusted selector and rule text', () => {
 });
 
 
-test('HTML report includes coverage, keyboard, reduced motion and manual screen-reader status', () => {
+test('HTML report includes coverage, keyboard, reduced motion and accepted assistive limitations', () => {
   const html = renderA11yHtmlReport({
     summaries: { 'inicio@320': { counts: {} } },
     coverage: { 'inicio@320': { status: 'OBSERVED', controls: [{ id: 'save' }], interactions: [{ id: 'filterToggle', status: 'INTERACTION_VERIFIED' }], states: { loading: 0, error: 1, syncOverlayVisible: true } } },
     keyboard: { inicio: { tag: 'BUTTON', id: 'fabAdd', visible: true, indicator: false } },
     reducedMotion: { preference: 'reduce', animatedElements: 2 },
-    manualChecks: [{ id: 'screenreader-talkback', status: 'MANUAL_REQUIRED', task: 'Validar anúncios' }],
+    manualChecks: [{ id: 'screenreader-talkback', status: 'LIMITATION_ACCEPTED', task: 'TalkBack físico não é gate da B7.' }],
+    screenReader: { scope: { viewports: [1280], states: ['nove abas principais'], excluded: ['320x640', '768x1024', 'drawer', 'modal'] }, tabs: {} },
   });
   assert.match(html, /Matriz de cobertura observada/);
   assert.match(html, /Disclosures testados/);
@@ -69,8 +70,12 @@ test('HTML report includes coverage, keyboard, reduced motion and manual screen-
   assert.match(html, /indicador: não/);
   assert.match(html, /Movimento reduzido/);
   assert.match(html, /elementos com animação\/transição computada: 2/);
-  assert.match(html, /Leitor de tela — validação manual/);
-  assert.match(html, /MANUAL_REQUIRED/);
+  assert.match(html, /Leitor de tela — auditoria semântica automatizada/);
+  assert.match(html, /Observações assistivas complementares/);
+  assert.match(html, /LIMITATION_ACCEPTED/);
+  assert.match(html, /Escopo semântico: viewports 1280px/);
+  assert.match(html, /fora do escopo: 320x640, 768x1024, drawer, modal/);
+  assert.equal(html.includes('MANUAL_REQUIRED'), false);
 });
 
 

@@ -12,6 +12,8 @@ test('classifies unnamed interactive AX nodes as violations', () => {
   assert.equal(result.findings.length, 1);
   assert.equal(result.findings[0].id, 'sr-accessible-name');
   assert.equal(result.passes.length, 1);
+  assert.equal(result.truncated, false);
+  assert.equal(result.incomplete.length, 0);
 });
 
 test('does not treat ignored AX nodes as user-facing controls', () => {
@@ -34,8 +36,12 @@ test('bounds AX tree processing', () => {
     nodeId: String(i), role: { value: 'generic' }, name: { value: '' }, ignored: false,
   }));
   const result = classifyAxTree(nodes);
-  assert.equal(result.totalNodes, LIMITS.nodes);
+  assert.equal(result.totalNodes, LIMITS.nodes + 10);
+  assert.equal(result.processedNodes, LIMITS.nodes);
   assert.equal(result.truncated, true);
+  assert.equal(result.incomplete[0].id, 'sr-ax-tree-truncated');
+  assert.equal(result.incomplete[0].result, 'incomplete');
+  assert.match(result.incomplete[0].message, /5000 de 5010 nós foram processados/);
 });
 
 test('reconciles a DOM name suspicion when the same AX node has a name', () => {
