@@ -1397,6 +1397,8 @@ ou:
 
 > **"Verifique o código atual antes de assumir..."**
 
+Contexto operacional resumido para agentes: `docs/contexto-ia/README.md`, com `FERRAMENTAS.md` e `PROCESSOS.md`. O inventário datado do ambiente fica em `docs/infra/INVENTARIO-AMBIENTE-2026-12-17.md`.
+
 ---
 
 ## 52. Regra para este AGENTS.md
