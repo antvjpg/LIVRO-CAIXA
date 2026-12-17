@@ -137,3 +137,29 @@ test('C01/C07: anexo com segredo é recusado pela política central e não sobre
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('BLOCKED operacional do setup interrompe dependências e permanece BLOCKED no relatório', () => {
+  const tmp = prepararArvore(Buffer.from('ok').toString('base64'));
+  try {
+    const resultsPath = path.join(tmp, 'e2e', 'reports', 'results.json');
+    const results = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
+    results.suites[0].specs[0].tests[0].status = 'unexpected';
+    results.suites[0].specs[0].tests[0].results[0].status = 'failed';
+    results.suites[0].specs[0].tests[0].results[0].error = {
+      message: 'Error: BLOCKED: provedor de Autenticação indisponível — AUTH_UNAVAILABLE',
+    };
+    fs.writeFileSync(resultsPath, JSON.stringify(results));
+    const r = spawnSync(process.execPath, [
+      path.join(tmp, 'e2e', 'reports', 'generate-report.cjs'), '--strict',
+    ], { encoding: 'utf8' });
+    assert.equal(r.status, 1, 'BLOCKED deve reprovar o modo strict');
+    const reportPath = path.join(tmp, 'e2e', 'reports',
+      `CODE-relatorio-${new Date().toISOString().slice(0, 10)}.md`);
+    const generated = fs.readFileSync(reportPath, 'utf8');
+    assert.match(generated, /BLOCKED \(não escondidos\)/);
+    assert.match(generated, /provedor de Autenticação indisponível|provedor de Autenticação indisponível/);
+    assert.match(String(r.stdout), /BLOCKED=1/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

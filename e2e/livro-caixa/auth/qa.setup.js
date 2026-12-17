@@ -38,10 +38,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
       body: `Probe do Auth falhou: ${authProbe.message}\n\nAção: verificar Firebase Console → Authentication → Sign-in method → E-mail/senha.`,
       contentType: 'text/plain',
     });
-    test.skip(
-      true,
-      `BLOCKED: provedor de Autenticação indisponível — ${authProbe.code} | ${authProbe.message}`
-    );
+    throw new Error(`BLOCKED: provedor de Autenticação indisponível — ${authProbe.code} | ${authProbe.message}`);
   }
 
   /* Cota do Firestore esgotada (429 no projeto): abortar aqui, antes de
@@ -50,8 +47,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
   const quotaStatus = await rest.probeQuota();
   if (quotaStatus === 429) {
     writeEmptyState();
-    test.skip(
-      true,
+    throw new Error(
       'BLOCKED: cota do Firestore esgotada (HTTP 429 RESOURCE_EXHAUSTED no projeto) — ' +
       'run interrompida no setup antes de consumir mais cota; aguardar a janela de cota'
     );
@@ -60,10 +56,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
   const creds = qa.credentials();
   if (!creds) {
     writeEmptyState();
-    test.skip(
-      true,
-      `BLOCKED: credenciais QA indisponíveis — ${guardReasonText() || 'defina CODE_TEST_EMAIL/CODE_TEST_PASSWORD (e2e/.env.example)'}`
-    );
+    throw new Error(`BLOCKED: credenciais QA indisponíveis — ${guardReasonText() || 'defina CODE_TEST_EMAIL/CODE_TEST_PASSWORD (e2e/.env.example)'}`);
   }
 
   const dialogs = app.attachDialogHandler(page);
@@ -76,7 +69,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
       body: `Provisionamento falhou: ${result.error}\n\nAção: ${result.hint}`,
       contentType: 'text/plain',
     });
-    test.skip(true, `BLOCKED: provisionamento QA — ${result.error} | ${result.hint}`);
+    throw new Error(`BLOCKED: provisionamento QA — ${result.error} | ${result.hint}`);
   }
 
   await app.waitForDataReady(page);
@@ -98,7 +91,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
       body: `relogin após logout falhou: ${relogin.error}\n\nAção: ${relogin.hint}\n`,
       contentType: 'text/plain',
     });
-    test.skip(true, `BLOCKED: login real após logout — ${relogin.error} | ${relogin.hint}`);
+    throw new Error(`BLOCKED: login real após logout — ${relogin.error} | ${relogin.hint}`);
   }
 
   await app.waitForDataReady(page);

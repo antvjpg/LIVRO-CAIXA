@@ -191,9 +191,14 @@ function walk(suite, titles, out) {
       const skipped = status === 'skipped' || statuses.includes('skipped');
       const hadFailure = statuses.some((s) => s === 'failed' || s === 'timedOut');
       const hadPass = statuses.includes('passed');
+      const failureMessage = failedResult?.error?.message || '';
+      const blockedFailure = hadFailure && /(?:^|\\n)\\s*(?:Error:\\s*)?BLOCKED:/m.test(failureMessage);
       let cls;
       let reason = '';
-      if (status === 'flaky' || (hadFailure && hadPass)) cls = 'FLAKY';
+      if (blockedFailure) {
+        cls = 'BLOCKED';
+        reason = errorReason(failureMessage);
+      } else if (status === 'flaky' || (hadFailure && hadPass)) cls = 'FLAKY';
       else if (status === 'expected' || status === 'passed') cls = hadFailure ? 'FAIL' : 'PASS';
       else if (status === 'unexpected' || status === 'failed' || status === 'timedOut') cls = 'FAIL';
       else if (skipped) {
