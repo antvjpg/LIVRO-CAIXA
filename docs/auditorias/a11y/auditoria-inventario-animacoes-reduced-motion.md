@@ -1,0 +1,476 @@
+# Auditoria — Inventário de Animações, Transições e Reduced Motion
+
+> Documento **investigativo e documental**. Não modifica código, não aplica políticas de reduced motion, não executa commits/push e não dispara workflows. Contagens e afirmações abaixo derivam de inspeção estática do estado versionado; onde a execução não foi observada, o item está marcado como **inconclusivo**.
+
+---
+
+## 1. Objetivo e metodologia
+
+- **Auditoria:** inventário cruzado de animações, transições e efeitos de movimento do LIVRO-CAIXA, com base para a futura política A11Y de `prefers-reduced-motion`.
+- **Data:** 2026-12-17.
+- **Repositório:** `antvjpg/LIVRO-CAIXA`.
+- **Branch:** `feat/code-accessibility`.
+- **Commit-base e commit examinado:** `86254ba32fafde880739891f3740052c1b29a2f6`.
+- **Responsável pela execução:** agente OpenCode (auditoria documental).
+- **Estado do working tree:** limpo no início e ao final da inspeção.
+- **Modelo documental reaproveitado:** `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`; a numeração deste relatório segue a solicitação específica do usuário (14 seções), preservando os campos de identificação, distinção entre fato/hipótese/limitação e o vocabulário de verificação.
+
+### Metodologia executada
+
+1. Busca recursiva por termos de movimento: `animation`, `animation-name`, `@keyframes`, `transition`, `transform`, `translate`, `rotate`, `scale`, `will-change`, `opacity`, `filter`, `box-shadow`, `requestAnimationFrame`, `cancelAnimationFrame`, `Element.animate()`, `getAnimations()`, `transitionend`, `animationend`, `prefers-reduced-motion`, `no-preference`, `matchMedia`, `emulateMedia`, `Emulation.setEmulatedMedia`, `behavior: 'smooth'`, `setTimeout`/`setInterval` de sincronização visual.
+2. Três passagens separadas: (a) definições em CSS de produção; (b) gatilhos em JS/HTML de produção; (c) testes, ferramentas, CI, documentação, dependências, backups/temp.
+3. Cruzamento manual de cada seletor/classe/variável CSS com seus consumidores em JS/HTML.
+4. Contagens revalidadas com buscas diretas no commit examinado (ver §3).
+5. Nenhuma animação foi executada em navegador; nenhum teste A11Y/E2E foi disparado como parte desta auditoria.
+
+**Regras de classificação adotadas:**
+
+- **Confirmado:** definição e consumidor/estado foram localizados no código versionado.
+- **Provável:** há efeito declarado, mas o ponto exato de mutação depende de valor inline/JS não rastreado até uma linha única.
+- **Inconclusivo:** há indício textual ou estrutural sem prova de execução ou de supressão.
+- **Sem movimento:** `transform` de centralização, `opacity` estático, `display`/`visibility` sem interpolação, `filter` sem transição — registrados quando relevantes para não confundir com efeito animado.
+
+---
+
+## 2. Escopo e arquivos inspecionados
+
+| Categoria | Caminhos | Volume observado | Tratamento no inventário |
+|---|---|---|---|
+| CSS de produção | `style/base.css`, `components.css`, `dashboard-chat.css`, `features.css`, `layout.css`, `themes.css` | 6 arquivos, 11.661 linhas | Definições, estados, media queries |
+| JS de produção | `js/**` (inclui `js/domain/**`, `js/legacy/**`) | 34 arquivos `.js` | Gatilhos, RAF, estilos inline, variáveis CSS, Chart.js |
+| HTML/SW/manifesto | `index.html`, `sw.js`, `manifest.webmanifest` | `index.html` com 1.773 linhas | Estilos inline, classes de estado, `aria-expanded`, CDN |
+| Diagnóstico versionado | `src/diagnostic/login-diagnostic.js` e arquivo `.backup-*` | 1 arquivo ativo | Classificado como ferramenta, não produto financeiro |
+| Testes/harnesses | `e2e/**` | 693 arquivos no total; relevantes listados em §8 e §11 | Não contados como animação de produto |
+| CI | `.github/workflows/a11y.yml`, `.gitlab-ci.yml` | comandos PERF com `--reduced-motion reduce` | Configuração de execução, não efeito visual |
+| Documentação | `docs/**`, `e2e/a11y/**/docs/**`, `AUDIT_DOCUMENTATION_REPORT.md` | referências citadas em §11 e §12 | Não é execução |
+| Dependências | `package.json`, `package-lock.json`, CDN em `index.html:24` | Chart.js via CDN; Playwright/axe-core no projeto de QA | Animadores identificados em §11 |
+| Terceiros versionados | `vendor/tabler-icons/**` | 2 arquivos | 0 ocorrências de `@keyframes`/`animation`/`transition`/reduced motion |
+| Backup/temp | `backup-card-engine-legacy-*`, `*.backup-*`, `tmp-c13/**`, `.tmp-c13/**`, `.livro-caixa-main-check.js` | 79 ocorrências de reduced motion em `tmp-c13` | **Fora da contagem de produção**; explicado em §9 |
+| `node_modules/**` | — | não varrido integralmente | Bibliotecas inferidas por `package.json`, lockfile e CDN |
+
+**Fora do escopo de execução:** medição em navegador, CDP, Playwright, GitHub Actions, alteração de CSS/HTML/JS, aplicação de regras de reduced motion, exclusão/renomeação de animações.
+
+---
+
+## 3. Resumo quantitativo
+
+Contagens revalidadas diretamente no commit `86254ba3`:
+
+| Métrica | Contagem observada | Detalhe verificável |
+|---|---:|---|
+| Arquivos CSS de produção | 6 | `style/*.css` |
+| Definições `@keyframes` | 13 | 12 nomes únicos; `diag-pulse` duplicado em `features.css:780` e `:7924` |
+| Usos ativos de `animation:` | 13 | 18 linhas com `animation:` no total; 5 são `animation:none` |
+| Supressões explícitas `animation:none` | 5 | `dashboard-chat.css:914`, `features.css:819`, `:7449`, `:7454`, `:7931` |
+| Declarações `transition:` | 66 | base 7, components 8, dashboard-chat 7, features 35, layout 9 |
+| Blocos `prefers-reduced-motion` em CSS | 8 | 7 `reduce` + 1 `no-preference` |
+| `@keyframes` referenciado sem definição no CSS | 1 | `tab-content-enter` em `features.css:777` |
+| `requestAnimationFrame` em produção | 9 | 4 em `99-init.js`, 2 em `10-state-utils.js`, 2 em `16-events-modals.js`, 1 em `00-bootstrap.js` |
+| `cancelAnimationFrame` | 1 | `16-events-modals.js:186` |
+| `Element.animate()` / `getAnimations()` / Web Animations API | 0 | Nas duas direções: produção e HTML |
+| Listeners `transitionend`/`animationend` | 0 | Nenhum encontrado em `js/**`, `src/**`, `index.html` |
+| `matchMedia('(prefers-reduced-motion...)')` em produção | 0 | `matchMedia` existe apenas para breakpoint `(max-width:680px)` |
+| Scroll suave (`behavior:'smooth'`) | 9 | Todos em `js/99-init.js` |
+| Instâncias `new Chart(` | 8 | Chart.js carregado por CDN em `index.html:24` |
+| `emulateMedia({reducedMotion:'reduce'})` em testes | 2 | `a11y-runtime.spec.js:129`, `teclado-foco.spec.js:179` |
+| `Emulation.setEmulatedMedia` com `prefers-reduced-motion` | 1 | `e2e/a11y/perf/adapters/cdp-perf-adapter.cjs:699` |
+| Script CLI com `--reduced-motion` | 1 | `e2e/a11y/perf/tools/perf-run.cjs:98` |
+| Ocorrências de reduced motion em backup/temp | 79 | `tmp-c13/**`; não contadas como produção |
+
+**Divergência de contagem registrada:** uma passagem auxiliar contabilizou 78 declarações `transform:` relevantes ao movimento; uma busca textual direta encontra 167 linhas com `transform:` em CSS, porque inclui centralização/reset (`translateY(-50%)`, `transform:none`) e estados de keyframes. O inventário abaixo usa 13 keyframes e 18 linhas `animation:` como base verificável, e separa explicitamente transformação animada de transformação estática.
+
+---
+
+## 4. Inventário completo de animações e transições
+
+### 4.1 Definições de `@keyframes` e seus usos
+
+| ID | Definição (arquivo:linha) | Nome | Elemento afetado | Gatilho | Uso confirmado | Comportamento padrão | Comportamento com reduced motion |
+|---|---|---|---|---|---|---|---|
+| K01 | `style/layout.css:249` | `mobile-panel-enter` | `.panel.open` | Abertura de painel/modal (`js/24-automation-render.js:310,312`; `js/99-init.js:611`) | Confirmado | `opacity 0→1`, `translateY(18px)→0`, `.22s` | **Ausente**: `layout.css` não tem bloco reduce; `features.css:819` cobre apenas seletores parciais |
+| K02 | `style/dashboard-chat.css:517` | `dashSlideDown` | `#viewDash .dash-commitments-content` | Expansão de compromissos (`js/20-dashboard.js:1636`) | Provável | `opacity`/`translateY(-4px)`, `.2s` | **Ausente** |
+| K03 | `style/dashboard-chat.css:910` | `quoteFetchSpin` | `.quote-fetch-button .fi.is-loading` | Cotação em andamento (`js/24-automation-render.js:195,208`; `js/99-init.js:3095,3114`) | Confirmado | `rotate(360deg)`, `.9s linear infinite` | **Suprimida** em `dashboard-chat.css:913-915` |
+| K04 | `style/components.css:717` | `sync-spin` | `.sync-spinner` no `#syncOverlay` | Sincronização Firestore (`js/17-sync-persistence.js:32,188`), presente em `index.html:129` | Confirmado | `rotate(360deg)`, `.8s linear infinite` | **Ausente**: `components.css` não tem media query reduce |
+| K05 | `style/components.css:1018` | `quoteRefreshPulse` | `.quote-refresh-icon.is-spinning` | Atualização em lote de cotações (`js/29-invest-movements.js:169,204`) | Confirmado | `scale(1)→1.15→1`, `.6s infinite` | **Ausente**: não há guarda para `.is-spinning`; a guarda existente é para `.fi.is-loading` |
+| K06 | `style/features.css:117` | `fadeIn` | `.reconciliation-balances` | Renderização do bloco de conciliação | Confirmado | `opacity`/`translateY(-4px)`, `.2s` | **Ausente** |
+| K07 | `style/features.css:778` | `v1616-pulse` | skeleton de `body.is-data-loading` | Início/fim de `loadState()` (`js/17-sync-persistence.js:30,189`) | Confirmado | `opacity .58↔1`, `1.2s infinite` | **Ausente**: `features.css:819` não cobre os seletores `::after` |
+| K08 | `style/features.css:779` | `v1616-value` | `.value-refresh` | `markValueRefresh()` (`js/00-bootstrap.js:81`) após render/tema | Confirmado | `translateY(3px)`+`opacity .5→1`, `260ms` | **Suprimida** em `features.css:819` |
+| K09 | `style/features.css:780` e `:7924` | `diag-pulse` | `#authDiagnosticToggle::after` e span inline em `index.html:93` | Indicador de diagnóstico de login | Confirmado | `opacity .4↔1` + `scale(1↔1.15)`, `1.5s infinite` | **Suprimida** em `features.css:7928-7933`; porém `index.html:93` contém `animation` inline — eficácia final **inconclusiva** em runtime |
+| K10 | `style/features.css:1025` | `pinPop` | `.pin-box` | Abertura do overlay PIN (`js/18-render-core.js:3294,3307`) | Confirmado | `opacity .75→1`, `scale(.97→1)`, `.18s` | **Suprimida proativamente**: só declarada dentro de `@media (prefers-reduced-motion:no-preference)` |
+| K11 | `style/features.css:7414` | `dragPlaceholderPulse` | `.drag-placeholder` | Arraste de investimentos (`js/16-events-modals.js:216`) | Confirmado | `opacity .55↔1`, `.7s infinite alternate` | **Suprimida** em `features.css:7447-7449` |
+| K12 | `style/features.css:7435` | `dragHandleHold` | `.is-holding .drag-handle` | Pressão longa no handle (`js/16-events-modals.js:438`) | Confirmado | `scale(1↔1.1)`, `.45s infinite alternate` | **Suprimida** em `features.css:7452-7454` |
+| K13 | — | `tab-content-enter` | `.tab-content` | Troca de aba (`js/99-init.js:414-433`) | Referência em `features.css:777`; **definição não encontrada** | Intenção: entrada `220ms` | **Suprimida** em `features.css:819`, ainda que o keyframe não exista no CSS |
+
+### 4.2 Transições em CSS de produção
+
+Legenda: **C** = confirmado por seletor + consumidor; **P** = provável (depende de valor inline/JS); **I** = inconclusivo. Reduced motion: **Completa**, **Parcial**, **Ausente**, **Inconclusiva**, **N/A** (supressão explícita).
+
+#### `style/base.css`
+
+| Linha | Seletor | Propriedades / comportamento padrão | Elemento | Gatilho | Uso | Reduced motion |
+|---:|---|---|---|---|---|---|
+| 37 | `body` | `background .2s`, `color .2s` | tema global | `js/99-init.js:256,265,285,303` (`dark-mode`/paleta) | P | Ausente |
+| 86 | `.header-search-bar` | `background .15s`, `border-color .15s`, `color .15s` | busca no cabeçalho | `:hover` em `:89` | C | Ausente |
+| 102 | `.app-drawer` | `transform .24s` + `translateX(-102%)→0` | gaveta | `.is-open` (`js/18-render-core.js:1058`; `base.css:101,103`) | C | Ausente |
+| 163 | `.nav-tab` | `all .15s` | abas | `:hover`/`.active` | C | Ausente |
+| 225 | cards de saldo | `transform .16s`, `box-shadow .16s` | cards resumo | `:active` (`base.css:230`) | C para `transform`; I para `box-shadow` | Ausente |
+| 277 | `.patrimony-spark-box` | `height .3s`, `margin-top .3s`, `opacity .3s` | sparkline | `.is-collapsed` (`js/18-render-core.js:391,926`) | C | **Completa** em `base.css:279` |
+| 279 | media query | `transition:none` | sparkline | preferência do sistema | N/A | N/A |
+
+#### `style/components.css`
+
+| Linha | Seletor | Propriedades / comportamento padrão | Elemento | Gatilho | Uso | Reduced motion |
+|---:|---|---|---|---|---|---|
+| 68 | `.openrouter-usage-bar span` | `width .3s` | barra de uso | valor inline/JS | P | Ausente |
+| 81 | `button` | `background .15s`, `color .15s`, `transform .05s` | botões globais | `:hover`/`:active`; sobrescrita em `features.css:704` | C | Ausente nesta regra; suprimida pela posterior |
+| 119 | `.modal-overlay` | `opacity .2s` | overlay de modal | `.open` em `:122-125` | C | Ausente |
+| 241 | `.cat-view-toggle::before` | `left/width/height/background-color .24s` | pílula do gráfico de categorias | `--pill-*` escritos em `js/18-render-core.js:2266-2268` | C | Ausente |
+| 634 | `.fab-add` | `transform .15s`, `background .2s`, `color .2s` | botão flutuante | `:hover`/`:active` em `:640-641` | C | Ausente |
+| 888 | `.card-lancamento` | `background .15s` | card de lançamento | `:hover`; sobrescrita em `features.css:712` | C | Ausente nesta regra |
+| 991 | `.btn-action` | `background .1s`, `color .1s` | ações | `:hover` em `:993-998` | C | Ausente |
+| 1086 | `.log-actions button` | `background .15s`, `border-color .15s` | botões do log | `:hover` em `:1088` | C | Ausente |
+| 715 | `.sync-spinner` | ver K04 | spinner de sync | `#syncOverlay` sem `.hidden` | C | Ausente |
+| 1017 | `.quote-refresh-icon.is-spinning` | ver K05 | ícone de cotação | `.is-spinning` | C | Ausente |
+
+#### `style/dashboard-chat.css`
+
+| Linha | Seletor | Propriedades / comportamento padrão | Elemento | Gatilho | Uso | Reduced motion |
+|---:|---|---|---|---|---|---|
+| 76 | `.dash-segmented-pill` | `transform 260ms` | seletor segmentado | `--dash-pill-i` (`index.html:299`, `js/20-dashboard.js:1743`) | C | **Completa** em `:79-81` |
+| 79 | media query | `transition:none` | seletor segmentado | preferência do sistema | N/A | N/A |
+| 507 | `.dash-expand-btn` | `background .15s`, `color .15s` | botão expandir | `:hover` | C | Ausente |
+| 515 | `.dash-commitments-content` | ver K02 | conteúdo expansível | `aria-expanded` (`js/20-dashboard.js:1636`) | P | Ausente |
+| 610 | `.dash-part-mini-bar::before` | `width .3s` | barra de participação | `--share` inline (`js/20-dashboard.js:1654`) | P | Ausente |
+| 711 | `.dash-goal-bar::before` | `width .3s` | barra de meta | `--pct` inline (`js/20-dashboard.js:1668`) | P | Ausente |
+| 757 | `.dash-metric` | `transform .15s`, `box-shadow .15s` | card de métrica | `:hover` em `:759-761` | C | Ausente |
+| 902 | `.quote-fetch-button .fi` | `transform .3s` | ícone de cotação | `:hover .fi:not(.is-loading)` em `:904-906` (`rotate(180deg)`) | C | **Parcial**: guarda de `:913` cobre só `.is-loading` |
+| 908 | `.fi.is-loading` | ver K03 | ícone em carregamento | `.is-loading` | C | **Completa** em `:913-915` |
+| 913 | media query | `animation:none` | ícone em carregamento | preferência do sistema | N/A | N/A |
+
+#### `style/layout.css`
+
+| Linha | Seletor | Propriedades / comportamento padrão | Elemento | Gatilho | Uso | Reduced motion |
+|---:|---|---|---|---|---|---|
+| 69 | cards de saldo (mobile) | `transform .16s`, `box-shadow .16s` | cards resumo | `:active` em `:84` | C/I | Ausente |
+| 166 | `.panel.open` | ver K01 | painel | classe `.open` | C | Ausente |
+| 194 | `.beta-icon-button` | `transform/background/color/border-color .14s` | botão ícone beta | `:hover`, `:focus-visible`, `:active` | C | Ausente |
+| 249 | media/keyframes | ver K01 | painel | — | N/A | N/A |
+| 254 | `.mobile-bottom-nav button` | `transform/background/box-shadow/color 180ms` | nav inferior | `.is-active`/`:active`; sobrescrita em `features.css:772` | C | Ausente nesta regra |
+| 257 | `.mobile-bottom-nav button .nav-icon` | `transform/color 180ms` | ícone da nav | `.is-active`/`:active` | C | Ausente |
+| 277 | `.nav-search-floating` | `transform/opacity 250ms` | busca flutuante | `body.nav-hidden` (`js/99-init.js:1378-1382`) | C | Ausente |
+| 296 | `.mobile-bottom-nav.nav-hidden` | `transform 250ms` | nav ao rolar | `.nav-hidden` | C | Ausente |
+| 300 | `.mobile-bottom-nav:not(.nav-hidden)` | `transform 250ms` | retorno da nav | ausência de `.nav-hidden` | C | Ausente |
+| 311 | `.nav-hidden ~ .fab-add`, `body.nav-hidden .fab-add` | `bottom 250ms` | botão flutuante | `.nav-hidden` | C | Ausente |
+| 383 | `#viewProfile .profile-item-arrow` | `transform .18s`, `rotate(90deg)` em `:384` | seta do perfil | `[aria-expanded="true"]` | C | Ausente |
+
+#### `style/features.css`
+
+| Linha | Seletor | Propriedades / comportamento padrão | Elemento | Gatilho | Uso | Reduced motion |
+|---:|---|---|---|---|---|---|
+| 96 | input monetário de conciliação | `border-color/box-shadow .15s` | campo | `:focus` em `:99-104` | C | Ausente |
+| 122 | `.reconciliation-balances` | ver K06 | saldos | render | C | Ausente |
+| 298 | `.feature-profile-switch` | `transition:.18s` | switch | `:has(input:checked)` em `:300` | C | Ausente |
+| 299 | `.feature-profile-switch:after` | `transition:.18s` | knob | `:checked` em `:301` | C | Ausente |
+| 382 | barra de orçamento | `width .3s` | barra | valor inline/JS | P | Ausente |
+| 438 | `.block-toggle-slider` | `background .2s` | slider de bloqueio | `:checked` em `:437` | C | Ausente |
+| 439 | `.block-toggle-slider::after` | `transform .2s` | knob | `:checked` em `:440` | C | Ausente |
+| 447 | `.block-pin-actions .btn-pin` | `background .2s` | botões PIN | classes estáticas | I | Ausente |
+| 463 | `.block-pill` | `all .2s` | pílula de bloqueio | `:hover` em `:480` | C | Ausente |
+| 475 | `.circle` | `left .3s` | indicador da pílula | `.circle.right` em `:477-478` (`js/99-init.js:938,940`) | C | Ausente |
+| 542 | `.card-hero-track.is-dragging .card-hero-slide` | `transition:none` | carrossel de cartões | `.is-dragging` (`js/27-cards.js:651,687`) | N/A | N/A (supressão durante arraste) |
+| 551 | `.card-hero-slide` | `transform/filter/opacity/box-shadow .5s` + `will-change` em `:552` | pilha de cartões | `data-pos` (`js/27-cards.js:602,726`) | C | Ausente |
+| 583 | `.card-hero-dots button` | `width/background .2s` | dots | `.is-active` (`js/27-cards.js:731`) | C | Ausente |
+| 704 | `button` | `transform/background-color/border-color/box-shadow/color` | botões globais | `:active`, hovers | C | **Completa** para `button`; parcial para seletores mais específicos |
+| 712 | `.card-lancamento` | `background-color/border-color/transform` | card | `:hover` em `:713` | C | **Completa** em `:819` |
+| 719 | `.cat-row` | `opacity/transform` | linha de categoria | `:hover` em `:720` (`translateX(2px)`) | C | Ausente |
+| 758 | `.avatar-option` | `border-color .2s`, `transform .1s` | avatar | `:hover`/`.is-active` | C | Ausente |
+| 771 | `.mobile-bottom-nav::before` | `transform/width/background-color/box-shadow 220ms` | indicador da nav | `--nav-indicator-*` (`js/00-bootstrap.js:67-68`) | C | **Completa** em `:819` |
+| 772 | `.mobile-bottom-nav button` | `color 220ms`, `transform 160ms` | botões da nav | `:active`/`.is-active` | C | **Inconclusiva/Parcial** (`:819` usa seletor `button`, menos específico) |
+| 777 | `.tab-content` | ver K13 | conteúdo de aba | troca de aba | C (uso) / I (definição) | **Suprimida** em `:819` |
+| 781 | `.value-refresh` | ver K08 | valor financeiro | `markValueRefresh()` | C | **Completa** em `:819` |
+| 784 | skeletons `body.is-data-loading …::after` | ver K07 | esqueletos | `loadState()` | C | **Ausente** |
+| 819 | media query | `transition:none;animation:none` | lista de seletores | preferência do sistema | N/A | N/A |
+| 821 | `.toolbar .quick-action` | `background/color/border-color/transform .16s` | ações rápidas | `:hover`/`:active` | C | **Parcial/Inconclusiva** |
+| 1006 / 1021 | `.filter-choice-sheet` / `.open` | `transform:translateY(105%)→0`, `transition:none` | submodal de filtro | classe `.open` (`js/18-render-core.js:2133,2152`) | C | N/A (já sem interpolação) |
+| 1025 | `.pin-box` | ver K10 | caixa PIN | `.pin-overlay` sem `.hidden` | C | **Proativa**: só em `no-preference` |
+| 4653 | `#viewInicio .inicio-budget-track i` | `width .25s` | barra de orçamento Início | valor inline/JS | P | Ausente |
+| 5100 | `.profile-heading-logout` | `background/color/border-color .18s` | botão sair | `:hover` em `:5106-5110` | C | Ausente |
+| 5131 | `#universalPeriodBar.is-collapsed .period-bar-body` | `grid-template-rows/opacity/visibility .3s` | barra de período | `.is-collapsed` (`js/99-init.js:378-380`) | C | **Parcial/Inconclusiva**: `:5160` tem seletor menos específico |
+| 5139 | `.period-bar-chevron` | `transform .2s` | seta da barra | `:not(.is-collapsed)` em `:5141-5143` | C | Ausente |
+| 5158 | `.period-bar-body` | `grid-template-rows/opacity/visibility .3s` | barra expandida | ausência de `.is-collapsed` | C | **Completa** em `:5160` |
+| 5160 | media query | `transition:none` | barra de período | preferência do sistema | N/A | N/A |
+| 5721 | card total de investimentos | `height/max-height .3s` | card | `.is-collapsed` em `:5727` usa `display:none` | I | Ausente |
+| 6221 | `.institution-menu` | `transform .18s`, `rotate(180deg)` em `:6224` | menu de instituição | `[aria-expanded]` (`js/18-render-core.js:1958,1971`) | C | Ausente |
+| 7064 | `.goal-card-v2-btn` | `transform/background-color/border-color .15s` | botão de meta | `:active` em `:7080-7082` | C | Ausente |
+| 7351 | `.invest-box`, `.asset-card` | `transform/opacity/box-shadow/border-color .18s` | cards arrastáveis | `.is-dragging`/`.drop-target` (`js/16-events-modals.js:470,335`) | C | **Completa** em `:7444` |
+| 7397 | `.drag-placeholder` | ver K11 | placeholder | `.drag-placeholder` | C | **Completa** em `:7447` |
+| 7432 | `.is-holding .drag-handle` | ver K12 | alça de arraste | `.is-holding` | C | **Completa** em `:7452` |
+| 7444 | media query | `transition:none;animation:none` | arraste | preferência do sistema | N/A | N/A |
+| 7696 | `.credit-card-limit-track > span` | `width .25s` | barra de limite | valor inline/JS | P | Ausente |
+| 7818 | `#authDiagnosticOverlay` | `opacity .2s` | overlay de diagnóstico | `.open` (`src/diagnostic/login-diagnostic.js:142,144`) | C (ferramenta) | Ausente |
+| 7921 | `#authDiagnosticToggle::after` | ver K09 | indicador de diagnóstico | inline em `index.html:93` | C (ferramenta) | **Suprimida** em `:7928-7931`; eficácia inline inconclusiva |
+| 7928 | media query | `animation:none` | indicador de diagnóstico | preferência do sistema | N/A | N/A |
+
+### 4.3 Gatilhos em JavaScript de produção
+
+#### `requestAnimationFrame` (9) e `cancelAnimationFrame` (1)
+
+| Arquivo:linha | Identificador | Elemento | Gatilho | Uso | Comportamento padrão | Reduced motion |
+|---|---|---|---|---|---|---|
+| `js/00-bootstrap.js:81` | `markValueRefresh()` | `.value-refresh` | render/carga/tema | Confirmado | Reaplica animação de 260 ms | `features.css:819` suprime |
+| `js/10-state-utils.js:196` | `showToast()` | toast | qualquer toast | Confirmado | `opacity`/`translateX` com transição inline de 200 ms | Ausente |
+| `js/10-state-utils.js:274` | `showConfirm()` | modal de confirmação | abertura de diálogo | Confirmado | `opacity`/`scale(.95→1)` inline | Ausente |
+| `js/16-events-modals.js:419,465` | `scrollTick()` | cards/container de arraste | borda durante drag; pressão longa | Confirmado | loop contínuo de `window.scrollBy` | `features.css:7444` remove transição dos cards, não o loop |
+| `js/16-events-modals.js:186` | `clearDrag()` | mesmo | `pointerup`/cancel | Confirmado | `cancelAnimationFrame` | N/A |
+| `js/99-init.js:277,297,317` | RAF pós-tema | sparkline | escolha de tema | Provável | defere redraw do Chart.js | sem guarda JS; CSS cobre propriedades adjacentes |
+| `js/99-init.js:1391` | `onScroll()` | `.mobile-bottom-nav`, `body.nav-hidden` | scroll | Confirmado | mostra/oculta nav com transição CSS | Ausente |
+
+#### Manipulação de estado que ativa movimento
+
+| Família | Ocorrências (arquivo:linha) | Elemento | Gatilho | Uso | Reduced motion |
+|---|---|---|---|---|---|
+| Nav/aba/indicador | `js/00-bootstrap.js:65,67,68`; `js/99-init.js:414-435,459,1378-1382`; `js/legacy/patches.js:24,28,66,67,77`; `js/20-dashboard.js:1751`; `js/17-sync-persistence.js:519` | `.mobile-bottom-nav`, `#view*`, `--nav-indicator-*`, `.dash-segmented-pill` | troca de aba, resize, scroll, período | Confirmado/Provável | `features.css:819`, `dashboard-chat.css:79`; demais Ausente |
+| Overlays/painéis/sheets | `js/18-render-core.js:1045,1051,1058,1067,1088,1100,1401,1406,1428,1436,1470,1575,1577,1584,1591,2125-2128,2133,2135,2152,2157-2160,2169,3294,3307`; `js/20-dashboard.js:1849,1853`; `js/24-automation-render.js:310,312,359`; `js/25-bills-receivables.js:733`; `js/99-init.js:611,2052-2053`; `js/32-auth-wiring.js:90,98,118,120`; `js/99-init.js:14-15` | gaveta, avisos, busca, picker, filtros, `panelNovo`, PIN, login | abertura/fechamento, auth, PIN | Confirmado/Provável | PIN proativo (`features.css:1025`); demais Ausente/Parcial |
+| Colapso/expansão/seleção | `js/18-render-core.js:65,391,422,444,447,926,2032,2108,2544`; `js/99-init.js:1204,378-380,2374`; `js/27-cards.js:826`; `js/17-sync-persistence.js:519` | sparkline, investimentos, período, cartões, orçamento | clique/estado persistido | Confirmado/Provável | `base.css:279`, `features.css:5160`; demais Ausente |
+| Drag/hold/loading | `js/16-events-modals.js:335,342,206,216,438,464,470-471,473-478,505-506`; `js/27-cards.js:651,673-674,687,688,731`; `js/29-invest-movements.js:169,204`; `js/24-automation-render.js:195,208`; `js/99-init.js:3095,3114`; `js/17-sync-persistence.js:30,32,189,234` | cards, alça, placeholder, ícones de cotação, skeletons | ponteiro, rede, carga | Confirmado | `features.css:7444`, `dashboard-chat.css:913`; `is-spinning` e skeletons sem guarda |
+| Botões e feedback | `js/99-init.js:221,224,256,265,285,303,938,940,1315-1316,1327-1328,1335`; `js/32-auth-wiring.js:35`; `js/26-receipts.js:29`; `js/30-transfer-receipts.js:28` | `single-action-locked`, tema, esfera `right`, avatar, status | clique, auth, rede | Confirmado/Provável | `features.css:819` cobre `button`; seletores específicos parciais |
+
+#### Variáveis CSS, estilos inline e scroll suave
+
+| Mecanismo | Ocorrências | Elemento | Reduced motion |
+|---|---|---|---|
+| `setProperty('--nav-indicator-x/width')` | `js/00-bootstrap.js:67-68` | indicador da nav | `features.css:819` |
+| `setProperty('--pill-left/width/height')` | `js/18-render-core.js:2266-2268` | pílula do gráfico de categorias | Ausente |
+| `setProperty('--dash-pill-i')` | `js/20-dashboard.js:1743`; valor inicial em `index.html:299` | seletor segmentado | `dashboard-chat.css:79` |
+| `--share` / `--pct` inline | `js/20-dashboard.js:1654,1668` | barras do dashboard | Ausente |
+| `cssText` com `transition` | `js/10-state-utils.js:179-196` (toast), `:239-281` (confirmação) | toast/modal | Ausente |
+| `style.transform` direto | `js/16-events-modals.js:473-478,505-506`; `js/27-cards.js:673-674,688`; `js/18-render-core.js:335-337` | arraste, carrossel, tooltip | `features.css:542,7444` parcial/full |
+| `scrollIntoView`/`scrollTo` com `behavior:'smooth'` | `js/99-init.js:29,1340,1344,1347,1632,1633,1634,1635,1649` | janela/drawer/config | Ausente |
+| `setTimeout`/`setInterval` de sincronização visual | `js/99-init.js:10-16,222-226,415,580-584,1636,1642`; `js/10-state-utils.js:204,207,210,282`; `js/16-events-modals.js:375-386,460-488`; `js/18-render-core.js:409`; `js/29-invest-movements.js:191`; `js/32-auth-wiring.js:119` | loader, lock, aba, toast, drag, sparkline, cotação, login | depende do efeito associado; vários Ausente |
+
+### 4.4 HTML inline e dados que alimentam estilos animados
+
+| Arquivo:linha | Trecho / identificador | Elemento | Gatilho | Uso | Reduced motion |
+|---|---|---|---|---|---|
+| `index.html:24` | `<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>` | todas as instâncias `new Chart` | carregamento da página | Confirmado | Sem configuração global de `animation:false` |
+| `index.html:93` | `animation:diag-pulse 1.5s ease-in-out infinite` | ponto do diagnóstico de login | presença do indicador | Confirmado (ferramenta) | Regra CSS existe, mas inline tem precedência — **inconclusivo** |
+| `index.html:129` | `.sync-spinner` | overlay de sincronização | carga Firestore | Confirmado | Ausente |
+| `index.html:267` | `period-bar is-collapsed` | barra de período | estado inicial/troca | Confirmado | `features.css:5160` (parcial para `.is-collapsed`) |
+| `index.html:299` | `style="--dash-pill-i:0"` | seletor segmentado | inicialização | Confirmado | `dashboard-chat.css:79` |
+| `index.html:358` | `tab-content active` | conteúdo de aba | troca de aba | Confirmado | `features.css:819` |
+| `index.html:90-91,247,268,453` | `aria-expanded` | diagnóstico, saldo, período, investimento | clique/estado | Confirmado/Provável | depende do seletor associado |
+| `index.html` (demais `style=`) | `width`, `display`, `opacity` fixo, `margin`, `grid-column` | layout/visibilidade | — | Sem movimento confirmado | N/A |
+| `index.html`, `sw.js`, `manifest.webmanifest` | `<animate>`/SMIL | — | — | 0 ocorrências | N/A |
+
+### 4.5 Biblioteca externa de animação (Chart.js)
+
+| Arquivo:linha | Instância / configuração | Gráfico | Gatilho | Comportamento padrão | Reduced motion |
+|---|---|---|---|---|---|
+| `js/18-render-core.js:289-315` | `animation:{duration:620,easing:'easeOutQuart'}`; `animations:{x:{duration:0},width:{duration:0},y:{from:...},base:{from:...}}`; `onComplete` em `:306` | sparkline de patrimônio | render, tema, colapso | Animação de 620 ms na entrada | Nenhuma checagem de preferência; `animation:false`/`duration:0` não configurado |
+| `js/18-render-core.js:687` | `new Chart(...)` sem bloco `animation` | total investido | expandir | Default Chart.js (animado) | Ausente |
+| `js/18-render-core.js:753` | `new Chart(...)` sem bloco `animation` | breakdown de investimentos | expandir | Default Chart.js | Ausente |
+| `js/18-render-core.js:2471` | `new Chart(...)` via `chartOptions` | categorias | filtro/visão | Default Chart.js | Ausente |
+| `js/20-dashboard.js:313` | `new Chart(...)` | categorias do dashboard | render | Default Chart.js | Ausente |
+| `js/20-dashboard.js:390` | `new Chart(...)` | fluxo mensal | render | Default Chart.js | Ausente |
+| `js/20-dashboard.js:1420` | `new Chart(...)` | fluxo entradas/saídas | render | Default Chart.js | Ausente |
+| `js/21-ai-features.js:91` | `new Chart(...)` | juros compostos | cálculo do usuário | Default Chart.js | Ausente |
+
+---
+
+## 5. Localização de definições e referências
+
+| Definição | Consumidor(es) localizados | Tipo de cruzamento |
+|---|---|---|
+| `@keyframes sync-spin` (`components.css:717`) | `components.css:715`; `index.html:129`; `js/17-sync-persistence.js:32,188` | CSS + HTML + JS |
+| `@keyframes quoteFetchSpin` (`dashboard-chat.css:910`) | `dashboard-chat.css:908`; `js/24-automation-render.js:195,208`; `js/99-init.js:3095,3114` | CSS + JS |
+| `@keyframes quoteRefreshPulse` (`components.css:1018`) | `components.css:1017`; `js/29-invest-movements.js:169,204` | CSS + JS |
+| `@keyframes mobile-panel-enter` (`layout.css:249`) | `layout.css:166`; `js/24-automation-render.js:310,312` | CSS + JS |
+| `@keyframes dashSlideDown` (`dashboard-chat.css:517`) | `dashboard-chat.css:515`; `js/20-dashboard.js:1636` | CSS + JS |
+| `@keyframes fadeIn` (`features.css:117`) | `features.css:122` | CSS |
+| `@keyframes v1616-pulse` (`features.css:778`) | `features.css:784`; `js/17-sync-persistence.js:30,189` | CSS + JS |
+| `@keyframes v1616-value` (`features.css:779`) | `features.css:781`; `js/00-bootstrap.js:81` | CSS + JS |
+| `@keyframes diag-pulse` (`features.css:780,7924`) | `features.css:7921`; `index.html:93` | CSS + HTML |
+| `@keyframes pinPop` (`features.css:1025`) | `features.css:1025`; `js/18-render-core.js:3294,3307` | CSS + JS |
+| `@keyframes dragPlaceholderPulse` (`features.css:7414`) | `features.css:7397`; `js/16-events-modals.js:216` | CSS + JS |
+| `@keyframes dragHandleHold` (`features.css:7435`) | `features.css:7432`; `js/16-events-modals.js:438` | CSS + JS |
+| `tab-content-enter` | `features.css:777`; `js/99-init.js:414-433` | **sem definição versionada** |
+| `--pill-*` | `components.css:233,241`; `js/18-render-core.js:2266-2268` | CSS + JS |
+| `--nav-indicator-*` | `features.css:770-771`; `js/00-bootstrap.js:67-68` | CSS + JS |
+| `--dash-pill-i` | `dashboard-chat.css:75-76`; `index.html:299`; `js/20-dashboard.js:1743` | CSS + HTML + JS |
+| `--share` / `--pct` | `dashboard-chat.css:607,610,708,711`; `js/20-dashboard.js:1654,1668` | CSS + JS |
+
+---
+
+## 6. Confirmação de uso
+
+| Situação | Contagem aproximada de itens do inventário | Critério |
+|---|---:|---|
+| Confirmado (definição + estado/consumidor localizados) | 13 keyframes, 39 transições CSS, 10 RAF, 9 scroll suave, 8 Chart.js | Seletor/classe/variável com consumidor nomeado |
+| Provável (declaração encontrada, mutação depende de valor inline/JS difuso) | 14 transições e 4 RAF de tema | Ex.: `width`, `background`, `color` via variáveis de tema |
+| Inconclusivo | `tab-content-enter`, `box-shadow` em cards sem mudança de estado, transições de `.btn-pin`, `is-spinning` sob reduce, `diag-pulse` inline | Ausência de evidência de execução/supressão |
+| Sem movimento / não contado como efeito | `transform` de centralização/reset, `display`/`visibility`, `opacity` estático, `filter` sem transição | Não há interpolação temporal |
+| Ferramenta, não produto | `src/diagnostic/**`, `index.html:89-93`, `#authDiagnosticOverlay` | Finalidade de diagnóstico |
+
+**Fato observado:** nenhuma ocorrência de `Element.animate()`, `getAnimations()`, `KeyframeEffect`, `transitionend` ou `animationend` em `js/**`, `src/**` ou `index.html`. **Interpretação:** todo movimento declarativo de produção está em CSS/Chart.js; JS apenas troca classes, variáveis e estilos.
+
+---
+
+## 7. Classificação funcional
+
+| Categoria | Exemplos rastreáveis (arquivo:linha) |
+|---|---|
+| Decorativo | `features.css:551` (pilha de cartões estilo Wallet), `:583` (dots), `:758` (avatar), `:463` (pílula), `base.css:86` (header) |
+| Funcional | `layout.css:102` (drawer), `features.css:378-380,5131-5160` (período), `features.css:771` (indicador de nav), `features.css:6221` (instituição) |
+| Feedback de interação | `components.css:81`, `features.css:704,719,821,7064`, `base.css:163,225`, `layout.css:194,254,257` |
+| Carregamento ou sincronização | `components.css:715` (`sync-spin`), `features.css:778,784` (skeletons), `dashboard-chat.css:910` (spin de cotação), `components.css:1018` (pulse de cotação), `js/10-state-utils.js:179-196` (toast) |
+| Navegação | `js/99-init.js:414-435`, `features.css:771,772`, `layout.css:254-311`, scroll suave em `js/99-init.js:29,1340-1347,1632-1649` |
+| Entrada e saída de componentes | `layout.css:166,249`, `features.css:117,122,777,1025`, `dashboard-chat.css:515,517`, `features.css:1006,1021`, `js/10-state-utils.js:239-281` |
+| Atualização de dados | `features.css:781`, `dashboard-chat.css:610,711`, `features.css:382,4653,7696`, Chart.js em `js/18-render-core.js:289-315` |
+| Indicadores financeiros e gráficos | `components.css:241`, `dashboard-chat.css:75-76,610,711`, Chart.js (8 instâncias), `base.css:277` |
+| Arraste e reorganização | `features.css:542,551,7351,7397,7432`, `js/16-events-modals.js:419,438,470-506`, `js/27-cards.js:651-688` |
+| Transição de estado | `components.css:119`, `layout.css:383`, `features.css:298-299,438-439,475,5131-5160`, `src/diagnostic/login-diagnostic.js:142-159` |
+| Movimento contínuo | `components.css:715,1017`, `dashboard-chat.css:908`, `features.css:778,7921,7397,7432`; RAF de arraste em `js/16-events-modals.js:419` |
+| Outro (diagnóstico) | `index.html:93`, `features.css:7818,7921`, `src/diagnostic/login-diagnostic.js` — ferramenta de diagnóstico de login |
+
+Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é funcional, carregamento e movimento contínuo.
+
+---
+
+## 8. Análise de Reduced Motion
+
+### 8.1 Blocos CSS existentes
+
+| Arquivo:linha | Condição | Regra | Efeitos suprimidos | Avaliação documental |
+|---|---|---|---|---|
+| `base.css:279` | `reduce` | `.patrimony-spark-box{transition:none}` | transição de `:277` | **Completa** |
+| `dashboard-chat.css:79-81` | `reduce` | seletor segmentado `transition:none` | transição de `:76` | **Completa** para o movimento; valor final permanece |
+| `dashboard-chat.css:913-915` | `reduce` | `.fi.is-loading{animation:none}` | `quoteFetchSpin` | **Completa**; não cobre o hover `:902` |
+| `features.css:819` | `reduce` | `button,.mobile-bottom-nav::before,.tab-content,.value-refresh,.card-lancamento{transition:none;animation:none}` | `:704,771,777,781,712` | **Completa** para esses seletores exatos; **parcial** onde há seletor mais específico |
+| `features.css:1025` | `no-preference` | `pinPop` só é declarada quando não há preferência por redução | `.pin-box` | **Supressão proativa completa** |
+| `features.css:5160` | `reduce` | `#universalPeriodBar .period-bar-body{transition:none}` | `:5158` | **Completa** para `:5158`; **parcial/inconclusiva** para `:5131` (mais específico) |
+| `features.css:7444-7456` | `reduce` | cards arrastáveis e `.drag-placeholder` sem transição/animação | `:7351,7397,7432` | **Completa** |
+| `features.css:7928-7933` | `reduce` | `#authDiagnosticToggle::after,> span{animation:none}` | `diag-pulse` | **Completa** em CSS; inline em `index.html:93` permanece **inconclusivo** |
+
+### 8.2 Comportamento padrão × reduzido (por família)
+
+| Família | Padrão | Com `reduce` | Regra responsável | Movimento removido? | Alternativa visual | Risco funcional |
+|---|---|---|---|---|---|---|
+| Sparkline patrimônio | altura/opacidade `.3s` + Chart.js 620 ms | transição CSS removida; Chart.js não consulta preferência | `base.css:279` | Parcial | `opacity:0`, `pointer-events:none` | Nenhum confirmado |
+| Gaveta/drawer | `translateX(-102%)→0`, `.24s` | sem guarda | nenhuma | Não | `display` do overlay | Baixo (estado final visível) |
+| Tabs | entrada `220ms` (`tab-content-enter`) | `animation:none` | `features.css:819` | Sim | `.active` mostra conteúdo | Nenhum confirmado |
+| Indicador de nav | `transform/width 220ms` | `transition:none` | `features.css:819` | Sim | indicador reposicionado | Nenhum |
+| Barra de período | `grid-template-rows/opacity .3s` | regra menos específica para `.is-collapsed` | `features.css:5160` | Inconclusivo | `opacity/visibility` finais | Possível mudança abrupta |
+| Spinners (`sync-spin`, `quoteRefreshPulse`) | rotação/pulso contínuo | sem guarda (exceto `quoteFetchSpin`) | nenhuma / `dashboard-chat.css:913` | Não / parcial | borda circular estática + status textual | Nenhum confirmado |
+| Skeletons de carga | pulso de opacidade `1.2s infinite` | sem guarda | nenhuma | Não | gradiente estático + `visibility:hidden` | Nenhum |
+| Valores atualizados | `translateY/opacity 260ms` | `animation:none` | `features.css:819` | Sim | valor final | Nenhum |
+| Drag de investimentos | transições `.18s`, pulsos `.7s/.45s` | `transition:none;animation:none` | `features.css:7444` | Sim | borda tracejada, "SOLTE AQUI", cor da alça | Nenhum |
+| Carrossel de cartões | `transform/filter/opacity/box-shadow .5s` + transform inline no pointermove | sem guarda; `transition:none` só durante arraste | `features.css:542` | Não | `data-pos` com estados estáticos | Inconclusivo |
+| Chart.js | animação padrão/620 ms | sem consulta à preferência | nenhuma | Não | exigiria `animation:false`/`duration:0` | Inconclusivo |
+| Scroll suave | `behavior:'smooth'` (9 chamadas) | sem guarda | nenhuma | Não | rolagem instantânea | Baixo |
+| Toast/confirmação inline | `transition` inline 200 ms | sem guarda | nenhuma | Não | conteúdo textual visível | Nenhum |
+| Indicador de diagnóstico | `diag-pulse` 1.5 s infinito | media query suprime, mas `style=` inline reaplica | `features.css:7928` | Inconclusivo | ponto estático | Inconclusivo (ferramenta) |
+
+### 8.3 Reduced motion fora da aplicação
+
+| Local | Mecanismo | Aplicação real? | Observação |
+|---|---|---|---|
+| `e2e/livro-caixa/smoke/a11y-runtime.spec.js:129,146,159` | `emulateMedia({reducedMotion:'reduce'})`, `matchMedia`, restauração `no-preference` | Sim, no contexto de teste | Mede `document.getAnimations()`; não asserta supressão contratual |
+| `e2e/livro-caixa/smoke/teclado-foco.spec.js:179` | `emulateMedia({reducedMotion:'reduce'})` | Sim, no contexto de teste | Evidência `OBSERVED_NOT_CERTIFIED` |
+| `e2e/a11y/perf/adapters/cdp-perf-adapter.cjs:699-702` | `Emulation.setEmulatedMedia` com `prefers-reduced-motion` | Sim, via CDP, no alvo medido | Único ponto do repositório que força por CDP |
+| `e2e/a11y/perf/tools/perf-run.cjs:98,60-63,106` | CLI `--reduced-motion` | Indireto | Propaga para o contrato PERF |
+| `.github/workflows/a11y.yml:254-255`; `.gitlab-ci.yml:151,176-177,198` | job PERF reduced motion | Indireto | Não altera a aplicação |
+| `e2e/a11y/perf/tests/cdp-adapter.test.cjs:120-131,327-350` | asserções de emulação/suppressão | Não (fake session) | Contrato de teste |
+| `playwright.config.cjs:39-51` | `use` sem `reducedMotion` | Não | Nenhuma configuração global |
+
+---
+
+## 9. Animações sem referência identificada
+
+| Item | Localização | Situação | Classificação |
+|---|---|---|---|
+| `tab-content-enter` | uso em `features.css:777`; nenhuma `@keyframes` com esse nome em todo o repositório versionado (busca direta confirmada) | Referência sem definição; pode ter existido em versão anterior ou ser injetada em ambiente não investigado | **Inconclusivo** |
+| `box-shadow` transicionado em cards de saldo | `base.css:225`, `layout.css:69` | Nenhuma regra CSS altera `box-shadow` nesses contextos; apenas `transform` muda em `:active` | Provável dependência de JS/inline; sem uso confirmado |
+| `transition:background` em `.btn-pin` | `features.css:447` | Apenas classes estáticas `.primary`/`.secondary` foram localizadas | Inconclusivo |
+| `transition:height/max-height` em card total de investimentos | `features.css:5721` | `.is-collapsed` em `:5727` usa `display:none` | Inconclusivo |
+| `transition:width` em barras | `components.css:68`, `features.css:382,4653,7696`, `dashboard-chat.css:610,711` | Largura escrita por estilo inline/JS; transição declarada, estado final não rastreado até uma linha única | Provável |
+| `@keyframes diag-pulse` duplicado | `features.css:780` e `:7924` | Mesmo nome e conteúdo; a segunda definição prevalece na cascata | Duplicidade, ambas mantidas no inventário |
+| Backups/temp com animações | `styles.css.backup-diagnostico-backdrop-20261001-202112` (11 `@keyframes`, 15 `animation`, 42 `transition`, 7 `reduced`), `index.html.backup-auditoria-20261001-215408` (`animation:diag-pulse` em `:86`), `style/components.css.bak-authoverlay` (5 `transition`), `tmp-c13/**` (79 menções a reduced motion) | Nenhum arquivo é carregado por `index.html`, `sw.js`, `manifest`, `style/`, `js/`, `worker/`, `functions/` ou CI | **Fora da contagem de produção**; não excluídos do repositório |
+
+---
+
+## 10. Animações com tratamento incompleto ou ausente
+
+| Efeito | Localização | Lacuna | Alternativa sem movimento existente? |
+|---|---|---|---|
+| `sync-spin` | `components.css:715,717` | Nenhuma media query `reduce` em `components.css` | Sim (borda circular estática) |
+| `quoteRefreshPulse` | `components.css:1017,1018` | Guarda existe apenas para `.fi.is-loading`, não para `.is-spinning` | Sim (ícone em repouso + status) |
+| `mobile-panel-enter` | `layout.css:166,249` | Sem guarda; `features.css:819` cobre apenas parte dos painéis | Sim (`display:block`) |
+| `dashSlideDown` | `dashboard-chat.css:515,517` | Sem guarda específica | Sim (conteúdo visível) |
+| Skeletons `v1616-pulse` | `features.css:778,784` | Media query de `features.css:819` não inclui os seletores `::after` | Sim (gradiente estático, conteúdo oculto) |
+| Card hero | `features.css:551` + transform inline em `js/27-cards.js:673-674` | Sem guarda; `transition:none` só durante arraste | Sim (`data-pos` estático) |
+| Hover de cotação | `dashboard-chat.css:902,905` | Guarda de `:913` cobre apenas `.is-loading` | Sim (rotação instantânea) |
+| `cat-row`, `avatar-option`, `profile-item-arrow`, `institution-menu`, `goal-card-v2-btn`, `.quick-action`, `.mobile-bottom-nav button` | `features.css:719,758,383,6221,7064,821,772`; `layout.css:383` | Seletores mais específicos ou ausentes em `features.css:819` | Sim (estado final aplicado de imediato) |
+| Barra de período colapsada | `features.css:5131` vs `:5160` | Especificidade: `.is-collapsed` vence a regra reduce | Sim (`opacity/visibility` finais) |
+| Toast e modal de confirmação | `js/10-state-utils.js:179-196,239-281` | `transition` inline não consulta preferência | Sim (texto/modal estático) |
+| Scroll suave | `js/99-init.js:29,1340-1347,1632-1649` | Sem checagem de preferência | Sim (scroll instantâneo) |
+| Chart.js (8 instâncias) | `js/18-render-core.js:289-315,687,753,2471`; `js/20-dashboard.js:313,390,1420`; `js/21-ai-features.js:91` | Nenhuma configuração global de `animation:false` | Exigiria decisão futura; não aplicada |
+| `diag-pulse` inline | `index.html:93` | CSS suprime, mas estilo inline reaplica animação | Inconclusivo |
+| PERF `reducedMotion` | `e2e/a11y/perf/docs/evidencias/P11-REDUCED-MOTION.md:10,146,245-259` | Documento cita SHA antigo `791a8a35…` e linha `7927` (atual `7928`); números `56→32`, `suppressedCount:0` não reproduzidos nesta auditoria | Documental; não é efeito em execução |
+
+---
+
+## 11. Dependências externas envolvidas
+
+| Dependência | Origem | Função observada | Anima? | Reduced motion |
+|---|---|---|---|---|
+| Chart.js | CDN em `index.html:24` (não está em `package.json`) | 8 gráficos; `animation:{duration:620}` em `js/18-render-core.js:301-315` | **Sim** | Sem configuração de preferência |
+| `@playwright/test` `^1.63.0` | `package.json:32` | `page.emulateMedia`, `context.newCDPSession` | Não; controla/simula preferência | Sim, em testes |
+| `axe-core` `^4.14.1` | `package.json:33` | Motor A11Y | Não | N/A |
+| `chrome-remote-interface` `^0.34.0` | `package.json:34` | Cliente CDP instalado; não usado no caminho de reduced motion investigado | Não | N/A |
+| `firebase-tools` `^15.34.1` | `package.json:35` | Deploy/emuladores | Não | N/A |
+| `vendor/tabler-icons/tabler-icons.css` | arquivo versionado | Ícones por fonte | Não (0 `@keyframes`/`animation`/`transition`) | N/A |
+| `node_modules` | não varrido integralmente | `package-lock.json` não contém `chart.js`, `gsap`, `framer`, `anime`, `lottie`, `velocity`, `jquery` | N/A | N/A |
+
+---
+
+## 12. Limitações da auditoria
+
+1. **Nenhuma execução em navegador:** a eficácia real das media queries, especialmente onde há conflito de especificidade ou `style=` inline, não foi medida. Itens marcados como **inconclusivos** não devem ser tratados como aprovados nem reprovados.
+2. **Movimento por biblioteca:** apenas a configuração explícita de Chart.js foi inspecionada; o comportamento interno de default animation não foi executado.
+3. **`node_modules/**`:** não foi varrido integralmente; a conclusão sobre ausência de outras bibliotecas de animação baseia-se em `package.json`, `package-lock.json`, CDN e chamadas no código.
+4. **Transformações estáticas:** 167 linhas com `transform:` foram encontradas; nem todas são efeitos temporais. O inventário separou centralização/reset de transformações animadas, mas a classificação de cada uma não foi reexecutada em runtime.
+5. **CSS minificado/one-line:** `features.css:1025` e outras linhas longas agrupam várias declarações; os números de linha são corretos para o arquivo versionado, mas uma única linha pode conter múltiplas regras.
+6. **Documentação antiga:** `P11-REDUCED-MOTION.md` registra SHA e numeração de linha diferentes do estado atual; não foi assumido que esteja desatualizada, apenas sinalizado como inconclusivo.
+7. **Backups/temp:** não foram considerados produção, mas permanecem no repositório; suas contagens são informadas separadamente para evitar subcontagem.
+8. **Escopo de testes:** `e2e/**` foi investigado para reduced motion e instrumentação; 693 arquivos existem, mas apenas os relevantes ao tema foram listados. Isso não é uma auditoria completa dos testes.
+9. **Sem julgamento de política:** nenhuma animação foi recomendada para remoção, simplificação ou manutenção; a decisão cabe à etapa posterior de política A11Y.
+
+---
+
+## 13. Pendências que exigem inspeção em runtime
+
+| ID | Pendência | Por que não foi confirmado estaticamente | Evidência sugerida |
+|---|---|---|---|
+| R01 | `tab-content-enter` | Referência sem `@keyframes` versionado | CSSOM em runtime + `document.getAnimations()` durante troca de aba |
+| R02 | Supressão em `#universalPeriodBar.is-collapsed` | Especificidade maior que a regra reduce | `getComputedStyle(...).transitionDuration` com `emulateMedia('reduce')` |
+| R03 | `diag-pulse` em `index.html:93` | Estilo inline reaplica animação após media query | `getComputedStyle(el).animationName` sob `reduce` |
+| R04 | Spinner de cotação `.is-spinning` | Guarda cobre apenas `.fi.is-loading` | Mesma medição durante requisição real |
+| R05 | Skeletons `v1616-pulse` | Media query não cobre seletores `::after` | `document.getAnimations()` durante `body.is-data-loading` |
+| R06 | Chart.js sob `reduce` | Sem checagem de preferência no código | `chart.options.animation` + amostragem em runtime |
+| R07 | Toast/confirmação inline | `transition` escrita por `cssText` | Verificação com `emulateMedia('reduce')` |
+| R08 | Scroll suave | 9 chamadas sem guarda | Comportamento de `scroll-behavior` sob preferência |
+| R09 | Nav auto-oculta `.nav-hidden` | Sem guarda específica | `transitionDuration` calculado com reduce |
+| R10 | Carrossel de cartões | Transform inline durante arraste, sem guarda global | `document.getAnimations()` durante pointermove |
+| R11 | Eficácia dos testes PERF | Documento `P11-REDUCED-MOTION.md` cita SHA/numeração antigos e `suppressedCount:0` | Recoleta controlada no SHA atual |
+
+---
+
+## 14. Conclusão técnica
+
+- O inventário documental foi concluído para CSS, JS/HTML de produção, dependências declaradas, CI, testes relevantes, documentação e artefatos backup/temp.
+- Foram confirmadas **13 definições de `@keyframes`**, **18 linhas com `animation:`** (13 usos ativos e 5 supressões explícitas), **66 declarações `transition:`** e **8 blocos `prefers-reduced-motion`** em CSS de produção.
+- JS de produção **não consulta** `prefers-reduced-motion`; todo o tratamento existente é CSS, com exceção dos harnesses de teste/PERF que simulam a preferência.
+- Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
+- Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
+- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário documental completo, com itens inconclusivos listados em §13 que dependem de inspeção em runtime**.
+- Nenhum arquivo de código foi alterado; nenhum commit, push ou workflow foi executado. O único artefato criado é este relatório.
