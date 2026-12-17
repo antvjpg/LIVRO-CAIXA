@@ -305,13 +305,13 @@ Legenda: **C** = confirmado por seletor + consumidor; **P** = provável (depende
 
 | Situação | Contagem aproximada de itens do inventário | Critério |
 |---|---:|---|
-| Confirmado (definição + estado/consumidor localizados) | 13 keyframes, 39 transições CSS, 10 RAF, 9 scroll suave, 8 Chart.js | Seletor/classe/variável com consumidor nomeado |
-| Provável (declaração encontrada, mutação depende de valor inline/JS difuso) | 14 transições e 4 RAF de tema | Ex.: `width`, `background`, `color` via variáveis de tema |
-| Inconclusivo | `tab-content-enter`, `box-shadow` em cards sem mudança de estado, transições de `.btn-pin`, `is-spinning` sob reduce, `diag-pulse` inline | Ausência de evidência de execução/supressão |
+| Confirmado (definição + estado/consumidor localizados) | 13 keyframes, 39 transições CSS classificadas, 9 chamadas `requestAnimationFrame`, 9 scroll suave, 8 Chart.js | Seletor/classe/variável com consumidor nomeado; a contagem de transições classificadas não fecha o total bruto de 66 |
+| Provável (declaração encontrada, mutação depende de valor inline/JS difuso) | 14 transições CSS | Ex.: `width`, `background`, `color` via variáveis de tema |
+| Inconclusivo / não reconciliado | `tab-content-enter`, `box-shadow` em cards sem mudança de estado, transições de `.btn-pin`, `is-spinning` sob reduce, `diag-pulse` inline; **13 das 66 declarações `transition:` ainda não estão distribuídas entre as classes Confirmado/Provável** | Ausência de evidência de execução/supressão ou classificação individual insuficiente; não somar 39 + 14 como total do inventário |
 | Sem movimento / não contado como efeito | `transform` de centralização/reset, `display`/`visibility`, `opacity` estático, `filter` sem transição | Não há interpolação temporal |
 | Ferramenta, não produto | `src/diagnostic/**`, `index.html:89-93`, `#authDiagnosticOverlay` | Finalidade de diagnóstico |
 
-**Fato observado:** nenhuma ocorrência de `Element.animate()`, `getAnimations()`, `KeyframeEffect`, `transitionend` ou `animationend` em `js/**`, `src/**` ou `index.html`. **Interpretação:** todo movimento declarativo de produção está em CSS/Chart.js; JS apenas troca classes, variáveis e estilos.
+**Fato observado:** nenhuma ocorrência de `Element.animate()`, `getAnimations()`, `KeyframeEffect`, `transitionend` ou `animationend` em `js/**`, `src/**` ou `index.html`. **Interpretação:** o movimento declarativo localizado está em CSS/Chart.js; JS também executa rolagem/auto-scroll e atualiza estilos/estados. A classificação quantitativa das transições permanece incompleta: 66 declarações brutas, das quais 53 estão distribuídas entre Confirmado (39) e Provável (14), restando 13 sem classificação reconciliada.
 
 ---
 
@@ -467,10 +467,10 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 
 ## 14. Conclusão técnica
 
-- O inventário documental foi concluído para CSS, JS/HTML de produção, dependências declaradas, CI, testes relevantes, documentação e artefatos backup/temp.
+- O levantamento estático cobriu CSS, JS/HTML de produção, dependências declaradas, CI, testes relevantes, documentação e artefatos backup/temp dentro dos limites descritos na §2 e §12; não equivale a uma varredura integral de `node_modules` ou de todos os arquivos E2E.
 - Foram confirmadas **13 definições de `@keyframes`**, **18 linhas com `animation:`** (13 usos ativos e 5 supressões explícitas), **66 declarações `transition:`** e **8 blocos `prefers-reduced-motion`** em CSS de produção.
 - JS de produção **não consulta** `prefers-reduced-motion`; todo o tratamento existente é CSS, com exceção dos harnesses de teste/PERF que simulam a preferência.
 - Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
 - Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
-- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário documental completo, com itens inconclusivos listados em §13 que dependem de inspeção em runtime**.
+- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário estático parcial e útil como linha de base**, com 11 itens de runtime em §13, 13 declarações `transition:` ainda sem classificação reconciliada e limites de escopo registrados em §12.
 - Nenhum arquivo de código foi alterado; nenhum commit, push ou workflow foi executado. O único artefato criado é este relatório.
