@@ -190,14 +190,17 @@ As limitações históricas acima são snapshots. No HEAD atual `c523d108`:
 **Não executado após estas alterações:** testes unitários, Playwright e workflow. A implementação está no GitLab; validação técnica permanece pendente. Leitor de tela real, inspeção manual de contraste/incompletos e revisão/aceite não são substituídos por axe nem por viewport automatizado.
 
 
-## Roteiro de validação com leitor de tela — execução manual obrigatória
+## Leitor de tela — critério automatizado adotado para B7
 
-A automação axe não substitui leitor de tela. Registrar evidência manual em dispositivo real, sem dados financeiros pessoais:
+**Decisão do proprietário (16/12/2026):** o ponto de validação de leitor de tela será atendido pelo auditor semântico do próprio A11Y. Não será exigida leitura física com TalkBack, NVDA ou VoiceOver para concluir este item da B7.
 
-1. **TalkBack + Chrome Android:** navegar por títulos, regiões, abas, botões, campos, drawer e modal; confirmar nome/função/estado anunciados e ordem lógica.
-2. **NVDA + Firefox ou Chrome (desktop):** navegar por landmarks e headings; percorrer formulários por campo; verificar rótulos, instruções, erros e anúncios após ações.
-3. **Modal de lançamento:** confirmar anúncio de diálogo e título, foco inicial, contenção de foco, fechamento por Esc/ação de fechar e retorno ao gatilho.
-4. **Drawer e abas:** confirmar anúncio de expansão/recolhimento, aba selecionada e mudança de conteúdo sem perda de contexto.
-5. **Conteúdo dinâmico:** confirmar anúncio de mensagens de sucesso/erro e alterações relevantes sem leitura excessiva de valores financeiros.
+O auditor automatizado deve ser validado no runtime autenticado e no relatório final, cobrindo as nove abas:
 
-Evidência mínima: leitor de tela/versão, navegador/versão, dispositivo/viewport, cenário, resultado observado, falha e referência ao artefato sanitizado. Marcar `NOT RUN` até haver execução humana; não converter axe zero em aprovação de leitor de tela.
+- inspeção da árvore de acessibilidade AX do Chromium via CDP;
+- inspeção semântica DOM de controles, nomes acessíveis, títulos, regiões live e diálogos;
+- reconciliação DOM ↔ AX por identidade do mesmo elemento;
+- classificação separada de violações confirmadas, conformidades observadas e verificações inconclusivas;
+- registro de indisponibilidade da árvore AX como inconclusivo, sem transformar falha de coleta em aprovação;
+- publicação dos achados e totais no JSON/HTML sem expor conteúdo sensível.
+
+**Limite assumido:** este auditor não simula fala, pronúncia, entonação, gestos, nem comprova a experiência com tecnologias assistivas reais. Essa limitação deve permanecer explícita no relatório, mas a execução física com leitor de tela não é gate obrigatório de fechamento da B7 conforme a decisão acima. Não declarar certificação WCAG nem compatibilidade universal com leitores reais com base nesta automação.

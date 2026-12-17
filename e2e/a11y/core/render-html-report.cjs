@@ -70,9 +70,11 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const srRows = Object.entries(srTabs).sort(([a], [b]) => a.localeCompare(b)).map(([tab, audit]) => {
     const ax = audit && audit.ax || {};
     const dom = audit && audit.dom || {};
-    const findings = [...(Array.isArray(ax.findings) ? ax.findings : []), ...(Array.isArray(dom.findings) ? dom.findings : [])];
+    const rawFindings = [...(Array.isArray(ax.findings) ? ax.findings : []), ...(Array.isArray(dom.findings) ? dom.findings : [])];
+    const findings = rawFindings.filter((item) => item && item.result === 'violation');
     const reconciliation = dom.reconciliation || {};
     const incompleteItems = [
+      ...rawFindings.filter((item) => item && item.result === 'incomplete'),
       ...(Array.isArray(ax.incomplete) ? ax.incomplete : []),
       ...(Array.isArray(dom.incomplete) ? dom.incomplete : []),
       ...(Array.isArray(reconciliation.unresolvedFindings) ? reconciliation.unresolvedFindings : []),
@@ -94,16 +96,20 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   const overflowList = (Array.isArray(overflow) ? overflow : []).map((x) =>
     '<li>' + escapeHtml(x.aba || 'aba não identificada') + ' · viewport ' + n(x.width) + 'px</li>').join('');
   const screenReaderAudits = Object.values(srTabs);
-  const screenReaderViolations = screenReaderAudits.flatMap((audit) => [
+  const screenReaderFindings = screenReaderAudits.flatMap((audit) => [
     ...(Array.isArray(audit && audit.ax && audit.ax.findings) ? audit.ax.findings : []),
     ...(Array.isArray(audit && audit.dom && audit.dom.findings) ? audit.dom.findings : []),
-  ]).filter((item) => item && item.result === 'violation');
-  const screenReaderIncomplete = screenReaderAudits.flatMap((audit) => [
-    ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
-    ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
-    ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
-      ? audit.dom.reconciliation.unresolvedFindings : []),
   ]);
+  const screenReaderViolations = screenReaderFindings.filter((item) => item && item.result === 'violation');
+  const screenReaderIncomplete = [
+    ...screenReaderFindings.filter((item) => item && item.result === 'incomplete'),
+    ...screenReaderAudits.flatMap((audit) => [
+      ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
+      ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
+      ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
+        ? audit.dom.reconciliation.unresolvedFindings : []),
+    ]),
+  ];
   const status = violations.length || overflow.length || screenReaderViolations.length
     ? 'Foram encontrados achados de acessibilidade/responsividade.'
     : screenReaderIncomplete.length
@@ -134,7 +140,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     + '<h2>Movimento reduzido</h2><p>' + escapeHtml(motionText) + '</p>'
     + '<h2>Leitor de tela — auditoria semântica automatizada</h2>' + (srRows || '<p>Auditoria automatizada não executada.</p>')
     + '<p class="note">A árvore AX do Chromium e a inspeção DOM não simulam fala nem substituem leitores de tela reais.</p>'
-    + '<h2>Leitor de tela — validação manual</h2><ul>' + (manualRows || '<li>Protocolo manual não registrado.</li>') + '</ul>'
+    + '<h2>Observações assistivas complementares</h2><ul>' + (manualRows || '<li>Não fazem parte do critério automatizado adotado; fala, pronúncia e gestos não são simulados.</li>') + '</ul>'
     + '<h2>Verificação responsiva</h2>' + (overflowList ? '<ul>' + overflowList + '</ul>' : '<p>Nenhum overflow horizontal registrado.</p>')
     + '<p class="note">Uma regra aprovada significa apenas que o axe não encontrou falha naquela regra e no escopo testado. Regras não aplicáveis não são aprovadas; verificações inconclusivas exigem inspeção manual. Este relatório não certifica conformidade integral com WCAG.</p></body></html>';
 }

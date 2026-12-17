@@ -129,3 +129,25 @@ test('HTML report distinguishes inconclusive screen-reader checks from confirmed
   assert.match(html, /Nenhuma violação confirmada; há verificações inconclusivas/);
   assert.match(html, /1<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
 });
+
+test('HTML report counts incomplete semantic findings as inconclusive, not violations', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'goals@320': { counts: {} } },
+    diagnostics: { 'goals@320': [] },
+    screenReader: {
+      tabs: {
+        goals: {
+          ax: { status: 'OBSERVED', findings: [], incomplete: [] },
+          dom: { controlsInspected: 8, findings: [
+            { id: 'sr-heading-order', result: 'incomplete', message: 'Salto contextual de título' },
+          ], incomplete: [] },
+        },
+      },
+    },
+  });
+  assert.match(html, /Nenhuma violação confirmada; há verificações inconclusivas/);
+  assert.match(html, /0<\/strong>violações semânticas \(AX\/DOM\)/);
+  assert.match(html, /1<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
+  assert.match(html, /violações: 0 · inconclusivos: 1/);
+  assert.match(html, /Salto contextual de título/);
+});
