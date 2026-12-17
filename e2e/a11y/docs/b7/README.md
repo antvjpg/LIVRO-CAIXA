@@ -232,3 +232,5 @@ O auditor automatizado deve ser validado no runtime autenticado e no relatório 
 - Combinações não coletadas permanecem `NOT_COLLECTED`; não são promovidas a PASS. O escopo semântico continua restrito a 1280px e às nove abas navegadas.
 - A função pura possui testes unitários de cobertura parcial e validação de entrada.
 - Validação local/CI pendente após conciliação; nenhuma execução foi iniciada nesta alteração.
+
+- A matriz de cobertura agora é um artefato independente da matriz responsiva (`a11y-coverage-matrix/1.0`): declara a grade esperada, registra combinações observadas/ausentes e preserva os estados reais da coleta AX e DOM. AX indisponível não é apresentado como coleta semântica bem-sucedida.
