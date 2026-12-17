@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyAxTree, buildDomNodeMap, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
+const { classifyAxTree, buildDomNodeMap, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, semanticTotals, LIMITS, INTERACTIVE_ROLES } = require('../screen-reader/audit.cjs');
 
 test('DOM name suspicions are inconclusive until the same AX node confirms them', () => {
   const suspicion = { ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'save', result: 'incomplete' };
@@ -219,20 +219,16 @@ test('disables DOM to AX correlation when its node inventory is truncated', () =
 });
 
 
-test('does not count the aggregate AX-unavailable marker as an extra incomplete item', () => {
-  const { collectScreenReaderAudit } = require('../screen-reader/audit.cjs');
-  // The aggregation contract is exercised by the renderer fixture; this test
-  // asserts the semantic totals contract when the DOM marker summarizes items.
-  const audit = {
-    ax: { status: 'UNAVAILABLE', findings: [], passes: [], incomplete: [{ id: 'sr-ax-tree', result: 'incomplete' }] },
-    dom: { findings: [], passes: [], incomplete: [{ id: 'sr-dom-name-awaits-ax', result: 'incomplete' }],
-      reconciliation: { unresolved: 2, unresolvedFindings: [
-        { id: 'one', result: 'incomplete' }, { id: 'two', result: 'incomplete' },
-      ] } },
-  };
-  const incomplete = audit.ax.incomplete.length
-    + audit.dom.incomplete.filter((item) => item.id !== 'sr-dom-name-awaits-ax').length
-    + audit.dom.reconciliation.unresolved;
-  assert.equal(incomplete, 3);
-  assert.equal(typeof collectScreenReaderAudit, 'function');
+test('semantic totals do not count the aggregate AX-unavailable marker twice', () => {
+  const totals = semanticTotals(
+    { status: 'UNAVAILABLE', findings: [], passes: [], incomplete: [
+      { id: 'sr-ax-tree', result: 'incomplete' },
+    ] },
+    { findings: [], passes: [], incomplete: [
+      { id: 'sr-dom-name-awaits-ax', result: 'incomplete' },
+    ], reconciliation: { unresolved: 2, unresolvedFindings: [
+      { id: 'one', result: 'incomplete' }, { id: 'two', result: 'incomplete' },
+    ] } },
+  );
+  assert.equal(totals.incomplete, 3);
 });

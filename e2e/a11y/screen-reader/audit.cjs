@@ -244,6 +244,27 @@ function removeReconciledAxNameFindings(axFindings = [], matchedAxNodeIds = []) 
     !(finding && finding.id === 'sr-accessible-name' && matched.has(finding.nodeId)));
 }
 
+function semanticTotals(ax = {}, dom = {}) {
+  const axFindings = Array.isArray(ax.findings) ? ax.findings : [];
+  const domFindings = Array.isArray(dom.findings) ? dom.findings : [];
+  const axPasses = Array.isArray(ax.passes) ? ax.passes : [];
+  const domPasses = Array.isArray(dom.passes) ? dom.passes : [];
+  const axIncomplete = Array.isArray(ax.incomplete) ? ax.incomplete : [];
+  const domIncomplete = Array.isArray(dom.incomplete) ? dom.incomplete : [];
+  return {
+    violations: axFindings.length + domFindings.filter((item) => item && item.result === 'violation').length,
+    passes: ax.status === 'OBSERVED'
+      ? axPasses.length + domPasses.filter((item) => item.id !== 'sr-dom-accessible-name').length
+      : axPasses.length + domPasses.length,
+    // sr-dom-name-awaits-ax é um marcador agregado; os itens reais estão
+    // em reconciliation.unresolvedFindings e entram uma única vez.
+    incomplete: axIncomplete.length
+      + domIncomplete.filter((item) => item && item.id !== 'sr-dom-name-awaits-ax').length
+      + (dom.reconciliation && Number.isInteger(dom.reconciliation.unresolved)
+        ? dom.reconciliation.unresolved : 0),
+  };
+}
+
 async function collectScreenReaderAudit(page) {
   if (!page || typeof page.evaluate !== 'function' || !page.context) {
     throw new TypeError('collectScreenReaderAudit requires a Playwright Page');
@@ -356,16 +377,8 @@ async function collectScreenReaderAudit(page) {
     ],
     ax,
     dom,
-    totals: {
-      violations: ax.findings.length + dom.findings.filter((x) => x.result === 'violation').length,
-      passes: ax.status === 'OBSERVED'
-        ? ax.passes.length + dom.passes.filter((item) => item.id !== 'sr-dom-accessible-name').length
-        : ax.passes.length + dom.passes.length,
-      incomplete: ax.incomplete.length
-        + dom.incomplete.filter((item) => item && item.id !== 'sr-dom-name-awaits-ax').length
-        + (dom.reconciliation?.unresolved || 0),
-    },
+    totals: semanticTotals(ax, dom),
   };
 }
 
-module.exports = { LIMITS, INTERACTIVE_ROLES, DOM_CONTROL_SELECTOR, classifyAxTree, buildDomNodeMap, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };
+module.exports = { LIMITS, INTERACTIVE_ROLES, DOM_CONTROL_SELECTOR, classifyAxTree, buildDomNodeMap, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, semanticTotals, collectScreenReaderAudit };
