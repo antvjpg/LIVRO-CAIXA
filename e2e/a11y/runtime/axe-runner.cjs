@@ -40,43 +40,67 @@ function buildRequest(url, tags) {
 
 /* Executa o runtime e devolve resultado e registros de lifecycle.
    Nunca lança por falha de navegação ou limpeza: devolve `error`/`cleanup`. */
-async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal = null, onDiagnostic = null } = {}) {
+async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 30000, signal: callerSignal = null, onDiagnostic = null } = {}) {
   const request = buildRequest(url, tags);
   const validacao = validateRequest(request);
   if (!validacao.ok) throw new Error(`request inválido: ${validacao.errors.map((e) => e.code).join(',')}`);
-  if (signal !== null && (typeof signal.aborted !== 'boolean' || typeof signal.addEventListener !== 'function'
-    || typeof signal.removeEventListener !== 'function')) {
+  if (callerSignal !== null && (typeof callerSignal.aborted !== 'boolean'
+    || typeof callerSignal.addEventListener !== 'function'
+    || typeof callerSignal.removeEventListener !== 'function')) {
     throw new TypeError('signal deve ser um AbortSignal válido');
   }
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new TypeError('timeoutMs deve ser inteiro positivo');
+
   const engine = browserType || require('@playwright/test').chromium;
-  const callerSignal = signal;
   const abortController = new AbortController();
   const forwardAbort = () => abortController.abort(callerSignal && callerSignal.reason);
   if (callerSignal) callerSignal.addEventListener('abort', forwardAbort, { once: true });
   if (callerSignal && callerSignal.aborted) forwardAbort();
-  signal = abortController.signal;
+  const signal = abortController.signal;
   const abortError = (cause = null) => {
-    const timedOut = signal && signal.reason && signal.reason.name === 'TimeoutError';
+    const timedOut = signal.reason && signal.reason.name === 'TimeoutError';
     const error = new Error(timedOut ? `runtime A11Y excedeu ${timeoutMs}ms` : 'runtime A11Y cancelado');
     error.name = timedOut ? 'TimeoutError' : 'AbortError';
-    if (signal && signal.reason !== undefined) error.reason = signal.reason;
+    if (signal.reason !== undefined) error.reason = signal.reason;
     if (timedOut) error.code = 'A11Y_RUNTIME_TIMEOUT';
     if (cause) error.cause = cause;
     return error;
   };
-  if (signal && signal.aborted) {
-    if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
-    return Object.freeze({ request, result: null, error: abortError(), ownership: null, cleanup: null });
-  }
-  /* Deadline cobre launch, criação de contexto/página, navegação e coleta.
-     Playwright não cancela launch() nativamente: se ele estiver pendente, o
-     recurso será fechado assim que launch devolver o Browser. */
+  const aborted = Symbol('runtime-aborted');
+  let resolveAbort;
+  const abortPromise = new Promise((resolve) => { resolveAbort = resolve; });
+  const notifyAbort = () => resolveAbort(aborted);
+  signal.addEventListener('abort', notifyAbort, { once: true });
   const timeoutHandle = setTimeout(() => {
     const reason = new Error('runtime deadline exceeded');
     reason.name = 'TimeoutError';
     abortController.abort(reason);
   }, timeoutMs);
+  const finish = (output) => {
+    clearTimeout(timeoutHandle);
+    signal.removeEventListener('abort', notifyAbort);
+    if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
+    return Object.freeze(output);
+  };
+  const awaitStep = async (promise) => {
+    const value = await Promise.race([Promise.resolve(promise), abortPromise]);
+    if (value === aborted) throw abortError();
+    return value;
+  };
+  const awaitCleanup = async (promise) => {
+    let handle;
+    const expired = new Promise((resolve) => {
+      handle = setTimeout(() => resolve(aborted), 1000);
+    });
+    try {
+      const value = await Promise.race([Promise.resolve(promise), expired]);
+      return value === aborted ? { ok: false, reason: 'cleanup_grace_exceeded' } : { ok: true };
+    } catch (error) {
+      return { ok: false, error };
+    } finally {
+      clearTimeout(handle);
+    }
+  };
 
   const resource = 'browser:a11y-runtime';
   let ownership = null;
@@ -85,46 +109,41 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   let context = null;
   let result = null;
   let error = null;
-  let abortClosePromise = null;
-
-  /* AbortSignal não cancela launch() nativamente. Se o sinal chegar durante
-     launch, o browser é fechado assim que launch devolver o recurso. Depois
-     disso, fechar o browser interrompe navegação/evaluate e fecha seus
-     contextos. A Promise é compartilhada com o bloco de cleanup para evitar
-     duas tentativas concorrentes de fechamento. */
-  const closeForAbort = () => {
-    if (browser && !abortClosePromise) {
-      abortClosePromise = Promise.resolve().then(() => browser.close());
-      abortClosePromise.catch(() => {});
+  let browserClosePromise = null;
+  const closeBrowser = () => {
+    if (browser && !browserClosePromise) {
+      browserClosePromise = Promise.resolve().then(() => browser.close());
+      browserClosePromise.catch(() => {});
     }
-    return abortClosePromise;
+    return browserClosePromise;
   };
-  const onAbort = () => { closeForAbort(); };
-  if (signal) signal.addEventListener('abort', onAbort, { once: true });
+  const onAbort = () => { closeBrowser(); };
+  signal.addEventListener('abort', onAbort, { once: true });
+
+  if (signal.aborted) {
+    signal.removeEventListener('abort', onAbort);
+    return finish({ request, result: null, error: abortError(), ownership: null, cleanup: null });
+  }
 
   try {
-    if (signal && signal.aborted) throw abortError();
-    browser = await engine.launch({ headless: true, ...launch });
+    // Playwright não oferece cancelamento nativo de launch(). A corrida com o
+    // AbortSignal encerra o runner no deadline; se launch devolver depois,
+    // o recurso tardio é fechado sem iniciar contexto ou página.
+    const launchPromise = Promise.resolve().then(() => engine.launch({ headless: true, ...launch }));
+    launchPromise.then((lateBrowser) => {
+      if (signal.aborted && browser === null && lateBrowser) {
+        browser = lateBrowser;
+        closeBrowser();
+      }
+    }, () => {});
+    browser = await awaitStep(launchPromise);
     ownership = createOwnership({ resource, owner: OWNER });
     cleanup = createCleanup({ resource, owner: OWNER, required: true });
 
-    if (signal && signal.aborted) {
-      closeForAbort();
-      throw abortError();
-    }
-    context = await browser.newContext({ viewport: request.viewport, serviceWorkers: 'block' });
-    if (signal && signal.aborted) {
-      closeForAbort();
-      throw abortError();
-    }
-    const page = await context.newPage();
-    if (signal && signal.aborted) {
-      closeForAbort();
-      throw abortError();
-    }
+    context = await awaitStep(browser.newContext({ viewport: request.viewport, serviceWorkers: 'block' }));
+    const page = await awaitStep(context.newPage());
     page.setDefaultTimeout(timeoutMs);
-    await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
-    if (signal && signal.aborted) throw abortError();
+    await awaitStep(page.goto(url, { waitUntil: 'load', timeout: timeoutMs }));
 
     const finalUrl = typeof page.url === 'function' ? page.url() : url;
     const expected = new URL(url).origin;
@@ -132,49 +151,64 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     try { observed = new URL(finalUrl).origin; } catch { observed = null; }
     if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
 
-    result = await runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic }));
-    if (signal && signal.aborted) throw abortError();
+    result = await awaitStep(runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic })));
   } catch (caught) {
-    error = signal && signal.aborted
-      ? (caught && caught.name === 'AbortError' ? caught : abortError(caught))
+    error = signal.aborted
+      ? (caught && (caught.name === 'AbortError' || caught.name === 'TimeoutError') ? caught : abortError(caught))
       : caught;
-  } finally {
-    if (signal) signal.removeEventListener('abort', onAbort);
-    clearTimeout(timeoutHandle);
-    if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
   }
 
-  /* Sem Browser criado (falha de launch) não há recurso a liberar: nenhum
-     registro de release é fabricado. */
-  if (browser === null) return Object.freeze({ request, result, error, ownership, cleanup });
+  signal.removeEventListener('abort', onAbort);
+  if (browser === null) {
+    // Se launch ainda estiver pendente, o handler acima fecha eventual Browser
+    // tardio. Sem recurso observado, não se fabrica ownership nem release.
+    return finish({ request, result, error, ownership, cleanup });
+  }
+
   cleanup = recordAttempt(cleanup);
-  try {
-    if (signal && signal.aborted) {
-      if (!abortClosePromise) closeForAbort();
-      if (abortClosePromise) await abortClosePromise;
+  if (signal.aborted) {
+    const closed = await awaitCleanup(closeBrowser());
+    if (closed.ok) {
+      ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
+      cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
     } else {
-      let closeError = null;
-      if (context) {
-        try { await context.close(); } catch (caught) { closeError = caught; }
-      }
-      if (browser) {
-        try { await browser.close(); } catch (caught) { closeError = closeError ? new Error(closeError.message + '; ' + caught.message) : caught; }
-      }
-      if (closeError) throw closeError;
+      cleanup = recordFailure(cleanup, {
+        error: { name: 'CleanupTimeoutError', message: closed.reason || String(closed.error && closed.error.message || closed.error) },
+      });
     }
-    const releasedOwnership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
+    error = error || abortError();
+    if (result !== null) {
+      result.cleanupWarning = closed.ok ? 'CLEANUP_AFTER_ABORT' : 'CLEANUP_WARNING';
+      if (!closed.ok) result.cleanupError = cleanup.error;
+    }
+    return finish({ request, result, error, ownership, cleanup });
+  }
+
+  try {
+    if (context) await awaitStep(context.close());
+    await awaitStep(closeBrowser());
+    ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
     cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
-    return Object.freeze({ request, result, error, ownership: releasedOwnership, cleanup });
   } catch (cleanupError) {
-    cleanup = recordFailure(cleanup, {
-      error: { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) },
-    });
+    // Se o deadline vencer durante context.close(), o listener já terá
+    // solicitado browser.close(). Espera limitada: nunca deixa cleanup pendente
+    // bloquear indefinidamente a conclusão do runner.
+    const closed = await awaitCleanup(closeBrowser());
+    if (closed.ok) {
+      ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
+      cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
+    } else {
+      cleanup = recordFailure(cleanup, {
+        error: { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) },
+      });
+    }
+    error = error || cleanupError;
     if (result !== null) {
       result.cleanupWarning = 'CLEANUP_WARNING';
-      result.cleanupError = cleanup.error;
+      result.cleanupError = cleanup.error || { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) };
     }
-    return Object.freeze({ request, result, error: error || cleanupError, ownership, cleanup });
   }
+  return finish({ request, result, error, ownership, cleanup });
 }
 /* Registro B5 do runtime: projetado e validado antes de ser persistido.
    O JSON bruto do Core não é gravado como evidência. */

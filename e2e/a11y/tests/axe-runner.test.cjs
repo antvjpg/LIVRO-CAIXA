@@ -281,3 +281,62 @@ test('B7 runner does not fabricate an ownership release when launch fails', asyn
   assert.equal(out.ownership, null);
   assert.equal(out.cleanup, null);
 });
+
+
+test('B7 runner returns at the deadline when launch never settles', async () => {
+  let browserClose = 0;
+  const engine = { launch() { return new Promise(() => {}); } };
+  const out = await runAxe({ url: URL_OK, browserType: engine, timeoutMs: 15 });
+  assert.equal(out.error?.name, 'TimeoutError');
+  assert.equal(out.error?.code, 'A11Y_RUNTIME_TIMEOUT');
+  assert.equal(out.ownership, null);
+  assert.equal(out.cleanup, null);
+  assert.equal(browserClose, 0);
+});
+
+test('B7 runner closes a browser returned after launch deadline', async () => {
+  let resolveLaunch;
+  let browserClose = 0;
+  const engine = { launch() { return new Promise((resolve) => { resolveLaunch = resolve; }); } };
+  const running = runAxe({ url: URL_OK, browserType: engine, timeoutMs: 15 });
+  const out = await running;
+  assert.equal(out.error?.name, 'TimeoutError');
+  const lateBrowser = {
+    async close() { browserClose += 1; },
+  };
+  resolveLaunch(lateBrowser);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(browserClose, 1);
+  assert.equal(out.cleanup, null);
+});
+
+test('B7 runner bounds a hanging cleanup and attempts browser closure on deadline', async () => {
+  let browserClose = 0;
+  const engine = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async newPage() {
+              return {
+                setDefaultTimeout() {},
+                async goto() {},
+                url() { return URL_OK; },
+                async addScriptTag() {},
+                async evaluate() { return { violations: [], incomplete: [], inapplicable: [], passes: [] }; },
+              };
+            },
+            async close() { return new Promise(() => {}); },
+          };
+        },
+        async close() { browserClose += 1; },
+      };
+    },
+  };
+  const out = await runAxe({ url: URL_OK, browserType: engine, timeoutMs: 20 });
+  assert.equal(out.error?.name, 'TimeoutError');
+  assert.equal(browserClose, 1);
+  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(out.cleanup.state, 'released');
+  assert.equal(out.result.cleanupWarning, 'CLEANUP_AFTER_ABORT');
+});

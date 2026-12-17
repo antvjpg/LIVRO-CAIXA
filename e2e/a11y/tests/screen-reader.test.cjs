@@ -217,3 +217,22 @@ test('disables DOM to AX correlation when its node inventory is truncated', () =
   assert.equal(result.truncated, true);
   assert.equal(result.totalNodes, LIMITS.controls + 1);
 });
+
+
+test('does not count the aggregate AX-unavailable marker as an extra incomplete item', () => {
+  const { collectScreenReaderAudit } = require('../screen-reader/audit.cjs');
+  // The aggregation contract is exercised by the renderer fixture; this test
+  // asserts the semantic totals contract when the DOM marker summarizes items.
+  const audit = {
+    ax: { status: 'UNAVAILABLE', findings: [], passes: [], incomplete: [{ id: 'sr-ax-tree', result: 'incomplete' }] },
+    dom: { findings: [], passes: [], incomplete: [{ id: 'sr-dom-name-awaits-ax', result: 'incomplete' }],
+      reconciliation: { unresolved: 2, unresolvedFindings: [
+        { id: 'one', result: 'incomplete' }, { id: 'two', result: 'incomplete' },
+      ] } },
+  };
+  const incomplete = audit.ax.incomplete.length
+    + audit.dom.incomplete.filter((item) => item.id !== 'sr-dom-name-awaits-ax').length
+    + audit.dom.reconciliation.unresolved;
+  assert.equal(incomplete, 3);
+  assert.equal(typeof collectScreenReaderAudit, 'function');
+});

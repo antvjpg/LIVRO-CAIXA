@@ -361,7 +361,9 @@ async function collectScreenReaderAudit(page) {
       passes: ax.status === 'OBSERVED'
         ? ax.passes.length + dom.passes.filter((item) => item.id !== 'sr-dom-accessible-name').length
         : ax.passes.length + dom.passes.length,
-      incomplete: ax.incomplete.length + dom.incomplete.length + (dom.reconciliation?.unresolved || 0),
+      incomplete: ax.incomplete.length
+        + dom.incomplete.filter((item) => item && item.id !== 'sr-dom-name-awaits-ax').length
+        + (dom.reconciliation?.unresolved || 0),
     },
   };
 }

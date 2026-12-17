@@ -43,7 +43,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     const items = Array.isArray(diagnostics[key]) ? diagnostics[key] : [];
     const c = summary && summary.counts || {};
     const semanticAudits = Object.entries(srTabsForCards)
-      .filter(([tab]) => key === tab || key.startsWith(tab + '@'))
+      .filter(([tab]) => key === tab || key === tab + '@1280')
       .map(([, audit]) => audit);
     const semanticFindings = semanticAudits.flatMap((audit) => [
       ...(Array.isArray(audit && audit.ax && audit.ax.findings) ? audit.ax.findings : []),
@@ -54,7 +54,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
       ...semanticFindings.filter((item) => item && item.result === 'incomplete'),
       ...semanticAudits.flatMap((audit) => [
         ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
-        ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
+        ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete.filter((item) => item && item.id !== 'sr-dom-name-awaits-ax') : []),
         ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
           ? audit.dom.reconciliation.unresolvedFindings : []),
       ]),
@@ -144,7 +144,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
     ...screenReaderFindings.filter((item) => item && item.result === 'incomplete'),
     ...screenReaderAudits.flatMap((audit) => [
       ...(Array.isArray(audit && audit.ax && audit.ax.incomplete) ? audit.ax.incomplete : []),
-      ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete : []),
+      ...(Array.isArray(audit && audit.dom && audit.dom.incomplete) ? audit.dom.incomplete.filter((item) => item && item.id !== 'sr-dom-name-awaits-ax') : []),
       ...(Array.isArray(audit && audit.dom && audit.dom.reconciliation && audit.dom.reconciliation.unresolvedFindings)
         ? audit.dom.reconciliation.unresolvedFindings : []),
     ]),

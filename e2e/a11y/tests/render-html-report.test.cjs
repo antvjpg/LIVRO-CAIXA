@@ -216,3 +216,40 @@ test('HTML report displays DOM control sample truncation', () => {
   assert.match(html, /500 de 650 \(amostra parcial\)/);
   assert.match(html, /Amostra parcial/);
 });
+
+
+test('semantic audit is shown only for the viewport where AX/DOM collection ran', () => {
+  const audit = {
+    ax: { status: 'OBSERVED', findings: [{ id: 'sr-accessible-name', result: 'violation' }], incomplete: [], passes: [] },
+    dom: { controlsInspected: 1, findings: [], incomplete: [], passes: [] },
+  };
+  const html = renderA11yHtmlReport({
+    summaries: { 'inicio@320': { counts: {} }, 'inicio@768': { counts: {} }, 'inicio@1280': { counts: {} } },
+    screenReader: { scope: { viewports: [1280] }, tabs: { inicio: audit } },
+  });
+  const card320 = html.slice(html.indexOf('<strong>inicio@320</strong>'), html.indexOf('</details>', html.indexOf('<strong>inicio@320</strong>')));
+  const card768 = html.slice(html.indexOf('<strong>inicio@768</strong>'), html.indexOf('</details>', html.indexOf('<strong>inicio@768</strong>')));
+  const card1280 = html.slice(html.indexOf('<strong>inicio@1280</strong>'), html.indexOf('</details>', html.indexOf('<strong>inicio@1280</strong>')));
+  assert.doesNotMatch(card320, /Semântica AX\/DOM/);
+  assert.doesNotMatch(card768, /Semântica AX\/DOM/);
+  assert.match(card1280, /Semântica AX\/DOM: violações: 1/);
+});
+
+test('semantic inconclusive summary marker is not counted in addition to unresolved items', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'inicio@1280': { counts: {} } },
+    screenReader: { tabs: { inicio: {
+      ax: { status: 'UNAVAILABLE', findings: [], passes: [], incomplete: [
+        { id: 'sr-ax-tree', result: 'incomplete', message: 'AX indisponível' },
+      ] },
+      dom: { findings: [], passes: [], incomplete: [
+        { id: 'sr-dom-name-awaits-ax', result: 'incomplete', message: 'Aguardando AX' },
+      ], reconciliation: { unresolved: 2, unresolvedFindings: [
+        { id: 'a', result: 'incomplete', message: 'Suspeita 1' },
+        { id: 'b', result: 'incomplete', message: 'Suspeita 2' },
+      ] } },
+    } } },
+  });
+  assert.match(html, /3<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
+  assert.match(html, /inconclusivos: 3/);
+});
