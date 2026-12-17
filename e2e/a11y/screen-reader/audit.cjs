@@ -258,12 +258,14 @@ async function collectScreenReaderAudit(page) {
     incomplete: [{ id: 'sr-ax-tree', result: 'incomplete', message: 'Árvore AX não coletada.' }],
   };
   let session;
+  let axNodes = [];
 
   try {
     session = await page.context().newCDPSession(page);
     await session.send('Accessibility.enable');
     const response = await session.send('Accessibility.getFullAXTree');
-    ax = classifyAxTree(response && response.nodes);
+    axNodes = response && Array.isArray(response.nodes) ? response.nodes : [];
+    ax = classifyAxTree(axNodes);
   } catch (error) {
     ax.status = 'UNAVAILABLE';
     ax.incomplete = [{
@@ -277,10 +279,9 @@ async function collectScreenReaderAudit(page) {
   if (session && ax.status === 'OBSERVED') {
     try {
       const domNodeMap = await collectDomNodeMap(session);
-      const response = await session.send('Accessibility.getFullAXTree');
       const reconciliation = reconcileAccessibleNames(
         dom.findings.filter((finding) => finding.ruleId === 'sr-dom-accessible-name'),
-        response && response.nodes,
+        axNodes,
         domNodeMap.map,
       );
       if (domNodeMap.truncated) dom.incomplete.push({
