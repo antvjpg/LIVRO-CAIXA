@@ -799,3 +799,111 @@ A distribuição histórica **39 confirmadas + 14 prováveis + 13 sem classifica
 - **PENDENTE:** só depois dessa normalização recalcular as quantidades de confirmadas, prováveis e inconclusivas.
 - **SEM ALTERAÇÃO:** CSS/HTML/JS de produção, testes, coletores e workflows não foram modificados nem executados nesta etapa.
 
+
+
+---
+
+## 18. Matriz normalizada das 66 ocorrências CSS `transition:` (17/12/2026)
+
+**Escopo fechado:** 66 ocorrências literais nos cinco arquivos CSS de produção abaixo, na branch `feat/code-accessibility`. Cada ocorrência recebeu ID estável T001–T066. O ID identifica a declaração no snapshot auditado, não um efeito visual único.
+
+| Arquivo | Ocorrências |
+|---|---:|
+| `style/base.css` | 7 |
+| `style/components.css` | 8 |
+| `style/dashboard-chat.css` | 7 |
+| `style/layout.css` | 9 |
+| `style/features.css` | 35 |
+| **Total** | **66** |
+
+### 18.1 Matriz por declaração
+
+Legenda: **TRANSIÇÃO ATIVA** = declaração com interpolação; **SUPRESSÃO RM** = regra dentro de `prefers-reduced-motion`, não é efeito adicional; **SEM INTERPOLAÇÃO** = `transition:none` em regra de estado/consumidor. O campo “Uso” preserva a confiança do inventário anterior (C/P/I/N/A); “Classificação normativa” aplica os estados da política aprovada sem converter evidência estática em conformidade.
+
+| ID | Local | Seletor/alvo | Declaração literal | Natureza | Uso | Tratamento RM documentado | Classificação normativa inicial |
+|---|---|---|---|---|---|---|---|
+| T001 | `style/base.css:37` | `body` | `transition: background 0.2s, color 0.2s;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T002 | `style/base.css:86` | `.header-search-bar` | `transition:background .15s,border-color .15s,color .15s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T003 | `style/base.css:102` | `.app-drawer` | `transition:transform .24s cubic-bezier(.23,1,.32,1);` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T004 | `style/base.css:163` | `.nav-tab` | `transition: all 0.15s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T005 | `style/base.css:225` | cards de saldo | `transition:transform .16s ease, box-shadow .16s ease;` | TRANSIÇÃO ATIVA | C para `transform`; I para `box-shadow` | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T006 | `style/base.css:277` | `.patrimony-spark-box` | `transition:height .3s ease,margin-top .3s ease,opacity .3s ease;` | TRANSIÇÃO ATIVA | C | **Completa** em `base.css:279` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T007 | `style/base.css:279` | media query | `transition:none;` | SUPRESSÃO RM | N/A | N/A | REGRA DE SUPRESSÃO — efeito associado ainda requer validação runtime |
+| T008 | `style/components.css:68` | `.openrouter-usage-bar span` | `transition:width .3s ease;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T009 | `style/components.css:81` | `button` | `transition:background 0.15s, color 0.15s, transform 0.05s;` | TRANSIÇÃO ATIVA | C | Ausente nesta regra; suprimida pela posterior | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T010 | `style/components.css:119` | `.modal-overlay` | `transition:opacity 0.2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T011 | `style/components.css:241` | `.cat-view-toggle::before` | `transition:left 240ms cubic-bezier(.32,.72,0,1),width 240ms cubic-bezier(.32,.72,0,1),height 240ms cubic-bezier(.32,.72,0,1),background-color 240ms ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T012 | `style/components.css:634` | `.fab-add` | `transition:transform 0.15s ease, background 0.2s ease, color 0.2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T013 | `style/components.css:888` | `.card-lancamento` | `transition: background 0.15s;` | TRANSIÇÃO ATIVA | C | Ausente nesta regra | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T014 | `style/components.css:991` | `.btn-action` | `transition: background 0.1s, color 0.1s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T015 | `style/components.css:1086` | `.log-actions button` | `transition:background 0.15s, border-color 0.15s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T016 | `style/dashboard-chat.css:76` | `.dash-segmented-pill` | `transition:transform 260ms cubic-bezier(.23,1,.32,1);` | TRANSIÇÃO ATIVA | C | **Completa** em `:79-81` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T017 | `style/dashboard-chat.css:80` | `#dashFilterShell .dash-segmented-pill` | `transition:none;` | SUPRESSÃO RM | N/A | regra explícita de supressão | REGRA DE SUPRESSÃO — efeito associado ainda requer validação runtime |
+| T018 | `style/dashboard-chat.css:507` | `.dash-expand-btn` | `transition:background 0.15s,color 0.15s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T019 | `style/dashboard-chat.css:610` | `.dash-part-mini-bar::before` | `transition:width 0.3s ease-out;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T020 | `style/dashboard-chat.css:711` | `.dash-goal-bar::before` | `transition:width 0.3s ease-out;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T021 | `style/dashboard-chat.css:757` | `.dash-metric` | `transition:transform 0.15s,box-shadow 0.15s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T022 | `style/dashboard-chat.css:902` | `.quote-fetch-button .fi` | `transition:transform .3s ease;` | TRANSIÇÃO ATIVA | C | **Parcial**: guarda de `:913` cobre só `.is-loading` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T023 | `style/layout.css:69` | cards de saldo (mobile) | `transition:transform .16s ease, box-shadow .16s ease;` | TRANSIÇÃO ATIVA | C/I | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T024 | `style/layout.css:194` | `.beta-icon-button` | `transition:transform .14s cubic-bezier(.23,1,.32,1),background .14s ease,color .14s ease,border-color .14s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T025 | `style/layout.css:254` | `.mobile-bottom-nav button` | `transition:transform 180ms cubic-bezier(.23,1,.32,1), background 180ms ease, box-shadow 180ms ease, color 180ms ease;` | TRANSIÇÃO ATIVA | C | Ausente nesta regra | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T026 | `style/layout.css:257` | `.mobile-bottom-nav button .nav-icon` | `transition:transform 180ms cubic-bezier(.23,1,.32,1), color 180ms ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T027 | `style/layout.css:277` | `.nav-search-floating` | `transition:transform 250ms cubic-bezier(.23,1,.32,1),opacity 250ms ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T028 | `style/layout.css:296` | `.mobile-bottom-nav.nav-hidden` | `transition: transform 250ms cubic-bezier(.23,1,.32,1);` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T029 | `style/layout.css:300` | `.mobile-bottom-nav:not(.nav-hidden)` | `transition: transform 250ms cubic-bezier(.23,1,.32,1);` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T030 | `style/layout.css:311` | `.nav-hidden ~ .fab-add`, `body.nav-hidden .fab-add` | `transition: bottom 250ms cubic-bezier(.23,1,.32,1);` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T031 | `style/layout.css:383` | `#viewProfile .profile-item-arrow` | `transition:transform .18s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T032 | `style/features.css:96` | input monetário de conciliação | `transition: border-color 0.15s, box-shadow 0.15s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T033 | `style/features.css:298` | `.feature-profile-switch` | `transition:.18s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T034 | `style/features.css:299` | `.feature-profile-switch:after` | `transition:.18s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T035 | `style/features.css:382` | barra de orçamento | `transition: width 0.3s ease;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T036 | `style/features.css:438` | `.block-toggle-slider` | `transition:background .2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T037 | `style/features.css:439` | `.block-toggle-slider::after` | `transition:transform .2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T038 | `style/features.css:447` | `.block-pin-actions .btn-pin` | `transition:background .2s;` | TRANSIÇÃO ATIVA | I | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T039 | `style/features.css:463` | `.block-pill` | `transition:all .2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T040 | `style/features.css:475` | `.circle` | `transition:left .3s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T041 | `style/features.css:542` | `.card-hero-track.is-dragging .card-hero-slide` | `transition:none;` | SEM INTERPOLAÇÃO | N/A | N/A (supressão durante arraste) | SEM EFEITO DE TRANSIÇÃO nesta regra |
+| T042 | `style/features.css:551` | `.card-hero-slide` | `transition:transform .5s cubic-bezier(.16,1,.3,1),filter .5s ease,opacity .5s ease,box-shadow .5s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T043 | `style/features.css:583` | `.card-hero-dots button` | `transition:width .2s ease,background .2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T044 | `style/features.css:704` | `button` | `transition:transform var(--v1616-fast) var(--v1616-ease),background-color var(--v1616-fast) ease,border-color var(--v1616-fast) ease,box-shadow var(--v1616-fast) ease,color var(--v1616-fast) ease;` | TRANSIÇÃO ATIVA | C | **Completa** para `button`; parcial para seletores mais específicos | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T045 | `style/features.css:712` | `.card-lancamento` | `transition:background-color var(--v1616-fast) ease,border-color var(--v1616-fast) ease,transform var(--v1616-fast) var(--v1616-ease);` | TRANSIÇÃO ATIVA | C | **Completa** em `:819` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T046 | `style/features.css:719` | `.cat-row` | `transition:opacity var(--v1616-fast) ease,transform var(--v1616-fast) var(--v1616-ease);` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T047 | `style/features.css:758` | `.avatar-option` | `transition:border-color .2s,transform .1s;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T048 | `style/features.css:771` | `.mobile-bottom-nav::before` | `transition:transform 220ms var(--v1616-ease),width 220ms var(--v1616-ease),background-color 220ms ease,box-shadow 220ms ease;` | TRANSIÇÃO ATIVA | C | **Completa** em `:819` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T049 | `style/features.css:772` | `.mobile-bottom-nav button` | `transition:color 220ms ease,transform 160ms var(--v1616-ease);` | TRANSIÇÃO ATIVA | C | **Inconclusiva/Parcial** (`:819` usa seletor `button`, menos específico) | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T050 | `style/features.css:819` | media query | `transition:none;` | SUPRESSÃO RM | N/A | N/A | REGRA DE SUPRESSÃO — efeito associado ainda requer validação runtime |
+| T051 | `style/features.css:821` | `.toolbar .quick-action` | `transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;` | TRANSIÇÃO ATIVA | C | **Parcial/Inconclusiva** | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T052 | `style/features.css:1006` | `.filter-choice-sheet` / `.open` | `transition:none;` | SEM INTERPOLAÇÃO | C | N/A (já sem interpolação) | SEM EFEITO DE TRANSIÇÃO nesta regra |
+| T053 | `style/features.css:1021` | `.filter-choice-sheet.open` | `transition:none;` | SEM INTERPOLAÇÃO | C | sem interpolação; estado aberto usa transição desativada | SEM EFEITO DE TRANSIÇÃO nesta regra |
+| T054 | `style/features.css:4653` | `#viewInicio .inicio-budget-track i` | `transition:width .25s ease;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T055 | `style/features.css:5100` | `.profile-heading-logout` | `transition:background .18s ease,color .18s ease,border-color .18s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T056 | `style/features.css:5131` | `#universalPeriodBar.is-collapsed .period-bar-body` | `transition:grid-template-rows .3s ease,opacity .3s ease,visibility 0s linear .3s;` | TRANSIÇÃO ATIVA | C | **Parcial/Inconclusiva**: `:5160` tem seletor menos específico | ACHADO — movimento observado sob reduce |
+| T057 | `style/features.css:5139` | `.period-bar-chevron` | `transition:transform .2s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T058 | `style/features.css:5158` | `.period-bar-body` | `transition:grid-template-rows .3s ease,opacity .3s ease,visibility 0s linear 0s;` | TRANSIÇÃO ATIVA | C | **Completa** em `:5160` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T059 | `style/features.css:5160` | media query | `transition:none;` | SUPRESSÃO RM | N/A | N/A | REGRA DE SUPRESSÃO — efeito associado ainda requer validação runtime |
+| T060 | `style/features.css:5721` | card total de investimentos | `transition:height .3s ease,max-height .3s ease;` | TRANSIÇÃO ATIVA | I | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T061 | `style/features.css:6221` | `.institution-menu` | `transition:transform .18s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T062 | `style/features.css:7064` | `.goal-card-v2-btn` | `transition: transform .15s ease, background-color .15s ease, border-color .15s ease;` | TRANSIÇÃO ATIVA | C | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T063 | `style/features.css:7351` | `.invest-box`, `.asset-card` | `transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease, border-color .18s ease;` | TRANSIÇÃO ATIVA | C | **Completa** em `:7444` | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T064 | `style/features.css:7448` | `.invest-grid > .invest-box`, `.invest-grid > .asset-card`, `.drag-placeholder` | `transition: none;` | SUPRESSÃO RM | N/A | regra explícita de supressão | REGRA DE SUPRESSÃO — efeito associado ainda requer validação runtime |
+| T065 | `style/features.css:7696` | `.credit-card-limit-track > span` | `transition:width .25s ease;` | TRANSIÇÃO ATIVA | P | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+| T066 | `style/features.css:7818` | `#authDiagnosticOverlay` | `transition:opacity 0.2s ease;` | TRANSIÇÃO ATIVA | C (ferramenta) | Ausente | INCONCLUSIVO — declaração identificada; cenário runtime/preservação funcional não comprovados |
+
+### 18.2 Resultado da normalização
+
+- **66/66 declarações identificadas e individualizadas** com ID, arquivo e linha.
+- As ocorrências de supressão `transition:none` foram separadas das transições ativas; não devem ser contadas como animações adicionais.
+- **Um ACHADO runtime diretamente associado a uma declaração desta matriz:** T056 — `#universalPeriodBar.is-collapsed .period-bar-body`, cuja transição de 0,3 s foi observada persistindo sob `reduce` (R02).
+- As demais transições ativas ficam **INCONCLUSIVAS** até evidência runtime por seletor/estado; a ausência de regra de supressão não prova, sozinha, execução no cenário. Regras de supressão são evidência estática favorável, mas não recebem CONFORME sem validar preferência, cascata, estado e preservação funcional.
+- T017 e T064 são supressões Reduced Motion, não efeitos animados.
+- T052 e T053 são regras de estado do submodal com `transition:none`; não constituem movimento interpolado.
+- A matriz descreve as 66 ocorrências `transition:` e **não substitui** o inventário de `@keyframes`, `animation`, Web Animations API, Chart.js, scroll suave ou transições inline JS.
+
+### 18.3 Limites e próximos passos
+
+1. Validar runtime das transições ativas prioritárias, começando por deslocamentos/expansões (gaveta, navegação, painel, carrossel, barra de período) e depois feedback visual/cores/barras.
+2. Confirmar a cascata efetiva das regras abrangentes de `features.css:819`, especialmente botões e quick-actions, sem presumir que seletor menos específico as suprime.
+3. Avaliar a alternativa estática e preservação funcional para cada transição funcional; movimento não pode ser a única forma de comunicar estado.
+4. Atualizar cada ID somente com nova evidência ligada ao SHA e cenário observados. Não alterar CSS/HTML/JS de produção nesta branch.
+
+**Veredito:** normalização documental das 66 ocorrências concluída. Não significa 66 animações, nem conformidade global Reduced Motion. Não houve alteração de produção, execução de testes ou workflow nesta etapa.
