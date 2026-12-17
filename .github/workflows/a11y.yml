@@ -105,7 +105,7 @@ jobs:
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
           SERVER=$!
-          trap "kill $SERVER" EXIT
+          trap 'kill "$SERVER"' EXIT
           sleep 1
           node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "${{ runner.temp }}/a11y-runtime.json" --md-out "${{ runner.temp }}/a11y-runtime.md" --store --diagnostic-out "${{ runner.temp }}/a11y-diagnostics.json"
 

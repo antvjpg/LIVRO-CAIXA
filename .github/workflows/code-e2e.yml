@@ -7,6 +7,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Modo de execução'
+        required: false
+        default: auto
+        type: choice
+        options:
+          - auto
+          - full
 
 permissions:
   contents: read
