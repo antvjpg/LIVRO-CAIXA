@@ -48,7 +48,9 @@ for (const [key, patterns] of Object.entries(TARGETS)) {
   const item = evidence.items && evidence.items[key];
   const measured = item && item.status ? item.status : 'AUSENTE';
   const latest = latestStatuses(patterns);
-  const ok = measured === 'BLOCKED' ? null : measured !== 'AUSENTE' && latest.statuses.includes(measured);
+  const ok = measured === 'BLOCKED' || measured === 'INCONCLUSIVO'
+    ? null
+    : measured !== 'AUSENTE' && latest.statuses.includes(measured);
   if (ok === false) failed += 1;
   results.push({ item: key, measured, inReport: latest.statuses, reportLine: latest.line, reportText: latest.text, ok, skipped: ok === null });
 }

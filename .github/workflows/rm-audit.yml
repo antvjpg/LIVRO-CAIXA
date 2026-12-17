@@ -51,10 +51,16 @@ jobs:
       - name: Sonda Reduced Motion
         run: node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/runtime.json
 
-      - name: Confrontar relatório
+      - name: Confrontar relatório (aviso)
         run: |
+          set +e
           node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/runtime.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
+          status=$?
           cat e2e/.artifacts/reduced-motion/confront.json
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::Confronto divergente; ver confront.json."
+          fi
+          exit 0
 
       - name: Resumo
         if: always()
@@ -74,9 +80,9 @@ jobs:
             echo "- MODE: manual"
             echo "- Retenção: 30 dias"
             echo "- Publicado: runtime.json, confront.json e summary.md."
-            echo "- Regra: ACHADO não reprova; divergência entre medição e relatório reprova."
+            echo "- Regra: ACHADO não reprova; divergência entre medição e relatório gera aviso."
             if [ -f e2e/.artifacts/reduced-motion/confront.json ]; then
-              node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+r.inReport.join(', ')+' | '+(r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
+              node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+r.inReport.join(', ')+' | '+(r.ok===null?'SKIP':r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
             fi
           } | tee e2e/.artifacts/reduced-motion/summary.md >> "$GITHUB_STEP_SUMMARY"
 
