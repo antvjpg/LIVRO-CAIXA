@@ -118,7 +118,7 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
   ];
   const status = violations.length || overflow.length || screenReaderViolations.length
     ? 'Foram encontrados achados de acessibilidade/responsividade.'
-    : screenReaderIncomplete.length
+    : incomplete.length || screenReaderIncomplete.length
       ? 'Nenhuma violação confirmada; há verificações inconclusivas que exigem revisão.'
       : 'Nenhuma violação foi identificada nas verificações automatizadas executadas.';
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

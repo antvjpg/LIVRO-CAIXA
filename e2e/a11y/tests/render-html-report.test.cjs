@@ -156,3 +156,19 @@ test('HTML report counts incomplete semantic findings as inconclusive, not viola
   assert.match(html, /violações: 0 · inconclusivos: 1/);
   assert.match(html, /Salto contextual de título/);
 });
+
+
+test('HTML report global status includes inconclusive axe-core checks without confirmed violations', () => {
+  const html = renderA11yHtmlReport({
+    summaries: { 'caixa@320': { counts: { violations: 0, passes: 2, incomplete: 1 } } },
+    diagnostics: {
+      'caixa@320': [
+        { id: 'color-contrast', result: 'incomplete', impact: 'serious', nodes: [{ target: ['#main .label'] }] },
+      ],
+    },
+    screenReader: { tabs: {} },
+  });
+  assert.match(html, /Nenhuma violação confirmada; há verificações inconclusivas/);
+  assert.match(html, /1<\/strong>ocorrências inconclusivas/);
+  assert.match(html, /1<\/strong>regras únicas inconclusivas/);
+});
