@@ -376,7 +376,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     coverage: cobertura,
     axeSummaries: resumos,
     screenReaderScope,
-    screenReaderTabs: Object.keys(screenReader),
+    screenReaderTabs: screenReader,
     keyboard: teclado,
     reducedMotion,
     manualChecks,

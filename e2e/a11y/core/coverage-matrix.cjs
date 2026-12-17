@@ -50,8 +50,15 @@ function buildCoverageMatrix({
     incomplete: Number(summary?.counts?.incomplete) || 0,
   }));
 
-  const observedSemanticTabs = Array.isArray(screenReaderTabs)
-    ? screenReaderTabs.map((tab) => ({ tab, status: 'OBSERVED' }))
+  const observedSemanticTabs = screenReaderTabs && typeof screenReaderTabs === 'object'
+    && !Array.isArray(screenReaderTabs)
+    ? Object.entries(screenReaderTabs).map(([tab, audit]) => ({
+      tab,
+      collectionStatus: audit?.status || 'UNKNOWN',
+      axStatus: audit?.ax?.status || 'UNKNOWN',
+      domStatus: audit?.dom?.status || 'UNKNOWN',
+      totals: audit?.totals || null,
+    }))
     : [];
 
   return {

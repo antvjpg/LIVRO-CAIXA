@@ -17,7 +17,7 @@ test('matriz distingue cobertura responsiva esperada e observada sem preencher a
       'inicio@320': { executionStatus: 'completed', state: 'violations', counts: { violations: 2, incomplete: 1 } },
     },
     screenReaderScope: { viewports: [1280], states: ['abas principais'], excluded: ['drawer aberto'] },
-    screenReaderTabs: ['inicio'],
+    screenReaderTabs: { inicio: { status: 'OBSERVED', ax: { status: 'UNAVAILABLE' }, dom: { status: 'OBSERVED' }, totals: { violations: 0, incomplete: 1 } } },
     keyboard: { 'inicio@320': { status: 'OBSERVED' } },
     reducedMotion: { status: 'OBSERVED' },
     manualChecks: [{ id: 'nvda', status: 'LIMITATION_ACCEPTED' }],
@@ -30,6 +30,7 @@ test('matriz distingue cobertura responsiva esperada e observada sem preencher a
   assert.equal(matrix.responsiveUi.rows.find((row) => row.tab === 'inicio' && row.viewportWidth === 320).controlCount, 2);
   assert.deepEqual(matrix.declared.semanticDomAx.viewportWidths, [1280]);
   assert.equal(matrix.semanticDomAx.observedTabs, 1);
+  assert.equal(matrix.semanticDomAx.tabs[0].axStatus, 'UNAVAILABLE');
   assert.equal(matrix.axe.scans[0].violations, 2);
   assert.equal(matrix.declared.physicalScreenReaders, 'NOT_REQUIRED_BY_OWNER_DECISION');
 });
