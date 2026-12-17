@@ -477,7 +477,7 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 - JS de produção **não consulta** `prefers-reduced-motion`; todo o tratamento existente é CSS, com exceção dos harnesses de teste/PERF que simulam a preferência.
 - Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
 - Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
-- A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário estático parcial e útil como linha de base**, com status runtime consolidados na §15.1, 13 declarações `transition:` ainda sem classificação reconciliada e limites de escopo registrados na §12.
+- A auditoria **não declara conformidade A11Y**. A política Reduced Motion foi aprovada e formalizada em `e2e/a11y/docs/b7/POLITICA-REDUCED-MOTION.md`; a aplicação inicial da política às evidências existentes está consolidada na §16. O inventário continua parcial: 13 declarações `transition:` ainda não têm classificação reconciliada, e os limites de escopo permanecem na §12.
 - Durante as coletas documentadas, nenhum arquivo de código de produção foi alterado e nenhum workflow oficial foi disparado. A presente revisão altera somente este relatório documental; o commit desta conciliação é registrado no histórico Git.
 
 ---
@@ -687,7 +687,7 @@ Esta seção é a referência consolidada para interpretar os Apêndices A e B. 
 - R11 fica restrito ao resultado da coleta PERF; Chart.js permanece em R06.
 - R01 descreve a declaração CSSOM confirmada, mas não uma animação efetivamente observada.
 - A matriz de contagem do Apêndice B não pode sustentar a afirmação “zero animações sob reduce”.
-- Nenhuma das observações acima define a política final de Reduced Motion nem declara conformidade WCAG.
+- As observações acima são agora interpretadas conforme a política aprovada na §16; não declaram, isoladamente, conformidade WCAG.
 
 ### 15.4 Pendências remanescentes para fechar o inventário runtime
 
@@ -697,4 +697,67 @@ Esta seção é a referência consolidada para interpretar os Apêndices A e B. 
 - Reconciliar individualmente as 13 declarações `transition:` ainda sem classificação na §6.
 - Confirmar o SHA exato do código servido em cada sessão CDP antes de atribuir os resultados ao HEAD atual.
 
-**Veredito documental após conciliação:** inventário estático útil, com classificação parcial; evidência runtime exploratória e parcial; R03 e R05 confirmados como movimento persistente sob `reduce`; R02 confirmado como transição não suprimida; demais alvos permanecem nos estados específicos da matriz acima. A política Reduced Motion continua pendente de decisão humana.
+**Veredito documental após conciliação:** inventário estático útil, com classificação parcial; evidência runtime exploratória e parcial. A política Reduced Motion foi aprovada; a classificação normativa inicial dos achados está na §16. R03, R05 e `sync-spin` apresentam movimento ativo sob `reduce`; R02 mantém transição de 0,3 s. Isso gera achados contra a política, sem reprovar a execução de auditoria. Os demais alvos permanecem inconclusivos, bloqueados ou não executados conforme as matrizes.
+
+
+---
+
+## 16. Aplicação da política aprovada às evidências existentes (17/12/2026)
+
+**Base normativa:** `e2e/a11y/docs/b7/POLITICA-REDUCED-MOTION.md`, aprovada pelo proprietário.  
+**Finalidade:** reinterpretar as evidências já registradas segundo os critérios normativos aprovados. Esta etapa é documental; não reproduz cenários, não altera código de produção e não declara conformidade global.
+
+### 16.1 Matriz de classificação normativa
+
+| Alvo | Evidência existente | Resultado pela política | Fundamentação e limite |
+|---|---|---|---|
+| R02 — barra de período colapsada | CDP registra `transition-duration: 0.3s` sob `reduce`; regra de maior especificidade prevalece | **ACHADO** | A transição de estado/expansão permanece ativa sob redução. A evidência não discrimina integralmente cada propriedade animada no estado final; manter o escopo do achado restrito à transição observada. |
+| R03 — `diag-pulse` inline | `animationName=diag-pulse`, duração 1,5 s e objeto ativo em `getAnimations()` sob `reduce`, em 320 e 800 px | **ACHADO** | Pulsação contínua do indicador de diagnóstico persiste. A ferramenta de diagnóstico não é a interface financeira principal, mas o comportamento observado contraria a regra para pulsação decorativa/contínua. |
+| R05 — skeletons `v1616-pulse` | `v1616-pulse` observado ativo sob `reduce`, inclusive em `::after` | **ACHADO** | Skeleton animado persiste; a política exige placeholder estático que preserve a indicação de carregamento. |
+| Achado adicional — `sync-spin` | Spinner de sincronização observado ativo sob `reduce`, duração 0,8 s | **ACHADO** | Rotação contínua de indicador de carregamento; a política exige preservar o status em forma estática, sem depender de rotação. Não confundir com R04. |
+| R04 — `quoteRefreshPulse` / `.is-spinning` | Regra e consumidor identificados; nenhuma observação runtime válida do estado real sob `reduce` | **INCONCLUSIVO** | A ausência de guarda sugere lacuna estática, mas não prova execução efetiva no cenário de cotação. |
+| R06 — Chart.js | Nenhuma instância de gráfico criada no estado público examinado | **BLOCKED / NOT RUN** | A política requer instância real com dados e configuração observada; não extrapolar configuração genérica nem screenshot. |
+| R07 — toast/confirmação | Não reproduzido sob `reduce` | **NOT RUN** | Transições inline identificadas estaticamente, sem evidência de execução sob preferência reduzida. |
+| R08 — scroll suave | Chamadas `behavior:'smooth'` identificadas; comportamento sob `reduce` não medido | **NOT RUN** | A chamada estática não prova que foi executada no cenário nem como o navegador se comportou. |
+| R09 — navegação `.nav-hidden` | Transições de botões/quick-actions observadas, mas o alvo `.nav-hidden` não foi isolado | **INCONCLUSIVO** | Evidência parcial não sustenta conclusão sobre o efeito específico. |
+| R10 — carrossel real | Pulsos sintéticos de drag suprimidos; transform inline do carrossel real não medido | **INCONCLUSIVO** | A amostra sintética não demonstra o comportamento do carrossel real nem a preservação integral da operação. |
+| K01 — `mobile-panel-enter` | Keyframe e consumidor identificados; sem guarda específica; drawer/painel não teve evento isolado | **INCONCLUSIVO** | Lacuna estática relevante, mas execução sob `reduce` não foi demonstrada. |
+| K02 — `dashSlideDown` | Keyframe/consumidor prováveis; sem guarda específica | **INCONCLUSIVO** | Não há observação runtime suficiente do estado de expansão sob `reduce`. |
+| K03 — `quoteFetchSpin` | Regra `animation:none` sob `reduce` cobre `.fi.is-loading` | **INCONCLUSIVO** | Tratamento CSS explícito favorável, mas não há evidência runtime do estado real de carregamento nem da alternativa estática apresentada. |
+| K05 — `quoteRefreshPulse` | Keyframe e consumidor confirmados; sem guarda específica | **INCONCLUSIVO** | Não foi observado runtime no estado real; não converter lacuna estática em confirmação de execução. |
+| K06 — `fadeIn` | Keyframe/consumidor identificados; sem guarda específica | **INCONCLUSIVO** | Não há reprodução runtime do bloco de conciliação sob `reduce`. |
+| K08 — `v1616-value` | Regra CSS de supressão existe; coleta PERF agregada não individualiza este efeito | **INCONCLUSIVO** | Evidência estática de tratamento, mas falta prova runtime específica sob `reduce` e da preservação do valor final. |
+| K10 — `pinPop` | Definição condicionada a `no-preference` | **INCONCLUSIVO** | O padrão de implementação evita declarar o keyframe sob `reduce`; não há evidência runtime do overlay PIN e de sua apresentação estática. |
+| K11/K12 — pulsos de drag | Pulsos sintéticos ausentes sob `reduce`; operação real do drag não validada integralmente | **INCONCLUSIVO** | Supressão dos pulsos sintéticos é evidência favorável, mas a política também exige preservar operação, estado final e alternativa de teclado. |
+| Sparkline patrimônio / seletor segmentado | Media queries `reduce` removem as transições declaradas | **INCONCLUSIVO** | Conformidade estática aparente; a matriz runtime existente não documenta diretamente esses alvos e estados com evidência suficiente para resultado CONFORME. |
+| Indicador de navegação (`--nav-indicator-*`) | Regra genérica de `features.css:819` remove transição; há sobrescritas mais específicas em outros componentes | **INCONCLUSIVO** | A evidência de cascata deve ser atribuída ao seletor exato. Não generalizar para todos os controles de navegação. |
+| Demais transições CSS (66 declarações) | 39 confirmadas + 14 prováveis + 13 ainda sem classificação reconciliada; observações CDP parciais | **INCONCLUSIVO / NÃO CLASSIFICADO** | Não há base para atribuir resultado normativo individual às 66 declarações. A análise deve continuar por seletor, gatilho e estado. |
+
+### 16.2 Achados normativos confirmados nesta aplicação documental
+
+Com base exclusivamente nas evidências runtime já registradas, os seguintes itens passam a ser classificados como **ACHADO**:
+
+1. **R02 — barra de período:** transição de 0,3 s permanece sob `reduce`.
+2. **R03 — `diag-pulse`:** pulsação de 1,5 s continua ativa sob `reduce`.
+3. **R05 — skeletons:** pulsação de `v1616-pulse` continua ativa sob `reduce`, inclusive em pseudoelemento.
+4. **`sync-spin` — sincronização:** rotação de 0,8 s continua ativa sob `reduce`; é achado adicional e independente de R04.
+
+Esses achados devem aparecer no relatório A11Y como resultados de auditoria. **Não devem, por si só, falhar o job ou interromper a coleta.** Falhas de execução, integridade e geração dos artefatos permanecem categorias distintas.
+
+### 16.3 Evidências favoráveis, ainda sem CONFORME final
+
+Há regras CSS que aparentam atender à política — por exemplo, supressão de `quoteFetchSpin`, `v1616-value`, pulsos sintéticos de drag, transição da sparkline e seletor segmentado. Entretanto, a evidência disponível não comprova simultaneamente o cenário real, a preferência efetiva, o estado funcional e a alternativa estática. Por isso, permanecem **INCONCLUSIVO** nesta aplicação inicial, sem invalidar o tratamento estático observado.
+
+### 16.4 Limites e próximos itens de auditoria
+
+- R06 exige instância Chart.js real com dados e sessão QA autorizada; não foi executado.
+- R04, R07 e R10 exigem reprodução dos estados reais sob `reduce`.
+- R08 e R09 exigem isolamento direto da chamada de scroll suave e de `.nav-hidden`.
+- A classificação das 66 transições precisa ser completada individualmente; 13 continuam sem distribuição reconciliada.
+- Cada nova evidência deve registrar SHA integral do código servido, preferência efetiva, viewport, tema, aba, estado, ação, alvo e artefato.
+- Não há autorização para corrigir os efeitos na branch de auditoria. Recomendações de correção devem permanecer como achados destinados a branch própria.
+
+### 16.5 Veredito desta etapa
+
+**Aplicação inicial da política concluída sobre as evidências existentes, com escopo parcial.** Há quatro achados normativos sustentados por evidência runtime (R02, R03, R05 e `sync-spin`); os demais itens permanecem inconclusivos, não executados, bloqueados ou sem classificação individual. Não há declaração de conformidade global, e nenhuma alteração de produção foi realizada.
+
