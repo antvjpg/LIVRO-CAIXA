@@ -213,3 +213,13 @@ O auditor automatizado deve ser validado no runtime autenticado e no relatório 
 - A coleta semântica é executada nas nove abas principais em **1280 px**. A varredura axe/cobertura responsiva ocorre em 320, 768 e 1280 px, mas isso não significa que o auditor semântico AX/DOM rode nos três viewports.
 - Drawer aberto, modal aberto e viewports 320×640/768×1024 permanecem fora do escopo semântico automatizado atual. O JSON e o HTML registram explicitamente esse recorte; não inferir cobertura que não foi coletada.
 - Quando a árvore AX ultrapassa 5.000 nós, o auditor registra `sr-ax-tree-truncated` como `incomplete`, informa total e quantidade processada e não apresenta a coleta parcial como completa.
+
+
+## Bloqueio de preflight e teardown seguro (16/12/2026)
+
+- Os bloqueios anteriores ao signup no setup QA agora registram estado operacional explícito `blocked-preflight:auth-probe`, `blocked-preflight:firestore-quota` ou `blocked-preflight:credentials-missing`, além de falhar com prefixo `BLOCKED:`.
+- O projeto Playwright `setup` usa `retries: 0`: indisponibilidade de Auth/cota não repete sondagens e não consome tentativas adicionais.
+- O teardown reconhece exclusivamente esses estados pré-provisionamento, não tenta autenticar nem acessar Auth/Firestore para limpar uma conta que ainda não foi criada. Falhas posteriores ao início do signup continuam seguindo o fluxo normal de recuperação/limpeza; não são confundidas com preflight.
+- A classificação `BLOCKED` é preservada no relatório estrito; o workflow inclui o Markdown gerado no artifact, além dos diretórios de evidência A11Y/HTML.
+- Teste adicionado em `e2e/helpers/global-teardown.test.cjs` cobre os três motivos de preflight e garante que estados com propriedade criada não sejam ignorados.
+- **Validação pendente:** testes locais, sintaxe, conciliação OpenCode→GitHub e nova execução CI. A implementação está no GitLab; nenhum workflow foi iniciado nesta alteração.
