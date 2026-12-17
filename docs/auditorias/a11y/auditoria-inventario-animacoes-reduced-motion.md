@@ -1,6 +1,6 @@
 # Auditoria — Inventário de Animações, Transições e Reduced Motion
 
-> Documento **investigativo e documental**. Não modifica código, não aplica políticas de reduced motion, não executa commits/push e não dispara workflows. Contagens e afirmações abaixo derivam de inspeção estática do estado versionado; onde a execução não foi observada, o item está marcado como **inconclusivo**.
+> Documento **investigativo e documental**. A auditoria combina inventário estático e duas rodadas de observação em navegador via CDP (Apêndices A e B). Não aplica políticas de reduced motion nem modifica código de produção. Os SHAs e os limites de cada rodada são discriminados na identificação e nos apêndices; resultados de estados públicos/sintéticos não são extrapolados para a aplicação autenticada.
 
 ---
 
@@ -10,7 +10,9 @@
 - **Data:** 2026-12-17.
 - **Repositório:** `antvjpg/LIVRO-CAIXA`.
 - **Branch:** `feat/code-accessibility`.
-- **Commit-base e commit examinado:** `86254ba32fafde880739891f3740052c1b29a2f6`.
+- **Baseline do inventário estático:** `86254ba32fafde880739891f3740052c1b29a2f6` (contagens e referências estáticas originais).
+- **Rodadas runtime documentadas:** Apêndices A e B declaram ter examinado `1e1aea64`; evidências não devem ser atribuídas automaticamente ao HEAD atual.
+- **HEAD GitLab na revisão/conciliação documental:** `f6aed8d2856972c0168dae48a48828e9510f5ffc` (merge que contém a revisão do relatório; não é SHA de execução runtime).
 - **Responsável pela execução:** agente OpenCode (auditoria documental).
 - **Estado do working tree:** limpo no início e ao final da inspeção.
 - **Modelo documental reaproveitado:** `docs/padroes/MODELO-RELATORIO-AUDITORIA.md`; a numeração deste relatório segue a solicitação específica do usuário (14 seções), preservando os campos de identificação, distinção entre fato/hipótese/limitação e o vocabulário de verificação.
@@ -21,7 +23,7 @@
 2. Três passagens separadas: (a) definições em CSS de produção; (b) gatilhos em JS/HTML de produção; (c) testes, ferramentas, CI, documentação, dependências, backups/temp.
 3. Cruzamento manual de cada seletor/classe/variável CSS com seus consumidores em JS/HTML.
 4. Contagens revalidadas com buscas diretas no commit examinado (ver §3).
-5. Nenhuma animação foi executada em navegador; nenhum teste A11Y/E2E foi disparado como parte desta auditoria.
+5. A fase estática não executou animações em navegador. As observações runtime foram realizadas separadamente e estão registradas nos Apêndices A e B, com escopo, SHA declarado e limitações próprios. Nenhum workflow A11Y/E2E do repositório foi disparado como parte da auditoria documental.
 
 **Regras de classificação adotadas:**
 
@@ -48,13 +50,13 @@
 | Backup/temp | `backup-card-engine-legacy-*`, `*.backup-*`, `tmp-c13/**`, `.tmp-c13/**`, `.livro-caixa-main-check.js` | 79 ocorrências de reduced motion em `tmp-c13` | **Fora da contagem de produção**; explicado em §9 |
 | `node_modules/**` | — | não varrido integralmente | Bibliotecas inferidas por `package.json`, lockfile e CDN |
 
-**Fora do escopo de execução:** medição em navegador, CDP, Playwright, GitHub Actions, alteração de CSS/HTML/JS, aplicação de regras de reduced motion, exclusão/renomeação de animações.
+**Fora do escopo da fase estática:** medição em navegador, CDP e Playwright. As duas rodadas exploratórias via CDP estão documentadas nos Apêndices A e B; não equivalem a execução autenticada completa nem a workflow oficial. Permaneceram fora do escopo: GitHub Actions, alteração de CSS/HTML/JS, aplicação de regras de reduced motion e exclusão/renomeação de animações.
 
 ---
 
 ## 3. Resumo quantitativo
 
-Contagens revalidadas diretamente no commit `86254ba3`:
+Contagens **estáticas** revalidadas diretamente no baseline `86254ba3`; não são contagens de animações runtime:
 
 | Métrica | Contagem observada | Detalhe verificável |
 |---|---:|---|
@@ -435,7 +437,7 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 
 ## 12. Limitações da auditoria
 
-1. **Nenhuma execução em navegador:** a eficácia real das media queries, especialmente onde há conflito de especificidade ou `style=` inline, não foi medida. Itens marcados como **inconclusivos** não devem ser tratados como aprovados nem reprovados.
+1. **Escopo runtime parcial:** houve observação exploratória via CDP nos Apêndices A e B, mas não uma execução autenticada completa. Alguns conflitos de especificidade e estilos inline foram medidos; os fluxos não executados ou não isolados permanecem inconclusivos. Não extrapolar a amostra pública/sintética para toda a aplicação.
 2. **Movimento por biblioteca:** apenas a configuração explícita de Chart.js foi inspecionada; o comportamento interno de default animation não foi executado.
 3. **`node_modules/**`:** não foi varrido integralmente; a conclusão sobre ausência de outras bibliotecas de animação baseia-se em `package.json`, `package-lock.json`, CDN e chamadas no código.
 4. **Transformações estáticas:** 167 linhas com `transform:` foram encontradas; nem todas são efeitos temporais. O inventário separou centralização/reset de transformações animadas, mas a classificação de cada uma não foi reexecutada em runtime.
@@ -473,7 +475,7 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 - Existem lacunas documentalmente identificáveis: spinners e skeletons sem guarda, seletor `button` com baixa especificidade na media query, barra de período colapsada, `diag-pulse` inline, scroll suave, toast/confirmação inline e Chart.js sem configuração de preferência.
 - Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
 - A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário estático parcial e útil como linha de base**, com 11 itens de runtime em §13, 13 declarações `transition:` ainda sem classificação reconciliada e limites de escopo registrados em §12.
-- Nenhum arquivo de código foi alterado; nenhum commit, push ou workflow foi executado. O único artefato criado é este relatório.
+- Durante as coletas documentadas, nenhum arquivo de código de produção foi alterado e nenhum workflow oficial foi disparado. A presente revisão altera somente este relatório documental; o commit desta conciliação é registrado no histórico Git.
 
 ---
 
@@ -526,7 +528,7 @@ Conclusão: a regra `features.css:7928-7933` não suprime efetivamente o `style=
 |---|---|---|
 | R02 | **Parcialmente confirmado** | Com `.is-collapsed`, `transition-duration: 0.3s` permanece; ao expandir, apenas `transform` da seta transiciona |
 | R03 | **Confirmado** | `diag-pulse` ativo sob `reduce` em 320 px e 800 px |
-| R04 | **Confirmado** | `sync-spin` ativo sob `reduce` |
+| R04 | **Não confirmado por esta evidência** | `sync-spin` ativo sob `reduce` é um achado adicional, mas não é o spinner de cotação `.is-spinning` definido em R04 |
 | R05 | **Confirmado** | `v1616-pulse` ativo sob `reduce`, inclusive em `::after` |
 | R11 | **Permanece pendente** | Hook de Chart.js não capturou instâncias; `document.getAnimations()` não cobre desenho em canvas |
 
@@ -559,9 +561,9 @@ Conclusão: a regra `features.css:7928-7933` não suprime efetivamente o `style=
 | Combinação | Animações ativas observadas | `diag-pulse` | `sync-spin` | `value-refresh` | Barra de período |
 |---|---:|---|---|---|---|
 | 320/768/1280 × claro/escuro × `no-preference` | 4 (`v1616-value`) | `1.5s` | `0.8s` | `0.26s` | `0.3s, 0.3s, 0s` |
-| 320/768/1280 × claro/escuro × `reduce` | 0 | `1.5s` | `0.8s` | `none` | `0.3s, 0.3s, 0s` |
+| 320/768/1280 × claro/escuro × `reduce` | **Contagem inválida/não reconciliada** | `1.5s` | `0.8s` | `none` | `0.3s, 0.3s, 0s` |
 
-**Interpretação:** `v1616-value` é suprimida em todas as combinações; `diag-pulse`, `sync-spin` e a transição da barra permanecem. O estado publicado/não autenticado da página limitou as animações ativas; os números não são a contagem total da aplicação autenticada.
+**Interpretação:** `v1616-value` é suprimida nas combinações observadas; `diag-pulse`, `sync-spin` e a transição da barra permanecem. A coluna de contagem `0` para `reduce` foi inconsistente com as durações não nulas registradas na mesma linha e fica **invalidada**, não podendo ser usada como contagem de zero animações. O estado publicado/não autenticado limitou a observação; os números não representam a aplicação autenticada.
 
 ## B.3 Fluxos reais por Input CDP
 
@@ -630,9 +632,9 @@ Não foi encontrada nenhuma animação fora daquelas já catalogadas no inventá
 | R06 | **BLOCKED / NOT RUN** | Chart.js exige sessão autenticada com dados |
 | R07 | **NOT RUN** | Toast/confirmação inline não foram reproduzidos sob `reduce` nesta rodada |
 | R08 | **NOT RUN** | Scroll suave não foi medido diretamente sob `reduce` |
-| R09 | **Confirmado** | `0.22s/0.16s` permanece no computed style e eventos de transição foram capturados |
+| R09 | **Parcial / alvo não isolado** | Transições de botões da navegação foram observadas, mas não foi isolado o estado `.nav-hidden`; não confirma integralmente a pendência R09 |
 | R10 | **Parcial** | Pulsos de arraste sintético suprimidos; transform inline do carrossel real não foi medido sob `reduce` |
-| R11 | **Confirmado** | PERF recoletado: `reduce=true`, 56→32, `suppressedCount=0` |
+| R11 | **Confirmado, somente para a coleta PERF** | PERF recoletado: `reduce=true`, 56→32, `suppressedCount=0`; isso não valida Chart.js (R06) nem prova supressão de movimento |
 
 ## B.9 Limitações do Apêndice B
 
@@ -640,3 +642,55 @@ Não foi encontrada nenhuma animação fora daquelas já catalogadas no inventá
 - `transitionrun`/`transitionstart` em massa foram gerados por mudanças de tema/hover; a janela de captura foi curta e pode ter perdido eventos de drawer.
 - Chart.js e animações de canvas dependem de dados autenticados; não foram executadas para evitar escrita remota.
 - Nenhuma decisão de remoção, simplificação ou manutenção foi tomada. Os status acima descrevem evidência, não aprovação de política A11Y.
+
+
+---
+
+## 15. Conciliação editorial das evidências runtime (revisão 17/12/2026)
+
+Esta seção é a referência consolidada para interpretar os Apêndices A e B. Ela **não substitui os dados brutos** nem converte estados não executados em aprovação. Onde os apêndices usam um ID incorreto ou uma conclusão mais ampla que a evidência, prevalece a classificação desta seção.
+
+### 15.1 Matriz canônica R01–R11
+
+| ID | Alvo original | Status consolidado | Evidência válida / limite |
+|---|---|---|---|
+| R01 | `tab-content-enter` | **Referência CSS confirmada; animação não observada** | CSSOM contém a declaração, mas não foi observado objeto de animação com esse nome. Não afirmar que a animação efetivamente executa. |
+| R02 | Barra de período colapsada | **Confirmado** | CDP CSS domain mostra duração `0.3s` persistente sob `reduce`; regra de maior especificidade vence. |
+| R03 | `diag-pulse` inline | **Confirmado** | Computed style e `getAnimations()` mostram `diag-pulse` ativa sob `reduce` em 320 e 800 px. |
+| R04 | Spinner de cotação `.is-spinning` / `quoteRefreshPulse` | **Não confirmado** | A evidência de `sync-spin` não é evidência do spinner de cotação. Reproduzir o estado real `.is-spinning` sob `reduce`. |
+| R05 | Skeletons `v1616-pulse` | **Confirmado** | Animação em `::after` observada sob `reduce` no apêndice A. O apêndice B não invalida esse achado; a matriz de contagem B é inválida/inconsistente. |
+| R06 | Chart.js sob `reduce` | **BLOCKED / NOT RUN** | Nenhuma instância Chart foi criada no estado público; validação exige sessão QA autenticada com dados e autorização para essa execução. |
+| R07 | Toast/confirmação inline | **NOT RUN** | Não foi reproduzido e medido sob `reduce`. |
+| R08 | Scroll suave | **NOT RUN** | O evento de roda foi disparado, mas a chamada `behavior:'smooth'` não foi medida diretamente sob `reduce`. |
+| R09 | Navegação auto-oculta `.nav-hidden` | **Parcial / alvo não isolado** | Foram observadas transições em botões/quick-actions da navegação; isso não prova o comportamento específico de `.nav-hidden`. |
+| R10 | Carrossel de cartões | **Parcial** | Pulsos sintéticos de drag foram suprimidos; transform inline do carrossel real não foi medido sob `reduce`. |
+| R11 | Eficácia da coleta PERF | **Confirmado, somente para a coleta** | Recoleta registrou 56→32 e `suppressedCount:0`. Isso demonstra redução na quantidade coletada, não supressão contratual nem conformidade. |
+
+**Achado adicional fora da matriz R01–R11:** `sync-spin` permaneceu ativo sob `reduce` na amostra runtime. Esse resultado deve ser acompanhado como achado independente, sem reclassificar R04.
+
+### 15.2 Reconciliação das contagens
+
+1. As contagens da §3 (13 keyframes, 18 linhas com `animation:`, 66 declarações `transition:`, 8 blocos media query e 9 chamadas RAF) são **estáticas**, referentes ao baseline `86254ba3`; não devem ser misturadas com números de animações ativas em navegador.
+2. A classificação das 66 declarações `transition:` permanece incompleta: 39 confirmadas + 14 prováveis + 13 sem classificação reconciliada = 66. Não declarar a distribuição como concluída.
+3. No Apêndice A, os valores 11/3 são amostras de objetos ativos nos estados específicos e janela de observação descritos; não representam a aplicação autenticada inteira.
+4. No Apêndice B, a linha da matriz que informa zero animações sob `reduce` contradiz as durações de 1,5 s (`diag-pulse`) e 0,8 s (`sync-spin`) registradas na própria linha. A contagem zero está **invalidada**. Preservam-se apenas as observações individuais que têm evidência independente; não se publica uma contagem total substituta sem reprocessar os dados brutos.
+5. Os valores PERF 56→32 e `suppressedCount:0` pertencem ao adaptador/artefato PERF e não são diretamente comparáveis com `document.getAnimations()`, eventos CDP ou animações desenhadas em canvas.
+
+### 15.3 Correções de interpretação aplicadas
+
+- R04 deixa de ser considerado confirmado por evidência de `sync-spin`.
+- R09 deixa de ser considerado confirmado até que `.nav-hidden` seja isolado.
+- R11 fica restrito ao resultado da coleta PERF; Chart.js permanece em R06.
+- R01 descreve a declaração CSSOM confirmada, mas não uma animação efetivamente observada.
+- A matriz de contagem do Apêndice B não pode sustentar a afirmação “zero animações sob reduce”.
+- Nenhuma das observações acima define a política final de Reduced Motion nem declara conformidade WCAG.
+
+### 15.4 Pendências remanescentes para fechar o inventário runtime
+
+- Executar em sessão QA autenticada e autorizada: Chart.js (R06), spinner de cotação (R04), toast/modal (R07) e carrossel real (R10).
+- Isolar diretamente `.nav-hidden` (R09) e a chamada de scroll suave (R08).
+- Reprocessar a matriz do Apêndice B a partir dos dados brutos ou remover a contagem agregada inconsistente.
+- Reconciliar individualmente as 13 declarações `transition:` ainda sem classificação na §6.
+- Confirmar o SHA exato do código servido em cada sessão CDP antes de atribuir os resultados ao HEAD atual.
+
+**Veredito documental após conciliação:** inventário estático útil, com classificação parcial; evidência runtime exploratória e parcial; R03 e R05 confirmados como movimento persistente sob `reduce`; R02 confirmado como transição não suprimida; demais alvos permanecem nos estados específicos da matriz acima. A política Reduced Motion continua pendente de decisão humana.
