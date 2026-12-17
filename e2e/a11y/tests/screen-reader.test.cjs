@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyAxTree, reconcileAccessibleNames, applyNameReconciliation, LIMITS } = require('../screen-reader/audit.cjs');
+const { classifyAxTree, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, LIMITS } = require('../screen-reader/audit.cjs');
 
 test('classifies unnamed interactive AX nodes as violations', () => {
   const result = classifyAxTree([
@@ -64,6 +64,21 @@ test('confirms an unnamed control only when the same DOM node is correlated in A
   );
   assert.equal(result.confirmed.length, 1);
   assert.equal(result.confirmed[0].reconciliation, 'ax_same_node_without_name');
+});
+
+test('returns correlated AX node identity and deduplicates its duplicate finding', () => {
+  const reconciled = reconcileAccessibleNames(
+    [{ ruleId: 'sr-dom-accessible-name', tag: 'button', id: 'save', result: 'violation' }],
+    [{ nodeId: 'ax-7', backendDOMNodeId: 47, role: { value: 'button' }, name: { value: '' } }],
+    { '47': { tag: 'button', id: 'save' } },
+  );
+  assert.deepEqual(reconciled.matchedAxNodeIds, ['ax-7']);
+  assert.equal(reconciled.confirmed[0].axNodeId, 'ax-7');
+  const unique = removeReconciledAxNameFindings([
+    { id: 'sr-accessible-name', nodeId: 'ax-7', result: 'violation' },
+    { id: 'sr-accessible-name', nodeId: 'ax-8', result: 'violation' },
+  ], reconciled.matchedAxNodeIds);
+  assert.deepEqual(unique, [{ id: 'sr-accessible-name', nodeId: 'ax-8', result: 'violation' }]);
 });
 
 test('keeps an uncorrelated DOM suspicion inconclusive', () => {

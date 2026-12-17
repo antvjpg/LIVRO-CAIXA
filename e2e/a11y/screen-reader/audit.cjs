@@ -130,7 +130,7 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
     if (!identity || !identity.id) continue;
     const key = `${identity.tag}#${identity.id}`;
     const axName = String(node.name && node.name.value || '').trim();
-    if (!axByElement.has(key) || axName) axByElement.set(key, { axName, role: node.role && node.role.value || null });
+    if (!axByElement.has(key) || axName) axByElement.set(key, { axName, role: node.role && node.role.value || null, nodeId: node.nodeId || null });
   }
   const confirmed = [];
   const resolved = [];
@@ -139,14 +139,14 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
     const key = `${finding.tag}#${finding.id}`;
     const ax = finding.id ? axByElement.get(key) : null;
     if (ax && ax.axName) {
-      resolved.push({ ...finding, result: 'pass', reconciliation: 'ax_name_confirmed', axRole: ax.role });
+      resolved.push({ ...finding, result: 'pass', reconciliation: 'ax_name_confirmed', axRole: ax.role, axNodeId: ax.nodeId });
     } else if (ax) {
-      confirmed.push({ ...finding, result: 'violation', reconciliation: 'ax_same_node_without_name', axRole: ax.role });
+      confirmed.push({ ...finding, result: 'violation', reconciliation: 'ax_same_node_without_name', axRole: ax.role, axNodeId: ax.nodeId });
     } else {
       unresolved.push({ ...finding, result: 'incomplete', reconciliation: 'ax_node_not_correlated' });
     }
   }
-  return { confirmed, resolved, unresolved };
+  return { confirmed, resolved, unresolved, matchedAxNodeIds: [...new Set([...confirmed, ...resolved].map((item) => item.axNodeId).filter(Boolean))] };
 }
 
 async function collectDomNodeMap(session) {
@@ -169,6 +169,12 @@ async function collectDomNodeMap(session) {
     }
   }
   return map;
+}
+
+function removeReconciledAxNameFindings(axFindings = [], matchedAxNodeIds = []) {
+  const matched = new Set(Array.isArray(matchedAxNodeIds) ? matchedAxNodeIds : []);
+  return (Array.isArray(axFindings) ? axFindings : []).filter((finding) =>
+    !(finding && finding.id === 'sr-accessible-name' && matched.has(finding.nodeId)));
 }
 
 async function collectScreenReaderAudit(page) {
@@ -196,6 +202,7 @@ async function collectScreenReaderAudit(page) {
       domNodeMap,
     );
     dom.findings = applyNameReconciliation(dom.findings, reconciliation);
+    ax.findings = removeReconciledAxNameFindings(ax.findings, reconciliation.matchedAxNodeIds);
     dom.reconciliation = {
       confirmedViolations: reconciliation.confirmed.length,
       resolvedByAx: reconciliation.resolved.length,
@@ -226,10 +233,12 @@ async function collectScreenReaderAudit(page) {
     dom,
     totals: {
       violations: ax.findings.length + dom.findings.filter((x) => x.result === 'violation').length,
-      passes: ax.passes.length + dom.passes.length + (dom.reconciliation?.resolvedByAx || 0),
+      passes: ax.status === 'OBSERVED'
+        ? ax.passes.length + dom.passes.filter((item) => item.id !== 'sr-dom-accessible-name').length
+        : ax.passes.length + dom.passes.length,
       incomplete: ax.incomplete.length + dom.incomplete.length + (dom.reconciliation?.unresolved || 0),
     },
   };
 }
 
-module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, collectScreenReaderAudit };
+module.exports = { LIMITS, classifyAxTree, inspectDomSemantics, reconcileAccessibleNames, applyNameReconciliation, removeReconciledAxNameFindings, collectScreenReaderAudit };
