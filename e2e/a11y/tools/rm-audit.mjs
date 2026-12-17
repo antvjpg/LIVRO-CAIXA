@@ -152,6 +152,30 @@ try {
     return (o && !o.classList.contains('hidden') && !!document.getElementById('authSubmit')) || !!u;
   })()`);
 
+  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await sleep(250);
+  const diag = await evaluate(`(() => {
+    const span = document.querySelector('#authDiagnosticToggle > span');
+    const btn = document.getElementById('authDiagnosticToggle');
+    const cs = span ? getComputedStyle(span) : null;
+    const ca = btn ? getComputedStyle(btn, '::after') : null;
+    const running = document.getAnimations({ subtree: true })
+      .filter(a => a.animationName === 'diag-pulse')
+      .map(a => ({ state: a.playState, target: a.effect && a.effect.target && a.effect.target.id ? a.effect.target.id : null, pseudo: (a.effect && a.effect.pseudoElement) || null }));
+    return {
+      pref: { reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, noPreference: matchMedia('(prefers-reduced-motion: no-preference)').matches },
+      span: cs ? { animationName: cs.animationName, animationDuration: cs.animationDuration } : null,
+      after: ca ? { animationName: ca.animationName, animationDuration: ca.animationDuration } : null,
+      running,
+    };
+  })()`);
+  report.items.diagPulse = {
+    status: diag.running.length || diag.span?.animationName === 'diag-pulse' ? 'ACHADO' : 'INCONCLUSIVO',
+    ...diag,
+  };
+  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await sleep(150);
+
   const authState = () => evaluate(`(() => { const o=document.getElementById('authOverlay'); const e=document.getElementById('authError'); const t=document.getElementById('authTitle'); return {visible:!!o&&!o.classList.contains('hidden'),title:(t?.textContent||'').trim(),error:(e?.textContent||'').trim()}; })()`);
   const submitAuth = async () => {
     await evaluate(`(() => {
@@ -265,9 +289,13 @@ try {
     try {
       const s = await page.evaluate(() => {
         const el = document.querySelector('.sync-spinner');
-        if (!el) return null;
+        const loading = document.body.classList.contains('is-data-loading');
+        const pulses = document.getAnimations({ subtree: true })
+          .filter(a => a.animationName === 'v1616-pulse')
+          .map(a => ({ target: a.effect && a.effect.target && a.effect.target.id ? a.effect.target.id : null, pseudo: (a.effect && a.effect.pseudoElement) || null, state: a.playState }));
+        if (!el) return pulses.length || loading ? { an: null, ad: null, display: null, running: [], loading, pulses } : null;
         const c = getComputedStyle(el);
-        return { an: c.animationName, ad: c.animationDuration, display: c.display, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'sync-spin').map(a => a.playState) };
+        return { an: c.animationName, ad: c.animationDuration, display: c.display, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'sync-spin').map(a => a.playState), loading, pulses };
       });
       if (s) spinnerSamples.push(s);
     } catch {}
@@ -279,8 +307,18 @@ try {
   const prefAfterReload = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
   if (!prefAfterReload.reduce || prefAfterReload.noPreference) throw new Error(`preferência reduce não permaneceu após recarga: ${JSON.stringify(prefAfterReload)}`);
   await evaluate(HOOK);
+  const valueRefresh = await evaluate(`(() => {
+    const els = [...document.querySelectorAll('.value-refresh')];
+    const el = els[0];
+    if (!el) return null;
+    const c = getComputedStyle(el);
+    return { count: els.length, animationName: c.animationName, animationDuration: c.animationDuration, transitionProperty: c.transitionProperty, transitionDuration: c.transitionDuration, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'v1616-value').map(a => a.playState) };
+  })()`);
+  report.items.valueRefresh = { status: valueRefresh ? (valueRefresh.animationName === 'none' ? 'CONFORME' : 'ACHADO') : 'NOT OBSERVED', ...valueRefresh };
   const runningSpinner = spinnerSamples.filter(s => s.running.length);
   report.items.syncSpinner = { status: runningSpinner.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, animation: runningSpinner[0] || null };
+  const runningSkeletons = spinnerSamples.filter(s => s.pulses && s.pulses.length);
+  report.items.skeletons = { status: runningSkeletons.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSkeletons.length, first: runningSkeletons[0] || null };
 
   await closePanels();
   await switchTab('caixa');
@@ -290,6 +328,28 @@ try {
   const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
   const periodProps = [...new Set([...periodExpand.events, ...periodCollapse.events].map(e => `${e.p}:${e.elapsed}`))];
   report.items.periodBar = { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps };
+
+  await resetEvents();
+  const toastTriggered = await evaluate("(() => { if (typeof window.showToast !== 'function') return false; window.showToast('Auditoria Reduced Motion', 'info', 600); return true; })()");
+  const toastSamples = [];
+  for (let t = 0; t < 350; t += 25) {
+    toastSamples.push(await evaluate(`(() => { const e=document.querySelector('#toast-container > div'); if(!e) return null; const c=getComputedStyle(e); return { opacity:c.opacity, transform:c.transform, transitionProperty:c.transitionProperty, transitionDuration:c.transitionDuration }; })()`));
+    await sleep(25);
+  }
+  const toastEvents = await recentEvents();
+  const toastTransforms = [...new Set(toastSamples.filter(Boolean).map(s => s.transform))];
+  const toastOpacities = [...new Set(toastSamples.filter(Boolean).map(s => s.opacity))];
+  const toastExecuted = toastTransforms.length > 1 || toastOpacities.length > 1 || toastEvents.some(e => (e.p === 'transform' || e.p === 'opacity') && e.elapsed > 0);
+  report.items.toast = { status: toastExecuted ? 'ACHADO' : 'INCONCLUSIVO', triggered: toastTriggered, events: toastEvents.filter(e => e.p === 'transform' || e.p === 'opacity').slice(0, 20), distinctTransforms: toastTransforms.slice(0, 10), distinctOpacities: toastOpacities.slice(0, 10), style: toastSamples.find(Boolean) || null };
+  await sleep(1200);
+
+  await closePanels();
+  await switchTab('dash');
+  await resetEvents();
+  const dashExpanded = await evaluate("(() => { const b=document.querySelector('#viewDash .dash-expand-btn'); if(!b) return false; b.click(); return true; })()");
+  await sleep(400);
+  const dashEvents = await recentEvents();
+  report.items.dashSlideDown = { status: dashEvents.some(e => e.p === 'dashSlideDown' && e.elapsed === 0.2) ? 'ACHADO' : 'INCONCLUSIVO', triggered: dashExpanded, events: dashEvents.filter(e => e.p === 'dashSlideDown').slice(0, 20) };
 
   await switchTab('cards');
   const hero = await evaluate("(() => { const e=document.querySelector('.card-hero-viewport'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; })()");

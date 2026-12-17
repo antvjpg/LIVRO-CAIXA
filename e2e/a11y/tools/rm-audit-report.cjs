@@ -25,6 +25,11 @@ const TARGETS = {
   carousel: ['Carrossel', 'carrossel'],
   modalOverlay: ['#modalOverlay'],
   quickActionColor: ['.toolbar .quick-action'],
+  diagPulse: ['diag-pulse'],
+  skeletons: ['skeleton'],
+  toast: ['toast'],
+  dashSlideDown: ['dashSlideDown'],
+  valueRefresh: ['.value-refresh'],
 };
 
 function latestStatuses(patterns) {

@@ -303,3 +303,17 @@ Uma nova conta QA efêmera foi autenticada e excluída ao final; a limpeza remov
 | `.toolbar .quick-action` — focus | `background-color` e `border-*-color` interpolados, `0.16s`; `transform: none` | Mesmo comportamento, `0.16s`; `transform: none` | **CONFORME** pela exceção de D.10 |
 
 Não houve novo **ACHADO** nesta remedição. As transições de opacidade/cor permanecem restritas aos efeitos aprovados em D.10, sem deslocamento ou escala observados.
+
+## D.12 Expansão do RM Audit para itens do inventário
+
+A sonda `e2e/a11y/tools/rm-audit.mjs` foi expandida para cobrir itens do inventário que ainda estavam sem runtime. A execução autenticada usou conta QA efêmera, com cleanup ao final.
+
+| Item | Evidência runtime sob `reduce` | Classificação |
+|---|---|---|
+| `diag-pulse` | Na tela de autenticação: `animation-name: diag-pulse`, `1.5s`, objeto `running` em `getAnimations()`; o `::after` do botão tem `none` | **ACHADO** |
+| Skeletons `v1616-pulse` | Durante recarga autenticada: 23 amostras com `v1616-pulse` em execução, inclusive em `::after` de `#categorySummary` e `#ledgerBody` | **ACHADO** |
+| Toast | `transform` e `opacity` de `0.2s`; `translateX(84px) → 0` e `opacity 0.59 → 1` observados | **ACHADO** |
+| `dashSlideDown` | `animationstart`/`animationend` de `0.2s` em `#dashCommitmentsContent` | **ACHADO** |
+| `.value-refresh` | 16 elementos; `animation-name: none`, `transition: none`, nenhum objeto `v1616-value` em execução | **CONFORME** |
+
+O confronto entre o JSON gerado e este relatório retornou `exit=0` para todos os itens medidos. Nenhum arquivo de produção foi alterado.
