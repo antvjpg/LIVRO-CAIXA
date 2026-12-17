@@ -55,6 +55,7 @@ module.exports = defineConfig({
        requisição de login (e-mail+senha), que não pode ir para artefatos. */
     {
       name: 'setup',
+      retries: 0,
       testMatch: /livro-caixa\/auth\/qa\.setup\.js$/,
       use: { trace: 'off', screenshot: 'off', video: 'off' },
     },

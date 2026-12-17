@@ -223,7 +223,7 @@ jobs:
             echo "- REF: ${CURRENT_REF}"
             echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
             echo ""
-            echo "Publicado: conteúdo presente em e2e/.artifacts/a11y/authenticated/** e e2e/.artifacts/html/**."
+            echo "Publicado: arquivos encontrados em e2e/.artifacts/a11y/authenticated/**, e2e/.artifacts/html/** e e2e/reports/CODE-relatorio-*.md."
             echo "Retenção: 30 dias."
             echo "A lista efetiva depende dos arquivos gerados e encontrados pelo upload."
           } >> "$GITHUB_STEP_SUMMARY"

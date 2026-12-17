@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { teardownArtifacts } = require('./global-teardown.cjs');
+const { teardownArtifacts, isPreflightBlocked } = require('./global-teardown.cjs');
 
 test('C12 teardown aplica retenção sem remover estado operacional', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'code-teardown-'));
@@ -29,4 +29,14 @@ test('C12 teardown aplica retenção sem remover estado operacional', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test('setup bloqueado antes do signup não inicia cleanup remoto', () => {
+  assert.equal(isPreflightBlocked({ state: 'blocked-preflight:auth-probe', createdByCode: false }), true);
+  assert.equal(isPreflightBlocked({ state: 'blocked-preflight:firestore-quota', createdByCode: false }), true);
+  assert.equal(isPreflightBlocked({ state: 'blocked-preflight:credentials-missing', createdByCode: false }), true);
+  assert.equal(isPreflightBlocked({ state: 'blocked-preflight:auth-probe', createdByCode: true }), false);
+  assert.equal(isPreflightBlocked({ state: 'blocked (signup falhou)', createdByCode: false }), false);
+  assert.equal(isPreflightBlocked(null), false);
 });

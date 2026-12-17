@@ -20,6 +20,14 @@ const { watchPage } = require('../../helpers/console-watch');
 const { config, guardReasonText } = require('../../helpers/env');
 const identity = require('../../helpers/identity');
 const { secureSessionFile } = require('../../helpers/session-state.cjs');
+function markPreflightBlocked(reason) {
+  try {
+    identity.patch({ createdByCode: false, state: `blocked-preflight:${reason}` });
+  } catch {
+    /* metadado de diagnóstico não pode ocultar o bloqueio primário */
+  }
+}
+
 function writeEmptyState() {
   fs.mkdirSync(path.dirname(config.statePath), { recursive: true });
   fs.writeFileSync(config.statePath, JSON.stringify({ cookies: [], origins: [] }));
@@ -33,6 +41,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
      cascata de 40+ testes BLOCKED. */
   const authProbe = await rest.probeAuthProvider();
   if (!authProbe.ok) {
+    markPreflightBlocked('auth-probe');
     writeEmptyState();
     await testInfo.attach('auth-probe.txt', {
       body: `Probe do Auth falhou: ${authProbe.message}\n\nAção: verificar Firebase Console → Authentication → Sign-in method → E-mail/senha.`,
@@ -46,6 +55,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
      relatório e é reprovado pelo passo --strict do CI. */
   const quotaStatus = await rest.probeQuota();
   if (quotaStatus === 429) {
+    markPreflightBlocked('firestore-quota');
     writeEmptyState();
     throw new Error(
       'BLOCKED: cota do Firestore esgotada (HTTP 429 RESOURCE_EXHAUSTED no projeto) — ' +
@@ -55,6 +65,7 @@ test('provisiona sessão QA (login/criação autônoma)', async ({ page, context
 
   const creds = qa.credentials();
   if (!creds) {
+    markPreflightBlocked('credentials-missing');
     writeEmptyState();
     throw new Error(`BLOCKED: credenciais QA indisponíveis — ${guardReasonText() || 'defina CODE_TEST_EMAIL/CODE_TEST_PASSWORD (e2e/.env.example)'}`);
   }
