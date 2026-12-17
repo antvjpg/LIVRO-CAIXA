@@ -474,3 +474,169 @@ Uma animação pode pertencer a várias categorias; por exemplo `sync-spin` é f
 - Há um caso de referência sem definição (`tab-content-enter`) e um caso de duplicidade (`diag-pulse`).
 - A auditoria **não declara conformidade A11Y**, não aprova nem reprova animações e não define política de remoção. O veredito é: **inventário documental completo, com itens inconclusivos listados em §13 que dependem de inspeção em runtime**.
 - Nenhum arquivo de código foi alterado; nenhum commit, push ou workflow foi executado. O único artefato criado é este relatório.
+
+---
+
+# Apêndice A — Validação runtime via CDP
+
+**Data:** 2026-12-17. **Commit examinado:** `1e1aea64`. **Finalidade:** reforçar as evidências do inventário e procurar animações não catalogadas, sem alterar o repositório.
+
+## A.1 Metodologia
+
+- Chromium headless (`--headless=new --no-sandbox --remote-debugging-port=9222`) servido por `python3 -m http.server 8000`.
+- `Page.addScriptToEvaluateOnNewDocument` injetou hooks somente na página: `animationstart/end/cancel`, `transitionrun/start/end/cancel`, `Element.prototype.animate`, `CSSStyleSheet.insertRule`/`replaceSync` e um interceptador de `Chart` para `chart.update()`.
+- `Emulation.setEmulatedMedia` alternou `prefers-reduced-motion` entre `no-preference` e `reduce`.
+- Para cada estado, `document.getAnimations({subtree:true})` e `getComputedStyle` foram capturados após 500 ms. O campo `effect.pseudoElement` foi preservado.
+- Estados reproduzidos: inicial, drawer aberto, modal de novo lançamento, toggle do período, troca para aba Investimentos, arraste sintético (`drag-placeholder` + `.is-holding .drag-handle`) e `chart.update()`.
+
+## A.2 Matriz de estados observada
+
+| Estado | `no-preference` — animações ativas | `reduce` — animações ativas | Eventos relevantes (`no-preference`) | Eventos relevantes (`reduce`) |
+|---|---|---|---|---|
+| Inicial | 11: `sync-spin`, 6× `v1616-pulse`, 4× `v1616-value` | 3: `sync-spin`, `v1616-pulse` | `animationstart` de `sync-spin`, `diag-pulse` e `v1616-pulse` (`pseudoElement=::after`) | `sync-spin` e `v1616-pulse` continuam ativos; `diag-pulse` continua ativo em medição pontual (A.4) |
+| Drawer aberto | 11 | 3 | Nenhum evento capturado na janela de 500 ms | Nenhum evento capturado; **inconclusivo** |
+| Modal `panelNovo` | 11 | 3 | `transitionrun/start/end` de `opacity` | `transitionrun/start/end` de `opacity` — **não suprimida** |
+| Toggle do período | 11 | 3 | `grid-template-rows`, `opacity`, `transform` | Apenas `transform`; ao expandir, corpo da barra não transiciona. Com `.is-collapsed` persistente, `transition-duration: 0.3s` permanece (R02) |
+| Aba Investimentos | 3 (`sync-spin`, `v1616-pulse`) | 3 | `animationcancel` de `v1616-value` | Sem `v1616-value`; coerente com supressão |
+| Arraste sintético | 7: anteriores + `dragHandleHold` + `dragPlaceholderPulse` | 5 | `animationstart` de ambos os pulsos de arraste | Ambos ausentes — **supressão confirmada** |
+| `chart.update()` | 7 | 5 | Nenhum evento; `chartInstances=0` | Nenhum evento; **inconclusivo** para Chart.js |
+
+## A.3 Evidências de instrumentação
+
+- `Element.prototype.animate`: **0 chamadas** capturadas.
+- `CSSStyleSheet.insertRule`/`replaceSync`: **0 chamadas** capturadas.
+- `animationstart` de `v1616-pulse` com `pseudoElement: "::after"` em `#categorySummary`, `#ledgerBody`, `.balance-card.total`, `.balance-card.bank-summary-card`, `.balance-card.pocket-summary-card` e `.balance-card.invest-summary-card` — confirma que os skeletons do inventário atuam em pseudoelementos.
+- `diag-pulse` emitiu evento de cancelamento durante troca de mídia, mas a verificação pontual (A.4) mostra que permanece ativo após a estabilização.
+- Nenhuma animação fora do inventário foi descoberta pelos hooks; `tab-changing` continuou sem regra CSS ou evento de animação observado.
+
+## A.4 Confirmação pontual de `diag-pulse`
+
+Medição com `prefers-reduced-motion: reduce`, em duas larguras:
+
+| Largura | `matchMedia('(max-width:600px)')` | `animationName` | `animationDuration` | `getAnimations()` com `diag-pulse` |
+|---:|---|---|---|---:|
+| 320 px | `true` | `diag-pulse` | `1.5s` | 1 |
+| 800 px | `false` | `diag-pulse` | `1.5s` | 1 |
+
+Conclusão: a regra `features.css:7928-7933` não suprime efetivamente o `style=` inline de `index.html:93`; o achado R03 passa de **inconclusivo** para **confirmado**.
+
+## A.5 Atualização dos status de pendências
+
+| ID | Status após CDP | Evidência |
+|---|---|---|
+| R02 | **Parcialmente confirmado** | Com `.is-collapsed`, `transition-duration: 0.3s` permanece; ao expandir, apenas `transform` da seta transiciona |
+| R03 | **Confirmado** | `diag-pulse` ativo sob `reduce` em 320 px e 800 px |
+| R04 | **Confirmado** | `sync-spin` ativo sob `reduce` |
+| R05 | **Confirmado** | `v1616-pulse` ativo sob `reduce`, inclusive em `::after` |
+| R11 | **Permanece pendente** | Hook de Chart.js não capturou instâncias; `document.getAnimations()` não cobre desenho em canvas |
+
+## A.6 Limitações do apêndice
+
+- Os eventos de drawer não apareceram na janela de 500 ms; isso não prova ausência de transição.
+- O interceptador de `Chart` não registrou instâncias (`chartInstances=0`), portanto animações internas do Chart.js seguem sem evidência runtime.
+- Elementos sintéticos de arraste foram criados apenas no navegador para reproduzir os seletores; nenhum arquivo do repositório foi alterado.
+- Os dados brutos ficaram fora do repositório; este apêndice registra os resultados observados e o método de reprodução.
+- Nenhuma decisão de remoção, simplificação ou manutenção de animação foi tomada; o apêndice apenas reforça ou corrige evidências.
+
+---
+
+# Apêndice B — Reforço adicional de evidências
+
+**Data:** 2026-12-17. **Commit examinado:** `1e1aea64`. Nenhuma alteração foi feita no repositório; scripts e artefatos brutos permaneceram fora da árvore Git.
+
+## B.1 Frentes executadas
+
+1. Fluxos com `Input.dispatchMouseEvent`/`Input.dispatchKeyEvent` e `mouseWheel` (drawer, período, FAB/modal, aba, scroll, teclado).
+2. Matriz 320/768/1280 px × claro/escuro × `no-preference`/`reduce`.
+3. Chart.js servido localmente em `/tmp`, com bloqueio do CDN via `Network.setBlockedURLs`, captura de screenshot antes/depois de `chart.update()`.
+4. `CSS.getMatchedStylesForNode` e `CSS.getComputedStyleForNode` para provar cascata/especificidade.
+5. `MutationObserver` com `oldValue` para rastrear `tab-changing`/`tab-content`.
+6. Recoleta PERF com `--dims animation --reduced-motion reduce` e, como comparação, sem a flag.
+7. Delta definido → referenciado → observado, com atualização do status das pendências R01–R11.
+
+## B.2 Matriz viewport × tema × preferência
+
+| Combinação | Animações ativas observadas | `diag-pulse` | `sync-spin` | `value-refresh` | Barra de período |
+|---|---:|---|---|---|---|
+| 320/768/1280 × claro/escuro × `no-preference` | 4 (`v1616-value`) | `1.5s` | `0.8s` | `0.26s` | `0.3s, 0.3s, 0s` |
+| 320/768/1280 × claro/escuro × `reduce` | 0 | `1.5s` | `0.8s` | `none` | `0.3s, 0.3s, 0s` |
+
+**Interpretação:** `v1616-value` é suprimida em todas as combinações; `diag-pulse`, `sync-spin` e a transição da barra permanecem. O estado publicado/não autenticado da página limitou as animações ativas; os números não são a contagem total da aplicação autenticada.
+
+## B.3 Fluxos reais por Input CDP
+
+| Fluxo | Resultado | Evidência executada |
+|---|---|---|
+| Drawer | `triggered=true` | Eventos não capturados na janela de 500 ms — **inconclusivo** |
+| Período | `triggered=true` | `no-preference`: `grid-template-rows`, `opacity`, `transform`; `reduce`: somente `transform` da seta |
+| FAB/modal | `triggered=true` | `transitionrun/start/end` de `opacity` em ambos os modos |
+| Aba Investimentos | `triggered=true` após viewport 320 px e seletor `[data-destination='invest']` | `tab-changing` e `.tab-content.active` confirmados por `MutationObserver`; nenhum objeto de animação com nome de tab |
+| Scroll | `triggered=true` (`mouseWheel`) | Nenhuma checagem direta de `behavior:'smooth'` — **NOT RUN** |
+| Teclado | `triggered=true` (`Tab`) | Sem evento de animação atribuível ao keystroke |
+
+Foram capturados eventos adicionais de `transitionrun`/`transitionstart` em `color`, `border-*`, `background-color` e no pseudo-elemento `::before` da `.mobile-bottom-nav` (`box-shadow`, `background-color`). Isso reforça transições já declaradas no inventário; não representa uma nova animação fora dele.
+
+## B.4 Cascata confirmada por CDP CSS domain
+
+| Seletor | Regra vencedora observada | Computado sob `reduce` | Consequência |
+|---|---|---|---|
+| `#universalPeriodBar.is-collapsed .period-bar-body` | `#universalPeriodBar.is-collapsed .period-bar-body` — `transition-duration: 0.3s, 0.3s, 0s` | `0.3s, 0.3s, 0s` | Regra reduce de `features.css:5160` tem menor especificidade — R02 confirmado |
+| `#authDiagnosticToggle > span` | `style=` inline — `animation:diag-pulse 1.5s` | `animation-name: diag-pulse` | Media query não prevalece — R03 confirmado |
+| `.toolbar .quick-action` | `.toolbar .quick-action` — `0.16s` ×4 | `0.16s, 0.16s, 0.16s, 0.16s` | Seletor específico vence `button{transition:none}` de `features.css:819` |
+| `.mobile-bottom-nav button` | `.mobile-bottom-nav button` — `0.22s/0.16s` ×4 | `0.22s, 0.16s` | Regra de `features.css:772` vence a supressão genérica |
+
+## B.5 Chart.js
+
+- CDN bloqueado e Chart.js local injetado com sucesso: `typeof window.Chart === 'function'`, `Chart.defaults` presente, 2 elementos `<canvas>` no DOM.
+- O setter de `window.Chart` registrou duas atribuições, confirmando que a injeção foi aplicada.
+- `chartInstances = 0`: a aplicação só cria os gráficos quando há sessão autenticada/dados carregados; no estado público usado pela auditoria, `new Chart(...)` não é executado.
+- Capturas antes/depois de `chart.update()` tiveram hashes diferentes, mas sem evento `chart-update` — a diferença é atribuível ao restante da interface (pulso/estado), não ao gráfico.
+- Status: **BLOCKED / NOT RUN** para animações internas do Chart.js sob `reduce`. Validar exige uma sessão QA com dados, o que envolveria escrita remota e não foi autorizado nesta auditoria.
+
+## B.6 Recoleta PERF no SHA atual
+
+| Execução | `executionStatus` | `reducedMotionActive` | `reducedMotionForced` | Animações coletadas | `suppressedCount` | Jank | Jank máx/intervalo |
+|---|---|---|---|---:|---:|---:|---:|
+| `--reduced-motion reduce` | `completed` | `true` | `reduce` | 32 | 0 | 66 | 21 |
+| Sem a flag | `completed` | `false` | — | 56 | 0 | 53 | 17 |
+
+Isso reproduce os números históricos `56 → 32` registrados em `e2e/a11y/perf/docs/evidencias/P11-REDUCED-MOTION.md` e confirma `suppressedCount: 0` no commit atual. **A redução de 56 para 32 não é aprovação contratual**: nenhuma animação declarou duração 0 sob `reduce`, conforme a própria regra do adaptador PERF.
+
+## B.7 Delta e novos achados
+
+| Achado | Classificação | Evidência |
+|---|---|---|
+| `Element.prototype.animate()` chamado | 0 | Hook de instrumentação |
+| `CSSStyleSheet.insertRule`/`replaceSync` chamados | 0 | Hook de instrumentação |
+| `@keyframes` injetados dinamicamente | 0 | Hook de instrumentação |
+| `tab-changing` aplicado ao `body` e removido | Confirmado | `MutationObserver` com `oldValue` |
+| `.tab-content.active` alternado entre views | Confirmado | `MutationObserver` |
+| CSSOM contém `.tab-content{animation:tab-content-enter 220ms...}` | Confirmado | `CSS.getMatchedStylesForNode`/varredura de `document.styleSheets` |
+| Nenhum objeto de animação com `tab-content-enter` | Confirmado | `document.getAnimations({subtree:true})` |
+| Transições de botões/quick-actions e `::before` da nav | Confirmado | `transitionrun`/`transitionstart` por Input CDP |
+| Chart.js sob `reduce` | **BLOCKED / NOT RUN** | Sem instâncias no estado público |
+
+Não foi encontrada nenhuma animação fora daquelas já catalogadas no inventário; as evidências adicionais aumentam a confiança das referências e revelam transições que o inventário já listava, mas que não apareciam como animações ativas na captura inicial.
+
+## B.8 Atualização final das pendências
+
+| ID | Status final | Base |
+|---|---|---|
+| R01 | **Confirmado** | Regra CSSOM existe, nenhum `@keyframes` e nenhum objeto de animação `tab-content-enter` |
+| R02 | **Confirmado** | CDP CSS domain: `.is-collapsed` vence a regra reduce |
+| R03 | **Confirmado** | `diag-pulse` ativo em 320 px e 800 px |
+| R04 | **Confirmado** | `sync-spin` ativo sob `reduce` |
+| R05 | **Confirmado** | `v1616-pulse` ativo sob `reduce`, inclusive em `::after` |
+| R06 | **BLOCKED / NOT RUN** | Chart.js exige sessão autenticada com dados |
+| R07 | **NOT RUN** | Toast/confirmação inline não foram reproduzidos sob `reduce` nesta rodada |
+| R08 | **NOT RUN** | Scroll suave não foi medido diretamente sob `reduce` |
+| R09 | **Confirmado** | `0.22s/0.16s` permanece no computed style e eventos de transição foram capturados |
+| R10 | **Parcial** | Pulsos de arraste sintético suprimidos; transform inline do carrossel real não foi medido sob `reduce` |
+| R11 | **Confirmado** | PERF recoletado: `reduce=true`, 56→32, `suppressedCount=0` |
+
+## B.9 Limitações do Apêndice B
+
+- Estados sintéticos e ausência de sessão autenticada limitam a contagem de animações ativas; os números não representam a aplicação com dados reais.
+- `transitionrun`/`transitionstart` em massa foram gerados por mudanças de tema/hover; a janela de captura foi curta e pode ter perdido eventos de drawer.
+- Chart.js e animações de canvas dependem de dados autenticados; não foram executadas para evitar escrita remota.
+- Nenhuma decisão de remoção, simplificação ou manutenção foi tomada. Os status acima descrevem evidência, não aprovação de política A11Y.
