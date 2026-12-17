@@ -200,6 +200,7 @@ jobs:
           path: |
             e2e/.artifacts/a11y/authenticated/**
             e2e/.artifacts/html/**
+            e2e/reports/CODE-relatorio-*.md
           if-no-files-found: warn
           retention-days: 30
 
