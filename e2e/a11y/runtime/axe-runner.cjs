@@ -79,6 +79,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   const finish = (output) => {
     clearTimeout(timeoutHandle);
     signal.removeEventListener('abort', notifyAbort);
+    if (typeof onAbort === 'function') signal.removeEventListener('abort', onAbort);
     if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort);
     return Object.freeze(output);
   };
@@ -158,7 +159,6 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
       : caught;
   }
 
-  signal.removeEventListener('abort', onAbort);
   if (browser === null) {
     // Se launch ainda estiver pendente, o handler acima fecha eventual Browser
     // tardio. Sem recurso observado, não se fabrica ownership nem release.
@@ -204,7 +204,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     }
     error = error || cleanupError;
     if (result !== null) {
-      result.cleanupWarning = 'CLEANUP_WARNING';
+      result.cleanupWarning = cleanupError.name === 'TimeoutError' && closed.ok ? 'CLEANUP_AFTER_ABORT' : 'CLEANUP_WARNING';
       result.cleanupError = cleanup.error || { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) };
     }
   }
