@@ -193,6 +193,18 @@ test('HTML report exposes semantic AX and DOM passes', () => {
   assert.match(html, /conformidades semânticas: 2/);
 });
 
+test('HTML report exposes AX processed and total node counts with truncation status', () => {
+  const html = renderA11yHtmlReport({
+    screenReader: { tabs: { inicio: {
+      ax: { status: 'OBSERVED', totalNodes: 6200, processedNodes: 5000, truncated: true, findings: [], passes: [],
+        incomplete: [{ id: 'sr-ax-tree-truncated', result: 'incomplete', message: 'Cobertura parcial: 5000 de 6200 nós.' }] },
+      dom: { controlsInspected: 12, totalVisibleControls: 12, findings: [], passes: [], incomplete: [] },
+    } } },
+  });
+  assert.match(html, /nós AX: 5000 de 6200 \(amostra parcial\/truncada\)/);
+  assert.match(html, /Cobertura parcial: 5000 de 6200 nós/);
+});
+
 test('HTML report displays DOM control sample truncation', () => {
   const html = renderA11yHtmlReport({
     screenReader: { tabs: { inicio: {

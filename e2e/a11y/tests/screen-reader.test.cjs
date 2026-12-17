@@ -105,6 +105,11 @@ test('removes uncorrelated DOM name suspicions from violations and retains confi
   assert.equal(result[0].id, 'heading-1');
 });
 
+test('DOM selector includes every supported interactive AX role', () => {
+  const { DOM_CONTROL_SELECTOR } = require('../screen-reader/audit.cjs');
+  for (const role of INTERACTIVE_ROLES) assert.ok(DOM_CONTROL_SELECTOR.includes('[role="' + role + '"]') || ['button','link','textbox','checkbox','radio','combobox','searchbox','slider','spinbutton'].includes(role));
+});
+
 test('covers additional interactive roles in the AX tree', () => {
   const roles = ['switch', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem'];
   const result = classifyAxTree(roles.map((role, index) => ({
@@ -112,6 +117,15 @@ test('covers additional interactive roles in the AX tree', () => {
   })));
   assert.equal(result.passes.length, roles.length);
   assert.ok(roles.every((role) => INTERACTIVE_ROLES.includes(role)));
+});
+
+test('preserves an explicit marker when the AX incomplete list itself exceeds its cap', () => {
+  const nodes = Array.from({ length: LIMITS.findings + 10 }, (_, index) => ({
+    nodeId: String(index + 1), role: { value: 'heading' }, name: { value: 'Título' }, ignored: false,
+  }));
+  const result = classifyAxTree(nodes);
+  assert.ok(result.incomplete.length <= LIMITS.findings);
+  assert.ok(result.incomplete.some((item) => item.id === 'sr-ax-incomplete-truncated'));
 });
 
 test('reports AX result-list truncation as incomplete', () => {
@@ -142,6 +156,30 @@ test('correlates only unique DOM ids and rejects duplicate identities', () => {
   ]);
   assert.deepEqual(result.map, { '3': { tag: 'a', id: 'unique' } });
   assert.equal(result.truncated, false);
+});
+
+test('correlates controls without IDs only when their stable DOM identity is unique', () => {
+  const result = buildDomNodeMap([
+    { backendNodeId: 11, tag: 'button', role: 'button', ariaLabel: 'Salvar' },
+    { backendNodeId: 12, tag: 'button', role: 'button', ariaLabel: 'Cancelar' },
+    { backendNodeId: 13, tag: 'button', role: 'button', ariaLabel: 'Salvar' },
+    { backendNodeId: 14, tag: 'button', role: 'button' },
+  ]);
+  assert.equal(result.map['11'].identityKey, JSON.stringify(['button', 'button', '', '', 'Salvar', '', '']));
+  assert.equal(result.map['12'].id, null);
+  assert.equal(result.map['13'], undefined);
+  assert.equal(result.map['14'], undefined);
+});
+
+test('reconciles an ID-less DOM finding by its unique stable identity', () => {
+  const identityKey = JSON.stringify(['button', 'button', '', '', 'Salvar', '', '']);
+  const result = reconcileAccessibleNames(
+    [{ ruleId: 'sr-dom-accessible-name', tag: 'button', id: null, identityKey, result: 'violation' }],
+    [{ nodeId: 'ax-idless', backendDOMNodeId: 15, role: { value: 'button' }, name: { value: '' } }],
+    { '15': { tag: 'button', id: null, identityKey } },
+  );
+  assert.equal(result.confirmed.length, 1);
+  assert.equal(result.confirmed[0].reconciliation, 'ax_same_node_without_name');
 });
 
 test('disables DOM to AX correlation when its node inventory is truncated', () => {

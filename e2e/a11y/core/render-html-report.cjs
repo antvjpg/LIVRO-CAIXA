@@ -100,7 +100,8 @@ function renderA11yHtmlReport({ summaries = {}, diagnostics = {}, overflow = [],
         + n(reconciliation.resolvedByAx) + ' suspeitas resolvidas pela AX · '
         + n(reconciliation.unresolved) + ' inconclusivas sem correlação.</p>'
       : '';
-    return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + ' · controles DOM: ' + n(dom.controlsInspected) + (dom.totalVisibleControls > dom.controlsInspected ? ' de ' + n(dom.totalVisibleControls) + ' (amostra parcial)' : '') + ' · violações: ' + findings.length + ' · conformidades semânticas: ' + semanticPasses.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
+    const axCoverage = Number.isInteger(ax.totalNodes) ? ' · nós AX: ' + n(ax.processedNodes) + ' de ' + n(ax.totalNodes) + (ax.truncated ? ' (amostra parcial/truncada)' : '') : ' · nós AX: contagem não disponível';
+    return '<article><strong>' + escapeHtml(tab) + '</strong><p>AX: ' + escapeHtml(ax.status || 'NOT_RECORDED') + axCoverage + ' · controles DOM: ' + n(dom.controlsInspected) + (dom.totalVisibleControls > dom.controlsInspected ? ' de ' + n(dom.totalVisibleControls) + ' (amostra parcial)' : '') + ' · violações: ' + findings.length + ' · conformidades semânticas: ' + semanticPasses.length + ' · inconclusivos: ' + incompleteItems.length + '</p>'
       + reconciliationText
       + (detail ? '<h5>Achados</h5><ul>' + detail + '</ul>' : '<p>Sem violações semânticas automatizadas registradas.</p>')
       + (passed ? '<h5>Conformidades semânticas observadas</h5><ul>' + passed + '</ul>' : '')

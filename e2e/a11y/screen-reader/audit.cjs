@@ -9,7 +9,7 @@
 
 const LIMITS = Object.freeze({ nodes: 5000, controls: 500, findings: 500, sample: 80 });
 const INTERACTIVE_ROLES = Object.freeze(['button', 'link', 'textbox', 'checkbox', 'radio', 'switch', 'combobox', 'searchbox', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem']);
-const DOM_CONTROL_SELECTOR = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]';
+const DOM_CONTROL_SELECTOR = 'button,a[href],input,select,textarea,[role="button"],[role="link"],[role="textbox"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="searchbox"],[role="slider"],[role="spinbutton"],[role="tab"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]';
 
 function classifyAxTree(nodes = []) {
   const list = Array.isArray(nodes) ? nodes.slice(0, LIMITS.nodes) : [];
@@ -64,12 +64,13 @@ function classifyAxTree(nodes = []) {
   };
   const limitedFindings = limited(findings, 'sr-ax-findings-truncated', 'Achados AX');
   const limitedPasses = limited(passes, 'sr-ax-passes-truncated', 'Conformidades AX');
-  const limitedIncomplete = incomplete.slice(0, LIMITS.findings);
-  if (incomplete.length > LIMITS.findings) limitedIncomplete.push({
-    id: 'sr-ax-incomplete-truncated', result: 'incomplete', total: incomplete.length,
-    processed: LIMITS.findings, omitted: incomplete.length - LIMITS.findings,
-    message: 'A lista de verificações inconclusivas AX atingiu o limite de apresentação.',
-  });
+  const limitedIncomplete = incomplete.length > LIMITS.findings
+    ? [...incomplete.slice(0, LIMITS.findings - 1), {
+      id: 'sr-ax-incomplete-truncated', result: 'incomplete', total: incomplete.length,
+      processed: LIMITS.findings - 1, omitted: incomplete.length - (LIMITS.findings - 1),
+      message: 'A lista de verificações inconclusivas AX foi limitada; ' + (incomplete.length - (LIMITS.findings - 1)) + ' item(ns), incluindo este resumo, não foram detalhados individualmente.',
+    }]
+    : incomplete;
   return {
     source: 'chromium-cdp-accessibility', status: 'OBSERVED',
     totalNodes, processedNodes: list.length, truncated,
@@ -95,7 +96,7 @@ async function inspectDomSemantics(page) {
     const findings = [];
     const passes = [];
     const incomplete = [];
-    const allControls = [...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]')].filter(visible);
+    const allControls = [...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="link"],[role="textbox"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="searchbox"],[role="slider"],[role="spinbutton"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="treeitem"]')].filter(visible);
     const controls = allControls.slice(0, 500);
     if (allControls.length > controls.length) incomplete.push({
       id: 'sr-dom-controls-truncated', result: 'incomplete',
@@ -105,7 +106,11 @@ async function inspectDomSemantics(page) {
     });
     for (const el of controls) {
       const name = nameOf(el);
-      const item = { tag: el.tagName.toLowerCase(), role: el.getAttribute('role') || null, id: el.id || null };
+      const tag = el.tagName.toLowerCase();
+      const role = el.getAttribute('role') || null;
+      const identityParts = [tag, role || '', String(el.getAttribute('type') || '').toLowerCase(), el.getAttribute('name') || '', el.getAttribute('aria-label') || '', el.getAttribute('href') || '', el.getAttribute('data-testid') || ''];
+      const identityKey = el.id ? tag + '#' + el.id : identityParts.slice(2).some(Boolean) ? JSON.stringify(identityParts) : null;
+      const item = { tag, role, id: el.id || null, identityKey };
       if (!name) findings.push({ ruleId: 'sr-dom-accessible-name', result: 'violation', impact: 'serious', ...item, message: 'Controle visível sem nome calculável pelo DOM.' });
       else passes.push({ id: 'sr-dom-accessible-name', result: 'pass', ...item });
     }
@@ -132,7 +137,9 @@ async function inspectDomSemantics(page) {
       dialogs: dialogs.length,
       findings: findings.slice(0, 500),
       passes: passes.slice(0, 500),
-      incomplete: incomplete.slice(0, 500),
+      incomplete: incomplete.length > 500
+        ? [...incomplete.slice(0, 499), { id: 'sr-dom-incomplete-truncated', result: 'incomplete', total: incomplete.length, processed: 499, omitted: incomplete.length - 499, message: 'A lista de verificações inconclusivas DOM foi limitada; ' + (incomplete.length - 499) + ' item(ns), incluindo este resumo, não foram detalhados individualmente.' }]
+        : incomplete,
     };
   });
 }
@@ -156,8 +163,9 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
     const backendId = node && node.backendDOMNodeId;
     if (backendId == null) continue;
     const identity = domNodeMap[String(backendId)];
-    if (!identity || !identity.id) continue;
-    const key = `${identity.tag}#${identity.id}`;
+    if (!identity) continue;
+    const key = identity.identityKey || (identity.id ? `${identity.tag}#${identity.id}` : null);
+    if (!key) continue;
     const axName = String(node.name && node.name.value || '').trim();
     if (!axByElement.has(key) || axName) axByElement.set(key, { axName, role: node.role && node.role.value || null, nodeId: node.nodeId || null });
   }
@@ -165,8 +173,8 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
   const resolved = [];
   const unresolved = [];
   for (const finding of Array.isArray(domFindings) ? domFindings : []) {
-    const key = `${finding.tag}#${finding.id}`;
-    const ax = finding.id ? axByElement.get(key) : null;
+    const key = finding.identityKey || (finding.id ? `${finding.tag}#${finding.id}` : null);
+    const ax = key ? axByElement.get(key) : null;
     if (ax && ax.axName) {
       resolved.push({ ...finding, result: 'pass', reconciliation: 'ax_name_confirmed', axRole: ax.role, axNodeId: ax.nodeId });
     } else if (ax) {
@@ -181,15 +189,29 @@ function reconcileAccessibleNames(domFindings = [], axNodes = [], domNodeMap = {
 function buildDomNodeMap(describedNodes = [], { totalNodes = describedNodes.length, truncated = false } = {}) {
   const nodes = Array.isArray(describedNodes) ? describedNodes : [];
   if (truncated) return { map: {}, totalNodes, processedNodes: nodes.length, truncated: true };
-  const idCounts = new Map();
-  for (const node of nodes) if (node && node.id) {
-    const key = String(node.tag || '').toLowerCase() + '#' + node.id;
-    idCounts.set(key, (idCounts.get(key) || 0) + 1);
+  const identityFor = (node) => {
+    const tag = String(node.tag || '').toLowerCase();
+    if (node.id) return tag + '#' + node.id;
+    const parts = [tag, node.role || '', String(node.type || '').toLowerCase(), node.name || '',
+      node.ariaLabel || '', node.href || '', node.testId || ''];
+    return parts.slice(2).some(Boolean) ? JSON.stringify(parts) : null;
+  };
+  const counts = new Map();
+  for (const node of nodes) {
+    const key = node && identityFor(node);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
   }
   const map = {};
-  for (const node of nodes) if (node && node.backendNodeId != null && node.id
-    && idCounts.get(String(node.tag || '').toLowerCase() + '#' + node.id) === 1) {
-    map[String(node.backendNodeId)] = { tag: String(node.tag).toLowerCase(), id: node.id };
+  for (const node of nodes) {
+    if (!node || node.backendNodeId == null) continue;
+    const identityKey = identityFor(node);
+    if (identityKey && counts.get(identityKey) === 1) {
+      map[String(node.backendNodeId)] = {
+        tag: String(node.tag || '').toLowerCase(),
+        id: node.id || null,
+        identityKey,
+      };
+    }
   }
   return { map, totalNodes, processedNodes: nodes.length, truncated: false };
 }
@@ -204,12 +226,12 @@ async function collectDomNodeMap(session) {
       const described = await session.send('DOM.describeNode', { nodeId });
       const node = described.node || {};
       const attrs = node.attributes || [];
-      const idIndex = attrs.indexOf('id');
-      const id = idIndex >= 0 ? attrs[idIndex + 1] : null;
+      const attr = (name) => { const index = attrs.indexOf(name); return index >= 0 ? attrs[index + 1] : null; };
       if (node.backendNodeId != null) describedNodes.push({
         backendNodeId: node.backendNodeId,
         tag: String(node.nodeName || '').toLowerCase(),
-        id: id || null,
+        id: attr('id'), role: attr('role'), type: attr('type'), name: attr('name'),
+        ariaLabel: attr('aria-label'), href: attr('href'), testId: attr('data-testid'),
       });
     } catch (_) {
       /* Um nó não descritível fica sem correlação e será classificado como inconclusivo. */
