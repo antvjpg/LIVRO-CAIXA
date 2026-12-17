@@ -761,3 +761,41 @@ Há regras CSS que aparentam atender à política — por exemplo, supressão de
 
 **Aplicação inicial da política concluída sobre as evidências existentes, com escopo parcial.** Há quatro achados normativos sustentados por evidência runtime (R02, R03, R05 e `sync-spin`); os demais itens permanecem inconclusivos, não executados, bloqueados ou sem classificação individual. Não há declaração de conformidade global, e nenhuma alteração de produção foi realizada.
 
+
+
+---
+
+## 17. Reconciliação da contagem bruta de declarações `transition:` (17/12/2026)
+
+Foi feita uma nova leitura direta dos cinco arquivos CSS de produção listados na §4.2, na branch `feat/code-accessibility`. A contagem foi obtida por ocorrência literal de `transition:` no conteúdo versionado, não por número de efeitos visuais ativos.
+
+| Arquivo | Ocorrências brutas |
+|---|---:|
+| `style/base.css` | 7 |
+| `style/components.css` | 8 |
+| `style/dashboard-chat.css` | 7 |
+| `style/layout.css` | 9 |
+| `style/features.css` | 35 |
+| **Total** | **66** |
+
+### 17.1 Como interpretar as 66 ocorrências
+
+- A contagem é de declarações/ocorrências CSS, não de animações independentes nem de efeitos efetivamente executados.
+- O conjunto inclui declarações de movimento padrão, declarações de supressão `transition:none` sob `prefers-reduced-motion`, regras sem interpolação (`transition:none`) e regras agrupadas em linhas longas.
+- Exemplos de supressão já documentados: `base.css:279`, `dashboard-chat.css:80`, `features.css:819,5160,7448`. A regra da folha de filtros em `features.css:1021` também declara `transition:none`; a linha é agrupada com a regra relacionada na tabela da §4.2.
+- Por isso, somar as 66 ocorrências como se fossem 66 efeitos animados superestima o inventário de movimento.
+
+### 17.2 Cobertura da tabela e reconciliação pendente
+
+A conferência cruzada localizou as 66 ocorrências nos arquivos de origem. Na tabela da §4.2, três declarações de supressão aparecem documentadas em outros pontos da matriz (e não como linhas independentes de efeito): `dashboard-chat.css:80`, `features.css:1021` e `features.css:7448`. Elas não representam três efeitos omitidos.
+
+A distribuição histórica **39 confirmadas + 14 prováveis + 13 sem classificação reconciliada** permanece registrada como classificação anterior, mas **não foi possível reproduzir essa partição a partir das linhas e rótulos atuais da tabela**. A tabela mistura declaração, seletor, keyframe associado, supressão e subpropriedades com graus diferentes de evidência. Não substituir a distribuição antiga por uma nova soma inferida.
+
+### 17.3 Resultado desta reconciliação
+
+- **CONFERIDO:** 66 ocorrências brutas; distribuição por arquivo acima.
+- **CONFERIDO:** as três linhas destacadas são regras de supressão já documentadas, não efeitos adicionais esquecidos.
+- **PENDENTE:** normalizar a matriz para que cada declaração de movimento tenha ID próprio e classificação única (CONFORME/ACHADO/INCONCLUSIVO/NOT RUN/BLOCKED), sem misturar regras de supressão com efeitos.
+- **PENDENTE:** só depois dessa normalização recalcular as quantidades de confirmadas, prováveis e inconclusivas.
+- **SEM ALTERAÇÃO:** CSS/HTML/JS de produção, testes, coletores e workflows não foram modificados nem executados nesta etapa.
+
