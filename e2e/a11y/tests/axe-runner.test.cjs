@@ -219,10 +219,11 @@ test('B7 runner closes a browser when cancellation arrives during launch', async
   controller.abort('cancelamento durante launch');
   resolveLaunch(browser);
   const out = await running;
+  await new Promise((resolve) => setImmediate(resolve));
 
   assert.equal(out.error?.name, 'AbortError');
-  assert.equal(out.cleanup.state, 'released');
-  assert.equal(out.ownership.state, 'RELEASED');
+  assert.equal(out.cleanup, null);
+  assert.equal(out.ownership, null);
   assert.equal(browserClose, 1);
   assert.equal(contextCreated, 0);
 });

@@ -109,6 +109,7 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   let browser = null;
   let context = null;
   let result = null;
+  let collectionPromise = null;
   let error = null;
   let browserClosePromise = null;
   const closeBrowser = () => {
@@ -152,7 +153,8 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
     try { observed = new URL(finalUrl).origin; } catch { observed = null; }
     if (observed !== expected) throw new Error(`origem final não autorizada: ${observed === null ? 'inválida' : observed}`);
 
-    result = await awaitStep(runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic })));
+    collectionPromise = runAlpha02(request, createAxeAdapter({ page, tags: tags || DEFAULT_TAGS, onDiagnostic }));
+    result = await awaitStep(collectionPromise);
   } catch (caught) {
     error = signal.aborted
       ? (caught && (caught.name === 'AbortError' || caught.name === 'TimeoutError') ? caught : abortError(caught))
@@ -169,14 +171,24 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   if (signal.aborted) {
     const closed = await awaitCleanup(closeBrowser());
     if (closed.ok) {
-      ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
-      cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
+      const owned = ownership;
+      ownership = release(owned, { by: OWNER, confirmationRef: CONFIRMATION });
+      cleanup = recordRelease(cleanup, { ownership: owned, confirmationRef: CONFIRMATION });
     } else {
       cleanup = recordFailure(cleanup, {
         error: { name: 'CleanupTimeoutError', message: closed.reason || String(closed.error && closed.error.message || closed.error) },
       });
     }
     error = error || abortError();
+    if (result === null && collectionPromise) {
+      let grace;
+      const collected = await Promise.race([
+        collectionPromise.then((value) => ({ ok: true, value }), () => ({ ok: false })),
+        new Promise((resolve) => { grace = setTimeout(() => resolve({ ok: false }), 1000); }),
+      ]);
+      clearTimeout(grace);
+      if (collected.ok) result = collected.value;
+    }
     if (result !== null) {
       result.cleanupWarning = closed.ok ? 'CLEANUP_AFTER_ABORT' : 'CLEANUP_WARNING';
       if (!closed.ok) result.cleanupError = cleanup.error;
@@ -187,16 +199,18 @@ async function runAxe({ url, tags, browserType = null, launch = {}, timeoutMs = 
   try {
     if (context) await awaitStep(context.close());
     await awaitStep(closeBrowser());
-    ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
-    cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
+    const owned = ownership;
+    ownership = release(owned, { by: OWNER, confirmationRef: CONFIRMATION });
+    cleanup = recordRelease(cleanup, { ownership: owned, confirmationRef: CONFIRMATION });
   } catch (cleanupError) {
     // Se o deadline vencer durante context.close(), o listener já terá
     // solicitado browser.close(). Espera limitada: nunca deixa cleanup pendente
     // bloquear indefinidamente a conclusão do runner.
     const closed = await awaitCleanup(closeBrowser());
     if (closed.ok) {
-      ownership = release(ownership, { by: OWNER, confirmationRef: CONFIRMATION });
-      cleanup = recordRelease(cleanup, { ownership, confirmationRef: CONFIRMATION });
+      const owned = ownership;
+      ownership = release(owned, { by: OWNER, confirmationRef: CONFIRMATION });
+      cleanup = recordRelease(cleanup, { ownership: owned, confirmationRef: CONFIRMATION });
     } else {
       cleanup = recordFailure(cleanup, {
         error: { name: cleanupError.name || 'CleanupError', message: String(cleanupError.message || cleanupError) },

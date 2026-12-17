@@ -153,7 +153,7 @@ test('HTML report counts incomplete semantic findings as inconclusive, not viola
   assert.match(html, /Nenhuma violação confirmada; há verificações inconclusivas/);
   assert.match(html, /0<\/strong>violações semânticas \(AX\/DOM\)/);
   assert.match(html, /1<\/strong>inconclusivos semânticos \(AX\/DOM\)/);
-  assert.match(html, /violações: 0 · inconclusivos: 1/);
+  assert.match(html, /violações: 0 · conformidades semânticas: 0 · inconclusivos: 1/);
   assert.match(html, /Salto contextual de título/);
 });
 
