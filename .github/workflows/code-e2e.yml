@@ -26,27 +26,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  e2e:
-    name: Smoke + Movimentações (QA)
+  static-checks:
+    name: Checks estáticos
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CODE_BASE_URL: http://127.0.0.1:8000
-      CI: "true"
-
-    # Cache de persistência entre runs no MESMO commit/branch e com os mesmos deps.
-    # Implementado via steps actions/cache/restore e actions/cache/save.
-    # Chave: branch + SHA + hash do package-lock.json + run ID/tentativa.
-    # O restore usa o prefixo branch + SHA + hash; commit diferente nunca reutiliza
-    # o estado seletivo e força a suíte completa. Pull requests não restauram nem
-    # salvam esse estado.
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      # Node 22+: `node --test` aceita padrões glob (20 não expande o glob e
-      # falhava em "Could not find 'e2e/livro-caixa/oracles/*.test.mjs'" no CI).
-      # Node 24 = LTS e é a versão usada no desenvolvimento local.
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: npm
@@ -68,6 +57,33 @@ jobs:
 
       - name: Cache e relatório do C.O.D.E. (sem browser)
         run: node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"
+
+  e2e:
+    name: Smoke + Movimentações (QA)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CODE_BASE_URL: http://127.0.0.1:8000
+      CI: "true"
+
+    # Cache de persistência entre runs no MESMO commit/branch e com os mesmos deps.
+    # Implementado via steps actions/cache/restore e actions/cache/save.
+    # Chave: branch + SHA + hash do package-lock.json + run ID/tentativa.
+    # O restore usa o prefixo branch + SHA + hash; commit diferente nunca reutiliza
+    # o estado seletivo e força a suíte completa. Pull requests não restauram nem
+    # salvam esse estado.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
 
       - name: Chromium
         run: npx playwright install --with-deps chromium
@@ -186,7 +202,8 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: node e2e/scripts/cache-meta.cjs
-      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - name: Salvar cache
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         if: always() && github.event_name != 'pull_request'
         with:
           path: |
