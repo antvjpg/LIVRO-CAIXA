@@ -6,9 +6,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const [rootArg, outArg] = process.argv.slice(2);
+const [rootArg, outArg, manifestArg] = process.argv.slice(2);
 if (!rootArg || !outArg) {
-  console.error('Uso: node e2e/a11y/tools/global-summary.cjs <artefatos-dir> <saida.md>');
+  console.error('Uso: node e2e/a11y/tools/global-summary.cjs <artefatos-dir> <saida.md> [manifest.json]');
   process.exit(2);
 }
 const root = path.resolve(rootArg);
@@ -47,6 +47,12 @@ const lines = [
   `- RUN: ${process.env.RUN_ID || 'n/a'} / tentativa ${process.env.RUN_ATTEMPT || 'n/a'}`,
   `- EVENTO: ${process.env.EVENT_NAME || 'n/a'}`,
   `- Arquivos consolidados: ${files.length}`,
+  '',
+  '## Resultado dos jobs',
+  '',
+  '| Job | Resultado |',
+  '|---|---|',
+  ...[['Contrato A11Y', process.env.JOB_CONTRACT], ['Runtime A11Y', process.env.JOB_RUNTIME], ['Authenticated A11Y', process.env.JOB_AUTHENTICATED], ['PERF runtime', process.env.JOB_PERF], ['RM Audit', process.env.JOB_RM_AUDIT]].map(([name, status]) => `| ${name} | ${status || 'n/a'} |`),
   '',
   '## Artefatos consolidados',
   '',
@@ -109,4 +115,18 @@ lines.push('');
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, lines.join('\n'));
+if (manifestArg) {
+  const manifest = {
+    schema: 1,
+    generatedAt: new Date().toISOString(),
+    sha: process.env.CURRENT_SHA || null,
+    ref: process.env.CURRENT_REF || null,
+    runId: process.env.RUN_ID || null,
+    runAttempt: process.env.RUN_ATTEMPT || null,
+    jobs: { contract: process.env.JOB_CONTRACT || 'unknown', runtime: process.env.JOB_RUNTIME || 'unknown', authenticated: process.env.JOB_AUTHENTICATED || 'unknown', perf: process.env.JOB_PERF || 'unknown', rmAudit: process.env.JOB_RM_AUDIT || 'unknown' },
+    fileCount: files.length,
+    files: files.map((file) => ({ path: path.relative(root, file).split(path.sep).join('/'), bytes: fs.statSync(file).size })),
+  };
+  fs.writeFileSync(path.resolve(manifestArg), JSON.stringify(manifest, null, 2) + '\n');
+}
 console.log(lines.join('\n'));

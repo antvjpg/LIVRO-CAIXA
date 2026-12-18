@@ -11,11 +11,12 @@ const path = require('node:path');
 
 const [evidencePath, reportPath] = process.argv.slice(2);
 if (!evidencePath || !reportPath) {
-  console.error('Uso: node e2e/a11y/tools/rm-audit-report.cjs <runtime.json> <relatorio.md>');
+  console.error('Uso: node e2e/a11y/tools/rm-audit-report.cjs <all.json> <relatorio.md>');
   process.exit(2);
 }
 
 const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
+if (!evidence.items || typeof evidence.items !== 'object') throw new Error('all.json inválido: campo items ausente.');
 const markdown = fs.readFileSync(reportPath, 'utf8');
 const STATES = ['CONFORME', 'ACHADO', 'INCONCLUSIVO', 'NOT OBSERVED', 'NOT RUN', 'BLOCKED'];
 const TARGETS = [
