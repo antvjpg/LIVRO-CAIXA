@@ -358,6 +358,7 @@ eol-check:
 
 create-pages:
   stage: pages
+  needs: []
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   pages:
