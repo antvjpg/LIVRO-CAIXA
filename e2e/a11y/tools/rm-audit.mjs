@@ -22,6 +22,7 @@ const qa = codeApi.cdp.qaSession;
 const app = codeApi.helpers.app;
 const sim = codeApi.sim;
 const { VIEWPORTS, mediaFeatures } = sim;
+const { createLivroCaixaAdapter } = require(path.join(ROOT, 'e2e/adapters/livro-caixa-sim.cjs'));
 const { validateThemeRow } = codeApi.a11y.tools.rmMatrixUtils;
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => requireRepo('@playwright/test'));
 
@@ -172,7 +173,7 @@ try {
   session = await context.newCDPSession(page);
   await session.send('Runtime.enable');
   await session.send('Page.enable');
-  const simActions = sim.createContext({ page, session, step: async (_name, fn) => fn() }).actions;
+  const simActions = sim.createContext({ page, session, step: async (_name, fn) => fn(), adapter: createLivroCaixaAdapter(page) }).actions;
   await protocolo.navigateAndWait(session, PREVIEW, { timeoutMs: 60_000 });
   report.environment.browser = await evaluate('navigator.userAgent');
 

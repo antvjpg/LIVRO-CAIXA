@@ -93,6 +93,7 @@ function createContext(options = {}) {
     step,
     consoleErrors = [],
     environment = {},
+    adapter = null,
   } = options || {};
 
   if (!page) throw new TypeError('createContext: page obrigatório');
@@ -103,15 +104,19 @@ function createContext(options = {}) {
   if (!Array.isArray(consoleErrors)) {
     throw new TypeError('createContext: consoleErrors deve ser um array');
   }
+  if (adapter !== null && (!adapter || typeof adapter !== 'object' || !adapter.actions || typeof adapter.actions !== 'object')) {
+    throw new TypeError('createContext: adapter deve oferecer actions');
+  }
 
   return {
     page,
     touch: session ? createTouch(session, page) : null,
     pointer: createPointer(page),
     keyboard: createKeyboard(page),
-    actions: createActions(page),
+    actions: Object.freeze({ ...createActions(page), ...(adapter ? adapter.actions : {}) }),
     assertions: createAssertions(page),
     environment: normalizeEnvironment(environment),
+    adapter: adapter ? adapter.name || null : null,
     step,
     consoleErrors,
   };

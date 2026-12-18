@@ -351,7 +351,7 @@ A matriz é exploratória: ela amplia cobertura de viewport/tema, mas não subst
 - **Cleanup:** os três jobs (`runtime`, `core` e `palettes`) criaram contas QA isoladas; cada job confirmou `Auth: PASS` e `Firestore: PASS`, removendo 14 documentos. Total: 3 contas excluídas e 42 documentos removidos.
 - **Artefatos:** `runtime.json`, `core.json`, `palettes.json` e resumos por job.
 
-A correção da amostragem do toast foi validada no runner: a coleta por `requestAnimationFrame` dentro da página capturou a transição curta que o round-trip CDP perdia.
+A correção da amostragem do toast foi validada no runner: a coleta por `requestAnimationFrame` dentro da página capturou a transição curta que o round-trip CDP perdia. O workflow RM Audit antigo e suas runs foram removidos do GitHub após a incorporação ao A11Y; os resultados permanecem registrados neste relatório.
 
 
 ## D.15 Classificação canônica para confronto automatizado

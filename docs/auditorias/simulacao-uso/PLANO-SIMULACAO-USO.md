@@ -24,7 +24,7 @@ e2e/sim/
     touch.cjs        # tap, doubleTap, longPress, swipe, drag, scroll (CDP)
     pointer.cjs      # click, hover, doubleClick, drag, scroll (mouse)
     keyboard.cjs     # teclas, combinações, texto, Tab, Enter/Space
-    actions.cjs      # intenções do app e esperas
+    actions.cjs      # ações genéricas de UI
     assertions.cjs   # asserções exclusivamente de UI
   modules/
     inicio.sim.cjs
@@ -32,6 +32,9 @@ e2e/sim/
     caixa.sim.cjs
     invest.sim.cjs
     profile.sim.cjs
+
+e2e/adapters/
+  livro-caixa-sim.cjs  # integração do app, fora do SIM
 ```
 
 A orquestração de navegador, conta QA e evidência fica com os runners existentes do C.O.D.E.; o Sim não mantém runner próprio.
@@ -176,6 +179,7 @@ Contrato:
 - `listModules()` devolve os módulos registrados.
 - `createContext()` expõe apenas a superfície compartilhada; módulos não acessam CDP bruto.
 - `ctx.pointer` está disponível para qualquer `page`; `ctx.touch` só é criado quando há `session` CDP.
+- `createContext({ adapter })` mescla ações específicas do app; o núcleo não importa `e2e/helpers/app.cjs`.
 
 Os cinco módulos atuais aderem a esse schema. A API tem testes próprios em `e2e/sim/core/api.test.cjs`.
 

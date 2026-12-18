@@ -12,6 +12,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const code = require('../../api.cjs');
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
 const app = code.helpers.app;
 const sim = code.sim;
 const { resolveCredentials } = code.helpers.env;
@@ -167,7 +168,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
   expect(sessao.status, `sessão QA: ${sessao.status}`).toBe('ok');
-  const simCtx = sim.createContext({ page, step: async (_name, fn) => fn() });
+  const simCtx = sim.createContext({ page, step: async (_name, fn) => fn(), adapter: createLivroCaixaAdapter(page) });
 
   const resumos = {};
   const diagnosticos = {};

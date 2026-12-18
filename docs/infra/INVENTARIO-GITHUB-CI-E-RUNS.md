@@ -13,6 +13,7 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`. A seção 1, a seção 
 > - `retention.yml` restringe `push` a `main`;
 > - `code-e2e.yml` declara o input `mode` (`auto`/`full`) e foi dividido nos jobs `static-checks` e `e2e`;
 > - o job `rm-audit` do `a11y.yml` usa matriz `runtime` e `all`, com `PREVIEW_URL` e confronto não bloqueante.
+> - em 17/12/2026 foram removidos os workflows/runs antigos de `Repository sync trigger`, `Repository sync (GitHub → GitLab)`, `Testes` e `RM Audit`; o RM foi incorporado ao A11Y.
 >
 > Onde este snapshot divergir do estado atual, vale a atualização acima.
 

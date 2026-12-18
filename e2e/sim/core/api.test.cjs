@@ -56,3 +56,11 @@ test('createContext disponibiliza as ações genéricas pela API pública', () =
     assert.equal(typeof context.actions[name], 'function', name);
   }
 });
+
+test('createContext mescla ações do adaptador', () => {
+  const page = { mouse: {}, keyboard: {} };
+  const context = api.createContext({ page, step: async () => {}, adapter: { name: 'fake', actions: { minhaAcao: () => 42 } } });
+  assert.equal(context.adapter, 'fake');
+  assert.equal(context.actions.minhaAcao(), 42);
+  assert.throws(() => api.createContext({ page, step: async () => {}, adapter: {} }), /adapter deve oferecer actions/);
+});

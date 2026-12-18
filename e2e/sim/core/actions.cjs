@@ -1,8 +1,7 @@
 'use strict';
 
-/* Ações reutilizáveis por intenção. Não contém regras de negócio do app. */
-
-const app = require('../../helpers/app.cjs');
+/* Ações genéricas de UI, independentes do LIVRO-CAIXA.
+ * Integrações específicas do app ficam em e2e/sim/adapters/. */
 
 function fieldMap(fields, name) {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
@@ -20,41 +19,6 @@ function fieldMap(fields, name) {
 
 function createActions(page) {
   if (!page) throw new TypeError('createActions: page obrigatório');
-  const waitForDataReady = (timeout = 30_000) => app.waitForDataReady(page, timeout);
-
-  async function openTab(tab) {
-    await app.openTab(page, tab);
-    await waitForDataReady();
-  }
-
-  async function openDrawer() {
-    await page.click('#btnOpenDrawer');
-    await page.waitForFunction(() => document.getElementById('appDrawerOverlay')?.classList.contains('is-open') === true, null, { timeout: 10_000 });
-  }
-
-  async function closeDrawer() {
-    if (await page.locator('#appDrawerOverlay.is-open').count()) await page.click('[data-close-drawer]');
-    await page.waitForFunction(() => document.getElementById('appDrawerOverlay')?.classList.contains('is-open') !== true, null, { timeout: 10_000 });
-  }
-
-  async function openPanel(triggerSelector, panelSelector) {
-    if (typeof triggerSelector !== 'string' || !triggerSelector.trim()) throw new TypeError('openPanel: triggerSelector obrigatório');
-    if (typeof panelSelector !== 'string' || !panelSelector.trim()) throw new TypeError('openPanel: panelSelector obrigatório');
-    await page.click(triggerSelector);
-    await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('open') === true, panelSelector, { timeout: 10_000 });
-  }
-
-  async function closePanels() {
-    await page.evaluate(() => {
-      if (typeof window.closeAllPanels === 'function') window.closeAllPanels();
-    });
-    await page.waitForFunction(() => !document.querySelector('.panel.open, .modal-overlay.open'), null, { timeout: 10_000 });
-  }
-
-  async function tapFab() {
-    await app.esperaTravaAntiDuplo(page, '#fabAdd');
-    await page.click('#fabAdd');
-  }
 
   async function fillField(id, value) {
     if (typeof id !== 'string' || !id.trim()) throw new TypeError('fillField: id obrigatório');
@@ -136,18 +100,13 @@ function createActions(page) {
     await page.waitForSelector(selector, { state: 'hidden', timeout });
   }
 
-  async function activeTab() {
-    return page.evaluate(() => document.querySelector('.tab-content.active')?.id || null);
-  }
-
   async function scrollTop() {
     return page.evaluate(() => window.scrollY);
   }
 
   return {
-    openTab, openDrawer, closeDrawer, openPanel, closePanels, tapFab,
     fillField, selectOption, fillFields, selectFields, readFields, clickAndWait,
-    waitVisible, waitHidden, activeTab, scrollTop, waitForDataReady, waitForStable,
+    waitVisible, waitHidden, scrollTop, waitForStable,
   };
 }
 
