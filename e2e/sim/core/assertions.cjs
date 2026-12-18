@@ -39,12 +39,6 @@ function createAssertions(page) {
     if (String(value) !== String(expected)) throw new Error(`${selector}: aria-expanded esperado=${expected} obtido=${value}`);
   }
 
-  async function activeTab(expectedId) {
-    need('evaluate');
-    const actual = await page.evaluate(() => document.querySelector('.tab-content.active')?.id || null);
-    if (actual !== expectedId) throw new Error(`aba ativa esperada=${expectedId} obtida=${actual}`);
-  }
-
   async function text(selector, expected) {
     need('textContent');
     const actual = (await page.textContent(selector)) || '';
@@ -56,7 +50,7 @@ function createAssertions(page) {
     if (errors.length) throw new Error(`erros de console: ${errors.slice(0, 3).join(' | ')}`);
   }
 
-  return { visible, hidden, hasClass, ariaExpanded, activeTab, text, noConsoleErrors };
+  return { visible, hidden, hasClass, ariaExpanded, text, noConsoleErrors };
 }
 
 module.exports = { createAssertions };

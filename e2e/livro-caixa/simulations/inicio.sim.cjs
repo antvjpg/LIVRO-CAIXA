@@ -12,7 +12,8 @@ module.exports = defineModule({
       async run({ page, touch, actions, assertions, step }) {
         await step('abrir Início', async () => {
           await actions.openTab('inicio');
-          await assertions.activeTab('viewInicio');
+          const activeTab = await actions.activeTab();
+          if (activeTab !== 'viewInicio') throw new Error(`aba ativa esperada=viewInicio obtida=${activeTab}`);
         });
 
         if (await page.locator('#btnTogglePeriodBar').isVisible()) {

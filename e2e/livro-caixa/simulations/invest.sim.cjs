@@ -12,7 +12,8 @@ module.exports = defineModule({
       async run({ page, touch, actions, assertions, step }) {
         await step('abrir Investimentos', async () => {
           await actions.openTab('invest');
-          await assertions.activeTab('viewInvest');
+          const activeTab = await actions.activeTab();
+          if (activeTab !== 'viewInvest') throw new Error(`aba ativa esperada=viewInvest obtida=${activeTab}`);
         });
 
         if (await page.locator('#investGrid .asset-card').count()) {

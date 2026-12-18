@@ -12,7 +12,8 @@ module.exports = defineModule({
       async run({ page, touch, actions, assertions, step }) {
         await step('abrir Caixinhas', async () => {
           await actions.openTab('pockets');
-          await assertions.activeTab('viewPockets');
+          const activeTab = await actions.activeTab();
+          if (activeTab !== 'viewPockets') throw new Error(`aba ativa esperada=viewPockets obtida=${activeTab}`);
         });
 
         if (await page.locator('.pocket-box .action-btn.move').first().isVisible()) {

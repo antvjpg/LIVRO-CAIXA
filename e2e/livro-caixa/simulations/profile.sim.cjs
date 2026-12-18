@@ -12,7 +12,8 @@ module.exports = defineModule({
       async run({ page, touch, actions, assertions, step }) {
         await step('abrir Perfil', async () => {
           await actions.openTab('profile');
-          await assertions.activeTab('viewProfile');
+          const activeTab = await actions.activeTab();
+          if (activeTab !== 'viewProfile') throw new Error(`aba ativa esperada=viewProfile obtida=${activeTab}`);
         });
 
         await step('abrir Aparência', async () => {

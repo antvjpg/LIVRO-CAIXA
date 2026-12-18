@@ -24,3 +24,8 @@ test('noConsoleErrors valida entrada e lista erros', async () => {
   await assert.rejects(api.noConsoleErrors(null), /deve ser um array/);
   await assert.rejects(api.noConsoleErrors(['boom']), /erros de console/);
 });
+
+test('núcleo não expõe asserção vinculada à navegação do aplicativo', () => {
+  const api = createAssertions({ locator() {} });
+  assert.equal(Object.hasOwn(api, 'activeTab'), false);
+});
