@@ -25,11 +25,12 @@ function createLivroCaixaAdapter(page) {
     await page.waitForFunction(() => document.getElementById('appDrawerOverlay')?.classList.contains('is-open') !== true, null, { timeout: 10_000 });
   }
 
-  async function openPanel(triggerSelector, panelSelector) {
+  async function openPanel(triggerSelector, panelSelector, timeout = 10_000) {
     if (typeof triggerSelector !== 'string' || !triggerSelector.trim()) throw new TypeError('openPanel: triggerSelector obrigatório');
     if (typeof panelSelector !== 'string' || !panelSelector.trim()) throw new TypeError('openPanel: panelSelector obrigatório');
+    if (!Number.isFinite(timeout) || timeout <= 0) throw new TypeError('openPanel: timeout deve ser positivo');
     await page.click(triggerSelector);
-    await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('open') === true, panelSelector, { timeout: 10_000 });
+    await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('open') === true, panelSelector, { timeout });
   }
 
   async function closePanels() {

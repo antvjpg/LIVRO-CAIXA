@@ -6,6 +6,8 @@
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
+const sim = (page) => createLivroCaixaAdapter(page);
 const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
@@ -89,13 +91,11 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
   }
 
   async function clickSaveGoal(page) {
-    await app.esperaTravaAntiDuplo(page, '#btnSaveGoal');
-    await page.click('#btnSaveGoal');
+    await sim(page).actions.clickGuarded('#btnSaveGoal');
   }
 
   async function openGoalForm(page) {
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelGoalForm.open', { timeout: 15_000 });
+    await sim(page).actions.openPanel('#fabAdd', '#panelGoalForm', 15_000);
   }
 
   /* Barreira de sincronização: drena gravações pendentes e espera dois frames.
@@ -112,10 +112,6 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       }
     }).catch(() => {});
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  }
-
-  async function waitGoalFormClosed(page) {
-    await page.waitForFunction(() => !document.querySelector('#panelGoalForm.open'), null, { timeout: 30_000 });
   }
 
   async function browserToday(page) {
@@ -163,7 +159,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await openGoalForm(page);
     await fillGoalForm(page, opts);
     await clickSaveGoal(page);
-    await waitGoalFormClosed(page);
+    await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
     await expect(card(page, opts.name)).toBeVisible({ timeout: 20_000 });
   }
 
@@ -208,13 +204,11 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
   async function createPocket(page, { name, initial }) {
     await app.openTab(page, 'pockets');
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelPocket.open', { timeout: 15_000 });
+    await sim(page).actions.openPanel('#fabAdd', '#panelPocket', 15_000);
     await page.fill('#pNome', name);
     await fillMoney(page, '#pInicial', initial);
-    await app.esperaTravaAntiDuplo(page, '#pSalvar');
-    await page.click('#pSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelPocket.open'), null, { timeout: 25_000 });
+    await sim(page).actions.clickGuarded('#pSalvar');
+    await sim(page).actions.waitPanelClosed('#panelPocket.open', 25_000);
     await expect(page.locator('#pocketGrid .invest-box', { hasText: name })).toBeVisible({ timeout: 15_000 });
   }
 
@@ -224,9 +218,8 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await c.locator('button[aria-label="Movimentações da caixinha"]').click();
     await page.waitForSelector('#panelPocketMovement.open', { timeout: 15_000 });
     await fillMoney(page, '#pmValor', amount);
-    await app.esperaTravaAntiDuplo(page, '#pmSalvar');
-    await page.click('#pmSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelPocketMovement.open'), null, { timeout: 25_000 });
+    await sim(page).actions.clickGuarded('#pmSalvar');
+    await sim(page).actions.waitPanelClosed('#panelPocketMovement.open', 25_000);
   }
 
   async function pocketBalance(page, name) {
@@ -237,14 +230,12 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
   async function createInvestment(page, { name, type, value }) {
     await app.openTab(page, 'invest');
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelInvest.open', { timeout: 15_000 });
+    await sim(page).actions.openPanel('#fabAdd', '#panelInvest', 15_000);
     await page.fill('#iNome', name);
     await page.selectOption('#iTipo', type);
     await fillMoney(page, '#iValorSimples', value);
-    await app.esperaTravaAntiDuplo(page, '#iSalvar');
-    await page.click('#iSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelInvest.open'), null, { timeout: 30_000 });
+    await sim(page).actions.clickGuarded('#iSalvar');
+    await sim(page).actions.waitPanelClosed('#panelInvest.open', 30_000);
   }
 
   async function storedGoals(rest) {
@@ -299,7 +290,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
       await page.fill('#goalPrazo', '');
       await clickSaveGoal(page);
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
       await expect(card(page, g.m1.name)).toBeVisible({ timeout: 20_000 });
 
       /* m1: legado sem fonte → 0% */
@@ -400,7 +391,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
       await fillGoalForm(page, { name: g.m3.name, target: g.m3.target });
       await clickSaveGoal(page);
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
       const s3 = await expectGoal(page, g.m3.name, e.m3, {
         badge: 'Ativa',
         meta: expectedMeta({ remaining: e.m3.remaining }),
@@ -416,7 +407,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await expect(page.locator('#panelGoalForm.open')).toBeVisible();
       expect(await countGoals(page), 'meta duplicada não pode ser criada').toBe(3);
       await page.click('#btnCancelGoalEdit');
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
 
       /* Firestore: vínculo com a conta persistido */
       const rest = await signIn(creds.email, creds.password);
@@ -548,7 +539,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await openEditGoal(page, g.m3.name);
       await fillGoalForm(page, { target: g.m3.retarget });
       await clickSaveGoal(page);
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
       const reopened = goalSaveStatus('completed', { target: g.m3.retarget, current: e.m3Retarget.current, linked: true });
       expect(reopened, 'status esperado ao aumentar o alvo (ORACLE)').toBe('active');
       await expectGoal(page, g.m3.name, e.m3Retarget, { badge: 'Ativa' });
@@ -557,7 +548,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await openEditGoal(page, g.m3.name);
       await fillGoalForm(page, { target: g.m3.target, status: 'paused' });
       await clickSaveGoal(page);
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
       const paused = goalSaveStatus('paused', { target: g.m3.target, current: e.m3Paused.current, linked: true });
       expect(paused, 'status esperado de meta pausada (ORACLE)').toBe('paused');
       const sPaused = await expectGoal(page, g.m3.name, e.m3Paused, { badge: 'Pausada' });
@@ -603,7 +594,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
         status: g.edit.status,
       });
       await clickSaveGoal(page);
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
 
       const edited = await expectGoal(page, nameM1Edited, e.m1Edited, { badge: 'Pausada' });
       expect(await card(page, g.m1.name).count(), 'nome antigo sumiu da lista').toBe(0);
@@ -625,7 +616,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await page.fill('#goalNome', 'NÃO_GRAVAR_ESTE_NOME');
       await fillMoney(page, '#goalValorObjetivo', 999999);
       await page.click('#btnCancelGoalEdit');
-      await waitGoalFormClosed(page);
+      await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
       await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total após cancelar' }).toBe(5);
       const still = await expectGoal(page, nameM1Edited, e.m1Edited, { badge: 'Pausada' });
       expect(
@@ -849,7 +840,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await expect(saveButton).toBeEnabled({ timeout: 5_000 });
     await clickSaveGoal(page);
     /* persistAll precisa terminar antes do reload; o painel só fecha após sucesso. */
-    await waitGoalFormClosed(page);
+    await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
     createdGoalNames.push(goalName);
 
     /* goal created with the selected icon */

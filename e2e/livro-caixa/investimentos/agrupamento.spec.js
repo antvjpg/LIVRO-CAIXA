@@ -2,6 +2,8 @@
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
+const sim = (page) => createLivroCaixaAdapter(page);
 const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
@@ -102,12 +104,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
   }
 
   async function openNewAsset(page) {
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelInvest.open', { timeout: 15_000 });
-  }
-
-  async function waitInvestPanelClosed(page) {
-    await page.waitForFunction(() => !document.querySelector('#panelInvest.open'), null, { timeout: 25_000 });
+    await sim(page).actions.openPanel('#fabAdd', '#panelInvest', 15_000);
   }
 
   /* Criação pelo fluxo real de UI da aba invest (mesmos seletores usados pela
@@ -119,9 +116,8 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       await page.fill('#iInstituicao', institution);
       await fillMoney(page, '#iValorSimples', value);
     }
-    await app.esperaTravaAntiDuplo(page, '#iSalvar');
-    await page.click('#iSalvar');
-    await waitInvestPanelClosed(page);
+    await sim(page).actions.clickGuarded('#iSalvar');
+    await sim(page).actions.waitPanelClosed('#panelInvest.open', 25_000);
     await expect(assetCard(page, name)).toBeVisible({ timeout: 15_000 });
   }
 

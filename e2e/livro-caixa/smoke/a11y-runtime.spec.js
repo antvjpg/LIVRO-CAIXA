@@ -39,11 +39,6 @@ async function waitForTabStable(page, aba, actions) {
   await actions.waitForStable('#' + viewId, { timeout: 10_000, stableFrames: 2, maxFrames: 20 });
 }
 
-/* Inventário sem mutação: identifica estados visíveis e controles por aba. */
-async function waitForTransitions(page, selector, actions) {
-  await actions.waitForStable(selector, { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
-}
-
 async function inspectUiCoverage(page, aba) {
   return page.evaluate((tab) => {
     const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
@@ -302,14 +297,14 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
 
     await simCtx.pointer.click('#btnOpenDrawer');
     await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-    await waitForTransitions(page, '#appDrawerOverlay', simCtx.actions);
+    await simCtx.actions.waitForStable('#appDrawerOverlay', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
     await scanState(`drawer-open@${width}`);
     await simCtx.actions.closeDrawer();
     await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
 
     await app.openNewEntry(page, fixtures.bank.name);
     await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-    await waitForTransitions(page, '#panelNovo', simCtx.actions);
+    await simCtx.actions.waitForStable('#panelNovo', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
     await waitForTabStable(page, 'inicio', simCtx.actions);
     await scanState(`new-entry-modal-open@${width}`);
     if (width !== 1280) {
