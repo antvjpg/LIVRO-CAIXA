@@ -83,7 +83,7 @@ for (const name of ['runtime.json', 'all.json']) {
       .slice(0, 8)
       .map(([field, item]) => field + '=' + String(item))
       .join('; ') || 'detalhes completos no JSON de evidência';
-    lines.push('| ' + key + ' | ' + value.status + ' | ' + detail.replace(/\\|/g, '\\\\|').replace(/\\s+/g, ' ') + ' |');
+    lines.push('| ' + key + ' | ' + value.status + ' | ' + detail.replace(/\|/g, '\\|').replace(/\s+/g, ' ') + ' |');
   }
   lines.push('');
   const errors = Array.isArray(data.errors) ? data.errors : [];
