@@ -184,7 +184,7 @@ function skipSemCredencial() {
       await fillMoney(page, '#iValorSimples', value);
     }
     await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
-    await waitInvestPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
     await expandAllInstitutionGroups(page);
     await expect(card(page, name)).toBeVisible({ timeout: 15_000 });
   }

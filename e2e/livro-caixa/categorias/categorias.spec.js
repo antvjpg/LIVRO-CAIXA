@@ -109,7 +109,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     const antes = await countCategories(page);
     await page.fill('#cNome', catName);
     await simActions(page).clickGuarded('#cSalvar');
-    await page.click('#cSalvar');
 
     /* input limpa após salvar */
     await expect(page.locator('#cNome')).toHaveValue('');
@@ -135,7 +134,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     if (!existe) {
       await page.fill('#cNome', catName);
       await simActions(page).clickGuarded('#cSalvar');
-      await page.click('#cSalvar');
       await expect(catRow(page, catName)).toBeVisible({ timeout: 10_000 });
     }
     const totalAntes = await countCategories(page);
@@ -150,7 +148,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     /* renomeia e salva */
     await page.fill('#cNome', catNameEdited);
     await simActions(page).clickGuarded('#cSalvar');
-    await page.click('#cSalvar');
 
     /* botão volta para "Adicionar" */
     await expect(page.locator('#cSalvar')).toHaveText('Adicionar');
@@ -205,7 +202,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     if (!(await catRow(page, catName).isVisible().catch(() => false))) {
       await page.fill('#cNome', catName);
       await simActions(page).clickGuarded('#cSalvar');
-      await page.click('#cSalvar');
     }
     await expect(catRow(page, catName)).toBeVisible({ timeout: 10_000 });
 
@@ -308,7 +304,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await page.locator('#emojiFloatGrid [data-icon="heart"]').click();
     await page.click('#emojiFloatConfirm');
     await simActions(page).clickGuarded('#cSalvar');
-    await page.click('#cSalvar');
     await expect(catRow(page, catTabler)).toBeVisible({ timeout: 10_000 });
 
     /* linha da categoria renderiza <i> Tabler */
