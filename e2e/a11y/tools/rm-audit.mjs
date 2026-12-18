@@ -19,6 +19,7 @@ const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions 
 const protocolo = require(path.join(ROOT, 'e2e/cdp/core/cdp-protocol.cjs'));
 const qa = require(path.join(ROOT, 'e2e/cdp/core/qa-session.cjs'));
 const app = require(path.join(ROOT, 'e2e/helpers/app.cjs'));
+const { validateThemeRow } = require(path.join(ROOT, 'e2e/a11y/tools/rm-matrix-utils.cjs'));
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => requireRepo('@playwright/test'));
 
 const PREVIEW = process.env.PREVIEW_URL;
@@ -27,10 +28,24 @@ if (!PREVIEW) {
   console.error('BLOCKED: defina PREVIEW_URL com a URL autorizada do preview.');
   process.exit(2);
 }
+const allowedPreviewHosts = (process.env.PREVIEW_ALLOWED_HOSTS || 'caixa-git-feat-code-accessibility-antvjpg.vercel.app')
+  .split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+let previewUrl;
+try { previewUrl = new URL(PREVIEW); } catch { previewUrl = null; }
+if (!previewUrl || previewUrl.protocol !== 'https:' || !allowedPreviewHosts.includes(previewUrl.hostname.toLowerCase())) {
+  console.error('BLOCKED: PREVIEW_URL fora dos hosts HTTPS autorizados.');
+  process.exit(2);
+}
 const VIEWPORT = { width: 1280, height: 649 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const identity = qa.generateIdentity();
 const report = { schema: 1, generatedAt: new Date().toISOString(), environment: { viewport: VIEWPORT, browser: null }, auth: null, items: {}, cleanup: null, harnessFailure: null };
+function sanitizeArtifact(value) {
+  if (typeof value === 'string') return value.split(PREVIEW).join('[PREVIEW]');
+  if (Array.isArray(value)) return value.map(sanitizeArtifact);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sanitizeArtifact(v)]));
+  return value;
+}
 let browser = null;
 let session = null;
 let page = null;
@@ -80,7 +95,8 @@ const CHART_FUNCTIONAL = (canvasId) => `(async () => {
   const original = ds.data[0];
   const numeric = typeof original === 'number' ? original : Number(original);
   if (!Number.isFinite(numeric)) return { status: 'non-numeric' };
-  const meta = () => { const m = chart.getDatasetMeta(0)?.data?.[0]; return m ? { x: m.x, y: m.y } : null; };
+  const meta = () => chart.data.datasets.flatMap((d, di) => chart.getDatasetMeta(di).data.map((m, pi) => ({ di, pi, x: m.x, y: m.y })));
+  const equalMeta = (a, b) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i].x) < 0.01 && Math.abs(p.y - b[i].y) < 0.01);
   const samples = [];
   const started = performance.now();
   const prevAnim = chart.options.animation;
@@ -99,11 +115,11 @@ const CHART_FUNCTIONAL = (canvasId) => `(async () => {
   ds.data[0] = numeric + 1;
   chart.update('none');
   const noAnimationFinal = meta();
-  const finalEqual = !!animatedFinal && !!noAnimationFinal && Math.abs(animatedFinal.x - noAnimationFinal.x) < 0.01 && Math.abs(animatedFinal.y - noAnimationFinal.y) < 0.01;
+  const finalEqual = equalMeta(animatedFinal, noAnimationFinal);
   ds.data[0] = original;
   chart.update('none');
   chart.options.animation = prevAnim;
-  return { status: samples.length ? 'ACHADO' : 'INCONCLUSIVO', animationDuration: prevAnim?.duration ?? null, sampleCount: samples.length, spanMs: samples.length ? samples[samples.length - 1] - samples[0] : 0, finalEqual };
+  return { status: samples.length ? 'ACHADO' : 'INCONCLUSIVO', animationDuration: prevAnim?.duration ?? null, sampleCount: samples.length, spanMs: samples.length ? samples[samples.length - 1] - samples[0] : 0, pointsCompared: animatedFinal.length, finalEqual };
 })()`;
 
 const STYLE_SNAPSHOT = (selector) => `(() => {
@@ -125,6 +141,12 @@ const sample = async (selector, trigger, durationMs = 350) => {
   const triggered = await trigger();
   await sleep(durationMs);
   return { triggered, before, after: await evaluate(STYLE_SNAPSHOT(selector)), events: await recentEvents() };
+};
+const hover = async (selector) => {
+  const p = await evaluate(`(() => { const e=document.querySelector(${JSON.stringify(selector)}); if(!e) return null; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()`);
+  if (!p) return false;
+  await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
+  return true;
 };
 
 try {
@@ -162,15 +184,17 @@ try {
     const running = document.getAnimations({ subtree: true })
       .filter(a => a.animationName === 'diag-pulse')
       .map(a => ({ state: a.playState, target: a.effect && a.effect.target && a.effect.target.id ? a.effect.target.id : null, pseudo: (a.effect && a.effect.pseudoElement) || null }));
+    const rect = span ? span.getBoundingClientRect() : null;
     return {
       pref: { reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, noPreference: matchMedia('(prefers-reduced-motion: no-preference)').matches },
+      visible: !!(span && span.offsetParent !== null && rect && rect.width > 0 && rect.height > 0),
       span: cs ? { animationName: cs.animationName, animationDuration: cs.animationDuration } : null,
       after: ca ? { animationName: ca.animationName, animationDuration: ca.animationDuration } : null,
       running,
     };
   })()`);
   report.items.diagPulse = {
-    status: diag.running.length || diag.span?.animationName === 'diag-pulse' ? 'ACHADO' : 'INCONCLUSIVO',
+    status: diag.visible && (diag.running.length || diag.span?.animationName === 'diag-pulse') ? 'ACHADO' : 'INCONCLUSIVO',
     ...diag,
   };
   await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
@@ -242,7 +266,7 @@ try {
         await page.click('#cardSalvar');
         await page.waitForFunction(() => !document.querySelector('#panelCard.open'), null, { timeout: 60_000 });
         saved = true;
-        report.items.cards = { status: 'CONFORME', saved: cardResults.filter(Boolean).length + 1 };
+        report.setup = { ...(report.setup || {}), cards: { status: 'OK', saved: cardResults.filter(Boolean).length + 1 } };
       } catch (e) {
         const diagnostics = await page.evaluate(() => {
           const panel = document.getElementById('panelCard');
@@ -260,13 +284,16 @@ try {
               .slice(0, 3),
           };
         }).catch(() => ({ erro: 'sem diagnóstico do painel' }));
-        report.items.cards = {
-          status: 'BLOCKED',
-          error: String(e.message || e).slice(0, 300),
-          attempt,
-          diagnostics,
-          dialogs: dialogs.slice(-5),
-          consoleErrors: consoleErrors.slice(-5),
+        report.setup = {
+          ...(report.setup || {}),
+          cards: {
+            status: 'BLOCKED',
+            error: String(e.message || e).slice(0, 300),
+            attempt,
+            diagnostics,
+            dialogs: dialogs.slice(-5),
+            consoleErrors: consoleErrors.slice(-5),
+          },
         };
         await closePanels();
       }
@@ -292,10 +319,21 @@ try {
         const loading = document.body.classList.contains('is-data-loading');
         const pulses = document.getAnimations({ subtree: true })
           .filter(a => a.animationName === 'v1616-pulse')
-          .map(a => ({ target: a.effect && a.effect.target && a.effect.target.id ? a.effect.target.id : null, pseudo: (a.effect && a.effect.pseudoElement) || null, state: a.playState }));
-        if (!el) return pulses.length || loading ? { an: null, ad: null, display: null, running: [], loading, pulses } : null;
+          .map(a => {
+            const t = a.effect && a.effect.target;
+            const target = t ? (t.id ? '#' + t.id : t.tagName.toLowerCase() + (typeof t.className === 'string' && t.className.trim() ? '.' + t.className.trim().split(/\s+/)[0] : '')) : null;
+            return { target, pseudo: (a.effect && a.effect.pseudoElement) || null, state: a.playState };
+          });
+        if (!el) return pulses.length || loading ? { an: null, ad: null, display: null, running: [], loading, pulses, parent: null } : null;
         const c = getComputedStyle(el);
-        return { an: c.animationName, ad: c.animationDuration, display: c.display, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'sync-spin').map(a => a.playState), loading, pulses };
+        const parent = el.closest('#syncOverlay, .sync-box, .sync-overlay, body');
+        const pc = parent ? getComputedStyle(parent) : null;
+        return {
+          an: c.animationName, ad: c.animationDuration, display: c.display,
+          running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'sync-spin').map(a => a.playState),
+          loading, pulses,
+          parent: parent ? { id: parent.id || null, cls: typeof parent.className === 'string' ? parent.className : null, display: pc.display, visibility: pc.visibility, opacity: pc.opacity, text: (parent.innerText || '').trim().slice(0, 120) } : null,
+        };
       });
       if (s) spinnerSamples.push(s);
     } catch {}
@@ -315,19 +353,44 @@ try {
     return { count: els.length, animationName: c.animationName, animationDuration: c.animationDuration, transitionProperty: c.transitionProperty, transitionDuration: c.transitionDuration, running: document.getAnimations({ subtree: true }).filter(a => a.animationName === 'v1616-value').map(a => a.playState) };
   })()`);
   report.items.valueRefresh = { status: valueRefresh ? (valueRefresh.animationName === 'none' ? 'CONFORME' : 'ACHADO') : 'NOT OBSERVED', ...valueRefresh };
+  let valueUpdate = { status: 'NOT RUN' };
+  try {
+    await closePanels();
+    await app.openTab(page, 'caixa');
+    await app.ensureBankExists(page, 'Banco QA', 1000);
+    await resetEvents();
+    await app.addEntry(page, { type: 'in', desc: 'QA RM update', amount: 1.23, bank: 'Banco QA', date: new Date().toISOString().slice(0, 10) });
+    await app.waitForDataReady(page, 30_000);
+    await sleep(400);
+    const updateEvents = (await recentEvents()).filter((e) => e.p === 'v1616-value');
+    valueUpdate = { status: updateEvents.length ? 'ACHADO' : 'CONFORME', events: updateEvents.slice(0, 20) };
+  } catch (e) {
+    valueUpdate = { status: 'NOT RUN', error: String(e.message || e).slice(0, 200) };
+  }
+  if (report.items.valueRefresh.animationName !== 'none' || valueUpdate.status === 'ACHADO') report.items.valueRefresh.status = 'ACHADO';
+  else if (valueUpdate.status === 'CONFORME') report.items.valueRefresh.status = 'CONFORME';
+  else report.items.valueRefresh.status = 'INCONCLUSIVO';
+  report.items.valueRefresh.update = valueUpdate;
   const runningSpinner = spinnerSamples.filter(s => s.running.length);
-  report.items.syncSpinner = { status: runningSpinner.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, animation: runningSpinner[0] || null };
+  const visibleRunningSpinner = runningSpinner.filter(s => s.parent && s.parent.display !== 'none' && s.parent.visibility !== 'hidden' && Number(s.parent.opacity) > 0);
+  report.items.syncSpinner = { status: visibleRunningSpinner.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, visibleRunningSamples: visibleRunningSpinner.length, animation: visibleRunningSpinner[0] || null };
   const runningSkeletons = spinnerSamples.filter(s => s.pulses && s.pulses.length);
   report.items.skeletons = { status: runningSkeletons.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSkeletons.length, first: runningSkeletons[0] || null };
 
   await closePanels();
   await switchTab('caixa');
-  if (!(await evaluate("document.getElementById('universalPeriodBar')?.classList.contains('is-collapsed')"))) await evaluate("document.getElementById('btnTogglePeriodBar')?.click()");
-  await sleep(400);
-  const periodExpand = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
-  const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
-  const periodProps = [...new Set([...periodExpand.events, ...periodCollapse.events].map(e => `${e.p}:${e.elapsed}`))];
-  report.items.periodBar = { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps };
+  const periodVisible = await evaluate("(() => { const e=document.getElementById('universalPeriodBar'); if(!e) return false; const r=e.getBoundingClientRect(); return getComputedStyle(e).display!=='none' && r.width>0 && r.height>0; })()");
+  let periodProps = [];
+  if (periodVisible) {
+    if (!(await evaluate("document.getElementById('universalPeriodBar')?.classList.contains('is-collapsed')"))) await evaluate("document.getElementById('btnTogglePeriodBar')?.click()");
+    await sleep(400);
+    const periodExpand = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
+    const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
+    periodProps = [...new Set([...periodExpand.events, ...periodCollapse.events].map(e => `${e.p}:${e.elapsed}`))];
+  }
+  report.items.periodBar = periodVisible
+    ? { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps }
+    : { status: 'NOT OBSERVED', reason: 'barra de período não visível' };
 
   await resetEvents();
   await evaluate(`(() => {
@@ -365,6 +428,8 @@ try {
   await switchTab('cards');
   const hero = await evaluate("(() => { const e=document.querySelector('.card-hero-viewport'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; })()");
   if (hero) {
+    const activeIndex = () => evaluate("(() => { const dots=[...document.querySelectorAll('.card-hero-dots button')]; return dots.findIndex(d => d.classList.contains('is-active')); })()");
+    const activeBefore = await activeIndex();
     await resetEvents();
     await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hero.x, y: hero.y });
     await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hero.x, y: hero.y, button: 'left', clickCount: 1 });
@@ -375,7 +440,20 @@ try {
     await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hero.x - hero.w * 0.25, y: hero.y, button: 'left', clickCount: 1 });
     await sleep(900);
     const evs = await recentEvents();
-    report.items.carousel = { status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) ? 'ACHADO' : 'INCONCLUSIVO', events: evs.filter(e => e.p === 'transform' || e.p === 'filter' || e.p === 'box-shadow').slice(0, 20) };
+    const activeAfter = await activeIndex();
+    const keyboardTarget = await evaluate("(() => { const dots=[...document.querySelectorAll('.card-hero-dots button')]; if(dots.length<2) return null; const active=dots.findIndex(d => d.classList.contains('is-active')); const target=active===0?1:0; dots[target].focus(); return target; })()");
+    let keyboardAfter = null;
+    if (keyboardTarget !== null) {
+      await page.keyboard.press('Enter');
+      await sleep(700);
+      keyboardAfter = await activeIndex();
+    }
+    const operationChanged = activeBefore !== activeAfter || (keyboardTarget !== null && keyboardAfter === keyboardTarget);
+    report.items.carousel = {
+      status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) && operationChanged ? 'ACHADO' : 'INCONCLUSIVO',
+      events: evs.filter(e => e.p === 'transform' || e.p === 'filter' || e.p === 'box-shadow').slice(0, 20),
+      activeBefore, activeAfter, keyboardTarget, keyboardAfter, operationChanged,
+    };
   } else {
     report.items.carousel = { status: cardsReady ? 'NOT OBSERVED' : 'BLOCKED', reason: 'hero ausente' };
   }
@@ -385,8 +463,15 @@ try {
   const overlayOpen = await sample('#modalOverlay', () => evaluate("(() => { document.getElementById('btnOpenFilters')?.click(); return true; })()"), 350);
   await sleep(350);
   const overlayClose = await sample('#modalOverlay', () => evaluate("(() => { const b=document.querySelector('#panelFiltros .modal-close, #modalOverlay .modal-close'); if(!b) return false; b.click(); return true; })()"), 350);
-  const overlayEvents = [...overlayOpen.events, ...overlayClose.events].filter(e => e.p === 'opacity');
-  report.items.modalOverlay = { status: overlayEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: overlayEvents.slice(0, 20), exception: 'D.10' };
+  const overlayEvents = [...overlayOpen.events, ...overlayClose.events].filter(e => e.p);
+  const overlaySpatial = overlayEvents.filter(e => ['transform', 'width', 'height', 'top', 'left', 'margin', 'grid-template-rows'].some(p => e.p.startsWith(p)));
+  const overlayNonSpatial = overlayEvents.filter(e => ['opacity', 'background-color', 'color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'].includes(e.p));
+  report.items.modalOverlay = {
+    status: overlaySpatial.length ? 'ACHADO' : overlayNonSpatial.length ? 'CONFORME' : 'INCONCLUSIVO',
+    events: overlayEvents.slice(0, 20),
+    spatialProperties: [...new Set(overlaySpatial.map(e => e.p))],
+    exception: overlayNonSpatial.length && !overlaySpatial.length ? 'D.10' : null,
+  };
 
   const qp = await evaluate("(() => { const e=document.querySelector('.toolbar .quick-action'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()");
   let quickHover = { events: [] };
@@ -397,9 +482,23 @@ try {
   }
   const quickFocus = await sample('.toolbar .quick-action', () => evaluate("(() => { const e=document.querySelector('.toolbar .quick-action'); if(!e) return false; e.focus(); return true; })()"), 300);
   await evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()");
-  const quickEvents = [...quickHover.events, ...quickFocus.events].filter(e => e.p && (e.p.includes('background') || e.p.includes('border') || e.p === 'color'));
-  const quickTransform = [...quickHover.before ? [quickHover.before.transform, quickHover.after.transform] : [], ...quickFocus.before ? [quickFocus.before.transform, quickFocus.after.transform] : []];
-  report.items.quickActionColor = { status: quickTransform.some(t => t && t !== 'none') ? 'ACHADO' : quickEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, exception: 'D.10' };
+  let quickActive = { events: [], style: null };
+  if (qp) {
+    await resetEvents();
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: qp.x, y: qp.y });
+    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: qp.x, y: qp.y, button: 'left', clickCount: 1 });
+    await sleep(200);
+    quickActive = { events: await recentEvents(), style: await evaluate(STYLE_SNAPSHOT('.toolbar .quick-action')) };
+    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: qp.x, y: qp.y, button: 'left', clickCount: 1 });
+  }
+  const quickEvents = [...quickHover.events, ...quickFocus.events, ...quickActive.events].filter(e => e.p && (e.p.includes('background') || e.p.includes('border') || e.p === 'color'));
+  const quickTransform = [
+    ...quickHover.before ? [quickHover.before.transform, quickHover.after.transform] : [],
+    ...quickFocus.before ? [quickFocus.before.transform, quickFocus.after.transform] : [],
+    ...quickActive.style ? [quickActive.style.transform] : [],
+  ];
+  const quickSpatial = quickTransform.some(t => t && t !== 'none') || quickActive.events.some(e => e.p === 'transform' && e.elapsed > 0);
+  report.items.quickActionColor = { status: quickSpatial ? 'ACHADO' : quickEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, activeEvents: quickActive.events.filter(e => e.p === 'transform').slice(0, 10), exception: quickSpatial ? null : 'D.10' };
 
   for (const [tab, id] of [['caixa', 'patrimonySparkline'], ['dash', 'dashFlowChart'], ['dashboard', 'dashMonthlyFlowChart']]) {
     await closePanels();
@@ -413,32 +512,42 @@ try {
   const matrixMode = process.env.RM_MATRIX;
   if (['core', 'palettes', 'all'].includes(matrixMode)) {
     const viewports = [
-      { name: 'mobile-320', width: 320, height: 568 },
-      { name: 'mobile-390', width: 390, height: 844 },
-      { name: 'tablet-768', width: 768, height: 1024 },
-      { name: 'desktop-1280', width: 1280, height: 649 },
-      { name: 'mobile-landscape-844', width: 844, height: 390 },
+      { name: 'mobile-320', width: 320, height: 568, mobile: true, hasTouch: true, dpr: 2, orientation: 'portraitPrimary', angle: 0 },
+      { name: 'mobile-390', width: 390, height: 844, mobile: true, hasTouch: true, dpr: 3, orientation: 'portraitPrimary', angle: 0 },
+      { name: 'tablet-768', width: 768, height: 1024, mobile: true, hasTouch: true, dpr: 2, orientation: 'portraitPrimary', angle: 0 },
+      { name: 'desktop-1280', width: 1280, height: 649, mobile: false, hasTouch: false, dpr: 1, orientation: 'landscapePrimary', angle: 90 },
+      { name: 'mobile-landscape-844', width: 844, height: 390, mobile: true, hasTouch: true, dpr: 3, orientation: 'landscapePrimary', angle: 90 },
     ];
     const combos = [];
     if (matrixMode === 'core' || matrixMode === 'all') {
       for (const viewport of viewports) for (const mode of ['light', 'dark']) combos.push({ layer: 'core', viewport, mode, palette: 1 });
     }
     if (matrixMode === 'palettes' || matrixMode === 'all') {
-      for (const mode of ['light', 'dark']) for (let palette = 1; palette <= 5; palette += 1) combos.push({ layer: 'palettes', viewport: viewports[3], mode, palette });
+      for (const viewport of [viewports[1], viewports[3]]) for (const mode of ['light', 'dark']) for (let palette = 1; palette <= 5; palette += 1) combos.push({ layer: 'palettes', viewport, mode, palette });
     }
     const matrixSelectors = ['#universalPeriodBar', '#periodBarBody', '.period-bar-chevron', '.app-drawer', '#modalOverlay', '#panelFiltros', '.toolbar .quick-action', '.sync-spinner', '.value-refresh', '.card-lancamento', '.card-hero-track', '.card-hero-slide', '.tab-content.active', '.mobile-bottom-nav'];
     report.matrix = { mode: matrixMode, viewports, rows: [] };
     for (const combo of combos) {
       try {
-        await session.send('Emulation.setDeviceMetricsOverride', { width: combo.viewport.width, height: combo.viewport.height, deviceScaleFactor: 1, mobile: combo.viewport.width < 600 });
+        await session.send('Emulation.setDeviceMetricsOverride', {
+          width: combo.viewport.width,
+          height: combo.viewport.height,
+          deviceScaleFactor: combo.viewport.dpr || 1,
+          mobile: !!combo.viewport.mobile,
+          screenOrientation: { type: combo.viewport.orientation || 'portraitPrimary', angle: combo.viewport.angle || 0 },
+        });
+        await session.send('Emulation.setTouchEmulationEnabled', { enabled: !!combo.viewport.hasTouch, maxTouchPoints: combo.viewport.hasTouch ? 5 : 1 });
         const light = combo.mode === 'light' ? String(combo.palette) : '1';
         const dark = combo.mode === 'dark' ? String(combo.palette) : '1';
         await evaluate(`(() => { localStorage.setItem('theme', ${JSON.stringify(combo.mode)}); localStorage.setItem('livro-caixa-light-theme', ${JSON.stringify(light)}); localStorage.setItem('livro-caixa-dark-theme', ${JSON.stringify(dark)}); return true; })()`);
-        await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-        await app.waitForDataReady(page, 30_000).catch(() => {});
-        await sleep(700);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await app.waitForDataReady(page, 30_000);
+        await page.waitForFunction(() => document.getElementById('authOverlay')?.classList.contains('hidden') === true, null, { timeout: 15_000 });
+        await sleep(500);
         await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         await sleep(150);
+        const prefAfterReload = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
+        if (!prefAfterReload.reduce || prefAfterReload.noPreference) throw new Error(`reduce não permaneceu após reload: ${JSON.stringify(prefAfterReload)}`);
         await evaluate(HOOK);
         const snapshot = await evaluate(`(() => {
           const styles = {};
@@ -453,41 +562,108 @@ try {
           return {
             pref: { reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, noPreference: matchMedia('(prefers-reduced-motion: no-preference)').matches },
             viewport: { width: innerWidth, height: innerHeight },
+            orientation: (screen.orientation && screen.orientation.type) || null,
+            devicePixelRatio: window.devicePixelRatio,
+            visualViewportScale: (window.visualViewport && window.visualViewport.scale) || null,
+            hasTouch: 'ontouchstart' in window,
+            maxTouchPoints: navigator.maxTouchPoints || 0,
             bodyClass: document.body.className,
+            lightTheme: document.body.dataset.lightTheme || null,
+            darkTheme: document.body.dataset.darkTheme || null,
+            themeColor: document.querySelector('meta[name="theme-color"]')?.content || null,
+            authHidden: document.getElementById('authOverlay')?.classList.contains('hidden') === true,
             stored: { theme: localStorage.getItem('theme'), light: localStorage.getItem('livro-caixa-light-theme'), dark: localStorage.getItem('livro-caixa-dark-theme') },
             overflowX: document.documentElement.scrollWidth > innerWidth,
             styles,
             animations: document.getAnimations({ subtree: true }).map(a => ({ name: a.animationName || null, transition: a.transitionProperty || null, state: a.playState, pseudo: (a.effect && a.effect.pseudoElement) || null })),
           };
         })()`);
+        if (snapshot.viewport.width !== combo.viewport.width || snapshot.viewport.height !== combo.viewport.height) {
+          throw new Error(`viewport divergente: esperado ${combo.viewport.width}x${combo.viewport.height}, obtido ${snapshot.viewport.width}x${snapshot.viewport.height}`);
+        }
+        const validation = validateThemeRow({ mode: combo.mode, palette: combo.palette, snapshot });
+        if (!validation.ok) throw new Error(`tema não aplicado: ${validation.reason}`);
+        if (!snapshot.authHidden) throw new Error('sessão não autenticada após reload da matriz');
         let nav = null;
         if (combo.layer === 'core') {
           await evaluate('window.scrollTo(0, 900)');
           await sleep(450);
-          nav = await evaluate(`(() => { const e=document.querySelector('.mobile-bottom-nav'); if(!e) return null; const c=getComputedStyle(e); const b=getComputedStyle(e, '::before'); return { cls: e.className, display: c.display, tp: c.transitionProperty, td: c.transitionDuration, transform: c.transform, before: { tp: b.transitionProperty, td: b.transitionDuration, transform: b.transform }, scrollY: window.scrollY }; })()`);
+          const scrollY = await evaluate('window.scrollY');
+          if (!(scrollY > 0)) throw new Error('scroll da matriz não foi aplicado');
+          nav = await evaluate(`(() => { const e=document.querySelector('.mobile-bottom-nav'); if(!e) return null; const c=getComputedStyle(e); const b=getComputedStyle(e, '::before'); return { cls: e.className, navHidden: e.classList.contains('nav-hidden'), display: c.display, tp: c.transitionProperty, td: c.transitionDuration, transform: c.transform, before: { tp: b.transitionProperty, td: b.transitionDuration, transform: b.transform }, scrollY: window.scrollY }; })()`);
           await evaluate('window.scrollTo(0, 0)');
           await sleep(200);
         }
-        report.matrix.rows.push({ ...combo, snapshot, nav });
+        const interactions = { period: false, filters: false, quick: false };
+        await resetEvents();
+        interactions.period = await evaluate("(() => { const b=document.getElementById('btnTogglePeriodBar'); if(!b) return false; b.click(); return true; })()");
+        if (interactions.period) { await sleep(250); await evaluate("document.getElementById('btnTogglePeriodBar')?.click()"); }
+        interactions.filters = await evaluate("(() => { const b=document.getElementById('btnOpenFilters'); if(!b) return false; b.click(); return true; })()");
+        if (interactions.filters) { await sleep(250); await evaluate("document.querySelector('#panelFiltros .modal-close, #modalOverlay .modal-close')?.click()"); }
+        interactions.quick = await hover('.toolbar .quick-action');
+        interactions.carousel = await evaluate("(() => { const dots=[...document.querySelectorAll('.card-hero-dots button')]; if(dots.length<2) return false; const active=dots.findIndex(d=>d.classList.contains('is-active')); dots[active===0?1:0].click(); return true; })()");
+        await sleep(350);
+        const interactionEvents = await recentEvents();
+        interactions.properties = [...new Set(interactionEvents.map(e => e.p).filter(Boolean))];
+        interactions.spatial = interactionEvents
+          .filter(e => e.p && ['transform', 'grid-template-rows'].some(p => e.p.startsWith(p)))
+          .map(e => ({ p: e.p, elapsed: e.elapsed, el: e.el }));
+        report.matrix.rows.push({ ...combo, snapshot, nav, validation, interactions });
       } catch (e) {
         report.matrix.rows.push({ ...combo, error: String(e.message || e).slice(0, 300) });
       }
     }
+    const invalidRows = report.matrix.rows.filter((row) => row.error);
+    if (invalidRows.length) throw new Error(`matriz com ${invalidRows.length} linha(s) inválida(s)`);
+    const themeToggle = await sample('body', () => evaluate("(() => { const b=document.getElementById('btnThemeToggle'); if(!b) return false; b.click(); return true; })()"), 400);
+    await sleep(300);
+    await evaluate("document.getElementById('btnThemeToggle')?.click()");
+    const themeToggleEvents = themeToggle.events.filter(e => ['background-color', 'color', 'opacity', 'transform'].includes(e.p));
+    report.items.themeToggle = { status: themeToggleEvents.length ? 'ACHADO' : 'INCONCLUSIVO', events: themeToggleEvents.slice(0, 20) };
+    report.matrix.themeToggle = {
+      triggered: themeToggle.triggered,
+      events: themeToggleEvents.slice(0, 20),
+      before: { backgroundColor: themeToggle.before?.backgroundColor || null, color: themeToggle.before?.color || null, tp: themeToggle.before?.tp || null, td: themeToggle.before?.td || null },
+      after: { backgroundColor: themeToggle.after?.backgroundColor || null, color: themeToggle.after?.color || null },
+    };
+    const matrixSpatial = report.matrix.rows.flatMap(row => row.interactions?.spatial || []);
+    const overflowRows = report.matrix.rows.filter(row => row.snapshot?.overflowX);
+    const interactionsComplete = report.matrix.rows.every(row => row.interactions && row.interactions.period && row.interactions.filters && row.interactions.quick);
+    report.items.matrix = {
+      status: matrixSpatial.length || overflowRows.length ? 'ACHADO' : interactionsComplete ? 'CONFORME' : 'INCONCLUSIVO',
+      rows: report.matrix.rows.length,
+      rowsWithInteractions: report.matrix.rows.filter(row => row.interactions).length,
+      overflowRows: overflowRows.length,
+      interactionsComplete,
+      byViewport: Object.fromEntries(viewports.map(v => [v.name, report.matrix.rows.filter(row => row.viewport.name === v.name).length])),
+      byTheme: { light: report.matrix.rows.filter(row => row.mode === 'light').length, dark: report.matrix.rows.filter(row => row.mode === 'dark').length },
+      spatialEvents: matrixSpatial.slice(0, 20),
+    };
     await session.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
 } catch (e) {
   report.harnessFailure = e.stack || e.message;
 } finally {
-  if (report.harnessFailure) report.harnessFailure = String(report.harnessFailure).split(PREVIEW).join('[PREVIEW]');
+  let cleanupFailed = false;
   if (loggedIn) {
-    try {
-      const cleanup = await qa.cleanup({ ...identity, createdByCode });
-      report.cleanup = { ...cleanup, uid: cleanup.uid ? `${String(cleanup.uid).slice(0, 6)}***` : null };
-    } catch (e) { report.cleanup = { error: String(e.message).split(PREVIEW).join('[PREVIEW]') }; }
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        const cleanup = await qa.cleanup({ ...identity, createdByCode });
+        report.cleanup = { ...cleanup, uid: cleanup.uid ? `${String(cleanup.uid).slice(0, 6)}***` : null };
+        cleanupFailed = false;
+        break;
+      } catch (e) {
+        cleanupFailed = true;
+        report.cleanup = { error: String(e.message), attempt, email: qa.maskEmail(identity.email) };
+        if (attempt < 2) await sleep(2000);
+      }
+    }
   }
   if (browser) await browser.close().catch(() => {});
+  const artifact = sanitizeArtifact(report);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ auth: report.auth, items: Object.fromEntries(Object.entries(report.items).map(([k, v]) => [k, v.status])), harnessFailure: report.harnessFailure, cleanup: report.cleanup, out: OUT }));
-  if (report.harnessFailure) process.exitCode = 1;
+  fs.writeFileSync(OUT, JSON.stringify(artifact, null, 2));
+  console.log(JSON.stringify({ auth: artifact.auth, items: Object.fromEntries(Object.entries(artifact.items).map(([k, v]) => [k, v.status])), harnessFailure: artifact.harnessFailure, cleanup: artifact.cleanup, out: OUT }));
+  if (artifact.harnessFailure || cleanupFailed) process.exitCode = 1;
 }

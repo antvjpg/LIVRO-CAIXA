@@ -8,15 +8,15 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const SCRIPT = path.join(ROOT, 'e2e/a11y/tools/rm-audit-report.cjs');
-const KEYS = ['chartjs','syncSpinner','periodBar','carousel','modalOverlay','quickActionColor','diagPulse','skeletons','toast','dashSlideDown','valueRefresh'];
-const DEFAULTS = Object.fromEntries(KEYS.map((key) => [key, ['modalOverlay','quickActionColor','valueRefresh'].includes(key) ? 'CONFORME' : 'ACHADO']));
+const KEYS = ['chartjs','syncSpinner','periodBar','carousel','modalOverlay','quickActionColor','diagPulse','skeletons','toast','dashSlideDown','valueRefresh','matrix','themeToggle'];
+const DEFAULTS = Object.fromEntries(KEYS.map((key) => [key, ['modalOverlay','quickActionColor','valueRefresh'].includes(key) ? 'CONFORME' : key === 'matrix' ? 'INCONCLUSIVO' : 'ACHADO']));
 const marker = (overrides = {}) => '<!-- RM-AUDIT-STATUS ' + Object.entries({ ...DEFAULTS, ...overrides }).map(([k,v]) => k+'='+v).join(' ') + ' -->';
-function run({ statuses = {}, reportPrefix = '', reportSuffix = '', extraMarkers = '' } = {}) {
+function run({ statuses = {}, reportPrefix = '', reportSuffix = '', extraMarkers = '', harnessFailure = null } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rm-audit-report-'));
   try {
     const evidencePath = path.join(dir, 'runtime.json');
     const reportPath = path.join(dir, 'report.md');
-    fs.writeFileSync(evidencePath, JSON.stringify({ items: Object.fromEntries(KEYS.map((key) => [key, { status: statuses[key] || DEFAULTS[key] }])) }));
+    fs.writeFileSync(evidencePath, JSON.stringify({ harnessFailure, items: Object.fromEntries(KEYS.map((key) => [key, { status: statuses[key] || DEFAULTS[key] }])) }));
     fs.writeFileSync(reportPath, reportPrefix + marker() + extraMarkers + reportSuffix);
     return spawnSync(process.execPath, [SCRIPT, evidencePath, reportPath], { encoding: 'utf8' });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -53,20 +53,31 @@ test('não aprova marcador ausente ou duplicado', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('BLOCKED, INCONCLUSIVO e AUSENTE permanecem SKIP sem virar conformidade', () => {
+test('BLOCKED e INCONCLUSIVO permanecem SKIP; AUSENTE é divergência', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rm-audit-report-'));
   try {
     const evidencePath = path.join(dir, 'runtime.json');
     const reportPath = path.join(dir, 'report.md');
     const items = Object.fromEntries(KEYS.map((key) => [key, { status: DEFAULTS[key] }]));
     items.toast = { status: 'BLOCKED' };
+    items.quickActionColor = { status: 'INCONCLUSIVO' };
     items.skeletons = {};
     fs.writeFileSync(evidencePath, JSON.stringify({ items }));
     fs.writeFileSync(reportPath, marker());
     const result = spawnSync(process.execPath, [SCRIPT, evidencePath, reportPath], { encoding: 'utf8' });
-    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.equal(result.status, 1, result.stderr + result.stdout);
     const data = JSON.parse(result.stdout);
     assert.equal(data.results.find((x) => x.item === 'toast').ok, null);
-    assert.equal(data.results.find((x) => x.item === 'skeletons').ok, null);
+    assert.equal(data.results.find((x) => x.item === 'quickActionColor').ok, null);
+    assert.equal(data.results.find((x) => x.item === 'skeletons').ok, false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('harnessFailure reprova mesmo com todos os itens coincidentes', () => {
+  const result = run({ harnessFailure: 'falha simulada' });
+  assert.equal(result.status, 1, result.stderr + result.stdout);
+  const data = JSON.parse(result.stdout);
+  assert.equal(data.ok, false);
+  assert.equal(data.harnessFailure, 'falha simulada');
+  assert.match(data.suggestedMarker, /^<!-- RM-AUDIT-STATUS /);
 });

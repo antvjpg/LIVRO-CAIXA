@@ -64,7 +64,8 @@ Vocabulário permitido: `CONFORME`, `ACHADO`, `INCONCLUSIVO`, `NOT OBSERVED`, `N
 ## 6. Workflows e CI
 
 - Workflows manuais por padrão.
-- Apenas `main` pode disparar automaticamente por `push`, exceto exceção explícita registrada no próprio workflow (ex.: `RM Audit` em `feat/code-accessibility`).
+- Apenas `main` pode disparar automaticamente por `push`.
+- Exceções temporárias exigem autorização explícita e devem ser removidas quando o objetivo for concluído.
 - Não usar `pull_request` como gatilho automático.
 - Nome curto do workflow.
 - Actions pinadas por SHA.

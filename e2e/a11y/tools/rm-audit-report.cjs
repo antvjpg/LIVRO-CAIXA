@@ -21,7 +21,7 @@ const STATES = ['CONFORME', 'ACHADO', 'INCONCLUSIVO', 'NOT OBSERVED', 'NOT RUN',
 const TARGETS = [
   'chartjs', 'syncSpinner', 'periodBar', 'carousel', 'modalOverlay',
   'quickActionColor', 'diagPulse', 'skeletons', 'toast', 'dashSlideDown',
-  'valueRefresh',
+  'valueRefresh', 'matrix', 'themeToggle',
 ];
 
 function readCanonicalStatuses(source) {
@@ -47,27 +47,35 @@ function readCanonicalStatuses(source) {
 }
 
 const canonical = readCanonicalStatuses(markdown);
+const harnessFailure = evidence.harnessFailure || null;
 const results = [];
 let failed = canonical.errors.length;
 for (const key of TARGETS) {
   const item = evidence.items && evidence.items[key];
   const measured = item && typeof item.status === 'string' ? item.status.toUpperCase() : 'AUSENTE';
   const documented = canonical.statuses[key] || null;
-  const skipped = ['BLOCKED', 'INCONCLUSIVO', 'AUSENTE'].includes(measured);
+  const skipped = ['BLOCKED', 'INCONCLUSIVO'].includes(measured);
   const validMeasured = STATES.includes(measured);
   const ok = skipped ? null : validMeasured && documented === measured;
-  if (ok === false || !validMeasured && !skipped) failed += 1;
+  if (ok === false) failed += 1;
   results.push({ item: key, measured, documented, ok, skipped });
 }
+const suggested = {};
+for (const r of results) {
+  const candidate = r.skipped ? r.documented : r.measured;
+  suggested[r.item] = STATES.includes(candidate) ? candidate : (r.documented || 'INCONCLUSIVO');
+}
+const suggestedMarker = '<!-- RM-AUDIT-STATUS ' + TARGETS.map((key) => `${key}=${suggested[key]}`).join(' ') + ' -->';
 
 const summary = {
   evidence: path.basename(evidencePath),
   report: path.basename(reportPath),
-  harnessFailure: evidence.harnessFailure || null,
+  harnessFailure,
   canonicalMarkerCount: [...markdown.matchAll(/^<!-- RM-AUDIT-STATUS /gm)].length,
   contractErrors: canonical.errors,
+  suggestedMarker,
   results,
-  ok: failed === 0,
+  ok: failed === 0 && !harnessFailure,
 };
 console.log(JSON.stringify(summary, null, 2));
-if (failed) process.exit(1);
+if (!summary.ok) process.exit(1);

@@ -12,7 +12,7 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`. A seção 1, a seção 
 > - `a11y.yml`, `firestore.yml` e `worker.yml` não têm mais gatilho `pull_request`;
 > - `retention.yml` restringe `push` a `main`;
 > - `code-e2e.yml` declara o input `mode` (`auto`/`full`) e foi dividido nos jobs `static-checks` e `e2e`;
-> - `rm-audit.yml` é manual e aceita `push` em `main` e `feat/code-accessibility`, com matriz `runtime`, `core` e `palettes`.
+> - `rm-audit.yml` é manual e aceita `push` em `main`, com matriz `runtime`, `core` e `palettes`.
 >
 > Onde este snapshot divergir do estado atual, vale a atualização acima.
 
@@ -30,12 +30,12 @@ Verificação direta dos dez arquivos versionados em `.github/workflows/` na bra
 | model-failed-alert | `model-failed-alert.yml` | `schedule` horário; `workflow_dispatch`. |
 | Deploy to GitHub Pages | `pages.yml` | `push` em `main`; `workflow_dispatch`. |
 | Retenção A11Y (artifacts) | `retention.yml` | `push` em `main` com filtros de paths; `schedule` diário; `workflow_dispatch`. |
-| RM Audit | `rm-audit.yml` | `push` em `main` e `feat/code-accessibility`; `workflow_dispatch`; matriz `runtime`, `core`, `palettes`. |
+| RM Audit | `rm-audit.yml` | `push` em `main`; `workflow_dispatch`; matriz `runtime`, `core`, `palettes`. |
 | worker | `worker.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
 
 **Contagem corrente:** 10 workflows versionados. O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
 
-**Política de gatilhos:** workflows manuais por padrão; exceções de `push` em branches além de `main` precisam estar explicitamente registradas no próprio workflow e em `docs/contexto-ia/PROCESSOS.md`. No estado verificado, RM Audit é a exceção de branch `feat/code-accessibility`.
+**Política de gatilhos:** workflows manuais por padrão; exceções de `push` em branches além de `main` exigem autorização explícita e registro no próprio workflow e em `docs/contexto-ia/PROCESSOS.md`. No estado verificado, não há exceção de branch além de `main`.
 
 ---
 

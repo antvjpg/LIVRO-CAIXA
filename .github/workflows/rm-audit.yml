@@ -4,7 +4,7 @@ name: RM Audit
 # Não altera produção; usa conta QA efêmera e confronta o JSON com o relatório.
 on:
   push:
-    branches: [main, feat/code-accessibility]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [runtime, core, palettes]
+        mode: [runtime, all]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -74,6 +74,7 @@ jobs:
         if: always()
         env:
           MODE: ${{ matrix.mode }}
+          EVENT_NAME: ${{ github.event_name }}
           CURRENT_SHA: ${{ github.sha }}
           CURRENT_REF: ${{ github.ref }}
           RUN_ID: ${{ github.run_id }}
@@ -85,8 +86,9 @@ jobs:
             echo ""
             echo "- SHA: ${CURRENT_SHA}"
             echo "- REF: ${CURRENT_REF}"
+            echo "- EVENTO: ${EVENT_NAME}"
             echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo "- MODE: manual / ${MODE}"
+            echo "- MATRIZ: ${MODE}"
             echo "- Retenção: 30 dias"
             echo "- Publicado: ${MODE}.json e summary-${MODE}.md."
             echo "- Regra: ACHADO não reprova; divergência entre medição e relatório gera aviso."

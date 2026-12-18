@@ -320,18 +320,23 @@ O verificador textual usado naquela execução retornou `exit=0`, mas essa saíd
 
 ## D.13 Matriz de viewports e temas
 
-A sonda ganhou o modo `RM_MATRIX` e executou 20 combinações sob `reduce`:
+A sonda ganhou o modo `RM_MATRIX` e executou 30 combinações sob `reduce`:
 
 - 5 viewports (`320×568`, `390×844`, `768×1024`, `1280×649`, `844×390`) em claro/escuro com a paleta 1;
-- 10 paletas (5 claras e 5 escuras) em desktop.
+- 10 paletas (5 claras e 5 escuras) em `390×844` e `1280×649`.
 
 Resultados observados:
 
 - `matchMedia` de `reduce` confirmado em todas as combinações.
-- Tema aplicado corretamente: claro sem `dark-mode`; escuro com `body.dark-mode`.
-- Nenhum overflow horizontal foi registrado.
+- Viewports, DPR (`1`, `2`, `3`), touch (`0` ou `5` pontos) e orientação (`portrait-primary`/`landscape-primary`) registrados e conferidos.
+- Tema aplicado corretamente: claro sem `dark-mode`; escuro com `body.dark-mode`; `body.dataset.lightTheme`/`darkTheme` e `theme-color` conferidos contra a paleta solicitada. As 10 paletas foram validadas.
+- Nenhum overflow horizontal foi registrado; a matriz agora contabiliza `overflowRows`.
 - `.mobile-bottom-nav`: a declaração `transform 0.25s` permanece em 320 e 390; o `::before` computou `0s` sob `reduce`. Em 768, 1280 e 844 o elemento computou `0s`.
-- Nenhum erro de harness nas 20 combinações.
+- Interações executadas nas 30 combinações, incluindo carrossel; 4 linhas registraram eventos espaciais (`transform` da navegação móvel, botão de busca e `mobile-panel-enter`) → item canônico `matrix=ACHADO`.
+- Toggle real de tema: `background-color` e `color` do `body` transicionaram `0.2s` sob `reduce` → **ACHADO** adicional.
+- Chart.js: todos os datasets/pontos comparados; estado final igual com animação e com `update('none')` nas três instâncias.
+- `.value-refresh`: novo lançamento sob `reduce` não gerou animação `v1616-value`.
+- Nenhum erro de harness nas 30 combinações.
 
 A matriz é exploratória: ela amplia cobertura de viewport/tema, mas não substitui as classificações normativas já registradas em D.12.
 
@@ -366,7 +371,10 @@ Este bloco é a única fonte de classificação consumida por `rm-audit-report.c
 | RM-09 | Toast | **ACHADO** |
 | RM-10 | `dashSlideDown` | **ACHADO** |
 | RM-11 | `.value-refresh` | **CONFORME** |
+| RM-12 | Matriz viewport/tema | **ACHADO** |
+| RM-13 | Toggle de tema | **ACHADO** |
 
-<!-- RM-AUDIT-STATUS chartjs=ACHADO syncSpinner=ACHADO periodBar=ACHADO carousel=ACHADO modalOverlay=CONFORME quickActionColor=CONFORME diagPulse=ACHADO skeletons=ACHADO toast=ACHADO dashSlideDown=ACHADO valueRefresh=CONFORME -->
+<!-- Fonte canônica: atualizar este marcador junto com a tabela RM-xx acima; menções históricas não contam. -->
+<!-- RM-AUDIT-STATUS chartjs=ACHADO syncSpinner=ACHADO periodBar=ACHADO carousel=ACHADO modalOverlay=CONFORME quickActionColor=CONFORME diagPulse=ACHADO skeletons=ACHADO toast=ACHADO dashSlideDown=ACHADO valueRefresh=CONFORME matrix=ACHADO themeToggle=ACHADO -->
 
 O confronto é deliberadamente não bloqueante para o workflow: divergência ou ausência do marcador deve gerar aviso e artefato diagnóstico; não deve apagar nem reclassificar um achado de acessibilidade.
