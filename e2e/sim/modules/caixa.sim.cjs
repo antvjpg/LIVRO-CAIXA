@@ -1,0 +1,87 @@
+'use strict';
+
+const { defineModule } = require('../api.cjs');
+
+module.exports = defineModule({
+  name: 'caixa',
+  title: 'Livro Caixa',
+  scenarios: [
+    {
+      name: 'paineis-e-gestos',
+      gestures: ['tap', 'longPress', 'swipe', 'scroll'],
+      async run({ page, touch, actions, assertions, step }) {
+        await step('abrir Livro Caixa', async () => {
+          await actions.openTab('caixa');
+          await assertions.activeTab('viewCaixa');
+        });
+
+        if (await page.locator('#balanceStrip .bank-summary-card').first().isVisible().catch(() => false)) {
+          await step('abrir banco', async () => {
+            await touch.tap('#balanceStrip .bank-summary-card');
+            await assertions.visible('#panelBanco.open');
+          });
+          await step('fechar banco', async () => {
+            await touch.tap('#panelBanco .modal-close');
+            await assertions.hidden('#panelBanco.open');
+          });
+        }
+
+        await step('abrir filtros', async () => {
+          await touch.tap('#btnOpenFilters');
+          await assertions.visible('#modalOverlay.open');
+        });
+        await step('fechar filtros', async () => {
+          await touch.tap('#panelFiltros .modal-close');
+          await assertions.hidden('#modalOverlay.open');
+        });
+
+        await step('expandir período', async () => {
+          const before = await page.getAttribute('#universalPeriodBar', 'class');
+          await touch.tap('#btnTogglePeriodBar');
+          await page.waitForFunction((prev) => document.getElementById('universalPeriodBar')?.className !== prev, before, { timeout: 5_000 });
+        });
+        await step('recolher período', async () => {
+          const before = await page.getAttribute('#universalPeriodBar', 'class');
+          await touch.tap('#btnTogglePeriodBar');
+          await page.waitForFunction((prev) => document.getElementById('universalPeriodBar')?.className !== prev, before, { timeout: 5_000 });
+        });
+
+        await step('abrir novo lançamento', async () => {
+          await actions.tapFab();
+          await assertions.visible('#panelNovo.open');
+        });
+        await step('fechar novo lançamento', async () => {
+          await touch.tap('#panelNovo .modal-close');
+          await actions.closePanels();
+          await assertions.hidden('#panelNovo.open');
+        });
+
+        if (await page.locator('.card-lancamento .action-btn.edit').first().isVisible().catch(() => false)) {
+          await step('abrir edição de lançamento', async () => {
+            await touch.tap('.card-lancamento .action-btn.edit');
+            await assertions.visible('#panelNovo.open');
+          });
+          await step('fechar edição de lançamento', async () => {
+            await touch.tap('#panelNovo .modal-close');
+            await actions.closePanels();
+            await assertions.hidden('#panelNovo.open');
+          });
+        }
+
+        await step('long press no menu', async () => {
+          await touch.longPress('#btnOpenDrawer', 650);
+        });
+        if (await page.locator('#appDrawerOverlay.is-open').count()) await actions.closeDrawer();
+
+        await step('swipe vertical', async () => {
+          await touch.swipe('body', { dy: -260, steps: 6, durationMs: 220 });
+        });
+        await step('confirmar rolagem', async () => {
+          const y = await actions.scrollTop();
+          if (!(y > 0)) throw new Error(`esperado scrollY > 0; obtido ${y}`);
+        });
+        await page.evaluate(() => window.scrollTo(0, 0));
+      },
+    },
+  ],
+});
