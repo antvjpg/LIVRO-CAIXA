@@ -10,6 +10,7 @@ const COMPONENTS = Object.freeze({
   scripts: './scripts/api.cjs',
   reports: './reports/api.cjs',
   fixtures: './fixtures/api.cjs',
+  a11y: './a11y/api.cjs',
 });
 
 const cache = new Map();

@@ -14,9 +14,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { runAxe, toRuntimeRecord } = require('./axe-runner.cjs');
-const { renderA11yReport } = require('../core/render-report.cjs');
-const { storeRunArtifacts } = require('./artifact-store.cjs');
+const a11y = require('../../api.cjs').a11y;
+const { runAxe, toRuntimeRecord } = a11y.runtime.axeRunner;
+const { renderA11yReport } = a11y.core.renderReport;
+const { storeRunArtifacts } = a11y.runtime.artifactStore;
 const { serializeA11yRecord } = require('../core/record.cjs');
 
 /* F10: em falha de launch o runAxe devolve cleanup null de propósito (nenhum

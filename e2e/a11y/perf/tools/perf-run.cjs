@@ -22,10 +22,10 @@ const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions 
 const { startStaticServer } = code.cdp.staticServer;
 const { findRepoRoot } = code.cdp.repoRoot;
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
-const { runPerfAlpha01 } = require('../caller.cjs');
-const { createCdpPerfAdapter } = require('../adapters/cdp-perf-adapter.cjs');
-const { PERFORMANCE_DIMENSIONS } = require('../core/request-contract.cjs');
-const { exitCodeFor } = require('./exit-codes.cjs');
+const { run: runPerfAlpha01 } = code.a11y.perf.caller;
+const { createCdpPerfAdapter } = code.a11y.perf.adapters.cdp;
+const { PERFORMANCE_DIMENSIONS } = code.a11y.perf.core.requestContract;
+const { exitCodeFor } = code.a11y.perf.tools.exitCodes;
 
 function arg(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

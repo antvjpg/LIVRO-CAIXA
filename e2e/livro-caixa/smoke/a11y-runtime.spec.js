@@ -17,12 +17,13 @@ const sim = code.sim;
 const { resolveCredentials } = code.helpers.env;
 const qa = code.helpers.qaAccount;
 const { fixtures } = code.fixtures.loadFixture('base');
-const { runAlpha02 } = require('../../a11y/caller.cjs');
-const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
-const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');
-const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
-const { collectScreenReaderAudit } = require('../../a11y/screen-reader/audit.cjs');
-const { buildCoverageMatrix } = require('../../a11y/core/coverage-matrix.cjs');
+const { run } = code.a11y.caller;
+const runAlpha02 = run;
+const { createAxeAdapter, DEFAULT_TAGS } = code.a11y.adapters.axe;
+const { buildRequest, toRuntimeRecord } = code.a11y.runtime.axeRunner;
+const { renderA11yHtmlReport } = code.a11y.core.renderHtmlReport;
+const { collectScreenReaderAudit } = code.a11y.screenReader.audit;
+const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
