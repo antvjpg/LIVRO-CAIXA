@@ -8,17 +8,17 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`. A seção 1, a seção 
 - Este documento descreve o estado observado. Alterações futuras nos workflows podem torná-lo desatualizado.
 
 > **Atualização 17/12/2026:** o snapshot abaixo é de 16/12/2026 e foi preservado como registro histórico. Mudanças posteriores:
-> - passaram a existir **10 workflows**, com a inclusão de `rm-audit.yml`;
+> - o RM Audit foi incorporado ao `a11y.yml` como job `rm-audit`; o arquivo `rm-audit.yml` foi removido;
 > - `a11y.yml`, `firestore.yml` e `worker.yml` não têm mais gatilho `pull_request`;
 > - `retention.yml` restringe `push` a `main`;
 > - `code-e2e.yml` declara o input `mode` (`auto`/`full`) e foi dividido nos jobs `static-checks` e `e2e`;
-> - `rm-audit.yml` é manual e aceita `push` em `main`, com matriz `runtime`, `core` e `palettes`.
+> - o job `rm-audit` do `a11y.yml` usa matriz `runtime` e `all`, com `PREVIEW_URL` e confronto não bloqueante.
 >
 > Onde este snapshot divergir do estado atual, vale a atualização acima.
 
 ## 0. Inventário corrente dos workflows (17/12/2026)
 
-Verificação direta dos dez arquivos versionados em `.github/workflows/` na branch `feat/code-accessibility`. Esta tabela é a referência para nomes e gatilhos atuais; as seções 1, 2 e 4 são snapshots históricos, não devem ser usadas para inferir os gatilhos atuais.
+Verificação direta dos nove arquivos versionados em `.github/workflows/` na branch `feat/code-accessibility`. Esta tabela é a referência para nomes e gatilhos atuais; as seções 1, 2 e 4 são snapshots históricos, não devem ser usadas para inferir os gatilhos atuais.
 
 | Workflow | Arquivo | Gatilhos atuais observados |
 |---|---|---|
@@ -30,10 +30,10 @@ Verificação direta dos dez arquivos versionados em `.github/workflows/` na bra
 | model-failed-alert | `model-failed-alert.yml` | `schedule` horário; `workflow_dispatch`. |
 | Deploy to GitHub Pages | `pages.yml` | `push` em `main`; `workflow_dispatch`. |
 | Retenção A11Y (artifacts) | `retention.yml` | `push` em `main` com filtros de paths; `schedule` diário; `workflow_dispatch`. |
-| RM Audit | `rm-audit.yml` | `push` em `main`; `workflow_dispatch`; matriz `runtime`, `core`, `palettes`. |
+| RM Audit | job `rm-audit` em `a11y.yml` | Herda `push` em `main` e `workflow_dispatch` do A11Y; matriz `runtime` e `all`. |
 | worker | `worker.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
 
-**Contagem corrente:** 10 workflows versionados. O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
+**Contagem corrente:** 9 workflows versionados. O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
 
 **Política de gatilhos:** workflows manuais por padrão; exceções de `push` em branches além de `main` exigem autorização explícita e registro no próprio workflow e em `docs/contexto-ia/PROCESSOS.md`. No estado verificado, não há exceção de branch além de `main`.
 

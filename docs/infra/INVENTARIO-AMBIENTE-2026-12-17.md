@@ -94,7 +94,7 @@ O Playwright é usado para lançamento do Chromium e sessões CDP; no Android/Te
 
 ### Workflows GitHub Actions
 
-`a11y.yml`, `c4-r26.yml`, `code-e2e.yml`, `eol-check.yml`, `firestore.yml`, `model-failed-alert.yml`, `pages.yml`, `retention.yml`, `rm-audit.yml`, `worker.yml`.
+`a11y.yml` (inclui o job `rm-audit`), `c4-r26.yml`, `code-e2e.yml`, `eol-check.yml`, `firestore.yml`, `model-failed-alert.yml`, `pages.yml`, `retention.yml`, `worker.yml`.
 
 ### Scripts npm relevantes
 

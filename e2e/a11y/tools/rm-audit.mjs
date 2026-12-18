@@ -19,6 +19,8 @@ const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions 
 const protocolo = require(path.join(ROOT, 'e2e/cdp/core/cdp-protocol.cjs'));
 const qa = require(path.join(ROOT, 'e2e/cdp/core/qa-session.cjs'));
 const app = require(path.join(ROOT, 'e2e/helpers/app.cjs'));
+const sim = require(path.join(ROOT, 'e2e/sim/api.cjs'));
+const { VIEWPORTS, mediaFeatures } = require(path.join(ROOT, 'e2e/sim/core/environment.cjs'));
 const { validateThemeRow } = require(path.join(ROOT, 'e2e/a11y/tools/rm-matrix-utils.cjs'));
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => requireRepo('@playwright/test'));
 
@@ -67,6 +69,11 @@ const waitFor = async (expr, timeoutMs = 45_000) => {
     await sleep(300);
   }
 };
+const setReducedMotion = (mode) => session.send('Emulation.setEmulatedMedia', { features: mediaFeatures({ reducedMotion: mode }) });
+const cdpOrientation = (vp) => vp.orientation === 'landscape-primary'
+  ? { type: 'landscapePrimary', angle: 90 }
+  : { type: 'portraitPrimary', angle: 0 };
+
 const HOOK = `(() => {
   if (window.__rmAuditHook) return;
   window.__rmAuditHook = true;
@@ -80,7 +87,6 @@ const HOOK = `(() => {
 })();`;
 const recentEvents = () => evaluate('window.__ev.slice()');
 const resetEvents = () => evaluate('window.__ev = []');
-const closePanels = () => evaluate("(() => { try { window.closeAllPanels && window.closeAllPanels(); return true; } catch(e) { return false; } })()");
 const switchTab = async (tab) => {
   await evaluate(`(() => { try { window.switchTab(${JSON.stringify(tab)}); return true; } catch (e) { return false; } })()`);
   await sleep(600);
@@ -165,6 +171,7 @@ try {
   session = await context.newCDPSession(page);
   await session.send('Runtime.enable');
   await session.send('Page.enable');
+  const simActions = sim.createContext({ page, session, step: async (_name, fn) => fn() }).actions;
   await protocolo.navigateAndWait(session, PREVIEW, { timeoutMs: 60_000 });
   report.environment.browser = await evaluate('navigator.userAgent');
 
@@ -174,7 +181,7 @@ try {
     return (o && !o.classList.contains('hidden') && !!document.getElementById('authSubmit')) || !!u;
   })()`);
 
-  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await setReducedMotion('reduce');
   await sleep(250);
   const diag = await evaluate(`(() => {
     const span = document.querySelector('#authDiagnosticToggle > span');
@@ -197,7 +204,7 @@ try {
     status: diag.visible && (diag.running.length || diag.span?.animationName === 'diag-pulse') ? 'ACHADO' : 'INCONCLUSIVO',
     ...diag,
   };
-  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await setReducedMotion('no-preference');
   await sleep(150);
 
   const authState = () => evaluate(`(() => { const o=document.getElementById('authOverlay'); const e=document.getElementById('authError'); const t=document.getElementById('authTitle'); return {visible:!!o&&!o.classList.contains('hidden'),title:(t?.textContent||'').trim(),error:(e?.textContent||'').trim()}; })()`);
@@ -243,7 +250,7 @@ try {
 
   await app.waitForDataReady(page, 30_000).catch(() => {});
   await sleep(1200);
-  await closePanels();
+  await simActions.closePanels();
   await app.openTab(page, 'caixa').catch(() => {});
   await app.ensureBankExists(page, 'Banco QA', 1000);
   await app.addEntry(page, { type: 'in', desc: 'QA Reduced Motion', amount: 123.45, bank: 'Banco QA', date: new Date().toISOString().slice(0, 10) });
@@ -255,7 +262,7 @@ try {
     let saved = false;
     for (let attempt = 1; attempt <= 2 && !saved; attempt += 1) {
       try {
-        await closePanels();
+        await simActions.closePanels();
         await switchTab('cards');
         await page.click('#fabAdd', { timeout: 15_000 });
         await page.waitForSelector('#panelCard.open', { timeout: 15_000 });
@@ -295,20 +302,20 @@ try {
             consoleErrors: consoleErrors.slice(-5),
           },
         };
-        await closePanels();
+        await simActions.closePanels();
       }
     }
     cardResults.push(saved);
   }
   const cardsReady = cardResults.every(Boolean);
 
-  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await setReducedMotion('reduce');
   await sleep(250);
   const pref = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
   if (!pref.reduce || pref.noPreference) throw new Error(`preferência reduce não comprovada: ${JSON.stringify(pref)}`);
   await evaluate(HOOK);
 
-  await closePanels();
+  await simActions.closePanels();
   await switchTab('caixa');
   const reload = page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
   const spinnerSamples = [];
@@ -355,7 +362,7 @@ try {
   report.items.valueRefresh = { status: valueRefresh ? (valueRefresh.animationName === 'none' ? 'CONFORME' : 'ACHADO') : 'NOT OBSERVED', ...valueRefresh };
   let valueUpdate = { status: 'NOT RUN' };
   try {
-    await closePanels();
+    await simActions.closePanels();
     await app.openTab(page, 'caixa');
     await app.ensureBankExists(page, 'Banco QA', 1000);
     await resetEvents();
@@ -377,7 +384,7 @@ try {
   const runningSkeletons = spinnerSamples.filter(s => s.pulses && s.pulses.length);
   report.items.skeletons = { status: runningSkeletons.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSkeletons.length, first: runningSkeletons[0] || null };
 
-  await closePanels();
+  await simActions.closePanels();
   await switchTab('caixa');
   const periodVisible = await evaluate("(() => { const e=document.getElementById('universalPeriodBar'); if(!e) return false; const r=e.getBoundingClientRect(); return getComputedStyle(e).display!=='none' && r.width>0 && r.height>0; })()");
   let periodProps = [];
@@ -417,7 +424,7 @@ try {
   report.items.toast = { status: toastExecuted ? 'ACHADO' : 'INCONCLUSIVO', triggered: toastTriggered, events: toastEvents.filter(e => e.p === 'transform' || e.p === 'opacity').slice(0, 20), distinctTransforms: toastTransforms.slice(0, 10), distinctOpacities: toastOpacities.slice(0, 10), style: toastSamples.find(Boolean) || null };
   await sleep(1200);
 
-  await closePanels();
+  await simActions.closePanels();
   await switchTab('dash');
   await resetEvents();
   const dashExpanded = await evaluate("(() => { const b=document.querySelector('#viewDash .dash-expand-btn'); if(!b) return false; b.click(); return true; })()");
@@ -458,7 +465,7 @@ try {
     report.items.carousel = { status: cardsReady ? 'NOT OBSERVED' : 'BLOCKED', reason: 'hero ausente' };
   }
 
-  await closePanels();
+  await simActions.closePanels();
   await switchTab('caixa');
   const overlayOpen = await sample('#modalOverlay', () => evaluate("(() => { document.getElementById('btnOpenFilters')?.click(); return true; })()"), 350);
   await sleep(350);
@@ -501,7 +508,7 @@ try {
   report.items.quickActionColor = { status: quickSpatial ? 'ACHADO' : quickEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, activeEvents: quickActive.events.filter(e => e.p === 'transform').slice(0, 10), exception: quickSpatial ? null : 'D.10' };
 
   for (const [tab, id] of [['caixa', 'patrimonySparkline'], ['dash', 'dashFlowChart'], ['dashboard', 'dashMonthlyFlowChart']]) {
-    await closePanels();
+    await simActions.closePanels();
     await switchTab(tab);
     const r = await evaluate(CHART_FUNCTIONAL(id));
     report.items[`chartjs:${id}`] = r;
@@ -511,13 +518,7 @@ try {
 
   const matrixMode = process.env.RM_MATRIX;
   if (['core', 'palettes', 'all'].includes(matrixMode)) {
-    const viewports = [
-      { name: 'mobile-320', width: 320, height: 568, mobile: true, hasTouch: true, dpr: 2, orientation: 'portraitPrimary', angle: 0 },
-      { name: 'mobile-390', width: 390, height: 844, mobile: true, hasTouch: true, dpr: 3, orientation: 'portraitPrimary', angle: 0 },
-      { name: 'tablet-768', width: 768, height: 1024, mobile: true, hasTouch: true, dpr: 2, orientation: 'portraitPrimary', angle: 0 },
-      { name: 'desktop-1280', width: 1280, height: 649, mobile: false, hasTouch: false, dpr: 1, orientation: 'landscapePrimary', angle: 90 },
-      { name: 'mobile-landscape-844', width: 844, height: 390, mobile: true, hasTouch: true, dpr: 3, orientation: 'landscapePrimary', angle: 90 },
-    ];
+    const viewports = Object.values(VIEWPORTS);
     const combos = [];
     if (matrixMode === 'core' || matrixMode === 'all') {
       for (const viewport of viewports) for (const mode of ['light', 'dark']) combos.push({ layer: 'core', viewport, mode, palette: 1 });
@@ -534,7 +535,7 @@ try {
           height: combo.viewport.height,
           deviceScaleFactor: combo.viewport.dpr || 1,
           mobile: !!combo.viewport.mobile,
-          screenOrientation: { type: combo.viewport.orientation || 'portraitPrimary', angle: combo.viewport.angle || 0 },
+          screenOrientation: cdpOrientation(combo.viewport),
         });
         await session.send('Emulation.setTouchEmulationEnabled', { enabled: !!combo.viewport.hasTouch, maxTouchPoints: combo.viewport.hasTouch ? 5 : 1 });
         const light = combo.mode === 'light' ? String(combo.palette) : '1';
@@ -544,7 +545,7 @@ try {
         await app.waitForDataReady(page, 30_000);
         await page.waitForFunction(() => document.getElementById('authOverlay')?.classList.contains('hidden') === true, null, { timeout: 15_000 });
         await sleep(500);
-        await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        await setReducedMotion('reduce');
         await sleep(150);
         const prefAfterReload = await evaluate("({reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,noPreference:matchMedia('(prefers-reduced-motion: no-preference)').matches})");
         if (!prefAfterReload.reduce || prefAfterReload.noPreference) throw new Error(`reduce não permaneceu após reload: ${JSON.stringify(prefAfterReload)}`);

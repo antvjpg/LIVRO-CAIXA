@@ -33,7 +33,7 @@ actionlint -color .github/workflows/*.yml
 4. Os dois problemas abaixo foram reproduzidos.
 5. As correções mínimas foram aplicadas.
 6. A análise foi repetida e retornou `exit=0`.
-7. Os blocos `run:` do workflow RM Audit também foram extraídos e validados com `bash -n` e `shellcheck -s bash`.
+7. Os blocos `run:` do job RM Audit (hoje em `a11y.yml`) também foram extraídos e validados com `bash -n` e `shellcheck -s bash`.
 
 ## Erros encontrados
 
