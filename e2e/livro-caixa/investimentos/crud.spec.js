@@ -196,10 +196,6 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     ).toBeCloseTo(esperado, 2);
   }
 
-  async function clickGuarded(page, selector) {
-    return createLivroCaixaAdapter(page).actions.clickGuarded(selector);
-  }
-
   async function waitDialog(page, dialogs, texto) {
     await expect
       .poll(() => dialogs.map((d) => d.message).join(' | '), {
@@ -224,16 +220,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function openNewAsset(page) {
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelInvest.open', { timeout: 15_000 });
-  }
-
-  async function waitInvestPanelClosed(page) {
-    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
-  }
-
-  async function waitMovementPanelClosed(page) {
-    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
+    await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelInvest.open', 15_000);
   }
 
   async function saveAsset(page, { name, type, units = null, price = null, institution = '', value = 0 }) {
@@ -248,8 +235,8 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     if (type === 'Outros') {
       await fillMoney(page, '#iValorSimples', value);
     }
-    await clickGuarded(page, '#iSalvar');
-    await waitInvestPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
     await expect(card(page, name)).toBeVisible({ timeout: 15_000 });
     await waitForRemoteAck(page);
     await confirmAssetPersisted(page, name);
@@ -261,8 +248,8 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     if (changes.price != null) await fillMoney(page, '#iCotacao', changes.price);
     if (changes.institution != null) await page.fill('#iInstituicao', changes.institution);
     if (changes.value != null) await fillMoney(page, '#iValorSimples', changes.value);
-    await clickGuarded(page, '#iSalvar');
-    await waitInvestPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
   }
 
   async function openMovement(page, name, kind = 'aporte') {
@@ -276,14 +263,14 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   async function saveCryptoMovement(page, { units, price }) {
     await page.fill('#imQuantidade', String(units));
     await fillMoney(page, '#imCotacao', price);
-    await clickGuarded(page, '#imSalvar');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
   }
 
   async function saveSimpleMovement(page, { amount }) {
     await fillMoney(page, '#imValor', amount);
-    await clickGuarded(page, '#imSalvar');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
   }
 
   async function openHistory(page, name) {
@@ -390,11 +377,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     // validações de criação
     await openNewAsset(page);
     await page.fill('#iNome', '');
-    await clickGuarded(page, '#iSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
     await waitDialog(page, dialogs, 'Informe o nome do ativo.');
     await page.fill('#iNome', NAME_ST);
     await page.fill('#iUnidades', '-1');
-    await clickGuarded(page, '#iSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
     await waitDialog(page, dialogs, 'O saldo inicial não pode ser negativo.');
     await page.click('#panelInvest .modal-close');
 
@@ -462,17 +449,17 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     // --- crypto validações ---
     await openMovement(page, NAME_ST, 'aporte');
     await page.fill('#imQuantidade', '');
-    await clickGuarded(page, '#imSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
     await waitDialog(page, dialogs, 'Informe uma quantidade válida.');
     await page.fill('#imQuantidade', '10');
     await page.fill('#imCotacao', '');
-    await clickGuarded(page, '#imSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
     await waitDialog(page, dialogs, 'Informe uma cotação válida ou use o botão de cotação para buscá-la.');
     // resgate > saldo
     await page.click('#imResgate');
     await page.fill('#imQuantidade', '100');
     await fillMoney(page, '#imCotacao', PRICE_ST);
-    await clickGuarded(page, '#imSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
     await waitDialog(page, dialogs, 'O resgate não pode ser maior que o saldo disponível');
     await page.click('#panelInvestMovement .modal-close');
 
@@ -548,8 +535,8 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await editYieldByKind(page, NAME_RF, 'Aporte');
     await page.fill('#imValor', '');
     await fillMoney(page, '#imValor', 300);
-    await clickGuarded(page, '#imSalvar');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
     expect(await cardValue(page, NAME_RF), 'card RF após editar aporte').toBeCloseTo(1250, 2);
 
     // rentabilidade após edição: base=1200, pct≈4.17

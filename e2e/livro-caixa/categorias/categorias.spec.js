@@ -6,6 +6,8 @@
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
+const simActions = (page) => createLivroCaixaAdapter(page).actions;
 const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
@@ -65,8 +67,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
   /* Abre o modal de categorias a partir do perfil */
   async function openCategoryModal(page) {
     await app.openTab(page, 'profile');
-    await page.click('#btnCategoria');
-    await page.waitForSelector('#panelCategoria.open', { timeout: 10_000 });
+    await simActions(page).openPanel('#btnCategoria', '#panelCategoria.open');
   }
 
   /* Fecha o modal se ainda estiver aberto */
@@ -74,7 +75,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     const aberto = await page.isVisible('#panelCategoria.open').catch(() => false);
     if (aberto) {
       await page.click('#panelCategoria .modal-close');
-      await page.waitForFunction(() => !document.querySelector('#panelCategoria.open'), null, { timeout: 5_000 });
+      await simActions(page).waitPanelClosed('#panelCategoria.open', 5_000);
     }
   }
 
@@ -95,20 +96,6 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     return subLabel(page, catName, subName).isVisible().catch(() => false);
   }
 
-  /* Espera a trava anti-duplo liberar (mesmo padrão de helpers/app.js) */
-  async function esperaTrava(page, selector) {
-    await page
-      .waitForFunction(
-        (sel) => {
-          const btn = document.querySelector(sel);
-          return !btn || Date.now() >= Number(btn.dataset.actionLockedUntil || 0);
-        },
-        selector,
-        { timeout: 5_000 }
-      )
-      .catch(() => {});
-  }
-
   test.beforeEach(async ({ page }, testInfo) => {
     const creds = skipSemCredencial();
     await startPage(page, creds);
@@ -121,7 +108,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
 
     const antes = await countCategories(page);
     await page.fill('#cNome', catName);
-    await esperaTrava(page, '#cSalvar');
+    await simActions(page).clickGuarded('#cSalvar');
     await page.click('#cSalvar');
 
     /* input limpa após salvar */
@@ -147,7 +134,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     const existe = await catRow(page, catName).isVisible().catch(() => false);
     if (!existe) {
       await page.fill('#cNome', catName);
-      await esperaTrava(page, '#cSalvar');
+      await simActions(page).clickGuarded('#cSalvar');
       await page.click('#cSalvar');
       await expect(catRow(page, catName)).toBeVisible({ timeout: 10_000 });
     }
@@ -162,7 +149,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
 
     /* renomeia e salva */
     await page.fill('#cNome', catNameEdited);
-    await esperaTrava(page, '#cSalvar');
+    await simActions(page).clickGuarded('#cSalvar');
     await page.click('#cSalvar');
 
     /* botão volta para "Adicionar" */
@@ -217,7 +204,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     /* garante a categoria base (pode ter sido criada em testes anteriores) */
     if (!(await catRow(page, catName).isVisible().catch(() => false))) {
       await page.fill('#cNome', catName);
-      await esperaTrava(page, '#cSalvar');
+      await simActions(page).clickGuarded('#cSalvar');
       await page.click('#cSalvar');
     }
     await expect(catRow(page, catName)).toBeVisible({ timeout: 10_000 });
@@ -320,7 +307,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await page.fill('#cNome', catTabler);
     await page.locator('#emojiFloatGrid [data-icon="heart"]').click();
     await page.click('#emojiFloatConfirm');
-    await esperaTrava(page, '#cSalvar');
+    await simActions(page).clickGuarded('#cSalvar');
     await page.click('#cSalvar');
     await expect(catRow(page, catTabler)).toBeVisible({ timeout: 10_000 });
 

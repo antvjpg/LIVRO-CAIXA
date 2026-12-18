@@ -151,10 +151,6 @@ function skipSemCredencial() {
     return page.fill(selector, String(Math.round(value * 100)));
   }
 
-  async function clickGuarded(page, selector) {
-    return createLivroCaixaAdapter(page).actions.clickGuarded(selector);
-  }
-
   async function openInvest(page) {
     await app.openTab(page, 'invest');
     /* A barra de período é colapsada por padrão e só existe nas abas
@@ -171,16 +167,11 @@ function skipSemCredencial() {
   }
 
   async function openNewAsset(page) {
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelInvest.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelInvest.open', 15_000);
     /* openNewInvestModal() foca #iNome com setTimeout(80ms). Sem esperar esse
        focus, o preenchimento de #iUnidades começa antes do callback e os
        caracteres restantes vão parar ao #iNome (nome concatenado + unidades 0). */
     await page.waitForFunction(() => document.activeElement?.id === 'iNome', null, { timeout: 5_000 });
-  }
-
-  async function waitInvestPanelClosed(page) {
-    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
   }
 
   async function saveAsset(page, { name, type, units = null, price = null, institution = '', value = 0 }) {
@@ -192,7 +183,7 @@ function skipSemCredencial() {
       await page.fill('#iInstituicao', institution);
       await fillMoney(page, '#iValorSimples', value);
     }
-    await clickGuarded(page, '#iSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
     await waitInvestPanelClosed(page);
     await expandAllInstitutionGroups(page);
     await expect(card(page, name)).toBeVisible({ timeout: 15_000 });
@@ -263,12 +254,11 @@ function skipSemCredencial() {
 
     /* caixinha de referência — asseverada intocada no teste de conciliação */
     await app.openTab(page, 'pockets');
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelPocket.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelPocket.open', 15_000);
     await page.fill('#pNome', NAME_CAIXA);
     await fillMoney(page, '#pInicial', 250);
-    await clickGuarded(page, '#pSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelPocket.open'), null, { timeout: 25_000 });
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open', 25_000);
     await openInvest(page);
 
     await expect(
@@ -374,8 +364,8 @@ function skipSemCredencial() {
       `Diferença: +${AJUSTE_BR} ${NAME_USDT} → Rendimento`
     );
 
-    await clickGuarded(page, '#crConfirmar');
-    await page.waitForFunction(() => !document.querySelector('#panelCryptoReconcile.open'), null, { timeout: 25_000 });
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#crConfirmar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelCryptoReconcile.open', 25_000);
 
     await expect(
       card(page, NAME_USDT).locator('.asset-card-meta span').first(),
@@ -437,7 +427,7 @@ function skipSemCredencial() {
       if (start) start.value = '2000-01-01';
       if (end) end.value = '2099-12-31';
     });
-    await clickGuarded(page, '#btnExport');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#btnExport');
     await page.waitForSelector('#panelExportFormat.open', { timeout: 15_000 });
 
     const linhas = page.locator('#exportPreview .export-preview-row', {

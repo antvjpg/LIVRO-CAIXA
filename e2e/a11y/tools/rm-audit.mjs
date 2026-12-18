@@ -266,14 +266,13 @@ try {
       try {
         await simActions.closePanels();
         await switchTab('cards');
-        await page.click('#fabAdd', { timeout: 15_000 });
-        await page.waitForSelector('#panelCard.open', { timeout: 15_000 });
+        await simActions.openPanel('#fabAdd', '#panelCard.open', 15_000);
         await page.fill('#cardNome', name);
         await page.fill('#cardTitular', 'QA');
         await page.fill('#cardFechamento', '10');
         await page.fill('#cardVencimento', '17');
         await page.click('#cardSalvar');
-        await page.waitForFunction(() => !document.querySelector('#panelCard.open'), null, { timeout: 60_000 });
+        await simActions.waitPanelClosed('#panelCard.open', 60_000);
         saved = true;
         report.setup = { ...(report.setup || {}), cards: { status: 'OK', saved: cardResults.filter(Boolean).length + 1 } };
       } catch (e) {

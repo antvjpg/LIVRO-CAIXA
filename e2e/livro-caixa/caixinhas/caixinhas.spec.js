@@ -82,21 +82,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     return page.fill(selector, String(Math.round(value * 100)));
   }
 
-  async function clickGuarded(page, selector) {
-    return createLivroCaixaAdapter(page).actions.clickGuarded(selector);
-  }
-
-  async function waitPocketPanelClosed(page) {
-    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
-  }
-
-  async function waitMovementPanelClosed(page) {
-    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
-  }
-
   async function openNewPocket(page) {
-    await page.click('#fabAdd');
-    await page.waitForSelector('#panelPocket.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelPocket.open', 15_000);
   }
 
   async function savePocket(page, { name, goal = '', goalAmount = 0, initial = 0 }) {
@@ -104,8 +91,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pObjetivo', goal);
     await fillMoney(page, '#pMetaValor', goalAmount);
     await fillMoney(page, '#pInicial', initial);
-    await clickGuarded(page, '#pSalvar');
-    await waitPocketPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
     await expect(card(page, name)).toBeVisible({ timeout: 15_000 });
   }
 
@@ -126,7 +113,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pmData', date);
     if (desc) await page.fill('#pmDesc', desc);
     await fillMoney(page, '#pmValor', amount);
-    await clickGuarded(page, '#pmSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pmSalvar');
   }
 
   async function savedPocketMovements(rest, pocketId) {
@@ -157,7 +144,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
 
     await openNewPocket(page);
 
-    await clickGuarded(page, '#pSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pSalvar');
     await waitDialog(dialogs, 'Informe o nome da caixinha.');
     await expect(page.locator('#panelPocket.open')).toBeVisible();
 
@@ -180,16 +167,16 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openMovement(page, nameC1, 'aporte');
     await page.fill('#pmData', p.date);
     await fillMoney(page, '#pmValor', 0);
-    await clickGuarded(page, '#pmSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pmSalvar');
     await waitDialog(dialogs, 'Informe um valor válido.');
     await expect(page.locator('#panelPocketMovement.open')).toBeVisible();
 
     await submitMovement(page, { amount: p.movements[0].amount, desc: p.movements[0].desc });
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     for (const mov of p.movements.slice(1)) {
       await openMovement(page, nameC1, mov.kind);
       await submitMovement(page, { amount: mov.amount, desc: mov.desc });
-      await waitMovementPanelClosed(page);
+      await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     }
 
     const oracle1 = pocketBalance({ initial: p.c1.initial, movements: p.movements });
@@ -215,11 +202,11 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openMovement(page, nameC1, 'resgate');
     await page.fill('#pmData', p.date);
     await fillMoney(page, '#pmValor', oracle1 + 100);
-    await clickGuarded(page, '#pmSalvar');
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pmSalvar');
     await waitDialog(dialogs, 'O resgate não pode ser maior que o saldo disponível.');
     await expect(page.locator('#panelPocketMovement.open')).toBeVisible();
     await page.click('#panelPocketMovement .modal-close');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     expect(await cardBalance(page, nameC1), 'resgate acima do saldo não pode alterar o saldo').toBe(oracle1);
     expect(await stripTotal(page), 'resgate acima do saldo não pode alterar o total').toBe(total1);
 
@@ -287,8 +274,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pObjetivo', p.edit.goal);
     await fillMoney(page, '#pMetaValor', p.edit.goalAmount);
     await fillMoney(page, '#pInicial', p.edit.initial);
-    await clickGuarded(page, '#pSalvar');
-    await waitPocketPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
 
     await expect(card(page, nameC1Edited)).toBeVisible({ timeout: 15_000 });
     const balanceEdited = pocketBalance({ initial: p.edit.initial, movements: p.movements });
@@ -305,8 +292,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
 
     await openEditPocket(page, nameC1Edited);
     await fillMoney(page, '#pMetaValor', p.cappedGoalAmount);
-    await clickGuarded(page, '#pSalvar');
-    await waitPocketPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.clickGuarded('#pSalvar');
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
     await expect
       .poll(() => cardProgress(page, nameC1Edited), { timeout: 20_000, message: 'progresso deve limitar a 100%' })
       .toBe(p.expected.cappedProgress);
@@ -314,7 +301,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
 
     await openMovement(page, nameC1Edited, p.largeMovement.kind);
     await submitMovement(page, { amount: p.largeMovement.amount, desc: p.largeMovement.desc });
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     const balanceLarge = pocketBalance({
       initial: p.edit.initial,
       movements: [...p.movements, p.largeMovement],
@@ -383,7 +370,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pNome', 'NÃO_GRAVAR_ESTE_NOME');
     await page.fill('#pInicial', '99999999');
     await page.click('#panelPocket .modal-close');
-    await waitPocketPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
     expect((await card(page, nameC1Edited).locator('h4 span').textContent()).trim(), 'nome alterou sem salvar').toBe(
       nameC1Edited
     );
@@ -401,14 +388,14 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pmDesc', 'não deve persistir');
     await fillMoney(page, '#pmValor', 1234.56);
     await page.click('#panelPocketMovement .modal-close');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     expect(await cardBalance(page, nameC1Edited), 'cancelamento de movimento alterou o saldo').toBe(saldoBase);
 
     await openMovement(page, nameC1Edited, 'aporte');
     expect(app.parseCurrency(await page.inputValue('#pmValor')), 'modal de movimento deve abrir zerado').toBe(0);
     expect((await page.inputValue('#pmDesc')).trim(), 'descrição do movimento cancelado vazou').toBe('');
     await page.click('#panelPocketMovement .modal-close');
-    await waitMovementPanelClosed(page);
+    await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
 
     await openMovement(page, nameC1Edited, 'aporte');
     await page.fill('#pmData', '2026-09-20');
