@@ -59,6 +59,9 @@ while IFS= read -r linha; do
     tag=$(sed -E 's/.*#[[:space:]]*([^[:space:]]+).*/\1/' <<< "$limpa")
   fi
 
+  # Subações como actions/cache/restore pertencem ao repositório actions/cache.
+  acao_repo=$(printf '%s' "$acao" | cut -d/ -f1-2)
+
   if [ "$sha" = "$limpa" ] || [ "$sha" = "$acao" ]; then
     falha "Action sem pin por SHA: $limpa"
     erros=$((erros + 1))
@@ -78,7 +81,7 @@ while IFS= read -r linha; do
 
   # Tag anotada tem peel (^{}); a comparação usa o commit, não o objeto da tag.
   status=0
-  tags=$(git ls-remote --tags "https://github.com/$acao") || status=$?
+  tags=$(git ls-remote --tags "https://github.com/$acao_repo") || status=$?
   if [ "$status" -ne 0 ]; then
     falha "git ls-remote falhou para $acao (rede) — verificação de supply chain não executada."
     erros=$((erros + 1))
@@ -104,7 +107,7 @@ while IFS= read -r linha; do
   # Nova major disponível = aviso de possível deprecation da major pinada.
   status=0
   ultima=""
-  if resp=$(curl -fsS --max-time 20 "https://api.github.com/repos/$acao/releases/latest"); then
+  if resp=$(curl -fsS --max-time 20 "https://api.github.com/repos/$acao_repo/releases/latest"); then
     ultima=$(sed -nE 's/.*"tag_name": *"([^"]+)".*/\1/p' <<< "$resp" | sed -n '1p')
   else
     status=1

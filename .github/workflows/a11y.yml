@@ -1,0 +1,330 @@
+name: C.O.D.E. A11Y
+
+# Workflow A11Y: contrato unitário, runtime axe/Chromium, runtime autenticado B7
+# com conta QA efêmera e runtime PERF/CDP. O job autenticado usa o fluxo de
+# provisionamento/teardown já existente; não usa credenciais persistentes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'e2e/a11y/**'
+      - 'e2e/helpers/**'
+      - 'e2e/reports/**'
+      - 'e2e/sim/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/a11y.yml'
+      - '.gitlab-ci.yml'
+      - 'index.html'
+      - 'js/**'
+      - 'style/**'
+      - 'playwright.config.cjs'
+      - 'e2e/livro-caixa/smoke/a11y-runtime.spec.js'
+      - 'e2e/livro-caixa/smoke/teclado-foco.spec.js'
+      - 'e2e/scripts/run-code.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contract:
+    name: Contrato A11Y
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Sintaxe (.cjs do módulo A11Y)
+        run: find e2e/a11y -name '*.cjs' -print0 | xargs -0 -n1 node --check
+
+      - name: Testes A11Y (contrato, sem browser)
+        run: node --test "e2e/a11y/tests/*.test.cjs"
+
+      - name: Testes PERF (contrato/Core/record/lifecycle, sem browser)
+        run: npm run code:perf
+
+      - name: Helpers e relatórios (camada compartilhada)
+        run: node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
+
+      - name: Integração SIM + adaptador Livro-Caixa
+        run: npm run code:sim
+
+  runtime:
+    name: Runtime A11Y
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Runtime A11Y (axe)
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
+          SERVER=$!
+          trap 'kill "$SERVER"' EXIT
+          sleep 1
+          node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "${{ runner.temp }}/a11y-runtime.json" --md-out "${{ runner.temp }}/a11y-runtime.md" --store --diagnostic-out "${{ runner.temp }}/a11y-diagnostics.json"
+
+      - name: Verificar artefatos autorizados
+        if: always()
+        run: node e2e/a11y/runtime/verify-run-artifacts.cjs e2e/.artifacts/a11y
+
+      - name: Publicar evidências da execução
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: a11y-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/.artifacts/a11y/*/proveniencia/minimization-manifest.json
+            e2e/.artifacts/a11y/*/axe-summary.json
+            ${{ runner.temp }}/a11y-runtime.json
+            ${{ runner.temp }}/a11y-runtime.md
+            ${{ runner.temp }}/a11y-diagnostics.json
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+
+  a11y-authenticated-runtime:
+    name: Authenticated A11Y
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CODE_BASE_URL: http://127.0.0.1:8000
+      CI: "true"
+      CODE_E2E_MODE: FULL
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Runtime B7 autenticado — nove abas com conta QA efêmera
+        run: 'node e2e/scripts/run-code.cjs --code-report-strict --code-report-on-failure --config playwright.config.cjs --project smoke --workers=1 --grep "B7: auditoria A11Y autenticada|B7: teclado e foco nas nove abas|B7: modal contém foco|B7: teclado funciona com movimento reduzido"'
+
+      - name: Publicar relatório da auditoria autenticada (mesmo com achados/falhas)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: a11y-b7-authenticated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/.artifacts/a11y/authenticated/**
+            e2e/.artifacts/html/**
+            e2e/reports/CODE-relatorio-*.md
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+
+  perf-runtime:
+    name: PERF runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Runtime PERF — movimento normal
+        run: node e2e/a11y/perf/tools/perf-run.cjs --dims component,animation,paint
+
+      - name: Runtime PERF — reduced motion
+        run: node e2e/a11y/perf/tools/perf-run.cjs --dims animation --reduced-motion reduce
+
+      - name: Publicar evidências PERF
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: perf-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e/.artifacts/performance/*.json
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+
+  rm-audit:
+    name: RM Audit
+    needs: runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    env:
+      CI: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Servidor local
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/rm-http.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/rm-http.pid"
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/rm-http.log"
+          exit 1
+
+      - name: Sonda Reduced Motion
+        env:
+          PREVIEW_URL: http://127.0.0.1:8000/index.html
+        run: |
+          set +e
+          mkdir -p e2e/.artifacts/reduced-motion
+          RM_MATRIX=runtime node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/runtime.json
+          runtime_status=$?
+          RM_MATRIX=all node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/all.json
+          all_status=$?
+          echo "RM Audit exit codes: runtime=$runtime_status all=$all_status"
+          if [ "$runtime_status" -ne 0 ] || [ "$all_status" -ne 0 ]; then exit 1; fi
+
+      - name: Encerrar servidor
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/rm-http.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/rm-http.pid")" 2>/dev/null || true
+          fi
+
+      - name: Confrontar inventário canônico (13 itens)
+        if: always()
+        run: |
+          mkdir -p e2e/.artifacts/reduced-motion
+          if [ ! -s e2e/.artifacts/reduced-motion/all.json ]; then
+            echo '{"error":"all.json ausente ou vazio; confronto integral não executável."}' > e2e/.artifacts/reduced-motion/confront.json
+            echo "::error::RM Audit não produziu all.json; confronto integral obrigatório."
+            exit 1
+          fi
+          node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/all.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
+          cat e2e/.artifacts/reduced-motion/confront.json
+
+      - name: Artefato
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rm-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/.artifacts/reduced-motion/runtime.json
+            e2e/.artifacts/reduced-motion/all.json
+            e2e/.artifacts/reduced-motion/confront.json
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+
+  global-report:
+    name: Relatório global A11Y
+    needs: [contract, runtime, a11y-authenticated-runtime, perf-runtime, rm-audit]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Baixar artefatos
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          path: a11y-global/evidencias
+
+      - name: Consolidar
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CURRENT_SHA: ${{ github.sha }}
+          CURRENT_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          JOB_CONTRACT: ${{ needs.contract.result }}
+          JOB_RUNTIME: ${{ needs.runtime.result }}
+          JOB_AUTHENTICATED: ${{ needs.a11y-authenticated-runtime.result }}
+          JOB_PERF: ${{ needs.perf-runtime.result }}
+          JOB_RM_AUDIT: ${{ needs.rm-audit.result }}
+        run: |
+          mkdir -p a11y-global
+          node e2e/a11y/tools/global-summary.cjs a11y-global/evidencias a11y-global/summary.md a11y-global/manifest.json
+          cat a11y-global/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar global
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: a11y-global-${{ github.run_id }}-${{ github.run_attempt }}
+          path: a11y-global
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
+
+      - name: Remover staging
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          pattern="^(a11y-runtime|a11y-b7-authenticated|perf-runtime|rm-audit)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}$"
+          ids=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq ".artifacts[] | select(.name | test(\"${pattern}\")) | .id")
+          for id in $ids; do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" >/dev/null && echo "staging removido: ${id}" || echo "::warning::falha ao remover staging ${id}"
+          done

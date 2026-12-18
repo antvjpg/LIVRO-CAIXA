@@ -28,8 +28,8 @@
     header.app-header .header-search-bar .fi{color:var(--color-gold);}
     header.app-header .header-search-bar:hover{background:var(--color-green-subtle);border-color:var(--accent);color:var(--ink);}
     header.app-header h1 { color:var(--header-foreground); font-size:clamp(30px,8.5vw,40px); line-height:.98; letter-spacing:-.045em; margin-bottom:12px; }
-    header.app-header .subtitle { color:color-mix(in srgb,var(--header-foreground) 85%,transparent); font-size:11px; letter-spacing:.05em; text-transform:none; display:flex; align-items:center; gap:7px; }
-    header.app-header .subtitle .fi { display:inline-block; color:color-mix(in srgb,var(--header-foreground) 74%,transparent); font-size:14px; line-height:1; }
+    header.app-header .subtitle { color:var(--header-foreground); font-size:11px; letter-spacing:.05em; text-transform:none; display:flex; align-items:center; gap:7px; }
+    header.app-header .subtitle .fi { display:inline-block; color:var(--header-foreground); font-size:14px; line-height:1; }
     .app-header-actions { position:absolute; top:33px; right:18px; z-index:3; display:flex; flex-direction:column; align-items:center; gap:10px; }
     #userBar { display:none; }
     #btnOpenDrawer{position:absolute;top:33px;left:18px;z-index:3;}
@@ -653,8 +653,8 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
       padding-inline:max(24px,calc((100vw - 980px)/2));
     }
     body:not(.dark-mode) header.app-header h1{color:var(--header-foreground);}
-    body:not(.dark-mode) header.app-header .subtitle{color:color-mix(in srgb,var(--header-foreground) 85%,transparent);}
-    body:not(.dark-mode) header.app-header .subtitle .fi{color:color-mix(in srgb,var(--header-foreground) 74%,transparent);}
+    body:not(.dark-mode) header.app-header .subtitle{color:var(--header-foreground); }
+    body:not(.dark-mode) header.app-header .subtitle .fi{color:var(--header-foreground); }
     body:not(.dark-mode) header.app-header .header-icon-button{background:var(--header-control-bg);border-color:color-mix(in srgb,var(--header-foreground) 45%,transparent);color:var(--header-foreground);}
     body:not(.dark-mode) header.app-header .header-icon-button:hover{background:color-mix(in srgb,var(--header-foreground) 18%,var(--header-control-bg));border-color:color-mix(in srgb,var(--header-foreground) 60%,transparent);color:var(--header-foreground);}
     body:not(.dark-mode) header.app-header .header-search-bar{background:var(--paper);border-color:color-mix(in srgb,var(--color-gold) 45%,transparent);color:var(--ink-soft);}
@@ -665,8 +665,8 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
       padding-inline:max(24px,calc((100vw - 980px)/2));
     }
     body.dark-mode header.app-header h1{color:var(--header-foreground,var(--ink));}
-    body.dark-mode header.app-header .subtitle{color:color-mix(in srgb,var(--header-foreground,var(--ink)) 85%,transparent);}
-    body.dark-mode header.app-header .subtitle .fi{color:color-mix(in srgb,var(--header-foreground,var(--ink)) 74%,transparent);}
+    body.dark-mode header.app-header .subtitle{color:var(--header-foreground,var(--ink)); }
+    body.dark-mode header.app-header .subtitle .fi{color:var(--header-foreground,var(--ink)); }
     body.dark-mode header.app-header .header-icon-button{background:var(--header-control-bg,rgba(0,0,0,.35));border-color:color-mix(in srgb,var(--header-foreground,var(--ink)) 45%,transparent);color:var(--header-foreground,var(--ink));}
     body.dark-mode header.app-header .header-icon-button:hover{background:color-mix(in srgb,var(--header-foreground,var(--ink)) 18%,var(--header-control-bg,rgba(0,0,0,.35)));border-color:color-mix(in srgb,var(--header-foreground,var(--ink)) 60%,transparent);color:var(--header-foreground,var(--ink));}
     body.dark-mode header.app-header .header-search-bar{background:var(--paper);border-color:color-mix(in srgb,var(--color-gold) 45%,transparent);color:var(--ink-soft);}
@@ -786,3 +786,5 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 
 #panelBanco .manage-item-copy strong,
 #panelBanco .manage-item-value{color:var(--ink);}
+
+.balance-card.total .label { color: color-mix(in srgb, var(--header-foreground) 72%, transparent); opacity: 1; }

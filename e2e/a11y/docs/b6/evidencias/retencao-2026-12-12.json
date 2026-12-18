@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-12T17:45:05.553Z",
+  "repository": "antvjpg/LIVRO-CAIXA",
+  "branch": "feat/code-accessibility",
+  "commit": "47d666ead306381da37049420192b5940d6170b6",
+  "workflowRun": null,
+  "totalInformadoPelaApi": 46,
+  "paginasExaminadas": 1,
+  "idsUnicos": 46,
+  "invalidos": 0,
+  "acimaDoLimite": 0,
+  "expiradosPresentes": 0,
+  "conforme": true
+}

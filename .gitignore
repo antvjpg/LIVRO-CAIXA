@@ -40,3 +40,4 @@ first_script.js
 .local-auth-tail.js
 .remote-auth-tail.html
 
+*.heapsnapshot

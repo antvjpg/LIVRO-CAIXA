@@ -415,7 +415,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => document.body.classList.remove('tab-changing'), 240);
     updateNavIndicator(tabName);
     document.getElementById('tabBtnDash')?.classList.toggle('active', tabName === 'dash');
-    document.getElementById('tabBtnDashboard')?.classList.toggle('active', tabName === 'dashboard');
     document.getElementById('tabBtnCaixa')?.classList.toggle('active', tabName === 'caixa');
     document.getElementById('tabBtnInvest')?.classList.toggle('active', tabName === 'invest');
     document.getElementById('tabBtnPockets')?.classList.toggle('active', tabName === 'pockets');
@@ -438,13 +437,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
     if (tabName === 'invest') { renderInvestments(); refreshStaleInvestmentQuotes(); }
+    const inicioBudgetRows = tabName === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
     if (tabName === 'dashboard' || tabName === 'dash') {
       renderDashboardViews();
     } else if (tabName === 'inicio') {
-      renderAdvancedDashboard();
+      renderAdvancedDashboard({ budgetRows: inicioBudgetRows });
     }
     if (tabName === 'inicio' && typeof renderInicioBudgets === 'function') {
-      renderInicioBudgets();
+      renderInicioBudgets(inicioBudgetRows);
     }
     // C6-INICIO-02 — a faixa muda entre Início e Livro-Caixa; reconstruí-la
     // após a troca mantém o card Patrimônio Total apenas em caixa.
@@ -2052,6 +2052,21 @@ window.deletePocket = function(id) {
     overlay.classList.remove('open');
     document.querySelectorAll('.panel.open, .panel').forEach(p => p.classList.remove('open'));
     returnToEntryAfterCategory = false;
+
+    /* Restaura o foco ao gatilho original somente se ele ainda pertence ao
+       documento e continua visível/habilitado. Em logout/teardown, elementos
+       removidos ou ocultos não recebem foco. */
+    const returnFocus = window.__a11yModalReturnFocus;
+    window.__a11yModalReturnFocus = null;
+    const authOverlay = document.getElementById('authOverlay');
+    const authenticatedUiVisible = !authOverlay || authOverlay.classList.contains('hidden');
+    if (authenticatedUiVisible && returnFocus && returnFocus.isConnected && !returnFocus.disabled
+      && returnFocus.getClientRects().length > 0
+      && !returnFocus.closest('[hidden], [aria-hidden="true"], [inert]')
+      && getComputedStyle(returnFocus).visibility !== 'hidden') {
+      try { returnFocus.focus({ preventScroll: true }); }
+      catch { try { returnFocus.focus(); } catch (_) {} }
+    }
   }
 
   window.applyCustomPeriod = function() {
@@ -2102,6 +2117,16 @@ window.deletePocket = function(id) {
   window.reopenReceivable = id => setReceivableStatus(id, 'pendente');
   document.getElementById('recvSalvar')?.addEventListener('click', () => saveReceivableRecord());
   document.getElementById('receivableStatusFilter')?.addEventListener('change', () => renderReceivables());
+  document.getElementById('receivablesList')?.addEventListener('click', event => {
+    const btn = event.target?.closest?.('[data-recv-action]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-recv-id');
+    const action = btn.getAttribute('data-recv-action');
+    if (action === 'received') window.markReceivableReceived(id);
+    else if (action === 'cancel') window.cancelReceivable(id);
+    else if (action === 'reopen') window.reopenReceivable(id);
+    else if (action === 'edit') window.editReceivable(id);
+  });
   document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
   document.getElementById('billParcelado').addEventListener('change', updateBillInstallmentFieldsVisibility);
   window.editBill = id => openBillModal(id);
@@ -2735,10 +2760,19 @@ VALOR: ${fmt(pseudoBill.amount)}
   };
   cryptoReconcileTarget = null;
 
+  let reconcileOpenedState = null;
+  let reconcileTriggerElement = null;
+
   window.openCryptoReconcileModal = function(id) {
     const item = investments.find(x => x.id === id);
     if (!item) return;
     cryptoReconcileTarget = item.id;
+    reconcileOpenedState = {
+      value: Number(item.value || 0),
+      units: Number(item.units || 0),
+      hadUnits: Object.prototype.hasOwnProperty.call(item, 'units'),
+    };
+    reconcileTriggerElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const isBtc = isBitcoinType(item.type);
     const isCrypto = isCryptoType(item.type);
     document.getElementById('panelCryptoReconcileTitle').innerHTML = `Conciliar — ${escapeHTML(item.alias || item.name)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
@@ -2763,79 +2797,244 @@ VALOR: ${fmt(pseudoBill.amount)}
   };
   document.getElementById('crSaldoReal')?.addEventListener('input', updateCryptoReconcilePreview);
   document.getElementById('crConfirmar').onclick = async () => {
+    const button = document.getElementById('crConfirmar');
+    const preview = document.getElementById('crPreview');
+    if (button.disabled) return;
     const ctx = cryptoReconcileNumbers();
     if (!ctx) return;
-    const { item, informed, diff } = ctx;
+    const { item, current, informed, diff } = ctx;
     const isCrypto = isCryptoType(item.type);
-    if (informed == null) { alert(isCrypto ? 'Informe um saldo válido na corretora.' : 'Informe um saldo válido.'); return; }
-    if (diff === 0) { alert('O saldo informado já confere com o saldo atual.'); return; }
-    const kind = diff > 0 ? 'rendimento' : 'resgate';
-    let units = null;
-    let price = null;
-    let amount = Math.abs(diff);
-    if (isCrypto) {
-      units = Math.abs(diff);
-      price = Number(item.price) || 0;
-      amount = cryptoValueFromUnits(item.type, units, price);
+    const show = isCrypto ? (value) => formatCryptoUnits(item.type, value, item.name) : (value) => fmt(value);
+    const fail = (message) => {
+      if (preview) preview.textContent = message;
+      else alert(message);
+    };
+    if (informed == null) { fail(isCrypto ? 'Informe um saldo válido na corretora.' : 'Informe um saldo válido.'); return; }
+    if (diff === 0) { fail('O saldo informado já confere com o saldo atual.'); return; }
+    if (reconcileOpenedState && (
+      reconcileOpenedState.value !== Number(item.value || 0)
+      || reconcileOpenedState.units !== Number(item.units || 0)
+      || reconcileOpenedState.hadUnits !== Object.prototype.hasOwnProperty.call(item, 'units')
+    )) {
+      fail('Este ativo mudou desde a abertura do painel. Feche e abra a conciliação novamente.');
+      return;
     }
-    if (isCrypto) {
-      yieldsLog.push({
-        id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
-        targetType: 'invest',
-        targetId: item.id,
-        kind,
-        date: todayISO(),
-        dateEnd: todayISO(),
-        units,
-        price,
-        amount,
-        desc: 'Ajuste de conciliação com a corretora'
-      });
-      syncDerivedCryptoValue(item);
-    } else if (item.type === 'Renda Fixa') {
-      yieldsLog.push({
-        id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
-        targetType: 'invest',
-        targetId: item.id,
-        kind,
-        date: todayISO(),
-        dateEnd: todayISO(),
-        units,
-        price,
-        amount,
-        desc: 'Ajuste de conciliação'
-      });
-      syncDerivedInvestmentValue(item);
-    } else {
-      const previousMovements = yieldsLog
-        .filter(y => y.targetType === 'invest' && y.targetId === item.id)
-        .reduce((sum, y) => sum + movementDelta(y), 0);
-      item.value = informed;
-      if (Math.abs(previousMovements) >= 0.005) {
+    if (isCrypto && !(Number(item.price) > 0)) {
+      fail('A cotação deste ativo é zero ou inválida. Atualize a cotação antes de conciliar.');
+      return;
+    }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    const ratio = current > 0 ? Math.abs(diff) / current : Infinity;
+    const stale = isCrypto && investmentQuoteIsStale(item);
+    const warning = [
+      stale ? 'A cotação está desatualizada; o valor do ajuste usa a última cotação salva.' : '',
+      ratio > 1 ? 'A diferença supera 100% do saldo atual.' : '',
+    ].filter(Boolean).join('\n');
+    const confirmed = window.confirm(
+      `Aplicar ajuste de conciliação?\n\nAtivo: ${item.alias || item.name}\n`
+      + `Saldo atual: ${show(current)}\nSaldo informado: ${show(informed)}\n`
+      + `Diferença: ${diff > 0 ? '+' : '−'}${show(Math.abs(diff))} → ${movementKindLabel(kind)}`
+      + (warning ? `\n\nAtenção: ${warning}` : '')
+    );
+    if (!confirmed) return;
+
+    const before = {
+      value: item.value,
+      units: item.units,
+      hadUnits: Object.prototype.hasOwnProperty.call(item, 'units'),
+      lastReconciliation: item.lastReconciliation,
+      hadLastReconciliation: Object.prototype.hasOwnProperty.call(item, 'lastReconciliation'),
+      length: yieldsLog.length,
+    };
+    const reconciliation = {
+      previous: current,
+      informed,
+      diff,
+      priceAt: isCrypto ? Number(item.price) || 0 : null,
+      at: new Date().toISOString(),
+    };
+    button.disabled = true;
+    try {
+      if (isCrypto) {
+        const units = Math.abs(diff);
+        const price = Number(item.price) || 0;
         yieldsLog.push({
           id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
           targetType: 'invest',
           targetId: item.id,
-          kind: previousMovements > 0 ? 'resgate' : 'rendimento',
+          kind,
+          date: todayISO(),
+          dateEnd: todayISO(),
+          units,
+          price,
+          amount: cryptoValueFromUnits(item.type, units, price),
+          desc: 'Ajuste de conciliação com a corretora',
+          isReconciliationAdjustment: true,
+          reconciliation
+        });
+        syncDerivedCryptoValue(item);
+      } else if (item.type === 'Renda Fixa') {
+        yieldsLog.push({
+          id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+          targetType: 'invest',
+          targetId: item.id,
+          kind,
           date: todayISO(),
           dateEnd: todayISO(),
           units: null,
           price: null,
-          amount: Math.abs(previousMovements),
-          desc: 'Ajuste de conciliação'
+          amount: Math.abs(diff),
+          desc: 'Ajuste de conciliação',
+          isReconciliationAdjustment: true,
+          reconciliation
         });
+        syncDerivedInvestmentValue(item);
+      } else {
+        const previousMovements = yieldsLog
+          .filter(y => y.targetType === 'invest' && y.targetId === item.id)
+          .reduce((sum, y) => sum + movementDelta(y), 0);
+        item.value = informed;
+        item.lastReconciliation = reconciliation;
+        if (Math.abs(previousMovements) >= 0.005) {
+          yieldsLog.push({
+            id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+            targetType: 'invest',
+            targetId: item.id,
+            kind: previousMovements > 0 ? 'resgate' : 'rendimento',
+            date: todayISO(),
+            dateEnd: todayISO(),
+            units: null,
+            price: null,
+            amount: Math.abs(previousMovements),
+            desc: 'Ajuste de conciliação',
+            isReconciliationAdjustment: true,
+            reconciliation
+          });
+        }
       }
-    }
-    render();
-    try {
-      await persistAll();
-      cryptoReconcileTarget = null;
-      closeAllPanels();
-    } catch (err) {
-      console.error(err);
-    } finally {
       render();
+      await persistAll();
+    } catch (err) {
+      yieldsLog.length = before.length;
+      item.value = before.value;
+      if (before.hadUnits) item.units = before.units;
+      else delete item.units;
+      if (before.hadLastReconciliation) item.lastReconciliation = before.lastReconciliation;
+      else delete item.lastReconciliation;
+      render();
+      fail('Não foi possível salvar o ajuste; a alteração foi desfeita. Tente novamente.');
+      console.error(err);
+      return;
+    } finally {
+      button.disabled = false;
     }
+    cryptoReconcileTarget = null;
+    reconcileOpenedState = null;
+    closeAllPanels();
+    if (reconcileTriggerElement && reconcileTriggerElement.isConnected) reconcileTriggerElement.focus();
+  };
+
+  let pocketReconcileTarget = null;
+  let pocketReconcileOpenedState = null;
+  let pocketReconcileTriggerElement = null;
+
+  function pocketReconcileNumbers() {
+    const item = pockets.find(x => x.id === pocketReconcileTarget);
+    if (!item) return null;
+    const raw = parseFloat(document.getElementById('pxSaldoReal').value);
+    const current = pocketCurrentBalance(item);
+    if (!isFinite(raw) || raw < 0) return { item, current, informed: null, diff: null };
+    const informed = Number(raw.toFixed(2));
+    return { item, current, informed, diff: Number((informed - current).toFixed(2)) };
+  }
+
+  function updatePocketReconcilePreview() {
+    const box = document.getElementById('pxPreview');
+    const ctx = pocketReconcileNumbers();
+    if (!ctx || !box) return;
+    const { current, informed, diff } = ctx;
+    if (informed == null) { box.textContent = `Saldo atual: ${fmt(current)}`; return; }
+    if (diff === 0) { box.innerHTML = `Saldo atual: <b>${fmt(current)}</b><br>Sem diferença — nada a conciliar.`; return; }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    box.innerHTML = `Saldo atual: <b>${fmt(current)}</b><br>`
+      + `Saldo informado: <b>${fmt(informed)}</b><br>`
+      + `Diferença: <b>${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}</b> → ${movementKindLabel(kind)}`;
+  }
+
+  window.openPocketReconcileModal = function(id) {
+    const item = pockets.find(x => x.id === id);
+    if (!item) return;
+    pocketReconcileTarget = item.id;
+    pocketReconcileOpenedState = { balance: pocketCurrentBalance(item) };
+    pocketReconcileTriggerElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.getElementById('panelPocketReconcileTitle').innerHTML = `Conciliar — ${escapeHTML(item.name)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelPocketReconcileHint').textContent =
+      `Informe o saldo total que consta na instituição. A diferença em relação ao saldo atual (${fmt(pocketCurrentBalance(item))}) vira um lançamento de ajuste.`;
+    const input = document.getElementById('pxSaldoReal');
+    input.value = '';
+    updatePocketReconcilePreview();
+    openModal('panelPocketReconcile');
+    setTimeout(() => input.focus(), 80);
+  };
+  document.getElementById('pxSaldoReal')?.addEventListener('input', updatePocketReconcilePreview);
+  document.getElementById('pxConfirmar').onclick = async () => {
+    const button = document.getElementById('pxConfirmar');
+    const preview = document.getElementById('pxPreview');
+    if (button.disabled) return;
+    const ctx = pocketReconcileNumbers();
+    if (!ctx) return;
+    const { item, current, informed, diff } = ctx;
+    const fail = (message) => {
+      if (preview) preview.textContent = message;
+      else alert(message);
+    };
+    if (informed == null) { fail('Informe um saldo válido.'); return; }
+    if (diff === 0) { fail('O saldo informado já confere com o saldo atual.'); return; }
+    if (pocketReconcileOpenedState && pocketReconcileOpenedState.balance !== current) {
+      fail('Esta caixinha mudou desde a abertura do painel. Feche e abra a conciliação novamente.');
+      return;
+    }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    const ratio = current > 0 ? Math.abs(diff) / current : Infinity;
+    const confirmed = window.confirm(
+      `Aplicar ajuste de conciliação?\n\nCaixinha: ${item.name}\n`
+      + `Saldo atual: ${fmt(current)}\nSaldo informado: ${fmt(informed)}\n`
+      + `Diferença: ${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))} → ${movementKindLabel(kind)}`
+      + (ratio > 1 ? '\n\nAtenção: a diferença supera 100% do saldo atual.' : '')
+    );
+    if (!confirmed) return;
+
+    const beforeLength = yieldsLog.length;
+    const reconciliation = { previous: current, informed, diff, at: new Date().toISOString() };
+    button.disabled = true;
+    try {
+      yieldsLog.push({
+        id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+        targetType: 'pocket',
+        targetId: item.id,
+        kind,
+        date: todayISO(),
+        dateEnd: todayISO(),
+        amount: Math.abs(diff),
+        desc: 'Ajuste de conciliação',
+        isReconciliationAdjustment: true,
+        reconciliation
+      });
+      render();
+      await persistAll();
+    } catch (err) {
+      yieldsLog.length = beforeLength;
+      render();
+      fail('Não foi possível salvar o ajuste; a alteração foi desfeita. Tente novamente.');
+      console.error(err);
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    pocketReconcileTarget = null;
+    pocketReconcileOpenedState = null;
+    closeAllPanels();
+    if (pocketReconcileTriggerElement && pocketReconcileTriggerElement.isConnected) pocketReconcileTriggerElement.focus();
   };
 
   document.getElementById('pmSalvar').onclick = async () => {
@@ -3332,6 +3531,7 @@ document.getElementById('tSalvar').onclick = async () => {
         budgets = clean.budgets || [];
         goals = clean.goals || [];
         invoiceLaunches = clean.invoiceLaunches || [];
+        receivables = clean.receivables || [];
         normalizeGoals();
         cards = clean.cards || [];
         purchases = clean.purchases || [];

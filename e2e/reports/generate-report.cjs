@@ -9,9 +9,12 @@ const fs = require('fs');
 const path = require('path');
 const { config } = require('../helpers/env.cjs');
 const { sanitizeText } = require('../helpers/sanitize.cjs');
+const { isCollectableArtifact, validateCollectableArtifact } = require('../helpers/artifact-policy.cjs');
 const { maskEmail, maskUid } = require('../helpers/identity.cjs');
 
-const resultsPath = path.join(config.reportsDir, 'results.json');
+const rawResultsPath = path.join(config.root, 'e2e', '.artifacts', 'raw', 'results.json');
+const sanitizedResultsPath = path.join(config.reportsDir, 'results.json');
+const resultsPath = fs.existsSync(rawResultsPath) ? rawResultsPath : sanitizedResultsPath;
 if (!fs.existsSync(resultsPath)) {
   console.error('BLOCKED: e2e/reports/results.json não existe — rode os testes antes (npm run code:test).');
   process.exit(2);
@@ -20,54 +23,92 @@ if (!fs.existsSync(resultsPath)) {
 let raw = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
 
 /* Corpos de anexo text/* chegam em base64 no JSON reporter. Decodifica ANTES da
-   sanitização (sanitizeText encurta "palavras" longas e corromperia o base64) e
-   deixa o texto pronto para o relatório embutir a evidência da falha. */
+   sanitização e percorre suítes aninhadas; anexo ilegível bloqueia a geração. */
 function decodeTextBodies(node) {
-  for (const suite of node?.suites || []) {
-    for (const spec of suite.specs || []) {
-      for (const t of spec.tests || []) {
-        for (const r of t.results || []) {
-          for (const a of r.attachments || []) {
-            if (!a.body || typeof a.body !== 'string' || !/^text\//.test(a.contentType || '')) continue;
-            /* só tenta decodificar se realmente parecer base64 (texto puro já
-               decodificado numa leitura anterior é preservado) */
-            if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) continue;
-            const b64 = a.body.replace(/\s+/g, '');
-            if (b64.length < 16 || b64.length % 4 !== 0) continue;
-            try {
-              const bytes = Buffer.from(b64, 'base64');
-              if (!bytes.length) continue;
-              /* utf8 é o formato do reporter; se os bytes não forem UTF-8
-                 válido, cai para latin1 — evidência legível vale mais que
-                 evidência perdida */
-              let texto = bytes.toString('utf8');
-              if (texto.includes('\uFFFD')) texto = bytes.toString('latin1');
-              if (texto && !texto.includes('\u0000')) {
-                a.body = texto;
-                a.bodyFormat = 'text';
+  const walkSuites = (suites) => {
+    for (const suite of suites || []) {
+      if (suite.title != null) suite.title = sanitizeText(suite.title);
+      walkSuites(suite.suites || []);
+      for (const spec of suite.specs || []) {
+        if (spec.title != null) spec.title = sanitizeText(spec.title);
+        if (spec.file != null) spec.file = repoRelativeOrMasked(spec.file);
+        for (const t of spec.tests || []) {
+          for (const r of t.results || []) {
+            if (Array.isArray(r.attachments)) r.attachments = r.attachments.filter(isCollectableArtifact);
+            for (const a of r.attachments || []) {
+              if (a.name != null) a.name = sanitizeText(a.name);
+              if (a.path != null && a.path !== '') a.path = repoRelativeOrMasked(a.path);
+              const rawType = String(a.contentType || '').toLowerCase().split(';')[0].trim();
+              const textual = rawType.startsWith('text/') || rawType === 'application/json' || rawType.endsWith('+json');
+              a.contentType = textual ? rawType : 'application/octet-stream';
+              if (!a.body || typeof a.body !== 'string') continue;
+              if (!textual) {
+                a.body = '[REDACTED:non-text]';
+                a.bodyFormat = 'redacted';
+                continue;
               }
-            } catch {
-              /* mantém o corpo original: melhor evidência bruta que nenhuma */
+              if (a.bodyFormat === 'text') continue;
+              if (!/^[A-Za-z0-9+/=\s]+$/.test(a.body)) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
+              const b64 = a.body.replace(/\s+/g, '');
+              if (b64.length % 4 !== 0) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
+              const bytes = Buffer.from(b64, 'base64');
+              if (!bytes.length || bytes.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
+              const texto = bytes.toString('utf8');
+              if (!texto || texto.includes('\uFFFD') || texto.includes('\u0000')) {
+                throw new Error('anexo de texto ilegivel: geracao do relatorio bloqueada');
+              }
+              a.body = texto;
+              a.bodyFormat = 'text';
+            }
+            if (Array.isArray(r.attachments)) {
+              let recusados = 0;
+              r.attachments = r.attachments.filter((a) => {
+                const validated = validateCollectableArtifact(a);
+                if (!validated.ok) { recusados += 1; return false; }
+                a.body = JSON.stringify(validated.value);
+                a.bodyFormat = 'text';
+                a.contentType = 'application/json';
+                return true;
+              });
+              if (recusados > 0) console.warn(`[C.O.D.E.] anexos recusados pela política: ${recusados}`);
             }
           }
         }
       }
     }
+  };
+  walkSuites(node?.suites || []);
+}
+
+function repoRelativeOrMasked(value) {
+  if (value === null || value === undefined || value === '') return value;
+  try {
+    const raw = String(value);
+    const absolute = path.isAbsolute(raw) ? raw : path.resolve(config.root, raw);
+    const relative = path.relative(config.root, absolute);
+    if (relative && !relative.startsWith('..') && !path.isAbsolute(relative)) return sanitizeText(relative);
+    if (relative === '') return sanitizeText(raw);
+    return '[REDACTED]';
+  } catch {
+    return '[REDACTED]';
   }
 }
 decodeTextBodies(raw);
 
-/* O results.json bruto vai para os artefatos: sanitiza-o também (e-mail,
-   senha, token). Se a validação JSON falhar, mantém o original. */
+/* O results.json recebe sanitização de e-mail, senha e token; falha bloqueia. */
 try {
   const bruto = JSON.stringify(raw);
   const limpo = sanitizeText(bruto);
-  if (limpo !== bruto) {
-    raw = JSON.parse(limpo);
-    fs.writeFileSync(resultsPath, JSON.stringify(raw, null, 2) + '\n');
-  }
-} catch {
-  /* melhor evidência crua do que evidência corrompida */
+  raw = JSON.parse(limpo);
+  fs.writeFileSync(sanitizedResultsPath, JSON.stringify(raw, null, 2) + '\n');
+} catch (error) {
+  throw new Error(`sanitizacao do results.json falhou; geracao bloqueada: ${error.message}`);
 }
 
 const stripAnsi = (s) => String(s).replace(/\u001b\[[0-9;]*m/g, '');
@@ -141,13 +182,25 @@ function walk(suite, titles, out) {
   const chain = suite.title ? [...titles, suite.title] : titles;
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
-      const result = (t.results || [])[0];
+      const results = t.results || [];
+      const failedResult = results.find((r) => r?.status === 'failed' || r?.status === 'timedOut');
+      const passedResult = results.find((r) => r?.status === 'passed');
+      const result = failedResult || results[results.length - 1] || null;
+      const statuses = results.map((r) => r?.status);
       const status = t.status || result?.status || 'unknown';
-      const skipped = status === 'skipped' || result?.status === 'skipped';
+      const skipped = status === 'skipped' || statuses.includes('skipped');
+      const hadFailure = statuses.some((s) => s === 'failed' || s === 'timedOut');
+      const hadPass = statuses.includes('passed');
+      const failureMessage = failedResult?.error?.message || '';
+      const blockedFailure = hadFailure && /(?:^|\n)\s*(?:Error:\s*)?BLOCKED:/m.test(failureMessage);
       let cls;
       let reason = '';
-      if (status === 'expected' || status === 'passed') cls = 'PASS';
-      else if (status === 'flaky') cls = 'FLAKY';
+      if (blockedFailure) {
+        cls = 'BLOCKED';
+        reason = errorReason(failureMessage);
+      } else if (status === 'flaky' || (hadFailure && hadPass)) cls = 'FLAKY';
+      else if (status === 'expected' || status === 'passed') cls = hadFailure ? 'FAIL' : 'PASS';
+      else if (status === 'unexpected' || status === 'failed' || status === 'timedOut') cls = 'FAIL';
       else if (skipped) {
         /* Sem anotação de skip registrada => o teste não rodou por falha de
            ambiente/execução (ex.: Playwright abortado). Tratar como BLOCKED,
@@ -204,9 +257,10 @@ const lines = [];
 const w = (s = '') => lines.push(s);
 
 const requestedExecutionMode = process.env.CODE_E2E_MODE;
+const normalizedExecutionMode = String(requestedExecutionMode || '').trim().toUpperCase();
 
-const executionMode = ['FULL', 'LAST-FAILED', 'UNKNOWN'].includes(requestedExecutionMode)
-  ? requestedExecutionMode
+const executionMode = ['FULL', 'LAST-FAILED'].includes(normalizedExecutionMode)
+  ? normalizedExecutionMode
   : 'UNKNOWN';
 
 if (executionMode === 'UNKNOWN') {
@@ -468,7 +522,7 @@ console.log(`Metadado last-run: ${metaPath} (mode=${meta.mode})`);
 if (process.argv.includes('--strict')) {
   const problemas = counts.FAIL + counts.BLOCKED + counts.FLAKY;
   const semSpecs = tests.length === 0;
-  const cleanupBloqueado = !!summary && summary.severity === 'BLOCKED';
+  const cleanupBloqueado = !!summary && (summary.severity === 'BLOCKED' || summary.severity === 'CLEANUP_WARNING');
   const identidadeOrfa = identityLeftover;
   if (problemas > 0 || semSpecs || cleanupBloqueado || identidadeOrfa) {
     const motivos = [
@@ -476,7 +530,7 @@ if (process.argv.includes('--strict')) {
       `${counts.BLOCKED} bloqueio(s)`,
       `${counts.FLAKY} instável(eis)`,
       semSpecs ? 'nenhum teste no results.json' : '',
-      cleanupBloqueado ? 'cleanup BLOCKED (sobras possíveis)' : '',
+      cleanupBloqueado ? `cleanup ${summary.severity} (sobras possíveis)` : '',
       identidadeOrfa ? 'identidade efêmera não excluída (e2e/.state/qa-identity.json)' : '',
     ].filter(Boolean);
     console.error(`C.O.D.E.: ${motivos.join(', ')} — ver relatório.`);

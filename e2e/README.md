@@ -12,7 +12,7 @@ nenhuma alteração em código de produção (`index.html`, dados persistidos ou
 > (artefato `code-e2e-evidencias`), gate `--strict` aprovado. No Termux não há
 > `playwright install` (`Unsupported platform: android`), mas o Chromium do
 > sistema + spoof de plataforma habilita inspeção local — usado pelo harness
-> `e2e/visual/audit-modais.cjs`; o caminho validado da suíte completa
+> `e2e/livro-caixa/visual/audit-modais.cjs`; o caminho validado da suíte completa
 > continua sendo CI/PC.
 >
 > Nota: o histórico de runs 1–7 e do ciclo corretivo (até `42397573276`) está
@@ -27,61 +27,41 @@ nenhuma alteração em código de produção (`index.html`, dados persistidos ou
 package.json               scripts code:* + devDependency @playwright/test (só dev)
 playwright.config.cjs      setup → suítes; globalSetup/globalTeardown
 e2e/
-  visual/                  auditoria visual dos modais (harness local, sem CI)
-    audit-modais.cjs       abre cada modal em Chromium, mede tamanho/overflow
-    saida/                 RELATORIO.md + auditoria-modais.json (gerados)
-  auth/qa.setup.js         provisiona sessão QA (signup + logout/login reais) e
-                           grava storageState (só cookies/localStorage)
-  smoke/smoke.spec.js      aplicação operacional + Visão Geral
-  movimentacoes/           banco → entrada → saída → UI × oracle × Firestore → reload
-  caixinhas/               caixinhas (aporte, resgate, progresso)
-  cartoes/                 cartões (cadastro, limites)
-  categorias/              categorias e subcategorias
-  integracao/cartao-fatura.spec.js      cartão/fatura: total, limite, pagamento
-  integracao/movimentacao-dashboard.spec.js  movimentações agregadas no dashboard
-  investimentos/           agrupamento por instituição, CRUD serial, persistência
-  metas/                   metas (criação, fontes, progresso, edição, exclusão)
-  orcamento/               orçamentos por categoria
-  seguranca/               regras do Firestore em produção
-  helpers/
-    identity.js            identidade efêmera da run (gera, mascara, decide exclusão)
-    cleanup.js             cleanup em 2 camadas (Firestore + Auth) → qa-summary.json
-    global-setup.js        1× por run: gera e-mail/senha efêmeros (só em process.env)
-    global-teardown.js     o "finally": roda sempre, nunca derruba a run
-    qa-account.js          login/criação + logout/login reais + ensureUiSession
-                           (refaz a sessão em cada suíte, com trace pausado)
-    firestore-rest.js      REST somente no escopo livrocaixa/{uid} + deleteOwnAccount
-    env.js                 resolução de credenciais + guarda isQaEmail
-    app.cjs, console-watch.cjs  page object e evidência de erros de console
-    sanitize.js            mascarador de e-mail/senha/token para relatórios
-  fixtures/fixtures.js     dados determinísticos (marcadores CODE_TEST_*)
-  fixtures/v20-01-fixtures.js  documentos sintéticos V.20-01 (CODE_V2001_*)
-  oracles/                 cálculo INDEPENDENTE do app + testes unitários (node:test)
-    document.js            oráculo por LINHA do documento (algoritmo distinto)
-    bank.test.mjs, goal.test.mjs, investment.test.mjs, invoice-cycle.test.mjs,
-    oracle.test.mjs, pin-divergence.test.mjs, pin-protection.test.mjs,
-    pocket.test.mjs, receivable.test.mjs, v20-02-*.test.mjs
-  security/security.test.mjs  garantias auditáveis do próprio C.O.D.E.
-  security/v20-02-budget-status.test.mjs, v20-02-prompt-injection.test.mjs,
-    v20-02-contextual-suggestions.test.mjs
-  seeds/reset.cjs          cleanup manual de dados (só Firestore)
-  seeds/cleanup.cjs        cleanup manual completo (Firestore + Auth efêmera)
-  reports/generate-report.cjs  relatório + QA ENVIRONMENT (gitignored)
-  reports/history.jsonl    histórico persistente de runs (gitignored)
-  scripts/list-tests.cjs   listagem de testes no Termux (shim, sem browser)
-  scripts/syntax-check.cjs sintaxe dos módulos js/ (inclui js/domain e js/legacy),
-                           js/data/emoji-catalog.js e sw.js
-                           (index.html é HTML puro desde 208c0eb)
+  livro-caixa/             testes do aplicativo LIVRO-CAIXA
+    auth/                  sessão QA pela UI real
+    smoke/                 aplicação operacional + Visão Geral
+    movimentacoes/         banco, entradas, saídas, saldo e persistência
+    caixinhas/ cartoes/ categorias/ integracao/ investimentos/
+    metas/ orcamento/ seguranca/
+    oracles/               modelos independentes + testes node:test
+    security/              garantias auditáveis do próprio C.O.D.E.
+    visual/                auditoria visual local; saida/ é gerada
+    seeds/                 reset e cleanup manuais
+  cdp/                     harness CDP (C4 é nome histórico; original/ congelado)
+  a11y/                    extensão/harness A11Y
+  sim/                     biblioteca de interação reutilizável (toque, ponteiro, teclado)
+  adapters/                adaptadores do app para o SIM
+  helpers/                 identidade, cleanup, app, console e sanitização
+  fixtures/                dados determinísticos
+  scripts/                 listagem e checagem de sintaxe
+  reports/                 relatório e histórico (gitignored)
   .env.example             contrato do fallback manual (opcional)
-worker/test/               testes do Worker (node:test): financial, financial-client,
-                           audit-trail, simple-log, style-layout
+worker/test/               testes do Worker (node:test)
 .github/workflows/code-e2e.yml  CI sem secrets: sintaxe → oracles → segurança →
                                 chromium → suítes → relatório → limpeza → artefatos
 ```
 
-Princípios: oracles nunca importam código do app (coincidência = evidência, não cópia);
+Princípios: oracles nunca importam código do app (coincidência = evidência, não cópia) — exceção declarada (E2E-08): alguns `*.test.mjs` sob `oracles/` são testes de domínio e importam módulos reais de `js/domain`/`js/data`, não contando como oráculo independente;
 nenhum segredo no Git nem em artefato; bloqueio aparece como `BLOCKED`, nunca some;
 **a conta é da run e só a run pode excluí-la**.
+
+## 1.1 SIM
+
+O `e2e/sim/` é uma biblioteca auxiliar de interação, não uma suíte de testes nem um runner. Ele oferece toque, ponteiro, teclado, ações genéricas, asserções de UI e descrição de ambiente. Integrações específicas do app ficam em `e2e/adapters/`.
+
+- Política: [`sim/POLITICA-SIM.md`](sim/POLITICA-SIM.md)
+- Plano e critérios: [`docs/auditorias/simulacao-uso/PLANO-SIMULACAO-USO.md`](../docs/auditorias/simulacao-uso/PLANO-SIMULACAO-USO.md)
+- Auditoria dos consumidores E2E: [`docs/auditorias/simulacao-uso/AUDITORIA-CONSUMIDORES-E2E.md`](../docs/auditorias/simulacao-uso/AUDITORIA-CONSUMIDORES-E2E.md)
 
 ## 2. Comandos
 
@@ -136,7 +116,7 @@ processos filhos (o wrapper nunca escreve em `GITHUB_ENV`).
   malformados, flag `--code-*` desconhecida, modo B malformado) · `127`
   execução indisponível (ex.: `npx` ausente) · demais valores = código do
   Playwright, do comando ou do diagnóstico.
-- **Testes:** `e2e/security/run-code-wrapper.test.mjs` (37 casos) roda junto em
+- **Testes:** `e2e/livro-caixa/security/run-code-wrapper.test.mjs` (37 casos) roda junto em
   `npm run code:security`.
 
 ## 3. Identidade QA efêmera (autonomia do ambiente)
@@ -177,7 +157,7 @@ processos filhos (o wrapper nunca escreve em `GITHUB_ENV`).
   uid devolvido pela autenticação da própria conta QA.
 - **Sessão por suíte (descoberto na primeira execução no Actions):** o
   Firebase 10 (compat) persiste a sessão em **IndexedDB** (`firebaseLocalStorageDb`),
-  e o `storageState` do Playwright exporta **apenas cookies + localStorage** —
+  e o `storageState` do Playwright é gravado com `indexedDB: true` (pode conter tokens do Firebase Auth em `e2e/.state/qa-session.json`, 0600 e gitignored; nunca é artefato coletável) —
   o arquivo gravado pelo `setup` não contém a sessão. Por isso cada suíte que
   depende da sessão chama `ensureUiSession()`, que refaz o **login real** na
   própria página. Para a senha nunca virar artefato, o **trace é pausado
@@ -243,21 +223,22 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
 | Segurança do C.O.D.E. (escopo, propriedade, cleanup, sanitização) | `security` (89, offline) | — | não precisa |
 | Oráculos unitários | `code:oracles` (116) | — | não precisa |
 | Cartões/faturas (estado da fatura, limite, pagamento) | `integracao/cartao-fatura` | `cartao-fatura`, `card` | **sim (CI)** |
-| Movimentações no dashboard | `integracao/movimentacao-dashboard` | `dashboard-movimento` | **sim (CI)** |
+| Movimentações no dashboard | `integracao/mov-dashboard` | `dashboard-movimento` | **sim (CI)** |
 | Caixinhas | `caixinhas` | `pocket`, `money` | **sim (CI)** |
 | Metas (criação, fontes, progresso, edição, exclusão) | `metas` | `goal`, `money` | **sim (CI)** |
 | Investimentos (agrupamento, CRUD, movimentações, rentabilidade, histórico) | `investimentos*` (3 specs) | `investment`, `money` | **sim (CI)** |
 | Orçamentos | `orcamento` | `v20-02-budget-status` | **sim (CI)** |
 | Categorias | `categorias` | — | **sim (CI)** |
 | Cartões (UI) | `cartoes` | `card` | **sim (CI)** |
-| Boletos/contas a pagar, valores a receber, conciliação, notificações | pendente | pendente | — |
+| Valores a receber (criação, reload, status) | `receivables` | `receivable` | **sim (CI)** |
+| Boletos/contas a pagar, conciliação, notificações | pendente | pendente | — |
 
 ## 6. Limitações conhecidas
 
 1. Termux: o fluxo padrão do Playwright aborta com `Unsupported platform:
    android` (sem `npx playwright install`) — por isso `code:list` usa shim.
    O Chromium do sistema (`chromium-browser`) + spoof de plataforma já
-   habilita execução local em navegador (harness `e2e/visual/audit-modais.cjs`
+   habilita execução local em navegador (harness `e2e/livro-caixa/visual/audit-modais.cjs`
    e sondas), mas o caminho **validado** da suíte completa é CI/PC.
 2. Reset: máximo de 20 páginas × 300 docs (6.000) por coleção; estourou ⇒ recusa
    ruidosa (nunca reset incompleto silencioso). A recusa carrega a **trilha por
@@ -294,3 +275,11 @@ Execução de referência: **CI run `42397573276` (07/11/2026, commit `a44c74b`)
    offline/PWA/responsividade no CI.
 5. Validações visuais pendentes dos modais: tema escuro e telas estreitas
    (ver `docs/auditorias/visual/AUDITORIA-VISUAL-MODAIS.md` §10).
+
+## 8. Cache seletivo do C.O.D.E. E2E
+
+- `FULL` é o padrão. `LAST-FAILED` só ocorre no **mesmo SHA**, com metadado íntegro da mesma branch/lockfile, execução completa, cleanup ok e `blocked`/`flaky`/`skipped` zerados.
+- Cache **não é aprovação**: `LAST-FAILED` significa apenas que os testes que falharam passaram de novo.
+- Pull requests nunca restauram nem salvam o estado seletivo.
+- A decisão é testável fora do GitHub: `node --test "e2e/scripts/*.test.cjs"`; no CI, `node e2e/scripts/cache-decision.cjs` publica modo e motivo no resumo da execução.
+- O metadado (`e2e/.artifacts/last-run-meta.json`, schema 3.0) é regravado em toda run por `e2e/scripts/cache-meta.cjs`.

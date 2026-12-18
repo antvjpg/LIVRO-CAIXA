@@ -2297,7 +2297,7 @@ header.app-header{
 #panelNovo label{
   display:block;
   margin:0 0 7px;
-  color:var(--accent);
+  color:var(--ink);
   font-size:10px;
   font-weight:800;
   letter-spacing:.09em;
@@ -5079,7 +5079,8 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
 .profile-heading-integrated .profile-avatar svg,
 .profile-heading-integrated .profile-avatar i{font-size:26px;line-height:1;}
 .profile-heading-integrated h2{margin:0;font-size:var(--font-size-title);}
-.profile-heading-integrated p{margin:2px 0 0;font-size:var(--font-size-small);color:var(--ink-soft);}
+.profile-heading-integrated p{margin:2px 0 0;font-size:var(--font-size-small);color:var(--ink-soft);max-width:100%;}
+.profile-heading-integrated > div{flex:1;min-width:0;}
 /* F06b — o cartão integrado mantém borda própria mesmo nas regras de tela pequena */
 #viewProfile .profile-heading.profile-heading-integrated{
   padding:14px;gap:13px;
@@ -5132,10 +5133,10 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
 #universalPeriodBar .period-bar-toggle{
   width:100%;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border:0;background:transparent;color:inherit;text-align:right;cursor:pointer;
+  padding:10px 12px;border:0;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer;
 }
 #universalPeriodBar .period-bar-chevron{
-  transition:transform .2s ease;font-size:14px;opacity:.7;
+  transition:transform .2s ease;font-size:14px;opacity:1;
 }
 #universalPeriodBar:not(.is-collapsed) .period-bar-chevron{
   transform:rotate(180deg);
@@ -7942,3 +7943,13 @@ body[data-tab="dashboard"] #viewDashboard.active {
   }
 }
 
+
+body:not(.dark-mode) .dashboard-period,
+body:not(.dark-mode) #dashFilterShell .dash-filter-range,
+body:not(.dark-mode) #viewInvest .invest-total-expand-btn,
+body:not(.dark-mode) .goals-v2-kicker {
+  color: color-mix(in srgb, var(--accent) 80%, #1A2417);
+}
+body:not(.dark-mode) .goals-v2-intro {
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}

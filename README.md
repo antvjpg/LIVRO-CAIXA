@@ -1,6 +1,8 @@
 # Livro-Caixa
 
 [![C.O.D.E. E2E](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/code-e2e.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/code-e2e.yml)
+[![C.O.D.E. A11Y](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/a11y.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/a11y.yml)
+[![C.O.D.E. GitLab](https://gitlab.com/antvjpg/LIVRO-CAIXA/badges/main/pipeline.svg)](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines)
 [![C.4 — R2.6.5](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml)
 [![Worker](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/worker.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/worker.yml)
 [![GitHub Pages](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/pages.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/pages.yml)

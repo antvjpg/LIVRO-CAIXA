@@ -1,0 +1,65 @@
+name: Retenção A11Y (artifacts)
+
+# Auditoria diária dos artifacts do GitHub contra o limite Q8 de CI (30 dias).
+# Não apaga nada: exclusão é operação destrutiva e exige autorização explícita.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'e2e/helpers/retention-github.cjs'
+      - 'e2e/helpers/retention-github.test.cjs'
+      - 'e2e/helpers/retention.cjs'
+      - 'e2e/helpers/retention.test.cjs'
+      - 'e2e/helpers/retention-async.cjs'
+      - 'e2e/helpers/retention-async.test.cjs'
+      - '.github/workflows/retention.yml'
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: retention-a11y
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  relatorio:
+    name: Conferir retenção
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Auditar artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node e2e/helpers/retention-github.cjs | tee retention-audit.json
+          {
+            echo "## Retenção A11Y";
+            echo "- executado em: $(date -u +%Y-%m-%dT%H:%M:%SZ)";
+            echo "- run: ${{ github.run_id }} (${{ github.event_name }})";
+            echo "- sha: ${{ github.sha }}";
+            echo "\`\`\`json"; cat retention-audit.json; echo "\`\`\`";
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Alerta de falha
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Retenção A11Y falhou (run ${{ github.run_id }})" \
+            --body "A auditoria de retenção falhou. Ver: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

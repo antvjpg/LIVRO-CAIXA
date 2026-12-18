@@ -68,18 +68,22 @@ function load() {
 
 /* Campos que NUNCA podem ser persistidos em disco (FASE 1/12): a senha e
    qualquer token vivem só em process.env/memória. O scrub é profundo e
-   defensivo — gravar segredo aqui seria um vazamento silencioso. */
-const SENSITIVE_KEY = /^(password|senha|idtoken|accesstoken|refreshtoken|apikey|key|secret|credential|token)$/i;
-function scrub(value) {
-  if (Array.isArray(value)) return value.map(scrub);
+   defensivo — gravar segredo aqui seria um vazamento silencioso.
+   A lista de chaves vem do contrato central (sanitize.cjs); `key` isolado
+   continua mascarado aqui por ser um campo de identidade. */
+const { isSensitiveKey, sanitizeText } = require('./sanitize.cjs');
+const SENSITIVE_EXTRA = /^key$/i;
+function scrub(value, keyName = '') {
+  if (Array.isArray(value)) return value.map((item) => scrub(item, keyName));
   if (value && typeof value === 'object') {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (SENSITIVE_KEY.test(k)) continue;
-      out[k] = scrub(v);
+      if (isSensitiveKey(k) || SENSITIVE_EXTRA.test(k)) continue;
+      out[k] = scrub(v, k);
     }
     return out;
   }
+  if (typeof value === 'string') return keyName === 'email' ? value : sanitizeText(value);
   return value;
 }
 

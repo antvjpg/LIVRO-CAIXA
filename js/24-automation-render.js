@@ -81,7 +81,13 @@
     let generated = 0;
     if (featureSettings.autoLaunchRecurring || manual) generated = await autoGenerateRecurringBills();
     if (featureSettings.autoRefreshQuotes || manual) { try { await updateAllInvestmentPrices({ auto: !manual }); } catch (err) {} }
-    renderNotifications(); renderAdvancedDashboard(); if (document.body.dataset.tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(); renderDashboardTab(); return { generated };
+    renderNotifications();
+    const tab = document.body.dataset.tab;
+    const budgetRows = tab === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
+    if (tab === 'inicio' || tab === 'dashboard' || tab === 'dash') renderAdvancedDashboard({ budgetRows });
+    if (tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(budgetRows);
+    renderDashboardTab();
+    return { generated };
   }
   function startFeatureAutomation() {
     if (featureAutomationTimer) { clearInterval(featureAutomationTimer); featureAutomationTimer = null; }
@@ -92,6 +98,7 @@
   }
 
   function render() {
+    const tab = document.body.dataset.tab;
     updatePeriodUI();
     renderBalances();
     renderBankSelects();
@@ -99,14 +106,16 @@
     renderCategorySelect();
     renderCategoryManageList();
     renderCategorySummary();
-    renderAdvancedDashboard();
-    if (document.body.dataset.tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets();
+    const budgetRows = tab === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
+    if (tab === 'inicio' || tab === 'dashboard' || tab === 'dash') renderAdvancedDashboard({ budgetRows });
+    if (tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(budgetRows);
     renderDashboardTab();
     renderLedger();
     renderInvestments();
     renderPocketBalances();
     renderPockets();
     renderCards();
+    if (typeof renderReceivables === 'function') renderReceivables();
     renderPeriodSummaries();
     renderNotifications();
   }
@@ -136,9 +145,12 @@
     document.getElementById('imDataLabel').textContent = 'Data';
     const label = movementKindLabel(kind);
     const verb = investmentMovementEditingId ? 'Atualizar' : 'Registrar';
-    document.getElementById('panelInvestMovementTitle').innerHTML = `${verb} ${label} — ${item ? escapeHTML(item.alias || item.name) : ''} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    const investTitle = `${verb} ${label} — ${item ? (item.alias || item.name) : ''}`.trim();
+    document.getElementById('panelInvestMovementTitle').innerHTML = `${escapeHTML(investTitle)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelInvestMovement').setAttribute('aria-label', investTitle);
     document.getElementById('imSalvar').textContent = `${verb} ${label}`;
     document.getElementById('imValor').readOnly = isCrypto;
+    document.getElementById('imValor').setAttribute('aria-readonly', String(isCrypto));
     document.getElementById('imValor').placeholder = isCrypto ? 'Calculado pela quantidade × cotação' : '0,00';
     document.getElementById('imCryptoQuantityField').style.display = isCrypto ? 'block' : 'none';
     document.getElementById('imCryptoQuoteField').style.display = isCrypto ? 'block' : 'none';
@@ -208,7 +220,9 @@
     document.getElementById('pmDataLabel').textContent = 'Data';
     const label = movementKindLabel(kind);
     const verb = pocketMovementEditingId ? 'Atualizar' : 'Registrar';
-    document.getElementById('panelPocketMovementTitle').innerHTML = `${verb} ${label} — ${item ? escapeHTML(item.name) : ''} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    const pocketTitle = `${verb} ${label} — ${item ? item.name : ''}`.trim();
+    document.getElementById('panelPocketMovementTitle').innerHTML = `${escapeHTML(pocketTitle)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelPocketMovement').setAttribute('aria-label', pocketTitle);
     document.getElementById('pmSalvar').textContent = `${verb} ${label}`;
   }
 
@@ -277,19 +291,62 @@
   function openModal(panelId) {
     closeFilterChoice();
     const overlay = document.getElementById('modalOverlay');
-    // Fecha TODOS os painéis antes de abrir um (evita modais lado a lado)
-    document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
     const panel = document.getElementById(panelId);
     if (!panel) {
       console.warn('[openModal] painel não encontrado:', panelId);
       return;
     }
+    /* Guarda o primeiro gatilho da cadeia de modais. Se um painel abrir outro,
+       a referência original é preservada para não devolver foco a um painel
+       que também será fechado. Só registra depois de confirmar que o destino
+       existe, evitando uma referência órfã em chamadas inválidas. */
+    if (!document.querySelector('.panel.open')) {
+      const active = document.activeElement;
+      if (active && active !== document.body && typeof active.focus === 'function') {
+        window.__a11yModalReturnFocus = active;
+      }
+    }
+    // Fecha TODOS os painéis antes de abrir um (evita modais lado a lado)
+    document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
     if (!panel.classList.contains('open')) {
       panel.classList.add('open');
     }
     if (!panel.hasAttribute('role')) panel.setAttribute('role', 'dialog');
     if (!panel.hasAttribute('aria-modal')) panel.setAttribute('aria-modal', 'true');
     if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+    /* Trap de Tab no diálogo ativo: impede que a navegação por teclado escape
+       para o conteúdo de fundo enquanto o painel modal está aberto. */
+    if (!window.__a11yModalTabTrapInstalled) {
+      window.__a11yModalTabTrapInstalled = true;
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const activePanel = document.querySelector('.panel.open[aria-modal="true"]');
+        if (!activePanel) return;
+        const focusables = Array.from(activePanel.querySelectorAll(
+          'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => !element.matches(':disabled')
+          && element.getAttribute('aria-disabled') !== 'true'
+          && !element.closest('[hidden], [aria-hidden="true"], [inert]')
+          && getComputedStyle(element).visibility !== 'hidden'
+          && element.getClientRects().length > 0);
+        if (!focusables.length) {
+          event.preventDefault();
+          activePanel.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeElement = document.activeElement;
+        const focusIsOnPanel = activeElement === activePanel;
+        if (event.shiftKey && (activeElement === first || focusIsOnPanel || !activePanel.contains(activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (activeElement === last || focusIsOnPanel || !activePanel.contains(activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }, true);
+    }
     if (!panel.hasAttribute('aria-labelledby') && !panel.hasAttribute('aria-label')) {
       const titleEl = panel.querySelector('h3');
       if (titleEl) {

@@ -368,7 +368,7 @@
     </div>
 
     <div id="categorySummary"></div>
-    <div id="caixaPeriodSummary" class="period-summary" aria-label="Resumo do período"></div>
+    <div id="caixaPeriodSummary" class="period-summary" role="group" aria-label="Resumo do período"></div>
     <div id="cashflowMiniSummary" class="cashflow-mini-summary" aria-label="Resumo rápido do fluxo"></div>
 
     <div class="ledger">
@@ -453,7 +453,7 @@
       <button type="button" id="btnExpandInvestTotal" class="invest-total-expand-btn" aria-expanded="false" aria-controls="investTotalBox">Expandir</button>
     </div>
     <div id="updateAllStatus" style="font-size:12px; margin-bottom:16px; opacity:0.75;"></div>
-    <div id="investPeriodSummary" class="period-summary" aria-label="Resumo de investimentos no período"></div>
+    <div id="investPeriodSummary" class="period-summary" role="group" aria-label="Resumo de investimentos no período"></div>
 
     <div id="investGrid" class="invest-grid"></div>
   </div>
@@ -523,13 +523,13 @@
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Define quando começa seu mês financeiro (apenas para orçamentos).</span></span>
-              <input type="number" id="inputFinancialCycleDay" min="1" max="28" inputmode="numeric">
+              <input type="number" id="inputFinancialCycleDay" aria-label="Dia do ciclo financeiro" min="1" max="28" inputmode="numeric">
             </div>
-            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div>
+            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div>
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Moeda do app</strong><span>BRL · USD · BTC — afeta apenas a exibição de valores.</span></span>
-              <select id="profileCurrency" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;">
+              <select id="profileCurrency" aria-label="Moeda do app" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;">
                 <option value="BRL">BRL</option>
                 <option value="USD">USD</option>
                 <option value="BTC">BTC</option>
@@ -538,7 +538,7 @@
             <div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Fonte do app</strong><span>Escolha a tipografia usada nas telas.</span></span>
-              <select id="profileFont" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
+              <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
                 <option value="plus-jakarta">Plus Jakarta Sans</option>
                 <option value="inter">Inter</option>
                 <option value="roboto">Roboto</option>
@@ -689,7 +689,7 @@
           <!-- BLOCO 4: Bloqueio automático -->
           <div class="block-auto-lock">
             <h4>Bloqueio automático</h4>
-            <select class="block-select" id="block4-select">
+            <select class="block-select" id="block4-select" aria-label="Intervalo do bloqueio automático">
               <option value="">Selecione o intervalo</option>
               <option value="0">Sem tolerância</option>
               <option value="1">1 minuto</option>
@@ -1331,7 +1331,7 @@
         <div id="valorSimplesField" style="display:none;">
           <div>
             <label for="iValorSimples">Saldo Inicial (R$)</label>
-            <input type="text" id="iValorSimples" data-money="true" placeholder="R$ 0,00">
+            <input type="text" id="iValorSimples" data-money="true" placeholder="R$ 0,00" aria-label="Saldo Inicial (R$)">
             <div style="font-size:11px; margin-top:4px; opacity:0.7;">Editável. O saldo atual é recalculado pelas movimentações.</div>
           </div>
           <div>
@@ -1369,7 +1369,7 @@
         </div>
         <div>
           <label for="pInicial">Saldo Inicial (R$)</label>
-          <input type="text" id="pInicial" data-money="true" placeholder="R$ 0,00">
+          <input type="text" id="pInicial" data-money="true" placeholder="R$ 0,00" aria-label="Saldo Inicial (R$)">
         </div>
         <div>
           <label for="pAtual">Saldo Atual (R$)</label>
@@ -1396,7 +1396,7 @@
         </div>
 <div>
           <label for="pmValor">Valor (R$)</label>
-          <input type="text" id="pmValor" data-money="true" placeholder="R$ 0,00">
+          <input type="text" id="pmValor" data-money="true" placeholder="R$ 0,00" aria-label="Valor (R$)">
         </div>
         <div style="grid-column: 1 / -1;">
           <label for="pmDesc">Observação (Opcional)</label>
@@ -1435,7 +1435,7 @@
         </div>
         <div>
           <label for="imValor">Valor (R$)</label>
-          <input type="text" id="imValor" data-money="true" placeholder="Calculado automaticamente" readonly aria-readonly="true">
+          <input type="text" id="imValor" data-money="true" placeholder="Calculado automaticamente" readonly aria-readonly="true" aria-label="Valor (R$)">
         </div>
         <div style="grid-column: 1 / -1;">
           <label for="imDesc">Observação (Opcional)</label>
@@ -1454,13 +1454,30 @@
       <div class="form-grid">
         <div style="grid-column:1/-1;">
           <label for="crSaldoReal" id="crSaldoRealLabel">Saldo na corretora (quantidade)</label>
-          <input type="number" id="crSaldoReal" step="0.00000001" min="0" placeholder="Ex: 11.95432727" style="max-width:320px">
+          <input type="number" id="crSaldoReal" step="0.00000001" min="0" placeholder="Ex: 11.95432727" style="max-width:320px" aria-describedby="panelCryptoReconcileHint crPreview">
         </div>
         <div style="grid-column: 1 / -1;">
           <div id="crPreview" class="hint" aria-live="polite">Informe o saldo da corretora para ver a prévia do ajuste.</div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
           <button class="primary" id="crConfirmar" style="width:100%">Aplicar ajuste</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelPocketReconcile">
+      <h3 id="panelPocketReconcileTitle">Conciliar com a instituição <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+      <p class="hint" id="panelPocketReconcileHint" style="margin:0 0 12px;"></p>
+      <div class="form-grid">
+        <div style="grid-column:1/-1;">
+          <label for="pxSaldoReal" id="pxSaldoRealLabel">Saldo atual na instituição (R$)</label>
+          <input type="number" id="pxSaldoReal" step="0.01" min="0" placeholder="Ex: 1234.56" style="max-width:320px" aria-describedby="panelPocketReconcileHint pxPreview">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div id="pxPreview" class="hint" aria-live="polite">Informe o saldo da instituição para ver a prévia do ajuste.</div>
+        </div>
+        <div style="grid-column: 1 / -1; margin-top: 8px;">
+          <button class="primary" id="pxConfirmar" style="width:100%">Aplicar ajuste</button>
         </div>
       </div>
     </div>
@@ -1501,8 +1518,8 @@
       <div id="importSummary" class="import-summary" aria-live="polite"></div>
       <div id="importList"></div>
       <div class="import-actions" style="display:flex; gap:8px; margin:8px 0; flex-wrap:wrap;">
-        <button type="button" id="importRemoveDuplicates" class="secondary" style="flex:1;" disabled aria-label="Remover todas as linhas duplicadas">Remover duplicatas</button>
-        <button type="button" id="importRemoveInvalid" class="secondary" style="flex:1;" disabled aria-label="Remover todas as linhas inválidas">Remover inválidas</button>
+        <button type="button" id="importRemoveDuplicates" class="secondary" style="flex:1;" disabled>Remover duplicatas</button>
+        <button type="button" id="importRemoveInvalid" class="secondary" style="flex:1;" disabled>Remover inválidas</button>
       </div>
       <div class="hint">Possíveis duplicidades são mantidas visíveis para revisão, mas não entram na confirmação. Edite ou remova as linhas que não forem lançamentos reais.</div>
       <div style="display:flex; gap:10px; margin-top:14px;">

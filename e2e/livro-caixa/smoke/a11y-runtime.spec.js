@@ -1,0 +1,405 @@
+/* B7 (11/12/2026) — varredura A11Y autenticada das abas principais.
+ *
+ * Reutiliza a sessão QA criada pela UI pelo fluxo E2E existente (sem GitHub
+ * Secrets; a conta é excluída no teardown). A coleta autenticada percorre
+ * Caller → Core → Adapter axe-core usando a Page emprestada pelo fixture.
+ * A saída é minimizada pelo adapter: somente regra, impacto e contagem saem
+ * da página. Sem violações não é aprovação; o estado permanece unknown.
+ */
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { test, expect } = require('@playwright/test');
+const code = require('../../api.cjs');
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
+const app = code.helpers.app;
+const sim = code.sim;
+const { resolveCredentials } = code.helpers.env;
+const qa = code.helpers.qaAccount;
+const { fixtures } = code.fixtures.loadFixture('base');
+const { runAlpha02 } = code.a11y.caller.entrypoint;
+const { createAxeAdapter, DEFAULT_TAGS } = code.a11y.adapters.axe;
+const { buildRequest, toRuntimeRecord } = code.a11y.runtime.axeRunner;
+const { renderA11yHtmlReport } = code.a11y.core.renderHtmlReport;
+const { collectScreenReaderAudit } = code.a11y.screenReader.audit;
+const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
+
+/* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
+const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
+const VIEWPORTS = [320, 768, 1280];
+
+/* Espera condição de navegação e estabilidade observável do DOM, sem sleep fixo. */
+async function waitForTabStable(page, aba, actions) {
+  const viewId = 'view' + aba.charAt(0).toUpperCase() + aba.slice(1);
+  await page.waitForFunction((tab) => {
+    const view = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    return !document.body.classList.contains('tab-changing') && !!view && view.classList.contains('active');
+  }, aba, { polling: 'raf', timeout: 10_000 });
+  await actions.waitForStable('#' + viewId, { timeout: 10_000, stableFrames: 2, maxFrames: 20 });
+}
+
+async function inspectUiCoverage(page, aba) {
+  return page.evaluate((tab) => {
+    const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    if (!root) return { status: 'ERROR', reason: 'view_not_found' };
+    const visible = (el) => !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
+    const count = (selector) => [...root.querySelectorAll(selector)].filter(visible).length;
+    const controls = [...root.querySelectorAll('button,a,input,select,textarea,[role="button"],[role="tab"],[tabindex]')]
+      .filter(visible).slice(0, 120).map((el) => ({
+        tag: el.tagName.toLowerCase(), role: el.getAttribute('role'),
+        id: el.id || null, type: el.getAttribute('type'),
+        name: el.getAttribute('name') || null,
+        hasAccessibleName: Boolean((el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')
+          || el.labels?.length || el.innerText?.trim() || el.getAttribute('title'))),
+        ariaExpanded: el.getAttribute('aria-expanded'),
+        ariaInvalid: el.getAttribute('aria-invalid'),
+      }));
+    return {
+      status: 'OBSERVED',
+      controls,
+      states: {
+        loading: count('[aria-busy="true"],[data-loading="true"],.loading,.skeleton'),
+        empty: count('[data-empty-state],.empty-state,.state-empty'),
+        error: count('[role="alert"],[aria-invalid="true"],.error,.alert'),
+        validation: count(':invalid,[aria-invalid="true"]'),
+        liveRegions: count('[aria-live],[role="status"],[role="alert"]'),
+        expanded: count('[aria-expanded="true"]'),
+      },
+      syncOverlayVisible: visible(document.getElementById('syncOverlay'))
+        && !document.getElementById('syncOverlay').classList.contains('hidden'),
+    };
+  }, aba);
+}
+
+/* Aciona somente disclosures semânticos com aria-controls; restaura o estado original. */
+async function probeDisclosures(page, aba) {
+  const viewId = 'view' + aba.charAt(0).toUpperCase() + aba.slice(1);
+  const candidates = await page.locator(`#${viewId} button[aria-expanded][aria-controls], #${viewId} [role="button"][aria-expanded][aria-controls]`)
+    .evaluateAll((elements) => elements.filter((el) => el.id && /^[A-Za-z][\w:.-]*$/.test(el.id)
+      && !el.disabled && (el.offsetWidth || el.offsetHeight || el.getClientRects().length))
+      .slice(0, 3).map((el) => ({ id: el.id, before: el.getAttribute('aria-expanded') })));
+  const results = [];
+  for (const item of candidates) {
+    const control = page.locator(`[id="${item.id}"]`);
+    try {
+      await control.click({ timeout: 2_000 });
+      const changed = await page.waitForFunction(({ id, before }) =>
+        document.getElementById(id)?.getAttribute('aria-expanded') !== before,
+      { id: item.id, before: item.before }, { polling: 'raf', timeout: 1_500 }).then(() => true).catch(() => false);
+      const after = await control.getAttribute('aria-expanded');
+      let restored = false;
+      if (changed) {
+        await control.click({ timeout: 2_000 });
+        restored = await page.waitForFunction(({ id, before }) =>
+          document.getElementById(id)?.getAttribute('aria-expanded') === before,
+        { id: item.id, before: item.before }, { polling: 'raf', timeout: 1_500 }).then(() => true).catch(() => false);
+      }
+      results.push({ id: item.id, before: item.before, after, changed, restored,
+        status: changed && restored ? 'INTERACTION_VERIFIED' : changed ? 'RESTORE_INCOMPLETE' : 'NO_STATE_CHANGE' });
+    } catch (error) {
+      results.push({ id: item.id, before: item.before, status: 'INTERACTION_ERROR',
+        error: String(error && error.name || 'Error').slice(0, 80) });
+    }
+  }
+  return results;
+}
+
+async function inspectReducedMotion(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const result = await page.evaluate(() => {
+    const elements = [...document.querySelectorAll('body *')].filter((el) => {
+      const cs = getComputedStyle(el);
+      return cs.animationName !== 'none' || cs.transitionDuration.split(',').some((v) => parseFloat(v) > 0);
+    });
+    const activeAnimations = [...document.getAnimations()].filter((animation) => animation.playState === 'running');
+    const activeDetails = activeAnimations.slice(0, 100).map((animation) => {
+      const effect = animation.effect;
+      const target = effect?.target;
+      const timing = effect?.getComputedTiming?.();
+      return { id: target?.id || null, tag: target?.tagName?.toLowerCase() || null,
+        animationName: target ? getComputedStyle(target).animationName : null,
+        duration: Number(timing?.duration) || 0, playState: animation.playState,
+        kind: animation.constructor?.name || 'Animation' };
+    });
+    return {
+      preference: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'not-reduce',
+      policyStatus: activeAnimations.length ? 'MOTION_NOT_SUPPRESSED' : 'NO_ACTIVE_ANIMATIONS_OBSERVED',
+      activeAnimationCount: activeAnimations.length,
+      activeAnimations: activeDetails,
+      animatedElements: elements.length,
+      samples: elements.slice(0, 40).map((el) => {
+        const cs = getComputedStyle(el);
+        return { tag: el.tagName.toLowerCase(), id: el.id || null,
+          animationName: cs.animationName, animationDuration: cs.animationDuration,
+          transitionDuration: cs.transitionDuration };
+      }),
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  return result;
+}
+
+function requestAutenticado(page, aba) {
+  const target = new URL(page.url());
+  target.search = '';
+  target.hash = '';
+  const request = buildRequest(target.href, DEFAULT_TAGS);
+  request.requestId = `${request.requestId}-${aba}`;
+  request.scenario = { id: `b7-authenticated-${aba}` };
+  request.profile = {
+    mode: 'authenticated',
+    optIn: true,
+    sessionRef: `qa-session-${request.execution.runId}`,
+    sessionOwner: 'playwright-qa-fixture',
+    source: 'qa.ensureUiSession',
+    invalidSession: 'fail',
+  };
+  return request;
+}
+
+test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const creds = resolveCredentials();
+  const sessao = await qa.ensureUiSession(page, creds);
+  expect(sessao.status, `sessão QA: ${sessao.status}`).toBe('ok');
+  const simCtx = sim.createContext({ page, step: async (_name, fn) => fn(), adapter: createLivroCaixaAdapter(page) });
+
+  const resumos = {};
+  const diagnosticos = {};
+  const falhasOperacionais = [];
+  const overflowResponsivo = [];
+  const cobertura = {};
+  const teclado = {};
+  const screenReader = {};
+  let reducedMotion = null;
+  const manualChecks = [
+    { id: 'reduced-motion-suppression', status: 'OBSERVED_PENDING_POLICY', task: 'A preferência reduce foi observada, mas a supressão de animações/transições deve ser verificada pela evidência ativa; elementos ainda animados são reportados, não causam falha operacional.' },
+    { id: 'screenreader-nvda', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico NVDA não é gate obrigatório da B7 por decisão do proprietário; fala, pronúncia, entonação e interação real não são simuladas.' },
+    { id: 'screenreader-talkback', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico TalkBack não é gate obrigatório da B7 por decisão do proprietário; gestos e anúncios falados não são simulados.' },
+    { id: 'screenreader-voiceover', status: 'LIMITATION_ACCEPTED', task: 'Leitor físico VoiceOver não é gate obrigatório da B7 por decisão do proprietário; compatibilidade Apple não é certificada por esta auditoria.' },
+    { id: 'dynamic-status', status: 'LIMITATION_ACCEPTED', task: 'A auditoria inspeciona regiões live/status no DOM, mas não simula fala nem valida temporização e experiência de anúncios dinâmicos com leitor real.' },
+  ];
+  const screenReaderScope = {
+    viewports: [1280],
+    states: ['nove abas principais após navegação'],
+    excluded: ['viewports 320x640 e 768x1024', 'drawer aberto', 'modal aberto'],
+  };
+  const registrarScan = (key, request, resultado, findings = []) => {
+    if (findings.length) diagnosticos[key] = findings;
+    toRuntimeRecord(request, resultado);
+    if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
+      falhasOperacionais.push({
+        state: key,
+        executionStatus: resultado.executionStatus || 'unknown',
+        operationError: resultado.operationError
+          ? { code: resultado.operationError.code || null, stage: resultado.operationError.stage || null }
+          : null,
+      });
+    }
+    const accessibility = resultado.accessibility;
+    resumos[key] = accessibility ? {
+      executionStatus: resultado.executionStatus,
+      engine: accessibility.engine,
+      engineVersion: accessibility.engineVersion,
+      state: accessibility.state,
+      tags: accessibility.tags,
+      counts: accessibility.counts,
+      violations: accessibility.violations,
+      incomplete: accessibility.incomplete,
+    } : {
+      executionStatus: resultado.executionStatus,
+      state: 'unknown',
+      counts: { violations: 0, incomplete: 0 },
+      violations: [],
+      incomplete: [],
+    };
+  };
+
+  /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito),
+     768px (tablet) e 1280px (desktop). */
+  for (const width of VIEWPORTS) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
+    for (const aba of ABAS) {
+      await app.openTab(page, aba);
+      await waitForTabStable(page, aba, simCtx.actions);
+      const overflow = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        hasHorizontalOverflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+          > document.documentElement.clientWidth + 1,
+      }));
+      if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
+      cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
+      if (width === 1280) screenReader[aba] = await collectScreenReaderAudit(page);
+      if (aba === 'inicio' && width === 320) {
+        await simCtx.keyboard.tab();
+        const focus = await simCtx.keyboard.inspectFocus();
+        teclado[`${aba}@${width}`] = focus;
+      }
+      const request = requestAutenticado(page, `responsive-${width}-${aba}`);
+      request.scenario = { id: `b7-responsive-${width}-${aba}` };
+      const findings = [];
+      const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS, onDiagnostic: (items) => findings.push(...items) }));
+      registrarScan(`${aba}@${width}`, request, resultado, findings);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  reducedMotion = await inspectReducedMotion(page);
+
+
+
+  /* Estados internos adicionais: drawer aberto e modal de novo lançamento.
+     São varreduras autenticadas reais, além das nove abas. */
+  const scanState = async (stateId) => {
+    const request = requestAutenticado(page, stateId);
+    request.scenario = { id: `b7-authenticated-state-${stateId}` };
+    const findings = [];
+    const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: DEFAULT_TAGS, onDiagnostic: (items) => findings.push(...items) }));
+    toRuntimeRecord(request, resultado);
+    if (resultado.executionStatus !== 'completed' || !resultado.accessibility) {
+      falhasOperacionais.push({
+        state: stateId,
+        executionStatus: resultado.executionStatus || 'unknown',
+        operationError: resultado.operationError
+          ? { code: resultado.operationError.code || null, stage: resultado.operationError.stage || null }
+          : null,
+      });
+    }
+    if (findings.length) diagnosticos[`state:${stateId}`] = findings;
+    const accessibility = resultado.accessibility;
+    resumos[`state:${stateId}`] = accessibility ? {
+      executionStatus: resultado.executionStatus,
+      engine: accessibility.engine,
+      engineVersion: accessibility.engineVersion,
+      state: accessibility.state,
+      tags: accessibility.tags,
+      counts: accessibility.counts,
+      violations: accessibility.violations,
+      incomplete: accessibility.incomplete,
+    } : {
+      executionStatus: resultado.executionStatus,
+      state: 'unknown',
+      counts: { violations: 0, incomplete: 0 },
+      violations: [],
+      incomplete: [],
+    };
+  };
+
+  await app.openTab(page, 'inicio');
+  await waitForTabStable(page, 'inicio', simCtx.actions);
+  await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
+  for (const width of VIEWPORTS) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
+    await app.openTab(page, 'inicio');
+    await waitForTabStable(page, 'inicio', simCtx.actions);
+
+    await simCtx.pointer.click('#btnOpenDrawer');
+    await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+    await simCtx.actions.waitForStable('#appDrawerOverlay', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
+    await scanState(`drawer-open@${width}`);
+    await simCtx.actions.closeDrawer();
+    await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
+
+    await app.openNewEntry(page, fixtures.bank.name);
+    await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+    await simCtx.actions.waitForStable('#panelNovo', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
+    await waitForTabStable(page, 'inicio', simCtx.actions);
+    await scanState(`new-entry-modal-open@${width}`);
+    if (width !== 1280) {
+      await simCtx.keyboard.press('Escape');
+      await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+    }
+  }
+
+  /* Diagnóstico do documento inteiro, excluindo o modal, para localizar
+     violações externas sem expor texto visível ou markup da aplicação. */
+  const diagnosticoContraste = await page.evaluate(async () => {
+    const resumirRegras = (rules) => (rules || []).map((rule) => ({
+      id: rule.id,
+      impact: rule.impact || null,
+      nodes: (rule.nodes || []).map((node) => ({
+        target: node.target,
+        checks: [...node.any, ...node.all, ...node.none].map((check) => ({
+          id: check.id,
+          message: check.message ?? null,
+          data: check.data && {
+            fgColor: check.data.fgColor ?? null,
+            bgColor: check.data.bgColor ?? null,
+            contrastRatio: check.data.contrastRatio ?? null,
+            expectedContrastRatio: check.data.expectedContrastRatio ?? null,
+            fontSize: check.data.fontSize ?? null,
+            fontWeight: check.data.fontWeight ?? null,
+          },
+        })),
+      })),
+    }));
+    const resumir = (resultado) => ({
+      violations: resumirRegras(resultado.violations),
+      incomplete: resumirRegras(resultado.incomplete),
+      passesCount: (resultado.passes || []).length,
+      inapplicableCount: (resultado.inapplicable || []).length,
+    });
+    const foraDoModal = await window.axe.run({ exclude: [['#panelNovo']] }, {
+      runOnly: { type: 'rule', values: ['color-contrast'] },
+    });
+    const modal = await window.axe.run(document.querySelector('#panelNovo'), {
+      runOnly: { type: 'rule', values: ['color-contrast'] },
+    });
+    return {
+      state: 'new-entry-modal-open',
+      rule: 'color-contrast',
+      outsideModal: resumir(foraDoModal),
+      modalOnly: resumir(modal),
+    };
+  });
+  await testInfo.attach('diagnostico-contraste-documento.json', {
+    body: JSON.stringify(diagnosticoContraste, null, 2),
+    contentType: 'application/json',
+  });
+  console.log('[B7][CONTRASTE_DOCUMENTO] ' + JSON.stringify(diagnosticoContraste));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+
+  const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks, screenReader: { scope: screenReaderScope, tabs: screenReader } });
+  const relatorioResumo = JSON.stringify(resumos, null, 2);
+  const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
+  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
+  const matrizCobertura = JSON.stringify(buildCoverageMatrix({
+    tabs: ABAS,
+    viewports: VIEWPORTS,
+    coverage: cobertura,
+    axeSummaries: resumos,
+    screenReaderScope,
+    screenReaderTabs: screenReader,
+    keyboard: teclado,
+    reducedMotion,
+    manualChecks,
+  }), null, 2);
+  const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
+  const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', scope: screenReaderScope, tabs: screenReader }, null, 2);
+  const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
+  await fs.mkdir(artifactDir, { recursive: true });
+  await Promise.all([
+    fs.writeFile(path.join(artifactDir, 'relatorio-a11y.html'), relatorioHtml, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'axe-autenticado.json'), relatorioResumo, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'axe-diagnostico-detalhado.json'), relatorioDiagnostico, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-responsiva.json'), matrizResponsiva, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizCobertura, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'screen-reader-audit.json'), screenReaderJson, 'utf8'),
+  ]);
+  await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
+  await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
+  await testInfo.attach('axe-diagnostico-detalhado.json', { body: relatorioDiagnostico, contentType: 'application/json' });
+  await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
+  await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizCobertura, contentType: 'application/json' });
+  await testInfo.attach('screen-reader-audit.json', { body: screenReaderJson, contentType: 'application/json' });
+  expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
+  const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
+    (resumo.violations || []).map((v) => ({ estado, ...v })));
+  console.log('[B7][AUDITORIA_CONCLUIDA] ' + JSON.stringify({ scans: Object.keys(resumos).length, statesWithFindings: Object.keys(diagnosticos).length, violationRules: achados }));
+  /* Violações são o produto da auditoria. Não reprovam a execução; apenas
+     falhas operacionais e de integridade do cenário podem fazê-la falhar. */
+});

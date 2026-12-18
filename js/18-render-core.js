@@ -803,6 +803,8 @@ function editInstitution(btn, key) {
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
     if (!strip) return;
+    const tab = document.body.dataset.tab;
+    if (tab !== 'inicio' && tab !== 'caixa') return;
 
     const balancesReady = !!currentUser && !!firstLoadDone;
     const bankTotal = totalBankBalance();
@@ -820,29 +822,32 @@ function editInstitution(btn, key) {
     const investLabel = balancesReady ? fmt(investTotal) : '—';
     const insightValue = balancesReady ? flowInsight.value : '—';
     const insightDetail = balancesReady ? flowInsight.detail : 'Aguardando dados';
-    const previousPatrimonio = dashboardMonthSeries(2)[0]?.patrimony;
-    const patrimonioDeltaHTMLValue = balancesReady ? patrimonioDeltaHTML(totalPatrimonio, previousPatrimonio) : '';
+    const previousPatrimonio = tab === 'inicio' ? dashboardMonthSeries(2)[0]?.patrimony : undefined;
+    const patrimonioForDelta = tab === 'inicio' && typeof dashPatrimonyAt === 'function' && typeof todayISO === 'function'
+      ? dashPatrimonyAt(todayISO())
+      : totalPatrimonio;
+    const patrimonioDeltaHTMLValue = balancesReady ? patrimonioDeltaHTML(patrimonioForDelta, previousPatrimonio) : '';
 
     const totalCardHTML = `
     <div class="balance-card total">
-      <div class="balance-card-head"><span class="label">Patrimônio Total</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${patrimonySparkVisible}" aria-controls="patrimonySparkBox" aria-label="${patrimonySparkVisible ? 'Recolher gráfico do patrimônio' : 'Mostrar gráfico do patrimônio'}"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span></div>
+      <div class="balance-card-head"><span class="label">Patrimônio Total</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${patrimonySparkVisible}" ${balancesReady ? 'aria-controls="patrimonySparkBox"' : ''} aria-label="${patrimonySparkVisible ? 'Recolher gráfico do patrimônio' : 'Mostrar gráfico do patrimônio'}"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span></div>
       <span class="amount ${balancesReady && totalPatrimonio < 0 ? 'neg' : ''}">${totalLabel}</span>
       ${balancesReady ? `<div class="patrimony-spark-box${patrimonySparkVisible ? '' : ' is-collapsed'}" id="patrimonySparkBox" aria-hidden="${!patrimonySparkVisible}"><canvas id="patrimonySparkline" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses"></canvas></div>` : ''}
       
     </div>`;
-    let html = document.body.dataset.tab === 'inicio' ? '' : totalCardHTML;
+    let html = tab === 'inicio' ? '' : totalCardHTML;
     html += `
-    <div class="balance-card bank-summary-card" role="button" tabindex="0" aria-label="Ver saldos dos bancos" title="Ver saldos dos bancos">
+    <div class="balance-card bank-summary-card" role="button" tabindex="0" title="Ver saldos dos bancos">
       <div class="balance-card-head"><span class="label" title="Bancos">Bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div>
       <span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span>
       ${bankShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(bankShare, 1)} do patrimônio</span>`}
     </div>
-    <div class="balance-card pocket-summary-card" role="button" tabindex="0" aria-label="Ver caixinhas" title="Ver caixinhas">
+    <div class="balance-card pocket-summary-card" role="button" tabindex="0" title="Ver caixinhas">
       <div class="balance-card-head"><span class="label" title="Caixinhas">Caixinhas</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
       <span class="amount ${balancesReady && pocketTotal < 0 ? 'neg' : ''}">${pocketLabel}</span>
       ${pocketShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(pocketShare, 1)} do patrimônio</span>`}
     </div>
-    <div class="balance-card invest-summary-card" role="button" tabindex="0" aria-label="Ver investimentos" title="Ver investimentos">
+    <div class="balance-card invest-summary-card" role="group" aria-label="Investimentos" title="Ver investimentos">
       <div class="balance-card-head"><span class="label" title="Investimentos">Investimentos</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${investBreakdownVisible}" aria-controls="investBreakdownBox" aria-label="${investBreakdownVisible ? 'Recolher gráfico de investimentos' : 'Mostrar gráfico de investimentos'}"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span></div>
       <span class="amount">${investLabel}</span>
       ${investShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(investShare, 1)} do patrimônio</span>`}
@@ -852,7 +857,7 @@ function editInstitution(btn, key) {
     markValueRefresh(strip);
     // C6-INICIO-04 — a Início sempre abre com a evolução visível; a preferência
     // salva continua valendo para o gráfico da faixa do Livro-Caixa.
-    if (document.body.dataset.tab === 'inicio' && !window.__inicioSparkForcedVisible) {
+    if (tab === 'inicio' && !window.__inicioSparkForcedVisible) {
       patrimonySparkVisible = true;
       window.__inicioSparkForcedVisible = true;
     }
@@ -898,12 +903,6 @@ function editInstitution(btn, key) {
     const investSummaryCard = strip.querySelector('.invest-summary-card');
     const openInvestTab = () => window.switchTab('invest');
     investSummaryCard?.addEventListener('click', openInvestTab);
-    investSummaryCard?.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openInvestTab();
-      }
-    });
     // C6-INICIO-02 — o detalhamento não deve navegar pelo card pai.
     const investToggleSymbol = investSummaryCard?.querySelector('.balance-symbol');
     investToggleSymbol?.addEventListener('click', (event) => {
@@ -1034,6 +1033,10 @@ function editInstitution(btn, key) {
     const alerts = getDashboardAlerts();
     badge.hidden = alerts.length === 0;
     badge.textContent = alerts.length > 9 ? '9+' : String(alerts.length);
+    const botaoAvisos = document.getElementById('btnNotifications');
+    if (botaoAvisos) {
+      botaoAvisos.setAttribute('aria-label', alerts.length ? `Abrir avisos: ${badge.textContent}` : 'Abrir avisos');
+    }
     list.innerHTML = alerts.length ? alerts.map(alert => `<article class="notification-item"><span class="notification-item-icon">${alert.icon}</span><div><strong>${escapeHTML(alert.title)}</strong><p>${escapeHTML(alert.detail)}</p></div></article>`).join('') : `<div class="notification-empty">Nenhum aviso pendente. Seus dados estão organizados.</div>`;
   }
 
@@ -1811,7 +1814,7 @@ function renderCategoryManageList() {
   }
 
   function rentabilityHTML(targetType, targetId, currentValue) {
-    const items = yieldsLog.filter(y => y.targetType === targetType && y.targetId === targetId && periodMatchesMovement(y) && (y.kind || 'rendimento') === 'rendimento');
+    const items = yieldsLog.filter(y => y.targetType === targetType && y.targetId === targetId && periodMatchesMovement(y) && (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || '')));
     if (items.length === 0) return '';
     const totalYield = items.reduce((s, y) => s + y.amount, 0);
     const sign = totalYield >= 0 ? '+' : '';
@@ -2055,7 +2058,7 @@ function renderCategoryManageList() {
       return `<div class="invest-box pocket-box" data-item-id="${p.id}">
         <button type="button" class="drag-handle" aria-label="Segurar para mover caixinha" title="Segure para mover">
           <i class="fi fi-rr-layers" aria-hidden="true"></i>
-        </button><h4><span>${escapeHTML(p.name)}</span></h4><div class="val">${fmt(current)}</div>${rentabilityHTML('pocket', p.id, current)}${goalHTML}${sourceBank ? `<div class="units">Banco de origem: ${escapeHTML(sourceBank.name)}</div>` : '<div class="units">Banco de origem: A definir</div>'}${yieldHistoryHTML('pocket', p.id)}<div class="item-action-row"><div class="reorder-actions"><button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover caixinha para cima" title="Mover para cima">↑</button><button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover caixinha para baixo" title="Mover para baixo">↓</button></div><button type="button" class="action-btn icon-button move" onclick="openPocketMovementModal('aporte','${p.id}')" aria-label="Movimentações da caixinha"></button><button type="button" class="action-btn icon-button edit" onclick="editPocket('${p.id}')" aria-label="Editar caixinha"></button><button type="button" class="action-btn icon-button delete" onclick="deletePocket('${p.id}')" aria-label="Excluir caixinha"></button></div></div>`;
+        </button><h4><span>${escapeHTML(p.name)}</span></h4><div class="val">${fmt(current)}</div>${rentabilityHTML('pocket', p.id, current)}${goalHTML}${sourceBank ? `<div class="units">Banco de origem: ${escapeHTML(sourceBank.name)}</div>` : '<div class="units">Banco de origem: A definir</div>'}${yieldHistoryHTML('pocket', p.id)}<div class="item-action-row"><div class="reorder-actions"><button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover caixinha para cima" title="Mover para cima">↑</button><button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover caixinha para baixo" title="Mover para baixo">↓</button></div><button type="button" class="action-btn icon-button move" onclick="openPocketMovementModal('aporte','${p.id}')" aria-label="Movimentações da caixinha"></button><button type="button" class="action-btn reconcile-btn" onclick="openPocketReconcileModal('${p.id}')" aria-label="Conciliar saldo da caixinha"><i class="fi fi-rr-money-bill-wave" aria-hidden="true"></i></button><button type="button" class="action-btn icon-button edit" onclick="editPocket('${p.id}')" aria-label="Editar caixinha"></button><button type="button" class="action-btn icon-button delete" onclick="deletePocket('${p.id}')" aria-label="Excluir caixinha"></button></div></div>`;
     }).join('');
       setupDisplayCardDrag(container, 'pockets');
   }
@@ -3364,10 +3367,10 @@ function checkLocalPinLock() {
     const { start, end } = financialCycleRangeForKey(cycleKey);
     return entries.filter(entry => entry.type === 'out' && entry.category === categoryId && entry.date >= start && entry.date <= end).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   }
-  function renderInicioBudgets() {
+  function renderInicioBudgets(precomputed = null) {
     const host = document.getElementById('inicioBudgets');
     if (!host) return;
-    const result = typeof dashBudgetRows === 'function' ? dashBudgetRows() : { cycle: currentFinancialCycleKey(), rows: [] };
+    const result = precomputed || (typeof dashBudgetRows === 'function' ? dashBudgetRows() : { cycle: currentFinancialCycleKey(), rows: [] });
     const cycle = result && result.cycle ? result.cycle : currentFinancialCycleKey();
     const cycleHost = document.getElementById('inicioBudgetCycle');
     if (cycleHost) cycleHost.textContent = typeof formatMonthLabel === 'function' ? formatMonthLabel(cycle) : cycle;

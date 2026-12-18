@@ -256,12 +256,12 @@
         const diffNet = scenario.netFinal - item.result.netFinal;
         const diffGross = scenario.final - item.result.final;
         const diffPct = item.result.netFinal > 0 ? Math.abs(diffNet / item.result.netFinal) * 100 : null;
-        const diffTitle = diffNet >= 0 ? 'O cenário termina acima' : 'O benchmark termina acima';
+        const diffTitle = diffNet > 0 ? 'O cenário termina acima' : diffNet < 0 ? 'O benchmark termina acima' : 'Empate';
         return `
           <strong class="compound-calc-card-title">${escapeHTML(item.name)}</strong>
           <div class="compound-calc-row"><span>Líquido (cenário − ${escapeHTML(item.name)})</span><b>${fmt(diffNet)}</b></div>
           <div class="compound-calc-row"><span>Bruto (cenário − ${escapeHTML(item.name)})</span><b>${fmt(diffGross)}</b></div>
-          <div class="compound-calc-row"><span>${diffTitle}${diffPct !== null ? ` em ${compoundPctLabel(diffPct)}%` : ''}</span></div>`;
+          <div class="compound-calc-row"><span>${diffTitle}${diffNet !== 0 && diffPct !== null ? ` em ${compoundPctLabel(diffPct)}%` : ''}</span></div>`;
       }).join('');
       results.innerHTML = `
         ${card(scenarioTitle, scenario)}

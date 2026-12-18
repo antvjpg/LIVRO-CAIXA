@@ -19,6 +19,13 @@ const rest = require('./firestore-rest.cjs');
    cobre ~8 min, suficiente para as entradas mais antigas saírem da janela. */
 const TEARDOWN_QUOTA_RETRY_DELAYS_MS = [2000, 5000, 15000, 30000, 60000, 120000, 240000];
 
+function isPreflightBlocked(meta) {
+  return !!meta
+    && meta.createdByCode !== true
+    && typeof meta.state === 'string'
+    && meta.state.startsWith('blocked-preflight:');
+}
+
 async function runCleanup({ log = () => {} } = {}) {
   const summary = {
     runId: identity.newRunId(),
@@ -52,6 +59,14 @@ async function runCleanup({ log = () => {} } = {}) {
             meta.staleAccounts.map((s) => s.email).join(', '),
         );
       }
+    }
+
+    /* O setup bloqueou antes de qualquer signup: não há conta desta run
+       para limpar. Evita nova chamada ao Auth/Firestore durante indisponibilidade
+       ou quota esgotada; falha primária permanece no relatório Playwright. */
+    if (isPreflightBlocked(meta)) {
+      summary.notes.push(`cleanup ignorado: setup bloqueado antes do provisionamento (${meta.state})`);
+      return finish(summary, log);
     }
 
     const creds = resolveCredentials();
@@ -96,7 +111,7 @@ async function runCleanup({ log = () => {} } = {}) {
     /* --- camada 1: Firestore (escopo exato livrocaixa/{uid}) --- */
     try {
       const r = await rest.resetWithSession(session);
-      summary.firestoreCleanup = 'PASS';
+      summary.firestoreCleanup = 'OK';
       summary.deletedDocs = r.deleted;
       log(`[C.O.D.E.] cleanup Firestore: ${r.deleted} documento(s)`);
     } catch (err) {
@@ -113,7 +128,7 @@ async function runCleanup({ log = () => {} } = {}) {
     if (own.ok) {
       try {
         const gone = await rest.deleteOwnAccount(session.idToken);
-        summary.authCleanup = gone ? 'PASS' : 'PASS (já excluída)';
+        summary.authCleanup = gone ? 'OK' : 'OK (já excluída)';
         log('[C.O.D.E.] conta Auth efêmera excluída');
       } catch (err) {
         summary.authCleanup = 'FAIL';
@@ -183,4 +198,4 @@ function finish(summary, log) {
   return summary;
 }
 
-module.exports = { runCleanup };
+module.exports = { runCleanup, isPreflightBlocked };

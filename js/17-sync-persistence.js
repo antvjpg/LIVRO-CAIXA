@@ -1,5 +1,6 @@
 /* LIVRO-CAIXA · js/17-sync-persistence.js — carga, persistência e sincronização (app.js: 1685-2405). Separação por responsabilidade; conteúdo preservado. */
 
+  let lcPersistChain = Promise.resolve();
 
   function setStateArray(name, arr) {
     switch (name) {
@@ -72,6 +73,10 @@
              legada sem quantidade semeado via SDK). Durante o carregamento
              inicial, o render único do finally evita flicker. */
           if (firstLoadDone) render();
+          /* Marca como resolvido no caminho de sucesso: sem isso o guard do
+             buffer acima (resolved && pendingSaveCount > 0) nunca ativa e os
+             snapshots chegariam ao estado no meio de um save. */
+          resolved = true;
           resolve();
         }, err => {
           if (!resolved) { resolved = true; reject(err); } else { console.error(err); }
@@ -213,7 +218,12 @@ document.body.classList.remove('is-data-loading');
     names.forEach(name => {
       const buffered = snapshotBuffer[name];
       setStateArray(name, buffered.arr);
-      lastSynced[name] = arrToMap(getStateArray(name));
+      /* Só marca como sincronizado se o snapshot não tem escrita pendente:
+         espelhar um estado otimista em lastSynced faria o próximo diff ignorar
+         uma gravação ainda não confirmada pelo servidor. */
+      if (!buffered.hasPendingWrites) {
+        lastSynced[name] = arrToMap(getStateArray(name));
+      }
     });
     snapshotBuffer = {};
     render();
@@ -229,7 +239,9 @@ document.body.classList.remove('is-data-loading');
     clearTimeout(saveTimer);
     setSyncDot(true);
     pendingSaveCount++;
-    return commitDiff()
+    const commit = lcPersistChain.then(() => commitDiff());
+    lcPersistChain = commit.catch(() => {});
+    return commit
       .then(() => { setSyncDot(false); })
       .catch(err => { setSyncDot(false); throw err; })
       .finally(() => {
