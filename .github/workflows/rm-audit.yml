@@ -16,12 +16,17 @@ concurrency:
 
 jobs:
   audit:
-    name: Runtime + relatório
+    name: ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [runtime, core, palettes]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
 
     env:
       PREVIEW_URL: ${{ secrets.PREVIEW_URL }}
+      RM_MATRIX: ${{ matrix.mode }}
       CI: "true"
 
     steps:
@@ -51,9 +56,10 @@ jobs:
         run: echo "::add-mask::$PREVIEW_URL"
 
       - name: Sonda Reduced Motion
-        run: node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/runtime.json
+        run: node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/${{ matrix.mode }}.json
 
       - name: Confrontar relatório (aviso)
+        if: matrix.mode == 'runtime'
         run: |
           set +e
           node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/runtime.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
@@ -67,6 +73,7 @@ jobs:
       - name: Resumo
         if: always()
         env:
+          MODE: ${{ matrix.mode }}
           CURRENT_SHA: ${{ github.sha }}
           CURRENT_REF: ${{ github.ref }}
           RUN_ID: ${{ github.run_id }}
@@ -74,28 +81,28 @@ jobs:
         run: |
           mkdir -p e2e/.artifacts/reduced-motion
           {
-            echo "## RM Audit"
+            echo "## RM Audit — ${MODE}"
             echo ""
             echo "- SHA: ${CURRENT_SHA}"
             echo "- REF: ${CURRENT_REF}"
             echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo "- MODE: manual"
+            echo "- MODE: manual / ${MODE}"
             echo "- Retenção: 30 dias"
-            echo "- Publicado: runtime.json, confront.json e summary.md."
+            echo "- Publicado: ${MODE}.json e summary-${MODE}.md."
             echo "- Regra: ACHADO não reprova; divergência entre medição e relatório gera aviso."
             if [ -f e2e/.artifacts/reduced-motion/confront.json ]; then
               node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+r.inReport.join(', ')+' | '+(r.ok===null?'SKIP':r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
             fi
-          } | tee e2e/.artifacts/reduced-motion/summary.md >> "$GITHUB_STEP_SUMMARY"
+          } | tee "e2e/.artifacts/reduced-motion/summary-${MODE}.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Artefato
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: rm-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          name: rm-audit-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            e2e/.artifacts/reduced-motion/runtime.json
+            e2e/.artifacts/reduced-motion/${{ matrix.mode }}.json
             e2e/.artifacts/reduced-motion/confront.json
-            e2e/.artifacts/reduced-motion/summary.md
+            e2e/.artifacts/reduced-motion/summary-${{ matrix.mode }}.md
           if-no-files-found: warn
           retention-days: 30

@@ -317,3 +317,20 @@ A sonda `e2e/a11y/tools/rm-audit.mjs` foi expandida para cobrir itens do invent�
 | `.value-refresh` | 16 elementos; `animation-name: none`, `transition: none`, nenhum objeto `v1616-value` em execução | **CONFORME** |
 
 O confronto entre o JSON gerado e este relatório retornou `exit=0` para todos os itens medidos. Nenhum arquivo de produção foi alterado.
+
+## D.13 Matriz de viewports e temas
+
+A sonda ganhou o modo `RM_MATRIX` e executou 20 combinações sob `reduce`:
+
+- 5 viewports (`320×568`, `390×844`, `768×1024`, `1280×649`, `844×390`) em claro/escuro com a paleta 1;
+- 10 paletas (5 claras e 5 escuras) em desktop.
+
+Resultados observados:
+
+- `matchMedia` de `reduce` confirmado em todas as combinações.
+- Tema aplicado corretamente: claro sem `dark-mode`; escuro com `body.dark-mode`.
+- Nenhum overflow horizontal foi registrado.
+- `.mobile-bottom-nav`: a declaração `transform 0.25s` permanece em 320 e 390; o `::before` computou `0s` sob `reduce`. Em 768, 1280 e 844 o elemento computou `0s`.
+- Nenhum erro de harness nas 20 combinações.
+
+A matriz é exploratória: ela amplia cobertura de viewport/tema, mas não substitui as classificações normativas já registradas em D.12.

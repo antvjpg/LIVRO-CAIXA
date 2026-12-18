@@ -398,6 +398,72 @@ try {
   }
   const chartStatuses = Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:')).map(([, v]) => v.status);
   report.items.chartjs = { status: chartStatuses.includes('ACHADO') ? 'ACHADO' : chartStatuses.every(s => s === 'INCONCLUSIVO') ? 'INCONCLUSIVO' : 'BLOCKED', instances: Object.fromEntries(Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:'))) };
+
+  const matrixMode = process.env.RM_MATRIX;
+  if (['core', 'palettes', 'all'].includes(matrixMode)) {
+    const viewports = [
+      { name: 'mobile-320', width: 320, height: 568 },
+      { name: 'mobile-390', width: 390, height: 844 },
+      { name: 'tablet-768', width: 768, height: 1024 },
+      { name: 'desktop-1280', width: 1280, height: 649 },
+      { name: 'mobile-landscape-844', width: 844, height: 390 },
+    ];
+    const combos = [];
+    if (matrixMode === 'core' || matrixMode === 'all') {
+      for (const viewport of viewports) for (const mode of ['light', 'dark']) combos.push({ layer: 'core', viewport, mode, palette: 1 });
+    }
+    if (matrixMode === 'palettes' || matrixMode === 'all') {
+      for (const mode of ['light', 'dark']) for (let palette = 1; palette <= 5; palette += 1) combos.push({ layer: 'palettes', viewport: viewports[3], mode, palette });
+    }
+    const matrixSelectors = ['#universalPeriodBar', '#periodBarBody', '.period-bar-chevron', '.app-drawer', '#modalOverlay', '#panelFiltros', '.toolbar .quick-action', '.sync-spinner', '.value-refresh', '.card-lancamento', '.card-hero-track', '.card-hero-slide', '.tab-content.active', '.mobile-bottom-nav'];
+    report.matrix = { mode: matrixMode, viewports, rows: [] };
+    for (const combo of combos) {
+      try {
+        await session.send('Emulation.setDeviceMetricsOverride', { width: combo.viewport.width, height: combo.viewport.height, deviceScaleFactor: 1, mobile: combo.viewport.width < 600 });
+        const light = combo.mode === 'light' ? String(combo.palette) : '1';
+        const dark = combo.mode === 'dark' ? String(combo.palette) : '1';
+        await evaluate(`(() => { localStorage.setItem('theme', ${JSON.stringify(combo.mode)}); localStorage.setItem('livro-caixa-light-theme', ${JSON.stringify(light)}); localStorage.setItem('livro-caixa-dark-theme', ${JSON.stringify(dark)}); return true; })()`);
+        await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+        await app.waitForDataReady(page, 30_000).catch(() => {});
+        await sleep(700);
+        await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        await sleep(150);
+        await evaluate(HOOK);
+        const snapshot = await evaluate(`(() => {
+          const styles = {};
+          for (const sel of ${JSON.stringify(matrixSelectors)}) {
+            const el = document.querySelector(sel);
+            if (!el) { styles[sel] = null; continue; }
+            const c = getComputedStyle(el);
+            const b = getComputedStyle(el, '::before');
+            const a = getComputedStyle(el, '::after');
+            styles[sel] = { cls: typeof el.className === 'string' ? el.className : null, tp: c.transitionProperty, td: c.transitionDuration, an: c.animationName, ad: c.animationDuration, transform: c.transform, opacity: c.opacity, display: c.display, visibility: c.visibility, before: { tp: b.transitionProperty, td: b.transitionDuration, an: b.animationName, ad: b.animationDuration }, after: { tp: a.transitionProperty, td: a.transitionDuration, an: a.animationName, ad: a.animationDuration } };
+          }
+          return {
+            pref: { reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, noPreference: matchMedia('(prefers-reduced-motion: no-preference)').matches },
+            viewport: { width: innerWidth, height: innerHeight },
+            bodyClass: document.body.className,
+            stored: { theme: localStorage.getItem('theme'), light: localStorage.getItem('livro-caixa-light-theme'), dark: localStorage.getItem('livro-caixa-dark-theme') },
+            overflowX: document.documentElement.scrollWidth > innerWidth,
+            styles,
+            animations: document.getAnimations({ subtree: true }).map(a => ({ name: a.animationName || null, transition: a.transitionProperty || null, state: a.playState, pseudo: (a.effect && a.effect.pseudoElement) || null })),
+          };
+        })()`);
+        let nav = null;
+        if (combo.layer === 'core') {
+          await evaluate('window.scrollTo(0, 900)');
+          await sleep(450);
+          nav = await evaluate(`(() => { const e=document.querySelector('.mobile-bottom-nav'); if(!e) return null; const c=getComputedStyle(e); const b=getComputedStyle(e, '::before'); return { cls: e.className, display: c.display, tp: c.transitionProperty, td: c.transitionDuration, transform: c.transform, before: { tp: b.transitionProperty, td: b.transitionDuration, transform: b.transform }, scrollY: window.scrollY }; })()`);
+          await evaluate('window.scrollTo(0, 0)');
+          await sleep(200);
+        }
+        report.matrix.rows.push({ ...combo, snapshot, nav });
+      } catch (e) {
+        report.matrix.rows.push({ ...combo, error: String(e.message || e).slice(0, 300) });
+      }
+    }
+    await session.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
+  }
 } catch (e) {
   report.harnessFailure = e.stack || e.message;
 } finally {
