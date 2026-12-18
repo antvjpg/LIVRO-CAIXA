@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-/* Confronta a evidência runtime de Reduced Motion com as classificações do
- * relatório Markdown. Falha se o estado medido não aparecer no relatório para
- * o item correspondente. Não altera arquivos. */
+/* Confronta os estados medidos no runtime com a matriz canônica do relatório.
+ * Usa somente o marcador estruturado RM-AUDIT-STATUS; texto histórico e
+ * menções livres nunca são aceitos como prova de classificação atual.
+ * Divergências são reportadas para aviso não bloqueante no workflow.
+ */
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const [evidencePath, reportPath] = process.argv.slice(2);
 if (!evidencePath || !reportPath) {
@@ -15,46 +17,57 @@ if (!evidencePath || !reportPath) {
 
 const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
 const markdown = fs.readFileSync(reportPath, 'utf8');
-const lines = markdown.split(/\r?\n/);
 const STATES = ['CONFORME', 'ACHADO', 'INCONCLUSIVO', 'NOT OBSERVED', 'NOT RUN', 'BLOCKED'];
+const TARGETS = [
+  'chartjs', 'syncSpinner', 'periodBar', 'carousel', 'modalOverlay',
+  'quickActionColor', 'diagPulse', 'skeletons', 'toast', 'dashSlideDown',
+  'valueRefresh',
+];
 
-const TARGETS = {
-  chartjs: ['Chart.js'],
-  syncSpinner: ['.sync-spinner', 'sync-spin'],
-  periodBar: ['periodBarBody', 'barra de período'],
-  carousel: ['Carrossel', 'carrossel'],
-  modalOverlay: ['#modalOverlay'],
-  quickActionColor: ['.toolbar .quick-action'],
-  diagPulse: ['diag-pulse'],
-  skeletons: ['skeleton'],
-  toast: ['toast'],
-  dashSlideDown: ['dashSlideDown'],
-  valueRefresh: ['.value-refresh'],
-};
-
-function latestStatuses(patterns) {
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const line = lines[i];
-    if (!patterns.some((p) => line.includes(p))) continue;
-    const found = STATES.filter((state) => line.includes(state));
-    if (found.length) return { line: i + 1, statuses: found, text: line.trim().slice(0, 240) };
+function readCanonicalStatuses(source) {
+  const matches = [...source.matchAll(/^<!-- RM-AUDIT-STATUS ([^\r\n]*?) -->$/gm)];
+  const errors = [];
+  if (matches.length !== 1) {
+    errors.push(`esperado exatamente 1 marcador RM-AUDIT-STATUS; encontrados ${matches.length}`);
+    return { statuses: {}, errors };
   }
-  return { line: null, statuses: [], text: null };
+  const statuses = {};
+  for (const token of matches[0][1].trim().split(/\s+/).filter(Boolean)) {
+    const sep = token.indexOf('=');
+    if (sep < 1) { errors.push(`token inválido: ${token}`); continue; }
+    const key = token.slice(0, sep);
+    const status = token.slice(sep + 1).toUpperCase();
+    if (!TARGETS.includes(key)) { errors.push(`item desconhecido: ${key}`); continue; }
+    if (!STATES.includes(status)) { errors.push(`status inválido para ${key}: ${status}`); continue; }
+    if (Object.hasOwn(statuses, key)) { errors.push(`item duplicado: ${key}`); continue; }
+    statuses[key] = status;
+  }
+  for (const key of TARGETS) if (!Object.hasOwn(statuses, key)) errors.push(`classificação canônica ausente: ${key}`);
+  return { statuses, errors };
 }
 
+const canonical = readCanonicalStatuses(markdown);
 const results = [];
-let failed = 0;
-for (const [key, patterns] of Object.entries(TARGETS)) {
+let failed = canonical.errors.length;
+for (const key of TARGETS) {
   const item = evidence.items && evidence.items[key];
-  const measured = item && item.status ? item.status : 'AUSENTE';
-  const latest = latestStatuses(patterns);
-  const ok = measured === 'BLOCKED' || measured === 'INCONCLUSIVO'
-    ? null
-    : measured !== 'AUSENTE' && latest.statuses.includes(measured);
-  if (ok === false) failed += 1;
-  results.push({ item: key, measured, inReport: latest.statuses, reportLine: latest.line, reportText: latest.text, ok, skipped: ok === null });
+  const measured = item && typeof item.status === 'string' ? item.status.toUpperCase() : 'AUSENTE';
+  const documented = canonical.statuses[key] || null;
+  const skipped = ['BLOCKED', 'INCONCLUSIVO', 'AUSENTE'].includes(measured);
+  const validMeasured = STATES.includes(measured);
+  const ok = skipped ? null : validMeasured && documented === measured;
+  if (ok === false || !validMeasured && !skipped) failed += 1;
+  results.push({ item: key, measured, documented, ok, skipped });
 }
 
-const summary = { evidence: path.basename(evidencePath), report: path.basename(reportPath), harnessFailure: evidence.harnessFailure || null, results };
+const summary = {
+  evidence: path.basename(evidencePath),
+  report: path.basename(reportPath),
+  harnessFailure: evidence.harnessFailure || null,
+  canonicalMarkerCount: [...markdown.matchAll(/^<!-- RM-AUDIT-STATUS /gm)].length,
+  contractErrors: canonical.errors,
+  results,
+  ok: failed === 0,
+};
 console.log(JSON.stringify(summary, null, 2));
 if (failed) process.exit(1);

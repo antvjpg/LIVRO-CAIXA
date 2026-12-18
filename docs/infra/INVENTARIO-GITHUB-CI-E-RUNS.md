@@ -1,6 +1,6 @@
 # Inventário do CI do GitHub e das runs do GitHub Actions
 
-Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`.
+Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`. A seção 1, a seção 2 e a seção 4 abaixo preservam o retrato histórico coletado em 16/12/2026; para o estado corrente, consulte primeiro a seção 0.
 
 - Coletado em: 2026-12-16T02:03Z (UTC).
 - Fontes: arquivos em `.github/workflows/`, `.github/scripts/`, `package.json` e consultas `gh run list`.
@@ -16,7 +16,30 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`.
 >
 > Onde este snapshot divergir do estado atual, vale a atualização acima.
 
-## 1. Visão geral
+## 0. Inventário corrente dos workflows (17/12/2026)
+
+Verificação direta dos dez arquivos versionados em `.github/workflows/` na branch `feat/code-accessibility`. Esta tabela é a referência para nomes e gatilhos atuais; as seções 1, 2 e 4 são snapshots históricos, não devem ser usadas para inferir os gatilhos atuais.
+
+| Workflow | Arquivo | Gatilhos atuais observados |
+|---|---|---|
+| C.O.D.E. A11Y | `a11y.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
+| C.O.D.E. E2E | `code-e2e.yml` | `push` em `main`; `workflow_dispatch` com input `mode` (`auto`/`full`). Jobs `static-checks` e `e2e`. |
+| C.4 — R2.6 | `c4-r26.yml` | `workflow_dispatch`. |
+| eol-check | `eol-check.yml` | `schedule` mensal; `workflow_dispatch`. |
+| Deploy Firestore Rules | `firestore.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
+| model-failed-alert | `model-failed-alert.yml` | `schedule` horário; `workflow_dispatch`. |
+| Deploy to GitHub Pages | `pages.yml` | `push` em `main`; `workflow_dispatch`. |
+| Retenção A11Y (artifacts) | `retention.yml` | `push` em `main` com filtros de paths; `schedule` diário; `workflow_dispatch`. |
+| RM Audit | `rm-audit.yml` | `push` em `main` e `feat/code-accessibility`; `workflow_dispatch`; matriz `runtime`, `core`, `palettes`. |
+| worker | `worker.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
+
+**Contagem corrente:** 10 workflows versionados. O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
+
+**Política de gatilhos:** workflows manuais por padrão; exceções de `push` em branches além de `main` precisam estar explicitamente registradas no próprio workflow e em `docs/contexto-ia/PROCESSOS.md`. No estado verificado, RM Audit é a exceção de branch `feat/code-accessibility`.
+
+---
+
+## 1. Visão geral (snapshot histórico de 16/12/2026)
 
 Existem 9 workflows versionados em `.github/workflows/` e 2 scripts auxiliares em `.github/scripts/`. O GitHub também mantém o workflow interno `pages-build-deployment`, que não é um arquivo do repositório.
 
@@ -34,7 +57,7 @@ Existem 9 workflows versionados em `.github/workflows/` e 2 scripts auxiliares e
 
 Observação: os workflows de sincronização `Repository sync (GitHub → GitLab)` e `Repository sync trigger` aparecem no histórico de runs, mas não estão mais versionados neste checkout; a branch `chore/repository-sync-infrastructure` já foi excluída.
 
-## 2. Workflows em detalhe
+## 2. Workflows em detalhe (snapshot histórico de 16/12/2026)
 
 ### 2.1 C.O.D.E. A11Y
 
@@ -193,7 +216,7 @@ Observação: os workflows de sincronização `Repository sync (GitHub → GitLa
   - `code:report`: `node e2e/scripts/run-code.cjs --code-lock-only -- node e2e/reports/generate-report.cjs`
   - `code:report:strict`: `node e2e/scripts/run-code.cjs --code-lock-only -- node e2e/reports/generate-report.cjs --strict`
 
-## 4. Runs do GitHub Actions
+## 4. Runs do GitHub Actions (snapshot histórico coletado em 16/12/2026)
 
 ### 4.1 Contagem nas últimas 100 runs
 

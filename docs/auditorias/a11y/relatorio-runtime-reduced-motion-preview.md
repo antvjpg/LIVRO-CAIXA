@@ -312,7 +312,7 @@ A sonda `e2e/a11y/tools/rm-audit.mjs` foi expandida para cobrir itens do invent�
 |---|---|---|
 | `diag-pulse` | Na tela de autenticação: `animation-name: diag-pulse`, `1.5s`, objeto `running` em `getAnimations()`; o `::after` do botão tem `none` | **ACHADO** |
 | Skeletons `v1616-pulse` | Durante recarga autenticada: 23 amostras com `v1616-pulse` em execução, inclusive em `::after` de `#categorySummary` e `#ledgerBody` | **ACHADO** |
-| Toast | `transform` e `opacity` de `0.2s`; `translateX(84px) → 0` e `opacity 0.59 → 1` observados | **ACHADO** |
+| Toast | `transform` e `opacity` de `0.2s`; deslocamento amostrado de aproximadamente `204px` até `8px` no viewport medido, e `opacity` de `0` até aproximadamente `0.96` | **ACHADO** |
 | `dashSlideDown` | `animationstart`/`animationend` de `0.2s` em `#dashCommitmentsContent` | **ACHADO** |
 | `.value-refresh` | 16 elementos; `animation-name: none`, `transition: none`, nenhum objeto `v1616-value` em execução | **CONFORME** |
 
@@ -342,8 +342,31 @@ A matriz é exploratória: ela amplia cobertura de viewport/tema, mas não subst
 - **Run GitHub:** `50192163711`
 - **Resultado:** workflow `success`; jobs `runtime`, `core` e `palettes` concluídos.
 - **Toast:** **ACHADO** no CI; `opacity` e `transform` de `0.2s`, com valores intermediários amostrados por frame.
-- **Confronto com este relatório:** todos os itens `OK`, sem `SKIP`.
-- **Cleanup:** conta QA excluída e 14 documentos removidos.
+- **Confronto com este relatório:** 11 alvos runtime comparados neste job; o confronto não cobre todos os itens do inventário nem os jobs `core` e `palettes`. O resultado anterior `OK` foi produzido por um verificador textual permissivo e não deve ser usado como validação definitiva.
+- **Cleanup:** os três jobs (`runtime`, `core` e `palettes`) criaram contas QA isoladas; cada job confirmou `Auth: PASS` e `Firestore: PASS`, removendo 14 documentos. Total: 3 contas excluídas e 42 documentos removidos.
 - **Artefatos:** `runtime.json`, `core.json`, `palettes.json` e resumos por job.
 
 A correção da amostragem do toast foi validada no runner: a coleta por `requestAnimationFrame` dentro da página capturou a transição curta que o round-trip CDP perdia.
+
+
+## D.15 Classificação canônica para confronto automatizado
+
+Este bloco é a única fonte de classificação consumida por `rm-audit-report.cjs`. O histórico, as conclusões narrativas e as tabelas anteriores permanecem como contexto; não podem substituir este registro nem ser interpretados como estado atual pelo verificador.
+
+| ID | Alvo runtime | Classificação atual |
+|---|---|---|
+| RM-01 | Chart.js | **ACHADO** |
+| RM-02 | `.sync-spinner` / `sync-spin` | **ACHADO** |
+| RM-03 | Barra de período | **ACHADO** |
+| RM-04 | Carrossel | **ACHADO** |
+| RM-05 | `#modalOverlay` | **CONFORME** — exceção aprovada em D.10 |
+| RM-06 | `.toolbar .quick-action` | **CONFORME** — exceção aprovada em D.10 |
+| RM-07 | `diag-pulse` | **ACHADO** |
+| RM-08 | Skeletons `v1616-pulse` | **ACHADO** |
+| RM-09 | Toast | **ACHADO** |
+| RM-10 | `dashSlideDown` | **ACHADO** |
+| RM-11 | `.value-refresh` | **CONFORME** |
+
+<!-- RM-AUDIT-STATUS chartjs=ACHADO syncSpinner=ACHADO periodBar=ACHADO carousel=ACHADO modalOverlay=CONFORME quickActionColor=CONFORME diagPulse=ACHADO skeletons=ACHADO toast=ACHADO dashSlideDown=ACHADO valueRefresh=CONFORME -->
+
+O confronto é deliberadamente não bloqueante para o workflow: divergência ou ausência do marcador deve gerar aviso e artefato diagnóstico; não deve apagar nem reclassificar um achado de acessibilidade.
