@@ -243,8 +243,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function editAsset(page, name, changes = {}) {
-    await card(page, name).locator('button[aria-label="Editar"]').click();
-    await page.waitForSelector('#panelInvest.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      card(page, name).locator('button[aria-label="Editar"]'),
+      '#panelInvest.open',
+      15_000
+    );
     if (changes.price != null) await fillMoney(page, '#iCotacao', changes.price);
     if (changes.institution != null) await page.fill('#iInstituicao', changes.institution);
     if (changes.value != null) await fillMoney(page, '#iValorSimples', changes.value);
@@ -253,8 +256,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function openMovement(page, name, kind = 'aporte') {
-    await card(page, name).locator('button[aria-label="Movimentações"]').click();
-    await page.waitForSelector('#panelInvestMovement.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      card(page, name).locator('button[aria-label="Movimentações"]'),
+      '#panelInvestMovement.open',
+      15_000
+    );
     if (kind === 'resgate') await page.click('#imResgate');
     else if (kind === 'rendimento') await page.click('#imRendimento');
     else await page.click('#imAporte');
@@ -284,8 +290,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   async function editYieldByKind(page, name, kindLabel) {
     const list = await openHistory(page, name);
     const row = list.locator('.yield-row', { hasText: kindLabel }).first();
-    await row.locator('button[aria-label="Editar movimentação"]').click();
-    await page.waitForSelector('#panelInvestMovement.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      row.locator('button[aria-label="Editar movimentação"]'),
+      '#panelInvestMovement.open',
+      15_000
+    );
   }
 
   async function deleteYieldByKind(page, name, kindLabel) {

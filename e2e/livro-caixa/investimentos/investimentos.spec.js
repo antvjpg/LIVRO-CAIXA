@@ -353,8 +353,11 @@ function skipSemCredencial() {
     expect(yieldsUsdt(antes, usdtId), 'cenário depende do registro legado do teste anterior').toHaveLength(1);
     await expect(card(page, NAME_USDT).locator('.asset-card-units-warning')).toHaveText(AVISO_1);
 
-    await card(page, NAME_USDT).locator('button[aria-label="Conciliar saldo"]').click();
-    await page.waitForSelector('#panelCryptoReconcile.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      card(page, NAME_USDT).locator('button[aria-label="Conciliar saldo"]'),
+      '#panelCryptoReconcile.open',
+      15_000
+    );
     await expect(page.locator('#crSaldoRealLabel')).toHaveText('Saldo na corretora (quantidade)');
 
     await page.fill('#crSaldoReal', String(UNITS_REAL));

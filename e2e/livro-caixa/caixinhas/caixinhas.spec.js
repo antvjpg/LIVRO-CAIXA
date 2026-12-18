@@ -97,13 +97,19 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function openEditPocket(page, name) {
-    await card(page, name).locator('button[aria-label="Editar caixinha"]').click();
-    await page.waitForSelector('#panelPocket.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      card(page, name).locator('button[aria-label="Editar caixinha"]'),
+      '#panelPocket.open',
+      15_000
+    );
   }
 
   async function openMovement(page, name, kind = 'aporte') {
-    await card(page, name).locator('button[aria-label="Movimentações da caixinha"]').click();
-    await page.waitForSelector('#panelPocketMovement.open', { timeout: 15_000 });
+    await createLivroCaixaAdapter(page).actions.openPanel(
+      card(page, name).locator('button[aria-label="Movimentações da caixinha"]'),
+      '#panelPocketMovement.open',
+      15_000
+    );
     if (kind === 'resgate') await page.click('#pmResgate');
     else if (kind === 'rendimento') await page.click('#pmRendimento');
     await expect(page.locator('#panelPocketMovement #pmSalvar')).toHaveText(`Registrar ${KIND_LABEL[kind]}`);
