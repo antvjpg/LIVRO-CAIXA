@@ -31,19 +31,33 @@ function createPointer(page) {
   async function doubleClick(selector) { await page.dblclick(selector); }
   async function hover(selector) { await page.hover(selector); }
 
+  async function releaseAfter(action) {
+    let pressed = false;
+    let primaryError = null;
+    try {
+      await page.mouse.down();
+      pressed = true;
+      return await action();
+    } catch (error) {
+      primaryError = error;
+      throw error;
+    } finally {
+      if (pressed) {
+        try {
+          await page.mouse.up();
+        } catch (releaseError) {
+          if (!primaryError) throw releaseError;
+        }
+      }
+    }
+  }
+
   async function longPress(selector, durationMs = 600) {
     validateDuration(durationMs, 'durationMs');
     const p = await center(selector);
     await page.mouse.move(p.x, p.y);
-    let pressed = false;
-    try {
-      await page.mouse.down();
-      pressed = true;
-      await sleep(durationMs);
-      return p;
-    } finally {
-      if (pressed) await page.mouse.up();
-    }
+    await releaseAfter(() => sleep(durationMs));
+    return p;
   }
 
   async function drag(origem, destino, { steps = 8 } = {}) {
@@ -51,18 +65,13 @@ function createPointer(page) {
     const a = await center(origem);
     const b = await center(destino);
     await page.mouse.move(a.x, a.y);
-    let pressed = false;
-    try {
-      await page.mouse.down();
-      pressed = true;
+    await releaseAfter(async () => {
       for (let i = 1; i <= steps; i += 1) {
         await page.mouse.move(a.x + ((b.x - a.x) * i) / steps, a.y + ((b.y - a.y) * i) / steps);
         await sleep(20);
       }
-      return { from: a, to: b };
-    } finally {
-      if (pressed) await page.mouse.up();
-    }
+    });
+    return { from: a, to: b };
   }
 
   async function scroll(selector, { dy = 300 } = {}) {

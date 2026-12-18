@@ -41,14 +41,22 @@ function createTouch(session, page) {
 
   async function withTouch(pointAtStart, action) {
     let started = false;
+    let primaryError = null;
     try {
       await send('touchStart', [pointAtStart]);
       started = true;
       return await action();
+    } catch (error) {
+      primaryError = error;
+      throw error;
     } finally {
       if (started) {
-        await send('touchEnd', []);
-        await frames(2);
+        try {
+          await send('touchEnd', []);
+          await frames(2);
+        } catch (cleanupError) {
+          if (!primaryError) throw cleanupError;
+        }
       }
     }
   }

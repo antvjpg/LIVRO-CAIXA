@@ -68,11 +68,16 @@ function registerModule(def) {
 
 function loadBuiltinModules() {
   if (builtinsLoaded) return;
-  // Marcar antes do require evita recursão caso um módulo consulte a API.
-  builtinsLoaded = true;
-  for (const modulePath of BUILTIN_MODULES) {
-    const mod = require(modulePath);
-    if (!registry.has(mod.name)) registerModule(mod);
+  try {
+    for (const modulePath of BUILTIN_MODULES) {
+      const mod = require(modulePath);
+      if (!registry.has(mod.name)) registerModule(mod);
+    }
+    builtinsLoaded = true;
+  } catch (error) {
+    // Permite nova tentativa após falha de carregamento, sem mascarar a causa.
+    builtinsLoaded = false;
+    throw error;
   }
 }
 
