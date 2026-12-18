@@ -29,8 +29,8 @@ stages:
   - browser
   - report
   - e2e
-  - deploy
   - pages
+  - deploy
 
 default:
   image: node:24
