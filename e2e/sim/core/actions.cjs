@@ -53,6 +53,28 @@ function createActions(page) {
     await page.selectOption(`#${id}`, value);
   }
 
+  async function waitForStable(selector, { timeout = 10_000, stableFrames = 2, maxFrames = 30 } = {}) {
+    if (typeof selector !== 'string' || !selector.trim()) throw new TypeError('waitForStable: selector obrigatório');
+    if (!Number.isInteger(stableFrames) || stableFrames < 1) throw new TypeError('waitForStable: stableFrames deve ser inteiro positivo');
+    if (!Number.isInteger(maxFrames) || maxFrames < stableFrames) throw new TypeError('waitForStable: maxFrames deve ser inteiro e maior ou igual a stableFrames');
+    await page.waitForFunction(async ({ sel, required, limit }) => {
+      const root = document.querySelector(sel);
+      if (!root) return false;
+      const signature = () => [root.textContent?.length || 0, root.querySelectorAll('*').length,
+        root.querySelectorAll('button,input,select,textarea,[tabindex]').length].join(':');
+      let previous = signature();
+      let stable = 0;
+      for (let frame = 0; frame < limit && stable < required; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const transitions = typeof root.getAnimations === 'function'
+          && root.getAnimations().some((animation) => animation.constructor?.name === 'CSSTransition' && animation.playState === 'running');
+        const current = signature();
+        stable = !transitions && current === previous ? stable + 1 : 0;
+        previous = current;
+      }
+      return stable >= required;
+    }, { sel: selector, required: stableFrames, limit: maxFrames }, { polling: 'raf', timeout });
+  }
   async function waitVisible(selector, timeout = 10_000) {
     await page.waitForSelector(selector, { state: 'visible', timeout });
   }
@@ -72,7 +94,7 @@ function createActions(page) {
   return {
     openTab, openDrawer, closeDrawer, openPanel, closePanels, tapFab,
     fillField, selectOption, waitVisible, waitHidden, activeTab, scrollTop,
-    waitForDataReady,
+    waitForDataReady, waitForStable,
   };
 }
 

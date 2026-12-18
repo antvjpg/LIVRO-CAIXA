@@ -14,9 +14,10 @@ function fakePage() {
       down: async (key) => calls.push(['down', key]),
       up: async (key) => calls.push(['up', key]),
     },
-    evaluate: async (_fn, arg) => {
+    evaluate: async (fn, arg) => {
       calls.push(['evaluate', arg]);
       if (arg === '#alvo') return true;
+      if (fn.toString().includes('getComputedStyle')) return { tag: 'button', id: 'alvo', role: null, visible: true, indicator: true, outlineStyle: 'solid', outlineWidth: '2px', boxShadow: false };
       return { tag: 'button', id: 'alvo', cls: '', text: 'Alvo' };
     },
   };
@@ -68,4 +69,13 @@ test('activeElement devolve o foco atual', async () => {
   const page = fakePage();
   const info = await createKeyboard(page).activeElement();
   assert.equal(info.id, 'alvo');
+});
+
+test('inspectFocus retorna estado visual do foco', async () => {
+  const page = fakePage();
+  const kb = createKeyboard(page);
+  const result = await kb.inspectFocus();
+  assert.equal(result.id, 'alvo');
+  assert.equal(result.visible, true);
+  assert.equal(result.indicator, true);
 });

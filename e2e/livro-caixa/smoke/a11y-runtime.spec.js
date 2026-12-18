@@ -29,36 +29,18 @@ const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goa
 const VIEWPORTS = [320, 768, 1280];
 
 /* Espera condição de navegação e estabilidade observável do DOM, sem sleep fixo. */
-async function waitForTabStable(page, aba) {
+async function waitForTabStable(page, aba, actions) {
+  const viewId = 'view' + aba.charAt(0).toUpperCase() + aba.slice(1);
   await page.waitForFunction((tab) => {
     const view = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
     return !document.body.classList.contains('tab-changing') && !!view && view.classList.contains('active');
   }, aba, { polling: 'raf', timeout: 10_000 });
-  await page.evaluate(async (tab) => {
-    const root = document.getElementById('view' + tab.charAt(0).toUpperCase() + tab.slice(1));
-    const signature = () => root
-      ? [root.textContent.length, root.querySelectorAll('*').length,
-        root.querySelectorAll('button,input,select,textarea,[tabindex]').length].join(':')
-      : 'missing';
-    let previous = signature();
-    let stableFrames = 0;
-    for (let frame = 0; frame < 20 && stableFrames < 2; frame += 1) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const current = signature();
-      stableFrames = current === previous ? stableFrames + 1 : 0;
-      previous = current;
-    }
-  }, aba);
+  await actions.waitForStable('#' + viewId, { timeout: 10_000, stableFrames: 2, maxFrames: 20 });
 }
 
 /* Inventário sem mutação: identifica estados visíveis e controles por aba. */
-async function waitForTransitions(page, selector) {
-  await page.waitForFunction((sel) => {
-    const element = document.querySelector(sel);
-    if (!element || typeof element.getAnimations !== 'function') return true;
-    return !element.getAnimations().some((animation) =>
-      animation.constructor?.name === 'CSSTransition' && animation.playState === 'running');
-  }, selector, { polling: 'raf', timeout: 5_000 });
+async function waitForTransitions(page, selector, actions) {
+  await actions.waitForStable(selector, { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
 }
 
 async function inspectUiCoverage(page, aba) {
@@ -244,7 +226,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
     for (const aba of ABAS) {
       await app.openTab(page, aba);
-      await waitForTabStable(page, aba);
+      await waitForTabStable(page, aba, simCtx.actions);
       const overflow = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
@@ -256,13 +238,8 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
       cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
       if (width === 1280) screenReader[aba] = await collectScreenReaderAudit(page);
       if (aba === 'inicio' && width === 320) {
-        await page.keyboard.press('Tab');
-        const focus = await page.evaluate(() => {
-          const el = document.activeElement; const cs = el ? getComputedStyle(el) : null;
-          return { tag: el?.tagName || 'BODY', id: el?.id || null,
-            visible: Boolean(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)),
-            indicator: Boolean(cs && ((cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none')) };
-        });
+        await simCtx.keyboard.tab();
+        const focus = await simCtx.keyboard.inspectFocus();
         teclado[`${aba}@${width}`] = focus;
       }
       const request = requestAutenticado(page, `responsive-${width}-${aba}`);
@@ -315,24 +292,24 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   };
 
   await app.openTab(page, 'inicio');
-  await waitForTabStable(page, 'inicio');
+  await waitForTabStable(page, 'inicio', simCtx.actions);
   await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
   for (const width of VIEWPORTS) {
     await page.setViewportSize({ width, height: width === 320 ? 640 : width === 768 ? 1024 : 800 });
     await app.openTab(page, 'inicio');
-    await waitForTabStable(page, 'inicio');
+    await waitForTabStable(page, 'inicio', simCtx.actions);
 
     await simCtx.pointer.click('#btnOpenDrawer');
     await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-    await waitForTransitions(page, '#appDrawerOverlay');
+    await waitForTransitions(page, '#appDrawerOverlay', simCtx.actions);
     await scanState(`drawer-open@${width}`);
     await simCtx.actions.closeDrawer();
     await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
 
     await app.openNewEntry(page, fixtures.bank.name);
     await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-    await waitForTransitions(page, '#panelNovo');
-    await waitForTabStable(page, 'inicio');
+    await waitForTransitions(page, '#panelNovo', simCtx.actions);
+    await waitForTabStable(page, 'inicio', simCtx.actions);
     await scanState(`new-entry-modal-open@${width}`);
     if (width !== 1280) {
       await simCtx.keyboard.press('Escape');

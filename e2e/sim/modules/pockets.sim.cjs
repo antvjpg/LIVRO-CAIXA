@@ -15,7 +15,7 @@ module.exports = defineModule({
           await assertions.activeTab('viewPockets');
         });
 
-        if (await page.locator('.pocket-box .action-btn.move').first().isVisible().catch(() => false)) {
+        if (await page.locator('.pocket-box .action-btn.move').first().isVisible()) {
           await step('abrir movimentações da caixinha', async () => {
             await touch.tap('.pocket-box .action-btn.move');
             await assertions.visible('#panelPocketMovement.open');

@@ -15,7 +15,7 @@ module.exports = defineModule({
           await assertions.activeTab('viewCaixa');
         });
 
-        if (await page.locator('#balanceStrip .bank-summary-card').first().isVisible().catch(() => false)) {
+        if (await page.locator('#balanceStrip .bank-summary-card').first().isVisible()) {
           await step('abrir banco', async () => {
             await touch.tap('#balanceStrip .bank-summary-card');
             await assertions.visible('#panelBanco.open');
@@ -56,7 +56,7 @@ module.exports = defineModule({
           await assertions.hidden('#panelNovo.open');
         });
 
-        if (await page.locator('.card-lancamento .action-btn.edit').first().isVisible().catch(() => false)) {
+        if (await page.locator('.card-lancamento .action-btn.edit').first().isVisible()) {
           await step('abrir edição de lançamento', async () => {
             await touch.tap('.card-lancamento .action-btn.edit');
             await assertions.visible('#panelNovo.open');

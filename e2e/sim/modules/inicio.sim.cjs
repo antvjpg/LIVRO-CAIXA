@@ -15,7 +15,7 @@ module.exports = defineModule({
           await assertions.activeTab('viewInicio');
         });
 
-        if (await page.locator('#btnTogglePeriodBar').isVisible().catch(() => false)) {
+        if (await page.locator('#btnTogglePeriodBar').isVisible()) {
           await step('expandir barra de período', async () => {
             const before = await page.getAttribute('#universalPeriodBar', 'class');
             await touch.tap('#btnTogglePeriodBar');
@@ -29,7 +29,7 @@ module.exports = defineModule({
           });
         }
 
-        if (await page.locator('[data-open-budget]').first().isVisible().catch(() => false)) {
+        if (await page.locator('[data-open-budget]').first().isVisible()) {
           await step('abrir orçamento', async () => {
             await touch.tap('[data-open-budget]');
             await assertions.visible('#panelOrcamento.open');
@@ -42,7 +42,7 @@ module.exports = defineModule({
         }
 
         const spark = 'main > .inicio-patrimony-evolution .balance-symbol';
-        if (await page.locator(spark).first().isVisible().catch(() => false)) {
+        if (await page.locator(spark).first().isVisible()) {
           const initial = await page.getAttribute(spark, 'aria-expanded');
           await step('tap sparkline', async () => {
             await touch.tap(spark);

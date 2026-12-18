@@ -58,6 +58,20 @@ function createKeyboard(page) {
     });
   }
 
+  async function inspectFocus() {
+    return page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      const visible = Boolean(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+      const indicator = (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0)
+        || style.boxShadow !== 'none';
+      return { tag: el.tagName?.toLowerCase() || null, id: el.id || null,
+        role: el.getAttribute('role'), visible, indicator,
+        outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth,
+        boxShadow: style.boxShadow !== 'none' };
+    });
+  }
   async function tabTo(selector, { max = 50, shift = false } = {}) {
     validSelector(selector);
     positiveInteger(max, 'max');
@@ -69,7 +83,7 @@ function createKeyboard(page) {
     return { found: false, steps: max };
   }
 
-  return { focus, press, type, down, up, tab, activate, activeElement, tabTo };
+  return { focus, press, type, down, up, tab, activate, activeElement, inspectFocus, tabTo };
 }
 
 module.exports = { createKeyboard };

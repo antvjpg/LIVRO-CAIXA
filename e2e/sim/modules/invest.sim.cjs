@@ -28,7 +28,7 @@ module.exports = defineModule({
           });
         }
 
-        if (await page.locator('#investGrid .asset-card .action-btn.move').first().isVisible().catch(() => false)) {
+        if (await page.locator('#investGrid .asset-card .action-btn.move').first().isVisible()) {
           await step('abrir movimentações do investimento', async () => {
             await touch.tap('#investGrid .asset-card .action-btn.move');
             await assertions.visible('#panelInvestMovement.open');
