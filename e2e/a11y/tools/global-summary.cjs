@@ -75,9 +75,15 @@ for (const name of ['runtime.json', 'all.json']) {
   const data = readJson(file);
   if (!data || !data.items) continue;
   lines.push(`## RM Audit items (${name})`, '');
-  lines.push('| Item | Status |', '|---|---|');
+  lines.push('| Item | Status | Descrição da evidência |', '|---|---|---|');
   for (const [key, value] of Object.entries(data.items)) {
-    if (value && typeof value === 'object' && value.status) lines.push(`| ${key} | ${value.status} |`);
+    if (!value || typeof value !== 'object' || !value.status) continue;
+    const detail = Object.entries(value)
+      .filter(([field, item]) => field !== 'status' && item !== null && !Array.isArray(item) && typeof item !== 'object')
+      .slice(0, 8)
+      .map(([field, item]) => field + '=' + String(item))
+      .join('; ') || 'detalhes completos no JSON de evidência';
+    lines.push('| ' + key + ' | ' + value.status + ' | ' + detail.replace(/\\|/g, '\\\\|').replace(/\\s+/g, ' ') + ' |');
   }
   lines.push('');
   const errors = Array.isArray(data.errors) ? data.errors : [];
