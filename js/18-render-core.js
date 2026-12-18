@@ -2038,7 +2038,7 @@ function renderCategoryManageList() {
     const strip = document.getElementById('pocketBalanceStrip');
     if (!strip) return;
     const moves = yieldsLog.filter(y => y && y.targetType === 'pocket');
-    const received = moves.filter(y => y.kind === 'aporte').reduce((s,y) => s + Math.abs(Number(y.amount)||0), 0);
+    const received = pockets.reduce((sum,p) => sum + Math.max(0,Number(p.initial ?? p.value ?? 0)||0), 0) + moves.filter(y => y.kind === 'aporte').reduce((s,y) => s + Math.abs(Number(y.amount)||0), 0);
     const earnings = moves.filter(y => (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || ''))).reduce((s,y) => s + (Number(y.amount)||0), 0);
     strip.innerHTML = [
       {label:'Total recebido',value:received,icon:'fi-rr-arrow-down-left'},
@@ -2121,17 +2121,17 @@ function renderCategoryManageList() {
     const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
     const bank = banks.find(b => b.id === pocket.sourceBankId);
     const moves = yieldsLog.filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id).slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || String(b.id||'').localeCompare(String(a.id||'')));
-    const received = moves.filter(y => y.kind === 'aporte').reduce((s,y) => s+Math.abs(Number(y.amount)||0),0);
+    const received = Math.max(0,Number(pocket.initial ?? pocket.value ?? 0)||0) + moves.filter(y => y.kind === 'aporte').reduce((s,y) => s+Math.abs(Number(y.amount)||0),0);
     const earnings = moves.filter(y => (y.kind||'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc||''))).reduce((s,y) => s+(Number(y.amount)||0),0);
     const goal = goalAmount > 0 ? `<section class="pocket-detail-goal"><div class="pocket-detail-section-head"><strong>${escapeHTML(pocket.goal||'Objetivo')}</strong><span>${percent.toFixed(0).replace('.',',')}%</span></div><div class="pockets-compact-track"><i style="width:${percent.toFixed(2)}%"></i></div><div class="pocket-detail-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0,goalAmount-current))}</span></div></section>` : (pocket.goal ? `<p class="pocket-detail-description">${escapeHTML(pocket.goal)}</p>` : '');
     const history = moves.length ? moves.map(y => {
-      const kind=y.kind||'rendimento', negative=kind==='resgate';
-      const label=kind==='aporte'?'Aporte':negative?'Resgate':'Rendimento';
+      const kind=y.kind||'rendimento', amount=Number(y.amount)||0, negative=kind==='resgate'||amount<0;
+      const label=kind==='aporte'?'Aporte':kind==='resgate'?'Resgate':'Rendimento';
       const date=String(y.date||'').split('-').reverse().join('/');
       return `<article class="pocket-detail-movement">
         <span class="pocket-movement-mark ${negative?'is-negative':''}" aria-hidden="true"><i class="fi ${negative?'fi-rr-arrow-up-right':'fi-rr-arrow-down-left'}"></i></span>
         <span class="pocket-movement-copy"><strong>${label}</strong><small>${escapeHTML(y.desc||'Sem descrição')} · ${escapeHTML(date||'Sem data')}</small></span>
-        <strong class="pocket-movement-amount ${negative?'is-negative':'is-positive'}">${negative?'−':'+'}${fmt(Math.abs(Number(y.amount)||0))}</strong>
+        <strong class="pocket-movement-amount ${negative?'is-negative':'is-positive'}">${negative?'−':'+'}${fmt(Math.abs(amount))}</strong>
         <span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield('${y.id}')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield('${y.id}')" aria-label="Excluir movimentação" title="Excluir"></button></span>
       </article>`;
     }).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada nesta caixinha.</p>';
