@@ -36,8 +36,10 @@ const allowedPreviewHosts = (process.env.PREVIEW_ALLOWED_HOSTS || 'caixa-git-fea
   .split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
 let previewUrl;
 try { previewUrl = new URL(PREVIEW); } catch { previewUrl = null; }
-if (!previewUrl || previewUrl.protocol !== 'https:' || !allowedPreviewHosts.includes(previewUrl.hostname.toLowerCase())) {
-  console.error('BLOCKED: PREVIEW_URL fora dos hosts HTTPS autorizados.');
+const localHost = previewUrl && ['127.0.0.1', 'localhost', '::1'].includes(previewUrl.hostname.toLowerCase());
+const allowedHttps = previewUrl && previewUrl.protocol === 'https:' && allowedPreviewHosts.includes(previewUrl.hostname.toLowerCase());
+if (!previewUrl || (!localHost && !allowedHttps)) {
+  console.error('BLOCKED: PREVIEW_URL fora dos hosts autorizados (HTTPS permitido ou localhost).');
   process.exit(2);
 }
 const VIEWPORT = { width: 1280, height: 649 };

@@ -191,7 +191,6 @@ jobs:
     timeout-minutes: 45
 
     env:
-      PREVIEW_URL: ${{ secrets.PREVIEW_URL }}
       CI: "true"
 
     steps:
@@ -210,17 +209,20 @@ jobs:
       - name: Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Validar preview
+      - name: Servidor local
         run: |
-          if [ -z "${PREVIEW_URL:-}" ]; then
-            echo "::error::Defina o secret PREVIEW_URL com a URL autorizada do preview."
-            exit 2
-          fi
-
-      - name: Mascarar preview
-        run: echo "::add-mask::$PREVIEW_URL"
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/rm-http.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/rm-http.pid"
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/rm-http.log"
+          exit 1
 
       - name: Sonda Reduced Motion
+        env:
+          PREVIEW_URL: http://127.0.0.1:8000/index.html
         run: |
           set +e
           mkdir -p e2e/.artifacts/reduced-motion
@@ -230,6 +232,13 @@ jobs:
           all_status=$?
           echo "RM Audit exit codes: runtime=$runtime_status all=$all_status"
           if [ "$runtime_status" -ne 0 ] || [ "$all_status" -ne 0 ]; then exit 1; fi
+
+      - name: Encerrar servidor
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/rm-http.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/rm-http.pid")" 2>/dev/null || true
+          fi
 
       - name: Confrontar relatório (aviso)
         if: always()
