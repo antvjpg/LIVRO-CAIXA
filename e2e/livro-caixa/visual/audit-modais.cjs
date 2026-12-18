@@ -22,12 +22,13 @@ const path = require('path');
 
 /* Termux/Android: lançamento do Chromium e servidor estático extraídos para
    e2e/cdp/core/. */
-const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../cdp/core/browser-launch.cjs');
-const { startStaticServer } = require('../../cdp/core/static-server.cjs');
-const { waitForAppPage } = require('../../cdp/core/app-readiness.cjs');
-const { PANELS } = require('../../cdp/core/panel-catalog.cjs');
-const { openPanel } = require('../../cdp/core/panel-opener.cjs');
-const { measurePanel } = require('../../cdp/core/visual-measure.cjs');
+const code = require('../../api.cjs');
+const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = code.cdp.browser;
+const { startStaticServer } = code.cdp.staticServer;
+const { waitForAppPage } = code.cdp.readiness;
+const { PANELS } = code.cdp.panels;
+const { openPanel } = code.cdp.panels;
+const { measurePanel } = code.cdp.visualMeasure;
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 const EXECUTAVEL_CHROMIUM = resolveChromiumExecutable();
 
@@ -37,7 +38,7 @@ function arg(nome, fallback) {
 }
 
 /* Raiz do repositório por marcadores do app, com --root explícito. */
-const { findRepoRoot } = require('../../cdp/core/repo-root.cjs');
+const { findRepoRoot } = code.cdp.repoRoot;
 const ROOT = path.resolve(arg('root', findRepoRoot(__dirname)));
 
 /* Servidor HTTP embutido extraído para e2e/cdp/core/static-server.cjs. */

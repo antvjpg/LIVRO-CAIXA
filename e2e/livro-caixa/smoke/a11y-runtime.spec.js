@@ -11,11 +11,12 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const app = require('../../helpers/app');
-const sim = require('../../sim/api.cjs');
-const { resolveCredentials } = require('../../helpers/env');
-const qa = require('../../helpers/qa-account');
-const { fixtures } = require('../../fixtures/fixtures');
+const code = require('../../api.cjs');
+const app = code.helpers.app;
+const sim = code.sim;
+const { resolveCredentials } = code.helpers.env;
+const qa = code.helpers.qaAccount;
+const { fixtures } = code.fixtures.loadFixture('base');
 const { runAlpha02 } = require('../../a11y/caller.cjs');
 const { createAxeAdapter, DEFAULT_TAGS } = require('../../a11y/adapters/axe-adapter.cjs');
 const { buildRequest, toRuntimeRecord } = require('../../a11y/runtime/axe-runner.cjs');

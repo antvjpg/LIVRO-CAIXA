@@ -17,9 +17,10 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = require('../../../cdp/core/browser-launch.cjs');
-const { startStaticServer } = require('../../../cdp/core/static-server.cjs');
-const { findRepoRoot } = require('../../../cdp/core/repo-root.cjs');
+const code = require('../../../api.cjs');
+const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions } = code.cdp.browser;
+const { startStaticServer } = code.cdp.staticServer;
+const { findRepoRoot } = code.cdp.repoRoot;
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => require('@playwright/test'));
 const { runPerfAlpha01 } = require('../caller.cjs');
 const { createCdpPerfAdapter } = require('../adapters/cdp-perf-adapter.cjs');

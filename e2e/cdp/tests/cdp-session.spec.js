@@ -5,7 +5,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const app = require('../../helpers/app');
+const app = require('../../api.cjs').helpers.app;
 const { resolveCredentials } = require('../../helpers/env');
 const { runWithCdpSession } = require('../core/cdp-session-lifecycle.cjs');
 

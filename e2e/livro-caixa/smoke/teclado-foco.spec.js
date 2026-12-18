@@ -9,10 +9,11 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const app = require('../../helpers/app');
-const { resolveCredentials } = require('../../helpers/env');
-const qa = require('../../helpers/qa-account');
-const { fixtures } = require('../../fixtures/fixtures');
+const code = require('../../api.cjs');
+const app = code.helpers.app;
+const { resolveCredentials } = code.helpers.env;
+const qa = code.helpers.qaAccount;
+const { fixtures } = code.fixtures.loadFixture('base');
 const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
 

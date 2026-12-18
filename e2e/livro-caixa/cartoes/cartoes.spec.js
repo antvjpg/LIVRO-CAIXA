@@ -11,7 +11,7 @@
  * storageState. Sem credenciais, o teste é pulado com motivo explícito. */
 
 const { test, expect } = require('@playwright/test');
-const app = require('../../helpers/app.cjs');
+const app = require('../../api.cjs').helpers.app;
 const qa = require('../../helpers/qa-account.cjs');
 const { resolveCredentials } = require('../../helpers/env.cjs');
 const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-rest.cjs');

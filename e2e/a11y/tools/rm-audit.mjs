@@ -19,8 +19,9 @@ const { withPlatform, PLATAFORMA_HOST, resolveChromiumExecutable, launchOptions 
 const protocolo = require(path.join(ROOT, 'e2e/cdp/core/cdp-protocol.cjs'));
 const qa = require(path.join(ROOT, 'e2e/cdp/core/qa-session.cjs'));
 const app = require(path.join(ROOT, 'e2e/helpers/app.cjs'));
-const sim = require(path.join(ROOT, 'e2e/sim/api.cjs'));
-const { VIEWPORTS, mediaFeatures } = require(path.join(ROOT, 'e2e/sim/core/environment.cjs'));
+const codeApi = require(path.join(ROOT, 'e2e/api.cjs'));
+const sim = codeApi.sim;
+const { VIEWPORTS, mediaFeatures } = sim;
 const { validateThemeRow } = require(path.join(ROOT, 'e2e/a11y/tools/rm-matrix-utils.cjs'));
 const { chromium } = withPlatform(PLATAFORMA_HOST, () => requireRepo('@playwright/test'));
 

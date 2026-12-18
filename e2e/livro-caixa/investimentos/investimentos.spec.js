@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const { test, expect } = require('@playwright/test');
-const app = require('../../helpers/app');
+const app = require('../../api.cjs').helpers.app;
 const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');

@@ -4,7 +4,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const app = require('../../helpers/app');
+const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');

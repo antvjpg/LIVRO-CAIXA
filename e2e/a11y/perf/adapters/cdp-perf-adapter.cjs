@@ -17,8 +17,9 @@
  * executionStatus nem viram PASS.
  */
 
-const { validateSession, evaluate, navigateAndWait, setViewport, startScreencast, waitForEvent } = require('../../../cdp/core/cdp-protocol.cjs');
-const { waitForApp } = require('../../../cdp/core/app-readiness.cjs');
+const code = require('../../../api.cjs');
+const { validateSession, evaluate, navigateAndWait, setViewport, startScreencast, waitForEvent } = code.cdp.protocol;
+const { waitForApp } = code.cdp.readiness;
 const { PERFORMANCE_DIMENSIONS } = require('../core/request-contract.cjs');
 const {
   roundMs,
