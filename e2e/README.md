@@ -39,6 +39,8 @@ e2e/
     seeds/                 reset e cleanup manuais
   cdp/                     harness CDP (C4 é nome histórico; original/ congelado)
   a11y/                    extensão/harness A11Y
+  sim/                     biblioteca de interação reutilizável (toque, ponteiro, teclado)
+  adapters/                adaptadores do app para o SIM
   helpers/                 identidade, cleanup, app, console e sanitização
   fixtures/                dados determinísticos
   scripts/                 listagem e checagem de sintaxe
@@ -52,6 +54,14 @@ worker/test/               testes do Worker (node:test)
 Princípios: oracles nunca importam código do app (coincidência = evidência, não cópia) — exceção declarada (E2E-08): alguns `*.test.mjs` sob `oracles/` são testes de domínio e importam módulos reais de `js/domain`/`js/data`, não contando como oráculo independente;
 nenhum segredo no Git nem em artefato; bloqueio aparece como `BLOCKED`, nunca some;
 **a conta é da run e só a run pode excluí-la**.
+
+## 1.1 SIM
+
+O `e2e/sim/` é uma biblioteca auxiliar de interação, não uma suíte de testes nem um runner. Ele oferece toque, ponteiro, teclado, ações genéricas, asserções de UI e descrição de ambiente. Integrações específicas do app ficam em `e2e/adapters/`.
+
+- Política: [`sim/POLITICA-SIM.md`](sim/POLITICA-SIM.md)
+- Plano e critérios: [`docs/auditorias/simulacao-uso/PLANO-SIMULACAO-USO.md`](../docs/auditorias/simulacao-uso/PLANO-SIMULACAO-USO.md)
+- Auditoria dos consumidores E2E: [`docs/auditorias/simulacao-uso/AUDITORIA-CONSUMIDORES-E2E.md`](../docs/auditorias/simulacao-uso/AUDITORIA-CONSUMIDORES-E2E.md)
 
 ## 2. Comandos
 
