@@ -7953,3 +7953,54 @@ body:not(.dark-mode) .goals-v2-kicker {
 body:not(.dark-mode) .goals-v2-intro {
   color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
+
+
+/* Caixinhas — layout interno da view, sem interferir no header global */
+#viewPockets.pockets-view{width:100%;max-width:100%;min-width:0;overflow-x:clip;}
+#viewPockets .pockets-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);}
+#viewPockets .pockets-heading-copy{min-width:0;}
+#viewPockets .pockets-heading h2{margin:0 0 4px;color:var(--ink);font-size:20px;line-height:1.25;font-weight:800;}
+#viewPockets .pockets-heading .hint{margin:0;font-size:12px;}
+#viewPockets .pockets-overview{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr);gap:12px;margin:0 0 22px;align-items:stretch;}
+#viewPockets #pocketBalanceStrip{display:block;min-width:0;}
+#viewPockets .pockets-total-card{height:100%;min-height:116px;padding:16px 18px;border:0;border-radius:16px;background:var(--accent);color:var(--on-solid);display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:none;}
+#viewPockets .pockets-total-card .balance-card-head{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#viewPockets .pockets-total-card .label{color:inherit;font-size:11px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;opacity:.9;}
+#viewPockets .pockets-total-card .balance-symbol{color:inherit;font-size:18px;opacity:.9;}
+#viewPockets .pockets-total-card .amount{display:block;color:inherit;font-size:clamp(25px,4vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;}
+#viewPockets .pockets-total-caption{font-size:10px;opacity:.82;}
+#viewPockets .pockets-overview-meta{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;gap:7px;}
+#viewPockets .pockets-overview-label{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--ink-soft);}
+#viewPockets .pockets-count{font-size:19px;line-height:1.2;font-weight:800;color:var(--ink);}
+#viewPockets .pockets-overview-hint{font-size:10px;line-height:1.45;color:var(--ink-soft);}
+#viewPockets .pockets-list-section{min-width:0;}
+#viewPockets .pockets-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;}
+#viewPockets .pockets-list-heading h3{margin:0;font-size:15px;font-weight:800;color:var(--ink);}
+#viewPockets #pocketGrid.pockets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;min-width:0;}
+#viewPockets .pockets-item{position:relative;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none;display:flex;flex-direction:column;gap:11px;overflow:hidden;}
+#viewPockets .pockets-item .drag-handle{position:absolute;top:10px;right:10px;opacity:.5;}
+#viewPockets .pockets-item-heading{display:flex;align-items:center;gap:9px;min-width:0;padding-right:54px;}
+#viewPockets .pockets-item-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:var(--paper-2);color:var(--accent);font-size:16px;}
+#viewPockets .pockets-item-heading h4{flex:1;min-width:0;margin:0;color:var(--ink);font-size:13px;font-weight:800;overflow-wrap:anywhere;}
+#viewPockets .pockets-item-heading h4 span{white-space:normal;}
+#viewPockets .pockets-item-menu{display:flex;gap:2px;flex:0 0 auto;}
+#viewPockets .pockets-item-balance{display:block;margin:0;color:var(--ink);font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums;}
+#viewPockets .pockets-goal{display:flex;flex-direction:column;gap:7px;}
+#viewPockets .pockets-goal-head,#viewPockets .pockets-goal-values{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--ink-soft);}
+#viewPockets .pockets-goal-head strong{color:var(--accent);font-size:11px;}
+#viewPockets .pockets-goal-track{height:6px;background:var(--line);border-radius:99px;overflow:hidden;}
+#viewPockets .pockets-goal-track span{display:block;height:100%;background:var(--accent);border-radius:99px;}
+#viewPockets .pockets-goal-values span:last-child{white-space:nowrap;}
+#viewPockets .pockets-bank-label{margin:0;font-size:10px;color:var(--ink-soft);}
+#viewPockets .pockets-item-actions{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:9px;border-top:1px solid var(--line);}
+#viewPockets .pockets-item-actions .reorder-actions{margin-right:auto;}
+#viewPockets .pockets-empty{grid-column:1/-1;min-height:200px;padding:26px 18px;border:1px dashed var(--line);border-radius:15px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:var(--ink-soft);}
+#viewPockets .pockets-empty-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:var(--paper-2);color:var(--accent);font-size:20px;}
+#viewPockets .pockets-empty strong{font-size:14px;color:var(--ink);}
+#viewPockets .pockets-empty>span:last-child{max-width:330px;font-size:11px;line-height:1.45;}
+@media(max-width:680px){
+ #viewPockets .pockets-overview{grid-template-columns:1fr;gap:9px;}
+ #viewPockets .pockets-total-card{min-height:104px;}
+ #viewPockets .pockets-overview-meta{padding:11px 13px;}
+ #viewPockets #pocketGrid.pockets-grid{grid-template-columns:1fr;}
+}

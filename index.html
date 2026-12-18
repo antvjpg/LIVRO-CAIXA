@@ -458,11 +458,30 @@
     <div id="investGrid" class="invest-grid"></div>
   </div>
 
-  <!-- [VIEW] Caixinhas -->
-  <div id="viewPockets" class="tab-content">
-    <div class="balance-strip" id="pocketBalanceStrip"></div>
+  <!-- [VIEW] Caixinhas — conteúdo delimitado pela view; header global permanece intacto -->
+  <div id="viewPockets" class="tab-content pockets-view">
+    <section class="pockets-heading" aria-labelledby="pocketsTitle">
+      <div class="pockets-heading-copy">
+        <h2 id="pocketsTitle">Caixinhas</h2>
+        <p class="hint">Organize seu dinheiro por objetivos.</p>
+      </div>
+    </section>
 
-    <div id="pocketGrid" class="invest-grid"></div>
+    <section class="pockets-overview" aria-label="Resumo das caixinhas">
+      <div class="balance-strip" id="pocketBalanceStrip"></div>
+      <div class="pockets-overview-meta">
+        <span class="pockets-overview-label">VISÃO GERAL</span>
+        <strong id="pocketCount" class="pockets-count">0 objetivos</strong>
+        <span class="pockets-overview-hint">Aportes, resgates e rendimentos continuam disponíveis no histórico de cada caixinha.</span>
+      </div>
+    </section>
+
+    <section class="pockets-list-section" aria-labelledby="pocketsListTitle">
+      <div class="pockets-list-heading">
+        <h3 id="pocketsListTitle">Minhas caixinhas</h3>
+      </div>
+      <div id="pocketGrid" class="pockets-grid invest-grid"></div>
+    </section>
   </div>
 
   <!-- [VIEW] Cartões -->

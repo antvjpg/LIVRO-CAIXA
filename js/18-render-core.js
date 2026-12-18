@@ -2036,17 +2036,28 @@ function renderCategoryManageList() {
 
   function renderPocketBalances() {
     const strip = document.getElementById('pocketBalanceStrip');
+    if (!strip) return;
     const total = totalPocketBalance();
-    strip.innerHTML = `<div class="balance-card total">
-      <div class="balance-card-head"><span class="label">Total em Caixinhas</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
+    strip.innerHTML = `<div class="balance-card total pockets-total-card">
+      <div class="balance-card-head"><span class="label">Total guardado</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
       <span class="amount">${fmt(total)}</span>
+      <span class="pockets-total-caption">Saldo atual em todas as caixinhas</span>
     </div>`;
+    const count = document.getElementById('pocketCount');
+    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'objetivo' : 'objetivos'}`;
   }
 
   function renderPockets() {
     const container = document.getElementById('pocketGrid');
+    if (!container) return;
+    const count = document.getElementById('pocketCount');
+    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'objetivo' : 'objetivos'}`;
     if (pockets.length === 0) {
-      container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhuma caixinha cadastrada. Clique em "+ Nova Caixinha" para começar.</div>`;
+      container.innerHTML = `<div class="empty pockets-empty" style="grid-column:1/-1;">
+        <span class="pockets-empty-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span>
+        <strong>Nenhuma caixinha cadastrada</strong>
+        <span>Comece criando uma caixinha para separar dinheiro por objetivo. Use o botão Adicionar do aplicativo.</span>
+      </div>`;
       return;
     }
     container.innerHTML = pockets.map((p, index) => {
@@ -2054,13 +2065,36 @@ function renderCategoryManageList() {
       const sourceBank = banks.find(b => b.id === p.sourceBankId);
       const goalAmount = Number(p.goalAmount) || 0;
       const goalPercent = goalAmount > 0 ? Math.min(100, Math.max(0, current / goalAmount * 100)) : null;
-      const goalHTML = goalAmount > 0 ? `<div class="pocket-goal"><div class="pocket-goal-head"><span>${escapeHTML(p.goal || 'Meta da caixinha')}</span><strong>${goalPercent.toFixed(0).replace('.', ',')}%</strong></div><div class="pocket-goal-track"><span style="width:${goalPercent.toFixed(2)}%"></span></div><div class="pocket-goal-values">${fmt(current)} de ${fmt(goalAmount)}</div></div>` : (p.goal ? `<div class="units">${escapeHTML(p.goal)}</div>` : '');
-      return `<div class="invest-box pocket-box" data-item-id="${p.id}">
-        <button type="button" class="drag-handle" aria-label="Segurar para mover caixinha" title="Segure para mover">
-          <i class="fi fi-rr-layers" aria-hidden="true"></i>
-        </button><h4><span>${escapeHTML(p.name)}</span></h4><div class="val">${fmt(current)}</div>${rentabilityHTML('pocket', p.id, current)}${goalHTML}${sourceBank ? `<div class="units">Banco de origem: ${escapeHTML(sourceBank.name)}</div>` : '<div class="units">Banco de origem: A definir</div>'}${yieldHistoryHTML('pocket', p.id)}<div class="item-action-row"><div class="reorder-actions"><button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover caixinha para cima" title="Mover para cima">↑</button><button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover caixinha para baixo" title="Mover para baixo">↓</button></div><button type="button" class="action-btn icon-button move" onclick="openPocketMovementModal('aporte','${p.id}')" aria-label="Movimentações da caixinha"></button><button type="button" class="action-btn reconcile-btn" onclick="openPocketReconcileModal('${p.id}')" aria-label="Conciliar saldo da caixinha"><i class="fi fi-rr-money-bill-wave" aria-hidden="true"></i></button><button type="button" class="action-btn icon-button edit" onclick="editPocket('${p.id}')" aria-label="Editar caixinha"></button><button type="button" class="action-btn icon-button delete" onclick="deletePocket('${p.id}')" aria-label="Excluir caixinha"></button></div></div>`;
+      const goalHTML = goalAmount > 0 ? `<div class="pocket-goal pockets-goal">
+        <div class="pocket-goal-head pockets-goal-head"><span>${escapeHTML(p.goal || 'Meta da caixinha')}</span><strong>${goalPercent.toFixed(0).replace('.', ',')}%</strong></div>
+        <div class="pocket-goal-track pockets-goal-track"><span style="width:${goalPercent.toFixed(2)}%"></span></div>
+        <div class="pocket-goal-values pockets-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0, goalAmount-current))}</span></div>
+      </div>` : (p.goal ? `<div class="units">${escapeHTML(p.goal)}</div>` : '');
+      return `<article class="invest-box pocket-box pockets-item" data-item-id="${p.id}">
+        <div class="pockets-item-heading">
+          <span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span>
+          <h4><span>${escapeHTML(p.name)}</span></h4>
+          <span class="pockets-item-menu">
+            <button type="button" class="action-btn icon-button edit" onclick="editPocket('${p.id}')" aria-label="Editar caixinha" title="Editar"></button>
+            <button type="button" class="action-btn icon-button delete" onclick="deletePocket('${p.id}')" aria-label="Excluir caixinha" title="Excluir"></button>
+          </span>
+        </div>
+        <div class="val pockets-item-balance">${fmt(current)}</div>
+        ${rentabilityHTML('pocket', p.id, current)}
+        ${goalHTML}
+        <div class="units pockets-bank-label">${sourceBank ? `Banco de origem: ${escapeHTML(sourceBank.name)}` : 'Banco de origem: A definir'}</div>
+        ${yieldHistoryHTML('pocket', p.id)}
+        <div class="item-action-row pockets-item-actions">
+          <div class="reorder-actions">
+            <button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover caixinha para cima" title="Mover para cima">↑</button>
+            <button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover caixinha para baixo" title="Mover para baixo">↓</button>
+          </div>
+          <button type="button" class="action-btn icon-button move" onclick="openPocketMovementModal('aporte','${p.id}')" aria-label="Movimentações da caixinha" title="Movimentações"></button>
+          <button type="button" class="action-btn reconcile-btn" onclick="openPocketReconcileModal('${p.id}')" aria-label="Conciliar saldo da caixinha" title="Conciliar saldo"><i class="fi fi-rr-money-bill-wave" aria-hidden="true"></i></button>
+        </div>
+      </article>`;
     }).join('');
-      setupDisplayCardDrag(container, 'pockets');
+    setupDisplayCardDrag(container, 'pockets');
   }
 
   function getSelectedFilterValues(id) {
