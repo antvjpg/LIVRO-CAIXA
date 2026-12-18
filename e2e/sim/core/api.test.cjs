@@ -2,6 +2,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const api = require('../api.cjs');
+const scenarioFiles = [
+ '../../livro-caixa/simulations/inicio.sim.cjs',
+ '../../livro-caixa/simulations/caixa.sim.cjs',
+ '../../livro-caixa/simulations/pockets.sim.cjs',
+ '../../livro-caixa/simulations/invest.sim.cjs',
+ '../../livro-caixa/simulations/profile.sim.cjs',
+];
 test('defineModule valida contrato mínimo e reserva schema', () => {
  const mod=api.defineModule({name:'demo',schema:999,scenarios:[{name:'um',run:async()=>{}}]});
  assert.equal(mod.schema,api.SCHEMA); assert.equal(mod.title,'demo');
@@ -16,15 +23,13 @@ test('registerModule recusa duplicata',()=>{
  assert.throws(()=>api.registerModule({name:'unico',scenarios:[{name:'b',run:async()=>{}}]}),/duplicado/);
  assert.ok(api.listModules().some(m=>m.name==='unico'));
 });
-test('listModules carrega módulos internos sob demanda',()=>{
- const names=api.listModules().map(m=>m.name);
- for(const name of ['inicio','caixa','pockets','invest','profile']) assert.ok(names.includes(name),name);
- assert.equal(api.listModules().length,names.length);
+test('SIM não carrega cenários de aplicação automaticamente',()=>{
+ assert.deepEqual(api.listModules().map(m=>m.name),['unico']);
 });
-test('módulos aderem ao schema da API',()=>{
- for(const file of ['inicio.sim.cjs','caixa.sim.cjs','pockets.sim.cjs','invest.sim.cjs','profile.sim.cjs']){
-  const mod=require('../modules/'+file); assert.equal(mod.schema,api.SCHEMA); assert.ok(mod.scenarios.length>0);
- }
+test('cenários do Livro-Caixa são consumidores externos e registráveis',()=>{
+ const modules=scenarioFiles.map(file=>require(file));
+ for(const mod of modules){assert.equal(mod.schema,api.SCHEMA);assert.ok(mod.scenarios.length>0);api.registerModule(mod);}
+ assert.deepEqual(api.listModules().map(m=>m.name),['unico','inicio','caixa','pockets','invest','profile']);
 });
 test('API pública expõe presets e normalização de ambiente',()=>{
  assert.ok(api.VIEWPORTS['mobile-390']); assert.equal(api.normalizeViewport('mobile-390').width,390);

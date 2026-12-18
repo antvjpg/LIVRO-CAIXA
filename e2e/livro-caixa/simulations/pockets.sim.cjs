@@ -1,6 +1,6 @@
 'use strict';
 
-const { defineModule } = require('../api.cjs');
+const { defineModule } = require('../../sim/api.cjs');
 
 module.exports = defineModule({
   name: 'pockets',

@@ -7,8 +7,6 @@ const { createAssertions } = require('./core/assertions.cjs');
 const { VIEWPORTS, normalizeViewport, normalizeEnvironment, mediaFeatures } = require('./core/environment.cjs');
 const SCHEMA = 1;
 const registry = new Map();
-const BUILTIN_MODULES = Object.freeze(['./modules/inicio.sim.cjs','./modules/caixa.sim.cjs','./modules/pockets.sim.cjs','./modules/invest.sim.cjs','./modules/profile.sim.cjs']);
-let builtinsLoaded = false;
 function defineModule(def) {
   if (!def || typeof def !== 'object' || Array.isArray(def)) throw new TypeError('defineModule: definição obrigatória');
   if (typeof def.name !== 'string' || !def.name.trim()) throw new TypeError('defineModule: name obrigatório');
@@ -29,14 +27,7 @@ function registerModule(def) {
   registry.set(mod.name, mod);
   return mod;
 }
-function loadBuiltinModules() {
-  if (builtinsLoaded) return;
-  try {
-    for (const modulePath of BUILTIN_MODULES) { const mod = require(modulePath); if (!registry.has(mod.name)) registerModule(mod); }
-    builtinsLoaded = true;
-  } catch (error) { builtinsLoaded = false; throw error; }
-}
-function listModules() { loadBuiltinModules(); return [...registry.values()]; }
+function listModules() { return [...registry.values()]; }
 function validateAdapter(adapter) {
   if (adapter === null) return;
   if (!adapter || typeof adapter !== 'object' || !adapter.actions || typeof adapter.actions !== 'object' || Array.isArray(adapter.actions)) throw new TypeError('createContext: adapter deve oferecer actions');

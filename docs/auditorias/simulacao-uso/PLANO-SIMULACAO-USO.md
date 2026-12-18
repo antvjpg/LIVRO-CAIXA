@@ -7,7 +7,7 @@
 ## 1. Princípios
 
 - O Sim **não é uma suíte de testes**: é uma biblioteca de interação reutilizável. O runner é um consumidor opcional.
-- Reutilizar `e2e/helpers/app.cjs`, `e2e/cdp/core` e a conta QA efêmera.
+- Integrações com helpers e CDP ficam em adaptadores/consumidores externos; o núcleo do SIM não importa outros departamentos.
 - Não criar uma infraestrutura paralela ao C.O.D.E.
 - Cada ação espera uma condição observável; `sleep` fixo não é gate.
 - Falha gera evidência: passo, estado do DOM, console e screenshot quando possível.
@@ -26,15 +26,15 @@ e2e/sim/
     keyboard.cjs     # teclas, combinações, texto, Tab, Enter/Space
     actions.cjs      # ações genéricas de UI
     assertions.cjs   # asserções exclusivamente de UI
-  modules/
-    inicio.sim.cjs
-    pockets.sim.cjs
-    caixa.sim.cjs
-    invest.sim.cjs
-    profile.sim.cjs
-
 e2e/adapters/
   livro-caixa-sim.cjs  # integração do app, fora do SIM
+
+e2e/livro-caixa/simulations/
+  inicio.sim.cjs       # cenários consumidores específicos do app
+  pockets.sim.cjs
+  caixa.sim.cjs
+  invest.sim.cjs
+  profile.sim.cjs
 ```
 
 A orquestração de navegador, conta QA e evidência fica com os runners existentes do C.O.D.E.; o Sim não mantém runner próprio.
@@ -181,7 +181,7 @@ Contrato:
 - `ctx.pointer` está disponível para qualquer `page`; `ctx.touch` só é criado quando há `session` CDP.
 - `createContext({ adapter })` mescla ações específicas do app; o núcleo não importa `e2e/helpers/app.cjs`.
 
-Os cinco módulos atuais aderem a esse schema. A API tem testes próprios em `e2e/sim/core/api.test.cjs`.
+Os cenários do Livro-Caixa ficam fora do pacote SIM e são registrados explicitamente pelo consumidor. A API do SIM não os carrega automaticamente. Os contratos têm testes em `e2e/sim/core/api.test.cjs`.
 
 ## 11. Estado das fases
 
