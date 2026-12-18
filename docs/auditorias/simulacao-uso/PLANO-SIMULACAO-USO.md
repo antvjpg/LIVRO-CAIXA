@@ -199,4 +199,4 @@ Os cenários do Livro-Caixa ficam fora do pacote SIM e são registrados explicit
 - `normalizeEnvironment({ viewport, theme, reducedMotion })`;
 - `mediaFeatures(environment)` para `Emulation.setEmulatedMedia`.
 
-`createContext()` aceita `environment` e o entrega normalizado em `ctx.environment`. O Sim apenas descreve o ambiente; abrir navegador, aplicar viewport/tema e emular a mídia continua sendo responsabilidade do runner consumidor.
+`createContext()` aceita `environment` e o entrega normalizado em `ctx.environment`. O Sim apenas descreve o ambiente; abrir navegador, aplicar viewport/tema e emular a mídia continua sendo responsabilidade do runner consumidor. A camada Touch recebe uma sessão compatível com `send()` por injeção; não importa nem cria conexão CDP própria.

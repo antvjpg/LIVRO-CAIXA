@@ -1,6 +1,6 @@
 'use strict';
 
-/* Gestos de toque via CDP para a simulação de uso do LIVRO-CAIXA. */
+/* Gestos genéricos de toque via sessão de protocolo injetada pelo consumidor. */
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
