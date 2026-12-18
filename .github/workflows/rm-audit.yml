@@ -91,7 +91,7 @@ jobs:
             echo "- Publicado: ${MODE}.json e summary-${MODE}.md."
             echo "- Regra: ACHADO não reprova; divergência entre medição e relatório gera aviso."
             if [ -f e2e/.artifacts/reduced-motion/confront.json ]; then
-              node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+r.inReport.join(', ')+' | '+(r.ok===null?'SKIP':r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
+              node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+(r.documented||'AUSENTE')+' | '+(r.ok===null?'SKIP':r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
             fi
           } | tee "e2e/.artifacts/reduced-motion/summary-${MODE}.md" >> "$GITHUB_STEP_SUMMARY"
 
