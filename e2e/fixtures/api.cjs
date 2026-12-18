@@ -7,10 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = __dirname;
 const FILES = Object.freeze({
-  base: path.join(ROOT, 'fixtures.js'),
-  v20_01: path.join(ROOT, 'v20-01-fixtures.js'),
+  base: path.join(__dirname, 'fixtures.js'),
+  v20_01: path.join(__dirname, 'v20-01-fixtures.js'),
 });
 
 function loadFixture(name) {
@@ -18,7 +17,7 @@ function loadFixture(name) {
   if (!file) throw new RangeError(`fixture desconhecida: ${name}`);
   const source = fs.readFileSync(file, 'utf8');
   const sandboxModule = { exports: {} };
-  const wrapper = vm.runInThisContext('(function(module, exports) {' + source + '\\n})', {
+  const wrapper = vm.runInThisContext('(function(module, exports) {' + source + '\n})', {
     filename: file,
   });
   wrapper(sandboxModule, sandboxModule.exports);
