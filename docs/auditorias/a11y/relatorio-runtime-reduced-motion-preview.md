@@ -334,3 +334,16 @@ Resultados observados:
 - Nenhum erro de harness nas 20 combinações.
 
 A matriz é exploratória: ela amplia cobertura de viewport/tema, mas não substitui as classificações normativas já registradas em D.12.
+
+## D.14 Registro da execução RM Audit 50192163711
+
+- **Commit auditado:** `34d74443`
+- **Branch:** `feat/code-accessibility`
+- **Run GitHub:** `50192163711`
+- **Resultado:** workflow `success`; jobs `runtime`, `core` e `palettes` concluídos.
+- **Toast:** **ACHADO** no CI; `opacity` e `transform` de `0.2s`, com valores intermediários amostrados por frame.
+- **Confronto com este relatório:** todos os itens `OK`, sem `SKIP`.
+- **Cleanup:** conta QA excluída e 14 documentos removidos.
+- **Artefatos:** `runtime.json`, `core.json`, `palettes.json` e resumos por job.
+
+A correção da amostragem do toast foi validada no runner: a coleta por `requestAnimationFrame` dentro da página capturou a transição curta que o round-trip CDP perdia.

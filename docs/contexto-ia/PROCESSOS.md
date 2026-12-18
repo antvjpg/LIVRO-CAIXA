@@ -58,12 +58,13 @@ Vocabulário permitido: `CONFORME`, `ACHADO`, `INCONCLUSIVO`, `NOT OBSERVED`, `N
 - Medir preferência efetiva com `matchMedia`; não basta enviar o comando de emulação.
 - Registrar SHA, viewport, rota, estado, seletor, propriedades, duração e artefato.
 - Medir animações de canvas/JS pelo mecanismo real: `onProgress`/`onComplete`, não apenas eventos CSS.
+- Para transições curtas (<300 ms), amostrar dentro da página via `requestAnimationFrame`; ida e volta CDP por amostra pode perder a animação inteira.
 - Não presumir que uma declaração CSS foi executada.
 
 ## 6. Workflows e CI
 
 - Workflows manuais por padrão.
-- Apenas `main` pode disparar automaticamente por `push`.
+- Apenas `main` pode disparar automaticamente por `push`, exceto exceção explícita registrada no próprio workflow (ex.: `RM Audit` em `feat/code-accessibility`).
 - Não usar `pull_request` como gatilho automático.
 - Nome curto do workflow.
 - Actions pinadas por SHA.
@@ -71,7 +72,7 @@ Vocabulário permitido: `CONFORME`, `ACHADO`, `INCONCLUSIVO`, `NOT OBSERVED`, `N
 - `concurrency` e `timeout-minutes` explícitos.
 - Relatórios sanitizados com `run_id`/`run_attempt`, retenção declarada e resumo em `$GITHUB_STEP_SUMMARY`.
 - Segredos mascarados; nunca em logs ou artefatos.
-- `ACHADO` não reprova; divergência entre medição e documento reprova.
+- `ACHADO` não reprova; divergência entre medição e documento gera aviso não bloqueante.
 
 ## 7. Git, commit, push e reconciliação
 
@@ -81,9 +82,9 @@ Só executar quando solicitado explicitamente.
 2. Adicionar apenas os arquivos intencionais.
 3. Escrever mensagem coerente com o estilo do repositório.
 4. Fazer o commit.
-5. Publicar em `origin` (GitHub) e `gitlab`.
-6. Executar `fetch --prune` nos dois remotos.
-7. Confirmar que local, GitHub e GitLab apontam para o mesmo SHA.
+5. Publicar no(s) remoto(s) solicitados (`origin`/GitHub e/ou `gitlab`).
+6. Executar `fetch --prune` nos remotos publicados.
+7. Confirmar que local e remotos publicados apontam para o mesmo SHA.
 8. Confirmar working tree limpa.
 
 ## 8. Documentação

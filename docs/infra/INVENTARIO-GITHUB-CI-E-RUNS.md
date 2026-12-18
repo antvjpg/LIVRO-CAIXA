@@ -7,6 +7,15 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`.
 - Escopo das runs: últimas 100 runs globais e últimas 5 runs por workflow; não é o histórico completo.
 - Este documento descreve o estado observado. Alterações futuras nos workflows podem torná-lo desatualizado.
 
+> **Atualização 17/12/2026:** o snapshot abaixo é de 16/12/2026 e foi preservado como registro histórico. Mudanças posteriores:
+> - passaram a existir **10 workflows**, com a inclusão de `rm-audit.yml`;
+> - `a11y.yml`, `firestore.yml` e `worker.yml` não têm mais gatilho `pull_request`;
+> - `retention.yml` restringe `push` a `main`;
+> - `code-e2e.yml` declara o input `mode` (`auto`/`full`) e foi dividido nos jobs `static-checks` e `e2e`;
+> - `rm-audit.yml` é manual e aceita `push` em `main` e `feat/code-accessibility`, com matriz `runtime`, `core` e `palettes`.
+>
+> Onde este snapshot divergir do estado atual, vale a atualização acima.
+
 ## 1. Visão geral
 
 Existem 9 workflows versionados em `.github/workflows/` e 2 scripts auxiliares em `.github/scripts/`. O GitHub também mantém o workflow interno `pages-build-deployment`, que não é um arquivo do repositório.

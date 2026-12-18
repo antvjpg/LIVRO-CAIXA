@@ -15,7 +15,7 @@ Esta pasta reúne contexto operacional para agentes de código que trabalham no 
 1. Instrução explícita atual do usuário.
 2. Código e estado atuais do repositório.
 3. Contratos públicos e dados persistidos.
-4. `AGENTS.md`.
+4. `../../AGENTS.md`.
 5. Documentação histórica e relatórios antigos.
 
 ## Processo importante
