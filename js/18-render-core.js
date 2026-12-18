@@ -2071,6 +2071,7 @@ function renderCategoryManageList() {
         <div class="pocket-goal-values pockets-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0, goalAmount-current))}</span></div>
       </div>` : (p.goal ? `<div class="units">${escapeHTML(p.goal)}</div>` : '');
       return `<article class="invest-box pocket-box pockets-item" data-item-id="${p.id}">
+        <button type="button" class="drag-handle" aria-label="Segurar para mover caixinha" title="Segure para mover"><i class="fi fi-rr-layers" aria-hidden="true"></i></button>
         <div class="pockets-item-heading">
           <span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span>
           <h4><span>${escapeHTML(p.name)}</span></h4>
