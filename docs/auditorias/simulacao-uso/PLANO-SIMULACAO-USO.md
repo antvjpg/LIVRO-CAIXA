@@ -21,7 +21,9 @@
 e2e/sim/
   api.cjs            # contrato interno
   core/
-    touch.cjs        # tap, doubleTap, longPress, swipe, drag, scroll
+    touch.cjs        # tap, doubleTap, longPress, swipe, drag, scroll (CDP)
+    pointer.cjs      # click, hover, doubleClick, drag, scroll (mouse)
+    keyboard.cjs     # teclas, combinações, texto, Tab, Enter/Space
     actions.cjs      # intenções do app e esperas
     assertions.cjs   # asserções exclusivamente de UI
   modules/
@@ -54,6 +56,17 @@ Regras:
 - emitir `touchStart`, `touchMove` e `touchEnd` com pontos coerentes;
 - aguardar dois frames após o gesto;
 - nunca silenciar timeout de gesto.
+
+### Teclado
+
+`keyboard.cjs` cobre:
+
+- teclas individuais (`press`);
+- combinações (`Ctrl+A`, `Shift+Tab`, `Escape`);
+- digitação (`type`);
+- navegação (`tab`, `tabTo`);
+- ativação de controles (`activate` com `Enter`/`Space`);
+- inspeção do foco (`activeElement`).
 
 ## 4. Camada de ações
 
@@ -162,6 +175,7 @@ Contrato:
 - `registerModule(def)` recusa módulos duplicados.
 - `listModules()` devolve os módulos registrados.
 - `createContext()` expõe apenas a superfície compartilhada; módulos não acessam CDP bruto.
+- `ctx.pointer` está disponível para qualquer `page`; `ctx.touch` só é criado quando há `session` CDP.
 
 Os cinco módulos atuais aderem a esse schema. A API tem testes próprios em `e2e/sim/core/api.test.cjs`.
 

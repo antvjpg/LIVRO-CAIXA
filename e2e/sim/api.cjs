@@ -4,6 +4,8 @@
  * cenários; gestos e ações compartilhadas vêm deste contrato. */
 
 const { createTouch } = require('./core/touch.cjs');
+const { createPointer } = require('./core/pointer.cjs');
+const { createKeyboard } = require('./core/keyboard.cjs');
 const { createActions } = require('./core/actions.cjs');
 const { createAssertions } = require('./core/assertions.cjs');
 const { normalizeEnvironment } = require('./core/environment.cjs');
@@ -33,12 +35,14 @@ function listModules() {
   return [...registry.values()];
 }
 
-function createContext({ page, session, step, consoleErrors = [], environment = {} }) {
-  if (!page || !session) throw new TypeError('createContext: page e session obrigatórios');
+function createContext({ page, session = null, step, consoleErrors = [], environment = {} }) {
+  if (!page) throw new TypeError('createContext: page obrigatório');
   if (typeof step !== 'function') throw new TypeError('createContext: step obrigatório');
   return {
     page,
-    touch: createTouch(session, page),
+    touch: session ? createTouch(session, page) : null,
+    pointer: createPointer(page),
+    keyboard: createKeyboard(page),
     actions: createActions(page),
     assertions: createAssertions(page),
     environment: normalizeEnvironment(environment),

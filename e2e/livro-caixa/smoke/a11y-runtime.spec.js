@@ -12,6 +12,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const app = require('../../helpers/app');
+const sim = require('../../sim/api.cjs');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
 const { fixtures } = require('../../fixtures/fixtures');
@@ -183,6 +184,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
   expect(sessao.status, `sessão QA: ${sessao.status}`).toBe('ok');
+  const simCtx = sim.createContext({ page, step: async (_name, fn) => fn() });
 
   const resumos = {};
   const diagnosticos = {};
@@ -319,11 +321,11 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     await app.openTab(page, 'inicio');
     await waitForTabStable(page, 'inicio');
 
-    await page.locator('#btnOpenDrawer').click();
+    await simCtx.pointer.click('#btnOpenDrawer');
     await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
     await waitForTransitions(page, '#appDrawerOverlay');
     await scanState(`drawer-open@${width}`);
-    await page.locator('[data-close-drawer]').click();
+    await simCtx.actions.closeDrawer();
     await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
 
     await app.openNewEntry(page, fixtures.bank.name);
@@ -332,7 +334,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     await waitForTabStable(page, 'inicio');
     await scanState(`new-entry-modal-open@${width}`);
     if (width !== 1280) {
-      await page.keyboard.press('Escape');
+      await simCtx.keyboard.press('Escape');
       await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
     }
   }
