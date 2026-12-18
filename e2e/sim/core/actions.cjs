@@ -5,11 +5,13 @@
 const app = require('../../helpers/app.cjs');
 
 function createActions(page) {
+  if (!page) throw new TypeError('createActions: page obrigatório');
   const waitForDataReady = (timeout = 30_000) => app.waitForDataReady(page, timeout);
 
   async function openTab(tab) {
     await app.openTab(page, tab);
-    await waitForDataReady().catch(() => {});
+    // Falha de sincronização invalida o estado esperado da simulação.
+    await waitForDataReady();
   }
 
   async function openDrawer() {
@@ -23,13 +25,17 @@ function createActions(page) {
   }
 
   async function openPanel(triggerSelector, panelSelector) {
+    if (typeof triggerSelector !== 'string' || !triggerSelector.trim()) throw new TypeError('openPanel: triggerSelector obrigatório');
+    if (typeof panelSelector !== 'string' || !panelSelector.trim()) throw new TypeError('openPanel: panelSelector obrigatório');
     await page.click(triggerSelector);
     await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('open') === true, panelSelector, { timeout: 10_000 });
   }
 
   async function closePanels() {
-    await page.evaluate(() => { try { window.closeAllPanels && window.closeAllPanels(); } catch (e) {} });
-    await page.waitForFunction(() => !document.querySelector('.panel.open, .modal-overlay.open'), null, { timeout: 10_000 }).catch(() => {});
+    await page.evaluate(() => {
+      if (typeof window.closeAllPanels === 'function') window.closeAllPanels();
+    });
+    await page.waitForFunction(() => !document.querySelector('.panel.open, .modal-overlay.open'), null, { timeout: 10_000 });
   }
 
   async function tapFab() {
@@ -38,11 +44,13 @@ function createActions(page) {
   }
 
   async function fillField(id, value) {
-    await page.fill('#' + id, String(value));
+    if (typeof id !== 'string' || !id.trim()) throw new TypeError('fillField: id obrigatório');
+    await page.fill(`#${id}`, String(value));
   }
 
   async function selectOption(id, value) {
-    await page.selectOption('#' + id, value);
+    if (typeof id !== 'string' || !id.trim()) throw new TypeError('selectOption: id obrigatório');
+    await page.selectOption(`#${id}`, value);
   }
 
   async function waitVisible(selector, timeout = 10_000) {

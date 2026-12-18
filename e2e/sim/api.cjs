@@ -1,27 +1,62 @@
 'use strict';
 
-/* API interna da simulação de uso. Módulos declaram apenas intenções e
- * cenários; gestos e ações compartilhadas vêm deste contrato. */
+/* API pública da simulação de uso.
+ * A implementação permanece modular; consumidores importam este único ponto.
+ * Módulos internos são carregados sob demanda por listModules(). */
 
 const { createTouch } = require('./core/touch.cjs');
 const { createPointer } = require('./core/pointer.cjs');
 const { createKeyboard } = require('./core/keyboard.cjs');
 const { createActions } = require('./core/actions.cjs');
 const { createAssertions } = require('./core/assertions.cjs');
-const { normalizeEnvironment } = require('./core/environment.cjs');
+const {
+  VIEWPORTS,
+  normalizeViewport,
+  normalizeEnvironment,
+  mediaFeatures,
+} = require('./core/environment.cjs');
 
 const SCHEMA = 1;
 const registry = new Map();
+const BUILTIN_MODULES = Object.freeze([
+  './modules/inicio.sim.cjs',
+  './modules/caixa.sim.cjs',
+  './modules/pockets.sim.cjs',
+  './modules/invest.sim.cjs',
+  './modules/profile.sim.cjs',
+]);
+let builtinsLoaded = false;
 
 function defineModule(def) {
-  if (!def || typeof def !== 'object') throw new TypeError('defineModule: definição obrigatória');
-  if (!def.name || typeof def.name !== 'string') throw new TypeError('defineModule: name obrigatório');
-  if (!Array.isArray(def.scenarios) || !def.scenarios.length) throw new TypeError(`defineModule(${def.name}): scenarios obrigatório`);
-  for (const scenario of def.scenarios) {
-    if (!scenario.name || typeof scenario.name !== 'string') throw new TypeError(`defineModule(${def.name}): cenário sem name`);
-    if (typeof scenario.run !== 'function') throw new TypeError(`defineModule(${def.name}/${scenario.name}): run deve ser função`);
+  if (!def || typeof def !== 'object' || Array.isArray(def)) {
+    throw new TypeError('defineModule: definição obrigatória');
   }
-  return { schema: SCHEMA, title: def.title || def.name, ...def };
+  if (typeof def.name !== 'string' || !def.name.trim()) {
+    throw new TypeError('defineModule: name obrigatório');
+  }
+  if (!Array.isArray(def.scenarios) || !def.scenarios.length) {
+    throw new TypeError(`defineModule(${def.name}): scenarios obrigatório`);
+  }
+
+  const names = new Set();
+  for (const scenario of def.scenarios) {
+    if (!scenario || typeof scenario !== 'object' || Array.isArray(scenario)) {
+      throw new TypeError(`defineModule(${def.name}): cenário inválido`);
+    }
+    if (typeof scenario.name !== 'string' || !scenario.name.trim()) {
+      throw new TypeError(`defineModule(${def.name}): cenário sem name`);
+    }
+    if (names.has(scenario.name)) {
+      throw new Error(`defineModule(${def.name}): cenário duplicado: ${scenario.name}`);
+    }
+    names.add(scenario.name);
+    if (typeof scenario.run !== 'function') {
+      throw new TypeError(`defineModule(${def.name}/${scenario.name}): run deve ser função`);
+    }
+  }
+
+  // schema é reservado pela API e não pode ser sobrescrito pela definição.
+  return { ...def, schema: SCHEMA, title: def.title || def.name };
 }
 
 function registerModule(def) {
@@ -31,13 +66,39 @@ function registerModule(def) {
   return mod;
 }
 
+function loadBuiltinModules() {
+  if (builtinsLoaded) return;
+  // Marcar antes do require evita recursão caso um módulo consulte a API.
+  builtinsLoaded = true;
+  for (const modulePath of BUILTIN_MODULES) {
+    const mod = require(modulePath);
+    if (!registry.has(mod.name)) registerModule(mod);
+  }
+}
+
 function listModules() {
+  loadBuiltinModules();
   return [...registry.values()];
 }
 
-function createContext({ page, session = null, step, consoleErrors = [], environment = {} }) {
+function createContext(options = {}) {
+  const {
+    page,
+    session = null,
+    step,
+    consoleErrors = [],
+    environment = {},
+  } = options || {};
+
   if (!page) throw new TypeError('createContext: page obrigatório');
   if (typeof step !== 'function') throw new TypeError('createContext: step obrigatório');
+  if (session !== null && (!session || typeof session.send !== 'function')) {
+    throw new TypeError('createContext: session deve oferecer send()');
+  }
+  if (!Array.isArray(consoleErrors)) {
+    throw new TypeError('createContext: consoleErrors deve ser um array');
+  }
+
   return {
     page,
     touch: session ? createTouch(session, page) : null,
@@ -51,4 +112,14 @@ function createContext({ page, session = null, step, consoleErrors = [], environ
   };
 }
 
-module.exports = { SCHEMA, defineModule, registerModule, listModules, createContext };
+module.exports = {
+  SCHEMA,
+  defineModule,
+  registerModule,
+  listModules,
+  createContext,
+  VIEWPORTS,
+  normalizeViewport,
+  normalizeEnvironment,
+  mediaFeatures,
+};

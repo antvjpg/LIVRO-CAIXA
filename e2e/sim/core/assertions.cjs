@@ -3,23 +3,32 @@
 /* Asserções exclusivamente de UI para a simulação de uso. */
 
 function createAssertions(page) {
+  if (!page || typeof page.locator !== 'function') {
+    throw new TypeError('createAssertions: page inválida');
+  }
+
   async function visible(selector, message) {
-    const ok = await page.locator(selector).first().isVisible().catch(() => false);
+    const ok = await page.locator(selector).first().isVisible();
     if (!ok) throw new Error(message || `esperado visível: ${selector}`);
   }
 
   async function hidden(selector, message) {
-    const ok = await page.locator(selector).first().isHidden().catch(() => false);
+    const ok = await page.locator(selector).first().isHidden();
     if (!ok) throw new Error(message || `esperado oculto: ${selector}`);
   }
 
   async function hasClass(selector, className, expected = true) {
-    const has = await page.evaluate(({ sel, cls }) => document.querySelector(sel)?.classList.contains(cls) === true, { sel: selector, cls: className });
+    const has = await page.evaluate(({ sel, cls }) => {
+      const element = document.querySelector(sel);
+      if (!element) throw new Error(`elemento não encontrado: ${sel}`);
+      return element.classList.contains(cls);
+    }, { sel: selector, cls: className });
     if (has !== expected) throw new Error(`${selector}: classe ${className} esperada=${expected} obtida=${has}`);
   }
 
   async function ariaExpanded(selector, expected) {
     const value = await page.getAttribute(selector, 'aria-expanded');
+    if (value === null) throw new Error(`${selector}: atributo aria-expanded ausente`);
     if (String(value) !== String(expected)) throw new Error(`${selector}: aria-expanded esperado=${expected} obtido=${value}`);
   }
 
@@ -34,6 +43,7 @@ function createAssertions(page) {
   }
 
   async function noConsoleErrors(errors) {
+    if (!Array.isArray(errors)) throw new TypeError('noConsoleErrors: errors deve ser um array');
     if (errors.length) throw new Error(`erros de console: ${errors.slice(0, 3).join(' | ')}`);
   }
 
