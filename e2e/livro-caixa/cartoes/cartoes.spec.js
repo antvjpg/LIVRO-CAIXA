@@ -12,6 +12,7 @@
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
 const qa = require('../../helpers/qa-account.cjs');
 const { resolveCredentials } = require('../../helpers/env.cjs');
 const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-rest.cjs');
@@ -28,14 +29,14 @@ function centavos(valor) {
 
 /* Abre o painel "+ Novo Cartão" pelo FAB da aba Cartões (mesma rota do app). */
 async function criarCartao(page, limite) {
-  await page.click('#fabAdd');
-  await expect(page.locator('#panelCard')).toHaveClass(/open/, { timeout: 15_000 });
+  const actions = createLivroCaixaAdapter(page).actions;
+  await actions.openPanel('#fabAdd', '#panelCard.open', 15_000);
   await page.fill('#cardNome', NOME);
   await page.fill('#cardLimite', centavos(limite));
   await page.fill('#cardFechamento', '10');
   await page.fill('#cardVencimento', '20');
   await page.click('#cardSalvar');
-  await expect(page.locator('#panelCard')).not.toHaveClass(/open/, { timeout: 30_000 });
+  await actions.waitPanelClosed('#panelCard.open', 30_000);
   /* O nome do cartão é renderizado no hero (#cardHero), não no box da grade
      (#cardsGrid) — este último só mostra fatura/compra. Ancorar no hero. */
   await expect(page.locator('#cardHero', { hasText: NOME })).toBeVisible({ timeout: 20_000 });

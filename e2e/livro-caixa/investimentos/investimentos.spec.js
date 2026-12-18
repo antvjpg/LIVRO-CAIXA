@@ -430,8 +430,12 @@ function skipSemCredencial() {
       if (start) start.value = '2000-01-01';
       if (end) end.value = '2099-12-31';
     });
-    await createLivroCaixaAdapter(page).actions.clickGuarded('#btnExport');
-    await page.waitForSelector('#panelExportFormat.open', { timeout: 15_000 });
+    const exportActions = createLivroCaixaAdapter(page).actions;
+    await exportActions.openPanel(
+      { click: () => exportActions.clickGuarded('#btnExport') },
+      '#panelExportFormat.open',
+      15_000
+    );
 
     const linhas = page.locator('#exportPreview .export-preview-row', {
       hasText: `${NAME_USDT} · Rendimento`,
