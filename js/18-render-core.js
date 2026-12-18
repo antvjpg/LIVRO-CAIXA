@@ -2060,17 +2060,23 @@ function renderCategoryManageList() {
     if (!container) return;
     const listView = document.getElementById('pocketListView');
     const detailView = document.getElementById('pocketDetailView');
+    const heading = document.getElementById('pocketsHeading');
+    const overview = document.getElementById('pocketsOverview');
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
     const selected = activePocketDetailId && pockets.find(p => p.id === activePocketDetailId);
     if (selected) {
       if (listView) listView.hidden = true;
+      if (heading) heading.hidden = true;
+      if (overview) overview.hidden = true;
       if (detailView) detailView.hidden = false;
       renderPocketDetail(selected);
       return;
     }
     activePocketDetailId = null;
     if (listView) listView.hidden = false;
+    if (heading) heading.hidden = false;
+    if (overview) overview.hidden = false;
     if (detailView) detailView.hidden = true;
     if (!pockets.length) {
       container.innerHTML = `<div class="empty pockets-empty" style="grid-column:1/-1;">
