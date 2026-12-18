@@ -222,17 +222,27 @@ jobs:
 
       - name: Sonda Reduced Motion
         run: |
+          set +e
+          mkdir -p e2e/.artifacts/reduced-motion
           RM_MATRIX=runtime node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/runtime.json
+          runtime_status=$?
           RM_MATRIX=all node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/all.json
+          all_status=$?
+          echo "RM Audit exit codes: runtime=$runtime_status all=$all_status"
+          if [ "$runtime_status" -ne 0 ] || [ "$all_status" -ne 0 ]; then exit 1; fi
 
       - name: Confrontar relatório (aviso)
+        if: always()
         run: |
           set +e
-          node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/runtime.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
-          status=$?
-          cat e2e/.artifacts/reduced-motion/confront.json
-          if [ "$status" -ne 0 ]; then
-            echo "::warning::Confronto divergente; ver confront.json."
+          if [ -f e2e/.artifacts/reduced-motion/runtime.json ]; then
+            node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/runtime.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
+            status=$?
+            cat e2e/.artifacts/reduced-motion/confront.json
+            if [ "$status" -ne 0 ]; then echo "::warning::Confronto divergente; ver confront.json."; fi
+          else
+            echo '{"error":"runtime.json não foi gerado; consulte o log e os demais artefatos do RM Audit."}' > e2e/.artifacts/reduced-motion/confront.json
+            echo "::warning::Confronto não executado: runtime.json ausente."
           fi
           exit 0
 

@@ -80,6 +80,21 @@ for (const name of ['runtime.json', 'all.json']) {
     if (value && typeof value === 'object' && value.status) lines.push(`| ${key} | ${value.status} |`);
   }
   lines.push('');
+  const errors = Array.isArray(data.errors) ? data.errors : [];
+  const invalidRows = Array.isArray(data.matrix?.invalidRows) ? data.matrix.invalidRows : [];
+  if (errors.length || invalidRows.length || data.harnessFailure || data.cleanup?.error) {
+    lines.push('### Erros detectados — ' + name, '');
+    lines.push('| Tipo | Severidade | Descrição | Contexto |', '|---|---|---|---|');
+    for (const error of errors) {
+      const context = error.context ? JSON.stringify(error.context) : '—';
+      const message = String(error.message || 'sem descrição').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+      lines.push('| ' + (error.type || 'erro') + ' | ' + (error.severity || 'n/d') + ' | ' + message + ' | ' + context.replace(/\|/g, '\\|') + ' |');
+    }
+    if (!errors.length && data.harnessFailure) lines.push('| harness-failure | operational | ' + String(data.harnessFailure).split('\n')[0] + ' | — |');
+    if (!errors.length && data.cleanup?.error) lines.push('| cleanup-failure | operational | ' + data.cleanup.error + ' | — |');
+    for (const row of invalidRows) lines.push('| matrix-row-invalid | operational | ' + (row.reason || 'linha inválida') + ' | ' + row.layer + '/' + row.viewport + ' ' + row.width + 'x' + row.height + '; tema=' + row.mode + '; paleta=' + row.palette + ' |');
+    lines.push('');
+  }
 }
 
 lines.push('## Arquivos', '');

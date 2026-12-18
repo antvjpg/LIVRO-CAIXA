@@ -42,7 +42,7 @@ if (!previewUrl || previewUrl.protocol !== 'https:' || !allowedPreviewHosts.incl
 const VIEWPORT = { width: 1280, height: 649 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const identity = qa.generateIdentity();
-const report = { schema: 1, generatedAt: new Date().toISOString(), environment: { viewport: VIEWPORT, browser: null }, auth: null, items: {}, cleanup: null, harnessFailure: null };
+const report = { schema: 1, generatedAt: new Date().toISOString(), environment: { viewport: VIEWPORT, browser: null }, auth: null, items: {}, errors: [], cleanup: null, harnessFailure: null };
 function sanitizeArtifact(value) {
   if (typeof value === 'string') return value.split(PREVIEW).join('[PREVIEW]');
   if (Array.isArray(value)) return value.map(sanitizeArtifact);
@@ -623,11 +623,20 @@ try {
           .map(e => ({ p: e.p, elapsed: e.elapsed, el: e.el }));
         report.matrix.rows.push({ ...combo, snapshot, nav, validation, interactions });
       } catch (e) {
-        report.matrix.rows.push({ ...combo, error: String(e.message || e).slice(0, 300) });
+        const message = String(e.message || e).slice(0, 500);
+        const context = { layer: combo.layer, viewport: combo.viewport.name, width: combo.viewport.width, height: combo.viewport.height, mode: combo.mode, palette: combo.palette };
+        report.matrix.rows.push({ ...combo, error: message });
+        report.errors.push({ type: 'matrix-row-invalid', severity: 'operational', message, context });
       }
     }
     const invalidRows = report.matrix.rows.filter((row) => row.error);
-    if (invalidRows.length) throw new Error(`matriz com ${invalidRows.length} linha(s) inválida(s)`);
+    report.matrix.invalidRows = invalidRows.map((row) => ({ layer: row.layer, viewport: row.viewport?.name || null, width: row.viewport?.width || null, height: row.viewport?.height || null, mode: row.mode || null, palette: row.palette ?? null, reason: row.error }));
+    if (invalidRows.length) {
+      console.error(`RM-AUDIT: ${invalidRows.length} linha(s) inválida(s) na matriz ${matrixMode}:`);
+      for (const row of report.matrix.invalidRows) console.error(JSON.stringify({ type: 'matrix-row-invalid', ...row }));
+      const details = report.matrix.invalidRows.map((row) => `${row.layer}/${row.viewport} ${row.width}x${row.height} ${row.mode} palette=${row.palette}: ${row.reason}`).join(' | ');
+      throw new Error(`matriz ${matrixMode} com ${invalidRows.length} linha(s) inválida(s): ${details}`);
+    }
     const themeToggle = await sample('body', () => evaluate("(() => { const b=document.getElementById('btnThemeToggle'); if(!b) return false; b.click(); return true; })()"), 400);
     await sleep(300);
     await evaluate("document.getElementById('btnThemeToggle')?.click()");
@@ -657,6 +666,7 @@ try {
   }
 } catch (e) {
   report.harnessFailure = e.stack || e.message;
+  report.errors.push({ type: 'harness-failure', severity: 'operational', message: String(e.message || e).slice(0, 1000) });
 } finally {
   let cleanupFailed = false;
   if (loggedIn) {
@@ -669,6 +679,7 @@ try {
       } catch (e) {
         cleanupFailed = true;
         report.cleanup = { error: String(e.message), attempt, email: qa.maskEmail(identity.email) };
+        report.errors.push({ type: 'cleanup-failure', severity: 'operational', message: String(e.message || e).slice(0, 500), context: { attempt } });
         if (attempt < 2) await sleep(2000);
       }
     }
@@ -677,6 +688,6 @@ try {
   const artifact = sanitizeArtifact(report);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(artifact, null, 2));
-  console.log(JSON.stringify({ auth: artifact.auth, items: Object.fromEntries(Object.entries(artifact.items).map(([k, v]) => [k, v.status])), harnessFailure: artifact.harnessFailure, cleanup: artifact.cleanup, out: OUT }));
+  console.log(JSON.stringify({ auth: artifact.auth, items: Object.fromEntries(Object.entries(artifact.items).map(([k, v]) => [k, v.status])), errors: artifact.errors, matrixInvalidRows: artifact.matrix?.invalidRows || [], harnessFailure: artifact.harnessFailure, cleanup: artifact.cleanup, out: OUT }));
   if (artifact.harnessFailure || cleanupFailed) process.exitCode = 1;
 }
