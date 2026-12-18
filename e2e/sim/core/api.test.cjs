@@ -48,3 +48,11 @@ test('API pública expõe presets e normalização de ambiente', () => {
     { name: 'prefers-reduced-motion', value: 'reduce' },
   ]);
 });
+
+test('createContext disponibiliza as ações genéricas pela API pública', () => {
+  const page = { mouse: {}, keyboard: {} };
+  const context = api.createContext({ page, step: async () => {} });
+  for (const name of ['fillFields', 'selectFields', 'readFields', 'clickAndWait']) {
+    assert.equal(typeof context.actions[name], 'function', name);
+  }
+});

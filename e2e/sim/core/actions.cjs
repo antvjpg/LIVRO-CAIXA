@@ -1,8 +1,22 @@
 'use strict';
 
-/* Ações por intenção para a simulação de uso. Reutiliza o page object do C.O.D.E. */
+/* Ações reutilizáveis por intenção. Não contém regras de negócio do app. */
 
 const app = require('../../helpers/app.cjs');
+
+function fieldMap(fields, name) {
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+    throw new TypeError(`${name}: fields deve ser um objeto seletor/valor`);
+  }
+  const entries = Object.entries(fields);
+  if (!entries.length) throw new TypeError(`${name}: informe ao menos um campo`);
+  for (const [selector] of entries) {
+    if (typeof selector !== 'string' || !selector.trim()) {
+      throw new TypeError(`${name}: seletor inválido`);
+    }
+  }
+  return entries;
+}
 
 function createActions(page) {
   if (!page) throw new TypeError('createActions: page obrigatório');
@@ -10,7 +24,6 @@ function createActions(page) {
 
   async function openTab(tab) {
     await app.openTab(page, tab);
-    // Falha de sincronização invalida o estado esperado da simulação.
     await waitForDataReady();
   }
 
@@ -53,6 +66,45 @@ function createActions(page) {
     await page.selectOption(`#${id}`, value);
   }
 
+  async function fillFields(fields) {
+    const entries = fieldMap(fields, 'fillFields');
+    for (const [selector, value] of entries) await page.fill(selector, String(value));
+    return entries.map(([selector]) => selector);
+  }
+
+  async function selectFields(fields) {
+    const entries = fieldMap(fields, 'selectFields');
+    for (const [selector, value] of entries) await page.selectOption(selector, value);
+    return entries.map(([selector]) => selector);
+  }
+
+  async function readFields(selectors) {
+    if (!Array.isArray(selectors) || !selectors.length) {
+      throw new TypeError('readFields: selectors deve ser um array não vazio');
+    }
+    const result = {};
+    for (const selector of selectors) {
+      if (typeof selector !== 'string' || !selector.trim()) {
+        throw new TypeError('readFields: seletor inválido');
+      }
+      result[selector] = await page.locator(selector).inputValue();
+    }
+    return result;
+  }
+
+  async function clickAndWait(triggerSelector, targetSelector, { state = 'visible', timeout = 10_000 } = {}) {
+    for (const [value, name] of [[triggerSelector, 'triggerSelector'], [targetSelector, 'targetSelector']]) {
+      if (typeof value !== 'string' || !value.trim()) throw new TypeError(`clickAndWait: ${name} obrigatório`);
+    }
+    if (!['attached', 'detached', 'visible', 'hidden'].includes(state)) {
+      throw new TypeError('clickAndWait: state deve ser attached, detached, visible ou hidden');
+    }
+    if (!Number.isFinite(timeout) || timeout <= 0) throw new TypeError('clickAndWait: timeout deve ser positivo');
+    await page.click(triggerSelector);
+    await page.waitForSelector(targetSelector, { state, timeout });
+    return { triggerSelector, targetSelector, state };
+  }
+
   async function waitForStable(selector, { timeout = 10_000, stableFrames = 2, maxFrames = 30 } = {}) {
     if (typeof selector !== 'string' || !selector.trim()) throw new TypeError('waitForStable: selector obrigatório');
     if (!Number.isInteger(stableFrames) || stableFrames < 1) throw new TypeError('waitForStable: stableFrames deve ser inteiro positivo');
@@ -75,6 +127,7 @@ function createActions(page) {
       return stable >= required;
     }, { sel: selector, required: stableFrames, limit: maxFrames }, { polling: 'raf', timeout });
   }
+
   async function waitVisible(selector, timeout = 10_000) {
     await page.waitForSelector(selector, { state: 'visible', timeout });
   }
@@ -93,8 +146,8 @@ function createActions(page) {
 
   return {
     openTab, openDrawer, closeDrawer, openPanel, closePanels, tapFab,
-    fillField, selectOption, waitVisible, waitHidden, activeTab, scrollTop,
-    waitForDataReady, waitForStable,
+    fillField, selectOption, fillFields, selectFields, readFields, clickAndWait,
+    waitVisible, waitHidden, activeTab, scrollTop, waitForDataReady, waitForStable,
   };
 }
 
