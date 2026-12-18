@@ -316,7 +316,7 @@ A sonda `e2e/a11y/tools/rm-audit.mjs` foi expandida para cobrir itens do invent�
 | `dashSlideDown` | `animationstart`/`animationend` de `0.2s` em `#dashCommitmentsContent` | **ACHADO** |
 | `.value-refresh` | 16 elementos; `animation-name: none`, `transition: none`, nenhum objeto `v1616-value` em execução | **CONFORME** |
 
-O confronto entre o JSON gerado e este relatório retornou `exit=0` para todos os itens medidos. Nenhum arquivo de produção foi alterado.
+O verificador textual usado naquela execução retornou `exit=0`, mas essa saída não é evidência confiável de conciliação: ele podia selecionar menções históricas ou classificações antigas. Esse resultado fica registrado apenas como saída histórica, foi invalidado pela revisão de 17/12/2026 e é substituído pelo confronto estruturado de D.15. Nenhum arquivo de produção foi alterado.
 
 ## D.13 Matriz de viewports e temas
 
