@@ -36,7 +36,7 @@ const runtime = namespace({
 });
 
 const perf = Object.freeze({
-  caller: namespace({ run: './perf/caller.cjs' }),
+  caller: namespace({ entrypoint: './perf/caller.cjs' }),
   adapters: namespace({ cdp: './perf/adapters/cdp-perf-adapter.cjs' }),
   core: namespace({
     requestContract: './perf/core/request-contract.cjs',
@@ -46,7 +46,7 @@ const perf = Object.freeze({
 
 module.exports = Object.freeze({
   version: 1,
-  caller: namespace({ run: './caller.cjs' }),
+  caller: namespace({ entrypoint: './caller.cjs' }),
   adapters,
   core,
   runtime,
