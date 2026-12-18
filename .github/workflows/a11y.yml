@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   contract:
-    name: Contrato A11Y (Node, sem browser)
+    name: Contrato A11Y
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -61,32 +61,8 @@ jobs:
       - name: Helpers e relatórios (camada compartilhada)
         run: node --test e2e/helpers/*.test.cjs e2e/reports/*.test.cjs
 
-      - name: Resumo operacional A11Y
-        if: always()
-        env:
-          CURRENT_SHA: ${{ github.sha }}
-          CURRENT_REF: ${{ github.ref }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          {
-            echo "### C.O.D.E. A11Y — execução"
-            echo ""
-            echo "- MODE: FULL"
-            echo "- REASON: auditoria_completa_sem_cache"
-            echo "- CACHE: não utilizado"
-            echo "- CACHED SHA: (não aplicável)"
-            echo "- CURRENT SHA: ${CURRENT_SHA}"
-            echo "- REF: ${CURRENT_REF}"
-            echo "- EVENTO: ${EVENT_NAME}"
-            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo ""
-            echo "Esta etapa executa os testes de contrato A11Y/PERF e helpers. Não publica artefatos."
-          } >> "$GITHUB_STEP_SUMMARY"
-
   runtime:
-    name: Runtime A11Y (axe + Chromium)
+    name: Runtime A11Y
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -130,35 +106,10 @@ jobs:
             ${{ runner.temp }}/a11y-runtime.md
             ${{ runner.temp }}/a11y-diagnostics.json
           if-no-files-found: warn
-          retention-days: 30
-
-      - name: Resumo de publicação A11Y runtime
-        if: always()
-        env:
-          CURRENT_SHA: ${{ github.sha }}
-          CURRENT_REF: ${{ github.ref }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          {
-            echo "### C.O.D.E. A11Y — evidências runtime"
-            echo ""
-            echo "- MODE: FULL"
-            echo "- REASON: auditoria_completa_sem_cache"
-            echo "- CACHE: não utilizado"
-            echo "- CACHED SHA: (não aplicável)"
-            echo "- CURRENT SHA: ${CURRENT_SHA}"
-            echo "- REF: ${CURRENT_REF}"
-            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo ""
-            echo "Publicado: JSON/Markdown do runtime axe, diagnósticos, summaries e manifests de minimização encontrados nos caminhos configurados."
-            echo "Retenção: 30 dias."
-            echo "Não configurado para publicação: arquivos brutos fora da lista explícita de caminhos do upload."
-          } >> "$GITHUB_STEP_SUMMARY"
-
+          retention-days: 7
 
   a11y-authenticated-runtime:
-    name: Runtime A11Y autenticado (B7)
+    name: B7 autenticado
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -195,34 +146,10 @@ jobs:
             e2e/.artifacts/html/**
             e2e/reports/CODE-relatorio-*.md
           if-no-files-found: warn
-          retention-days: 30
-
-      - name: Resumo de publicação A11Y autenticado
-        if: always()
-        env:
-          CURRENT_SHA: ${{ github.sha }}
-          CURRENT_REF: ${{ github.ref }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          {
-            echo "### C.O.D.E. A11Y — auditoria autenticada"
-            echo ""
-            echo "- MODE: FULL"
-            echo "- REASON: auditoria_autenticada_sem_cache"
-            echo "- CACHE: não utilizado"
-            echo "- CACHED SHA: (não aplicável)"
-            echo "- CURRENT SHA: ${CURRENT_SHA}"
-            echo "- REF: ${CURRENT_REF}"
-            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo ""
-            echo "Publicado: arquivos encontrados em e2e/.artifacts/a11y/authenticated/**, e2e/.artifacts/html/** e e2e/reports/CODE-relatorio-*.md."
-            echo "Retenção: 30 dias."
-            echo "A lista efetiva depende dos arquivos gerados e encontrados pelo upload."
-          } >> "$GITHUB_STEP_SUMMARY"
+          retention-days: 7
 
   perf-runtime:
-    name: Runtime PERF (CDP + Chromium)
+    name: PERF runtime
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -255,43 +182,16 @@ jobs:
           name: perf-runtime-${{ github.run_id }}-${{ github.run_attempt }}
           path: e2e/.artifacts/performance/*.json
           if-no-files-found: warn
-          retention-days: 30
-
-      - name: Resumo de publicação PERF
-        if: always()
-        env:
-          CURRENT_SHA: ${{ github.sha }}
-          CURRENT_REF: ${{ github.ref }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          {
-            echo "### C.O.D.E. A11Y — evidências PERF"
-            echo ""
-            echo "- MODE: FULL"
-            echo "- REASON: medicao_perf_completa_sem_cache"
-            echo "- CACHE: não utilizado"
-            echo "- CACHED SHA: (não aplicável)"
-            echo "- CURRENT SHA: ${CURRENT_SHA}"
-            echo "- REF: ${CURRENT_REF}"
-            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo ""
-            echo "Publicado: arquivos JSON encontrados em e2e/.artifacts/performance/."
-            echo "Retenção: 30 dias."
-          } >> "$GITHUB_STEP_SUMMARY"
+          retention-days: 7
 
   rm-audit:
-    name: RM Audit (${{ matrix.mode }})
+    name: RM Audit
+    needs: runtime
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [runtime, all]
 
     env:
       PREVIEW_URL: ${{ secrets.PREVIEW_URL }}
-      RM_MATRIX: ${{ matrix.mode }}
       CI: "true"
 
     steps:
@@ -321,10 +221,11 @@ jobs:
         run: echo "::add-mask::$PREVIEW_URL"
 
       - name: Sonda Reduced Motion
-        run: node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/${{ matrix.mode }}.json
+        run: |
+          RM_MATRIX=runtime node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/runtime.json
+          RM_MATRIX=all node e2e/a11y/tools/rm-audit.mjs e2e/.artifacts/reduced-motion/all.json
 
       - name: Confrontar relatório (aviso)
-        if: matrix.mode == 'runtime'
         run: |
           set +e
           node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/runtime.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
@@ -335,41 +236,66 @@ jobs:
           fi
           exit 0
 
-      - name: Resumo
+      - name: Artefato
         if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rm-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/.artifacts/reduced-motion/runtime.json
+            e2e/.artifacts/reduced-motion/all.json
+            e2e/.artifacts/reduced-motion/confront.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  global-report:
+    name: Relatório global A11Y
+    needs: [contract, runtime, a11y-authenticated-runtime, perf-runtime, rm-audit]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Baixar artefatos
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          path: a11y-global/evidencias
+
+      - name: Consolidar
         env:
-          MODE: ${{ matrix.mode }}
           EVENT_NAME: ${{ github.event_name }}
           CURRENT_SHA: ${{ github.sha }}
           CURRENT_REF: ${{ github.ref }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
-          mkdir -p e2e/.artifacts/reduced-motion
-          {
-            echo "## RM Audit — ${MODE}"
-            echo ""
-            echo "- SHA: ${CURRENT_SHA}"
-            echo "- REF: ${CURRENT_REF}"
-            echo "- EVENTO: ${EVENT_NAME}"
-            echo "- RUN: ${RUN_ID} / tentativa ${RUN_ATTEMPT}"
-            echo "- MATRIZ: ${MODE}"
-            echo "- Retenção: 30 dias"
-            echo "- Publicado: ${MODE}.json e summary-${MODE}.md."
-            echo "- Regra: ACHADO não reprova; divergência entre medição e relatório gera aviso."
-            if [ -f e2e/.artifacts/reduced-motion/confront.json ]; then
-              node -e "const d=require('./e2e/.artifacts/reduced-motion/confront.json');for(const r of d.results)console.log('- '+r.item+': medido='+r.measured+' | MD='+(r.documented||'AUSENTE')+' | '+(r.ok===null?'SKIP':r.ok?'OK':'DIVERGENTE'))" || echo '- confronto indisponível'
-            fi
-          } | tee "e2e/.artifacts/reduced-motion/summary-${MODE}.md" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p a11y-global
+          node e2e/a11y/tools/global-summary.cjs a11y-global/evidencias a11y-global/summary.md
+          cat a11y-global/summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Artefato
+      - name: Publicar global
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: rm-audit-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            e2e/.artifacts/reduced-motion/${{ matrix.mode }}.json
-            e2e/.artifacts/reduced-motion/confront.json
-            e2e/.artifacts/reduced-motion/summary-${{ matrix.mode }}.md
+          name: a11y-global-${{ github.run_id }}-${{ github.run_attempt }}
+          path: a11y-global
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Remover staging
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          pattern="^(a11y-runtime|a11y-b7-authenticated|perf-runtime|rm-audit)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}$"
+          ids=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq ".artifacts[] | select(.name | test(\"${pattern}\")) | .id")
+          for id in $ids; do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" >/dev/null && echo "staging removido: ${id}" || echo "::warning::falha ao remover staging ${id}"
+          done

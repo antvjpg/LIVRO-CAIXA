@@ -541,9 +541,20 @@ try {
         const light = combo.mode === 'light' ? String(combo.palette) : '1';
         const dark = combo.mode === 'dark' ? String(combo.palette) : '1';
         await evaluate(`(() => { localStorage.setItem('theme', ${JSON.stringify(combo.mode)}); localStorage.setItem('livro-caixa-light-theme', ${JSON.stringify(light)}); localStorage.setItem('livro-caixa-dark-theme', ${JSON.stringify(dark)}); return true; })()`);
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        await app.waitForDataReady(page, 30_000);
-        await page.waitForFunction(() => document.getElementById('authOverlay')?.classList.contains('hidden') === true, null, { timeout: 15_000 });
+        let loaded = false;
+        let loadError = null;
+        for (let attempt = 1; attempt <= 2 && !loaded; attempt += 1) {
+          try {
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await app.waitForDataReady(page, 30_000);
+            await page.waitForFunction(() => document.getElementById('authOverlay')?.classList.contains('hidden') === true, null, { timeout: 30_000 });
+            loaded = true;
+          } catch (e) {
+            loadError = e;
+            await sleep(1000);
+          }
+        }
+        if (!loaded) throw loadError;
         await sleep(500);
         await setReducedMotion('reduce');
         await sleep(150);

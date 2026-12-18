@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+'use strict';
+
+/* Gera o sumário global do A11Y a partir dos artefatos baixados no job de consolidação. */
+
+const fs = require('fs');
+const path = require('path');
+
+const [rootArg, outArg] = process.argv.slice(2);
+if (!rootArg || !outArg) {
+  console.error('Uso: node e2e/a11y/tools/global-summary.cjs <artefatos-dir> <saida.md>');
+  process.exit(2);
+}
+const root = path.resolve(rootArg);
+const out = path.resolve(outArg);
+
+function walk(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walk(full));
+    else files.push(full);
+  }
+  return files;
+}
+
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+}
+
+const files = walk(root).sort();
+const groups = new Map();
+for (const file of files) {
+  const rel = path.relative(root, file).split(path.sep);
+  const group = rel.length > 1 ? rel[0] : '(raiz)';
+  if (!groups.has(group)) groups.set(group, []);
+  groups.get(group).push({ rel: rel.slice(1).join('/') || rel[0], bytes: fs.statSync(file).size });
+}
+
+const lines = [
+  '# A11Y global',
+  '',
+  `- Gerado em: ${new Date().toISOString()}`,
+  `- SHA: ${process.env.CURRENT_SHA || 'n/a'}`,
+  `- REF: ${process.env.CURRENT_REF || 'n/a'}`,
+  `- RUN: ${process.env.RUN_ID || 'n/a'} / tentativa ${process.env.RUN_ATTEMPT || 'n/a'}`,
+  `- EVENTO: ${process.env.EVENT_NAME || 'n/a'}`,
+  `- Arquivos consolidados: ${files.length}`,
+  '',
+  '## Artefatos consolidados',
+  '',
+  '| Grupo | Arquivos | Bytes |',
+  '|---|---:|---:|',
+  ...[...groups.entries()].map(([group, list]) => `| ${group} | ${list.length} | ${list.reduce((n, f) => n + f.bytes, 0)} |`),
+  '',
+];
+
+const confront = files.find((f) => path.basename(f) === 'confront.json');
+if (confront) {
+  const data = readJson(confront);
+  lines.push('## Confronto RM Audit', '');
+  if (data && Array.isArray(data.results)) {
+    lines.push('| Item | Medido | Documentado | Resultado |', '|---|---|---|---|');
+    for (const r of data.results) lines.push(`| ${r.item} | ${r.measured} | ${r.documented || 'AUSENTE'} | ${r.ok === null ? 'SKIP' : r.ok ? 'OK' : 'DIVERGENTE'} |`);
+  } else {
+    lines.push('`confront.json` presente, mas ilegível.');
+  }
+  lines.push('');
+}
+
+for (const name of ['runtime.json', 'all.json']) {
+  const file = files.find((f) => path.basename(f) === name);
+  if (!file) continue;
+  const data = readJson(file);
+  if (!data || !data.items) continue;
+  lines.push(`## RM Audit items (${name})`, '');
+  lines.push('| Item | Status |', '|---|---|');
+  for (const [key, value] of Object.entries(data.items)) {
+    if (value && typeof value === 'object' && value.status) lines.push(`| ${key} | ${value.status} |`);
+  }
+  lines.push('');
+}
+
+lines.push('## Arquivos', '');
+for (const file of files) lines.push(`- \`${path.relative(root, file)}\``);
+lines.push('');
+
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, lines.join('\n'));
+console.log(lines.join('\n'));
