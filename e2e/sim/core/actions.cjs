@@ -1,7 +1,7 @@
 'use strict';
 
 /* Ações genéricas de UI, independentes do LIVRO-CAIXA.
- * Integrações específicas do app ficam em e2e/sim/adapters/. */
+ * Integrações específicas do app ficam em e2e/adapters/. */
 
 function fieldMap(fields, name) {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
