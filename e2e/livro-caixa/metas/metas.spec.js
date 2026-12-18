@@ -164,8 +164,11 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
   }
 
   async function openEditGoal(page, name) {
-    await card(page, name).locator('button[aria-label="Editar meta"]').click();
-    await page.waitForSelector('#panelGoalForm.open', { timeout: 15_000 });
+    await sim(page).actions.openPanel(
+      card(page, name).locator('button[aria-label="Editar meta"]'),
+      '#panelGoalForm.open',
+      15_000
+    );
   }
 
   async function cardState(page, name) {
@@ -215,8 +218,11 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
   async function pocketAporte(page, { name, amount }) {
     await app.openTab(page, 'pockets');
     const c = page.locator('#pocketGrid .invest-box', { hasText: name });
-    await c.locator('button[aria-label="Movimentações da caixinha"]').click();
-    await page.waitForSelector('#panelPocketMovement.open', { timeout: 15_000 });
+    await sim(page).actions.openPanel(
+      c.locator('button[aria-label="Movimentações da caixinha"]'),
+      '#panelPocketMovement.open',
+      15_000
+    );
     await fillMoney(page, '#pmValor', amount);
     await sim(page).actions.clickGuarded('#pmSalvar');
     await sim(page).actions.waitPanelClosed('#panelPocketMovement.open', 25_000);
