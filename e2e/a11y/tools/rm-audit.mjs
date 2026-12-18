@@ -330,12 +330,23 @@ try {
   report.items.periodBar = { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps };
 
   await resetEvents();
+  await evaluate(`(() => {
+    window.__toastSamples = [];
+    const start = performance.now();
+    const tick = () => {
+      const e = document.querySelector('#toast-container > div');
+      if (e) {
+        const c = getComputedStyle(e);
+        window.__toastSamples.push({ t: Math.round(performance.now() - start), opacity: c.opacity, transform: c.transform, transitionProperty: c.transitionProperty, transitionDuration: c.transitionDuration });
+      }
+      if (performance.now() - start < 600) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return true;
+  })()`);
   const toastTriggered = await evaluate("(() => { if (typeof window.showToast !== 'function') return false; window.showToast('Auditoria Reduced Motion', 'info', 600); return true; })()");
-  const toastSamples = [];
-  for (let t = 0; t < 350; t += 25) {
-    toastSamples.push(await evaluate(`(() => { const e=document.querySelector('#toast-container > div'); if(!e) return null; const c=getComputedStyle(e); return { opacity:c.opacity, transform:c.transform, transitionProperty:c.transitionProperty, transitionDuration:c.transitionDuration }; })()`));
-    await sleep(25);
-  }
+  await sleep(700);
+  const toastSamples = await evaluate('window.__toastSamples.slice()');
   const toastEvents = await recentEvents();
   const toastTransforms = [...new Set(toastSamples.filter(Boolean).map(s => s.transform))];
   const toastOpacities = [...new Set(toastSamples.filter(Boolean).map(s => s.opacity))];
