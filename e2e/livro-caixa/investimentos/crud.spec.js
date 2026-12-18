@@ -2,6 +2,7 @@
 
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
 const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
@@ -196,8 +197,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function clickGuarded(page, selector) {
-    await app.esperaTravaAntiDuplo(page, selector);
-    await page.click(selector);
+    return createLivroCaixaAdapter(page).actions.clickGuarded(selector);
   }
 
   async function waitDialog(page, dialogs, texto) {
@@ -229,11 +229,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function waitInvestPanelClosed(page) {
-    await page.waitForFunction(() => !document.querySelector('#panelInvest.open'), null, { timeout: 25_000 });
+    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
   }
 
   async function waitMovementPanelClosed(page) {
-    await page.waitForFunction(() => !document.querySelector('#panelInvestMovement.open'), null, { timeout: 25_000 });
+    return createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
   }
 
   async function saveAsset(page, { name, type, units = null, price = null, institution = '', value = 0 }) {

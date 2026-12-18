@@ -39,9 +39,20 @@ function createLivroCaixaAdapter(page) {
     await page.waitForFunction(() => !document.querySelector('.panel.open, .modal-overlay.open'), null, { timeout: 10_000 });
   }
 
+  async function clickGuarded(selector) {
+    if (typeof selector !== 'string' || !selector.trim()) throw new TypeError('clickGuarded: selector obrigatório');
+    await app.esperaTravaAntiDuplo(page, selector);
+    await page.click(selector);
+  }
+
+  async function waitPanelClosed(selector, timeout = 25_000) {
+    if (typeof selector !== 'string' || !selector.trim()) throw new TypeError('waitPanelClosed: selector obrigatório');
+    if (!Number.isFinite(timeout) || timeout <= 0) throw new TypeError('waitPanelClosed: timeout deve ser positivo');
+    await page.waitForFunction((sel) => !document.querySelector(sel), selector, { timeout });
+  }
+
   async function tapFab() {
-    await app.esperaTravaAntiDuplo(page, '#fabAdd');
-    await page.click('#fabAdd');
+    await clickGuarded('#fabAdd');
   }
 
   async function activeTab() {
@@ -50,7 +61,7 @@ function createLivroCaixaAdapter(page) {
 
   return Object.freeze({
     name: 'livro-caixa',
-    actions: Object.freeze({ openTab, openDrawer, closeDrawer, openPanel, closePanels, tapFab, waitForDataReady, activeTab }),
+    actions: Object.freeze({ openTab, openDrawer, closeDrawer, openPanel, closePanels, clickGuarded, waitPanelClosed, tapFab, waitForDataReady, activeTab }),
   });
 }
 
