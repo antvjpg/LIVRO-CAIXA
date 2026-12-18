@@ -8004,3 +8004,76 @@ body:not(.dark-mode) .goals-v2-intro {
  #viewPockets .pockets-overview-meta{padding:11px 13px;}
  #viewPockets #pocketGrid.pockets-grid{grid-template-columns:1fr;}
 }
+
+
+/* Caixinhas — resumo financeiro compacto e tela interna */
+#viewPockets #pocketBalanceStrip.pockets-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+#viewPockets .pockets-overview{display:block;margin:0 0 22px}
+#viewPockets .pockets-metric{min-width:0;min-height:104px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:10px;row-gap:7px}
+#viewPockets .pockets-metric-icon{grid-row:1/3;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--paper-2);color:var(--accent);font-size:15px}
+#viewPockets .pockets-metric-label{font-size:10px;font-weight:700;color:var(--ink-soft)}
+#viewPockets .pockets-metric-value{min-width:0;font-size:clamp(16px,2.4vw,22px);line-height:1.15;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#viewPockets .pockets-list-heading{align-items:center}
+#viewPockets .pockets-count{font-size:11px;color:var(--ink-soft);font-weight:650}
+#viewPockets #pocketGrid.pockets-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:9px}
+#viewPockets .pockets-item{padding:11px 12px;gap:8px;border-radius:13px}
+#viewPockets .pockets-item-heading{gap:8px;padding-right:0}
+#viewPockets .pockets-item-icon{width:30px;height:30px;flex-basis:30px;font-size:14px}
+#viewPockets .pockets-item-heading h4{font-size:12px}
+#viewPockets .pockets-item-menu .action-btn{width:30px;height:30px;min-width:30px}
+#viewPockets .pockets-item-balance{font-size:19px}
+#viewPockets .pockets-compact-goal{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--ink-soft)}
+#viewPockets .pockets-compact-track{display:block;flex:1;height:5px;min-width:30px;border-radius:99px;background:var(--line);overflow:hidden}
+#viewPockets .pockets-compact-track i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+#viewPockets .pockets-item-actions{padding-top:7px;gap:7px}
+#viewPockets .pockets-detail-link{margin-left:auto;padding:5px 2px;border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:750}
+#viewPockets .pockets-detail-link span{font-size:17px;vertical-align:-1px}
+#viewPockets .pocket-detail-view{min-width:0}
+#viewPockets .pocket-detail-top{margin-bottom:15px}
+#viewPockets .pocket-back-button{padding:7px 0;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:750}
+#viewPockets .pocket-back-button span{font-size:20px;vertical-align:-2px;margin-right:4px}
+#viewPockets .pocket-detail-heading{display:flex;align-items:center;gap:11px;margin-top:10px}
+#viewPockets .pocket-detail-heading .pockets-item-icon{width:42px;height:42px;flex-basis:42px;font-size:18px}
+#viewPockets .pocket-detail-heading h3{margin:0;color:var(--ink);font-size:19px;font-weight:800}
+#viewPockets .pocket-detail-heading p{margin:3px 0 0;color:var(--ink-soft);font-size:11px}
+#viewPockets .pocket-detail-manage{display:flex;gap:3px;margin-left:auto}
+#viewPockets .pocket-detail-balance{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+#viewPockets .pocket-detail-balance>span{display:block;color:var(--ink-soft);font-size:11px;font-weight:700}
+#viewPockets .pocket-detail-balance>strong{display:block;margin:5px 0 13px;color:var(--ink);font-size:clamp(27px,5vw,36px);line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums}
+#viewPockets .pocket-detail-goal{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+#viewPockets .pocket-detail-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#viewPockets .pocket-detail-section-head strong,#viewPockets .pocket-detail-section-head h4{margin:0;color:var(--ink);font-size:13px;font-weight:800}
+#viewPockets .pocket-detail-section-head>span{font-size:11px;color:var(--accent);font-weight:750}
+#viewPockets .pocket-detail-goal-values{display:flex;justify-content:space-between;gap:10px;color:var(--ink-soft);font-size:10px}
+#viewPockets .pocket-detail-description{margin:0 0 13px;color:var(--ink-soft);font-size:12px}
+#viewPockets .pocket-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+#viewPockets .pocket-detail-stats div{display:flex;flex-direction:column;gap:4px}
+#viewPockets .pocket-detail-stats small{font-size:10px;color:var(--ink-soft)}
+#viewPockets .pocket-detail-stats strong{font-size:14px;color:var(--ink);font-weight:800}
+#viewPockets .pocket-detail-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 22px}
+#viewPockets .pocket-operation-button{min-width:0;min-height:43px;padding:8px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:11px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:6px}
+#viewPockets .pocket-operation-button i{color:var(--accent);font-size:14px}
+#viewPockets .pocket-detail-history{min-width:0}
+#viewPockets .pocket-detail-history>.pocket-detail-section-head{margin-bottom:9px}
+#viewPockets .pocket-detail-movement-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+#viewPockets .pocket-detail-movement{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 0;border-bottom:1px solid var(--line)}
+#viewPockets .pocket-movement-mark{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:var(--accent-subtle);color:var(--accent)}
+#viewPockets .pocket-movement-mark.is-negative{background:var(--paper-2);color:var(--ink-soft)}
+#viewPockets .pocket-movement-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+#viewPockets .pocket-movement-copy strong{font-size:12px;color:var(--ink)}
+#viewPockets .pocket-movement-copy small{font-size:10px;color:var(--ink-soft);overflow-wrap:anywhere}
+#viewPockets .pocket-movement-amount{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+#viewPockets .pocket-movement-amount.is-positive{color:var(--success)}
+#viewPockets .pocket-movement-amount.is-negative{color:var(--danger)}
+#viewPockets .pocket-movement-actions{display:flex;gap:2px}
+#viewPockets .pocket-movement-actions .action-btn{width:28px;height:28px;min-width:28px}
+#viewPockets .pocket-detail-empty{padding:15px 0;color:var(--ink-soft);font-size:12px}
+@media(max-width:600px){
+  #viewPockets #pocketBalanceStrip.pockets-metrics{grid-template-columns:1fr;gap:7px}
+  #viewPockets .pockets-metric{min-height:76px;padding:10px 12px}
+  #viewPockets .pockets-metric-value{font-size:18px}
+  #viewPockets #pocketGrid.pockets-grid{grid-template-columns:1fr}
+  #viewPockets .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #viewPockets .pocket-detail-heading h3{font-size:17px}
+}
+body[data-tab="pockets"] #universalPeriodBar{display:none!important;}

@@ -2037,22 +2037,42 @@ function renderCategoryManageList() {
   function renderPocketBalances() {
     const strip = document.getElementById('pocketBalanceStrip');
     if (!strip) return;
-    const total = totalPocketBalance();
-    strip.innerHTML = `<div class="balance-card total pockets-total-card">
-      <div class="balance-card-head"><span class="label">Total guardado</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
-      <span class="amount">${fmt(total)}</span>
-      <span class="pockets-total-caption">Saldo atual em todas as caixinhas</span>
-    </div>`;
+    const moves = yieldsLog.filter(y => y && y.targetType === 'pocket');
+    const received = moves.filter(y => y.kind === 'aporte').reduce((s,y) => s + Math.abs(Number(y.amount)||0), 0);
+    const earnings = moves.filter(y => (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || ''))).reduce((s,y) => s + (Number(y.amount)||0), 0);
+    strip.innerHTML = [
+      {label:'Total recebido',value:received,icon:'fi-rr-arrow-down-left'},
+      {label:'Rendimentos totais',value:earnings,icon:'fi-rr-chart-line-up'},
+      {label:'Saldo total guardado',value:totalPocketBalance(),icon:'fi-rr-piggy-bank'}
+    ].map(item => `<article class="pockets-metric">
+      <span class="pockets-metric-icon" aria-hidden="true"><i class="fi ${item.icon}"></i></span>
+      <span class="pockets-metric-label">${item.label}</span>
+      <strong class="pockets-metric-value">${fmt(item.value)}</strong>
+    </article>`).join('');
     const count = document.getElementById('pocketCount');
-    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'objetivo' : 'objetivos'}`;
+    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
   }
+
+  let activePocketDetailId = null;
 
   function renderPockets() {
     const container = document.getElementById('pocketGrid');
     if (!container) return;
+    const listView = document.getElementById('pocketListView');
+    const detailView = document.getElementById('pocketDetailView');
     const count = document.getElementById('pocketCount');
-    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'objetivo' : 'objetivos'}`;
-    if (pockets.length === 0) {
+    if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
+    const selected = activePocketDetailId && pockets.find(p => p.id === activePocketDetailId);
+    if (selected) {
+      if (listView) listView.hidden = true;
+      if (detailView) detailView.hidden = false;
+      renderPocketDetail(selected);
+      return;
+    }
+    activePocketDetailId = null;
+    if (listView) listView.hidden = false;
+    if (detailView) detailView.hidden = true;
+    if (!pockets.length) {
       container.innerHTML = `<div class="empty pockets-empty" style="grid-column:1/-1;">
         <span class="pockets-empty-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span>
         <strong>Nenhuma caixinha cadastrada</strong>
@@ -2060,43 +2080,79 @@ function renderCategoryManageList() {
       </div>`;
       return;
     }
-    container.innerHTML = pockets.map((p, index) => {
+    container.innerHTML = pockets.map((p,index) => {
       const current = pocketCurrentBalance(p);
-      const sourceBank = banks.find(b => b.id === p.sourceBankId);
-      const goalAmount = Number(p.goalAmount) || 0;
-      const goalPercent = goalAmount > 0 ? Math.min(100, Math.max(0, current / goalAmount * 100)) : null;
-      const goalHTML = goalAmount > 0 ? `<div class="pocket-goal pockets-goal">
-        <div class="pocket-goal-head pockets-goal-head"><span>${escapeHTML(p.goal || 'Meta da caixinha')}</span><strong>${goalPercent.toFixed(0).replace('.', ',')}%</strong></div>
-        <div class="pocket-goal-track pockets-goal-track"><span style="width:${goalPercent.toFixed(2)}%"></span></div>
-        <div class="pocket-goal-values pockets-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0, goalAmount-current))}</span></div>
-      </div>` : (p.goal ? `<div class="units">${escapeHTML(p.goal)}</div>` : '');
-      return `<article class="invest-box pocket-box pockets-item" data-item-id="${p.id}">
-        <button type="button" class="drag-handle" aria-label="Segurar para mover caixinha" title="Segure para mover"><i class="fi fi-rr-layers" aria-hidden="true"></i></button>
+      const goalAmount = Number(p.goalAmount)||0;
+      const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
+      const goal = goalAmount > 0 ? `<div class="pockets-compact-goal"><span class="pockets-compact-track"><i style="width:${percent.toFixed(2)}%"></i></span><span>${percent.toFixed(0).replace('.',',')}% da meta</span></div>` : '';
+      return `<article class="pockets-item" data-item-id="${escapeHTML(String(p.id))}">
         <div class="pockets-item-heading">
           <span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span>
-          <h4><span>${escapeHTML(p.name)}</span></h4>
+          <h4>${escapeHTML(p.name)}</h4>
           <span class="pockets-item-menu">
             <button type="button" class="action-btn icon-button edit" onclick="editPocket('${p.id}')" aria-label="Editar caixinha" title="Editar"></button>
             <button type="button" class="action-btn icon-button delete" onclick="deletePocket('${p.id}')" aria-label="Excluir caixinha" title="Excluir"></button>
           </span>
         </div>
-        <div class="val pockets-item-balance">${fmt(current)}</div>
-        ${rentabilityHTML('pocket', p.id, current)}
-        ${goalHTML}
-        <div class="units pockets-bank-label">${sourceBank ? `Banco de origem: ${escapeHTML(sourceBank.name)}` : 'Banco de origem: A definir'}</div>
-        ${yieldHistoryHTML('pocket', p.id)}
-        <div class="item-action-row pockets-item-actions">
+        <strong class="pockets-item-balance">${fmt(current)}</strong>${goal}
+        <div class="pockets-item-actions">
           <div class="reorder-actions">
-            <button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover caixinha para cima" title="Mover para cima">↑</button>
-            <button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover caixinha para baixo" title="Mover para baixo">↓</button>
+            <button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover para cima">↑</button>
+            <button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover para baixo">↓</button>
           </div>
-          <button type="button" class="action-btn icon-button move" onclick="openPocketMovementModal('aporte','${p.id}')" aria-label="Movimentações da caixinha" title="Movimentações"></button>
-          <button type="button" class="action-btn reconcile-btn" onclick="openPocketReconcileModal('${p.id}')" aria-label="Conciliar saldo da caixinha" title="Conciliar saldo"><i class="fi fi-rr-money-bill-wave" aria-hidden="true"></i></button>
+          <button type="button" class="pockets-detail-link" onclick="openPocketDetail('${p.id}')">Ver caixinha <span aria-hidden="true">›</span></button>
         </div>
       </article>`;
     }).join('');
-    setupDisplayCardDrag(container, 'pockets');
+    setupDisplayCardDrag(container,'pockets');
   }
+
+  function renderPocketDetail(pocket) {
+    const host = document.getElementById('pocketDetailView');
+    if (!host || !pocket) return;
+    const current = pocketCurrentBalance(pocket);
+    const goalAmount = Number(pocket.goalAmount)||0;
+    const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
+    const bank = banks.find(b => b.id === pocket.sourceBankId);
+    const moves = yieldsLog.filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id).slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || String(b.id||'').localeCompare(String(a.id||'')));
+    const received = moves.filter(y => y.kind === 'aporte').reduce((s,y) => s+Math.abs(Number(y.amount)||0),0);
+    const earnings = moves.filter(y => (y.kind||'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc||''))).reduce((s,y) => s+(Number(y.amount)||0),0);
+    const goal = goalAmount > 0 ? `<section class="pocket-detail-goal"><div class="pocket-detail-section-head"><strong>${escapeHTML(pocket.goal||'Objetivo')}</strong><span>${percent.toFixed(0).replace('.',',')}%</span></div><div class="pockets-compact-track"><i style="width:${percent.toFixed(2)}%"></i></div><div class="pocket-detail-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0,goalAmount-current))}</span></div></section>` : (pocket.goal ? `<p class="pocket-detail-description">${escapeHTML(pocket.goal)}</p>` : '');
+    const history = moves.length ? moves.map(y => {
+      const kind=y.kind||'rendimento', negative=kind==='resgate';
+      const label=kind==='aporte'?'Aporte':negative?'Resgate':'Rendimento';
+      const date=String(y.date||'').split('-').reverse().join('/');
+      return `<article class="pocket-detail-movement">
+        <span class="pocket-movement-mark ${negative?'is-negative':''}" aria-hidden="true"><i class="fi ${negative?'fi-rr-arrow-up-right':'fi-rr-arrow-down-left'}"></i></span>
+        <span class="pocket-movement-copy"><strong>${label}</strong><small>${escapeHTML(y.desc||'Sem descrição')} · ${escapeHTML(date||'Sem data')}</small></span>
+        <strong class="pocket-movement-amount ${negative?'is-negative':'is-positive'}">${negative?'−':'+'}${fmt(Math.abs(Number(y.amount)||0))}</strong>
+        <span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield('${y.id}')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield('${y.id}')" aria-label="Excluir movimentação" title="Excluir"></button></span>
+      </article>`;
+    }).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada nesta caixinha.</p>';
+    host.innerHTML = `<div class="pocket-detail-top">
+      <button type="button" class="pocket-back-button" onclick="closePocketDetail()"><span aria-hidden="true">‹</span> Todas as caixinhas</button>
+      <div class="pocket-detail-heading"><span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span><div><h3>${escapeHTML(pocket.name)}</h3><p>${bank?'Banco de origem: '+escapeHTML(bank.name):'Banco de origem não definido'}</p></div>
+      <div class="pocket-detail-manage"><button type="button" class="action-btn icon-button edit" onclick="editPocket('${pocket.id}')" aria-label="Editar caixinha" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deletePocket('${pocket.id}')" aria-label="Excluir caixinha" title="Excluir"></button></div></div>
+    </div>
+    <section class="pocket-detail-balance"><span>Saldo atual</span><strong>${fmt(current)}</strong>${goal}
+      <div class="pocket-detail-stats"><div><small>Total recebido</small><strong>${fmt(received)}</strong></div><div><small>Rendimentos</small><strong>${fmt(earnings)}</strong></div></div>
+    </section>
+    <section class="pocket-detail-actions" aria-label="Ações da caixinha">
+      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('aporte','${pocket.id}')"><i class="fi fi-rr-arrow-down-left" aria-hidden="true"></i> Depositar</button>
+      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('resgate','${pocket.id}')"><i class="fi fi-rr-arrow-up-right" aria-hidden="true"></i> Retirar</button>
+      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('rendimento','${pocket.id}')"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i> Rendimento</button>
+      <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
+    </section>
+    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list">${history}</div></section>`;
+  }
+
+  window.openPocketDetail = function(id) {
+    if (!pockets.some(p => p.id === id)) return;
+    activePocketDetailId=id;
+    renderPockets();
+    document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+  window.closePocketDetail = function() { activePocketDetailId=null; renderPockets(); };
 
   function getSelectedFilterValues(id) {
     const select = document.getElementById(id);
