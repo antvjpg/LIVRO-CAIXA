@@ -169,7 +169,6 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await startPage(page, creds);
 
     await app.openTab(page, 'invest');
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="portfolio"]').click();
     await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible({ timeout: 20_000 });
 
     const cards = page.locator('#investGrid .institution-card');
@@ -236,36 +235,47 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       }
     }
   });
-  test('workspace: navegação, busca e filtros por tarefa', async ({ page }) => {
+  test('workspace: pesquisa, filtros e detalhe interno do ativo', async ({ page }) => {
     const creds = skipSemCredencial();
     await startPage(page, creds);
     await app.openTab(page, 'invest');
 
-    const total = page.locator('#investBalanceStrip .balance-card.total');
-    await expect(total, 'patrimônio permanece acessível').toBeVisible();
-    await expect(page.locator('[data-invest-panel="overview"]')).toBeVisible();
-
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="portfolio"]').click();
-    await expect(page.locator('[data-invest-panel="portfolio"]')).toBeVisible();
+    await expect(page.locator('#investMainView')).toBeVisible();
+    await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible();
+    await expect(page.locator('#investWorkspaceMetrics')).toBeVisible();
     await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
     await expect(page.locator('#investWorkspaceType')).toBeVisible();
     await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
 
-    await page.fill('#investWorkspaceSearch', '__sem_resultado_e2e__');
-    await expect(page.locator('#investGrid .invest-workspace-empty')).toContainText('Nenhum investimento corresponde');
-    await page.fill('#investWorkspaceSearch', '');
+    const suffix = Date.now().toString(36);
+    const name = `CODE_TEST_INVWORKSPACE_${suffix}`;
+    const institution = `Instituição Workspace ${suffix}`;
+    try {
+      await openNewAsset(page);
+      await saveAsset(page, { name, type: 'Renda Fixa', institution, value: VALOR_ATIVO });
 
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="activity"]').click();
-    await expect(page.locator('[data-invest-panel="activity"]')).toBeVisible();
-    await expect(page.locator('#investActivityList')).toBeVisible();
+      await page.fill('#investWorkspaceSearch', '__sem_resultado_e2e__');
+      await expect(page.locator('#investGrid .invest-workspace-empty')).toContainText('Nenhum investimento corresponde');
+      await page.fill('#investWorkspaceSearch', name);
+      await expect(assetCard(page, name)).toBeVisible();
 
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="maturities"]').click();
-    await expect(page.locator('[data-invest-panel="maturities"]')).toBeVisible();
-    await expect(page.locator('#investMaturitiesList')).toBeVisible();
-    await expect(total, 'patrimônio permanece acessível nas demais seções').toBeVisible();
+      await page.selectOption('#investWorkspaceType', 'Renda Fixa');
+      await expect(assetCard(page, name)).toBeVisible();
+      await page.selectOption('#investWorkspaceSort', 'name');
+      await expect(assetCard(page, name)).toBeVisible();
 
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="overview"]').click();
-    await expect(page.locator('[data-invest-panel="overview"]')).toBeVisible();
+      await assetCard(page, name).click();
+      await expect(page.locator('#investMainView')).toBeHidden();
+      await expect(page.locator('#investDetailView')).toBeVisible();
+      await expect(page.locator('#investDetailView .pocket-detail-heading h3')).toContainText(name);
+      await expect(page.locator('#investDetailView .pocket-operation-button')).toHaveCount(4);
+
+      await page.locator('#investDetailView .pocket-back-button').click();
+      await expect(page.locator('#investMainView')).toBeVisible();
+      await expect(assetCard(page, name)).toBeVisible();
+    } finally {
+      await removerAtivo(page, name);
+    }
   });
 
 });
