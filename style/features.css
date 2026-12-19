@@ -8419,3 +8419,57 @@ body.menu-account-open .fab-add{display:none!important;}
 .invest-update-status{min-height:0;color:var(--ink-soft);font-size:11px;}
 @media(max-width:760px){.invest-workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.invest-workspace-overview-links{grid-template-columns:1fr;}.invest-workspace-header{align-items:stretch;}.invest-workspace-actions{justify-content:flex-start;}}
 @media(max-width:520px){.invest-workspace-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;}.invest-workspace-actions button{width:100%;padding-inline:8px;font-size:11px;}.invest-workspace-nav{margin-inline:-2px;}.invest-workspace-nav button{padding-inline:10px;}.invest-maturity-row{flex-wrap:wrap;gap:7px;}.invest-maturity-date{flex-basis:58px;}.invest-maturity-copy{flex-basis:calc(100% - 80px);}.invest-maturity-status{margin-left:65px;}.invest-maturity-value{margin-left:auto;}.invest-activity-row{gap:8px;padding:10px;}.invest-activity-value strong{font-size:11px;}}
+
+/* Investimentos — carteira compacta no padrão de Caixinhas e detalhe por ativo. */
+#viewInvest.invest-workspace{display:block;min-width:0;}
+#viewInvest .invest-workspace-header{align-items:center;margin:2px 0 14px;}
+#viewInvest .invest-workspace-heading h2{font-size:20px;}
+#viewInvest .invest-overview-compact{margin:0 0 14px;}
+#viewInvest #investBalanceStrip{display:block;margin:0;}
+#viewInvest #investBalanceStrip .balance-card.total{padding:15px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none;}
+#viewInvest #investBalanceStrip .balance-card.total .amount{font-size:clamp(23px,5vw,30px);font-weight:800;}
+#viewInvest #investWorkspaceMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0;}
+#viewInvest .invest-workspace-metric{padding:10px 12px;border-radius:12px;box-shadow:none;}
+#viewInvest .invest-portfolio-tools{gap:7px;margin:0 0 14px;}
+#viewInvest .invest-search{min-height:42px;border-radius:12px;}
+#viewInvest .invest-type-filter select,#viewInvest .invest-sort-filter select{min-height:42px;border-radius:12px;}
+#viewInvest .invest-list-heading{margin:4px 0 10px;}
+#viewInvest .invest-list-heading h3{font-size:16px;}
+#viewInvest #investGrid{display:flex;flex-direction:column;gap:9px;}
+#viewInvest .institution-card{padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none;}
+#viewInvest .institution-card-header{gap:8px;padding:0 0 9px;border-bottom:1px solid var(--line);}
+#viewInvest .institution-card-heading h3{font-size:13px;}
+#viewInvest .institution-summary{padding:9px 0 5px;}
+#viewInvest .institution-summary>strong{font-size:17px;}
+#viewInvest .institution-assets{display:flex;flex-direction:column;gap:7px;}
+#viewInvest .asset-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+#viewInvest .asset-card:hover{border-color:var(--accent);}
+#viewInvest .asset-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#viewInvest .asset-card-head{grid-column:1;min-width:0;}
+#viewInvest .asset-card-name{font-size:13px;line-height:1.35;}
+#viewInvest .asset-card-tag{font-size:9px;}
+#viewInvest .asset-card-value{grid-column:2;grid-row:1;align-self:center;font-size:14px;font-weight:800;text-align:right;white-space:nowrap;}
+#viewInvest .asset-card-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--ink-soft);}
+#viewInvest .asset-card .rentability-wrap,#viewInvest .asset-card .yield-history{grid-column:1/-1;}
+#viewInvest .asset-card-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:5px;margin-top:3px;padding-top:7px;border-top:1px solid var(--line);cursor:default;}
+#viewInvest .asset-card-actions button{position:relative;z-index:1;}
+#viewInvest .institution-more{padding-top:8px;}
+#viewInvest .invest-detail-view{min-width:0;padding-bottom:22px;}
+#viewInvest .invest-detail-view[hidden],#viewInvest #investMainView[hidden]{display:none!important;}
+#viewInvest .invest-detail-balance{margin-top:10px;}
+#viewInvest .invest-detail-information{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);}
+#viewInvest .invest-detail-information .pocket-detail-section-head{margin-bottom:10px;}
+#viewInvest .invest-detail-information-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+#viewInvest .invest-detail-information-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#viewInvest .invest-detail-information-grid small{font-size:10px;color:var(--ink-soft);}
+#viewInvest .invest-detail-information-grid strong{font-size:12px;overflow-wrap:anywhere;}
+#viewInvest .invest-detail-view .pocket-detail-history{margin-top:14px;}
+#viewInvest .invest-detail-view .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(max-width:520px){
+  #viewInvest .invest-workspace-actions{display:flex;width:auto;}
+  #viewInvest .invest-workspace-actions button{width:auto;min-height:38px;}
+  #viewInvest .invest-workspace-actions .quote-refresh-btn span{display:none;}
+  #viewInvest .invest-portfolio-tools .invest-type-filter select,#viewInvest .invest-portfolio-tools .invest-sort-filter select{max-width:100%;font-size:11px;}
+  #viewInvest .invest-result-count{margin-left:auto;}
+  #viewInvest .asset-card{padding:10px;}
+}
