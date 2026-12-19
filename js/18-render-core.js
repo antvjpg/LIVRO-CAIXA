@@ -2111,7 +2111,7 @@ function renderCategoryManageList() {
         </div>
         <strong class="pockets-item-balance">${fmt(current)}</strong>${goal}
         <div class="pockets-item-actions">
-          <button type="button" class="pockets-drag-hint drag-handle" aria-label="Reordenar caixinha" title="Segure e arraste para cima ou para baixo"><i class="fi fi-rr-grip-dots-vertical" aria-hidden="true"></i><span>Segure para mover</span></button>
+          <span class="pockets-drag-hint"><i class="fi fi-rr-grip-dots-vertical" aria-hidden="true"></i> Segure para mover</span>
           <button type="button" class="pockets-detail-link" onclick="openPocketDetail('${p.id}')">Ver caixinha <span aria-hidden="true">›</span></button>
         </div>
       </article>`;

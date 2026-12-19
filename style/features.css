@@ -8256,31 +8256,6 @@ body.pocket-detail-open #viewPockets .pocket-detail-history{
   transition:width .22s ease;
 }
 
-/* Reordenação por alça dedicada: a página continua rolando fora dela. */
-#viewPockets .pockets-item{touch-action:pan-y;cursor:default}
-#viewPockets .pockets-drag-hint{
-  display:inline-flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:5px;
-  min-height:30px;
-  margin-right:auto;
-  padding:4px 7px;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:var(--surface);
-  color:var(--ink-soft);
-  font:inherit;
-  font-size:10px;
-  line-height:1;
-  cursor:grab;
-  touch-action:none;
-  -webkit-user-select:none;
-  user-select:none;
-}
-#viewPockets .pockets-drag-hint:active{cursor:grabbing}
-#viewPockets .pockets-drag-hint i{font-size:12px;color:var(--accent)}
-
 /* Foco de teclado preservado sem contorno verde ao tocar nos elementos. */
 #viewPockets .pockets-item:focus-visible,
 #viewPockets .pocket-back-button:focus-visible{

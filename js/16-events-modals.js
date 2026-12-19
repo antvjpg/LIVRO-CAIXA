@@ -423,7 +423,7 @@
       const directHandle = event.target.closest('.drag-handle');
       const cardTarget = event.target.closest('.invest-box, .asset-card, .pockets-item');
       const interactive = event.target.closest('button, a, input, select, textarea, .item-action-row, .pockets-detail-link');
-      const handle = directHandle;
+      const handle = directHandle || (collectionName === 'pockets' && cardTarget && !interactive ? cardTarget : null);
 
       if (!handle || !container.contains(handle)) return;
       if (event.button !== 0) return;
