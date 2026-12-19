@@ -8358,3 +8358,64 @@ body.menu-account-open .fab-add{display:none!important;}
     margin-top:12px;
   }
 }
+
+
+/* Investimentos — arquitetura de informação e navegação por tarefa. */
+#viewInvest.invest-workspace{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.invest-workspace-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.invest-workspace-heading h2{margin:0;font-size:20px;line-height:1.25;}
+.invest-workspace-heading .hint{margin:4px 0 0;}
+.invest-workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.invest-workspace-actions button{min-height:38px;}
+.invest-workspace-actions .primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;}
+.invest-workspace-nav{display:flex;align-items:center;gap:5px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none;}
+.invest-workspace-nav::-webkit-scrollbar{display:none;}
+.invest-workspace-nav button{position:relative;flex:0 0 auto;min-height:42px;padding:0 13px;border:0;border-radius:0;background:transparent;color:var(--ink-soft);font:inherit;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer;}
+.invest-workspace-nav button.is-active{color:var(--accent);}
+.invest-workspace-nav button.is-active::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent);}
+.invest-workspace-nav button span{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:4px;padding:0 5px;border-radius:20px;background:var(--surface-raised);font-size:10px;}
+.invest-workspace-panel{min-width:0;}
+.invest-workspace-panel[hidden]{display:none!important;}
+.invest-workspace-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;}
+.invest-workspace-metric{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+.invest-workspace-metric span{color:var(--ink-soft);font-size:10px;line-height:1.3;}
+.invest-workspace-metric strong{font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.invest-workspace-metric strong.positive{color:var(--success);}
+.invest-workspace-metric strong.negative{color:var(--danger);}
+.invest-workspace-overview-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;}
+.invest-workspace-overview-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;}
+.invest-workspace-overview-links button span{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.invest-workspace-overview-links strong{font-size:12px;}
+.invest-workspace-overview-links small{color:var(--ink-soft);font-size:10px;line-height:1.35;}
+.invest-workspace-overview-links button>i{color:var(--ink-soft);flex:0 0 auto;}
+.invest-portfolio-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
+.invest-search{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0;min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);}
+.invest-search i{color:var(--ink-soft);}
+.invest-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--ink);font:inherit;font-size:12px;box-shadow:none!important;}
+.invest-type-filter select{min-height:40px;max-width:190px;padding:0 30px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;}
+.invest-result-count{margin-left:auto;color:var(--ink-soft);font-size:11px;white-space:nowrap;}
+.invest-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;}
+.invest-list-heading h3{margin:0;font-size:16px;}
+.invest-list-heading .hint{margin:3px 0 0;}
+.invest-activity-list,.invest-maturities-list{display:flex;flex-direction:column;gap:7px;}
+.invest-activity-row,.invest-maturity-row{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+.invest-activity-symbol{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:var(--surface-raised);color:var(--ink-soft);}
+.invest-activity-symbol.positive{color:var(--success);}
+.invest-activity-symbol.negative{color:var(--danger);}
+.invest-activity-copy,.invest-maturity-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;}
+.invest-activity-copy strong,.invest-maturity-copy strong{font-size:12px;}
+.invest-activity-copy small,.invest-maturity-copy small{color:var(--ink-soft);font-size:10px;line-height:1.35;overflow-wrap:anywhere;}
+.invest-activity-value{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto;}
+.invest-activity-value strong{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.invest-activity-value strong.positive{color:var(--success);}
+.invest-activity-value strong.negative{color:var(--danger);}
+.invest-activity-value small{color:var(--ink-soft);font-size:10px;}
+.invest-maturity-date{flex:0 0 66px;color:var(--ink-soft);font-size:11px;font-variant-numeric:tabular-nums;}
+.invest-maturity-status{flex:0 0 auto;padding:4px 7px;border-radius:20px;background:var(--surface-raised);color:var(--ink-soft);font-size:9px;font-weight:700;white-space:nowrap;}
+.invest-maturity-status.soon{background:var(--warning-subtle);color:var(--warning);}
+.invest-maturity-status.overdue{background:var(--danger-subtle);color:var(--danger);}
+.invest-maturity-value{flex:0 0 auto;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.invest-workspace-empty{grid-column:1/-1;padding:24px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--ink-soft);font-size:12px;text-align:center;}
+.invest-update-status{min-height:0;color:var(--ink-soft);font-size:11px;}
+@media(max-width:760px){.invest-workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.invest-workspace-overview-links{grid-template-columns:1fr;}.invest-workspace-header{align-items:stretch;}.invest-workspace-actions{justify-content:flex-start;}}
+@media(max-width:520px){.invest-workspace-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;}.invest-workspace-actions button{width:100%;padding-inline:8px;font-size:11px;}.invest-workspace-nav{margin-inline:-2px;}.invest-workspace-nav button{padding-inline:10px;}.invest-maturity-row{flex-wrap:wrap;gap:7px;}.invest-maturity-date{flex-basis:58px;}.invest-maturity-copy{flex-basis:calc(100% - 80px);}.invest-maturity-status{margin-left:65px;}.invest-maturity-value{margin-left:auto;}.invest-activity-row{gap:8px;padding:10px;}.invest-activity-value strong{font-size:11px;}}

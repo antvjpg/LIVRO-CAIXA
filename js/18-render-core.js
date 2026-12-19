@@ -1986,6 +1986,125 @@ function renderCategoryManageList() {
 
 
 
+  let investmentWorkspaceSection = 'overview';
+  let investmentWorkspaceQuery = '';
+  let investmentWorkspaceType = 'all';
+
+  function investmentWorkspaceDate(value) {
+    const raw = String(value || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return 'Data não informada';
+    return raw.split('-').reverse().join('/');
+  }
+
+  function renderInvestmentWorkspaceContent() {
+    const total = totalInvestBalance();
+    const yieldTotal = investmentsGroupYieldTotal(investments);
+    const applied = Math.max(0, total - yieldTotal);
+    const upcoming = investments
+      .filter(inv => /^\d{4}-\d{2}-\d{2}$/.test(String(inv.dueDate || '')))
+      .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nextDue = upcoming.find(inv => new Date(String(inv.dueDate) + 'T00:00:00') >= today);
+    const metrics = document.getElementById('investWorkspaceMetrics');
+    if (metrics) {
+      metrics.innerHTML = [
+        '<article class="invest-workspace-metric"><span>Valor aplicado estimado</span><strong>' + fmt(applied) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Rendimento acumulado</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Próximo vencimento</span><strong>' + (nextDue ? investmentWorkspaceDate(nextDue.dueDate) : '—') + '</strong></article>'
+      ].join('');
+    }
+
+    const count = document.getElementById('investPortfolioCount');
+    if (count) count.textContent = String(investments.length);
+    const resultCount = document.getElementById('investPortfolioResultCount');
+    if (resultCount) resultCount.textContent = investments.length + (investments.length === 1 ? ' ativo' : ' ativos');
+
+    const navButtons = document.querySelectorAll('#viewInvest [data-invest-view]');
+    navButtons.forEach(button => {
+      const active = button.getAttribute('data-invest-view') === investmentWorkspaceSection;
+      if (button.closest('.invest-workspace-nav')) {
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
+    });
+    document.querySelectorAll('#viewInvest [data-invest-panel]').forEach(panel => {
+      panel.hidden = panel.getAttribute('data-invest-panel') !== investmentWorkspaceSection;
+    });
+
+    const search = document.getElementById('investWorkspaceSearch');
+    if (search && search.value !== investmentWorkspaceQuery) search.value = investmentWorkspaceQuery;
+    const typeSelect = document.getElementById('investWorkspaceType');
+    if (typeSelect) {
+      const selected = investmentWorkspaceType;
+      const types = Array.from(new Set(investments.map(inv => String(inv.type || 'Outros')).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      typeSelect.innerHTML = '<option value="all">Todos os tipos</option>' + types.map(type => '<option value="' + escapeHTML(type) + '">' + escapeHTML(type) + '</option>').join('');
+      typeSelect.value = types.includes(selected) ? selected : 'all';
+      investmentWorkspaceType = typeSelect.value;
+    }
+
+    const activityHost = document.getElementById('investActivityList');
+    if (activityHost) {
+      const assetNames = new Map(investments.map(inv => [inv.id, inv.alias || inv.name || 'Investimento']));
+      const moves = yieldsLog.filter(move => move && move.targetType === 'invest')
+        .slice()
+        .sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')));
+      activityHost.innerHTML = moves.length ? moves.map(move => {
+        const kind = String(move.kind || 'rendimento');
+        const labels = { aporte: 'Aporte', resgate: 'Resgate', rendimento: 'Rendimento' };
+        const positive = kind !== 'resgate';
+        const amount = Math.abs(Number(move.amount) || 0);
+        const name = assetNames.get(move.targetId) || 'Ativo não localizado';
+        const date = investmentWorkspaceDate(move.date || move.createdAt);
+        return '<article class="invest-activity-row"><span class="invest-activity-symbol ' + (positive ? 'positive' : 'negative') + '"><i class="fi ' + (kind === 'aporte' ? 'fi-rr-arrow-down-left' : kind === 'resgate' ? 'fi-rr-arrow-up-right' : 'fi-rr-chart-line-up') + '" aria-hidden="true"></i></span><span class="invest-activity-copy"><strong>' + (labels[kind] || 'Movimentação') + '</strong><small>' + escapeHTML(name) + (move.desc ? ' · ' + escapeHTML(move.desc) : '') + '</small></span><span class="invest-activity-value"><strong class="' + (positive ? 'positive' : 'negative') + '">' + (positive ? '+' : '−') + fmt(amount) + '</strong><small>' + date + '</small></span></article>';
+      }).join('') : '<div class="invest-workspace-empty">Nenhuma atividade registrada para os investimentos.</div>';
+    }
+
+    const maturityHost = document.getElementById('investMaturitiesList');
+    if (maturityHost) {
+      maturityHost.innerHTML = upcoming.length ? upcoming.map(inv => {
+        const due = new Date(String(inv.dueDate) + 'T00:00:00');
+        const days = Math.ceil((due.getTime() - today.getTime()) / 86400000);
+        const status = days < 0 ? 'Vencido' : days === 0 ? 'Vence hoje' : days <= 30 ? 'Próximos 30 dias' : 'Agendado';
+        const statusClass = days < 0 ? 'overdue' : days <= 30 ? 'soon' : '';
+        return '<article class="invest-maturity-row"><span class="invest-maturity-date">' + investmentWorkspaceDate(inv.dueDate) + '</span><span class="invest-maturity-copy"><strong>' + escapeHTML(inv.alias || inv.name || 'Investimento') + '</strong><small>' + escapeHTML(inv.institution || inv.type || 'Instituição não informada') + '</small></span><span class="invest-maturity-status ' + statusClass + '">' + status + '</span><strong class="invest-maturity-value">' + fmt(investmentDisplayValueFor(inv)) + '</strong></article>';
+      }).join('') : '<div class="invest-workspace-empty">Nenhum vencimento cadastrado. Quando um ativo tiver data de vencimento, ele aparecerá aqui.</div>';
+    }
+
+    const view = document.getElementById('viewInvest');
+    if (view && !view.dataset.workspaceBound) {
+      view.addEventListener('click', event => {
+        const target = event.target.closest('[data-invest-view]');
+        if (!target) return;
+        investmentWorkspaceSection = target.getAttribute('data-invest-view') || 'overview';
+        renderInvestments();
+      });
+      search?.addEventListener('input', () => {
+        investmentWorkspaceQuery = search.value.trim();
+        renderInvestments();
+      });
+      typeSelect?.addEventListener('change', () => {
+        investmentWorkspaceType = typeSelect.value;
+        renderInvestments();
+      });
+      document.getElementById('btnInvestNew')?.addEventListener('click', () => document.getElementById('fabAdd')?.click());
+      view.dataset.workspaceBound = '1';
+    }
+  }
+
+  function filteredInvestmentWorkspaceItems() {
+    const query = investmentWorkspaceQuery.toLocaleLowerCase('pt-BR');
+    return investments.filter(inv => {
+      const type = String(inv.type || 'Outros');
+      if (investmentWorkspaceType !== 'all' && type !== investmentWorkspaceType) return false;
+      if (!query) return true;
+      return [inv.name, inv.alias, inv.institution, inv.type, inv.rate]
+        .some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(query));
+    });
+  }
+
   function renderInvestments() {
     if (investTotalChartInstance) {
       try { investTotalChartInstance.destroy(); } catch (_) {}
@@ -1996,13 +2115,17 @@ function renderCategoryManageList() {
     const summary = document.getElementById('investBalanceStrip');
     const total = totalInvestBalance();
     summary.innerHTML = `<div class="balance-card total"><div class="balance-card-head"><span class="label">Total investido</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${investTotalExpanded}" aria-controls="investTotalBox" aria-label="${investTotalExpanded ? 'Recolher total investido' : 'Expandir total investido'}">${financialIcon('growth')}</span></div><span class="amount">${fmt(total)}</span><div class="invest-total-box${investTotalExpanded ? '' : ' is-collapsed'}" id="investTotalBox" aria-hidden="${!investTotalExpanded}"></div></div>`;
+    const filteredInvestments = filteredInvestmentWorkspaceItems();
     if (investments.length === 0) {
-      container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Clique em "+ Novo Ativo / Cripto" para registrar.</div>`;
-      return;
+      container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Use “Novo ativo” para começar sua carteira.</div>`;
+    } else if (!filteredInvestments.length) {
+      container.innerHTML = '<div class="invest-workspace-empty">Nenhum investimento corresponde à busca ou ao filtro selecionado.</div>';
+    } else {
+      const groups = groupInvestmentsByInstitution(filteredInvestments);
+      container.innerHTML = groups.map((group, gi) => buildInvestmentsGroupCardHTML(group, gi)).join('');
     }
-    const groups = groupInvestmentsByInstitution(investments);
-    container.innerHTML = groups.map((group, gi) => buildInvestmentsGroupCardHTML(group, gi)).join('');
     renderPriceCharts();
+    renderInvestmentWorkspaceContent();
     const investTotalSymbol = summary.querySelector('.balance-card.total .balance-symbol');
     const investTotalBtn = document.getElementById('btnExpandInvestTotal');
     const toggle = () => {
