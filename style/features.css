@@ -8175,3 +8175,38 @@ body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;
   #viewPockets .pocket-detail-operations{margin:16px 0 20px}
   #viewPockets .pocket-detail-balance{padding:14px}
 }
+
+
+/* Caixinha em detalhe — cards independentes para identificação e histórico. */
+#viewPockets .pocket-detail-heading{
+  min-width:0;
+  padding:12px;
+  margin-top:9px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+  box-shadow:0 1px 2px rgba(24,35,22,.04);
+}
+#viewPockets .pocket-detail-heading>div:nth-child(2){min-width:0}
+#viewPockets .pocket-detail-heading h3{overflow-wrap:anywhere}
+#viewPockets .pocket-detail-history{
+  padding:15px 14px 8px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--surface);
+  box-shadow:0 1px 2px rgba(24,35,22,.04);
+}
+#viewPockets .pocket-detail-history>.pocket-detail-section-head{
+  padding:0 0 10px;
+  border-bottom:1px solid var(--line);
+}
+#viewPockets .pocket-detail-movement-list{border-top:0}
+#viewPockets .pocket-detail-movement:last-child{border-bottom:0}
+@media(max-width:420px){
+  #viewPockets .pocket-detail-heading{padding:10px;gap:8px}
+  #viewPockets .pocket-detail-heading .pockets-item-icon{width:36px;height:36px;flex-basis:36px}
+  #viewPockets .pocket-detail-heading h3{font-size:17px}
+  #viewPockets .pocket-detail-heading p{font-size:10px}
+  #viewPockets .pocket-detail-manage{gap:2px}
+  #viewPockets .pocket-detail-history{padding:13px 11px 6px}
+}
