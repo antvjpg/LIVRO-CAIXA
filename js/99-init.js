@@ -5,6 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileView = document.getElementById('viewProfile');
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
+  const menuLogView = document.getElementById('panelLOG');
+  const menuProfileHeading = profileView?.querySelector('.profile-heading');
+  const menuLogBack = menuLogView?.querySelector('[data-log-back]');
+  if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
   let activeProfileEntry = null;
   if (profileView && profileHost) {
     profileHost.appendChild(profileView);
@@ -1150,11 +1154,7 @@ if (circle1) {
     });
   });
 
-  document.getElementById('btnProfileLogout')?.addEventListener('click', () => {
-    if (confirm('Deseja realmente sair da sua conta? Seus dados continuam salvos na nuvem — só a sessão neste aparelho é encerrada.')) {
-      auth.signOut();
-    }
-  });
+
   document.addEventListener('click', (e) => {
     const title = e.target.closest('.card-title');
     if (!title || e.target.closest('button, a')) return;
@@ -1565,7 +1565,10 @@ if (circle1) {
     if (action === 'bills') window.switchTab('bills');
     if (action === 'receivables') window.switchTab('receivables');
     if (action === 'cards') window.switchTab('cards');
-    if (action === 'novoLog') openModal('panelLOG');
+    if (action === 'novoLog') openMenuLog();
+    if (action === 'logout') {
+      if (confirm('Deseja realmente sair da sua conta? Seus dados continuam salvos na nuvem — só a sessão neste aparelho é encerrada.')) auth.signOut();
+    }
     if (action === 'lab') openFeatureProfile();
     if (action === 'reports') { window.switchTab('caixa'); setTimeout(() => scrollTo('categorySummary'), 20); }
     if (action === 'pockets') window.switchTab('pockets');
@@ -1609,6 +1612,8 @@ if (circle1) {
     window.switchTab('menu');
     menuMainContent.hidden = true;
     profileView.hidden = false;
+    if (menuLogView) menuLogView.hidden = true;
+    if (menuProfileHeading) menuProfileHeading.hidden = selected !== 'account';
     document.body.classList.add('menu-account-open');
     activeProfileEntry = entry;
     activeProfileEntry?.setAttribute('aria-expanded', 'true');
@@ -1622,6 +1627,7 @@ if (circle1) {
   function closeMenuProfile(restoreFocus = false) {
     if (!profileView || !menuMainContent) return;
     profileView.hidden = true;
+    if (menuLogView) menuLogView.hidden = true;
     menuMainContent.hidden = false;
     document.body.classList.remove('menu-account-open');
     activeProfileEntry?.setAttribute('aria-expanded', 'false');
@@ -1632,6 +1638,22 @@ if (circle1) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   profileBack.addEventListener('click', () => closeMenuProfile(true));
+  function openMenuLog() {
+    if (!menuLogView || !menuMainContent) return;
+    window.switchTab('menu');
+    menuMainContent.hidden = true;
+    profileView.hidden = true;
+    menuLogView.hidden = false;
+    document.body.classList.add('menu-account-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    menuLogBack?.focus({ preventScroll: true });
+  }
+  menuLogBack?.addEventListener('click', () => {
+    menuLogView.hidden = true;
+    menuMainContent.hidden = false;
+    document.body.classList.remove('menu-account-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;

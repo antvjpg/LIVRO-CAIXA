@@ -479,6 +479,14 @@
       </label>
       <div id="menuSearchEmpty" class="menu-search-empty" role="status" hidden>Nenhuma funcionalidade encontrada.</div>
 
+      <section class="menu-section" aria-labelledby="menuAccountTitle">
+        <h3 id="menuAccountTitle">Conta</h3>
+        <div class="menu-section-list">
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="account" data-menu-item data-menu-keywords="conta perfil dados da conta"><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta</strong><small>Dados da sua conta</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="preferences" data-menu-item data-menu-keywords="preferências aparência fonte avisos notificações"><span class="menu-entry-icon"><i class="fi fi-rr-settings" aria-hidden="true"></i></span><span><strong>Preferências</strong><small>Aparência, fonte e notificações</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+        </div>
+      </section>
+
       <section class="menu-section" aria-labelledby="menuAnalyticsTitle">
         <h3 id="menuAnalyticsTitle">Análise financeira</h3>
         <div class="menu-section-list">
@@ -505,13 +513,7 @@
         </div>
       </section>
 
-      <section class="menu-section" aria-labelledby="menuAccountTitle">
-        <h3 id="menuAccountTitle">Conta</h3>
-        <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="account" data-menu-item data-menu-keywords="conta perfil dados da conta"><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta</strong><small>Dados da sua conta</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="preferences" data-menu-item data-menu-keywords="preferências aparência fonte avisos notificações"><span class="menu-entry-icon"><i class="fi fi-rr-settings" aria-hidden="true"></i></span><span><strong>Preferências</strong><small>Aparência, fonte e notificações</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-        </div>
-      </section>
+
 
       <section class="menu-section" aria-labelledby="menuSecurityTitle">
         <h3 id="menuSecurityTitle">Segurança</h3>
@@ -528,6 +530,7 @@
           <button type="button" class="menu-entry" data-drawer-action="novoLog" data-menu-item data-menu-keywords="novo log registro diagnóstico técnico"><span class="menu-entry-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span><strong>Novo LOG</strong><small>Registro técnico e diagnóstico</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
+      <button type="button" class="menu-entry menu-logout-entry" data-drawer-action="logout" data-menu-item data-menu-keywords="sair logout encerrar sessão"><span class="menu-entry-icon"><i class="fi fi-rr-exit" aria-hidden="true"></i></span><span><strong>Sair da conta</strong><small>Encerrar a sessão neste aparelho</small></span></button>
     </section>
     <div id="menuProfileHost"></div>
   </div>
@@ -537,7 +540,7 @@
       <div class="profile-heading profile-heading-integrated">
         <button type="button" class="profile-avatar" id="btnOpenAvatarGrid" aria-label="Foto de perfil" title="Foto de perfil"><i class="fi fi-rr-user" aria-hidden="true"></i></button>
         <div><h2>Conta e configurações</h2><p id="profileEmail">Sua conta e preferências</p></div>
-        <button type="button" id="btnProfileLogout" class="profile-heading-logout" title="Sair da conta" aria-label="Sair da conta"><i class="fi fi-rr-exit" aria-hidden="true"></i></button>
+        
       </div>
       <div class="profile-group">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-user" aria-hidden="true"></i></span> Dados da conta</div>
@@ -943,8 +946,9 @@
 
 
 
-    <div class="panel" id="panelLOG">
-      <h3>LOG <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+    <section class="menu-log-view" id="panelLOG" hidden aria-label="Registro técnico">
+      <button type="button" class="menu-profile-back" data-log-back><i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span></button>
+      <h2>Log</h2>
       <div class="log-card">
         <div class="log-scroll">
           <div id="logConteudo" class="log-content">Sem eventos registrados.</div>
@@ -954,7 +958,7 @@
         <button type="button" id="btnCopiarLog">Copiar</button>
         <button type="button" id="btnLimparLog">Limpar</button>
       </div>
-    </div>
+    </section>
 
     <div class="panel" id="panelTransferencia">
       <h3>Transferência universal <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
