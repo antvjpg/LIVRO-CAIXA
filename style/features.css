@@ -6619,17 +6619,15 @@ body[data-tab="goals"] main {
 
 body[data-tab="goals"] #viewGoals .goals-page {
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 4px;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
 body[data-tab="goals"] #viewGoals #panelGoals,
 body[data-tab="goals"] #viewGoals .goals-panel-v2 {
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
+  margin: 0;
   box-sizing: border-box;
 }
 
@@ -8085,9 +8083,10 @@ body.pocket-detail-open #fabAdd,
 body.pocket-detail-open nav.mobile-bottom-nav,
 body.pocket-detail-open #universalPeriodBar,
 body.pocket-detail-open footer{display:none;}
-body.pocket-detail-open main{padding-top:4px;padding-bottom:0;}
-body.pocket-detail-open #viewPockets{min-height:100dvh;padding:4px 4px 0;}
-body.pocket-detail-open #viewPockets .pocket-detail-view{height:calc(100dvh - 8px);min-height:0;display:flex;flex-direction:column;}
+body.pocket-detail-open{padding-bottom:0;overflow:hidden;}
+body.pocket-detail-open main{padding-top:0;padding-bottom:0;}
+body.pocket-detail-open #viewPockets{min-height:100dvh;padding:0;}
+body.pocket-detail-open #viewPockets .pocket-detail-view{height:100dvh;min-height:0;display:flex;flex-direction:column;}
 body.pocket-detail-open #viewPockets .pocket-detail-history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
 body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 

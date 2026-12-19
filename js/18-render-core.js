@@ -1042,9 +1042,17 @@ function editInstitution(btn, key) {
 
   function closeDrawer() {
     const overlay = document.getElementById('navMenuOverlay');
+    const focusInside = !!overlay?.contains(document.activeElement);
     overlay?.classList.remove('is-open');
     overlay?.setAttribute('aria-hidden', 'true');
-    document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'false');
+    const trigger = document.getElementById('btnToggleNavMenu');
+    trigger?.setAttribute('aria-expanded', 'false');
+    if (focusInside) {
+      const target = trigger && getComputedStyle(trigger).display !== 'none'
+        ? trigger
+        : document.getElementById('btnUniversalSearch');
+      target?.focus();
+    }
   }
 
   function closeNotifications() {
@@ -1060,6 +1068,7 @@ function editInstitution(btn, key) {
     overlay?.classList.add('is-open');
     overlay?.setAttribute('aria-hidden', 'false');
     document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'true');
+    overlay?.querySelector('[data-close-nav-menu], [data-drawer-action]')?.focus();
   }
 
   function openNotifications() {
