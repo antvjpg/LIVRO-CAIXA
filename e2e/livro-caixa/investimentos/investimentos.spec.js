@@ -190,7 +190,7 @@ function skipSemCredencial() {
   }
 
   async function openHistory(page, name) {
-    await card(page, name).click();
+    await card(page, name).locator('button.asset-open-detail').click();
     await expect(page.locator('#investDetailView')).toBeVisible();
     const details = page.locator('#investDetailView details.yield-history');
     await details.locator('summary').click();
@@ -387,7 +387,7 @@ function skipSemCredencial() {
     await expect(hist).toContainText(AJUSTE_DESC);
     await expect(hist).toContainText(`${AJUSTE_BR} ${NAME_USDT}`);
     await expect(hist.locator('.yield-row').first()).toContainText('Rendimento');
-    await card(page, NAME_USDT).locator('details.yield-history summary').click();
+    await page.locator('#investDetailView .pocket-back-button').click();
 
     const depois = await snapshot(rest);
     expect(
@@ -467,7 +467,7 @@ function skipSemCredencial() {
     /* O PDF é o único formato que expõe a quantidade no cabeçalho do ativo. */
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 45_000 }),
-      clickGuarded(page, '#btnExportFormatPdf'),
+      exportActions.clickGuarded('#btnExportFormatPdf'),
     ]);
     expect(await download.suggestedFilename(), 'nome do PDF exportado').toMatch(
       /^livro-caixa-extrato-\d{4}-\d{2}-\d{2}\.pdf$/
