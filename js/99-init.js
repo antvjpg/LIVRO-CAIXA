@@ -2504,9 +2504,6 @@ VALOR: ${fmt(pseudoBill.amount)}
     try { await persistAll(); renderCards(); closeAllPanels(); } catch (err) { if (old) purchases = purchases.map(p => p.id === editingPurchaseId ? old : p); else purchases = purchases.filter(p => p.id !== record.id); console.error(err); renderCards(); alert('Não foi possível salvar a compra.'); }
   };;
 
-  document.getElementById('btnOpenBudgetModal').onclick = () => {
-    openBudgetModal();
-  };
 
   document.getElementById('btnCategoria').onclick = () => {
     returnToEntryAfterCategory = false;
