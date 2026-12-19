@@ -1628,7 +1628,7 @@ if (circle1) {
     document.getElementById('reconciliationResult').textContent = 'Ajuste aplicado e incorporado ao Livro-Caixa.';
     render();
   });
-  navMenuButton?.addEventListener('click', toggleNavMenu);
+  document.getElementById('btnToggleNavMenu')?.addEventListener('click', toggleNavMenu);
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
   document.getElementById('btnUniversalSearch')?.addEventListener('click', openNavMenu);
   document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
