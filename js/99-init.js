@@ -8,11 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
      o fluxo normal esconde o login e segue. */
   window.authResolved = false;
   setTimeout(() => {
-    if (window.authResolved) return;
     const loginOv = document.getElementById('authOverlay');
     const loaderOv = document.getElementById('syncOverlay');
+    const loaderPendente = loaderOv && !loaderOv.classList.contains('hidden');
+    if (window.authResolved && !loaderPendente) return;
     if (loaderOv) loaderOv.classList.add('hidden');
-    if (loginOv) loginOv.classList.remove('hidden');
+    if (loginOv && !window.currentUser) loginOv.classList.remove('hidden');
   }, 8000);
 
   // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.

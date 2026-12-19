@@ -1045,6 +1045,12 @@ function editInstitution(btn, key) {
     document.documentElement.classList.remove('nav-menu-locked');
   }
 
+  function closeNotifications() {
+    const overlay = document.getElementById('notificationOverlay');
+    overlay?.classList.remove('is-open');
+    overlay?.setAttribute('aria-hidden', 'true');
+  }
+
   function openDrawer() {
     closeNotifications();
     if (typeof closeUniversalSearch === 'function') closeUniversalSearch();

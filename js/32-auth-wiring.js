@@ -124,5 +124,7 @@
       }
     } catch (err) {
       console.error('[INIT] Erro no callback de autenticação:', err);
+      document.getElementById('syncOverlay')?.classList.add('hidden');
+      if (!currentUser) document.getElementById('authOverlay')?.classList.remove('hidden');
     }
   });

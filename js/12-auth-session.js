@@ -17,7 +17,7 @@
     pocketMovementEditingId = null;
     yieldTarget = null;
     editingYieldId = null;
-    closeAllPanels();
+    if (typeof closeAllPanels === 'function') closeAllPanels();
     ['authPass','authEmail'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
