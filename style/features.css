@@ -8491,3 +8491,24 @@ body:not(.dark-mode) #universalPeriodBar .period-eyebrow,
 body:not(.dark-mode) #viewInicio .inicio-budget-action{color:color-mix(in srgb, var(--accent) 60%, var(--ink));}
 #btnInvestNew.primary,
 .pockets-empty-cta.primary{background:color-mix(in srgb, var(--accent) 50%, #101010);border-color:color-mix(in srgb, var(--accent) 50%, #101010);color:#fff;}
+
+/* Cabeçalho de aba canônico = modelo de Caixinhas (20px/800, hint 12px,
+   separador 1px, padding-bottom 12px, margin-bottom 16px). */
+body[data-tab="inicio"] main > .inicio-header,
+#pocketsHeading.pockets-heading,
+#viewInvest .invest-workspace-header,
+.menu-page-header{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);}
+body[data-tab="inicio"] main > .inicio-header h2,
+#viewInvest .invest-workspace-heading h2,
+.menu-page-header h2{margin:0;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:normal;}
+body[data-tab="inicio"] main > .inicio-header .hint,
+#viewInvest .invest-workspace-heading .hint,
+.menu-page-header p{margin:4px 0 0;font-size:12px;}
+#viewMenu .menu-page-header{margin-bottom:16px;}
+
+/* Contraste dos componentes das movimentações (aba Caixa) */
+#ledgerBody .movement-category-icon{color:var(--ink);}
+body.dark-mode .ledger{color:var(--ink);}
+#ledgerBody .card-badge{color:var(--ink);}
+#ledgerBody .card-category{background:color-mix(in srgb, var(--category-color) 72%, #101010);color:#fff;}
+.action-btn.icon-button.delete{color:color-mix(in srgb, var(--color-red) 55%, var(--ink));}
