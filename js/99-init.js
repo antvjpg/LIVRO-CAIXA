@@ -123,7 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
   fmtPrecise = (n) => {
     const v = Number(n);
     if (!Number.isFinite(v)) return fmt(0);
-    return fmt(v);
+    const minimumFractionDigits = Math.abs(v) < 0.01 ? 4 : 2;
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits,
+      maximumFractionDigits: 8
+    }).format(v);
   };
   /* Formatação monetária única em BRL para entradas, relatórios e gráficos. */
   MONEY_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });

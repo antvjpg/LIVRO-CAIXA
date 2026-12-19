@@ -236,4 +236,36 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       }
     }
   });
+  test('workspace: navegação, busca e filtros por tarefa', async ({ page }) => {
+    const creds = skipSemCredencial();
+    await startPage(page, creds);
+    await app.openTab(page, 'invest');
+
+    const total = page.locator('#investBalanceStrip .balance-card.total');
+    await expect(total, 'patrimônio permanece acessível').toBeVisible();
+    await expect(page.locator('[data-invest-panel="overview"]')).toBeVisible();
+
+    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="portfolio"]').click();
+    await expect(page.locator('[data-invest-panel="portfolio"]')).toBeVisible();
+    await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
+    await expect(page.locator('#investWorkspaceType')).toBeVisible();
+    await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
+
+    await page.fill('#investWorkspaceSearch', '__sem_resultado_e2e__');
+    await expect(page.locator('#investGrid .invest-workspace-empty')).toContainText('Nenhum investimento corresponde');
+    await page.fill('#investWorkspaceSearch', '');
+
+    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="activity"]').click();
+    await expect(page.locator('[data-invest-panel="activity"]')).toBeVisible();
+    await expect(page.locator('#investActivityList')).toBeVisible();
+
+    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="maturities"]').click();
+    await expect(page.locator('[data-invest-panel="maturities"]')).toBeVisible();
+    await expect(page.locator('#investMaturitiesList')).toBeVisible();
+    await expect(total, 'patrimônio permanece acessível nas demais seções').toBeVisible();
+
+    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="overview"]').click();
+    await expect(page.locator('[data-invest-panel="overview"]')).toBeVisible();
+  });
+
 });

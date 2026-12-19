@@ -1465,44 +1465,7 @@
       </div>
     </div>
 
-    <div class="panel" id="panelInvestMovement">
-      <h3 id="panelInvestMovementTitle">Registrar Movimentação <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
-      <div class="type-toggle movement-tabs" style="margin-bottom:14px;">
-        <button type="button" id="imAporte" class="active-in">Aporte</button>
-        <button type="button" id="imResgate">Resgate</button>
-        <button type="button" id="imRendimento">Rendimento</button>
-      </div>
-<div class="form-grid">
-        <div>
-          <label for="imData" id="imDataLabel">Data</label>
-          <input type="date" id="imData">
-        </div>
-<div id="imCryptoQuantityField">
-          <label for="imQuantidade" id="imQuantidadeLabel">Quantidade</label>
-          <input type="number" id="imQuantidade" step="0.00000001" min="0" placeholder="Ex: 0.50">
-        </div>
-        <div id="imCryptoQuoteField">
-          <label for="imCotacao">Cotação</label>
-          <div style="display:flex; gap:6px; align-items:stretch;">
-            <input type="text" id="imCotacao" data-money="true" placeholder="R$ 0,00" style="flex:2; min-width:0;">
-            <button type="button" id="imFetchPrice" class="quote-fetch-button" title="Buscar cotação automática"><i class="fi fi-rr-refresh" aria-hidden="true"></i></button>
-          </div>
-          <div id="imPriceStatus" aria-live="polite" style="font-size:11px; margin-top:4px; opacity:0.7;">Digite a cotação manualmente ou clique no botão <i class="fi fi-rr-refresh" aria-hidden="true"></i> para buscar pela internet.</div>
-        </div>
-        <div>
-          <label for="imValor">Valor (R$)</label>
-          <input type="text" id="imValor" data-money="true" placeholder="Calculado automaticamente" readonly aria-readonly="true" aria-label="Valor (R$)">
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label for="imDesc">Observação (Opcional)</label>
-          <input type="text" id="imDesc" placeholder="Ex: Rendimento mensal Binance Earn / Aporte mensal">
-        </div>
-        <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="imSalvar" style="width:100%">Registrar Lançamento</button>
-          <button type="button" class="btn-expand-movement" aria-label="Expandir painel de movimentação" title="Expandir"><i class="fi fi-rr-expand" aria-hidden="true"></i> Expandir</button>
-        </div>
-      </div>
-    </div>
+    
 
     <div class="panel" id="panelCryptoReconcile">
       <h3 id="panelCryptoReconcileTitle">Conciliar com a corretora <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
