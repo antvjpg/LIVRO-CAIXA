@@ -101,17 +101,16 @@ async function waitForDataReady(page, timeout = 60_000) {
 async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'profile' */) {
   const known = ['inicio', 'dashboard', 'caixa', 'pockets', 'cards', 'invest', 'goals', 'dash', 'receivables', 'profile', 'menu'];
   if (!known.includes(tab)) throw new Error(`Aba desconhecida: ${tab}`);
-  /* switchTab é a rota pública usada pela navegação inferior, pelo Menu e
-     pelos links internos do aplicativo. */
+  /* Perfil agora é uma subárea do Menu, não uma view principal. */
+  if (tab === 'profile') {
+    await page.evaluate(() => window.switchTab('menu'));
+    await page.waitForFunction(() => document.getElementById('viewMenu')?.classList.contains('active') === true, null, { timeout: 10_000 });
+    await page.locator('#viewMenu [data-drawer-action="profile"]').click();
+    await page.waitForFunction(() => { const view = document.getElementById('viewProfile'); return !!view && !view.hidden; }, null, { timeout: 10_000 });
+    return;
+  }
   await page.evaluate((t) => window.switchTab(t), tab);
-  await page.waitForFunction(
-    (t) =>
-      document
-        .getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1))
-        ?.classList.contains('active') === true,
-    tab,
-    { timeout: 10_000 }
-  );
+  await page.waitForFunction((t) => document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1))?.classList.contains('active') === true, tab, { timeout: 10_000 });
 }
 
 function parseCurrency(text) {
