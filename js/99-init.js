@@ -15,11 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginOv) loginOv.classList.remove('hidden');
   }, 8000);
 
-  const navMenuOverlay = null;
-  const openNavMenu = () => window.switchTab?.('menu');
-  const closeNavMenu = () => window.closeDrawer?.();
-  const toggleNavMenu = () => window.switchTab?.('menu');
-
   // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js?v=20-02').then(reg => {
@@ -1648,14 +1643,11 @@ if (circle1) {
     const item = event.target.closest('[data-search-kind]');
     if (item) universalSearchGo(item.dataset.searchKind, item.dataset.searchId);
   });
-  document.querySelector('[data-close-nav-menu]')?.addEventListener('click', closeNavMenu);
   document.querySelector('[data-close-notifications]')?.addEventListener('click', closeNotifications);
-  navMenuOverlay?.addEventListener('click', event => { if (event.target === navMenuOverlay) closeNavMenu(); });
   document.getElementById('notificationOverlay')?.addEventListener('click', event => { if (event.target.id === 'notificationOverlay') closeNotifications(); });
   document.querySelectorAll('[data-drawer-action]').forEach(button => button.addEventListener('click', () => {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
-    if (action === 'search') { closeNavMenu(); openUniversalSearch(); return; }
     if (action === 'inicio') { tabScrollPositions.inicio = 0; window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'overview') { tabScrollPositions.caixa = 0; window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'dash') { tabScrollPositions.dash = 0; window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }
@@ -1673,9 +1665,8 @@ if (circle1) {
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
     if (action === 'profile') { tabScrollPositions.profile = 0; window.switchTab('profile'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    closeNavMenu();
   }));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNavMenu(); closeNotifications(); closeUniversalSearch(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;
