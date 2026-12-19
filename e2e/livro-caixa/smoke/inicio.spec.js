@@ -381,30 +381,33 @@ test.describe('Início — navegação e renderização', () => {
     await expect.poll(async () => (await evolutionData.textContent() || '').split(';').length).toBe(6);
 
     const headerSearch = page.locator('#btnUniversalSearch');
-    if (await headerSearch.isVisible()) {
-      await headerSearch.click();
-      await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
-      await page.locator('[data-close-nav-menu]').click();
-    }
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    const menuButton = page.locator('#btnToggleNavMenu');
-    await expect(menuButton).toBeVisible();
-    await menuButton.click();
-    await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
-    await expect(page.locator('#navMenuOverlay [data-drawer-action]')).toHaveCount(12);
-    await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-    const fabMenuAlignment = await page.evaluate(() => {
-      const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();
-      const menu = document.querySelector('#btnToggleNavMenu')?.getBoundingClientRect();
-      return !!fab && !!menu && Math.abs(fab.right - menu.right) <= 1 && Math.abs(fab.bottom - menu.top + 12) <= 2;
-    });
-    expect(fabMenuAlignment).toBe(true);
-    await page.locator('[data-drawer-action="search"]').click();
-    await expect(page.locator('#navMenuOverlay')).not.toHaveClass(/is-open/);
+    await expect(headerSearch).toBeVisible();
+    await headerSearch.click();
     await expect(page.locator('#universalSearchOverlay')).toHaveClass(/is-open/);
     await page.locator('[data-close-search]').click();
     await expect(page.locator('#universalSearchOverlay')).not.toHaveClass(/is-open/);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const bottomNav = page.locator('.mobile-bottom-nav');
+    await expect(bottomNav.locator('button[data-destination]')).toHaveCount(5);
+    await expect(page.locator('#btnToggleNavMenu')).toHaveCount(0);
+    await bottomNav.locator('[data-destination="menu"]').click();
+    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(10);
+    const fabMenuAlignment = await page.evaluate(() => {
+      const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();
+      const nav = document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect();
+      return !!fab && !!nav && fab.bottom <= nav.top - 8 && fab.right <= nav.right;
+    });
+    expect(fabMenuAlignment).toBe(true);
+    const menuSearch = page.locator('#menuSearchInput');
+    await menuSearch.fill('cartões');
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(1);
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('Cartões');
+    await menuSearch.fill('');
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(10);
+    await page.locator('#viewMenu [data-drawer-action="profile"]').click();
+    await expect(page.locator('#viewProfile')).toHaveClass(/active/);
     await page.setViewportSize({ width: 1280, height: 720 });
 
     await app.openTab(page, 'caixa');

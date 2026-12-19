@@ -373,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
   LAST_TAB_STORAGE_KEY = 'livrocaixa_last_tab';
   PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
-  TAB_NAMES = ['dash', 'dashboard', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'profile', 'goals', 'inicio'];
+  TAB_NAMES = ['dash', 'dashboard', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'profile', 'goals', 'inicio', 'menu'];
   currentTab = 'caixa';
   lastTabRestored = false;
 
@@ -451,6 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewProfile')?.classList.toggle('active', tabName === 'profile');
     document.getElementById('viewGoals')?.classList.toggle('active', tabName === 'goals');
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
+    document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
     document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'caixa' && tabName !== 'inicio');
     document.getElementById('universalPeriodBar')?.classList.toggle('section-hidden', !['caixa','invest','pockets'].includes(tabName));
     if (tabName === 'bills') renderBills();
@@ -1637,9 +1638,8 @@ if (circle1) {
     document.getElementById('reconciliationResult').textContent = 'Ajuste aplicado e incorporado ao Livro-Caixa.';
     render();
   });
-  document.getElementById('btnToggleNavMenu')?.addEventListener('click', toggleNavMenu);
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
-  document.getElementById('btnUniversalSearch')?.addEventListener('click', openNavMenu);
+  document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
   document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
   document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
   document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
@@ -1666,7 +1666,7 @@ if (circle1) {
     if (action === 'lab') openFeatureProfile();
     if (action === 'reports') { window.switchTab('caixa'); setTimeout(() => scrollTo('categorySummary'), 20); }
     if (action === 'pockets') window.switchTab('pockets');
-    if (action === 'goals') openGoalsPanel();
+    if (action === 'goals') window.switchTab('goals');
     if (action === 'investments') window.switchTab('invest');
     if (action === 'banks') openBankManagementPanel();
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
@@ -1675,33 +1675,29 @@ if (circle1) {
     closeNavMenu();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNavMenu(); closeNotifications(); closeUniversalSearch(); } });
-  const navMenuSearch = document.getElementById('navMenuSearch');
-  const submitNavMenuSearch = () => {
-    const query = (navMenuSearch?.value || '').trim();
-    const universal = document.getElementById('universalSearchInput');
-    if (universal) universal.value = query;
-    window.openUniversalSearch?.();
+  const menuSearchInput = document.getElementById('menuSearchInput');
+  const filterMenuPage = () => {
+    if (!menuSearchInput) return;
+    const query = String(menuSearchInput.value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+    const sections = document.querySelectorAll('#viewMenu .menu-section');
+    let visibleCount = 0;
+    sections.forEach(section => {
+      const items = section.querySelectorAll('[data-menu-item]');
+      let sectionCount = 0;
+      items.forEach(item => {
+        const searchable = (item.textContent + ' ' + (item.dataset.menuKeywords || '')).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+        const visible = !query || searchable.includes(query);
+        item.hidden = !visible;
+        if (visible) sectionCount += 1;
+      });
+      section.hidden = sectionCount === 0;
+      visibleCount += sectionCount;
+    });
+    const empty = document.getElementById('menuSearchEmpty');
+    if (empty) empty.hidden = visibleCount > 0;
   };
-  navMenuSearch?.addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); submitNavMenuSearch(); }
-  });
-  document.querySelector('.nav-menu-search i')?.addEventListener('click', submitNavMenuSearch);
-  navMenuOverlay?.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-    const items = [...navMenuOverlay.querySelectorAll('[data-drawer-action]:not([hidden])')];
-    const index = items.indexOf(document.activeElement);
-    if (index < 0) return;
-    event.preventDefault();
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
-    items[(index + step + items.length) % items.length].focus();
-  });
-  const navMenuHandle = document.querySelector('.nav-menu-handle');
-  let navHandleStartY = null;
-  navMenuHandle?.addEventListener('pointerdown', event => { navHandleStartY = event.clientY; });
-  navMenuHandle?.addEventListener('pointerup', event => {
-    if (navHandleStartY !== null && event.clientY - navHandleStartY > 50) closeNavMenu();
-    navHandleStartY = null;
-  });
+  menuSearchInput?.addEventListener('input', filterMenuPage);
+  menuSearchInput?.addEventListener('search', filterMenuPage);
   document.getElementById('btnOpenFilters').onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
   document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
   document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');

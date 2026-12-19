@@ -51,12 +51,10 @@ test.describe('Smoke — aplicação operacional', () => {
 
     /* elementos essenciais de navegação (menu flutuante + ação principal) */
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator('#btnToggleNavMenu')).toBeVisible();
     await expect(page.locator('#fabAdd')).toBeVisible();
-    await page.click('#btnToggleNavMenu');
-    await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
-    await expect(page.locator('[data-drawer-action="overview"]')).toBeVisible();
-    await page.click('[data-close-nav-menu]');
+    await app.openTab(page, 'menu');
+    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(10);
 
     /* Visão Geral renderiza conteúdo */
     await app.openTab(page, 'dashboard');

@@ -59,10 +59,11 @@ module.exports = defineModule({
           });
         }
 
-        await step('long press no menu', async () => {
-          await touch.longPress('#btnToggleNavMenu', 650);
+        await step('abrir e fechar a tela Menu', async () => {
+          await actions.openDrawer();
+          await assertions.visible('#viewMenu');
+          await actions.closeDrawer();
         });
-        if (await page.locator('#navMenuOverlay.is-open').count()) await actions.closeDrawer();
 
         await step('swipe vertical', async () => {
           await touch.swipe('body', { dy: -260, steps: 6, durationMs: 220 });

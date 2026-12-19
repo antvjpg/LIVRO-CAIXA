@@ -15,16 +15,16 @@ function createLivroCaixaAdapter(page) {
     await waitForDataReady();
   }
 
+  let returnTabAfterMenu = 'inicio';
   async function openDrawer() {
-    const mobileMenu = page.locator('#btnToggleNavMenu');
-    if (await mobileMenu.isVisible()) await mobileMenu.click();
-    else await page.click('#btnUniversalSearch');
-    await page.waitForFunction(() => document.getElementById('navMenuOverlay')?.classList.contains('is-open') === true, null, { timeout: 10_000 });
+    returnTabAfterMenu = await page.evaluate(() => document.body.dataset.tab || 'inicio');
+    await page.evaluate(() => window.switchTab?.('menu'));
+    await page.waitForFunction(() => document.getElementById('viewMenu')?.classList.contains('active') === true, null, { timeout: 10_000 });
   }
 
   async function closeDrawer() {
-    if (await page.locator('#navMenuOverlay.is-open').count()) await page.click('[data-close-nav-menu]');
-    await page.waitForFunction(() => document.getElementById('navMenuOverlay')?.classList.contains('is-open') !== true, null, { timeout: 10_000 });
+    await page.evaluate((tab) => window.switchTab?.(tab), returnTabAfterMenu);
+    await page.waitForFunction((tab) => document.body.dataset.tab === tab, returnTabAfterMenu, { timeout: 10_000 });
   }
 
   async function openPanel(trigger, panelSelector, timeout = 10_000) {

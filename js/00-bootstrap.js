@@ -61,8 +61,8 @@ window.addEventListener('beforeunload', e => {
     if (tabName === 'dash') tabName = 'dashboard';
     let index = buttons.findIndex(btn => btn.dataset.destination === tabName);
     if (index < 0) {
-      index = buttons.findIndex(btn => btn.dataset.destination === 'caixa');
-      tabName = 'caixa';
+      index = buttons.findIndex(btn => btn.dataset.destination === 'menu');
+      tabName = 'menu';
     }
     if (index < 0) index = 0;
     nav.dataset.active = tabName || 'caixa';
