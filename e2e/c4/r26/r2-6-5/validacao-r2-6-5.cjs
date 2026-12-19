@@ -8,7 +8,7 @@ const CDP = require('chrome-remote-interface');
 const DIR = __dirname;
 const coreArg = process.argv.find((a) => a.startsWith('--core='));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
-const CORE_LABEL = coreArg ? coreArg.slice('--core='.length) : 'docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs';
+const CORE_LABEL = coreArg ? coreArg.slice('--core='.length) : 'e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs';
 const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : path.resolve(DIR, '../../../../', CORE_LABEL);
 const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(DIR, 'resultado.json');
 const CASOS = JSON.parse(fs.readFileSync(path.join(DIR, 'casos.json'), 'utf8'));

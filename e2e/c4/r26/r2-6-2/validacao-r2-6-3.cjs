@@ -8,7 +8,7 @@ const coreArg = process.argv.find((a) => a.startsWith('--core='));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
 const CORE_LABEL = coreArg
   ? coreArg.slice('--core='.length)
-  : 'docs/auditorias/c4-v05-b/evidencias-r2-5-6/c4-v05-b-r2-5-6-core.cjs';
+  : 'e2e/c4/r26/cores/evidencias-r2-5-6/c4-v05-b-r2-5-6-core.cjs';
 const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : path.join(DIR, '../../../../', CORE_LABEL);
 const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(DIR, 'resultado.json');
 const { createCDPAuditCore } = require(CORE_PATH);

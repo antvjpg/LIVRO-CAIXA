@@ -18,7 +18,7 @@ const path = require('path');
 const SCRIPT_DIR = path.dirname(__filename);
 // Copia controlada R2.6: origem preservada; apenas CORE_PATH/harness apontam ao nucleo corrigido.
 // Nao substitui o teste historico R2.5.7.
-const CORE_PATH = path.resolve(SCRIPT_DIR, '../../../../../docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
+const CORE_PATH = path.resolve(SCRIPT_DIR, '../../../../../e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
 const harness = require(path.resolve(SCRIPT_DIR, 'harness-r2-6.cjs'));
 
 const {
@@ -39,7 +39,7 @@ const {
 } = require(CORE_PATH);
 
 const FIXTURE =
-  'http://127.0.0.1:8000/docs/auditorias/c4-v05-b/evidencias-r2-5-7/c4-v05-b-r2-5-7-test-fixtures.html';
+  'http://127.0.0.1:8000/e2e/c4/r26/cores/evidencias-r2-5-7/c4-v05-b-r2-5-7-test-fixtures.html';
 
 let passed = 0;
 let failed = 0;

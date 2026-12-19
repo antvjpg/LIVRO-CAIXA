@@ -3,7 +3,7 @@
   "descricao": "Cenarios de heranca, cascata propria e limites de metadado CDP",
   "fixture": "e2e/c4/r26/r2-6-6-r266-aud-b/fixture.html",
   "url": "http://127.0.0.1:8000/e2e/c4/r26/r2-6-6-r266-aud-b/fixture.html",
-  "core": "docs/auditorias/c4-v05-b/evidencias-r2-6-6-r266-aud-b/c4-v05-b-r2-6-6-r266-aud-b-core.cjs",
+  "core": "e2e/c4/r26/cores/evidencias-r2-6-6-r266-aud-b/c4-v05-b-r2-6-6-r266-aud-b-core.cjs",
   "propriedade": "color",
   "casos": [
     {

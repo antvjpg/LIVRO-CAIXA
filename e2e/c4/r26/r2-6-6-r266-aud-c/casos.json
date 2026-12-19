@@ -3,7 +3,7 @@
   "descricao": "Cenarios reais de importancia tri-valuada e precedencia de origens em declaracoes herdadas",
   "fixture": "e2e/c4/r26/r2-6-6-r266-aud-c/fixture.html",
   "url": "http://127.0.0.1:8000/e2e/c4/r26/r2-6-6-r266-aud-c/fixture.html",
-  "core": "docs/auditorias/c4-v05-b/evidencias-r2-6-6-r266-aud-c/c4-v05-b-r2-6-6-r266-aud-c-core.cjs",
+  "core": "e2e/c4/r26/cores/evidencias-r2-6-6-r266-aud-c/c4-v05-b-r2-6-6-r266-aud-c-core.cjs",
   "propriedade": "color",
   "casos": [
     {

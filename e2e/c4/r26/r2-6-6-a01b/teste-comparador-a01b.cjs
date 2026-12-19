@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { createCDPAuditCore } = require(path.resolve(__dirname, '../../../../docs/auditorias/c4-v05-b/evidencias-r2-6-6-a01b/c4-v05-b-r2-6-6-a01b-core.cjs'));
+const { createCDPAuditCore } = require(path.resolve(__dirname, '../../../../e2e/c4/r26/cores/evidencias-r2-6-6-a01b/c4-v05-b-r2-6-6-a01b-core.cjs'));
 
 const outArg = process.argv.find((a) => a.startsWith('--out='));
 const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(__dirname, 'resultados/teste-comparador-a01b.json');
@@ -185,7 +185,7 @@ async function main() {
   const result = {
     id: 'A-01B-TESTE-A',
     data: new Date().toISOString(),
-    nucleo: 'docs/auditorias/c4-v05-b/evidencias-r2-6-6-a01b/c4-v05-b-r2-6-6-a01b-core.cjs',
+    nucleo: 'e2e/c4/r26/cores/evidencias-r2-6-6-a01b/c4-v05-b-r2-6-6-a01b-core.cjs',
     metodo: 'createCDPAuditCore.getWinningRule com dominios CDP simulados',
     testes,
     rastreabilidade,

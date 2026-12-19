@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const CDP = require('chrome-remote-interface');
-const { createCDPAuditCore } = require('../../../../docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
+const { createCDPAuditCore } = require('../../../../e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
 
 const OUT = path.join(__dirname, 'fase2-inline-valores.json');
 const URL = 'http://127.0.0.1:8000/e2e/c4/r26/r2-6-2/fixture.html';
@@ -86,7 +86,7 @@ function authored(props) {
   const saida = {
     id: 'R2.6-FASE2',
     data: new Date().toISOString(),
-    nucleo: 'docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs',
+    nucleo: 'e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs',
     objetivo: 'confirmar coleta inline e separacao entre valor declarado e resolvido',
     resultados,
     resumo: {

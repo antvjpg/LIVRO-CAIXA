@@ -26,7 +26,7 @@ const path = require('path');
 const SCRIPT_DIR = path.dirname(__filename);
 // Copia controlada R2.6: origem preservada; apenas CORE_PATH aponta ao nucleo corrigido.
 // Nao substitui o harness historico R2.5.7.
-const CORE_PATH = path.resolve(SCRIPT_DIR, '../../../../../docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
+const CORE_PATH = path.resolve(SCRIPT_DIR, '../../../../../e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
 const {
   hash,
   sleep,

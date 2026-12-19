@@ -9,7 +9,7 @@ const DIR = __dirname;
 const CASOS_PATH = path.join(DIR, 'casos.json');
 const CORE_PATH = path.resolve(
   DIR,
-  '../../../../docs/auditorias/c4-v05-b/evidencias-r2-6-6-r266-aud-c/c4-v05-b-r2-6-6-r266-aud-c-core.cjs',
+  '../../../../e2e/c4/r26/cores/evidencias-r2-6-6-r266-aud-c/c4-v05-b-r2-6-6-r266-aud-c-core.cjs',
 );
 const coreArgIndex = process.argv.findIndex((arg) => arg.startsWith('--core='));
 const CORE_EFETIVO = coreArgIndex >= 0 ? path.resolve(process.argv[coreArgIndex].slice('--core='.length)) : CORE_PATH;

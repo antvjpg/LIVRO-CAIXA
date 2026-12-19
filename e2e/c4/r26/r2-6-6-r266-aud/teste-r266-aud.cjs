@@ -3,7 +3,7 @@ const path = require('path');
 
 const CORE_PATH = path.resolve(
   __dirname,
-  '../../../../docs/auditorias/c4-v05-b/evidencias-r2-6-6-r266-aud/c4-v05-b-r2-6-6-r266-aud-core.cjs',
+  '../../../../e2e/c4/r26/cores/evidencias-r2-6-6-r266-aud/c4-v05-b-r2-6-6-r266-aud-core.cjs',
 );
 const { createCDPAuditCore } = require(CORE_PATH);
 

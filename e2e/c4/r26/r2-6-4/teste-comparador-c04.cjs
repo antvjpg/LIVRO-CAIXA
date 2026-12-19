@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const CDP = require('chrome-remote-interface');
-const { createCDPAuditCore } = require('../../../../docs/auditorias/c4-v05-b/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
+const { createCDPAuditCore } = require('../../../../e2e/c4/r26/cores/evidencias-r2-6/c4-v05-b-r2-6-core.cjs');
 
 const OUT = path.join(__dirname, 'comparador-ordem-inversa.json');
 const URL = 'http://127.0.0.1:8000/e2e/c4/r26/r2-6-2/fixture.html';
