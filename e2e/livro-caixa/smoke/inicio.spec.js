@@ -394,7 +394,7 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#btnToggleNavMenu')).toHaveCount(0);
     await bottomNav.locator('[data-destination="menu"]').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
-    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(10);
+    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(15);
     const fabMenuAlignment = await page.evaluate(() => {
       const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();
       const nav = document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect();
@@ -406,31 +406,27 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(1);
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('CartÃµes');
     await menuSearch.fill('');
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(10);
-    const accountEntry = page.locator('#viewMenu [data-drawer-action="profile"]');
-    await accountEntry.click();
-    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
-    await expect(page.locator('#viewProfile')).toBeVisible();
-    await expect(page.locator('#viewProfile')).not.toHaveClass(/tab-content/);
-    await expect(page.locator('#viewProfile')).toHaveAttribute('role', 'region');
-    await expect(page.locator('#viewProfile .profile-shell')).toBeVisible();
-    await expect(page.locator('#menuMainContent')).toBeHidden();
-    await expect(accountEntry).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#fabAdd')).toBeHidden();
-    await expect(page.locator('.menu-profile-tabs [data-profile-tab]')).toHaveCount(7);
-    await page.locator('.menu-profile-tabs [data-profile-tab="account"]').focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('.menu-profile-tabs [data-profile-tab="preferences"]')).toHaveAttribute('aria-selected', 'true');
-    for (const key of ['account', 'preferences', 'automation', 'budget', 'reconciliation', 'intelligence', 'security']) {
-      await page.locator('.menu-profile-tabs [data-profile-tab="' + key + '"]').click();
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(15);
+    const internalSections = ['account', 'preferences', 'security', 'reconciliation', 'intelligence'];
+    for (const key of internalSections) {
+      const entry = page.locator('#viewMenu [data-profile-section="' + key + '"]');
+      await entry.click();
+      await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+      await expect(page.locator('#viewProfile')).toBeVisible();
+      await expect(page.locator('#viewProfile')).toHaveAttribute('role', 'region');
+      await expect(page.locator('#viewProfile .profile-shell')).toBeVisible();
+      await expect(page.locator('#menuMainContent')).toBeHidden();
       await expect(page.locator('#viewProfile .profile-group:visible')).toHaveCount(1);
+      await expect(page.locator('#viewProfile .profile-group:visible')).toHaveAttribute('data-profile-section', key);
+      await expect(entry).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#fabAdd')).toBeHidden();
+      await page.locator('.menu-profile-back').click();
+      await expect(page.locator('#menuMainContent')).toBeVisible();
+      await expect(page.locator('#viewProfile')).toBeHidden();
+      await expect(entry).toHaveAttribute('aria-expanded', 'false');
+      await expect(entry).toBeFocused();
+      await expect(page.locator('#fabAdd')).toBeVisible();
     }
-    await page.locator('.menu-profile-back').click();
-    await expect(page.locator('#menuMainContent')).toBeVisible();
-    await expect(page.locator('#viewProfile')).toBeHidden();
-    await expect(accountEntry).toHaveAttribute('aria-expanded', 'false');
-    await expect(accountEntry).toBeFocused();
-    await expect(page.locator('#fabAdd')).toBeVisible();
     await page.evaluate(() => sessionStorage.setItem('livrocaixa_last_tab', 'profile'));
     await page.reload();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);

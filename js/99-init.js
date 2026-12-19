@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileView = document.getElementById('viewProfile');
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
-  const profileEntry = document.querySelector('#viewMenu [data-drawer-action="profile"]');
+  let activeProfileEntry = null;
   if (profileView && profileHost) {
     profileHost.appendChild(profileView);
     profileView.classList.remove('tab-content', 'active');
@@ -1574,7 +1574,7 @@ if (circle1) {
     if (action === 'banks') openBankManagementPanel();
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
-    if (action === 'profile') openMenuProfile(button.dataset.profileSection || 'account');
+    if (action === 'profile') openMenuProfile(button.dataset.profileSection || 'account', button);
     if (action === 'budget') openBudgetModal();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
@@ -1603,16 +1603,16 @@ if (circle1) {
       group.hidden = true;
     });
   }
-  function openMenuProfile(section = 'account') {
+  function openMenuProfile(section = 'account', entry = null) {
     if (!profileView || !menuMainContent) return;
     const selected = profileSections.some(item => item.key === section) ? section : 'account';
     window.switchTab('menu');
     menuMainContent.hidden = true;
     profileView.hidden = false;
     document.body.classList.add('menu-account-open');
-    profileEntry?.setAttribute('aria-expanded', 'true');
+    activeProfileEntry = entry;
+    activeProfileEntry?.setAttribute('aria-expanded', 'true');
     profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== selected; });
-    const sectionTitle = profileGroups.find(group => group.dataset.profileSection === selected)?.querySelector('.profile-group-title');
     const heading = profileShell?.querySelector('.profile-heading h2');
     if (heading) heading.textContent = profileSections.find(item => item.key === selected)?.label || 'Conta';
     if (typeof renderProfile === 'function') renderProfile();
@@ -1624,10 +1624,11 @@ if (circle1) {
     profileView.hidden = true;
     menuMainContent.hidden = false;
     document.body.classList.remove('menu-account-open');
-    profileEntry?.setAttribute('aria-expanded', 'false');
+    activeProfileEntry?.setAttribute('aria-expanded', 'false');
     const heading = profileShell?.querySelector('.profile-heading h2');
     if (heading) heading.textContent = 'Conta e configurações';
-    if (restoreFocus) profileEntry?.focus({ preventScroll: true });
+    if (restoreFocus) activeProfileEntry?.focus({ preventScroll: true });
+    activeProfileEntry = null;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   profileBack.addEventListener('click', () => closeMenuProfile(true));

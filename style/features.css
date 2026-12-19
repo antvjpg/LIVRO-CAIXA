@@ -1960,8 +1960,6 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   margin-top:4px;
 }
 
-.automation-rec-item .bill-action-btn{flex:0 0 auto;min-width:88px;min-height:34px;}
-
 .calendar-filter-control,
 .calendar-filter-control select{
   border-color:var(--line);

@@ -8,14 +8,6 @@
     }
   }
 
-  let autoQuotes;
-
-  let quoteIntervalRow;
-
-  function toggleQuoteInterval() {
-    if (quoteIntervalRow) quoteIntervalRow.style.display = autoQuotes?.checked ? '' : 'none';
-  }
-
   // ===== P2.3.2 — Detecção real de inconsistências =====
   function runDiagnostics() {
     const issues = [];

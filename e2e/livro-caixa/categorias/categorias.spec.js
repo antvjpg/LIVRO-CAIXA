@@ -64,10 +64,10 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     return dialogs;
   }
 
-  /* Abre o modal de categorias a partir do perfil */
+  /* Abre Preferências no Menu e acessa o gerenciamento de categorias */
   async function openCategoryModal(page) {
-    await app.openTab(page, 'profile');
-    await page.locator('.menu-profile-tabs [data-profile-tab="preferences"]').click();
+    await app.openTab(page, 'menu');
+    await page.locator('#viewMenu [data-profile-section="preferences"]').click();
     await simActions(page).openPanel('#btnCategoria', '#panelCategoria.open');
   }
 

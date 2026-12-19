@@ -132,8 +132,8 @@ async function capture(client, viewport, theme, screenKey, manifest) {
   const themeRes = await applyThemeDirect(Runtime, theme);
   if (screenKey === 'menu-aberto') await openDrawerDirect(Runtime);
   else { await navigateDirect(Runtime, desc.tab); await sleep(250); }
-  if (screenKey === 'perfil-rolagem') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=security]")?.click()');
-  if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=intelligence]")?.click()');
+  if (screenKey === 'perfil-rolagem') await evalJS(Runtime, 'document.querySelector("#viewMenu [data-profile-section=security]")?.click()');
+  if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewMenu [data-profile-section=intelligence]")?.click()');
   /* Sem drawer: a navegaÃ§Ã£o jÃ¡ posiciona a view desejada. */
   if (desc?.scroll === 'fundo') {
     await evalJS(Runtime, '(() => { var se = document.scrollingElement || document.documentElement; window.scrollTo(0, se.scrollHeight); return 1; })()');
