@@ -380,6 +380,12 @@ test.describe('Início — navegação e renderização', () => {
     await page.locator('#inicioPeriodSelect').selectOption('6m');
     await expect.poll(async () => (await evolutionData.textContent() || '').split(';').length).toBe(6);
 
+    const headerSearch = page.locator('#btnUniversalSearch');
+    if (await headerSearch.isVisible()) {
+      await headerSearch.click();
+      await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+      await page.locator('[data-close-drawer]').click();
+    }
     const searchNav = page.locator('#btnUniversalSearchNav');
     expect(await searchNav.count()).toBe(1);
     if (await searchNav.isVisible()) {
