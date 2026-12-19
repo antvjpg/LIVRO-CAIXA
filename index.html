@@ -500,6 +500,7 @@
         <h3 id="menuManagementTitle">Gestão</h3>
         <div class="menu-section-list">
           <button type="button" class="menu-entry" data-drawer-action="banks" data-menu-item data-menu-keywords="bancos contas bancárias instituições"><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Bancos e contas</strong><small>Gerencie suas contas bancárias</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="budget" data-menu-item data-menu-keywords="orçamento orçamentos limites gastos"><span class="menu-entry-icon"><i class="fi fi-rr-calculator-money" aria-hidden="true"></i></span><span><strong>Orçamentos</strong><small>Limites de gastos por categoria</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="categories" data-menu-item data-menu-keywords="categorias classificação lançamentos"><span class="menu-entry-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span><span><strong>Categorias</strong><small>Organize entradas e saídas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
@@ -507,13 +508,22 @@
       <section class="menu-section" aria-labelledby="menuAccountTitle">
         <h3 id="menuAccountTitle">Conta</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="profile" aria-controls="viewProfile" aria-expanded="false" data-menu-item data-menu-keywords="conta perfil configurações preferências aparência segurança automações proteção"><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta e configurações</strong><small>Dados da conta, preferências e segurança</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="account" data-menu-item data-menu-keywords="conta perfil dados da conta"><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta</strong><small>Dados da sua conta</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="preferences" data-menu-item data-menu-keywords="preferências aparência fonte avisos notificações"><span class="menu-entry-icon"><i class="fi fi-rr-settings" aria-hidden="true"></i></span><span><strong>Preferências</strong><small>Aparência, fonte e notificações</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
+      <section class="menu-section" aria-labelledby="menuSecurityTitle">
+        <h3 id="menuSecurityTitle">Segurança</h3>
+        <div class="menu-section-list">
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="security" data-menu-item data-menu-keywords="segurança proteção local pin biometria bloqueio"><span class="menu-entry-icon"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span><span><strong>Proteção local</strong><small>PIN, biometria e bloqueio do aplicativo</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+        </div>
+      </section>
       <section class="menu-section" aria-labelledby="menuToolsTitle">
         <h3 id="menuToolsTitle">Ferramentas</h3>
         <div class="menu-section-list">
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="reconciliation" data-menu-item data-menu-keywords="conciliação conciliar saldo bancário"><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Conciliação</strong><small>Compare os saldos bancários</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="intelligence" data-menu-item data-menu-keywords="análise assistida anomalias revisão mensal"><span class="menu-entry-icon"><i class="fi fi-rr-sparkles" aria-hidden="true"></i></span><span><strong>Análise assistida</strong><small>Detecte anomalias e revise suas finanças</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="lab" data-menu-item data-menu-keywords="labs laboratório recursos experimentais"><span class="menu-entry-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span><strong>LABS</strong><small>Recursos experimentais</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="novoLog" data-menu-item data-menu-keywords="novo log registro diagnóstico técnico"><span class="menu-entry-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span><strong>Novo LOG</strong><small>Registro técnico e diagnóstico</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
@@ -546,17 +556,7 @@
               <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Define quando começa seu mês financeiro (apenas para orçamentos).</span></span>
               <input type="number" id="inputFinancialCycleDay" aria-label="Dia do ciclo financeiro" min="1" max="28" inputmode="numeric">
             </div>
-            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div>
-            <div class="profile-item grouped-item">
-              <span class="profile-item-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span>
-              <span class="profile-item-copy"><strong>Moeda do app</strong><span>BRL · USD · BTC — afeta apenas a exibição de valores.</span></span>
-              <select id="profileCurrency" aria-label="Moeda do app" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;">
-                <option value="BRL">BRL</option>
-                <option value="USD">USD</option>
-                <option value="BTC">BTC</option>
-              </select>
-            </div>
-            <div class="profile-item grouped-item">
+            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div><div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Fonte do app</strong><span>Escolha a tipografia usada nas telas.</span></span>
               <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
@@ -575,39 +575,10 @@
           </div>
       </div>
 
-      <div class="profile-group">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-home-robot" aria-hidden="true"></i></span> Automações</div>
-        <div class="feature-profile-section">
-          <div class="feature-profile-section-head" hidden><div><h4>Automações</h4></div></div>
-          <div class="feature-profile-options feature-profile-option-list">
-            <label class="feature-profile-toggle"><input type="checkbox" id="featureAutoBills"><span class="feature-profile-toggle-copy"><strong>Contas recorrentes</strong><small>Gerar contas recorrentes automaticamente no mês atual.</small></span><span class="feature-profile-switch" aria-hidden="true"></span></label>
-            <label class="feature-profile-toggle"><input type="checkbox" id="featureAutoQuotes"><span class="feature-profile-toggle-copy"><strong>Cotações automáticas</strong><small>Atualizar cotações enquanto o aplicativo estiver aberto.</small></span><span class="feature-profile-switch" aria-hidden="true"></span></label>
-          </div>
-          <div class="feature-profile-fields">
-            <div><label for="featureQuoteInterval">Intervalo de cotação</label><div class="feature-profile-input-suffix"><input type="number" id="featureQuoteInterval" min="1" max="1440" step="1" value="15"><span>min</span></div></div>
-            <div><label for="featureProjectionMonths">Meses de projeção</label><div class="feature-profile-input-suffix"><input type="number" id="featureProjectionMonths" min="1" max="24" step="1" value="6"><span>meses</span></div></div>
-          </div>
-        </div>
-
-      </div>
-
       <div class="feature-profile-primary-actions" style="display:none;">
         <div id="profileSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
       </div>
 
-      <div class="profile-group">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-calculator-money" aria-hidden="true"></i></span> Orçamento</div>
-          <div class="profile-list profile-grouped-list">
-            <div class="profile-item grouped-item">
-              <span class="profile-item-icon"><i class="fi fi-rr-calculator-money" aria-hidden="true"></i></span>
-              <span class="profile-item-copy">
-                <strong>Orçamento</strong>
-                <span>Defina limites de gastos por categoria.</span>
-              </span>
-              <button type="button" id="btnOpenBudgetModal">Gerenciar</button>
-            </div>
-          </div>
-      </div>
 
       <div class="profile-group">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span> Conciliação bancária</div>
@@ -656,20 +627,7 @@
 
           </div>
         </div>
-        <div class="feature-profile-heading"><strong>Conexão externa (MCP)</strong></div>
-        <div class="feature-profile-section profile-plus-section">
-          <p class="feature-profile-section-desc">Consulte seus dados em uma IA externa compatível com MCP. Somente leitura: a ponte nunca cria, edita ou apaga nada. Os dados são atualizados automaticamente a cada 15 minutos enquanto você estiver logado.</p>
-          <div class="feature-profile-actions">
-            <button type="button" id="btnMcpBridgeDeposit">Atualizar dados externos</button>
-            <button type="button" id="btnMcpBridgeCreateToken">Gerar token de acesso</button>
-            <button type="button" id="btnMcpBridgeConnectClaude">Conectar no claude.ai</button>
-          </div>
-          <div class="feature-profile-pin-row" id="mcpBridgeTokenRow" hidden>
-            <div><label for="inputMcpBridgeToken">Token de acesso (exibido uma única vez)</label><input type="text" id="inputMcpBridgeToken" autocomplete="off" spellcheck="false" placeholder="mxc_… — cole aqui um token antigo para revogá-lo"></div>
-            <div class="feature-profile-pin-actions"><button type="button" id="btnMcpBridgeCopyToken">Copiar</button><button type="button" id="btnMcpBridgeRevokeToken">Revogar</button></div>
-          </div>
-          <div id="mcpBridgeStatus" class="feature-profile-feedback" aria-live="polite"></div>
-        </div>
+
       </div>
 
       <div class="profile-group"><div class="profile-group-title">Proteção local</div>

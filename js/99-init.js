@@ -112,100 +112,20 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   fmt = (n) => {
     const v = normalizeMoney(n);
-    const d = moneyToDisplay(v);
-    return (d < 0 ? '-' : '') + moneyDisplaySymbol() + moneyDisplayFormat(Math.abs(d));
+    return MONEY_FORMATTER.format(v);
   };
   fmtPrecise = (n) => {
     const v = Number(n);
     if (!Number.isFinite(v)) return fmt(0);
-    const d = moneyToDisplay(v);
-    const abs = Math.abs(d);
-    if (abs > 0 && abs < 0.01) return (d < 0 ? '-' : '') + moneyDisplaySymbol() + abs.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 8 });
     return fmt(v);
   };
   /* MONEY_FORMATTER permanece BRL: é a formatação de entrada/digitação
      (inputs data-money, OCR, orçamentos) — ver moneyToDisplay em 10-state-utils. */
   MONEY_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const FX_STORAGE_KEY = 'livrocaixa_fx_brl';
-  const CURRENCY_STORAGE_KEY = 'livrocaixa_display_currency';
   const FONT_STORAGE_KEY = 'livrocaixa_display_font';
   const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];
-
-  function readFxCache() {
-    try {
-      const cache = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || '{}');
-      return cache && typeof cache === 'object' ? cache : {};
-    } catch (err) { return {}; }
-  }
-
-  /* Cotação BRL por unidade da moeda exibida (CoinGecko: USDT ≈ USD e
-     BTC direto). Cache local é aplicado síncrono (boot offline funciona);
-     o fetch só melhora a taxa e re-renderiza se ela mudar. */
-  async function refreshDisplayRate(code, reRender) {
-    if (code === 'BRL') {
-      MONEY_DISPLAY.code = 'BRL';
-      MONEY_DISPLAY.rateBRL = 1;
-      return true;
-    }
-    const cache = readFxCache();
-    const cached = Number(cache[code]);
-    if (cached > 0) {
-      MONEY_DISPLAY.code = code;
-      MONEY_DISPLAY.rateBRL = cached;
-    }
-    try {
-      const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,bitcoin&vs_currencies=brl');
-      const data = await res.json();
-      const usdBrl = Number(data && data.tether && data.tether.brl);
-      const btcBrl = Number(data && data.bitcoin && data.bitcoin.brl);
-      if (usdBrl > 0) cache.USD = usdBrl;
-      if (btcBrl > 0) cache.BTC = btcBrl;
-      if (usdBrl > 0 || btcBrl > 0) {
-        cache.at = Date.now();
-        localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(cache));
-      }
-      const brl = Number(cache[code]);
-      if (brl > 0) {
-        const changed = MONEY_DISPLAY.code !== code || MONEY_DISPLAY.rateBRL !== brl;
-        MONEY_DISPLAY.code = code;
-        MONEY_DISPLAY.rateBRL = brl;
-        if (reRender && changed && typeof render === 'function') render();
-        return true;
-      }
-    } catch (err) { /* offline: mantém o cache */ }
-    if (cached > 0) {
-      MONEY_DISPLAY.code = code;
-      return true;
-    }
-    return false;
-  }
-
-  /* Retorna o código efetivamente aplicado (diferente do escolhido quando
-     não há cotação nenhuma — aí a moeda volta para BRL). */
-  setMoneyCurrency = async (code) => {
-    const safe = MONEY_DISPLAY_SYMBOLS[code] ? code : 'BRL';
-    document.body.dataset.currency = safe;
-    const ok = await refreshDisplayRate(safe, true);
-    if (!ok) {
-      document.body.dataset.currency = MONEY_DISPLAY.code;
-      return MONEY_DISPLAY.code;
-    }
-    return safe;
-  };
-
-  /* Preferências de exibição salvas (fonte + moeda) aplicadas no boot. */
   const savedFont = localStorage.getItem(FONT_STORAGE_KEY);
   if (savedFont && DISPLAY_FONTS.includes(savedFont)) document.body.dataset.font = savedFont;
-  const savedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY);
-  if (savedCurrency && MONEY_DISPLAY_SYMBOLS[savedCurrency]) {
-    document.body.dataset.currency = savedCurrency;
-    refreshDisplayRate(savedCurrency, true).then(ok => {
-      if (!ok) {
-        document.body.dataset.currency = 'BRL';
-        localStorage.removeItem(CURRENCY_STORAGE_KEY);
-      }
-    });
-  }
   todayISO = () => {
     const d = new Date();
     const offset = d.getTimezoneOffset();
@@ -877,8 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
   isSaving = false;
 
   const FEATURE_AUTOSAVE_IDS = [
-    'featureAutoBills', 'featureReminders', 'featureAutoQuotes', 'featureQuoteInterval',
-    'featureProjectionMonths', 'featureAutoCategorization', 'featureReminderAdvanceDays',
+    'featureReminders', 'featureAutoCategorization', 'featureReminderAdvanceDays',
     'featureSavingsGoalAmount', 'chkLockOnOpen', 'featureLockGrace'
   ];
   FEATURE_AUTOSAVE_IDS.forEach(id => document.getElementById(id)?.addEventListener('change', scheduleFeatureSettingsAutosave));
@@ -1258,11 +1177,6 @@ if (circle1) {
     persistFeatureSettings();
     persistProfileSettings().catch(err => console.error(err));
   });
-  autoQuotes = document.getElementById('featureAutoQuotes');
-  quoteIntervalRow = document.querySelector('label[for="featureQuoteInterval"]')?.parentElement;
-
-  autoQuotes?.addEventListener('change', toggleQuoteInterval);
-  toggleQuoteInterval();
   const profileReminderAdvance = document.getElementById('featureReminderAdvanceDays');
   profileReminderAdvance?.addEventListener('change', () => {
     featureSettings = normalizeFeatureSettings({ ...featureSettings, reminderAdvanceDays: profileReminderAdvance.value });
@@ -1278,21 +1192,7 @@ if (circle1) {
       localStorage.setItem(FONT_STORAGE_KEY, profileFont.value);
     });
   }
-  const profileCurrency = document.getElementById('profileCurrency');
-  if (profileCurrency) {
-    if (document.body.dataset.currency) profileCurrency.value = document.body.dataset.currency;
-    profileCurrency.addEventListener('change', async () => {
-      const chosen = profileCurrency.value;
-      const applied = await setMoneyCurrency(chosen);
-      if (applied !== chosen) {
-        profileCurrency.value = applied;
-        showToast('Cotação indisponível agora — moeda mantida em ' + applied + '.', 'error');
-      } else {
-        localStorage.setItem(CURRENCY_STORAGE_KEY, applied);
-      }
-      render();
-    });
-  }
+
 
   /* Foto de perfil — 25 robôs expressivos (SVG local) */
   const avatarGeometricos = [
@@ -1683,88 +1583,50 @@ if (circle1) {
     if (action === 'banks') openBankManagementPanel();
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
-    if (action === 'profile') openMenuProfile();
+    if (action === 'profile') openMenuProfile(button.dataset.profileSection || 'account');
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
-  /* Subabas internas da área Conta e configurações. */
+  /* Telas internas do Menu: cada categoria abre sua própria página. */
   const profileShell = profileView ? profileView.querySelector('.profile-shell') : null;
   const profileGroups = profileShell ? Array.from(profileShell.querySelectorAll(':scope > .profile-group')) : [];
   const profileSections = [
     { key: 'account', label: 'Conta' },
     { key: 'preferences', label: 'Preferências' },
-    { key: 'automation', label: 'Automações' },
-    { key: 'budget', label: 'Orçamento' },
+    { key: 'budget', label: 'Orçamentos' },
     { key: 'reconciliation', label: 'Conciliação' },
-    { key: 'intelligence', label: 'Assistência e integrações' },
+    { key: 'intelligence', label: 'Análise assistida' },
     { key: 'security', label: 'Segurança' }
   ];
-  if (profileShell && profileGroups.length === profileSections.length) {
+  const profileBack = document.createElement('button');
+  profileBack.type = 'button';
+  profileBack.className = 'menu-profile-back';
+  profileBack.innerHTML = '<i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span>';
+  if (profileShell) {
     const heading = profileShell.querySelector('.profile-heading');
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'menu-profile-back';
-    back.innerHTML = '<i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span>';
-    if (heading) heading.insertAdjacentElement('beforebegin', back);
-    const nav = document.createElement('nav');
-    nav.className = 'menu-profile-tabs';
-    nav.setAttribute('aria-label', 'Seções da conta');
-    nav.setAttribute('role', 'tablist');
-    nav.innerHTML = profileSections.map((section, index) => '<button type="button" role="tab" id="profile-tab-' + section.key + '" data-profile-tab="' + section.key + '" aria-controls="profile-section-' + section.key + '" aria-selected="' + (index === 0 ? 'true' : 'false') + '" tabindex="' + (index === 0 ? '0' : '-1') + '">' + section.label + '</button>').join('');
-    if (heading) heading.insertAdjacentElement('afterend', nav);
+    if (heading) heading.insertAdjacentElement('beforebegin', profileBack);
     profileGroups.forEach((group, index) => {
       const section = profileSections[index];
+      if (!section) return;
       group.dataset.profileSection = section.key;
       group.id = 'profile-section-' + section.key;
-      group.setAttribute('role', 'tabpanel');
-      group.setAttribute('aria-labelledby', 'profile-tab-' + section.key);
-      group.hidden = index !== 0;
+      group.hidden = true;
     });
-    nav.addEventListener('click', event => {
-      const button = event.target.closest('[data-profile-tab]');
-      if (!button) return;
-      profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== button.dataset.profileTab; });
-      nav.querySelectorAll('[data-profile-tab]').forEach(tab => {
-        const selected = tab === button;
-        tab.classList.toggle('is-active', selected);
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    nav.addEventListener('keydown', event => {
-      const tabs = Array.from(nav.querySelectorAll('[data-profile-tab]'));
-      const current = tabs.indexOf(document.activeElement);
-      if (current < 0) return;
-      let next = current;
-      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
-      else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = tabs.length - 1;
-      else return;
-      event.preventDefault();
-      tabs[next].focus();
-      tabs[next].click();
-    });
-    nav.querySelector('[data-profile-tab="account"]')?.classList.add('is-active');
-    back.addEventListener('click', () => closeMenuProfile(true));
   }
-  function openMenuProfile() {
+  function openMenuProfile(section = 'account') {
     if (!profileView || !menuMainContent) return;
+    const selected = profileSections.some(item => item.key === section) ? section : 'account';
     window.switchTab('menu');
     menuMainContent.hidden = true;
     profileView.hidden = false;
     document.body.classList.add('menu-account-open');
     profileEntry?.setAttribute('aria-expanded', 'true');
-    profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== 'account'; });
-    profileShell?.querySelectorAll('[data-profile-tab]').forEach(tab => {
-      const selected = tab.dataset.profileTab === 'account';
-      tab.classList.toggle('is-active', selected);
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-    });
+    profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== selected; });
+    const sectionTitle = profileGroups.find(group => group.dataset.profileSection === selected)?.querySelector('.profile-group-title');
+    const heading = profileShell?.querySelector('.profile-heading h2');
+    if (heading) heading.textContent = profileSections.find(item => item.key === selected)?.label || 'Conta';
     if (typeof renderProfile === 'function') renderProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    profileView.querySelector('.menu-profile-back')?.focus({ preventScroll: true });
+    profileBack.focus({ preventScroll: true });
   }
   function closeMenuProfile(restoreFocus = false) {
     if (!profileView || !menuMainContent) return;
@@ -1772,10 +1634,12 @@ if (circle1) {
     menuMainContent.hidden = false;
     document.body.classList.remove('menu-account-open');
     profileEntry?.setAttribute('aria-expanded', 'false');
+    const heading = profileShell?.querySelector('.profile-heading h2');
+    if (heading) heading.textContent = 'Conta e configurações';
     if (restoreFocus) profileEntry?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
+  profileBack.addEventListener('click', () => closeMenuProfile(true));
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;

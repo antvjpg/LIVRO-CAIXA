@@ -58,44 +58,6 @@
     }
   }
 
-  async function autoGenerateRecurringBills() {
-    if (!currentUser) { return 0; }
-    const now = new Date(); const key = billMonthKey(now); const year = now.getFullYear(); const month = now.getMonth(); const candidates = recurringBills.filter(bill => billAppliesToMonth(bill, year, month) && !billGeneratedForMonth(bill, key) && bill.bank && bill.bank !== 'a-definir');
-    if (!candidates.length) return 0;
-    let created = 0;
-    const generatedEntryIds = [];
-    const previousStates = candidates.map(bill => ({ bill, generatedMonths: Array.isArray(bill.generatedMonths) ? bill.generatedMonths.slice() : [] }));
-    candidates.forEach(bill => { const date = billDueDateForMonth(bill, year, month); const entryId = 'auto' + Date.now() + Math.random().toString(36).slice(2, 8); generatedEntryIds.push(entryId); const entry = { id: entryId, date, desc: `${bill.name} (automático)`, bank: bill.bank, category: bill.category || categories[0]?.id || '', amount: Number(bill.amount) || 0, type: 'out', recurringBillId: bill.id, automated: true }; appendEntryHistory(entry, { action: 'create', by: 'auto' }); entries.push(entry); bill.generatedMonths = Array.isArray(bill.generatedMonths) ? bill.generatedMonths : []; bill.generatedMonths.push(key); created++; });
-    try {
-      await persistAll();
-    } catch (err) {
-      entries = entries.filter(item => !generatedEntryIds.includes(item.id));
-      previousStates.forEach(({ bill, generatedMonths }) => { bill.generatedMonths = generatedMonths; });
-      created = 0;
-    }
-    render(); renderBills(); return created;
-  }
-  async function runFeatureAutomation({ manual = false } = {}) {
-    if (!currentUser) { return { generated: 0, skipped: true }; }
-    if (manual && !window.confirm('Executar agora o ciclo de teste? A geração de contas recorrentes pode criar lançamentos financeiros reais e as cotações podem ser atualizadas.')) return { generated: 0, cancelled: true };
-    let generated = 0;
-    if (featureSettings.autoLaunchRecurring || manual) generated = await autoGenerateRecurringBills();
-    if (featureSettings.autoRefreshQuotes || manual) { try { await updateAllInvestmentPrices({ auto: !manual }); } catch (err) {} }
-    renderNotifications();
-    const tab = document.body.dataset.tab;
-    const budgetRows = tab === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
-    if (tab === 'inicio' || tab === 'dashboard' || tab === 'dash') renderAdvancedDashboard({ budgetRows });
-    if (tab === 'inicio' && typeof renderInicioBudgets === 'function') renderInicioBudgets(budgetRows);
-    renderDashboardTab();
-    return { generated };
-  }
-  function startFeatureAutomation() {
-    if (featureAutomationTimer) { clearInterval(featureAutomationTimer); featureAutomationTimer = null; }
-    if (!currentUser) return;
-    if (!featureSettings.autoLaunchRecurring && !featureSettings.autoRefreshQuotes) return;
-    const minutes = Math.min(1440, Math.max(1, Number(featureSettings.quoteRefreshMinutes) || 15));
-    featureAutomationTimer = setInterval(() => { runFeatureAutomation({ manual: false }); }, minutes * 60000);
-  }
 
   function render() {
     const tab = document.body.dataset.tab;
