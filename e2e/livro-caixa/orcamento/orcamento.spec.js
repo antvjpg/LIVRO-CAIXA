@@ -22,6 +22,7 @@ test.describe('Orçamento — UX finalizada', () => {
     await app.openTab(page, 'profile');
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#viewProfile')).toBeVisible();
+    await page.locator('.menu-profile-tabs [data-profile-tab="budget"]').click();
     await page.locator('#btnOpenBudgetModal').click();
     await expect(page.locator('#panelOrcamento')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#featureBudgetRows')).toBeVisible({ timeout: 10000 });

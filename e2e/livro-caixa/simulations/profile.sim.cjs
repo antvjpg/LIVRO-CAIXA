@@ -17,6 +17,10 @@ module.exports = defineModule({
           await assertions.visible('#viewProfile:not([hidden])');
         });
 
+        await step('abrir Preferências', async () => {
+          await touch.tap('.menu-profile-tabs [data-profile-tab="preferences"]');
+        });
+
         await step('abrir Aparência', async () => {
           await touch.tap('#btnAparencia');
           await assertions.visible('#panelThemePicker.open');

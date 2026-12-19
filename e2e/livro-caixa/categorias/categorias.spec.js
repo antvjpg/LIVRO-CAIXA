@@ -67,6 +67,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
   /* Abre o modal de categorias a partir do perfil */
   async function openCategoryModal(page) {
     await app.openTab(page, 'profile');
+    await page.locator('.menu-profile-tabs [data-profile-tab="preferences"]').click();
     await simActions(page).openPanel('#btnCategoria', '#panelCategoria.open');
   }
 
