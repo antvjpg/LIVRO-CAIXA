@@ -46,7 +46,7 @@ const DESKTOP_SCREENS = [
 ];
 const VIEW_ID_MAP = {
   caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
-  profile: 'viewProfile', invest: 'viewInvest', pockets: 'viewPockets',
+  profile: 'viewMenu', invest: 'viewInvest', pockets: 'viewPockets',
 };
 const modoArg = process.argv.find(a => a.startsWith('--modo='))?.slice(7) || null;
 const THEMES = modoArg ? THEMES_ALL.filter(t => t.modo === modoArg) : THEMES_ALL;
@@ -81,6 +81,7 @@ async function applyThemeDirect(Runtime, theme) {
   return { mode: theme.modo, apply: applyRes?.erro || applyRes?.chamada, verify, paleta: ok ? 'correta' : 'incorreta', paletaDetalhes: { esperado: { dataset: theme.temaId, accent: theme.accent, paper: theme.paper }, obtido: applyRes } };
 }
 async function navigateDirect(Runtime, tabName) {
+  if (tabName === 'profile') return evalJS(Runtime, '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("menu"); document.querySelector("#viewMenu [data-drawer-action=profile]")?.click(); return document.getElementById("viewProfile") && !document.getElementById("viewProfile").hidden ? "conta-aberta" : "conta-nao-aberta"; })()');
   const viewId = VIEW_ID_MAP[tabName];
   if (!viewId) return 'tab-nao-mapeado:' + tabName;
   return evalJS(Runtime, '(() => { document.querySelectorAll(".tab-content").forEach(function(v){ v.classList.remove("active"); }); var t = document.getElementById("' + viewId + '"); if (!t) return "view-nao-encontrada"; t.classList.add("active"); var nav = document.querySelector(".mobile-bottom-nav"); if (nav) nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("is-active", b.dataset.destination === "' + tabName + '"); }); document.body.dataset.tab = "' + tabName + '"; return "navegou-para:' + tabName + '"; })()');
@@ -96,7 +97,7 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   c.auth = (await checkOverlayHidden(Runtime, '#authOverlay')) === 'oculto' ? 'oculto' : 'visivel';
   c.themePicker = (await checkOverlayHidden(Runtime, '#panelThemePicker')) === 'oculto' ? 'oculto' : 'visivel';
   const menuRaw = await checkViewActive(Runtime, 'viewMenu');
-  c.menu = screenKey === 'menu-aberto' ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : (menuRaw === 'inativa' ? 'oculto' : 'visivel');
+  c.menu = screenKey === 'menu-aberto' || screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0 ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : (menuRaw === 'inativa' ? 'oculto' : 'visivel');
   c.modoCorreto = await checkBodyMode(Runtime, theme.modo);
   if (viewport.mobile) {
     c.navMobile = await evalJS(Runtime, '(() => { var n = document.querySelector(".mobile-bottom-nav"); if (!n) return { estado: "ausente", total: 0 }; var cs = getComputedStyle(n); var r = n.getBoundingClientRect(); return { estado: cs.display === "none" ? "ausente" : (n.classList.contains("nav-hidden") ? "oculta-intencional" : "visivel"), total: n.querySelectorAll("button").length, geometria: { width: Math.round(r.width), height: Math.round(r.height) } }; })()');
