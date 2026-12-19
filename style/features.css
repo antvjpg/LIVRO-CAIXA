@@ -8147,3 +8147,31 @@ body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;
     height:48px;
   }
 }
+
+
+/* Caixinha em detalhe — hierarquia entre resumo, operações e histórico. */
+#viewPockets .pocket-detail-top{margin-bottom:18px}
+#viewPockets .pocket-detail-balance{padding:16px;border-radius:16px}
+#viewPockets .pocket-detail-balance>strong{margin-bottom:14px}
+#viewPockets .pocket-detail-goal{padding-top:2px;margin-bottom:14px}
+#viewPockets .pocket-detail-stats{gap:14px;padding-top:13px}
+#viewPockets .pocket-detail-operations{margin:18px 0 22px}
+#viewPockets .pocket-detail-operations-heading{margin-bottom:9px}
+#viewPockets .pocket-detail-operations-heading h4,
+#viewPockets .pocket-detail-history>.pocket-detail-section-head h4{font-size:15px;font-weight:800}
+#viewPockets .pocket-detail-operations-heading>span{font-size:11px;color:var(--ink-soft);font-weight:600}
+#viewPockets .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#viewPockets .pocket-operation-button{min-height:46px;padding:9px 10px;border-radius:12px;font-size:12px}
+#viewPockets .pocket-detail-history{padding-top:16px;border-top:1px solid var(--line)}
+#viewPockets .pocket-detail-history>.pocket-detail-section-head{margin-bottom:10px}
+#viewPockets .pocket-detail-history>.pocket-detail-section-head>span{padding:4px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft);font-variant-numeric:tabular-nums}
+#viewPockets .pocket-detail-movement{gap:8px;padding:11px 0}
+#viewPockets .pocket-movement-copy{gap:4px}
+#viewPockets .pocket-movement-copy strong{font-size:13px}
+#viewPockets .pocket-movement-copy small{font-size:11px;line-height:1.35}
+#viewPockets .pocket-movement-amount{font-size:12px}
+@media(max-width:600px){
+  #viewPockets .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #viewPockets .pocket-detail-operations{margin:16px 0 20px}
+  #viewPockets .pocket-detail-balance{padding:14px}
+}
