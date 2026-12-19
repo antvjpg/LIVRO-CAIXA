@@ -92,7 +92,7 @@ const VIEW_ID_MAP = {
   'inicio': 'viewInicio',
   'dashboard': 'viewDashboard',
   'dash': 'viewDash',
-  'profile': 'viewProfile',
+  'profile': 'viewMenu',
   'invest': 'viewInvest',
   'pockets': 'viewPockets',
   'menu': 'viewMenu',
@@ -176,6 +176,11 @@ async function applyThemeDirect(Runtime, theme) {
 }
 
 async function navigateDirect(Runtime, tabName) {
+  if (tabName === 'profile') {
+    var profileRes = await evalJS(Runtime, '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("menu"); document.querySelector("#viewMenu [data-drawer-action=profile]")?.click(); return document.getElementById("viewProfile") && !document.getElementById("viewProfile").hidden ? "conta-aberta" : "conta-nao-aberta"; })()');
+    await sleep(400);
+    return profileRes;
+  }
   var viewId = VIEW_ID_MAP[tabName];
   if (!viewId) return 'tab-nao-mapeado:' + tabName;
   var navRes = await evalJS(Runtime,
@@ -204,7 +209,7 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
 
   if (screenKey !== 'menu-aberto') {
     var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
-    checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
+    checks.menu = (screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0) ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : ((menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel');
   } else {
     var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
     checks.menuVisible = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
