@@ -289,10 +289,7 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
     await sleep(800);
   }
 
-  /* Fecha drawer se não for menu-aberto */
-  if (screenKey !== 'menu-aberto') {
-    await closeDrawerDirect(Runtime);
-  }
+  /* Não há overlay de navegação a fechar; cada captura já navega para a view alvo. */
 
   /* Posiciona a rolagem:
      - 'fundo': captura complementar abaixo da dobra (nav oculta pelo app);
@@ -324,8 +321,8 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   var falhas = [];
   if (checks.auth !== 'oculto') falhas.push('auth-visivel');
   if (checks.themePicker !== 'oculto') falhas.push('tema-picker-visivel');
-  if (screenKey !== 'menu-aberto' && checks.drawer !== 'oculto') falhas.push('drawer-visivel');
-  if (screenKey === 'menu-aberto' && checks.drawer !== 'visivel') falhas.push('drawer-nao-visivel');
+  if (screenKey !== 'menu-aberto' && checks.menu !== 'oculto') falhas.push('menu-page-visivel');
+  if (screenKey === 'menu-aberto' && checks.menu !== 'visivel') falhas.push('menu-page-nao-visivel');
   if (checks.modoCorreto !== 'correto') falhas.push('modo-incorreto');
   if (viewport.mobile) {
     if (checks.navEsperada === 'oculta' && checks.navMobileEstado !== 'oculta-intencional') {
@@ -375,8 +372,8 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
     overlaysVerificados: {
       authOculto: checks.auth,
       temaPickerOculto: checks.themePicker,
-      drawerOculto: screenKey !== 'menu-aberto' ? checks.drawer : 'nao-aplica',
-      drawerVisivel: screenKey === 'menu-aberto' ? checks.drawerVisible : 'nao-aplica',
+      menuOculto: screenKey !== 'menu-aberto' ? checks.menu : 'nao-aplica',
+      menuVisivel: screenKey === 'menu-aberto' ? checks.menuVisible : 'nao-aplica',
       modoCorreto: checks.modoCorreto,
       viewActive: screenKey !== 'menu-aberto' ? checks.viewActive : 'nao-aplica',
       navMobileValido: viewport.mobile ? checks.navMobileValido : 'nao-aplica',
@@ -385,7 +382,7 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   });
 
   console.log('  [' + shotIndex + '] ' + screenKey + ' (' + theme.name + '): ' + estado);
-  console.log('    auth=' + checks.auth + ', picker=' + checks.themePicker + ', modo=' + checks.modoCorreto + ', view=' + checks.viewActive + ', drawer=' + checks.drawer);
+  console.log('    auth=' + checks.auth + ', picker=' + checks.themePicker + ', modo=' + checks.modoCorreto + ', view=' + checks.viewActive + ', drawer=' + checks.menu);
 }
 
 async function main() {

@@ -122,7 +122,7 @@ async function capture(client, viewport, theme, screenKey, manifest) {
   const themeRes = await applyThemeDirect(Runtime, theme);
   if (screenKey === 'menu-aberto') await openDrawerDirect(Runtime);
   else { await navigateDirect(Runtime, desc.tab); await sleep(250); }
-  if (screenKey !== 'menu-aberto') await closeDrawerDirect(Runtime);
+  /* Sem drawer: a navegação já posiciona a view desejada. */
   if (desc?.scroll === 'fundo') {
     await evalJS(Runtime, '(() => { var se = document.scrollingElement || document.documentElement; window.scrollTo(0, se.scrollHeight); return 1; })()');
     await sleep(500);
@@ -138,8 +138,8 @@ async function capture(client, viewport, theme, screenKey, manifest) {
   const falhas = [];
   if (checks.auth !== 'oculto') falhas.push('auth-visivel');
   if (checks.themePicker !== 'oculto') falhas.push('tema-picker-visivel');
-  if (screenKey !== 'menu-aberto' && checks.drawer !== 'oculto') falhas.push('drawer-visivel');
-  if (screenKey === 'menu-aberto' && checks.drawer !== 'visivel') falhas.push('drawer-nao-visivel');
+  if (screenKey !== 'menu-aberto' && checks.menu !== 'oculto') falhas.push('menu-page-visivel');
+  if (screenKey === 'menu-aberto' && checks.menu !== 'visivel') falhas.push('menu-page-nao-visivel');
   if (checks.modoCorreto !== 'correto') falhas.push('modo-incorreto');
   if (screenKey !== 'menu-aberto' && checks.viewActive !== 'ativa') falhas.push('view-nao-ativa:' + checks.viewActive);
   if (themeRes.verify !== 'correto') falhas.push('tema-verificacao-falhou');
