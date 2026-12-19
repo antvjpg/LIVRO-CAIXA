@@ -207,8 +207,8 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
     checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
   } else {
     var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
-    checks.menuVisible = menuRaw;
-    checks.menu = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
+    checks.menuVisible = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
+    checks.menu = checks.menuVisible;
   }
 
   checks.modoCorreto = await checkBodyMode(Runtime, theme.modo);
