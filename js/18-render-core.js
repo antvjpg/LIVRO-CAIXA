@@ -1041,9 +1041,10 @@ function editInstitution(btn, key) {
   }
 
   function closeDrawer() {
-    const overlay = document.getElementById('appDrawerOverlay');
+    const overlay = document.getElementById('navMenuOverlay');
     overlay?.classList.remove('is-open');
     overlay?.setAttribute('aria-hidden', 'true');
+    document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'false');
   }
 
   function closeNotifications() {
@@ -1054,9 +1055,11 @@ function editInstitution(btn, key) {
 
   function openDrawer() {
     closeNotifications();
-    const overlay = document.getElementById('appDrawerOverlay');
+    if (typeof closeUniversalSearch === 'function') closeUniversalSearch();
+    const overlay = document.getElementById('navMenuOverlay');
     overlay?.classList.add('is-open');
     overlay?.setAttribute('aria-hidden', 'false');
+    document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'true');
   }
 
   function openNotifications() {

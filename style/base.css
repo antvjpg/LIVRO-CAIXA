@@ -87,7 +87,6 @@
   }
   header.app-header .header-search-bar .fi{font-size:15px;color:var(--accent);}
   .header-search-bar:hover{background:var(--accent-subtle);border-color:var(--accent);color:var(--ink);}
-  #btnOpenDrawer{margin-right:2px;}
   @media (min-width:681px){
     header.app-header{justify-content:flex-start;align-items:center;}
     header.app-header .app-brand{min-width:0;}

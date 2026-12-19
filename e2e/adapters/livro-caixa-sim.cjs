@@ -16,13 +16,13 @@ function createLivroCaixaAdapter(page) {
   }
 
   async function openDrawer() {
-    await page.click('#btnOpenDrawer');
-    await page.waitForFunction(() => document.getElementById('appDrawerOverlay')?.classList.contains('is-open') === true, null, { timeout: 10_000 });
+    await page.click('#btnToggleNavMenu');
+    await page.waitForFunction(() => document.getElementById('navMenuOverlay')?.classList.contains('is-open') === true, null, { timeout: 10_000 });
   }
 
   async function closeDrawer() {
-    if (await page.locator('#appDrawerOverlay.is-open').count()) await page.click('[data-close-drawer]');
-    await page.waitForFunction(() => document.getElementById('appDrawerOverlay')?.classList.contains('is-open') !== true, null, { timeout: 10_000 });
+    if (await page.locator('#navMenuOverlay.is-open').count()) await page.click('[data-close-nav-menu]');
+    await page.waitForFunction(() => document.getElementById('navMenuOverlay')?.classList.contains('is-open') !== true, null, { timeout: 10_000 });
   }
 
   async function openPanel(trigger, panelSelector, timeout = 10_000) {

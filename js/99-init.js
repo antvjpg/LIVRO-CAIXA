@@ -17,16 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const navMenuOverlay = document.getElementById('navMenuOverlay');
   const navMenuButton = document.getElementById('btnToggleNavMenu');
-  const openNavMenu = () => {
-    navMenuOverlay?.classList.add('is-open');
-    navMenuOverlay?.setAttribute('aria-hidden', 'false');
-    navMenuButton?.setAttribute('aria-expanded', 'true');
-  };
-  const closeNavMenu = () => {
-    navMenuOverlay?.classList.remove('is-open');
-    navMenuOverlay?.setAttribute('aria-hidden', 'true');
-    navMenuButton?.setAttribute('aria-expanded', 'false');
-  };
+  const openNavMenu = () => window.openDrawer?.();
+  const closeNavMenu = () => window.closeDrawer?.();
   const toggleNavMenu = () => navMenuOverlay?.classList.contains('is-open') ? closeNavMenu() : openNavMenu();
 
   // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.

@@ -70,9 +70,9 @@ module.exports = defineModule({
         }
 
         await step('long press no menu', async () => {
-          await touch.longPress('#btnOpenDrawer', 650);
+          await touch.longPress('#btnToggleNavMenu', 650);
         });
-        if (await page.locator('#appDrawerOverlay.is-open').count()) await actions.closeDrawer();
+        if (await page.locator('#navMenuOverlay.is-open').count()) await actions.closeDrawer();
 
         await step('swipe vertical', async () => {
           await touch.swipe('body', { dy: -260, steps: 6, durationMs: 220 });

@@ -49,13 +49,13 @@ test.describe('Smoke — aplicação operacional', () => {
     await app.waitForDataReady(page);
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
-    /* elementos essenciais de navegação (menu lateral + ação principal) */
-    await expect(page.locator('#btnOpenDrawer')).toBeVisible();
+    /* elementos essenciais de navegação (menu flutuante + ação principal) */
+    await expect(page.locator('#btnToggleNavMenu')).toBeVisible();
     await expect(page.locator('#fabAdd')).toBeVisible();
-    await page.click('#btnOpenDrawer');
-    await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+    await page.click('#btnToggleNavMenu');
+    await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
     await expect(page.locator('[data-drawer-action="overview"]')).toBeVisible();
-    await page.click('[data-close-drawer]');
+    await page.click('[data-close-nav-menu]');
 
     /* Visão Geral renderiza conteúdo */
     await app.openTab(page, 'dashboard');

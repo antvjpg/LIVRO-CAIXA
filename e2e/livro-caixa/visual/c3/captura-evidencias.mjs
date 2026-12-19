@@ -64,7 +64,7 @@ const MOBILE_SCREENS = [
   { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
   { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'drawer-aberto',  desc: 'Drawer aberto', tab: 'caixa' },
+  { key: 'drawer-aberto',  desc: 'Menu flutuante aberto', tab: 'caixa' },
   { key: 'perfil',         desc: 'Perfil', tab: 'profile' },
   { key: 'perfil-rolagem', desc: 'Perfil — conteúdo abaixo da primeira dobra (relação com a navegação inferior fixa)', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'perfil-rolagem-nav-visivel', desc: 'Perfil — conteúdo inferior com navegação inferior reexibida após pequeno movimento para cima.', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
@@ -139,10 +139,10 @@ async function ensureAuthHidden(Runtime) {
 
 async function closeDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var overlay = document.getElementById("appDrawerOverlay"); if (!overlay) return "sem-overlay-drawer"; overlay.classList.add("hidden"); overlay.setAttribute("aria-hidden", "true"); return "fechou-drawer"; })()'
+    '(() => { var overlay = document.getElementById("navMenuOverlay"); if (!overlay) return "sem-overlay-menu"; overlay.classList.add("hidden"); overlay.setAttribute("aria-hidden", "true"); return "fechou-drawer"; })()'
   );
   await sleep(500);
-  var status = await checkOverlayHidden(Runtime, '#appDrawerOverlay');
+  var status = await checkOverlayHidden(Runtime, '#navMenuOverlay');
   return res + ' | drawer-status:' + status;
 }
 
@@ -187,7 +187,7 @@ async function navigateDirect(Runtime, tabName) {
 
 async function openDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var btn = document.getElementById("btnOpenDrawer"); if (!btn) return "btnOpenDrawer-nao-encontrado"; btn.click(); return "drawer-aberto"; })()'
+    '(() => { var btn = document.getElementById("btnToggleNavMenu"); if (!btn) return "btnToggleNavMenu-nao-encontrado"; btn.click(); return "drawer-aberto"; })()'
   );
   await sleep(800);
   return res;

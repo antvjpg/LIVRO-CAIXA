@@ -295,8 +295,8 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     await app.openTab(page, 'inicio');
     await waitForTabStable(page, 'inicio', simCtx.actions);
 
-    await simCtx.pointer.click('#btnOpenDrawer');
-    await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+    await simCtx.pointer.click('#btnToggleNavMenu');
+    await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
     await simCtx.actions.waitForStable('#appDrawerOverlay', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
     await scanState(`drawer-open@${width}`);
     await simCtx.actions.closeDrawer();

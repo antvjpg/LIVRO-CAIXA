@@ -91,10 +91,11 @@
     if (!item) return;
     event.preventDefault();
     window.switchTab('goals');
-    var drawer = document.getElementById('appDrawerOverlay');
-    if (drawer) {
-      drawer.classList.remove('open');
-      drawer.setAttribute('aria-hidden', 'true');
+    var menu = document.getElementById('navMenuOverlay');
+    if (menu) {
+      menu.classList.remove('is-open');
+      menu.setAttribute('aria-hidden', 'true');
+      document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'false');
     }
   });
 })();

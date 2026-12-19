@@ -1068,7 +1068,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   @media(max-width:680px){.nav-tab{min-height:44px}.toolbar button{min-height:44px}.feature-profile-section{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 4%,transparent);}}
   body.dark-mode .toolbar button:not(.primary),body.dark-mode .period-bar button,body.dark-mode .ledger-filter-button{background:var(--surface-raised);border-color:var(--line);color:var(--ink);}
   body.dark-mode .toolbar button:not(.primary):hover,body.dark-mode .toolbar button:not(.primary):focus-visible,body.dark-mode .period-bar button:hover,body.dark-mode .period-bar button:focus-visible,body.dark-mode .ledger-filter-button:hover,body.dark-mode .ledger-filter-button:focus-visible{background:var(--control-hover-bg);border-color:var(--control-hover-border);color:var(--control-hover-foreground);}
-  body.dark-mode #btnThemeToggle,body.dark-mode #btnNotifications,body.dark-mode #btnOpenDrawer{background:var(--surface-raised);border-color:var(--line);color:var(--ink);}
+  body.dark-mode #btnThemeToggle,body.dark-mode #btnNotifications{background:var(--surface-raised);border-color:var(--line);color:var(--ink);}
   body.dark-mode .filter-choice-sheet{color:var(--ink);}
   body.dark-mode .filter-choice-search{background:var(--surface);border-color:var(--line);color:var(--ink);}
   body.dark-mode .filter-choice-option{background:var(--surface-raised);border-color:var(--line);color:var(--ink);}
