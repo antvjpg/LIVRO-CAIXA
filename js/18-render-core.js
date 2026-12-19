@@ -2162,12 +2162,15 @@ function renderCategoryManageList() {
     <section class="pocket-detail-balance"><span>Saldo atual</span><strong>${fmt(current)}</strong>${goal}
       <div class="pocket-detail-stats"><div><small>Total recebido</small><strong>${fmt(received)}</strong></div><div><small>Rendimento acumulado</small><strong>${fmt(earnings)}</strong></div></div>
     </section>
-    <section class="pocket-detail-actions" aria-label="Ações da caixinha">
+    <div class="pocket-detail-operations">
+      <div class="pocket-detail-section-head pocket-detail-operations-heading"><h4>Operações</h4><span>Gerenciar saldo</span></div>
+      <section class="pocket-detail-actions" aria-label="Ações da caixinha">
       <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('aporte','${pocket.id}')"><i class="fi fi-rr-inbox-in" aria-hidden="true"></i> Depositar</button>
       <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('resgate','${pocket.id}')"><i class="fi fi-rr-inbox-out" aria-hidden="true"></i> Retirar</button>
       <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('rendimento','${pocket.id}')"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i> Rendimento</button>
       <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
-    </section>
+      </section>
+    </div>
     <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list">${history}</div></section>`;
   }
 
