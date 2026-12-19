@@ -422,7 +422,9 @@
       </div>
       <div class="invest-list-heading"><div><h3>Minha carteira</h3><p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p></div><span id="investPortfolioCount" class="pockets-count">0 ativos</span></div>
       <div id="investGrid" class="invest-grid"></div>
-      <div id="investActivityList" hidden></div><div id="investMaturitiesList" hidden></div><div id="investPeriodSummary" hidden></div>
+      <details class="invest-secondary-panel"><summary>Atividades recentes</summary><div id="investActivityList" class="invest-activity-list" aria-live="polite"></div></details>
+      <details class="invest-secondary-panel"><summary>Vencimentos</summary><div id="investMaturitiesList" class="invest-maturities-list" aria-live="polite"></div></details>
+      <div id="investPeriodSummary" hidden></div>
       <div id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></div>
       <button type="button" id="btnExpandInvestTotal" class="invest-total-expand-btn" aria-expanded="false" aria-controls="investTotalBox" hidden>Expandir</button>
     </div>

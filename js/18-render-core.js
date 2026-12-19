@@ -2118,7 +2118,7 @@ function renderCategoryManageList() {
         investmentWorkspaceSection = target.getAttribute('data-invest-view') || 'overview';
         renderInvestments();
       });
-      view.addEventListener('keydown', event => { const card = event.target.closest('[data-investment-open]'); if (card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); window.openInvestmentDetail(card.getAttribute('data-investment-open')); } });
+      view.addEventListener('keydown', event => { const card = event.target.closest('[data-investment-open]'); if (card && !event.target.closest('button, a, input, select, textarea') && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); window.openInvestmentDetail(card.getAttribute('data-investment-open')); } });
       search?.addEventListener('input', () => {
         investmentWorkspaceQuery = search.value.trim();
         renderInvestments();
