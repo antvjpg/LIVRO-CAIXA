@@ -139,11 +139,11 @@ async function ensureAuthHidden(Runtime) {
 
 async function closeDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var overlay = document.getElementById("navMenuOverlay"); if (!overlay) return "sem-overlay-menu"; overlay.classList.add("hidden"); overlay.setAttribute("aria-hidden", "true"); return "fechou-drawer"; })()'
+    '(() => { var overlay = document.getElementById("navMenuOverlay"); if (!overlay) return "sem-overlay-menu"; overlay.classList.remove("is-open"); overlay.setAttribute("aria-hidden", "true"); document.getElementById("btnToggleNavMenu")?.setAttribute("aria-expanded", "false"); return "fechou-menu"; })()'
   );
   await sleep(500);
   var status = await checkOverlayHidden(Runtime, '#navMenuOverlay');
-  return res + ' | drawer-status:' + status;
+  return res + ' | menu-status:' + status;
 }
 
 async function applyThemeDirect(Runtime, theme) {
@@ -187,7 +187,7 @@ async function navigateDirect(Runtime, tabName) {
 
 async function openDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var btn = document.getElementById("btnToggleNavMenu"); if (!btn) return "btnToggleNavMenu-nao-encontrado"; btn.click(); return "drawer-aberto"; })()'
+    '(() => { var btn = document.getElementById("btnToggleNavMenu"); if (btn && getComputedStyle(btn).display !== "none") btn.click(); else document.getElementById("btnUniversalSearch")?.click(); return document.getElementById("navMenuOverlay")?.classList.contains("is-open") ? "menu-flutuante-aberto" : "menu-nao-aberto"; })()'
   );
   await sleep(800);
   return res;
@@ -203,12 +203,12 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   checks.themePicker = (pickerRaw === 'oculto' || pickerRaw === 'nao-existe') ? 'oculto' : 'visivel';
 
   if (screenKey !== 'drawer-aberto') {
-    var drawerRaw = await checkOverlayHidden(Runtime, '#appDrawerOverlay');
-    checks.drawer = (drawerRaw === 'oculto' || drawerRaw === 'nao-existe') ? 'oculto' : 'visivel';
+    var menuRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
+    checks.menu = (menuRaw === 'oculto' || menuRaw === 'nao-existe') ? 'oculto' : 'visivel';
   } else {
-    var drawerRaw = await checkOverlayHidden(Runtime, '#appDrawerOverlay');
-    checks.drawerVisible = drawerRaw;
-    checks.drawer = drawerRaw === 'visivel' ? 'visivel' : 'nao-visivel';
+    var menuRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
+    checks.menuVisible = menuRaw;
+    checks.menu = menuRaw === 'visivel' ? 'visivel' : 'nao-visivel';
   }
 
   checks.modoCorreto = await checkBodyMode(Runtime, theme.modo);

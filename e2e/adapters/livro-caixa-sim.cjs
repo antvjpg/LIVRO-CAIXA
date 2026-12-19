@@ -16,7 +16,9 @@ function createLivroCaixaAdapter(page) {
   }
 
   async function openDrawer() {
-    await page.click('#btnToggleNavMenu');
+    const mobileMenu = page.locator('#btnToggleNavMenu');
+    if (await mobileMenu.isVisible()) await mobileMenu.click();
+    else await page.click('#btnUniversalSearch');
     await page.waitForFunction(() => document.getElementById('navMenuOverlay')?.classList.contains('is-open') === true, null, { timeout: 10_000 });
   }
 

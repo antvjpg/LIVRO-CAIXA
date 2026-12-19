@@ -50,6 +50,7 @@ test.describe('Smoke — aplicação operacional', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
     /* elementos essenciais de navegação (menu flutuante + ação principal) */
+    await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('#btnToggleNavMenu')).toBeVisible();
     await expect(page.locator('#fabAdd')).toBeVisible();
     await page.click('#btnToggleNavMenu');

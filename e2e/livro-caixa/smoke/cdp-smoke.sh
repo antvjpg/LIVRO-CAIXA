@@ -118,7 +118,7 @@ async function evalInPage(Runtime, expression) {
     ['authOverlay presente', () => evalInPage(Runtime, '!!document.getElementById(\"authOverlay\")')],
     ['authOverlay consistente com sessão', () => evalInPage(Runtime, '(() => { const o = document.getElementById(\"authOverlay\"); if (!o) return false; const temSessao = window.currentUser != null; return o.classList.contains(\"hidden\") === temSessao; })()')],
     ['autenticação resolvida', () => evalInPage(Runtime, 'window.authResolved === true')],
-    ['btnToggleNavMenu presente', () => evalInPage(Runtime, '!!document.getElementById(\"btnOpenDrawer\")')],
+    ['btnToggleNavMenu presente', () => evalInPage(Runtime, '!!document.getElementById(\"btnToggleNavMenu\")')],
     ['simpleLog exposto com API', () => evalInPage(Runtime, '(() => { const s = window.simpleLog; return !!s && [\"adicionarEvento\",\"renderizar\",\"limpar\",\"copiar\",\"obterEventos\"].every(f => typeof s[f] === \"function\"); })()')],
     ['logEvent exposto', () => evalInPage(Runtime, 'typeof window.logEvent === \"function\"')],
     ['simpleLogRender exposto', () => evalInPage(Runtime, 'typeof window.simpleLogRender === \"function\"')],

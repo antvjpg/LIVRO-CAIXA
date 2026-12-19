@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 8000);
 
   const navMenuOverlay = document.getElementById('navMenuOverlay');
-  const navMenuButton = document.getElementById('btnToggleNavMenu');
   const openNavMenu = () => window.openDrawer?.();
   const closeNavMenu = () => window.closeDrawer?.();
   const toggleNavMenu = () => navMenuOverlay?.classList.contains('is-open') ? closeNavMenu() : openNavMenu();

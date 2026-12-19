@@ -70,7 +70,7 @@ async function ensureAuthHidden(Runtime) {
   return evalJS(Runtime, '(() => { var ov = document.getElementById("authOverlay"); if (!ov) return "sem-overlay-auth"; ov.classList.add("hidden"); return "auth-ocultado-runtime"; })()');
 }
 async function closeDrawerDirect(Runtime) {
-  return evalJS(Runtime, '(() => { var ov = document.getElementById("navMenuOverlay"); if (!ov) return "sem-overlay-menu"; ov.classList.add("hidden"); ov.setAttribute("aria-hidden", "true"); return "fechou-drawer"; })()');
+  return evalJS(Runtime, '(() => { var ov = document.getElementById("navMenuOverlay"); if (!ov) return "sem-overlay-menu"; ov.classList.remove("is-open"); ov.setAttribute("aria-hidden", "true"); document.getElementById("btnToggleNavMenu")?.setAttribute("aria-expanded", "false"); return "fechou-menu"; })()');
 }
 async function applyThemeDirect(Runtime, theme) {
   await evalJS(Runtime, '(() => { if ("' + theme.modo + '" === "escuro") document.body.classList.add("dark-mode"); else document.body.classList.remove("dark-mode"); return 1; })()');
@@ -86,7 +86,7 @@ async function navigateDirect(Runtime, tabName) {
   return evalJS(Runtime, '(() => { document.querySelectorAll(".tab-content").forEach(function(v){ v.classList.remove("active"); }); var t = document.getElementById("' + viewId + '"); if (!t) return "view-nao-encontrada"; t.classList.add("active"); var nav = document.querySelector(".mobile-bottom-nav"); if (nav) nav.querySelectorAll("button").forEach(function(b){ b.classList.toggle("is-active", b.dataset.destination === "' + tabName + '"); }); document.body.dataset.tab = "' + tabName + '"; return "navegou-para:' + tabName + '"; })()');
 }
 async function openDrawerDirect(Runtime) {
-  return evalJS(Runtime, '(() => { var b = document.getElementById("btnToggleNavMenu"); if (!b) return "btn-ausente"; b.click(); return "drawer-aberto"; })()');
+  return evalJS(Runtime, '(() => { var b = document.getElementById("btnToggleNavMenu"); if (b && getComputedStyle(b).display !== "none") b.click(); else document.getElementById("btnUniversalSearch")?.click(); return document.getElementById("navMenuOverlay")?.classList.contains("is-open") ? "menu-flutuante-aberto" : "menu-nao-aberto"; })()');
 }
 async function checkViewActive(Runtime, viewId) {
   return evalJS(Runtime, '(() => { var e = document.getElementById("' + viewId + '"); return !e ? "view-nao-encontrada" : (e.classList.contains("active") ? "ativa" : "inativa"); })()');
@@ -95,8 +95,8 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   const c = {};
   c.auth = (await checkOverlayHidden(Runtime, '#authOverlay')) === 'oculto' ? 'oculto' : 'visivel';
   c.themePicker = (await checkOverlayHidden(Runtime, '#panelThemePicker')) === 'oculto' ? 'oculto' : 'visivel';
-  const drawerRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
-  c.drawer = screenKey === 'drawer-aberto' ? drawerRaw : drawerRaw === 'oculto' ? 'oculto' : 'visivel';
+  const menuRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
+  c.menu = screenKey === 'drawer-aberto' ? menuRaw : menuRaw === 'oculto' ? 'oculto' : 'visivel';
   c.modoCorreto = await checkBodyMode(Runtime, theme.modo);
   if (viewport.mobile) {
     c.navMobile = await evalJS(Runtime, '(() => { var n = document.querySelector(".mobile-bottom-nav"); if (!n) return { estado: "ausente", total: 0 }; var cs = getComputedStyle(n); var r = n.getBoundingClientRect(); return { estado: cs.display === "none" ? "ausente" : (n.classList.contains("nav-hidden") ? "oculta-intencional" : "visivel"), total: n.querySelectorAll("button").length, geometria: { width: Math.round(r.width), height: Math.round(r.height) } }; })()');

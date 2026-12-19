@@ -295,12 +295,13 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     await app.openTab(page, 'inicio');
     await waitForTabStable(page, 'inicio', simCtx.actions);
 
-    await simCtx.pointer.click('#btnToggleNavMenu');
+    if (width <= 680) await simCtx.pointer.click('#btnToggleNavMenu');
+    else await simCtx.pointer.click('#btnUniversalSearch');
     await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
-    await simCtx.actions.waitForStable('#appDrawerOverlay', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
-    await scanState(`drawer-open@${width}`);
+    await simCtx.actions.waitForStable('#navMenuOverlay', { timeout: 5_000, stableFrames: 1, maxFrames: 20 });
+    await scanState(`menu-flutuante-aberto@${width}`);
     await simCtx.actions.closeDrawer();
-    await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
+    await expect(page.locator('#navMenuOverlay')).not.toHaveClass(/is-open/);
 
     await app.openNewEntry(page, fixtures.bank.name);
     await expect(page.locator('#panelNovo')).toHaveClass(/open/);
