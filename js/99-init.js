@@ -1625,8 +1625,8 @@ if (circle1) {
   });
   document.getElementById('btnOpenDrawer')?.addEventListener('click', openDrawer);
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
-  document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
-  document.getElementById('btnUniversalSearchNav')?.addEventListener('click', openUniversalSearch);
+  document.getElementById('btnUniversalSearch')?.addEventListener('click', openDrawer);
+  document.getElementById('btnUniversalSearchNav')?.addEventListener('click', openDrawer);
   document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
   document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
   document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
@@ -1641,6 +1641,7 @@ if (circle1) {
   document.querySelectorAll('[data-drawer-action]').forEach(button => button.addEventListener('click', () => {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
+    if (action === 'search') { closeDrawer(); openUniversalSearch(); return; }
     if (action === 'inicio') { window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'overview') { window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'dash') { window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }

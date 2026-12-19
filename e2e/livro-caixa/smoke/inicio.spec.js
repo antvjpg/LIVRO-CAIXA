@@ -384,6 +384,9 @@ test.describe('Início — navegação e renderização', () => {
     expect(await searchNav.count()).toBe(1);
     if (await searchNav.isVisible()) {
       await searchNav.click();
+      await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
+      await page.locator('[data-drawer-action="search"]').click();
+      await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
       await expect(page.locator('#universalSearchOverlay')).toHaveClass(/is-open/);
       await page.locator('[data-close-search]').click();
       await expect(page.locator('#universalSearchOverlay')).not.toHaveClass(/is-open/);
