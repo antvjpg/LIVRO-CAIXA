@@ -403,59 +403,31 @@
     </div>
   </div>
 
-  <!-- [VIEW] Investimentos — área de gestão patrimonial -->
+  <!-- [VIEW] Investimentos — carteira compacta e detalhe por ativo -->
   <div id="viewInvest" class="tab-content invest-workspace">
-    <header class="invest-workspace-header">
-      <div class="invest-workspace-heading">
-        <h2>Investimentos</h2>
-        <p class="hint">Consulte sua carteira, acompanhe resultados e encontre operações.</p>
-      </div>
-      <div class="invest-workspace-actions">
-        <button type="button" id="btnUpdateAllPrices" class="quote-refresh-btn" aria-label="Atualizar cotações"><i class="fi fi-rr-refresh" aria-hidden="true"></i><span>Atualizar cotações</span></button>
-        <button type="button" id="btnInvestNew" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i> Novo ativo</button>
-      </div>
-    </header>
-
-    <div class="balance-strip section-balance-strip" id="investBalanceStrip"></div>
-    <nav class="invest-workspace-nav" aria-label="Seções de investimentos">
-      <button type="button" data-invest-view="overview" aria-current="page">Resumo</button>
-      <button type="button" data-invest-view="portfolio">Carteira <span id="investPortfolioCount">0</span></button>
-      <button type="button" data-invest-view="activity">Atividades</button>
-      <button type="button" data-invest-view="maturities">Vencimentos</button>
-    </nav>
-
-    <section class="invest-workspace-panel" data-invest-panel="overview" aria-label="Resumo dos investimentos">
-      <div id="investWorkspaceMetrics" class="invest-workspace-metrics"></div>
-      <div id="investPeriodSummary" class="period-summary" role="group" aria-label="Resumo de investimentos no período"></div>
-      <div class="invest-workspace-overview-links">
-        <button type="button" data-invest-view="portfolio"><span><strong>Consultar carteira</strong><small>Localize ativos por nome, tipo ou instituição.</small></span><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></button>
-        <button type="button" data-invest-view="activity"><span><strong>Ver atividades</strong><small>Consulte aportes, resgates e rendimentos registrados.</small></span><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></button>
-        <button type="button" data-invest-view="maturities"><span><strong>Ver vencimentos</strong><small>Identifique investimentos vencidos ou próximos do vencimento.</small></span><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></button>
-      </div>
-    </section>
-
-    <section class="invest-workspace-panel" data-invest-panel="portfolio" aria-label="Carteira de investimentos" hidden>
+    <div id="investMainView">
+      <header class="invest-workspace-header">
+        <div class="invest-workspace-heading"><h2>Investimentos</h2><p class="hint">Acompanhe seus ativos e a evolução do patrimônio investido.</p></div>
+        <div class="invest-workspace-actions">
+          <button type="button" id="btnUpdateAllPrices" class="quote-refresh-btn" aria-label="Atualizar cotações"><i class="fi fi-rr-refresh" aria-hidden="true"></i><span>Atualizar cotações</span></button>
+          <button type="button" id="btnInvestNew" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i> Novo ativo</button>
+        </div>
+      </header>
+      <section class="invest-overview-compact" aria-label="Resumo dos investimentos"><div class="balance-strip section-balance-strip" id="investBalanceStrip"></div><div id="investWorkspaceMetrics" class="invest-workspace-metrics"></div></section>
       <div class="invest-portfolio-tools">
-        <label class="invest-search"><i class="fi fi-rr-search" aria-hidden="true"></i><input id="investWorkspaceSearch" type="search" placeholder="Buscar ativo ou instituição" autocomplete="off" aria-label="Buscar na carteira"></label>
+        <label class="invest-search"><i class="fi fi-rr-search" aria-hidden="true"></i><input id="investWorkspaceSearch" type="search" placeholder="Buscar investimento" autocomplete="off" aria-label="Buscar investimento"></label>
         <label class="invest-type-filter"><span class="sr-only">Tipo de investimento</span><select id="investWorkspaceType"><option value="all">Todos os tipos</option></select></label>
-        <label class="invest-sort-filter"><span class="sr-only">Ordenar carteira</span><select id="investWorkspaceSort" aria-label="Ordenar carteira"><option value="value">Maior saldo</option><option value="name">Nome</option><option value="due">Vencimento</option></select></label><span id="investPortfolioResultCount" class="invest-result-count" aria-live="polite"></span>
+        <label class="invest-sort-filter"><span class="sr-only">Ordenar carteira</span><select id="investWorkspaceSort" aria-label="Ordenar investimentos"><option value="value">Maior saldo</option><option value="name">Nome</option><option value="due">Vencimento</option></select></label>
+        <span id="investPortfolioResultCount" class="invest-result-count" aria-live="polite"></span>
       </div>
+      <div class="invest-list-heading"><div><h3>Minha carteira</h3><p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p></div><span id="investPortfolioCount" class="pockets-count">0 ativos</span></div>
       <div id="investGrid" class="invest-grid"></div>
-    </section>
-
-    <section class="invest-workspace-panel" data-invest-panel="activity" aria-label="Atividades dos investimentos" hidden>
-      <div class="invest-list-heading"><div><h3>Histórico de atividades</h3><p class="hint">Aportes, resgates e rendimentos de todos os ativos.</p></div></div>
-      <div id="investActivityList" class="invest-activity-list" aria-live="polite"></div>
-    </section>
-
-    <section class="invest-workspace-panel" data-invest-panel="maturities" aria-label="Vencimentos dos investimentos" hidden>
-      <div class="invest-list-heading"><div><h3>Vencimentos</h3><p class="hint">Acompanhe os prazos informados nos seus investimentos.</p></div></div>
-      <div id="investMaturitiesList" class="invest-maturities-list" aria-live="polite"></div>
-    </section>
-    <div id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></div>
-    <button type="button" id="btnExpandInvestTotal" class="invest-total-expand-btn" aria-expanded="false" aria-controls="investTotalBox" hidden>Expandir</button>
+      <div id="investActivityList" hidden></div><div id="investMaturitiesList" hidden></div><div id="investPeriodSummary" hidden></div>
+      <div id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></div>
+      <button type="button" id="btnExpandInvestTotal" class="invest-total-expand-btn" aria-expanded="false" aria-controls="investTotalBox" hidden>Expandir</button>
+    </div>
+    <section id="investDetailView" class="invest-detail-view" aria-live="polite" hidden></section>
   </div>
-
   <!-- [VIEW] Caixinhas — conteúdo delimitado pela view; header global permanece intacto -->
   <div id="viewPockets" class="tab-content pockets-view">
     <section id="pocketsHeading" class="pockets-heading" aria-labelledby="pocketsTitle">
