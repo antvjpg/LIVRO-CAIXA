@@ -8473,3 +8473,11 @@ body.menu-account-open .fab-add{display:none!important;}
   #viewInvest .invest-result-count{margin-left:auto;}
   #viewInvest .asset-card{padding:10px;}
 }
+/* Atividades e vencimentos permanecem acessíveis sem competir com a carteira. */
+#viewInvest .invest-secondary-panel{margin-top:9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+#viewInvest .invest-secondary-panel>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 13px;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;list-style:none;}
+#viewInvest .invest-secondary-panel>summary::-webkit-details-marker{display:none;}
+#viewInvest .invest-secondary-panel>summary::after{content:'+';color:var(--ink-soft);font-size:17px;font-weight:400;}
+#viewInvest .invest-secondary-panel[open]>summary::after{content:'−';}
+#viewInvest .invest-secondary-panel>.invest-activity-list,#viewInvest .invest-secondary-panel>.invest-maturities-list{padding:0 10px 10px;}
+#viewInvest .invest-secondary-panel .invest-activity-row,#viewInvest .invest-secondary-panel .invest-maturity-row{border-radius:9px;}
