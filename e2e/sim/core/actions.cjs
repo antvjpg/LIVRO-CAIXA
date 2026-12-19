@@ -82,10 +82,10 @@ function createActions(page) {
       let stable = 0;
       for (let frame = 0; frame < limit && stable < required; frame += 1) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        const transitions = typeof root.getAnimations === 'function'
-          && root.getAnimations().some((animation) => animation.constructor?.name === 'CSSTransition' && animation.playState === 'running');
+        const runningAnimation = typeof root.getAnimations === 'function'
+          && root.getAnimations().some((animation) => animation.playState === 'running');
         const current = signature();
-        stable = !transitions && current === previous ? stable + 1 : 0;
+        stable = !runningAnimation && current === previous ? stable + 1 : 0;
         previous = current;
       }
       return stable >= required;

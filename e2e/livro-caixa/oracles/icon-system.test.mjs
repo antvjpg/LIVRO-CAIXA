@@ -70,11 +70,11 @@ test('getLegacyIconMapping: conhecido retorna id; desconhecido retorna null', ()
   assert.equal(ICON.getLegacyIconMapping(null), null);
 });
 
-test('getIconClass: monta "ti ti-<id>" apenas com id validado', () => {
-  assert.equal(ICON.getIconClass('📈'), 'ti ti-chart-line');
-  assert.equal(ICON.getIconClass('chart-line'), 'ti ti-chart-line');
-  assert.equal(ICON.getIconClass(null), `ti ti-${FALLBACK}`);
-  assert.equal(ICON.getIconClass('🦄'), `ti ti-${FALLBACK}`);
+test('getIconClass: monta "fi fi-rr-<uicon>" apenas com id validado', () => {
+  assert.equal(ICON.getIconClass('📈'), 'fi fi-rr-chart-line-up');
+  assert.equal(ICON.getIconClass('chart-line'), 'fi fi-rr-chart-line-up');
+  assert.equal(ICON.getIconClass(null), 'fi fi-rr-star');
+  assert.equal(ICON.getIconClass('🦄'), 'fi fi-rr-star');
 });
 
 // ------------------------------------------------------------------ segurança
@@ -89,7 +89,7 @@ test('segurança: strings arbitrárias nunca vazam para a classe', () => {
   ];
   for (const p of payloads) {
     const cls = ICON.getIconClass(p);
-    assert.equal(cls, `ti ti-${FALLBACK}`, p);
+    assert.equal(cls, 'fi fi-rr-star', p);
     assert.ok(!cls.includes('<') && !cls.includes('"'), p);
   }
 });

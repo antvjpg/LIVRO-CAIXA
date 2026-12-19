@@ -325,7 +325,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Suporte a tecla ESC para fechar modais
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllPanels();
+    if (e.key === 'Escape') {
+      if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
+        window.closePocketDetail();
+        return;
+      }
+      closeAllPanels();
+    }
   });
 
   /* Navegação interna do botão/gesto Voltar: fecha modais primeiro;
@@ -339,6 +345,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('bill-day-panel-v19-16')
   );
   const goBackInsideApp = () => {
+    if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
+      window.closePocketDetail();
+      return true;
+    }
     if (hasOpenBackOverlay()) {
       try { closeAllPanels(); } catch (_) {}
       return true;
@@ -408,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
   window.switchTabOriginal = function(tabName) {
+    if (tabName !== 'pockets' && typeof window.closePocketDetail === 'function') window.closePocketDetail();
     currentTab = tabName;
     persistLastTab(tabName);
     try { document.body.dataset.tab = tabName || 'caixa'; } catch (e) {}

@@ -1,8 +1,9 @@
-/* LIVRO-CAIXA — resolvedor centralizado de ícones Tabler (domínio).
-   Dados em js/data/tabler-icon-catalog.js. Sem DOM, sem storage, sem rede.
+/* LIVRO-CAIXA — resolvedor centralizado de ícones (domínio).
+   Chaves semânticas em js/data/tabler-icon-catalog.js; classes CSS em
+   Flaticon/Uicons. Sem DOM, sem storage, sem rede.
    Regra: valor externo NUNCA vira classe CSS sem validação do identificador;
    valores desconhecidos retornam o fallback (id cadastrado), nunca erro. */
-import { TABLER_ICON_CATALOG, TABLER_LEGACY_EMOJI_MAP } from '../data/tabler-icon-catalog.js';
+import { TABLER_ICON_CATALOG, TABLER_LEGACY_EMOJI_MAP, TABLER_TO_UICON_MAP } from '../data/tabler-icon-catalog.js';
 
 const ALLOWLIST = new Set(TABLER_ICON_CATALOG.map((entry) => entry.id));
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -38,7 +39,8 @@ export function resolveIcon(value) {
 }
 
 export function getIconClass(value) {
-  return `ti ti-${resolveIcon(value)}`;
+  const id = resolveIcon(value);
+  return `fi fi-rr-${TABLER_TO_UICON_MAP[id] ?? TABLER_TO_UICON_MAP[FALLBACK_ICON]}`;
 }
 
 const LABELS = new Map(TABLER_ICON_CATALOG.map((entry) => [entry.id, entry.label]));

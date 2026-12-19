@@ -164,7 +164,7 @@
 
     const getCards = () =>
       Array.from(container.children).filter(card =>
-        card.matches('.invest-box, .asset-card') &&
+        card.matches('.invest-box, .asset-card, .pockets-item') &&
         !card.classList.contains('drag-placeholder') &&
         card !== state?.card
       );
@@ -420,12 +420,15 @@
     };
 
     container.addEventListener('pointerdown', event => {
-      const handle = event.target.closest('.drag-handle');
+      const directHandle = event.target.closest('.drag-handle');
+      const cardTarget = event.target.closest('.invest-box, .asset-card, .pockets-item');
+      const interactive = event.target.closest('button, a, input, select, textarea, .item-action-row, .pockets-detail-link');
+      const handle = directHandle || (collectionName === 'pockets' && cardTarget && !interactive ? cardTarget : null);
 
       if (!handle || !container.contains(handle)) return;
       if (event.button !== 0) return;
 
-      const card = handle.closest('.invest-box, .asset-card');
+      const card = cardTarget;
 
       if (!card || !container.contains(card)) return;
 
@@ -538,6 +541,8 @@
             )
           : -1;
 
+      container.dataset.suppressClick = '1';
+      setTimeout(() => { delete container.dataset.suppressClick; }, 350);
       clearDrag();
 
       if (targetIndex >= 0) {

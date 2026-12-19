@@ -2,6 +2,12 @@
 if (typeof Chart !== 'undefined') {
   Chart.defaults.font.family = 'Plus Jakarta Sans';
   Chart.defaults.font.weight = '500';
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
+}
+if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('authDiagnosticToggle')?.querySelector('span')?.style.removeProperty('animation');
+  });
 }
 /* [JS 01] CONFIGURAÇÃO / FIREBASE / BOOTSTRAP BASE */
 const firebaseConfig = {
@@ -62,8 +68,13 @@ window.addEventListener('beforeunload', e => {
     nav.dataset.active = tabName || 'caixa';
     const active = buttons[index];
     if (active) {
-      buttons.forEach(button => button.classList.toggle('is-active', button === active));
-      const offset = active.getBoundingClientRect().left - nav.getBoundingClientRect().left - 4;
+      buttons.forEach(button => {
+        const selected = button === active;
+        button.classList.toggle('is-active', selected);
+        if (selected) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      const offset = active.getBoundingClientRect().left - nav.getBoundingClientRect().left - 6;
       nav.style.setProperty('--nav-indicator-x', `${Math.round(offset)}px`);
       nav.style.setProperty('--nav-indicator-width', `${active.offsetWidth}px`);
     }

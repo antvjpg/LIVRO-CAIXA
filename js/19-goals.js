@@ -186,7 +186,7 @@
       : '';
 
     const resolvedIcon = typeof LC_ICON !== 'undefined' ? LC_ICON.resolveIcon(goal.icon || 'target') : (goal.icon || 'target');
-    const iconClass = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconClass(resolvedIcon) : `ti ti-${resolvedIcon}`;
+    const iconClass = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconClass(resolvedIcon) : 'fi fi-rr-star';
 
     return `<article class="goal-card-v2" data-goal-id="${escapeHTML(goal.id)}">
       <div class="goal-card-v2-top">

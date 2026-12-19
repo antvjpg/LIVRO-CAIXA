@@ -767,13 +767,13 @@
   body[data-font="manrope"]{--font-family-ui:'Manrope',sans-serif;}
   body[data-font="outfit"]{--font-family-ui:'Outfit',sans-serif;}
   body[data-font="sora"]{--font-family-ui:'Sora',sans-serif;}
-.mobile-bottom-nav{--nav-indicator-x:0%;--nav-indicator-width:calc((100% - 8px)/5);}
-.mobile-bottom-nav::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;  width:var(--nav-indicator-width);border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent),0 6px 16px color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(var(--nav-indicator-x));transition:transform 220ms var(--v1616-ease),width 220ms var(--v1616-ease),background-color 220ms ease,box-shadow 220ms ease;pointer-events:none;}
+.mobile-bottom-nav{--nav-indicator-x:0%;--nav-indicator-width:calc((100% - 12px)/5);}
+.mobile-bottom-nav::before{content:"";position:absolute;z-index:0;top:6px;bottom:6px;left:6px;  width:var(--nav-indicator-width);border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent),0 6px 16px color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(var(--nav-indicator-x));transition:transform 220ms var(--v1616-ease),width 220ms var(--v1616-ease),background-color 220ms ease,box-shadow 220ms ease;pointer-events:none;}
 .mobile-bottom-nav button{position:relative;z-index:1;background:transparent;transition:color 220ms ease,transform 160ms var(--v1616-ease);}
 .mobile-bottom-nav button.is-active{background:transparent;box-shadow:none;}
 body.dark-mode .mobile-bottom-nav button.is-active{background:transparent;box-shadow:none;}
 .mobile-bottom-nav button:active{transform:scale(.94);}
-.mobile-bottom-nav button.is-active .nav-icon{transform:scale(1.15);}
+.mobile-bottom-nav button.is-active .nav-icon{transform:scale(1.08);}
   .tab-content{animation:tab-content-enter 220ms var(--v1616-ease) both;}
 @keyframes v1616-pulse{0%,100%{opacity:.58}50%{opacity:1}}
 @keyframes v1616-value{0%{transform:translateY(3px);opacity:.5}100%{transform:none;opacity:1}}
@@ -4320,6 +4320,8 @@ body[data-tab="inicio"] main > .inicio-header{
   align-items:end;
   column-gap:12px;
   row-gap:0;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--line);
 }
 main > .inicio-header h2{
   grid-column:1;
@@ -7961,9 +7963,8 @@ body:not(.dark-mode) .goals-v2-intro {
 #viewPockets .pockets-heading-copy{min-width:0;}
 #viewPockets .pockets-heading h2{margin:0 0 4px;color:var(--ink);font-size:20px;line-height:1.25;font-weight:800;}
 #viewPockets .pockets-heading .hint{margin:0;font-size:12px;}
-#viewPockets .pockets-overview{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr);gap:12px;margin:0 0 22px;align-items:stretch;}
-#viewPockets #pocketBalanceStrip{display:block;min-width:0;}
-#viewPockets .pockets-total-card{height:100%;min-height:116px;padding:16px 18px;border:0;border-radius:16px;background:var(--accent);color:var(--on-solid);display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:none;}
+#viewPockets .pockets-overview{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 22px;align-items:stretch;}
+#viewPockets .pockets-total-card{grid-column:1/-1;height:100%;min-height:116px;padding:16px 18px;border:0;border-radius:16px;background:var(--accent);color:var(--on-solid);display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:none;}
 #viewPockets .pockets-total-card .balance-card-head{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 #viewPockets .pockets-total-card .label{color:inherit;font-size:11px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;opacity:.9;}
 #viewPockets .pockets-total-card .balance-symbol{color:inherit;font-size:18px;opacity:.9;}
@@ -7976,15 +7977,14 @@ body:not(.dark-mode) .goals-v2-intro {
 #viewPockets .pockets-list-section{min-width:0;}
 #viewPockets .pockets-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;}
 #viewPockets .pockets-list-heading h3{margin:0;font-size:15px;font-weight:800;color:var(--ink);}
-#viewPockets #pocketGrid.pockets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;min-width:0;}
-#viewPockets .pockets-item{position:relative;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none;display:flex;flex-direction:column;gap:11px;overflow:hidden;}
+#viewPockets .pockets-item{position:relative;min-width:0;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:none;display:flex;flex-direction:column;gap:8px;overflow:hidden;}
 #viewPockets .pockets-item .drag-handle{position:absolute;top:10px;right:10px;opacity:.5;}
 #viewPockets .pockets-item-heading{display:flex;align-items:center;gap:9px;min-width:0;padding-right:54px;}
 #viewPockets .pockets-item-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:var(--paper-2);color:var(--accent);font-size:16px;}
 #viewPockets .pockets-item-heading h4{flex:1;min-width:0;margin:0;color:var(--ink);font-size:13px;font-weight:800;overflow-wrap:anywhere;}
 #viewPockets .pockets-item-heading h4 span{white-space:normal;}
 #viewPockets .pockets-item-menu{display:flex;gap:2px;flex:0 0 auto;}
-#viewPockets .pockets-item-balance{display:block;margin:0;color:var(--ink);font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums;}
+#viewPockets .pockets-item-balance{display:block;margin:0;color:var(--ink);font-size:20px;line-height:1.15;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums;}
 #viewPockets .pockets-goal{display:flex;flex-direction:column;gap:7px;}
 #viewPockets .pockets-goal-head,#viewPockets .pockets-goal-values{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--ink-soft);}
 #viewPockets .pockets-goal-head strong{color:var(--accent);font-size:11px;}
@@ -7992,7 +7992,7 @@ body:not(.dark-mode) .goals-v2-intro {
 #viewPockets .pockets-goal-track span{display:block;height:100%;background:var(--accent);border-radius:99px;}
 #viewPockets .pockets-goal-values span:last-child{white-space:nowrap;}
 #viewPockets .pockets-bank-label{margin:0;font-size:10px;color:var(--ink-soft);}
-#viewPockets .pockets-item-actions{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:9px;border-top:1px solid var(--line);}
+#viewPockets .pockets-item-actions{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);}
 #viewPockets .pockets-item-actions .reorder-actions{margin-right:auto;}
 #viewPockets .pockets-empty{grid-column:1/-1;min-height:200px;padding:26px 18px;border:1px dashed var(--line);border-radius:15px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:var(--ink-soft);}
 #viewPockets .pockets-empty-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:var(--paper-2);color:var(--accent);font-size:20px;}
@@ -8007,16 +8007,16 @@ body:not(.dark-mode) .goals-v2-intro {
 
 
 /* Caixinhas — resumo financeiro compacto e tela interna */
-#viewPockets [hidden]{display:none!important}
-#viewPockets #pocketBalanceStrip.pockets-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
-#viewPockets .pockets-overview{display:block;margin:0 0 22px}
-#viewPockets .pockets-metric{min-width:0;min-height:104px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:10px;row-gap:7px}
+#viewPockets [hidden]{display:none}
+#viewPockets #pocketBalanceStrip.pockets-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#viewPockets .pockets-overview{display:grid;grid-template-columns:1fr;margin:0 0 22px}
+#viewPockets .pockets-metric{min-width:0;min-height:82px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:10px;row-gap:7px}
 #viewPockets .pockets-metric-icon{grid-row:1/3;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--paper-2);color:var(--accent);font-size:15px}
 #viewPockets .pockets-metric-label{font-size:10px;font-weight:700;color:var(--ink-soft)}
 #viewPockets .pockets-metric-value{min-width:0;font-size:clamp(16px,2.4vw,22px);line-height:1.15;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #viewPockets .pockets-list-heading{align-items:center}
 #viewPockets .pockets-count{font-size:11px;color:var(--ink-soft);font-weight:650}
-#viewPockets #pocketGrid.pockets-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:9px}
+#viewPockets #pocketGrid.pockets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:9px}
 #viewPockets .pockets-item{padding:11px 12px;gap:8px;border-radius:13px}
 #viewPockets .pockets-item-heading{gap:8px;padding-right:0}
 #viewPockets .pockets-item-icon{width:30px;height:30px;flex-basis:30px;font-size:14px}
@@ -8030,34 +8030,34 @@ body:not(.dark-mode) .goals-v2-intro {
 #viewPockets .pockets-detail-link{margin-left:auto;padding:5px 2px;border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:750}
 #viewPockets .pockets-detail-link span{font-size:17px;vertical-align:-1px}
 #viewPockets .pocket-detail-view{min-width:0}
-#viewPockets .pocket-detail-top{margin-bottom:15px}
-#viewPockets .pocket-back-button{padding:7px 0;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:750}
+#viewPockets .pocket-detail-top{margin-bottom:10px}
+#viewPockets .pocket-back-button{padding:5px 0;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:750}
 #viewPockets .pocket-back-button span{font-size:20px;vertical-align:-2px;margin-right:4px}
-#viewPockets .pocket-detail-heading{display:flex;align-items:center;gap:11px;margin-top:10px}
-#viewPockets .pocket-detail-heading .pockets-item-icon{width:42px;height:42px;flex-basis:42px;font-size:18px}
+#viewPockets .pocket-detail-heading{display:flex;align-items:center;gap:9px;margin-top:6px}
+#viewPockets .pocket-detail-heading .pockets-item-icon{width:40px;height:40px;flex-basis:40px;font-size:17px}
 #viewPockets .pocket-detail-heading h3{margin:0;color:var(--ink);font-size:19px;font-weight:800}
-#viewPockets .pocket-detail-heading p{margin:3px 0 0;color:var(--ink-soft);font-size:11px}
+#viewPockets .pocket-detail-heading p{margin:2px 0 0;color:var(--ink-soft);font-size:11px}
 #viewPockets .pocket-detail-manage{display:flex;gap:3px;margin-left:auto}
-#viewPockets .pocket-detail-balance{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+#viewPockets .pocket-detail-balance{padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
 #viewPockets .pocket-detail-balance>span{display:block;color:var(--ink-soft);font-size:11px;font-weight:700}
-#viewPockets .pocket-detail-balance>strong{display:block;margin:5px 0 13px;color:var(--ink);font-size:clamp(27px,5vw,36px);line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums}
-#viewPockets .pocket-detail-goal{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+#viewPockets .pocket-detail-balance>strong{display:block;margin:4px 0 10px;color:var(--ink);font-size:clamp(27px,5vw,36px);line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums}
+#viewPockets .pocket-detail-goal{display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
 #viewPockets .pocket-detail-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #viewPockets .pocket-detail-section-head strong,#viewPockets .pocket-detail-section-head h4{margin:0;color:var(--ink);font-size:13px;font-weight:800}
 #viewPockets .pocket-detail-section-head>span{font-size:11px;color:var(--accent);font-weight:750}
 #viewPockets .pocket-detail-goal-values{display:flex;justify-content:space-between;gap:10px;color:var(--ink-soft);font-size:10px}
-#viewPockets .pocket-detail-description{margin:0 0 13px;color:var(--ink-soft);font-size:12px}
-#viewPockets .pocket-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+#viewPockets .pocket-detail-description{margin:0 0 10px;color:var(--ink-soft);font-size:12px}
+#viewPockets .pocket-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:10px;border-top:1px solid var(--line)}
 #viewPockets .pocket-detail-stats div{display:flex;flex-direction:column;gap:4px}
 #viewPockets .pocket-detail-stats small{font-size:10px;color:var(--ink-soft)}
 #viewPockets .pocket-detail-stats strong{font-size:14px;color:var(--ink);font-weight:800}
-#viewPockets .pocket-detail-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 22px}
-#viewPockets .pocket-operation-button{min-width:0;min-height:43px;padding:8px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:11px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:6px}
+#viewPockets .pocket-detail-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 14px}
+#viewPockets .pocket-operation-button{min-width:0;min-height:41px;padding:7px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:11px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:6px}
 #viewPockets .pocket-operation-button i{color:var(--accent);font-size:14px}
 #viewPockets .pocket-detail-history{min-width:0}
-#viewPockets .pocket-detail-history>.pocket-detail-section-head{margin-bottom:9px}
+#viewPockets .pocket-detail-history>.pocket-detail-section-head{margin-bottom:7px}
 #viewPockets .pocket-detail-movement-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-#viewPockets .pocket-detail-movement{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 0;border-bottom:1px solid var(--line)}
+#viewPockets .pocket-detail-movement{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 0;border-bottom:1px solid var(--line)}
 #viewPockets .pocket-movement-mark{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:var(--accent-subtle);color:var(--accent)}
 #viewPockets .pocket-movement-mark.is-negative{background:var(--paper-2);color:var(--ink-soft)}
 #viewPockets .pocket-movement-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
@@ -8070,11 +8070,80 @@ body:not(.dark-mode) .goals-v2-intro {
 #viewPockets .pocket-movement-actions .action-btn{width:28px;height:28px;min-width:28px}
 #viewPockets .pocket-detail-empty{padding:15px 0;color:var(--ink-soft);font-size:12px}
 @media(max-width:600px){
-  #viewPockets #pocketBalanceStrip.pockets-metrics{grid-template-columns:1fr;gap:7px}
-  #viewPockets .pockets-metric{min-height:76px;padding:10px 12px}
-  #viewPockets .pockets-metric-value{font-size:18px}
+  #viewPockets #pocketBalanceStrip.pockets-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #viewPockets .pockets-metric{min-height:64px;padding:8px 10px}
+  #viewPockets .pockets-metric-value{font-size:16px}
   #viewPockets #pocketGrid.pockets-grid{grid-template-columns:1fr}
   #viewPockets .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   #viewPockets .pocket-detail-heading h3{font-size:17px}
 }
-body[data-tab="pockets"] #universalPeriodBar{display:none!important;}
+body[data-tab="pockets"] #universalPeriodBar{display:none;}
+
+/* Caixinha em detalhe: tela cheia, sem header, FAB ou navegação inferior. */
+body.pocket-detail-open header.app-header,
+body.pocket-detail-open #fabAdd,
+body.pocket-detail-open nav.mobile-bottom-nav,
+body.pocket-detail-open #universalPeriodBar,
+body.pocket-detail-open footer{display:none;}
+body.pocket-detail-open main{padding-top:8px;padding-bottom:0;}
+body.pocket-detail-open #viewPockets{min-height:100dvh;padding:8px 8px 0;}
+body.pocket-detail-open #viewPockets .pocket-detail-view{height:calc(100dvh - 8px);min-height:0;display:flex;flex-direction:column;}
+body.pocket-detail-open #viewPockets .pocket-detail-history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+
+/* BNI: ícone preenchido somente no item ativo. */
+.mobile-bottom-nav button .nav-icon .nav-icon-solid{display:none;}
+.mobile-bottom-nav button.is-active .nav-icon .nav-icon-regular{display:none;}
+.mobile-bottom-nav button.is-active .nav-icon .nav-icon-solid{display:inline-block;}
+
+/* Caixinhas: affordance, CTA, foco e movimento reduzido. */
+#viewPockets .pockets-item{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;}
+#viewPockets .pockets-item.is-dragging{cursor:grabbing;}
+#viewPockets .pockets-drag-hint{margin-right:auto;display:inline-flex;align-items:center;gap:4px;color:var(--ink-soft);font-size:9px;white-space:nowrap;}
+#viewPockets .pockets-empty-cta{margin-top:4px;}
+#panelPocketMovement input:focus-visible,
+#panelPocketMovement select:focus-visible,
+#panelPocketReconcile input:focus-visible,
+#viewPockets .pockets-item:focus-visible,
+#viewPockets .pockets-detail-link:focus-visible,
+#viewPockets .pocket-back-button:focus-visible,
+#viewPockets .pocket-operation-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media (max-width:420px){
+  #panelPocketMovement .type-toggle{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #panelPocketMovement .type-toggle button:last-child{grid-column:1/-1;}
+}
+@media (prefers-reduced-motion:reduce){
+  #viewPockets .pockets-item.is-holding,
+  #viewPockets .pockets-item.is-dragging,
+  .drag-placeholder{animation:none;transition:none;}
+}
+
+/* Contraste AA — texto sobre fundo claro com var(--accent) não atingia 4,5:1
+   nos temas claros; --ink preserva a hierarquia sem depender do accent. */
+#btnUpdateAllPrices .quote-refresh-label,
+#viewProfile #btnRunReconciliation.primary,
+#viewProfile #btnRunReconciliation.primary:hover{color:var(--ink);}
+
+/* Rótulos dos cards do Início: em 320px, três colunas deixavam 26px por
+   rótulo contra 85px necessários; duas colunas preservam a informação. */
+@media (max-width:380px){
+  body[data-tab="inicio"] #balanceStrip{grid-template-columns:repeat(2,minmax(0,1fr));}
+  body[data-tab="inicio"] #balanceStrip .balance-card .label{font-size:9px;letter-spacing:0;}
+}
+
+/* FAB centralizado sobre a BNI, com o mesmo centro vertical da busca. */
+@media (max-width:680px){
+  .fab-add{
+    left:calc(14px + (100% - 90px)/2 - 27px);
+    right:auto;
+    bottom:21px;
+    width:54px;
+    height:54px;
+  }
+  body[data-tab="inicio"] .fab-add{
+    left:calc(14px + (100% - 90px)/2 - 24px);
+    bottom:24px;
+    width:48px;
+    height:48px;
+  }
+}

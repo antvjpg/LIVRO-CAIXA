@@ -20,6 +20,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import * as ICON from '../../../js/domain/icon-system.js';
+import { TABLER_TO_UICON_MAP } from '../../../js/data/tabler-icon-catalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -167,7 +168,7 @@ test('metas: load real (setStateArray → normalizeGoals → normalizeAllGoalSta
     const expected = EXPECTED_GOAL_ICONS[goal.id];
     assert.equal(goal.icon, expected, `ícone de ${goal.id}`);
     // Render: goalMarkup resolve via LC_ICON.getIconClass(goal.icon)
-    assert.equal(LC_ICON.getIconClass(goal.icon), `ti ti-${expected}`, `classe de ${goal.id}`);
+    assert.equal(LC_ICON.getIconClass(goal.icon), `fi fi-rr-${TABLER_TO_UICON_MAP[expected]}`, `classe de ${goal.id}`);
   }
 
   // Não-destruição: valores originais (exceto icon e campos novos com default)
@@ -218,11 +219,11 @@ test('metas: goalMarkup() real renderiza ícones Tabler para valores históricos
   assert.equal(typeof sandbox.goalMarkup, 'function', 'goalMarkup real carregado');
 
   const cases = [
-    [{ id: 'm-target', name: 'Meta Antiga', icon: '🎯', targetAmount: 100, status: 'active' }, 'ti ti-target', '🎯'],
-    [{ id: 'm-heart', name: 'Reserva Saúde', icon: '❤️', targetAmount: 500, status: 'active' }, 'ti ti-heart', '❤️'],
-    [{ id: 'm-chart', name: 'Investir', icon: '📈', targetAmount: 1000, status: 'active' }, 'ti ti-chart-line', '📈'],
-    [{ id: 'm-new', name: 'Meta Nova', icon: 'chart-line', targetAmount: 200, status: 'active' }, 'ti ti-chart-line', null],
-    [{ id: 'm-unknown', name: 'Meta X', icon: '🦄', targetAmount: 50, status: 'active' }, 'ti ti-star', '🦄'],
+    [{ id: 'm-target', name: 'Meta Antiga', icon: '🎯', targetAmount: 100, status: 'active' }, 'fi fi-rr-bullseye', '🎯'],
+    [{ id: 'm-heart', name: 'Reserva Saúde', icon: '❤️', targetAmount: 500, status: 'active' }, 'fi fi-rr-heart', '❤️'],
+    [{ id: 'm-chart', name: 'Investir', icon: '📈', targetAmount: 1000, status: 'active' }, 'fi fi-rr-chart-line-up', '📈'],
+    [{ id: 'm-new', name: 'Meta Nova', icon: 'chart-line', targetAmount: 200, status: 'active' }, 'fi fi-rr-chart-line-up', null],
+    [{ id: 'm-unknown', name: 'Meta X', icon: '🦄', targetAmount: 50, status: 'active' }, 'fi fi-rr-star', '🦄'],
   ];
   for (const [goal, expectedClass, rawEmoji] of cases) {
     const html = sandbox.goalMarkup(clone(goal));
@@ -244,7 +245,7 @@ test('metas: goalMarkup() real renderiza ícones Tabler para valores históricos
   sb2.normalizeGoals();
   const normalized = state2('goals').find((g) => g.id === 'm-hist');
   assert.equal(normalized.icon, 'target', 'normalização no load');
-  assert.match(sb2.goalMarkup(normalized), /<i class="ti ti-target" aria-hidden="true"><\/i>/, 'render pós-load');
+  assert.match(sb2.goalMarkup(normalized), /<i class="fi fi-rr-bullseye" aria-hidden="true"><\/i>/, 'render pós-load');
 });
 
 const CAT_DOCS = [
@@ -273,13 +274,12 @@ test('categorias: render resolve emojis legados para classes Tabler', () => {
   const byId = new Map(state('categories').map((c) => [c.id, c]));
 
   // categoryIconHTML é o renderizador real (js/18-render-core.js:993-998)
-  assert.match(sandbox.categoryIconHTML(byId.get('c-heart')), /<i class="ti ti-heart"/);
-  assert.match(sandbox.categoryIconHTML(byId.get('c-chart')), /<i class="ti ti-chart-line"/);
-  assert.match(sandbox.categoryIconHTML(byId.get('c-new')), /<i class="ti ti-shopping-cart"/);
-  assert.match(sandbox.categoryIconHTML(byId.get('c-unknown')), /<i class="ti ti-star"/);
-  // Sem nome que case com regra nem ícone: default de fluxo, sem quebra.
-  assert.match(sandbox.categoryIconHTML(byId.get('c-noicon')), /<i class="ti ti-trending-up"/);
-  assert.match(sandbox.categoryIconHTML(byId.get('c-null'), 'out'), /<i class="ti ti-trending-down"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-heart')), /<i class="fi fi-rr-heart"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-chart')), /<i class="fi fi-rr-chart-line-up"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-new')), /<i class="fi fi-rr-shopping-cart"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-unknown')), /<i class="fi fi-rr-star"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-noicon')), /<i class="fi fi-rr-arrow-trend-up"/);
+  assert.match(sandbox.categoryIconHTML(byId.get('c-null'), 'out'), /<i class="fi fi-rr-arrow-trend-down"/);
   // Regra por nome (fallback) também passa pelo resolvedor: 'Mercado' → 🍔 → burger.
-  assert.match(sandbox.categoryIconHTML({ name: 'Mercado' }), /<i class="ti ti-burger"/);
+  assert.match(sandbox.categoryIconHTML({ name: 'Mercado' }), /<i class="fi fi-rr-cheeseburger"/);
 });

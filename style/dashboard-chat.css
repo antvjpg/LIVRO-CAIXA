@@ -1145,3 +1145,22 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
     padding:4px 8px;
   }
 }
+
+/* Reduced Motion — alvos observados na auditoria B7. Último stylesheet carregado:
+   cobre todas as superfícies sem depender de especificidade por tema. */
+@media (prefers-reduced-motion: reduce){
+  body{transition:none;}
+  .sync-spinner{animation:none;}
+  .quote-refresh-icon.is-spinning{animation:none;}
+  .reconciliation-balances{animation:none;}
+  .card-hero-slide{transition:none;}
+  #viewDash .dash-commitments-content{animation:none;}
+  #universalPeriodBar.is-collapsed .period-bar-body,
+  #universalPeriodBar .period-bar-body{transition:none;}
+  body.is-data-loading .balance-card::after,
+  body.is-data-loading #categorySummary::after,
+  body.is-data-loading #ledgerBody::after,
+  body.is-data-loading #pocketBalanceStrip::after,
+  body.is-data-loading #viewInvest .invest-grid > *::after,
+  body.is-data-loading #pocketGrid > *::after{animation:none;}
+}

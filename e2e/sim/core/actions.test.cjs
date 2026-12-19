@@ -52,6 +52,33 @@ test('clickAndWait executa clique e espera o estado solicitado', async () => {
   ]);
 });
 
+test('waitForStable não considera estável um elemento com animação em execução', async () => {
+  const animations = [{ playState: 'running' }];
+  const root = { textContent: 'x', querySelectorAll: () => [], getAnimations: () => animations };
+  const previousDocument = global.document;
+  const previousRaf = global.requestAnimationFrame;
+  global.document = { querySelector: () => root };
+  global.requestAnimationFrame = (callback) => callback();
+  let settledAtCall = null;
+  const page = {
+    waitForFunction: async (fn, arg) => {
+      for (let call = 1; call <= 6; call += 1) {
+        if (call === 3) animations.length = 0;
+        const value = await fn(arg);
+        if (value) { settledAtCall = call; return value; }
+      }
+      return false;
+    },
+  };
+  try {
+    await createActions(page).waitForStable('#painel', { stableFrames: 1, maxFrames: 5 });
+    assert.equal(settledAtCall, 3);
+  } finally {
+    global.document = previousDocument;
+    global.requestAnimationFrame = previousRaf;
+  }
+});
+
 test('ações em lote e clickAndWait rejeitam argumentos inválidos', async () => {
   const actions = createActions(fakePage());
   await assert.rejects(actions.fillFields([]), /objeto seletor\/valor/);

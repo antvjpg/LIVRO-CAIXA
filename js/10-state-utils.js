@@ -174,6 +174,8 @@
       info: { bg: '#f0f4ff', border: '#d0dcfd', color: '#1a3c6e' }
     };
     const c = colors[type] || colors.info;
+    const reduceMotion = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const toast = document.createElement('div');
     toast.id = `toast-${id}`;
     toast.style.cssText = `
@@ -187,7 +189,7 @@
       line-height: 1.4;
       opacity: 0;
       transform: translateX(100%);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: ${reduceMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease'};
       pointer-events: auto;
     `;
     toast.textContent = message;
@@ -195,12 +197,12 @@
 
     requestAnimationFrame(() => {
       toast.style.opacity = '1';
-      toast.style.transform = 'translateX(0)';
+      toast.style.transform = reduceMotion ? 'none' : 'translateX(0)';
     });
 
     const remove = () => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateX(100%)';
+      toast.style.transform = reduceMotion ? 'none' : 'translateX(100%)';
       setTimeout(() => toast.remove(), 200);
     };
 

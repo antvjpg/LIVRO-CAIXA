@@ -34,10 +34,9 @@
   <link rel="stylesheet" href="./style/themes.css?v=20-23">
   <link rel="stylesheet" href="./style/base.css?v=20-24">
   <link rel="stylesheet" href="./style/components.css?v=20-33">
-  <link rel="stylesheet" href="./style/layout.css?v=20-36">
-  <link rel="stylesheet" href="./style/features.css?v=20-32">
-  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-24">
-  <link rel="stylesheet" href="./vendor/tabler-icons/tabler-icons.css">
+  <link rel="stylesheet" href="./style/layout.css?v=20-38">
+  <link rel="stylesheet" href="./style/features.css?v=20-34">
+  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-25">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
 </head>
@@ -211,22 +210,6 @@
   <div class="inicio-header">
     <h2>Início</h2>
     <p class="hint">Resumo financeiro rápido</p>
-    <div class="inicio-theme-picker" aria-label="Trocar tema">
-      <div class="inicio-theme-group" role="group" aria-label="Temas claros">
-        <button type="button" class="light-theme-option" data-theme="1" aria-label="Tema claro Oliva" title="Claro: Oliva" aria-pressed="true"></button>
-        <button type="button" class="light-theme-option" data-theme="2" aria-label="Tema claro Verde" title="Claro: Verde" aria-pressed="false"></button>
-        <button type="button" class="light-theme-option" data-theme="3" aria-label="Tema claro Lima" title="Claro: Lima" aria-pressed="false"></button>
-        <button type="button" class="light-theme-option" data-theme="4" aria-label="Tema claro Terracota" title="Claro: Terracota" aria-pressed="false"></button>
-        <button type="button" class="light-theme-option" data-theme="5" aria-label="Tema claro Laranja" title="Claro: Laranja" aria-pressed="false"></button>
-      </div>
-      <div class="inicio-theme-group" role="group" aria-label="Temas escuros">
-        <button type="button" class="dark-theme-option" data-theme="1" aria-label="Tema escuro Oliva" title="Escuro: Oliva" aria-pressed="true"></button>
-        <button type="button" class="dark-theme-option" data-theme="2" aria-label="Tema escuro Verde" title="Escuro: Verde" aria-pressed="false"></button>
-        <button type="button" class="dark-theme-option" data-theme="3" aria-label="Tema escuro Bege" title="Escuro: Bege" aria-pressed="false"></button>
-        <button type="button" class="dark-theme-option" data-theme="4" aria-label="Tema escuro Terracota" title="Escuro: Terracota" aria-pressed="false"></button>
-        <button type="button" class="dark-theme-option" data-theme="5" aria-label="Tema escuro Laranja" title="Escuro: Laranja" aria-pressed="false"></button>
-      </div>
-    </div>
   </div>
 
   <!-- C6-INICIO-04 — Patrimônio Total fora de card, direto na superfície da página -->
@@ -1708,11 +1691,11 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script src="./js/domain/simple-log.js?v=1"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navegação principal">
-  <button type="button" data-destination="inicio" aria-label="Início"><span class="nav-icon"><i class="fi fi-rr-home" aria-hidden="true"></i></span><span class="nav-label">Início</span></button>
-  <button type="button" data-destination="pockets" aria-label="Caixinhas"><span class="nav-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span><span class="nav-label">Caixinhas</span></button>
-  <button type="button" class="is-active" data-destination="caixa" aria-label="Livro-Caixa"><span class="nav-icon"><i class="fi fi-rr-book-bookmark" aria-hidden="true"></i></span><span class="nav-label">Livro-Caixa</span></button>
-  <button type="button" data-destination="invest" aria-label="Investimentos"><span class="nav-icon"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span><span class="nav-label">Investimentos</span></button>
-  <button type="button" data-destination="profile" aria-label="Perfil"><span class="nav-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span class="nav-label">Perfil</span></button>
+  <button type="button" data-destination="inicio" aria-label="Início"><span class="nav-icon"><i class="fi fi-rr-home nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-home nav-icon-solid" aria-hidden="true"></i></span></button>
+  <button type="button" data-destination="pockets" aria-label="Caixinhas"><span class="nav-icon"><i class="fi fi-rr-piggy-bank nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-piggy-bank nav-icon-solid" aria-hidden="true"></i></span></button>
+  <button type="button" class="is-active" aria-current="page" data-destination="caixa" aria-label="Livro-Caixa"><span class="nav-icon"><i class="fi fi-rr-book-bookmark nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-book-bookmark nav-icon-solid" aria-hidden="true"></i></span></button>
+  <button type="button" data-destination="invest" aria-label="Investimentos"><span class="nav-icon"><i class="fi fi-rr-chat-arrow-grow nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-chat-arrow-grow nav-icon-solid" aria-hidden="true"></i></span></button>
+  <button type="button" data-destination="profile" aria-label="Perfil"><span class="nav-icon"><i class="fi fi-rr-user nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-user nav-icon-solid" aria-hidden="true"></i></span></button>
 </nav>
 <button type="button" id="btnUniversalSearchNav" class="nav-search-floating" title="Buscar" aria-label="Buscar"><i class="fi fi-rr-search" aria-hidden="true"></i></button>
 <div class="emoji-float-overlay" id="emojiFloatOverlay" role="dialog" aria-modal="true" aria-label="Escolher ícone">

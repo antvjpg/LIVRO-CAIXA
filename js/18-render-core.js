@@ -891,7 +891,7 @@ function editInstitution(btn, key) {
       }
     });
     const pocketSummaryCard = strip.querySelector('.pocket-summary-card');
-    const openPocketsTab = () => window.switchTab('pockets');
+    const openPocketsTab = () => { window.closePocketDetail?.(); window.switchTab('pockets'); };
     pocketSummaryCard?.addEventListener('click', openPocketsTab);
     pocketSummaryCard?.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -1483,7 +1483,7 @@ function editInstitution(btn, key) {
   }
 
   function updateGoalPreviewIcon(icon) {
-    const resolved = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconClass(icon) : `ti ti-${icon}`;
+    const resolved = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconClass(icon) : 'fi fi-rr-star';
     document.getElementById('goalEmojiPreview').innerHTML = `<i class="${resolved}" aria-hidden="true"></i>`;
     document.getElementById('goalEmojiLabel').textContent = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconLabel(icon) : emojiLabel(icon);
   }
@@ -2038,17 +2038,23 @@ function renderCategoryManageList() {
     const strip = document.getElementById('pocketBalanceStrip');
     if (!strip) return;
     const moves = yieldsLog.filter(y => y && y.targetType === 'pocket');
-    const received = pockets.reduce((sum,p) => sum + Math.max(0,Number(p.initial ?? p.value ?? 0)||0), 0) + moves.filter(y => y.kind === 'aporte').reduce((s,y) => s + Math.abs(Number(y.amount)||0), 0);
+    const total = totalPocketBalance();
     const earnings = moves.filter(y => (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || ''))).reduce((s,y) => s + (Number(y.amount)||0), 0);
-    strip.innerHTML = [
-      {label:'Total recebido',value:received,icon:'fi-rr-arrow-down-left'},
-      {label:'Rendimentos totais',value:earnings,icon:'fi-rr-chart-line-up'},
-      {label:'Saldo total guardado',value:totalPocketBalance(),icon:'fi-rr-piggy-bank'}
-    ].map(item => `<article class="pockets-metric">
-      <span class="pockets-metric-icon" aria-hidden="true"><i class="fi ${item.icon}"></i></span>
-      <span class="pockets-metric-label">${item.label}</span>
-      <strong class="pockets-metric-value">${fmt(item.value)}</strong>
-    </article>`).join('');
+    const saved = total - earnings;
+    strip.innerHTML = `<article class="balance-card total pockets-total-card">
+      <div class="balance-card-head"><span class="label">Total em caixinhas</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
+      <span class="amount">${fmt(total)}</span>
+    </article>
+    <article class="pockets-metric">
+      <span class="pockets-metric-icon" aria-hidden="true"><i class="fi fi-rr-arrow-down-left"></i></span>
+      <span class="pockets-metric-label">Total guardado</span>
+      <strong class="pockets-metric-value">${fmt(saved)}</strong>
+    </article>
+    <article class="pockets-metric">
+      <span class="pockets-metric-icon" aria-hidden="true"><i class="fi fi-rr-chart-line-up"></i></span>
+      <span class="pockets-metric-label">Rendimento acumulado</span>
+      <strong class="pockets-metric-value">${fmt(earnings)}</strong>
+    </article>`;
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
   }
@@ -2066,6 +2072,7 @@ function renderCategoryManageList() {
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
     const selected = activePocketDetailId && pockets.find(p => p.id === activePocketDetailId);
     if (selected) {
+      document.body.classList.add('pocket-detail-open');
       if (listView) listView.hidden = true;
       if (heading) heading.hidden = true;
       if (overview) overview.hidden = true;
@@ -2073,6 +2080,7 @@ function renderCategoryManageList() {
       renderPocketDetail(selected);
       return;
     }
+    document.body.classList.remove('pocket-detail-open');
     activePocketDetailId = null;
     if (listView) listView.hidden = false;
     if (heading) heading.hidden = false;
@@ -2082,7 +2090,8 @@ function renderCategoryManageList() {
       container.innerHTML = `<div class="empty pockets-empty" style="grid-column:1/-1;">
         <span class="pockets-empty-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span>
         <strong>Nenhuma caixinha cadastrada</strong>
-        <span>Comece criando uma caixinha para separar dinheiro por objetivo. Use o botão Adicionar do aplicativo.</span>
+        <span>Comece criando uma caixinha para separar dinheiro por objetivo.</span>
+        <button type="button" class="primary pockets-empty-cta" onclick="document.getElementById('fabAdd')?.click()">Criar caixinha</button>
       </div>`;
       return;
     }
@@ -2091,7 +2100,7 @@ function renderCategoryManageList() {
       const goalAmount = Number(p.goalAmount)||0;
       const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
       const goal = goalAmount > 0 ? `<div class="pockets-compact-goal"><span class="pockets-compact-track"><i style="width:${percent.toFixed(2)}%"></i></span><span>${percent.toFixed(0).replace('.',',')}% da meta</span></div>` : '';
-      return `<article class="pockets-item" data-item-id="${escapeHTML(String(p.id))}">
+      return `<article class="pockets-item" data-item-id="${escapeHTML(String(p.id))}" tabindex="0" title="Segure para mover; teclado: Alt+↑/↓">
         <div class="pockets-item-heading">
           <span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span>
           <h4>${escapeHTML(p.name)}</h4>
@@ -2102,15 +2111,25 @@ function renderCategoryManageList() {
         </div>
         <strong class="pockets-item-balance">${fmt(current)}</strong>${goal}
         <div class="pockets-item-actions">
-          <div class="reorder-actions">
-            <button type="button" class="action-btn" onclick="movePocket('${p.id}',-1)" ${index===0?'disabled':''} aria-label="Mover para cima">↑</button>
-            <button type="button" class="action-btn" onclick="movePocket('${p.id}',1)" ${index===pockets.length-1?'disabled':''} aria-label="Mover para baixo">↓</button>
-          </div>
+          <span class="pockets-drag-hint"><i class="fi fi-rr-grip-dots-vertical" aria-hidden="true"></i> Segure para mover</span>
           <button type="button" class="pockets-detail-link" onclick="openPocketDetail('${p.id}')">Ver caixinha <span aria-hidden="true">›</span></button>
         </div>
       </article>`;
     }).join('');
     setupDisplayCardDrag(container,'pockets');
+    container.onclick = (event) => {
+      if (container.dataset.suppressClick) return;
+      if (event.target.closest('button,a,input,select,textarea,.pockets-drag-hint')) return;
+      const card = event.target.closest('.pockets-item');
+      if (card?.dataset.itemId) window.openPocketDetail(card.dataset.itemId);
+    };
+    container.onkeydown = (event) => {
+      if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      const card = event.target.closest('.pockets-item');
+      if (!card?.dataset.itemId) return;
+      event.preventDefault();
+      window.movePocket(card.dataset.itemId, event.key === 'ArrowUp' ? -1 : 1);
+    };
   }
 
   function renderPocketDetail(pocket) {
@@ -2141,11 +2160,11 @@ function renderCategoryManageList() {
       <div class="pocket-detail-manage"><button type="button" class="action-btn icon-button edit" onclick="editPocket('${pocket.id}')" aria-label="Editar caixinha" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deletePocket('${pocket.id}')" aria-label="Excluir caixinha" title="Excluir"></button></div></div>
     </div>
     <section class="pocket-detail-balance"><span>Saldo atual</span><strong>${fmt(current)}</strong>${goal}
-      <div class="pocket-detail-stats"><div><small>Total recebido</small><strong>${fmt(received)}</strong></div><div><small>Rendimentos</small><strong>${fmt(earnings)}</strong></div></div>
+      <div class="pocket-detail-stats"><div><small>Total recebido</small><strong>${fmt(received)}</strong></div><div><small>Rendimento acumulado</small><strong>${fmt(earnings)}</strong></div></div>
     </section>
     <section class="pocket-detail-actions" aria-label="Ações da caixinha">
-      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('aporte','${pocket.id}')"><i class="fi fi-rr-arrow-down-left" aria-hidden="true"></i> Depositar</button>
-      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('resgate','${pocket.id}')"><i class="fi fi-rr-arrow-up-right" aria-hidden="true"></i> Retirar</button>
+      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('aporte','${pocket.id}')"><i class="fi fi-rr-inbox-in" aria-hidden="true"></i> Depositar</button>
+      <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('resgate','${pocket.id}')"><i class="fi fi-rr-inbox-out" aria-hidden="true"></i> Retirar</button>
       <button type="button" class="pocket-operation-button" onclick="openPocketMovementModal('rendimento','${pocket.id}')"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i> Rendimento</button>
       <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
     </section>
@@ -2156,9 +2175,16 @@ function renderCategoryManageList() {
     if (!pockets.some(p => p.id === id)) return;
     activePocketDetailId=id;
     renderPockets();
-    document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior:'smooth'});
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior});
+    document.querySelector('.pocket-back-button')?.focus();
   };
-  window.closePocketDetail = function() { activePocketDetailId=null; renderPockets(); };
+  window.closePocketDetail = function() {
+    const id = activePocketDetailId;
+    activePocketDetailId=null;
+    renderPockets();
+    if (id) document.querySelector(`.pockets-item[data-item-id="${id}"]`)?.focus();
+  };
 
   function getSelectedFilterValues(id) {
     const select = document.getElementById(id);
