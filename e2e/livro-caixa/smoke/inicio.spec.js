@@ -409,10 +409,19 @@ test.describe('Início — navegação e renderização', () => {
     await page.locator('#viewMenu [data-drawer-action="profile"]').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#viewProfile')).toBeVisible();
+    await expect(page.locator('.menu-profile-tabs [data-profile-tab]')).toHaveCount(7);
+    for (const key of ['account', 'preferences', 'automation', 'budget', 'reconciliation', 'intelligence', 'security']) {
+      await page.locator('.menu-profile-tabs [data-profile-tab="' + key + '"]').click();
+      await expect(page.locator('#viewProfile .profile-group:visible')).toHaveCount(1);
+    }
+    await page.locator('.menu-profile-back').click();
+    await expect(page.locator('#menuMainContent')).toBeVisible();
+    await expect(page.locator('#viewProfile')).toBeHidden();
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.locator('#btnOpenMenuPage')).toBeVisible();
     await page.locator('#btnOpenMenuPage').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+    await expect(page.locator('#menuMainContent')).toBeVisible();
 
     await app.openTab(page, 'caixa');
     const caixaStrip = await page.evaluate(() => ({
