@@ -130,7 +130,6 @@
       lightTheme: localStorage.getItem('livro-caixa-light-theme'),
       darkTheme: localStorage.getItem('livro-caixa-dark-theme'),
       font: localStorage.getItem('livrocaixa_display_font'),
-      currency: localStorage.getItem('livrocaixa_display_currency'),
       avatar: localStorage.getItem('lc_profile_avatar'),
       patrimonySparkVisible: localStorage.getItem('livro-caixa-patrimony-spark'),
       viewPeriod: localStorage.getItem('livrocaixa_view_period_v18_08'),
