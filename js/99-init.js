@@ -15,6 +15,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginOv) loginOv.classList.remove('hidden');
   }, 8000);
 
+  const navMenuOverlay = document.getElementById('navMenuOverlay');
+  const navMenuButton = document.getElementById('btnToggleNavMenu');
+  const openNavMenu = () => {
+    navMenuOverlay?.classList.add('is-open');
+    navMenuOverlay?.setAttribute('aria-hidden', 'false');
+    navMenuButton?.setAttribute('aria-expanded', 'true');
+  };
+  const closeNavMenu = () => {
+    navMenuOverlay?.classList.remove('is-open');
+    navMenuOverlay?.setAttribute('aria-hidden', 'true');
+    navMenuButton?.setAttribute('aria-expanded', 'false');
+  };
+  const toggleNavMenu = () => navMenuOverlay?.classList.contains('is-open') ? closeNavMenu() : openNavMenu();
+
   // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js?v=20-02').then(reg => {
@@ -1623,10 +1637,9 @@ if (circle1) {
     document.getElementById('reconciliationResult').textContent = 'Ajuste aplicado e incorporado ao Livro-Caixa.';
     render();
   });
-  document.getElementById('btnOpenDrawer')?.addEventListener('click', openDrawer);
+  navMenuButton?.addEventListener('click', toggleNavMenu);
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
-  document.getElementById('btnUniversalSearch')?.addEventListener('click', openDrawer);
-  document.getElementById('btnUniversalSearchNav')?.addEventListener('click', openDrawer);
+  document.getElementById('btnUniversalSearch')?.addEventListener('click', openNavMenu);
   document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
   document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
   document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
@@ -1634,14 +1647,14 @@ if (circle1) {
     const item = event.target.closest('[data-search-kind]');
     if (item) universalSearchGo(item.dataset.searchKind, item.dataset.searchId);
   });
-  document.querySelector('[data-close-drawer]')?.addEventListener('click', closeDrawer);
+  document.querySelector('[data-close-nav-menu]')?.addEventListener('click', closeNavMenu);
   document.querySelector('[data-close-notifications]')?.addEventListener('click', closeNotifications);
-  document.getElementById('appDrawerOverlay')?.addEventListener('click', event => { if (event.target.id === 'appDrawerOverlay') closeDrawer(); });
+  navMenuOverlay?.addEventListener('click', event => { if (event.target === navMenuOverlay) closeNavMenu(); });
   document.getElementById('notificationOverlay')?.addEventListener('click', event => { if (event.target.id === 'notificationOverlay') closeNotifications(); });
   document.querySelectorAll('[data-drawer-action]').forEach(button => button.addEventListener('click', () => {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
-    if (action === 'search') { closeDrawer(); openUniversalSearch(); return; }
+    if (action === 'search') { closeNavMenu(); openUniversalSearch(); return; }
     if (action === 'inicio') { window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'overview') { window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'dash') { window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }
@@ -1659,9 +1672,9 @@ if (circle1) {
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
     if (action === 'profile') { window.switchTab('profile'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    closeDrawer();
+    closeNavMenu();
   }));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeDrawer(); closeNotifications(); closeUniversalSearch(); } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNavMenu(); closeNotifications(); closeUniversalSearch(); } });
   document.getElementById('btnOpenFilters').onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
   document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
   document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');

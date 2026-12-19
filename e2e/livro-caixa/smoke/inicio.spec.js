@@ -383,20 +383,29 @@ test.describe('Início — navegação e renderização', () => {
     const headerSearch = page.locator('#btnUniversalSearch');
     if (await headerSearch.isVisible()) {
       await headerSearch.click();
-      await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-      await page.locator('[data-close-drawer]').click();
+      await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
+      await page.locator('[data-close-nav-menu]').click();
     }
-    const searchNav = page.locator('#btnUniversalSearchNav');
-    expect(await searchNav.count()).toBe(1);
-    if (await searchNav.isVisible()) {
-      await searchNav.click();
-      await expect(page.locator('#appDrawerOverlay')).toHaveClass(/is-open/);
-      await page.locator('[data-drawer-action="search"]').click();
-      await expect(page.locator('#appDrawerOverlay')).not.toHaveClass(/is-open/);
-      await expect(page.locator('#universalSearchOverlay')).toHaveClass(/is-open/);
-      await page.locator('[data-close-search]').click();
-      await expect(page.locator('#universalSearchOverlay')).not.toHaveClass(/is-open/);
-    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menuButton = page.locator('#btnToggleNavMenu');
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
+    await expect(page.locator('#navMenuOverlay [data-drawer-action]')).toHaveCount(13);
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    const fabMenuAlignment = await page.evaluate(() => {
+      const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();
+      const menu = document.querySelector('#btnToggleNavMenu')?.getBoundingClientRect();
+      return !!fab && !!menu && Math.abs(fab.right - menu.right) <= 1 && Math.abs(fab.bottom - menu.top + 12) <= 2;
+    });
+    expect(fabMenuAlignment).toBe(true);
+    await page.locator('[data-drawer-action="search"]').click();
+    await expect(page.locator('#navMenuOverlay')).not.toHaveClass(/is-open/);
+    await expect(page.locator('#universalSearchOverlay')).toHaveClass(/is-open/);
+    await page.locator('[data-close-search]').click();
+    await expect(page.locator('#universalSearchOverlay')).not.toHaveClass(/is-open/);
+    await page.setViewportSize({ width: 1280, height: 720 });
 
     await app.openTab(page, 'caixa');
     const caixaStrip = await page.evaluate(() => ({
