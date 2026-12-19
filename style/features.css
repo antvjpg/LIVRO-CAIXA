@@ -8305,3 +8305,56 @@ body.menu-account-open .fab-add{display:none!important;}
 #profile-section-security .block-auto-lock .block-select{width:100%;max-width:100%;}
 #profile-section-security .block-lock-now{grid-column:1/-1;}
 @media(max-width:480px){#profile-section-security .feature-profile-security{grid-template-columns:minmax(0,1fr);}}
+
+/* LABS como tela interna do Menu — remover a apresentação herdada de modal. */
+#panelFeatureProfile.menu-labs-view[hidden]{display:none!important;}
+#panelFeatureProfile.menu-labs-view:not([hidden]){
+  display:block;
+  width:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0 0 28px;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:var(--ink);
+  box-sizing:border-box;
+}
+#panelFeatureProfile.menu-labs-view .menu-profile-back{
+  margin:0 0 12px;
+}
+#panelFeatureProfile.menu-labs-view .feature-profile-header{
+  display:block;
+  margin:0;
+  padding:8px 0 14px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+}
+#panelFeatureProfile.menu-labs-view .feature-profile-header h3{
+  font-size:20px;
+  line-height:1.25;
+}
+#panelFeatureProfile.menu-labs-view .feature-profile-intro{
+  max-width:680px;
+}
+#panelFeatureProfile.menu-labs-view .feature-profile-feedback{
+  margin:10px 0 0;
+}
+#panelFeatureProfile.menu-labs-view .compound-calc{
+  margin:14px 0 0;
+}
+@media(max-width:680px){
+  #panelFeatureProfile.menu-labs-view:not([hidden]){
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  #panelFeatureProfile.menu-labs-view .feature-profile-header{
+    padding:6px 0 12px;
+  }
+  #panelFeatureProfile.menu-labs-view .compound-calc{
+    margin-top:12px;
+  }
+}
