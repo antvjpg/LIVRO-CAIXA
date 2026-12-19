@@ -798,13 +798,14 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 
 
 /* Menu interno — densidade alinhada aos espaçamentos do aplicativo. */
-#viewMenu .menu-page-header{margin-bottom:var(--space-3,12px);}
-#viewMenu .menu-section{margin-top:var(--space-3,12px);}
-#viewMenu .menu-section h3{margin-bottom:var(--space-2,8px);}
-#viewMenu .menu-section-list{gap:var(--space-2,8px);}
-#viewMenu .menu-entry{padding-block:var(--space-2,8px);}
-#viewMenu .menu-page{padding-top:var(--space-2,8px);}
-#viewMenu .menu-profile-subview .profile-shell{padding-top:var(--space-2,8px);}
-#viewProfile .menu-profile-back{margin:0 0 var(--space-2,8px);padding:7px 0;border:0;background:transparent;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;}
-#viewProfile .profile-group{margin-top:var(--space-3,12px);}
-#viewProfile .profile-group-title{margin-bottom:var(--space-2,8px);}
+#viewMenu .menu-page-header{margin-bottom:12px;}
+#viewMenu .menu-search-field{margin-bottom:12px;}
+#viewMenu .menu-section{margin-top:12px;}
+#viewMenu .menu-section h3{margin-bottom:8px;}
+#viewMenu .menu-section-list{gap:8px;}
+#viewMenu .menu-entry{padding-block:8px;}
+#viewMenu .menu-page{padding-top:8px;}
+#viewMenu .menu-profile-subview .profile-shell{padding-top:8px;}
+#viewProfile .menu-profile-back{margin:0 0 8px;padding:7px 0;border:0;background:transparent;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;}
+#viewProfile .profile-group{margin-top:12px;}
+#viewProfile .profile-group-title{margin-bottom:8px;}
