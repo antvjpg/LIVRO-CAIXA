@@ -74,11 +74,6 @@
 
   let MONEY_FORMATTER;
 
-  /* Moeda de exibição: armazenamento e digitação continuam em BRL (evita
-     drift de arredondamento); só a exibição converte, com a taxa em reais
-     por unidade da moeda escolhida (taxa preenchida por refreshDisplayRate). */
-
-  }
 
 
   function moneyDigits(value) {

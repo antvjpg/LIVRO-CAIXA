@@ -13,7 +13,7 @@
       gold: readVar('--dash-flow-patrimony', readVar('--color-gold', '#B08D3E')),
       money,
       tick: value => {
-        return moneyDisplaySymbol() + Math.round(moneyToDisplay(Number(value) || 0)).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        return fmt(Math.round(Number(value) || 0));
       }
     };
   }

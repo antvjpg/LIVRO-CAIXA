@@ -118,8 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Number.isFinite(v)) return fmt(0);
     return fmt(v);
   };
-  /* MONEY_FORMATTER permanece BRL: é a formatação de entrada/digitação
-     (inputs data-money, OCR, orçamentos) — ver moneyToDisplay em 10-state-utils. */
+  /* Formatação monetária única em BRL para entradas, relatórios e gráficos. */
   MONEY_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const FONT_STORAGE_KEY = 'livrocaixa_display_font';
   const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];

@@ -106,7 +106,7 @@
         },
         scales: {
           x: { ticks: { color: textColor, maxTicksLimit: 9, font: { size: 10 } }, grid: { display: false } },
-          y: { ticks: { color: textColor, font: { size: 10 }, callback: (value) => { const v = Number(value); const d = moneyToDisplay(v); if (Math.abs(d) >= 1000) return moneyDisplaySymbol() + (d / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'; return fmt(v); } }, grid: { color: gridColor } }
+          y: { ticks: { color: textColor, font: { size: 10 }, callback: (value) => { const v = Number(value) || 0; if (Math.abs(v) >= 1000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'; return fmt(v); } }, grid: { color: gridColor } }
         }
       }
     });
