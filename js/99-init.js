@@ -1701,9 +1701,17 @@ if (circle1) {
     const nav = document.createElement('nav');
     nav.className = 'menu-profile-tabs';
     nav.setAttribute('aria-label', 'Seções da conta');
-    nav.innerHTML = profileSections.map((section, index) => '<button type="button" data-profile-tab="' + section.key + '" aria-selected="' + (index === 0 ? 'true' : 'false') + '">' + section.label + '</button>').join('');
+    nav.setAttribute('role', 'tablist');
+    nav.innerHTML = profileSections.map((section, index) => '<button type="button" role="tab" id="profile-tab-' + section.key + '" data-profile-tab="' + section.key + '" aria-controls="profile-section-' + section.key + '" aria-selected="' + (index === 0 ? 'true' : 'false') + '" tabindex="' + (index === 0 ? '0' : '-1') + '">' + section.label + '</button>').join('');
     if (heading) heading.insertAdjacentElement('afterend', nav);
-    profileGroups.forEach((group, index) => { group.dataset.profileSection = profileSections[index].key; group.hidden = index !== 0; });
+    profileGroups.forEach((group, index) => {
+      const section = profileSections[index];
+      group.dataset.profileSection = section.key;
+      group.id = 'profile-section-' + section.key;
+      group.setAttribute('role', 'tabpanel');
+      group.setAttribute('aria-labelledby', 'profile-tab-' + section.key);
+      group.hidden = index !== 0;
+    });
     nav.addEventListener('click', event => {
       const button = event.target.closest('[data-profile-tab]');
       if (!button) return;
@@ -1712,8 +1720,23 @@ if (circle1) {
         const selected = tab === button;
         tab.classList.toggle('is-active', selected);
         tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    nav.addEventListener('keydown', event => {
+      const tabs = Array.from(nav.querySelectorAll('[data-profile-tab]'));
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = current;
+      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
     });
     nav.querySelector('[data-profile-tab="account"]')?.classList.add('is-active');
     back.addEventListener('click', closeMenuProfile);
@@ -1728,6 +1751,7 @@ if (circle1) {
       const selected = tab.dataset.profileTab === 'account';
       tab.classList.toggle('is-active', selected);
       tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
     });
     if (typeof renderProfile === 'function') renderProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
