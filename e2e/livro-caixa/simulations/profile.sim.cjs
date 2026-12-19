@@ -13,7 +13,8 @@ module.exports = defineModule({
         await step('abrir Perfil', async () => {
           await actions.openTab('profile');
           const activeTab = await actions.activeTab();
-          if (activeTab !== 'viewProfile') throw new Error(`aba ativa esperada=viewProfile obtida=${activeTab}`);
+          if (activeTab !== 'viewMenu') throw new Error(`view principal esperada=viewMenu obtida=${activeTab}`);
+          await assertions.visible('#viewProfile:not([hidden])');
         });
 
         await step('abrir Aparência', async () => {

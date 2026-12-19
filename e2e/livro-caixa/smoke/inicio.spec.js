@@ -407,7 +407,8 @@ test.describe('Início — navegação e renderização', () => {
     await menuSearch.fill('');
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(10);
     await page.locator('#viewMenu [data-drawer-action="profile"]').click();
-    await expect(page.locator('#viewProfile')).toHaveClass(/active/);
+    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+    await expect(page.locator('#viewProfile')).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.locator('#btnOpenMenuPage')).toBeVisible();
     await page.locator('#btnOpenMenuPage').click();
