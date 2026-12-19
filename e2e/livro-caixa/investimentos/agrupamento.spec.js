@@ -124,7 +124,25 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
   /* Limpeza do que o teste criou. Exclui pela UI quando o card existe (fluxo
      real) e confirma via REST, removendo qualquer resíduo de uma criação
      parcial que não chegou a renderizar. */
+  async function expandAllInstitutionGroups(page) {
+    for (let attempt = 0; attempt < 15; attempt += 1) {
+      const buttons = page.locator('.institution-view-all');
+      const count = await buttons.count();
+      let expanded = false;
+      for (let i = 0; i < count; i += 1) {
+        const button = buttons.nth(i);
+        const label = (await button.textContent()) || '';
+        if (label.includes('Ver investimentos')) {
+          await button.click();
+          expanded = true;
+        }
+      }
+      if (!expanded) break;
+    }
+  }
+
   async function removerAtivo(page, name) {
+    await expandAllInstitutionGroups(page);
     const card = assetCard(page, name);
     if (await card.count()) {
       await card.first().locator('button[aria-label="Excluir"]').click();
