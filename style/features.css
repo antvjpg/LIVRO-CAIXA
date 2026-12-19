@@ -8481,3 +8481,5 @@ body.menu-account-open .fab-add{display:none!important;}
 #viewInvest .invest-secondary-panel[open]>summary::after{content:'−';}
 #viewInvest .invest-secondary-panel>.invest-activity-list,#viewInvest .invest-secondary-panel>.invest-maturities-list{padding:0 10px 10px;}
 #viewInvest .invest-secondary-panel .invest-activity-row,#viewInvest .invest-secondary-panel .invest-maturity-row{border-radius:9px;}
+#viewInvest .asset-open-detail{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-soft);}
+#viewInvest .asset-open-detail:hover,#viewInvest .asset-open-detail:focus-visible{border-color:var(--accent);color:var(--accent);outline-offset:2px;}
