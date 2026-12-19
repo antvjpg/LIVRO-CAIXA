@@ -467,7 +467,7 @@ function skipSemCredencial() {
     /* O PDF é o único formato que expõe a quantidade no cabeçalho do ativo. */
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 45_000 }),
-      clickGuarded(page, '#btnExportFormatPdf'),
+      exportActions.clickGuarded('#btnExportFormatPdf'),
     ]);
     expect(await download.suggestedFilename(), 'nome do PDF exportado').toMatch(
       /^livro-caixa-extrato-\d{4}-\d{2}-\d{2}\.pdf$/
