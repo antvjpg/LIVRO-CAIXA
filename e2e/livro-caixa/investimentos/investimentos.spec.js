@@ -387,7 +387,7 @@ function skipSemCredencial() {
     await expect(hist).toContainText(AJUSTE_DESC);
     await expect(hist).toContainText(`${AJUSTE_BR} ${NAME_USDT}`);
     await expect(hist.locator('.yield-row').first()).toContainText('Rendimento');
-    await card(page, NAME_USDT).locator('details.yield-history summary').click();
+    await page.locator('#investDetailView .pocket-back-button').click();
 
     const depois = await snapshot(rest);
     expect(
