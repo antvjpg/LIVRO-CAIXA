@@ -8422,6 +8422,7 @@ body.menu-account-open .fab-add{display:none!important;}
 
 /* Investimentos — carteira compacta no padrão de Caixinhas e detalhe por ativo. */
 #viewInvest.invest-workspace{display:block;min-width:0;}
+#viewInvest.tab-content:not(.active){display:none;}
 #viewInvest .invest-workspace-header{align-items:center;margin:2px 0 14px;}
 #viewInvest .invest-workspace-heading h2{font-size:20px;}
 #viewInvest .invest-overview-compact{margin:0 0 14px;}
