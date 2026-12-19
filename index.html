@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="./style/themes.css?v=20-23">
   <link rel="stylesheet" href="./style/base.css?v=20-25">
   <link rel="stylesheet" href="./style/components.css?v=20-33">
-  <link rel="stylesheet" href="./style/layout.css?v=20-42">
+  <link rel="stylesheet" href="./style/layout.css?v=20-49">
   <link rel="stylesheet" href="./style/features.css?v=20-39">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-25">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
@@ -158,22 +158,39 @@
 
 <div id="navMenuOverlay" class="nav-menu-overlay" aria-hidden="true">
   <section class="nav-menu-panel" role="dialog" aria-modal="false" aria-label="Menu de navegação">
+    <div class="nav-menu-handle" aria-hidden="true"></div>
     <div class="nav-menu-heading"><strong>Navegação</strong><button type="button" class="nav-menu-close" data-close-nav-menu aria-label="Fechar menu"><i class="fi fi-rr-cross-small" aria-hidden="true"></i></button></div>
-    <nav class="nav-menu-grid" aria-label="Todas as áreas do aplicativo">
-      <button type="button" data-drawer-action="search"><span class="nav-menu-icon"><i class="fi fi-rr-search" aria-hidden="true"></i></span><span>Busca universal</span></button>
-      <button type="button" data-drawer-action="inicio"><span class="nav-menu-icon"><i class="fi fi-rr-home" aria-hidden="true"></i></span><span>Início</span></button>
-      <button type="button" data-drawer-action="overview"><span class="nav-menu-icon"><i class="fi fi-rr-book-bookmark" aria-hidden="true"></i></span><span>Livro-Caixa</span></button>
-      <button type="button" data-drawer-action="dash"><span class="nav-menu-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span>Dashboard</span></button>
-      <button type="button" data-drawer-action="cards"><span class="nav-menu-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span>Cartões</span></button>
-      <button type="button" data-drawer-action="bills"><span class="nav-menu-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span>Contas & Calendário</span></button>
-      <button type="button" data-drawer-action="receivables"><span class="nav-menu-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span>Valores a Receber</span></button>
-      <button type="button" data-drawer-action="pockets"><span class="nav-menu-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span><span>Caixinhas</span></button>
-      <button type="button" data-drawer-action="goals"><span class="nav-menu-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span>Metas</span></button>
-      <button type="button" data-drawer-action="investments"><span class="nav-menu-icon"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span><span>Investimentos</span></button>
-      <button type="button" data-drawer-action="profile"><span class="nav-menu-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span>Perfil</span></button>
-      <button type="button" data-drawer-action="lab"><span class="nav-menu-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span>LABS</span></button>
-      <button type="button" data-drawer-action="novoLog"><span class="nav-menu-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span>Novo LOG</span></button>
-    </nav>
+    <div class="nav-menu-search">
+      <i class="fi fi-rr-search" aria-hidden="true"></i>
+      <input type="search" id="navMenuSearch" placeholder="Buscar no menu" aria-label="Buscar no menu" autocomplete="off">
+    </div>
+    <div class="nav-menu-group">
+      <span class="nav-menu-group-label">Visão geral</span>
+      <nav class="nav-menu-grid" aria-label="Visão geral">
+        <button type="button" data-drawer-action="inicio"><span class="nav-menu-icon"><i class="fi fi-rr-home" aria-hidden="true"></i></span><span>Início</span></button>
+        <button type="button" data-drawer-action="overview"><span class="nav-menu-icon"><i class="fi fi-rr-book-bookmark" aria-hidden="true"></i></span><span>Livro-Caixa</span></button>
+        <button type="button" data-drawer-action="dash"><span class="nav-menu-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span>Dashboard</span></button>
+      </nav>
+    </div>
+    <div class="nav-menu-group">
+      <span class="nav-menu-group-label">Finanças</span>
+      <nav class="nav-menu-grid" aria-label="Finanças">
+        <button type="button" data-drawer-action="pockets"><span class="nav-menu-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span><span>Caixinhas</span></button>
+        <button type="button" data-drawer-action="investments"><span class="nav-menu-icon"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span><span>Investimentos</span></button>
+        <button type="button" data-drawer-action="goals"><span class="nav-menu-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span>Metas</span></button>
+        <button type="button" data-drawer-action="cards"><span class="nav-menu-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span>Cartões</span></button>
+        <button type="button" data-drawer-action="bills"><span class="nav-menu-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span>Contas & Calendário</span></button>
+        <button type="button" data-drawer-action="receivables"><span class="nav-menu-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span>Valores a Receber</span></button>
+      </nav>
+    </div>
+    <div class="nav-menu-group">
+      <span class="nav-menu-group-label">Conta e ferramentas</span>
+      <nav class="nav-menu-grid" aria-label="Conta e ferramentas">
+        <button type="button" data-drawer-action="profile"><span class="nav-menu-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span>Perfil</span></button>
+        <button type="button" data-drawer-action="lab"><span class="nav-menu-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span>LABS</span></button>
+        <button type="button" data-drawer-action="novoLog"><span class="nav-menu-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span>Novo LOG</span></button>
+      </nav>
+    </div>
   </section>
 </div>
 

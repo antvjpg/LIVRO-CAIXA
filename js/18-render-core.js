@@ -1045,6 +1045,8 @@ function editInstitution(btn, key) {
     const focusInside = !!overlay?.contains(document.activeElement);
     overlay?.classList.remove('is-open');
     overlay?.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('nav-menu-open');
+    document.documentElement.classList.remove('nav-menu-locked');
     const trigger = document.getElementById('btnToggleNavMenu');
     trigger?.setAttribute('aria-expanded', 'false');
     if (focusInside) {
@@ -1067,7 +1069,23 @@ function editInstitution(btn, key) {
     const overlay = document.getElementById('navMenuOverlay');
     overlay?.classList.add('is-open');
     overlay?.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('nav-menu-open');
+    document.documentElement.classList.add('nav-menu-locked');
     document.getElementById('btnToggleNavMenu')?.setAttribute('aria-expanded', 'true');
+    const byTab = {
+      inicio: 'inicio', caixa: 'overview', dash: 'dash', dashboard: 'dash', goals: 'goals',
+      bills: 'bills', receivables: 'receivables', invest: 'investments',
+      pockets: 'pockets', cards: 'cards', profile: 'profile',
+    };
+    const action = byTab[document.body.dataset.tab] || 'inicio';
+    overlay?.querySelectorAll('[data-drawer-action]').forEach((button) => {
+      const current = button.dataset.drawerAction === action;
+      button.classList.toggle('is-current', current);
+      if (current) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    const navSearch = document.getElementById('navMenuSearch');
+    if (navSearch) navSearch.value = '';
     overlay?.querySelector('[data-close-nav-menu], [data-drawer-action]')?.focus();
   }
 

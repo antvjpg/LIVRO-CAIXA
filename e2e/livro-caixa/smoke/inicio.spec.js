@@ -392,7 +392,7 @@ test.describe('Início — navegação e renderização', () => {
     await expect(menuButton).toBeVisible();
     await menuButton.click();
     await expect(page.locator('#navMenuOverlay')).toHaveClass(/is-open/);
-    await expect(page.locator('#navMenuOverlay [data-drawer-action]')).toHaveCount(13);
+    await expect(page.locator('#navMenuOverlay [data-drawer-action]')).toHaveCount(12);
     await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
     const fabMenuAlignment = await page.evaluate(() => {
       const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();

@@ -1666,6 +1666,33 @@ if (circle1) {
     closeNavMenu();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNavMenu(); closeNotifications(); closeUniversalSearch(); } });
+  const navMenuSearch = document.getElementById('navMenuSearch');
+  const submitNavMenuSearch = () => {
+    const query = (navMenuSearch?.value || '').trim();
+    const universal = document.getElementById('universalSearchInput');
+    if (universal) universal.value = query;
+    window.openUniversalSearch?.();
+  };
+  navMenuSearch?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); submitNavMenuSearch(); }
+  });
+  document.querySelector('.nav-menu-search i')?.addEventListener('click', submitNavMenuSearch);
+  navMenuOverlay?.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const items = [...navMenuOverlay.querySelectorAll('[data-drawer-action]:not([hidden])')];
+    const index = items.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+    items[(index + step + items.length) % items.length].focus();
+  });
+  const navMenuHandle = document.querySelector('.nav-menu-handle');
+  let navHandleStartY = null;
+  navMenuHandle?.addEventListener('pointerdown', event => { navHandleStartY = event.clientY; });
+  navMenuHandle?.addEventListener('pointerup', event => {
+    if (navHandleStartY !== null && event.clientY - navHandleStartY > 50) closeNavMenu();
+    navHandleStartY = null;
+  });
   document.getElementById('btnOpenFilters').onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
   document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
   document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');
