@@ -153,6 +153,7 @@ function skipSemCredencial() {
 
   async function openInvest(page) {
     await app.openTab(page, 'invest');
+    await page.locator('[data-invest-view="portfolio"]').click();
     /* A barra de período é colapsada por padrão e só existe nas abas
        caixa/investimentos/caixinhas — precisa abrir antes de escolher "Todos",
        senão o histórico auditável mostra só o mês corrente. */

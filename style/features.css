@@ -8392,7 +8392,7 @@ body.menu-account-open .fab-add{display:none!important;}
 .invest-search{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0;min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);}
 .invest-search i{color:var(--ink-soft);}
 .invest-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--ink);font:inherit;font-size:12px;box-shadow:none!important;}
-.invest-type-filter select{min-height:40px;max-width:190px;padding:0 30px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;}
+.invest-type-filter select,.invest-sort-filter select{min-height:40px;max-width:190px;padding:0 30px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;}
 .invest-result-count{margin-left:auto;color:var(--ink-soft);font-size:11px;white-space:nowrap;}
 .invest-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;}
 .invest-list-heading h3{margin:0;font-size:16px;}

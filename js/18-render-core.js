@@ -1998,7 +1998,6 @@ function renderCategoryManageList() {
   }
 
   function renderInvestmentWorkspaceContent() {
-    const total = totalInvestBalance();
     const yieldTotal = yieldsLog.filter(move => move && move.targetType === 'invest' && (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum, move) => sum + (Number(move.amount) || 0), 0);
     const upcoming = investments
       .filter(inv => /^\d{4}-\d{2}-\d{2}$/.test(String(inv.dueDate || '')))
