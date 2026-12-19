@@ -64,7 +64,7 @@ const MOBILE_SCREENS = [
   { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
   { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'menu-aberto',  desc: 'Menu flutuante aberto', tab: 'caixa' },
+  { key: 'menu-aberto',  desc: 'Tela Menu', tab: 'menu' },
   { key: 'perfil',         desc: 'Perfil', tab: 'profile' },
   { key: 'perfil-rolagem', desc: 'Perfil — conteúdo abaixo da primeira dobra (relação com a navegação inferior fixa)', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'perfil-rolagem-nav-visivel', desc: 'Perfil — conteúdo inferior com navegação inferior reexibida após pequeno movimento para cima.', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
@@ -73,7 +73,7 @@ const MOBILE_SCREENS = [
 const DESKTOP_SCREENS = [
   { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
-  { key: 'menu-aberto',  desc: 'Drawer aberto', tab: 'caixa' },
+  { key: 'menu-aberto',  desc: 'Tela Menu', tab: 'menu' },
   { key: 'perfil',         desc: 'Perfil', tab: 'profile' },
 ];
 
@@ -202,12 +202,12 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   checks.themePicker = (pickerRaw === 'oculto' || pickerRaw === 'nao-existe') ? 'oculto' : 'visivel';
 
   if (screenKey !== 'menu-aberto') {
-    var menuRaw = await checkViewActive(Runtime, '#viewMenu');
-    checks.menu = (menuRaw === 'oculto' || menuRaw === 'nao-existe') ? 'oculto' : 'visivel';
+    var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
+    checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
   } else {
-    var menuRaw = await checkViewActive(Runtime, '#viewMenu');
+    var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
     checks.menuVisible = menuRaw;
-    checks.menu = menuRaw === 'visivel' ? 'visivel' : 'nao-visivel';
+    checks.menu = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
   }
 
   checks.modoCorreto = await checkBodyMode(Runtime, theme.modo);

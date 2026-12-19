@@ -41,11 +41,11 @@ const MOBILE_SCREENS = [
 const DESKTOP_SCREENS = [
   { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
-  { key: 'menu-aberto', desc: 'Drawer aberto', tab: 'caixa' },
+  { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
   { key: 'perfil', desc: 'Perfil', tab: 'profile' },
 ];
 const VIEW_ID_MAP = {
-  caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash',
+  caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
   profile: 'viewProfile', invest: 'viewInvest', pockets: 'viewPockets',
 };
 const modoArg = process.argv.find(a => a.startsWith('--modo='))?.slice(7) || null;
@@ -95,8 +95,8 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   const c = {};
   c.auth = (await checkOverlayHidden(Runtime, '#authOverlay')) === 'oculto' ? 'oculto' : 'visivel';
   c.themePicker = (await checkOverlayHidden(Runtime, '#panelThemePicker')) === 'oculto' ? 'oculto' : 'visivel';
-  const menuRaw = await checkViewActive(Runtime, '#viewMenu');
-  c.menu = screenKey === 'menu-aberto' ? menuRaw : menuRaw === 'oculto' ? 'oculto' : 'visivel';
+  const menuRaw = await checkViewActive(Runtime, 'viewMenu');
+  c.menu = screenKey === 'menu-aberto' ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : (menuRaw === 'inativa' ? 'oculto' : 'visivel');
   c.modoCorreto = await checkBodyMode(Runtime, theme.modo);
   if (viewport.mobile) {
     c.navMobile = await evalJS(Runtime, '(() => { var n = document.querySelector(".mobile-bottom-nav"); if (!n) return { estado: "ausente", total: 0 }; var cs = getComputedStyle(n); var r = n.getBoundingClientRect(); return { estado: cs.display === "none" ? "ausente" : (n.classList.contains("nav-hidden") ? "oculta-intencional" : "visivel"), total: n.querySelectorAll("button").length, geometria: { width: Math.round(r.width), height: Math.round(r.height) } }; })()');

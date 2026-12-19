@@ -786,46 +786,6 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 .balance-card.total .label { color: color-mix(in srgb, var(--header-foreground) 72%, transparent); opacity: 1; }
 
 
-/* Navegação flutuante: painel em grid ancorado ao novo botão da BNI. */
-.nav-menu-overlay{position:fixed;inset:0;z-index:80;display:none;background:transparent;}
-.nav-menu-overlay.is-open{display:block;}
-.nav-menu-panel{position:fixed;right:14px;bottom:90px;width:min(356px,calc(100% - 28px));max-height:calc(100svh - 48px);overflow:auto;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 18px 46px rgba(0,0,0,.24);transform:translateY(10px) scale(.98);transform-origin:bottom right;opacity:0;transition:transform .2s cubic-bezier(.23,1,.32,1),opacity .2s ease;}
-.nav-menu-overlay.is-open .nav-menu-panel{transform:translateY(0) scale(1);opacity:1;}
-.nav-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 2px;}
-.nav-menu-heading strong{font-size:13px;font-weight:800;letter-spacing:-.02em;}
-.nav-menu-close{display:grid;place-items:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-soft);font-size:18px;}
-.nav-menu-handle{width:36px;height:4px;margin:0 auto 10px;border-radius:99px;background:var(--line);touch-action:none;}
-.nav-menu-search{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink-soft);}
-.nav-menu-search:focus-within{border-color:var(--accent);}
-.nav-menu-search i{font-size:15px;line-height:1;}
-.nav-menu-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;}
-.nav-menu-group + .nav-menu-group{margin-top:10px;}
-.nav-menu-grid--compact{gap:4px;}
-.nav-menu-grid--compact button{flex-direction:row;gap:4px;min-height:34px;padding:4px 2px;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.nav-menu-grid--compact .nav-menu-icon{width:16px;height:16px;font-size:13px;}
-.nav-menu-group-label{display:block;margin:0 2px 5px;color:var(--ink-soft);font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
-.nav-menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 7px;}
-.nav-menu-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;padding:4px 2px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font-size:9px;font-weight:700;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere;}
-.nav-menu-grid button:hover,.nav-menu-grid button:focus-visible{background:var(--accent-subtle);border-color:var(--line);outline-offset:2px;}
-.nav-menu-grid button.is-current{color:var(--accent);}
-.nav-menu-grid button.is-current .nav-menu-icon{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:7px;}
-.nav-menu-icon{display:grid;place-items:center;width:20px;height:20px;color:var(--accent);font-size:16px;line-height:1;}
-.nav-menu-floating{display:none;}
-@media (max-width:680px){
-  header.app-header .app-brand{flex:1 1 auto;min-width:0;margin-left:0;padding-right:56px;}
-  .nav-menu-floating{display:grid;place-items:center;position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 7px);width:54px;height:54px;z-index:83;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 13px 30px rgba(20,35,28,.18),inset 0 1px 0 color-mix(in srgb,var(--header-foreground) 48%,transparent);font-size:19px;-webkit-tap-highlight-color:transparent;transition:transform 250ms cubic-bezier(.23,1,.32,1),opacity 250ms ease;}
-  .nav-menu-floating[aria-expanded="true"],
-  body.dark-mode .nav-menu-floating[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-foreground);}
-  .nav-menu-panel{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 64px);max-height:calc(100svh - 94px);}
-  html.nav-menu-locked,body.nav-menu-open{overflow:hidden;}
-  body.nav-menu-open .mobile-bottom-nav{opacity:0;pointer-events:none;}
-  body.nav-menu-open .nav-menu-panel{left:14px;right:auto;bottom:max(16px,env(safe-area-inset-bottom));width:calc(100% - 90px);max-width:none;max-height:calc(100svh - 32px);border-radius:22px;transform-origin:bottom left;}
-  body.nav-menu-open .nav-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-  body.nav-menu-open .nav-menu-grid--compact{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .fab-add{right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 73px);z-index:82;}
-  body.nav-hidden .nav-menu-floating{transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;}
-  body.nav-hidden .fab-add{bottom:calc(18px + env(safe-area-inset-bottom));}
-}
 
 /* Gatilho de navegação visível também no desktop (NN/g: não esconder a
    navegação principal em telas grandes). */
