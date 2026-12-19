@@ -1989,6 +1989,7 @@ function renderCategoryManageList() {
   let investmentWorkspaceSection = 'overview';
   let investmentWorkspaceQuery = '';
   let investmentWorkspaceType = 'all';
+  let investmentWorkspaceSort = 'value';
 
   function investmentWorkspaceDate(value) {
     const raw = String(value || '').slice(0, 10);
@@ -1998,8 +1999,7 @@ function renderCategoryManageList() {
 
   function renderInvestmentWorkspaceContent() {
     const total = totalInvestBalance();
-    const yieldTotal = investmentsGroupYieldTotal(investments);
-    const applied = Math.max(0, total - yieldTotal);
+    const yieldTotal = yieldsLog.filter(move => move && move.targetType === 'invest' && (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum, move) => sum + (Number(move.amount) || 0), 0);
     const upcoming = investments
       .filter(inv => /^\d{4}-\d{2}-\d{2}$/.test(String(inv.dueDate || '')))
       .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
@@ -2009,8 +2009,8 @@ function renderCategoryManageList() {
     const metrics = document.getElementById('investWorkspaceMetrics');
     if (metrics) {
       metrics.innerHTML = [
-        '<article class="invest-workspace-metric"><span>Valor aplicado estimado</span><strong>' + fmt(applied) + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Rendimento acumulado</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Rendimentos registrados</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Instituições</span><strong>' + new Set(investments.map(inv => String(inv.institution || '').trim()).filter(Boolean)).size + '</strong></article>',
         '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>',
         '<article class="invest-workspace-metric"><span>Próximo vencimento</span><strong>' + (nextDue ? investmentWorkspaceDate(nextDue.dueDate) : '—') + '</strong></article>'
       ].join('');
@@ -2019,7 +2019,8 @@ function renderCategoryManageList() {
     const count = document.getElementById('investPortfolioCount');
     if (count) count.textContent = String(investments.length);
     const resultCount = document.getElementById('investPortfolioResultCount');
-    if (resultCount) resultCount.textContent = investments.length + (investments.length === 1 ? ' ativo' : ' ativos');
+    const visibleCount = filteredInvestmentWorkspaceItems().length;
+    if (resultCount) resultCount.textContent = visibleCount + (visibleCount === 1 ? ' ativo' : ' ativos');
 
     const navButtons = document.querySelectorAll('#viewInvest [data-invest-view]');
     navButtons.forEach(button => {
@@ -2037,6 +2038,8 @@ function renderCategoryManageList() {
     const search = document.getElementById('investWorkspaceSearch');
     if (search && search.value !== investmentWorkspaceQuery) search.value = investmentWorkspaceQuery;
     const typeSelect = document.getElementById('investWorkspaceType');
+    const sortSelect = document.getElementById('investWorkspaceSort');
+    if (sortSelect) sortSelect.value = investmentWorkspaceSort;
     if (typeSelect) {
       const selected = investmentWorkspaceType;
       const types = Array.from(new Set(investments.map(inv => String(inv.type || 'Outros')).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -2089,6 +2092,10 @@ function renderCategoryManageList() {
         investmentWorkspaceType = typeSelect.value;
         renderInvestments();
       });
+      sortSelect?.addEventListener('change', () => {
+        investmentWorkspaceSort = sortSelect.value;
+        renderInvestments();
+      });
       document.getElementById('btnInvestNew')?.addEventListener('click', () => document.getElementById('fabAdd')?.click());
       view.dataset.workspaceBound = '1';
     }
@@ -2096,12 +2103,17 @@ function renderCategoryManageList() {
 
   function filteredInvestmentWorkspaceItems() {
     const query = investmentWorkspaceQuery.toLocaleLowerCase('pt-BR');
-    return investments.filter(inv => {
+    const filtered = investments.filter(inv => {
       const type = String(inv.type || 'Outros');
       if (investmentWorkspaceType !== 'all' && type !== investmentWorkspaceType) return false;
       if (!query) return true;
       return [inv.name, inv.alias, inv.institution, inv.type, inv.rate]
         .some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(query));
+    });
+    return filtered.sort((a, b) => {
+      if (investmentWorkspaceSort === 'name') return String(a.alias || a.name || '').localeCompare(String(b.alias || b.name || ''), 'pt-BR');
+      if (investmentWorkspaceSort === 'due') return String(a.dueDate || '9999-12-31').localeCompare(String(b.dueDate || '9999-12-31'));
+      return investmentDisplayValueFor(b) - investmentDisplayValueFor(a);
     });
   }
 
