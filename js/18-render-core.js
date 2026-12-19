@@ -1915,7 +1915,7 @@ function renderCategoryManageList() {
         'Renda Fixa':'RF', 'FII':'FII', 'ETF':'ETF', 'Tesouro':'TESOURO'
       })[inv.type] || String(inv.type || '').slice(0, 10);
       const assetHtml = [
-        '      <article class="invest-box asset-card" data-item-id="' + inv.id + '" data-investment-open="' + escapeHTML(String(inv.id)) + '" tabindex="0" role="button" aria-label="Abrir detalhes de ' + escapeHTML(inv.alias || inv.name || 'investimento') + '">',
+        '      <article class="invest-box asset-card" data-item-id="' + inv.id + '">',
         '        <div class="asset-card-head">',
         '          <div class="asset-card-title">',
         '            <div class="asset-card-name-row">',
@@ -1936,7 +1936,8 @@ function renderCategoryManageList() {
         '        </div>',
         '        ' + rentabilityHTML('invest', inv.id, displayVal),
         '        ' + yieldHistoryHTML('invest', inv.id),
-        '        <div class="asset-card-actions item-action-row">',
+                '<div class="asset-card-actions item-action-row">',
+        '          <button type="button" class="action-btn asset-open-detail" data-investment-open="' + escapeHTML(String(inv.id)) + '" aria-label="Abrir detalhes do investimento" title="Detalhes"><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></button>',
         '          <div class="reorder-actions">',
         '            <button type="button" class="action-btn" onclick="moveInvestment(' + "'" + inv.id + "'" + ',-1)" ' + (entry.idx === firstIdx ? 'disabled' : '') + ' aria-label="Mover para cima">↑</button>',
         '            <button type="button" class="action-btn" onclick="moveInvestment(' + "'" + inv.id + "'" + ',1)" ' + (entry.idx === lastIdx ? 'disabled' : '') + ' aria-label="Mover para baixo">↓</button>',
@@ -2112,13 +2113,13 @@ function renderCategoryManageList() {
     if (view && !view.dataset.workspaceBound) {
       view.addEventListener('click', event => {
         const openTarget = event.target.closest('[data-investment-open]');
-        if (openTarget && !event.target.closest('button, a, input, select, textarea')) { window.openInvestmentDetail(openTarget.getAttribute('data-investment-open')); return; }
+        if (openTarget) { window.openInvestmentDetail(openTarget.getAttribute('data-investment-open')); return; }
         const target = event.target.closest('[data-invest-view]');
         if (!target) return;
         investmentWorkspaceSection = target.getAttribute('data-invest-view') || 'overview';
         renderInvestments();
       });
-      view.addEventListener('keydown', event => { const card = event.target.closest('[data-investment-open]'); if (card && !event.target.closest('button, a, input, select, textarea') && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); window.openInvestmentDetail(card.getAttribute('data-investment-open')); } });
+      
       search?.addEventListener('input', () => {
         investmentWorkspaceQuery = search.value.trim();
         renderInvestments();
