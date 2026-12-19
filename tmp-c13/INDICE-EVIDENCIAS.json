@@ -1,0 +1,4903 @@
+{
+ "generatedAt": "2026-12-19T17:12:31.588Z",
+ "motivo": "Redução da evidência binária de tmp-c13; relatórios textuais preservados.",
+ "totalFiles": 979,
+ "totalBytes": 131182399,
+ "entries": [
+  {
+   "path": "tmp-c13/c4-accent-245a5a0/resultado.json",
+   "bytes": 16609447,
+   "sha256": "95c0a366e9c777e13b24eaad1c4decf858a87f1d1ac3bb136db9d1a461e01940"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/baseline-inicio-antes-interacao.png",
+   "bytes": 142813,
+   "sha256": "de0147475bf851bfd91f23d8771db1d8849316a78caab3880f02cf55ea039c91"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/c6-inicio-02-hierarquia-patrimonio.png",
+   "bytes": 326583,
+   "sha256": "99e45dc3fb8cd09b8fa8541e097397361fbb5a99d72303976ee5fe933eed4186"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/c6-inicio-03-isolamento.png",
+   "bytes": 326583,
+   "sha256": "99e45dc3fb8cd09b8fa8541e097397361fbb5a99d72303976ee5fe933eed4186"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/c6-inicio-07-botao-local-click.png",
+   "bytes": 317579,
+   "sha256": "75de2fe781a2f968d691d321412b6bce097e8c62d267098255f8f037d1cc5707"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/c6-inicio-07-fab-click.png",
+   "bytes": 151769,
+   "sha256": "fd0fd8e35cceef08da63ea931e93310adfe53c425ad4e40e4df0afb15f7434ac"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/c6-inicio-09-grafico.png",
+   "bytes": 326583,
+   "sha256": "99e45dc3fb8cd09b8fa8541e097397361fbb5a99d72303976ee5fe933eed4186"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-bege-escuro.png",
+   "bytes": 157295,
+   "sha256": "4d2fac420b89d086f1bff9ceac5f9990810cd19eeca75c4a77762a5aae6ee73f"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-laranja-claro.png",
+   "bytes": 127285,
+   "sha256": "97d5604c4060a660f18d027d349c0bbd221f1a9932bc4bb9b2e7da80c80a89c2"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-laranja-escuro.png",
+   "bytes": 156819,
+   "sha256": "623e4768fe24fa48c2420d7d7bd266fc0dfcfe58c301199030660afdf2b5b0fd"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-lima-claro.png",
+   "bytes": 148700,
+   "sha256": "0df84d6aae2035f0e9f41e17a8af652a798fac968f01ae03e9c07c028bbaea26"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-oliva-claro.png",
+   "bytes": 131088,
+   "sha256": "eab4960556a08a08c80518504ee56302ac4aed69a51141f49ad7e5166797dab1"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-oliva-escuro.png",
+   "bytes": 175128,
+   "sha256": "2354967d31dede1bc222880a2af62989d555f738042b3e5a602c471674bfe571"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-terracota-claro.png",
+   "bytes": 146694,
+   "sha256": "ef13e3a82264dbb2210c4e69821b79c0e10f07507e9bf71b978985fec4b276ed"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-terracota-escuro.png",
+   "bytes": 144421,
+   "sha256": "f4fc9a925a84e6909dfe32bb3927a5d3e5d9c63fb17e444e8c94e8e1d9289e56"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-verde-claro.png",
+   "bytes": 98074,
+   "sha256": "60e91c3de5bb8318a1fa6d27671090e4b35694b1ac0e8ffca562375d07898f55"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-desktop-verde-escuro.png",
+   "bytes": 151673,
+   "sha256": "73d710366088342d7c7ef6b462f4276c76f7726d04729c8b040f91b1b720b0bf"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-bege-escuro.png",
+   "bytes": 251679,
+   "sha256": "bef85a04a931b821d9b288275fb5233b698499ec3399020b7082d98bc457276f"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-bege-escuro.png",
+   "bytes": 229163,
+   "sha256": "f0276e26784db44ced97b6230bfd9f6f8c1ea1609376c004db754749da213484"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-laranja-claro.png",
+   "bytes": 210563,
+   "sha256": "d14a3bb78da0e5c89ca23168797c8ba14b5c7c5c07bf12735e89d867b4b23622"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-laranja-escuro.png",
+   "bytes": 220199,
+   "sha256": "5cb09eaa38fb9ab20a353331fbce3c02316f59a8b037dc1d191803dbffd09f35"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-lima-claro.png",
+   "bytes": 302084,
+   "sha256": "c17cdbd379cb9d08961e12c08eaa98c26831dbf15fc90b1c395256d98dd8ef08"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-oliva-claro.png",
+   "bytes": 287992,
+   "sha256": "04bc371896c76fd0fa54e5e2771462756aa525d0c7eced65a364e6c945efe2c9"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-oliva-escuro.png",
+   "bytes": 252109,
+   "sha256": "aaac3daa4888b6b877e52c595df78683c6e0668e2ea1cb72593f5362f53bf0f3"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-terracota-claro.png",
+   "bytes": 304266,
+   "sha256": "14fa6b7377396a646bd6b16fbf8dfd1580a36e8b7c86962c375b051885989222"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-terracota-escuro.png",
+   "bytes": 218460,
+   "sha256": "e4ebdb9ff70e944ddd12dd6faf0df6ffe62b9ce1e8f31b7c2bb3bec43f5f3aa5"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-verde-claro.png",
+   "bytes": 248169,
+   "sha256": "f8b53dcef16a28019b6f7682360e5bb47ac1e02a6dd2a8c4f2a78e30791d20fc"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-compacto-verde-escuro.png",
+   "bytes": 219769,
+   "sha256": "542010dc96988d5380aba0a66f67d25db8184c899a8cc774ffb2f2be9a1d7f40"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-laranja-claro.png",
+   "bytes": 226672,
+   "sha256": "123e0879be0641d81d699996011c71d8ff1852ab521e9eb2cc3e3c50d5572035"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-laranja-escuro.png",
+   "bytes": 243108,
+   "sha256": "1916903d85ed5467bf178a4c36ba27a1a5056aacaeb20c673ac939e7185a8ff2"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-bege-escuro.png",
+   "bytes": 487628,
+   "sha256": "802e1774759d4f5692505a30d861263c0a8cb8c9b3453e279b757059a768a0fd"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-laranja-claro.png",
+   "bytes": 452431,
+   "sha256": "dfaae7b10f739aed3a5aed691c5e7854c328b2e9b9c68dd5b24b5778e164d0f0"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-laranja-escuro.png",
+   "bytes": 498034,
+   "sha256": "1f04d3aec9a9097ab1ab45cfd06f55ddb703fd50c5b63ccce82dc15da8d0e1ca"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-lima-claro.png",
+   "bytes": 689309,
+   "sha256": "8a0c46f12f271fb24381de86e6af68eea34f8de05e595f59ba590aa67e8de5d3"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-oliva-claro.png",
+   "bytes": 641294,
+   "sha256": "29492aba047543b135fff8a197825819012709cf10a180a28a72e083c55a9684"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-oliva-escuro.png",
+   "bytes": 549967,
+   "sha256": "daa12f40455585a6fcbda7e02ede87d473f5522c91d0bbfa458747a605e634ef"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-terracota-claro.png",
+   "bytes": 670074,
+   "sha256": "be0d9e1ea5ce3c0c431889edc01ccd6685be8799b398c7359907974019025f1b"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-terracota-escuro.png",
+   "bytes": 458908,
+   "sha256": "92b82ff8ebf90cf653453ce6473ce4d490bf836a53b53bccf3ee067ffee4c159"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-verde-claro.png",
+   "bytes": 519827,
+   "sha256": "9d32eabfc1524674c1bc199265a748a8ec57f95847ee793ea966d2a47084f0ba"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-largo-verde-escuro.png",
+   "bytes": 464049,
+   "sha256": "ec09dd5fd0a4b8dd127e78fdda469d338036caa3e6e42b4d8fe419acc4df0b31"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-lima-claro.png",
+   "bytes": 340238,
+   "sha256": "5f1508eb346b151ab7b12766113c3de3a6840c92ed53d453e1746c55d6df8a46"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-oliva-claro.png",
+   "bytes": 317579,
+   "sha256": "75de2fe781a2f968d691d321412b6bce097e8c62d267098255f8f037d1cc5707"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-oliva-escuro.png",
+   "bytes": 278611,
+   "sha256": "a799fae28aed5a5cbaf54e6dcb74cd61ec9c103b458f444f014b01272eed39ff"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-terracota-claro.png",
+   "bytes": 331983,
+   "sha256": "ebd571ffb4859dc62d4e88a47b213d582e94583ae6747a61b9bc50a5f4483c1a"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-terracota-escuro.png",
+   "bytes": 235816,
+   "sha256": "c20ba3758873d4db78f343d39a37783b22c9a8589079b516a2c5b6e18bbb88dd"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-verde-claro.png",
+   "bytes": 277667,
+   "sha256": "fb2025b7f09a4b9060d821e78f8431a63472e90553dbd80c372a2652ce3160aa"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-mobile-verde-escuro.png",
+   "bytes": 242012,
+   "sha256": "4656d8fa2d158302a04aaa4e6d559f2f2826c7328757c832e0045019315f5259"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-bege-escuro.png",
+   "bytes": 346926,
+   "sha256": "de4fc4bfc23f7e7f28c272bfd8d309adb756f0845e8305cc6dc3d46fc7875a05"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-laranja-claro.png",
+   "bytes": 293610,
+   "sha256": "ee85618df1c687766445a3248b067c6c99993452cbca9440a6bf5089072ccdc2"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-laranja-escuro.png",
+   "bytes": 353310,
+   "sha256": "3d439bf5721abd7482ec831b90db6497011c57ce905c8cec27635722d9b5bb92"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-lima-claro.png",
+   "bytes": 320483,
+   "sha256": "fd6faf48b342c1bd6876ae7a5774e8641ed10933e861939bec148af9676c0931"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-oliva-claro.png",
+   "bytes": 293507,
+   "sha256": "9dc54353a90c9e8bf0550bcc60d3a8c63287e10ff819d8b9c2263cb1114160f7"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-oliva-escuro.png",
+   "bytes": 389820,
+   "sha256": "362efacfac36fffbb1c6f31456884615b30853a7982875623f2bc1a2772a7f9d"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-terracota-claro.png",
+   "bytes": 315821,
+   "sha256": "691b2b5ce87c3f98da8d444d2f4fe3a0742d73db96a376b6ff47e13d24cc095e"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-terracota-escuro.png",
+   "bytes": 317633,
+   "sha256": "f4903c93d798da6e67809f3cb5229eaebd8f595ee4900db7113563d8f5371dce"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-verde-claro.png",
+   "bytes": 227383,
+   "sha256": "7ca64c2b4890f41cac7c2eea743353fe33122b322c547851c1e8ff80a6f8ac0f"
+  },
+  {
+   "path": "tmp-c13/c6-1/screenshots/matriz-tablet-verde-escuro.png",
+   "bytes": 325460,
+   "sha256": "6871b45841ca0ca786e682d385206c071918e0de3f68240f9dce5b15dbde4aa1"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 122235,
+   "sha256": "b46964d89c990a8ea50297b58288346a170cae0e535e1c1b2428a9159c1579e6"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 116195,
+   "sha256": "40ad257a59ad9285f2139d282307f2b07e28ef874146b85e2fe3502a42ab6b9e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 129759,
+   "sha256": "b390bc3060df88859bfb3117b05fc0c45cfc20d6dc57ff16b7797a9c41d22fba"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 128443,
+   "sha256": "6433ada04680998c7d59666f9f741de45b8cf41a760fa5a4cca667881661cd39"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 116870,
+   "sha256": "a5b3e8a50dc1f46b56174bafd8a4a6b377858eb8f6f6917d470f7951174e215b"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 122358,
+   "sha256": "9c44d4c85dc0a14b272807e52d70928d9443ce0208ade3a5b99ba2c9c8d9d7c2"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 110837,
+   "sha256": "bbd3d31e212c78bd4d47c4da46eb39a8859ecc56a7954991a1df87ae625d5cc1"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 117265,
+   "sha256": "6247b81d8c2d2ec1dcea9040834374f1754f10df9fdc399ea7181da6d0a73417"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 121362,
+   "sha256": "245bf173155941ba2a2b2116bf7323d7924efc9a98141489725c06922f9ce63d"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 105330,
+   "sha256": "ae83060d4176c0e5cbe1e33e2d71b68b537da00c113ffddc3e8c26b4f12a6a21"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 128415,
+   "sha256": "867f692ae0f785091cbedcc1e1aa22af8bc830bdf14473e7d57b1145a26e224a"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 93798,
+   "sha256": "b95aee7e7d82e4e90c037a17cb3a609240fe42482bc1950a6e4c1ccc894d869e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 145555,
+   "sha256": "5517627affa56d78283ee17e37d4a21108176a1c331e27efb406633d57cd636e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 143748,
+   "sha256": "029f33249d51c7eedf2e7f81c282444e563059e88cd1e941107de1a343720a68"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 125714,
+   "sha256": "fbb3bfefb43d7090cd2c15cd82c5f747728e10c4c75ac642dfd0b6b7f8ad6423"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 131177,
+   "sha256": "d446d4726c180e03c9daa8f87d3a52e5d5eef33e8c7a0e42c364a5ea5d9934ec"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 108571,
+   "sha256": "d0362225bbd044365c742aafc55f350b43c49766b3631f4f7180c1ce2be73818"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 98523,
+   "sha256": "24f76f4a2b53e539bfbd1f3bf03315de07d8dd64cd8c9ec941539c3af1343b5c"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 114128,
+   "sha256": "8a767a636986966088ed861a50ccf46c0b1bce668134c6bcb43ee5d531c568e6"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 115853,
+   "sha256": "b86afcd960d96bdc0d540ae206d143d396ad40b13b6f6e12e0157fa880b8af4e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 80569,
+   "sha256": "821656933148d69542e7f2900447801fb598998dbff185b6342457d38da1b998"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 73332,
+   "sha256": "70ce6c1752561812eecfd32c6d756d0d54096abb667c3bae607bc28bfab9d666"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 82554,
+   "sha256": "40930df840b7f35ad2bcc5cf09fd6b2d959e06dc5a01f38c873b085598c93276"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 81887,
+   "sha256": "d2ceeb6737e1abd4f819bf4b425c7632493b8411d75401353c3366062f50ae7e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 78817,
+   "sha256": "c6b645120ad0a43d6b15367e7c993570de670436eda1d71e784d47434f8f6df7"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 76525,
+   "sha256": "55f1e2acb5e4c437325be084103b0845c6b3d6b4e93b5f3b109b86bcae8d070c"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 71004,
+   "sha256": "901fac47e0a9fbdf1fb6824720f712de67a46df5509282cba9c4a75486c6e362"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 71747,
+   "sha256": "6b18878e9374c33db696d2d6a6c045ecad286c20c52c530ba08070c6a6080344"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 76173,
+   "sha256": "3103ab1816d377235ef0bc0ced12adc944575fa5e10033241d8d49aabfb1d4d7"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 67542,
+   "sha256": "1dc2bce5878997ba5104512416315f9bf0f0a08c758922b489bbf3e1fea11b80"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 88053,
+   "sha256": "ad45fedd1fd130c1d114a9f0a984a7c8d14d7e38613733c2011a9018a4832174"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 81158,
+   "sha256": "31d260331fd235c19a762532b84fdf217cbf77be6da2dffbf180b0260b509371"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 91553,
+   "sha256": "a8f668bb3f69a8566970afeca0e10ea80d457a03d0e51abd1e5a19d151770236"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 91561,
+   "sha256": "38bfff0f51b01a2153086ead42fb4949f63f5b6343e4d0bedea8d646ce61b1e7"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 84119,
+   "sha256": "656a4417012376fbc8740325a690ed083c01f2fc4a0a3ef8c1d6795901529846"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 88705,
+   "sha256": "e48c7e75dac1479392844b64359af245b9a6aaad0d8b8f26c04eb8b64de6bf72"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 79984,
+   "sha256": "76c5cc8093d7089aeaeb76927c3a87b961cee7ad496009972fdb78edc2610585"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 80041,
+   "sha256": "b0e77de328fda54f3c27b47c04237eee36b336bc5fed46e948af584cef15ab9a"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 83749,
+   "sha256": "25fec5ebe22d97d27195a1d78709aa1f957ac2ec1930ea653a6686a17500e307"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 75335,
+   "sha256": "f0ed6f38cc1bd115faa3ad97954ee2fa1ffa189ce4078d8138501f589c721ac4"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 95592,
+   "sha256": "2ea1b035d36bb0a46977982d4a85bf87f1d791ceb5b8bef3fa50a006f3b3eaad"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 82700,
+   "sha256": "335489e376e33bcffaa89d0d8081bd892ebd61096010c9e28614bbcbfb41c619"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 96241,
+   "sha256": "7e9262bbc306489bfc1600d058dc01ecf8ab821c4ac5143f9dc6802a6c3eb95e"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 95173,
+   "sha256": "3d7787450b0f90eb4b9697c654eabb86d045e0a15e1a3b624951efd09f48f1c6"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 91852,
+   "sha256": "3da05cbdb69059ad535bc22fb3bfd2ea255cfb70832a64248a5714fbfc61d7fd"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 96172,
+   "sha256": "fa4f10590f3421beaba3d9834c6ded64e8aae17f27a28cf40e3f9ec91c1bf4b4"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 85653,
+   "sha256": "dfd2ab5649d38d7b4c5f37d6b2d4be5fc9fac22779b08b4869f985b57a954388"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 83602,
+   "sha256": "c3aed8304c37143137de04f297dba8bd828415c7ec7c2e680e9ad3b70d147032"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 88050,
+   "sha256": "9c29a15e77621d909f61058e63089559fd5da7432782d6cfa262adb5f27f9c69"
+  },
+  {
+   "path": "tmp-c13/c6-2/ajuste-hierarquia/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 79400,
+   "sha256": "31d66000e0e582edde2afbbf3dcf5732e58689a0eb063876d20ef4f7eb55c8c0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-dark-1.png",
+   "bytes": 7901,
+   "sha256": "4b7a90d4b1e55bfcd6bc069e35a30d285bc91187c551c64641b394f59b0d076b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-dark-2.png",
+   "bytes": 7498,
+   "sha256": "3945b90bf591803825fd932cc3deb5a1888ce9e893d6615003c7753b3455b28e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-dark-3.png",
+   "bytes": 7698,
+   "sha256": "60b0226dc7ac675b5959c357504062b5fc0e43866dc8165f37c415eda949ff8d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-dark-4.png",
+   "bytes": 7682,
+   "sha256": "81349b7663f0d57b2d9f9cf57449a9885cfe12389eebaddf2a7d46520137f85d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-dark-5.png",
+   "bytes": 7380,
+   "sha256": "26a8b259ce15368d8d681bc99ba74022ce951a9a7a5c5f03516e2954fb2ddae8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-light-1.png",
+   "bytes": 7670,
+   "sha256": "8d049132d5f2834b303d964af5271d398b7669548ccac6d24f0fc3dbd0e247d4"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-light-2.png",
+   "bytes": 7668,
+   "sha256": "a125b9838b74303118e5e20041b618a30e925696c1fd8903ee0d3af91bc67221"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-light-3.png",
+   "bytes": 7703,
+   "sha256": "c5ee4ab64a2c3525fd5f776b44280cc000d5a53fef52be5c160687c124cded04"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-light-4.png",
+   "bytes": 7661,
+   "sha256": "2fb03a3a475727bc0f4a9c3cb1e8d60ba4a14ae0319133ff74cd9bfb5bdc9964"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-1280x800-light-5.png",
+   "bytes": 7252,
+   "sha256": "42a5a821b3ddd4ed67860a6bc7b9c2951109867c15c63dcdd477250111d28ac0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-dark-1.png",
+   "bytes": 5987,
+   "sha256": "67fff311480144e3ed4e22455e9da02672bc77177248a6ae893ca001917cd112"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-dark-2.png",
+   "bytes": 5817,
+   "sha256": "af783e18aa9cba56cb4c1cb9c0d5d0c7c5b589bcf781024a1be46c3d088d2bc2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-dark-3.png",
+   "bytes": 6383,
+   "sha256": "e99cd0779c5c0ce14f7d3bbc43450ac1fb70ed489cc5600c96b7002a84f32c09"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-dark-4.png",
+   "bytes": 6349,
+   "sha256": "6fd6e89105997641063a841b8a45b7fb63c449196e8abdb6cce06add7dcddec5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-dark-5.png",
+   "bytes": 5597,
+   "sha256": "94bd1657a41e17e8a22b06de36d0bee369a47469491e0bac5062c136b62f64c7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-light-1.png",
+   "bytes": 5832,
+   "sha256": "cfefe7efb7af6f7d0a08fa3e2a892f799f0f2f00793e7118c6964994c642e03d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-light-2.png",
+   "bytes": 6102,
+   "sha256": "944d21beebd16cee43a7f5aebed6261b01cb624d07585d2cd9ee5155c7da64d9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-light-3.png",
+   "bytes": 6174,
+   "sha256": "d5e4ae1b0e6ee0c9cfe58d1eb6705159eb022f25fbc0469e7158a34a89168460"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-light-4.png",
+   "bytes": 6136,
+   "sha256": "0a4d4443a27a78ba70b9e78df4e417cbe1b0aa56b9f1bb06aa426bf08f89466a"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-320x720-light-5.png",
+   "bytes": 5364,
+   "sha256": "fd25f829aa0b3b7c3a5b895bdc98374bbb35f813bf56b98e591ff2c4650eae0b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-dark-1.png",
+   "bytes": 6017,
+   "sha256": "6d7f10dc96160ad20a3fad4902c496984b3818f0249a8cbc82aa2ad24fdd7693"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-dark-2.png",
+   "bytes": 5851,
+   "sha256": "ec97144774c340e5c7c00551b99b284bffdb930c111685a95cf5625db7b0f95f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-dark-3.png",
+   "bytes": 6425,
+   "sha256": "5e185ee5d76c14085838187ba4f8976966c9077ed9a408a541a5eb29d1310e2c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-dark-4.png",
+   "bytes": 6396,
+   "sha256": "231ed51b25991bbc3a8f74719410ca4e6e75a0663710b5bcee3b40957699a553"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-dark-5.png",
+   "bytes": 5647,
+   "sha256": "a847b7001258ab598c408b72e418c28a67e1603c792ab0bca03dcdc0b6b682b0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-light-1.png",
+   "bytes": 5857,
+   "sha256": "0106f99965780c2869f33d82cc73852235bd29676315698eb88d5c4ac33cc81f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-light-2.png",
+   "bytes": 6141,
+   "sha256": "0a3d20bb1c6cd1b0a6a74832cb7a145788ac49593a1410fefc5e5fbd9f232d8d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-light-3.png",
+   "bytes": 6211,
+   "sha256": "b90a869505ef5b427885966d699d41bd49573390294bd59b09d257ff8d2f8fa1"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-light-4.png",
+   "bytes": 6182,
+   "sha256": "15be1baccf4f64027c955e93e73ed332b54ea4f08535a21adb4021f9cd4bef12"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-360x800-light-5.png",
+   "bytes": 5395,
+   "sha256": "341dd84ced694889618b4c21eef49764c4e2a72a650ea1d80e45f99e7e35e96b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-dark-1.png",
+   "bytes": 6096,
+   "sha256": "d7184b2b189d91947cc1a1f68c074a8158c430870babda010349903d597631b1"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-dark-2.png",
+   "bytes": 5933,
+   "sha256": "89d23c85d12f4ac3eb1dd3f61315e6c3ef1d11555fcc62edd2c245bf9fa7ae4f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-dark-3.png",
+   "bytes": 6529,
+   "sha256": "9097072135a053c73e7d33e3edbc8cb95d6c2ab6833d5d36de79dbc074a89eb8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-dark-4.png",
+   "bytes": 6504,
+   "sha256": "f121a04abff9146bcb0121746ba9cfa1006f7f8d79173bb20ca6f5f57ed6bcff"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-dark-5.png",
+   "bytes": 5760,
+   "sha256": "77355d12d1d2763dfd3a47cc53202e6edd55c3275451252d8218310b402cebcd"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-light-1.png",
+   "bytes": 5924,
+   "sha256": "326a06898dd908cf3dde3cdbb0222542826819fc3419f18635b2de95047fc38e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-light-2.png",
+   "bytes": 6236,
+   "sha256": "f7e7179be8b4022e3b7c6c0ee5d9fbeaff0a24026f6ad7d084c665869d838c5b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-light-3.png",
+   "bytes": 6309,
+   "sha256": "0714355a2216471a549a43ff493ffea81e37a3b9c7dc6af5c34d2c02acf97b48"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-light-4.png",
+   "bytes": 6278,
+   "sha256": "7360f2c823f4077110a2b9c0fb4015337b5f4b66c1e42105ec1110cae6a7bb2e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-390x844-light-5.png",
+   "bytes": 5479,
+   "sha256": "046bcb3b426ca1d43694266d070cdc6c8e5cc4c9cfb21f0fe1eaf826f661063b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-dark-1.png",
+   "bytes": 6952,
+   "sha256": "b576656387269857be0ba31943b8c9adf9ce5b641ef5a5e0a5fc0861ce31b231"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-dark-2.png",
+   "bytes": 6585,
+   "sha256": "c46a687a6243f4ccc99a38b7c05894d826404b86833656216326d940b0756797"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-dark-3.png",
+   "bytes": 6770,
+   "sha256": "0a389bcd0d4a931e1a5bba733389e5ff9627218d064e52b15a2968df6f0c40c3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-dark-4.png",
+   "bytes": 6746,
+   "sha256": "a6296c76d4be0be13325957ae8c03e89a813a685d19e9291f36b89e9dee15fad"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-dark-5.png",
+   "bytes": 6474,
+   "sha256": "5208e9b3e223bad620518dff306b998683a789d3d79b1020eb493f37500828b6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-light-1.png",
+   "bytes": 6371,
+   "sha256": "9f2c29836a594cfe3baa12562ddb75cd6649fb1468bb163353f876891195dd0d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-light-2.png",
+   "bytes": 6676,
+   "sha256": "792cbe53c8e8f2a5a8599f2582cc7d8a3ac5c7fe5fb400a6dcb3b88d20b28ea0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-light-3.png",
+   "bytes": 6749,
+   "sha256": "65c5d609e80a65843f46310c69e2751ef45a1343a542fd254fba8d5abe4d8599"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-light-4.png",
+   "bytes": 6699,
+   "sha256": "41e667fa561d90ea4495938bbf1fc225e1111677548f6c53738e126578877c89"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/card-bancos/card-bancos-768x1024-light-5.png",
+   "bytes": 6353,
+   "sha256": "c759d60a7c28b26cb2988beae004d20eb0c29ac9b4cb04efaba0050add47c3fc"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-dark-1.png",
+   "bytes": 168692,
+   "sha256": "a6a2982c00bd4ad3a5899aed76e02867b9168e2ac8c793f8fbef4910fa5ef9eb"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-dark-2.png",
+   "bytes": 143477,
+   "sha256": "54d11125f751543f9020ad45e9adfb797bfaae36d59ce9ac8cbb0f1661ef5201"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-dark-3.png",
+   "bytes": 135871,
+   "sha256": "87a6bb62e1c5909734f130182599c3300f787cdb90e1ac4d361a66aba70f5868"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-dark-4.png",
+   "bytes": 151461,
+   "sha256": "cd65870149d6281987f4191b6c6983dc7edf9787b15c57dba85971854109ccaa"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-dark-5.png",
+   "bytes": 148699,
+   "sha256": "4840dca277143941f34cba5e5f306b5ebce85bfd72ce5be70ce38a4f60dd80fc"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-light-1.png",
+   "bytes": 161345,
+   "sha256": "3bea66d2f23af60b90545ddaf684e412294252762c6724e5bf1f68065ea64ca7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-light-2.png",
+   "bytes": 132882,
+   "sha256": "823d5b3d169e51e1a8dfe8d55bbf771b605b6b79bd47bd603619816ef019e77e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-light-3.png",
+   "bytes": 174668,
+   "sha256": "536365ddac35e4d4990e4d14c04a22a2babcab6430a5287b3c7104fa0ed3cce0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-light-4.png",
+   "bytes": 173667,
+   "sha256": "33b69ae7da65b1331d6856e744938e21e3dd5e797f08dd9f9db59ffc0fb07d7f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-1280x800-light-5.png",
+   "bytes": 157419,
+   "sha256": "fec158e52eef34aecc8565c8dc82520ae2aedcd2c33b891b102876d3e2af3687"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-dark-1.png",
+   "bytes": 119854,
+   "sha256": "f6e1cadb6e5bcb9a1592b266dd24dfd4f8624d5efcdd2226ca0251baef0a3c54"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-dark-2.png",
+   "bytes": 108763,
+   "sha256": "88a3c805b5b7a5e4bd45a9a056e3f07fb9b4970a5a0d4a10869df28971f5fec4"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-dark-3.png",
+   "bytes": 116713,
+   "sha256": "5712687522cd68d3d115bb05bcc7c52725d2648147922f254c2a55a41436f9cd"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-dark-4.png",
+   "bytes": 119938,
+   "sha256": "b9af6e5cf3bcecb14475a1d842a551a99a0275f367b5b0204527418a600ec136"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-dark-5.png",
+   "bytes": 104358,
+   "sha256": "5fc57b13da41b5971f554234a282e2c96cf268288c78c2deec51f06866df39f9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-light-1.png",
+   "bytes": 122929,
+   "sha256": "971a88b9e7421f578ce85d1d8f9e42df3485134cc42855d5815f555b492e5995"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-light-2.png",
+   "bytes": 118114,
+   "sha256": "940d91703ffda77a3774aca5505c783e18c63d74b33f4f2b994573a347d3fdad"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-light-3.png",
+   "bytes": 128523,
+   "sha256": "e76abff0a70d64a1ce658202100deed1d137204c72c94178414a64e9e2bb1d2d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-light-4.png",
+   "bytes": 128806,
+   "sha256": "b1fed1f34df44d5124886cfeee8773cfc1208dae9eb5e7416b9871d0748cf742"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-320x720-light-5.png",
+   "bytes": 110619,
+   "sha256": "901fd0685db6458b733c6b5e691cf2943699d7a42b2019c11cc9364c76ee454e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-dark-1.png",
+   "bytes": 122263,
+   "sha256": "3f020d243bda6d687fb97d3b0a28526b80be63fdd0e261d69d21815a5f626059"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-dark-2.png",
+   "bytes": 110659,
+   "sha256": "6d2ff160ab410596d6137108ecda9e9bdb93913ccc1c8715375548692622825f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-dark-3.png",
+   "bytes": 118976,
+   "sha256": "4082e5ff852ced02575d7187ae90dc8e335ef79af8bf18a5745423517945048c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-dark-4.png",
+   "bytes": 121984,
+   "sha256": "c5c7b8a9436629cf55cecb35232291a7635d65ec9e6191f42384d52e4933d7b6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-dark-5.png",
+   "bytes": 105627,
+   "sha256": "b72eff2bfe2d825f28694c5552334a7187d52f412dfd67cd4fc4899dfd834285"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-light-1.png",
+   "bytes": 125953,
+   "sha256": "e9c8e54d4c49f8d4998529e723ae21ca6bbe0f37d406844e26c8eafc84815338"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-light-2.png",
+   "bytes": 120737,
+   "sha256": "eecb68ab3df8619bc5aaa2a57431d8eb4085f111f7367f03d500850f8a2e8964"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-light-3.png",
+   "bytes": 132065,
+   "sha256": "89f8c2bf09ffdea723a2936a81e4dc4d9b153156e3d87fd53a6dceb967b4f506"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-light-4.png",
+   "bytes": 131699,
+   "sha256": "70e88be4cefbbf57331bd5c88aa413f927be54fb01120af3751871109a4f0593"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-360x800-light-5.png",
+   "bytes": 113307,
+   "sha256": "cd759eaed028babd3e8f0b1f1d221143d8736837da35cc0fb4e2f5ad0fa60bf6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-dark-1.png",
+   "bytes": 124501,
+   "sha256": "b23ef5c937b502a8b8f0b595dcaa603116e2832c3ed22ea5ed26243e28eca266"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-dark-2.png",
+   "bytes": 113423,
+   "sha256": "305aea61cdd4fe22bf76cce7e2c32b3ccffcab78e467ce70abdb3cfb3deddb45"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-dark-3.png",
+   "bytes": 119314,
+   "sha256": "3df1a6cec97063993ff84ac5d404cfc75b0421bd2f1434fdb76df23535e7da73"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-dark-4.png",
+   "bytes": 123222,
+   "sha256": "9f74a5649d071adef11835cbb99e96429dec23a4ee40b26b8662f60b5fbcd8ff"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-dark-5.png",
+   "bytes": 107785,
+   "sha256": "ca5bc4ee4f63d0cd10a5389eb8b4c3f4ef87faf1f743a931e5899833dffe9fc0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-light-1.png",
+   "bytes": 128992,
+   "sha256": "ab03a54842f4bb7897cb901ce26e9c5206a4ecd63a45bca90250df91ae053f03"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-light-2.png",
+   "bytes": 123355,
+   "sha256": "6e31f27fbf61e2a5138eb3289e4b8d076466446af6ed7aa8da195c3cf7b40be7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-light-3.png",
+   "bytes": 133712,
+   "sha256": "734541afc39801a1534b5e9cf90bc311f41a82239c45a3ca1f42ac835e5d3f4f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-light-4.png",
+   "bytes": 133847,
+   "sha256": "3aa3797a635b32400f892aa91a3997438d600fa2fcb71d7866f5b7514ca65188"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-390x844-light-5.png",
+   "bytes": 119697,
+   "sha256": "c0eba5c662adf1fc63689fe8a4c8ee63bfa8b8a237e0b2d33a5bb8d32f704bd0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-dark-1.png",
+   "bytes": 128758,
+   "sha256": "fe68f9edd01a5dff98793e3b8ccce39307b67cf3cbffbd94de4692ee009b2c51"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-dark-2.png",
+   "bytes": 114723,
+   "sha256": "b849d24c8c2ee564e2dbad3f71f40d2700323ebd5c4d296058a7c6574a026441"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-dark-3.png",
+   "bytes": 114516,
+   "sha256": "d6467299ce9e299a93ea3cc59abf478ce90df63af866d66a8a8f2bc4efa8f5d7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-dark-4.png",
+   "bytes": 121441,
+   "sha256": "e8c1f16a7844053ae0de475bb7f51d9489fd082a9d9a11f28fb5da4731a01450"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-dark-5.png",
+   "bytes": 114155,
+   "sha256": "772b6ce3f3881acb7511c2dbad0ee9de61c7289be992b3bc7dba7b59231a8195"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-light-1.png",
+   "bytes": 125812,
+   "sha256": "e4ebce5f6642abe1bdeccacc8aaef9c325b03e477977484f53aa910395255925"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-light-2.png",
+   "bytes": 113300,
+   "sha256": "ab22337c8b859724f813fdf41931e173d55e235b9f37e863afd1b3536906b707"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-light-3.png",
+   "bytes": 134737,
+   "sha256": "8b8414e7f34e515a676c3995c2375b70e04d1dfd8aead7b0c74edf4f85d02ed0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-light-4.png",
+   "bytes": 133955,
+   "sha256": "275eed754c41a5e6a75f42452e73c52701db381cb6ba8180ece966ad8f3e0b38"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/fullpage/fullpage-768x1024-light-5.png",
+   "bytes": 122597,
+   "sha256": "113029fc81dc3a6f2cfbba3c97df8b2037525ceee39edaf88470a0b379b23fc8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-dark-1.png",
+   "bytes": 123966,
+   "sha256": "a242ca10bdaf86d7b37cd451811cd943fe62b1f56724f34acd8e67bf1998be38"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-dark-2.png",
+   "bytes": 102178,
+   "sha256": "212f729c3ff4cc8a737b5e4f5b405ac822b51a0862ae5b0d9548acfcdabf2429"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-dark-3.png",
+   "bytes": 91240,
+   "sha256": "27a25cb381157a927ae219d536bd8975d230bcf0d58526b35fd6e008852d67b7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-dark-4.png",
+   "bytes": 107428,
+   "sha256": "9d13f184589fc824d1ab308c1544a9aa3939a2676c6d42e05664e026c627b595"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-dark-5.png",
+   "bytes": 109007,
+   "sha256": "e0a83bedf17d0d4434c0e8ec89ba2e0e73077dc399ef40a321a86901d803d9d6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-light-1.png",
+   "bytes": 121461,
+   "sha256": "5b6586ea312692218cb05434b2f7d7f9231c42c069d7555e1130d2f0c290e766"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-light-2.png",
+   "bytes": 87732,
+   "sha256": "824c5770cb8ab7e1fba5ec7fafdec849b067c3f074771f14b4b64205e9d39dca"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-light-3.png",
+   "bytes": 129538,
+   "sha256": "2114b96e1efd402a55b85bf79f9776b84c679abedeb3de22a853608e4e032241"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-light-4.png",
+   "bytes": 128786,
+   "sha256": "379b98312a3712a40e376551ef6b5abd55ab3be1c9b386f6ca6300c88dfd407f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-1280x800-light-5.png",
+   "bytes": 117219,
+   "sha256": "61cf82b696be7380e20a13f19c4bbd0179e1bed1c3950d2eeeb38462c7f1b1f3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-dark-1.png",
+   "bytes": 70815,
+   "sha256": "ef7b65a97d5f57047b3d3ec7abed411498aba220668b7dc20b35c2cb4b142076"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-dark-2.png",
+   "bytes": 62704,
+   "sha256": "5c603bb24536278d1ec8c124ed110af10bfc62440d6390791936843658f8246b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-dark-3.png",
+   "bytes": 63682,
+   "sha256": "67c08806475dcfe57a149b734eb873f35f8799d8d053a04096251eabb1829375"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-dark-4.png",
+   "bytes": 67403,
+   "sha256": "889007174e78870796a0c558d87e222b1e63af216d74c28232dd6c921cff8e39"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-dark-5.png",
+   "bytes": 59174,
+   "sha256": "dde8672945dd483ea32d6dfb8292b40ea7e988342034a90cc156d3c01e994060"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-light-1.png",
+   "bytes": 73036,
+   "sha256": "bbb2ca04d8cfca883a35b395d1c3dadb2dffb793d6bf4b07ff54e7f7062b0627"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-light-2.png",
+   "bytes": 65180,
+   "sha256": "a0f906ff3c6ce15e6bffff503f1f8b2fcc17a63b005ee51ba0c8604aefa77c15"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-light-3.png",
+   "bytes": 75691,
+   "sha256": "8cd620836649d29dfcff1a8a75ad7738445a7c7c81ef76c61b428c6f27c32a6b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-light-4.png",
+   "bytes": 76137,
+   "sha256": "529ed7d0a3e4455308dbb8b975e296f06c37c1b50813732ae93e86039d4fa377"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-320x720-light-5.png",
+   "bytes": 71953,
+   "sha256": "4d44f13a976d1b7b14ddc4e9887163e05ebee0640f3083573a0799c5b509fa10"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-dark-1.png",
+   "bytes": 78856,
+   "sha256": "41dd4a2384ee248b85b78a7fb92e395afebb33e5b0cb5b8cc6470c3366264553"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-dark-2.png",
+   "bytes": 71127,
+   "sha256": "4e92ab0ec8337fd582b73545cc6a398a6b181aaeb41721e5b61019242ccd9033"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-dark-3.png",
+   "bytes": 71454,
+   "sha256": "67d93ae8b917cec0210eb877c40c347bd3d5a5ca2af30d0bcc5d7b8fb0da1ceb"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-dark-4.png",
+   "bytes": 74859,
+   "sha256": "29a639b5b5c3afd1c36181dcbcd3c086ef881e72960a4ea0489e467143812a44"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-dark-5.png",
+   "bytes": 65453,
+   "sha256": "86d589a8b205cf637ff013c34d231f930e74a2cba5c568684c02a16445152d04"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-light-1.png",
+   "bytes": 79528,
+   "sha256": "a8c396689e94f7e0ae2fc3da389e22308e2377e2e1d18067ffee0fe51b5da020"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-light-2.png",
+   "bytes": 72689,
+   "sha256": "a79e3bd074563053bf063240ee36c130c10e20e008d5532a92b403bc00cc2f18"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-light-3.png",
+   "bytes": 84003,
+   "sha256": "fde0aac891f58ba01091848b9fd7e1147a030fd6561cba974bed604356091bbc"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-light-4.png",
+   "bytes": 83853,
+   "sha256": "df0c41946e33d2d10ef196f7e07b377c9042ef7de14306e6169f54e17b442192"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-360x800-light-5.png",
+   "bytes": 76636,
+   "sha256": "7fa4210136992c974504ad4e2245a387c24ad32785215c31c0d0dd394cf50f6f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-dark-1.png",
+   "bytes": 83632,
+   "sha256": "99d47aebdc74dfd04aed19ea3bc8105ce49666aca9527a25432ef9e8a3a2c1cd"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-dark-2.png",
+   "bytes": 76000,
+   "sha256": "6ee9694ccf40c0e0e815921fc8cc0e117fa0a154ced2bc2f06b13869b60796db"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-dark-3.png",
+   "bytes": 74883,
+   "sha256": "0596bf990a583f61f1564c3d46093592ae4e1ef7fe3b52fbca0eb28c045f71c2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-dark-4.png",
+   "bytes": 79263,
+   "sha256": "786bdd8aec118b4ebf1d6e3d36ca9b9eba2f33d144a646a8a1bb393cfc51cbed"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-dark-5.png",
+   "bytes": 70787,
+   "sha256": "a075a1c1abd11f974f74574f5cd91c5b30f9610b87074e2972aa5a44b4fce572"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-light-1.png",
+   "bytes": 88941,
+   "sha256": "eeef68f2d8327d0cbaf780138b342ceed781ceede74d16f3492481ebf4a4f4eb"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-light-2.png",
+   "bytes": 78576,
+   "sha256": "8fb0739027c3778a7d040671c13670c032b683a77b8fb3de9aecb9b3d66e4e1c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-light-3.png",
+   "bytes": 88896,
+   "sha256": "470c126d48cd8292ab127e7547a7f9b3113ba61d4fc59738bac32598966fe0a5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-light-4.png",
+   "bytes": 89158,
+   "sha256": "c60ec972b73d7aa32a6280c1835ee3ef133721b2b9a896715b39bbb40eb3a139"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-390x844-light-5.png",
+   "bytes": 83789,
+   "sha256": "7fe7da964c031510b270909283dfe8a319529e3cc070ed859124dc6f7172e1f5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-dark-1.png",
+   "bytes": 109227,
+   "sha256": "0ef672dc4d50b9747094875e307309f71596341dbdcd44bfd699352a92d52c35"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-dark-2.png",
+   "bytes": 96556,
+   "sha256": "c38281a65b644bc8cbaf6e8b33a5cc4d3dd603e1de76ff1a45f3407a1cfd3ff5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-dark-3.png",
+   "bytes": 95263,
+   "sha256": "986a320227702fd4591a7b5e3594c5fe070de426e4cb5e1b495203ab3dcd3475"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-dark-4.png",
+   "bytes": 102027,
+   "sha256": "516ed30302b4ec47a95db57afeb9fc940fc714e6187f8a5052e83caa23aae433"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-dark-5.png",
+   "bytes": 97020,
+   "sha256": "eaf1b678be581cfce1f558cf7ac2b69b6610dbd083c4003316c4c9d74a6ba0af"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-light-1.png",
+   "bytes": 105887,
+   "sha256": "46a0b935f1a71dcb4a861d337d1f01cc546cd9dd317178ca2510d6db81f8af41"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-light-2.png",
+   "bytes": 93488,
+   "sha256": "6e4f425fe3e3e1a384a7b2c162f4cc5e09f7ea1766fdcb2e20cfc87140df5cfe"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-light-3.png",
+   "bytes": 114752,
+   "sha256": "586e6edf49873fb7b4f3540cde46330d8eac9e2d434cacc0c88ca1c1edf4dbb2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-light-4.png",
+   "bytes": 114010,
+   "sha256": "2b10552c70aed8f2cc6c443021fa4df9ec8daa22f180ff4a7deb5db2d6baf9fe"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/antes/viewport/viewport-768x1024-light-5.png",
+   "bytes": 104381,
+   "sha256": "8cbe42ae436d3903d24909eac15beb17813ce35ed4a4a7cf62281825eea4e427"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-dark-1.png",
+   "bytes": 9240,
+   "sha256": "58a60e5af93ef6fe5c746af542b5c0229e33ce855e0ed941ee080ab6c62e3343"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-dark-2.png",
+   "bytes": 8807,
+   "sha256": "e6707735d10cab13975ddea3320a97b65edb348827a0f86d4a493029424d8570"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-dark-3.png",
+   "bytes": 9054,
+   "sha256": "906a0a924eb282a17dbcc7b3e7de00459844af711969a1ba412461bfaac46094"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-dark-4.png",
+   "bytes": 9039,
+   "sha256": "eb67c25c9c895eab4fc8f6cb7c844a792bfdf98b3320f339eb0c02be38a47814"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-dark-5.png",
+   "bytes": 8594,
+   "sha256": "7ccceeb787604a3c894f752c5769b0ff06e88efb24ef86fb6d058a4dfe6cc5dc"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-light-1.png",
+   "bytes": 8982,
+   "sha256": "be083609931f6e0ccc198204e646667a4cb06d87baa85120e0582f4cf55bd688"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-light-2.png",
+   "bytes": 9024,
+   "sha256": "4467fd46f032bc3fbfafe4ea0c068f67b7f2030b7e0ef794e030f1f2dd527875"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-light-3.png",
+   "bytes": 8973,
+   "sha256": "e24aecd4ced03b1db81b90f46fc11fdbfc719287d1d6343792fc10231b1e7ce2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-light-4.png",
+   "bytes": 9000,
+   "sha256": "4abd5b3d23bf39ede7982210e92333fd50c13c1ba5eaaf2077c80457403f5633"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-1280x800-light-5.png",
+   "bytes": 8477,
+   "sha256": "591cd89e379db522cc746ec253ca4a710228b3705c2d6a9e6df1d38fc92853b2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-dark-1.png",
+   "bytes": 6868,
+   "sha256": "d33c6c6aaf4cb2c9a58f57bb8eae011f218f7fe2da808a1645391d948fe293f6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-dark-2.png",
+   "bytes": 6636,
+   "sha256": "f32ada494f87384aefa2b5613245d55dfd730b06dcd9a57352536f7bfdbfd6d0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-dark-3.png",
+   "bytes": 7256,
+   "sha256": "4ae1dccf84fb6300d556fa0bf364af8d11fac0571c76da850234a2fcd152522e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-dark-4.png",
+   "bytes": 7198,
+   "sha256": "fdbf55ecb7c29a923c69c4aa3713e6f06108402324317c1c82c0533c0053674a"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-dark-5.png",
+   "bytes": 6300,
+   "sha256": "501871291e6a773c526df533a4783c9a1eabf8f0afa237b6d1d3827b8578174a"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-light-1.png",
+   "bytes": 6704,
+   "sha256": "c08d589ca71af18c3a590c305dccc9b58038968d36e47830a7e2d8e261a5f47c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-light-2.png",
+   "bytes": 6972,
+   "sha256": "6135aeb604ac387fd0d84c9a828e866d575b4be54b740552a9d571a7ed2b3993"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-light-3.png",
+   "bytes": 6980,
+   "sha256": "2d196b44ff431e44f0f9b78f9528b937fa9f353684038397251cc6375f381f8c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-light-4.png",
+   "bytes": 6915,
+   "sha256": "0bb212ec5ffc359e493e96c7a8318324169e1759ba668c41ae71557242ea4cf3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-320x720-light-5.png",
+   "bytes": 6066,
+   "sha256": "db981b3f3a878618fc7ae3966288f4d48d9c366f04422186918696f2fa72c811"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-dark-1.png",
+   "bytes": 6911,
+   "sha256": "7a971fa4d2f8c93143c7dea762c25da95eeaabf436648d62cb73a8131ef843e5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-dark-2.png",
+   "bytes": 6681,
+   "sha256": "afb525019858f17cbd8e59d61bd1a2a487e91b57524c93b8c0b5516f897c3dd6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-dark-3.png",
+   "bytes": 7301,
+   "sha256": "4c4fbabc31a6ac2807582d11bf71c5485874a62789bbf28e1c6f1e0d6a4b80bc"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-dark-4.png",
+   "bytes": 7256,
+   "sha256": "85537a08ee0d814a4af0ee7e02fbf03cfcf56fcb88dfbdcb2bee697ea8f77b55"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-dark-5.png",
+   "bytes": 6356,
+   "sha256": "48d753d6aa2d599324451d6bd0620e275783462f078f905c024e8432448b1ad3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-light-1.png",
+   "bytes": 6735,
+   "sha256": "9f9caac04678b3c7d553577163f57c25e382b25e459bba8d335e8d457f059432"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-light-2.png",
+   "bytes": 7010,
+   "sha256": "fa78483982d047dac4ae0474c81e8fa7ec570b2e5148085db6d8c3bdd2e21900"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-light-3.png",
+   "bytes": 7020,
+   "sha256": "a5adfc45cb81fa83c597300dd8457a40854361f2b8bf09c17bbdb0e4d1fece09"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-light-4.png",
+   "bytes": 6963,
+   "sha256": "a162dcfe40b423905e80c3a14b7d999c9ac9030ff8cd1e01ab3c0e685b4ea272"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-360x800-light-5.png",
+   "bytes": 6106,
+   "sha256": "d1b47b94ff463419d83586592c643854bcb53e0d4210cb84cf3fc9fd9d9be184"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-dark-1.png",
+   "bytes": 6976,
+   "sha256": "2297ac0d5116c47668acbb0124c316fe3bc7ee1828d7c19b6b9bc9ff329623b5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-dark-2.png",
+   "bytes": 6738,
+   "sha256": "579376e59de83ec31118046dc9eb0a674fa51b4458be6c13050d61c4b86630c6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-dark-3.png",
+   "bytes": 7357,
+   "sha256": "c28a7d14e9820e462974b1a20a2ccf43d43c0a217c81839ef17ced76aa114a11"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-dark-4.png",
+   "bytes": 7332,
+   "sha256": "dd8a89ec7acbf98cb180d68e21b8e6e44ce21859d03fe85d82bf4d8a78453cb5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-dark-5.png",
+   "bytes": 6453,
+   "sha256": "7c990577aaafacd82ddc84f74b2dc0e26f52fd7be14562a126a3139c3a9facb9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-light-1.png",
+   "bytes": 6776,
+   "sha256": "c010455ceef9612d1805f296dd0fd22f5446e3fc2186a0d5953002d38099ce57"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-light-2.png",
+   "bytes": 7054,
+   "sha256": "456ba13aa9ebb265cb96d42d8b789526cd2df5769ad8b2343a481735511059e7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-light-3.png",
+   "bytes": 7045,
+   "sha256": "b10d8a12d51802aa38bc599732f28b8a7fd8ac44e76dd7066a9999fdce58a978"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-light-4.png",
+   "bytes": 7014,
+   "sha256": "04973fab8ee06889f0be5d2555c4e437787de1f7dabbe83544a1c2a6ef6233bd"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-390x844-light-5.png",
+   "bytes": 6162,
+   "sha256": "90e55387b87c637742f145e4679fa565fff57d368731eb43f7a03b8ccdf0bf93"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-dark-1.png",
+   "bytes": 7859,
+   "sha256": "31a67891e1018d6ebbb7ca86d1f401de9e80bd78d27037866b77ffbfee687ce0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-dark-2.png",
+   "bytes": 7364,
+   "sha256": "b2cdaa6e46572d4d20739a54df0beef3b2d658d007d1d1699767d2e1536f93ec"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-dark-3.png",
+   "bytes": 7616,
+   "sha256": "0b3c6dbb80a4386956d548eb6f23784f5e98ec95bef744793256f4fce3c42c6a"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-dark-4.png",
+   "bytes": 7556,
+   "sha256": "b8cd3f81c77750e55f2dcdfd874d939f72a58ad025c5ce1c564ccfa11806d2ec"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-dark-5.png",
+   "bytes": 7197,
+   "sha256": "556df630d325fdd26ff9a393bc3862736ab832f9ff5bf82bfcc98d9723b6ca79"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-light-1.png",
+   "bytes": 7241,
+   "sha256": "e20e384ec67c71a03d447687abaf9f593a0ec0a2e827b3bd0a415b488bcd6d58"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-light-2.png",
+   "bytes": 7563,
+   "sha256": "394a0ad20c2e343e792decfd8ad6185bf5bb94a5d3c4f5829511625960d4eb84"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-light-3.png",
+   "bytes": 7588,
+   "sha256": "ad06d3d033d8152c2db7875b0829c87589a7c25b25c9b02b1dc1ee57dd1cf4ed"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-light-4.png",
+   "bytes": 7568,
+   "sha256": "11ebf6bd07fe4c4b281675c3e6224dca212d240c2b513cd09375428f5d10a680"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/card-bancos/card-bancos-768x1024-light-5.png",
+   "bytes": 7132,
+   "sha256": "faf40d7e592bd2757be7a9440aecf6d21925b7a9b70d8ec81973db0efd8ba021"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-dark-1.png",
+   "bytes": 170076,
+   "sha256": "6c7897639b2d5dd6f7d47f16df8114c91d68ffa39243ba459c40cb65030bfd96"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-dark-2.png",
+   "bytes": 144940,
+   "sha256": "0c2d773c50fdea7799c076bb5e07ca9eaee5d266281cdd3f4d6c89adb8aae7d0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-dark-3.png",
+   "bytes": 137420,
+   "sha256": "f254d5b4609c35e8f1ced4ef21385cc788b27c948809f082f9a8da14bc941b04"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-dark-4.png",
+   "bytes": 152810,
+   "sha256": "816573b3ef1e8f1240e808f41b1381d197c7fb960bbb5731be4b6ca31ba5a675"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-dark-5.png",
+   "bytes": 149819,
+   "sha256": "bca3418ba49ac6b1d5987ab40c4adbb83d69509f5be95b26da739e630634c561"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-light-1.png",
+   "bytes": 162530,
+   "sha256": "7f5c519bd56df915326595fd5e7a13dd234588bb65e06dabe91d63e969cb799c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-light-2.png",
+   "bytes": 134469,
+   "sha256": "dbfa9dbcbd6375cca2323334e12ca74805df43515e233032fb008d0c2b20eb46"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-light-3.png",
+   "bytes": 175922,
+   "sha256": "aa1dabdd0340475ffe36da14f79e6a84a45b644c38a7d023a2773be04e35d2c2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-light-4.png",
+   "bytes": 174960,
+   "sha256": "6de2d50d78af61b322b592eb4761df4475a71bc1d13d1f6ecc1792f7d8b662aa"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-1280x800-light-5.png",
+   "bytes": 158724,
+   "sha256": "5aba4fee589474fb429759ad448927374e4a767c7f1a995bf1dc0afa49f9573b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-dark-1.png",
+   "bytes": 121130,
+   "sha256": "4c859e9797dabc23f1d53556eb607c9a17adfdb7e2b4fa57f4e6caab2efed3a7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-dark-2.png",
+   "bytes": 109883,
+   "sha256": "89c3d7e6674099d4a7b39aab5b3f8c356871d36c73029f9936e0011421cfe41f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-dark-3.png",
+   "bytes": 117827,
+   "sha256": "82a128d663a953608e912411b801836d0a6e3fac58e14adb477a04b9f8fbf92b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-dark-4.png",
+   "bytes": 121075,
+   "sha256": "7975df4f3a6be4c0ae45f266a76297dba5c4d5f387db907d64ac5f350e26a59d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-dark-5.png",
+   "bytes": 105244,
+   "sha256": "ce2dfab91941f91f6f64e4bc9f1a83cc8b0840e21dd2056307fccad4bb9e5340"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-light-1.png",
+   "bytes": 124198,
+   "sha256": "cf01abbe06436b7a3a4b22505f010ee8182583c9448db83d173d0e623401c7e6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-light-2.png",
+   "bytes": 119588,
+   "sha256": "f8a9d4802d2437780e3747910438c11b49d389a13a8f9b715d98def33b6bfac3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-light-3.png",
+   "bytes": 129673,
+   "sha256": "0c5076c1745f286d3f707cec7665220c10455fbab47a7b1f993813e883411a1c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-light-4.png",
+   "bytes": 130138,
+   "sha256": "22ec39dc424f638c6deb234b06cff89df3ced96f72706e8109f4417876cb1a85"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-320x720-light-5.png",
+   "bytes": 111540,
+   "sha256": "2c9ee8a81f4ba5aa0aef649a98cc1158e13acf71a0e5e1aa07a3a3fb9d8b6381"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-dark-1.png",
+   "bytes": 123141,
+   "sha256": "87b876f98a5fd574c902069c974f5f0ff144d9067d3d40173e6f1ccf3e190f8d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-dark-2.png",
+   "bytes": 111505,
+   "sha256": "ae20dbecc56f5e4bad6e2db60b38cf6891761dd1e601f9da93251795140c6523"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-dark-3.png",
+   "bytes": 120118,
+   "sha256": "e9a75253b116e51d10738aadabbb5dfcdf676422f9464dc33376fd4469f034b2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-dark-4.png",
+   "bytes": 123202,
+   "sha256": "a6af729c508bf19f9969dd53db8881e1d7ef33720d33c42a70ba80f16534a1b3"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-dark-5.png",
+   "bytes": 106243,
+   "sha256": "97ee2da9ebbb7a61ab81c06843250a048e5554cf3629ae62a858963ab2844561"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-light-1.png",
+   "bytes": 126717,
+   "sha256": "dc9531080fb37c6a9985df2d2403986988e7970d98f6c0de93238cbb69f3ba9d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-light-2.png",
+   "bytes": 121518,
+   "sha256": "b3ccd54c7a4df10aa5230e00cf416ae76efe731ffd3526544c62779347ce14e8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-light-3.png",
+   "bytes": 132943,
+   "sha256": "48c676f89003c28a2abeb8da99900c9216b653b55333e284c51c6a93e3825d99"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-light-4.png",
+   "bytes": 132601,
+   "sha256": "ecfdb9850238d9b2ff2ae595599ded0a97ce112222bff0c1097b298d494b0fd7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-360x800-light-5.png",
+   "bytes": 113883,
+   "sha256": "88779c3ef5fff70a1971e3f0a904dcf136d1146fa11c261a97b1b211f1132002"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-dark-1.png",
+   "bytes": 125426,
+   "sha256": "2178a5f37683521b6e5185069959118ca0fdd6beaed2b28759df1654087a1182"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-dark-2.png",
+   "bytes": 114250,
+   "sha256": "33ccbfbe512e028dc3f6058976e5c10624fd58f7f421a04decb379b33fc25383"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-dark-3.png",
+   "bytes": 120235,
+   "sha256": "bc34cd9049cd0d6beac04bd7d48629c104ff77b4c3580448420b96e4542d1e89"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-dark-4.png",
+   "bytes": 124135,
+   "sha256": "099a76cb746389ec238ec6b770b66a76f5397412568f8a2d467122198a146106"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-dark-5.png",
+   "bytes": 108397,
+   "sha256": "154d31fcf3086ff68527d769040b9d217c4f0d1429d6e6a3896306d67e3c1d71"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-light-1.png",
+   "bytes": 129742,
+   "sha256": "2e32513536fd240a41b8963d8b32bf0499ff8abc936ab52ece3fecf2cc434e14"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-light-2.png",
+   "bytes": 124232,
+   "sha256": "2f58651fbcf1c05561280731ff82245a071610d5cb7be94ba0ed8387cc8006ff"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-light-3.png",
+   "bytes": 134513,
+   "sha256": "0e9513de76fe94dd2c5b0031d4ae02e7931db3f95c23416caaadda4f96f9e4b1"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-light-4.png",
+   "bytes": 134537,
+   "sha256": "2067a0507d92bfb037b21346b71bab5e5a33228f30f49b58379b077d09fbc68f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-390x844-light-5.png",
+   "bytes": 120342,
+   "sha256": "02499e4378884fa3d0bdd5531eb7627b33e8396b5bef0d8ee5aca9d4b98f180b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-dark-1.png",
+   "bytes": 129706,
+   "sha256": "1180b9134c9c1ef279858376bc065d6fa0c5dfddf0ade4b649b488e8d5b61aea"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-dark-2.png",
+   "bytes": 115526,
+   "sha256": "b3834755f898b632af5790cde45b6837300f6ab0a9dd8dec3a625aaf2864829f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-dark-3.png",
+   "bytes": 115377,
+   "sha256": "0f107f3de98a3ca593e61a55ddb4696da6d6b9611fc513e4c312d3c6b89fd5df"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-dark-4.png",
+   "bytes": 122135,
+   "sha256": "99e74491e5d7664610e5ba2b640ae2642055dea14f0a1ddcf3c303e07c2f268d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-dark-5.png",
+   "bytes": 115019,
+   "sha256": "d4b0533e388459a5d09587d9f2ca1659c31c814c0edc6b5c48538d3e2d48cb22"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-light-1.png",
+   "bytes": 126510,
+   "sha256": "81ead60ff1c3f381282513b0a01f8017faf237e946bf67c21d8edd8d438f3bb5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-light-2.png",
+   "bytes": 114195,
+   "sha256": "6c5c477e5a54f4fd5625dcfbd9906f89ccdc51e565396b2bb832a7d8bfc6ddd8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-light-3.png",
+   "bytes": 135607,
+   "sha256": "44b4b63686ff22872e35cf213ce4cb0c7149202a33d56a85a7cad314e8dff718"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-light-4.png",
+   "bytes": 134813,
+   "sha256": "ddbfac3f339ea503361c7a18b12a0c1b4728326cd8289d96ecd21599d5fc675e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/fullpage/fullpage-768x1024-light-5.png",
+   "bytes": 123288,
+   "sha256": "1edaf1de23a3b36c7c7ca43278370869aab94dfc2163fea2ac13995e92eb5ffd"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-dark-1.png",
+   "bytes": 125302,
+   "sha256": "e783242f11b62e8bc84e69d47fa195bbeb05bcf3bf651b1fa683266524087a6d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-dark-2.png",
+   "bytes": 103521,
+   "sha256": "7861beefa266f1e6a9f8fad2dc9074f40513d6287f2f8b5cf0dcfcc885b4a644"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-dark-3.png",
+   "bytes": 92561,
+   "sha256": "8941d7ad2fb383c6680bb296b8861518aa4d960cd2693c2ad7421f3d0a80840b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-dark-4.png",
+   "bytes": 108658,
+   "sha256": "2f62a94472b3deb59f30d0547b2d48498cab7d72da34b4470a0376c1612aab52"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-dark-5.png",
+   "bytes": 110109,
+   "sha256": "6951725c36005332f192d6831fcbb7a1a04269a45a52fdf2b2807f2bc49aaec8"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-light-1.png",
+   "bytes": 122733,
+   "sha256": "8002f406f8380c6a3d235c380bf58105ab76673db9d5b6cd43d10c8f9742a2d2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-light-2.png",
+   "bytes": 88980,
+   "sha256": "f57f9b55989a73723775d4a853434bf322f8ef172008e3956a5291eb557b3809"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-light-3.png",
+   "bytes": 130816,
+   "sha256": "9ffb5bd098426c05b1cc15af4ae6a004f4127c62630f6df05f56e294738f2538"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-light-4.png",
+   "bytes": 130058,
+   "sha256": "f4398d259b9f94ce5d515cbd02b1204f5f3014606bf1e9d994eead4399a6c59d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-1280x800-light-5.png",
+   "bytes": 118311,
+   "sha256": "c706da5451e7aeb8036755d49bcdfb23d6ddcda1d71bb0863df22b8a981a6d48"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-dark-1.png",
+   "bytes": 71738,
+   "sha256": "279b8572c5bf8a9f7bace600fa06efd01cb2faf193e14167b7207af5c4d35b99"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-dark-2.png",
+   "bytes": 63634,
+   "sha256": "081bbaeaf0ac1fb7160dc492e3a3e7399a3ec4d62e225de863f9d7457dc01221"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-dark-3.png",
+   "bytes": 64562,
+   "sha256": "6cc40f8cd2d44287b5a7d287d796f6bb5e80ff4dbd3e9aac14a6dce55d940169"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-dark-4.png",
+   "bytes": 68229,
+   "sha256": "fe4d0a8f2d404cfd327baff638d949c8ef5d956a6d79c631a77f7ee2080cb465"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-dark-5.png",
+   "bytes": 59863,
+   "sha256": "965de1c5a7988664f2aa4a6e57e2a6b99dc72960adef27e04d29a1daa0864b77"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-light-1.png",
+   "bytes": 73930,
+   "sha256": "eb97decd2c73e4648aa11bfca80ca84a5cbf438fbce350b0a169f9774a9c4c63"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-light-2.png",
+   "bytes": 66162,
+   "sha256": "f592fa50dc9aa8520f642ddcd5f5f166ea8da938efba71a8f59818352d5e528d"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-light-3.png",
+   "bytes": 76521,
+   "sha256": "cbde47b3a6a48b9cb3e433df78bab96aca75d68ae3a8d4a2453bfb69184e0fc5"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-light-4.png",
+   "bytes": 76916,
+   "sha256": "433a2131a626ccc062f94c201eeb61f4135f31936b0e0ed7b5459df5842d10c9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-320x720-light-5.png",
+   "bytes": 72697,
+   "sha256": "996ccb6dcaa0e4f9bc7a95d63e5633fc6442faabdbf6833b2534a3b1996f76fe"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-dark-1.png",
+   "bytes": 79618,
+   "sha256": "cd5f16634c52132c11a15b49ce79518c461b0265bc4890a237086d7f3d70357e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-dark-2.png",
+   "bytes": 71746,
+   "sha256": "513d1d21678c54aea7301c5ac94f257f25afe228f0849baeedb5649aa298be7b"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-dark-3.png",
+   "bytes": 72171,
+   "sha256": "e0baacf2909d646beafb132953feedfb5ae48e009aac0d9520b312213d933e4e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-dark-4.png",
+   "bytes": 75613,
+   "sha256": "68e9f73c2b3552a6fccd84c5e7093d9dfff72d02283c9e01174e62ddd95dc6e1"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-dark-5.png",
+   "bytes": 65934,
+   "sha256": "d2cb9e71c14b6c22cdc794d7f4e5950308b9080ecb8fc24377312a0de833d897"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-light-1.png",
+   "bytes": 80170,
+   "sha256": "b2fc0c153eee7d125f82c57588a990451bdad8f090cc1bb7a3c2a660b3aff32e"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-light-2.png",
+   "bytes": 73386,
+   "sha256": "15bb98d7ebb96c34a295d12757fefe94851de4cc4e506cd79d7e4d86d2a074e7"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-light-3.png",
+   "bytes": 84596,
+   "sha256": "e48c235d767b4ea5e038cd0c66670ef4ddb4fc6508e65135cbe06da06f13730c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-light-4.png",
+   "bytes": 84401,
+   "sha256": "62940d3538eff94efff0b131d26f183f2ae4d8c9ce3619598bf0a88801ff01b4"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-360x800-light-5.png",
+   "bytes": 77054,
+   "sha256": "d9a706ff17d8c1d102fcb1b2c1bd43ff72c6c2104a2db38bca2f5b8c4ff92307"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-dark-1.png",
+   "bytes": 84488,
+   "sha256": "25b2516342c2d2e090ff3830a65fe97596a5f8bf36081e1cd176b591b03c0062"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-dark-2.png",
+   "bytes": 76747,
+   "sha256": "512328a61a6633a2b04e7dee223e6f0c2153ba00ce8e368bf05e64ea640f09aa"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-dark-3.png",
+   "bytes": 75683,
+   "sha256": "db709afbff7e2e1a24fdfb232d194e9f7d3e0e59ea2ef4e7316d6901fc33e757"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-dark-4.png",
+   "bytes": 80040,
+   "sha256": "9ea1afb5c6a2c496f1cd2eed1c6815df1a8c732be004e145225eb92f7513ff4f"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-dark-5.png",
+   "bytes": 71458,
+   "sha256": "e4ba75d0cf69ba47d568f1ec7e6f4a75893f22dfe69793008dd279a41c852659"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-light-1.png",
+   "bytes": 89648,
+   "sha256": "1b47c12735e02abeb93250df8291eaa9010825c1e8d0de65f8b70259a1beb06a"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-light-2.png",
+   "bytes": 79385,
+   "sha256": "f0bf20a9856cedf2bd5961bc655ffc85da0dab316989bfb46bbf9eb18a63c1ea"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-light-3.png",
+   "bytes": 89672,
+   "sha256": "f46e3ffd78773d14c5b5a0f0f20c9ef60df07a335db325946f8d072c51353df4"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-light-4.png",
+   "bytes": 89787,
+   "sha256": "6b477f3f888b075f2a60acd4b7f527808074f430c9d47b6a57dcffbcba7801f6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-390x844-light-5.png",
+   "bytes": 84260,
+   "sha256": "76f4b56ca1f20d8f3caefa43806871b7b2776d894906da5223a64219989e74f0"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-dark-1.png",
+   "bytes": 110175,
+   "sha256": "e8968cb13f086bac55f0bb4b945172f2d6db1c1d5087bf110ba439af8b711fc6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-dark-2.png",
+   "bytes": 97300,
+   "sha256": "2eb9ca5f29c63aeb38948c382c7ce48162aafdb6360231bbdd3be072b0e6303c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-dark-3.png",
+   "bytes": 96123,
+   "sha256": "c8476ccd33d514b2016ec1721fa9936db6db68b97f2fa404ee8396534b4f4a01"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-dark-4.png",
+   "bytes": 102823,
+   "sha256": "247ec96c05cf0621c15c70ac7e52f2e5cf21944425ecab1115de44c5a0cab372"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-dark-5.png",
+   "bytes": 97766,
+   "sha256": "7473bedb27d4b2cb9d9dceb0868df44277c6d9fb4b36f302e4571d813311bf18"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-light-1.png",
+   "bytes": 106787,
+   "sha256": "54f1a5eede948f92b49fbd6f348981c89e9ef735d1ce09d416875a2218528b30"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-light-2.png",
+   "bytes": 94357,
+   "sha256": "8d0a89dcb0a4dc4b96eeb2d3a2030700b52199d663681b0140650f0dd912f61c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-light-3.png",
+   "bytes": 115528,
+   "sha256": "cfe08e416f064f0125c0de25c8d9a6987bef6c44865c1924ce391fb474b6a808"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-light-4.png",
+   "bytes": 114830,
+   "sha256": "d47783c6ae2ee24b0d8c7e434c58a94102bb0d5c023b21577ba8a8191ab545e9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/depois/viewport/viewport-768x1024-light-5.png",
+   "bytes": 105169,
+   "sha256": "fbfcf0a12c421924921c651fdf9b3c56a4b8bf76d76df34e855df7af2b810988"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/card-bancos/card-bancos-1280x800-light-1.png",
+   "bytes": 9476,
+   "sha256": "88d57cbbbc51cb0b39e6c11e95a1b3ff7fedae753df734ab77c55a7cccf28604"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/card-bancos/card-bancos-390x844-light-1.png",
+   "bytes": 6969,
+   "sha256": "914c7df6a32437e3203d8021a11fa5cf8a9f0bb3866a3f1cb9df9d176bba267c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/fullpage/fullpage-1280x800-light-1.png",
+   "bytes": 171664,
+   "sha256": "cd04d5c6271ab60f71a380ab798f826f1490f9474ac96317a25cced0015a6ae9"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/fullpage/fullpage-390x844-light-1.png",
+   "bytes": 141548,
+   "sha256": "d0e00b12e3082bffe2faa0c35668fed88205746f213b48d69e45350c751b9244"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/viewport/viewport-1280x800-light-1.png",
+   "bytes": 125587,
+   "sha256": "e478a96275bbcf3ad194a9546142b408801ecebee2ea6857db6e84e6262e16e6"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-allow/viewport/viewport-390x844-light-1.png",
+   "bytes": 95298,
+   "sha256": "bddf97d28a7660a2fd211af971437fa1b918f152ad0e932fb192051e67ea3757"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/card-bancos/card-bancos-1280x800-light-1.png",
+   "bytes": 8982,
+   "sha256": "be083609931f6e0ccc198204e646667a4cb06d87baa85120e0582f4cf55bd688"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/card-bancos/card-bancos-390x844-light-1.png",
+   "bytes": 6776,
+   "sha256": "c010455ceef9612d1805f296dd0fd22f5446e3fc2186a0d5953002d38099ce57"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/fullpage/fullpage-1280x800-light-1.png",
+   "bytes": 162530,
+   "sha256": "7f5c519bd56df915326595fd5e7a13dd234588bb65e06dabe91d63e969cb799c"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/fullpage/fullpage-390x844-light-1.png",
+   "bytes": 129742,
+   "sha256": "2e32513536fd240a41b8963d8b32bf0499ff8abc936ab52ece3fecf2cc434e14"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/viewport/viewport-1280x800-light-1.png",
+   "bytes": 122733,
+   "sha256": "8002f406f8380c6a3d235c380bf58105ab76673db9d5b6cd43d10c8f9742a2d2"
+  },
+  {
+   "path": "tmp-c13/c6-2/complementar/diag-block/viewport/viewport-390x844-light-1.png",
+   "bytes": 89648,
+   "sha256": "1b47c12735e02abeb93250df8291eaa9010825c1e8d0de65f8b70259a1beb06a"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-claro-1-oliva.png",
+   "bytes": 139885,
+   "sha256": "091ace691dca3ff6ee8f84dd8fe1a73c5e1fc66bae828c7aef2674a9f549aa41"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-claro-2-verde.png",
+   "bytes": 135108,
+   "sha256": "7301e0b1f6a04e7cd6f0b453d61b41cf0081e165e4e63ea5f4ba9560129ca83f"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-claro-3-lima.png",
+   "bytes": 147524,
+   "sha256": "4c4e92f4991fd08cf52118385a720181f15933809c9a0985e537ed3d08041a70"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-claro-4-terracota.png",
+   "bytes": 146378,
+   "sha256": "5f7c97a25e0b9bcf5c96a3a21f9232ba3756933d3182bee74d7cd2e6e15b59a9"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-claro-5-laranja.png",
+   "bytes": 133164,
+   "sha256": "981c71a66eeae58a1bda38b406850f913beb4af4dbe31b17db922d29aa9fdaf3"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-escuro-1-oliva.png",
+   "bytes": 139117,
+   "sha256": "c41da2e999a28b42244ec4b915ca576c7daa61a3710016fc682808eaec42fe04"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-escuro-2-verde.png",
+   "bytes": 126670,
+   "sha256": "105f07e6645363957f0c489657e6fde34ace7349840d70ee832c858a462ce1d6"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-escuro-3-bege.png",
+   "bytes": 134241,
+   "sha256": "c0ef953be22a735eda6e59223172f57225a8b7740d667b402f70be0108be280b"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-escuro-4-terracota.png",
+   "bytes": 137507,
+   "sha256": "eaf2ee6c6ec7048b015d35676bc3f6a15565da405b70c51291f4d44da413474e"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/fullpage/inicio-escuro-5-laranja.png",
+   "bytes": 120912,
+   "sha256": "cce07bd61df1649f2a575ad37b5570c3d70813b6cd490e564609e63db83a8427"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-claro-1-oliva.png",
+   "bytes": 93114,
+   "sha256": "673c7c0b4943d82aced32e58a9a85f16cfb6a8ea773af9b3972440cf2b474b7d"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-claro-2-verde.png",
+   "bytes": 83798,
+   "sha256": "2e54e9bf85d773eeb80df2388df11f27ef14d823240f561e48f4f00501f03fde"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-claro-3-lima.png",
+   "bytes": 96289,
+   "sha256": "a83f1f098c5dde1bf6b61203c072eda08ed4727ced00a23794583b060b752b3e"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-claro-4-terracota.png",
+   "bytes": 95421,
+   "sha256": "546c7218d3a781504df77b05ac08cf31798815f34b31bd1aacbecbcdac1b6d64"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-claro-5-laranja.png",
+   "bytes": 90118,
+   "sha256": "c954feb53717698e37a54815df2e2cff86adeeef42d61d564f545cb9f76ebe74"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-escuro-1-oliva.png",
+   "bytes": 92975,
+   "sha256": "d4d17173666be4f9d5c62f72b3df0f6f6c4614cefd1be4a90f303228b963f793"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-escuro-2-verde.png",
+   "bytes": 83379,
+   "sha256": "524cb2ce1641f234dbadbf8c565083fb6cabbc865efaa6c19ef46ed4dc4d8942"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-escuro-3-bege.png",
+   "bytes": 83289,
+   "sha256": "08da344f81982771268cce92e98910bca7f9be7a4621fb8bfd1a46fe64108e9d"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-escuro-4-terracota.png",
+   "bytes": 86991,
+   "sha256": "af9761f0f17cb1e1b13b30158f39dcfe0fa7da38029135e241aab363910af513"
+  },
+  {
+   "path": "tmp-c13/c6-2/prints-temas/viewport/inicio-escuro-5-laranja.png",
+   "bytes": 77443,
+   "sha256": "6fb713ff4565d75d1a200a3512a3598d4222cbd6396967f1499806cad0d32afd"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-1280x800-dark-1.png",
+   "bytes": 20327,
+   "sha256": "58e2855f7568865fc36db926b482472f4d3056ace27906de37a07122b562263b"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-1280x800-light-1.png",
+   "bytes": 20458,
+   "sha256": "c80a75d6bb336046ae259a6eedc516842d320b50c158dac6150f1172495bf5bb"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-360x800-dark-1.png",
+   "bytes": 18872,
+   "sha256": "192b10a9554c0100109b255628397b0e3bab49409f567eb2ef57635b98fe48da"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-360x800-light-1.png",
+   "bytes": 18987,
+   "sha256": "aadfa5341c6f8d1478aff572e27e0d38c89be41e46aec7d6ad4974b930510281"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-390x844-dark-1.png",
+   "bytes": 18924,
+   "sha256": "712259a563bda209242d2e209a2eeff0f025f1b8593a4b6317e8cb14e28f893f"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/card/card-saude-390x844-light-1.png",
+   "bytes": 19018,
+   "sha256": "751951ffde64949e4a1ac01f985c5dbdceca7a5e9b847d7a585b4fe3e2e8ebd0"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-1280x800-dark-1.png",
+   "bytes": 186012,
+   "sha256": "a9366455e3fa531c97d34fb8bd78e2cde66c0509cddaa7b5b87be13634e373e1"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-1280x800-light-1.png",
+   "bytes": 177165,
+   "sha256": "60d6d3edd62edf44dba478d9ab1e254dcda10cbc11482edccab65b90f6e57188"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-360x800-dark-1.png",
+   "bytes": 142246,
+   "sha256": "ef655388587dc12b6190541e13e9a20ba3bd8c032bc64eeffea8157ed5a98e77"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-360x800-light-1.png",
+   "bytes": 145357,
+   "sha256": "234a431bb45cad44d3de325f2a156fbfee962226598b24ca592d2cfedb2ffb70"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-390x844-dark-1.png",
+   "bytes": 144846,
+   "sha256": "e2e8386b0e8517fa280ece7017061696464d10c6ba66ddbb1b92c0cce44e71bc"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/fullpage/fullpage-390x844-light-1.png",
+   "bytes": 144902,
+   "sha256": "d05b30593b63e8769e37fc83c3065af8a5f12011aa78c370abd9fea4a05a31ce"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-1280x800-dark-1.png",
+   "bytes": 69101,
+   "sha256": "eb46a96ad8d2282522074bcc406af9d4084c9c0e12afbbbfe880c415b5b07acd"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-1280x800-light-1.png",
+   "bytes": 71686,
+   "sha256": "cb7935959b8a732b59e09dab6ff50f4e10fdaace3289651ca1969f18c40d1451"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-360x800-dark-1.png",
+   "bytes": 53111,
+   "sha256": "119bf96275f9f87fff0362e92c33418dc5bfb86d89862b2e730b87b2911fe246"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-360x800-light-1.png",
+   "bytes": 93195,
+   "sha256": "6610e0abb43ae72144016ef87ca50121650e54720bbd983817fd4ba3924427a7"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-390x844-dark-1.png",
+   "bytes": 54484,
+   "sha256": "2ff0eb32b9b09b3985ff4ad85f89a32fb466dd5aa0807ec1b89fa451b8e25026"
+  },
+  {
+   "path": "tmp-c13/c6-2/saude-financeira/viewport/viewport-390x844-light-1.png",
+   "bytes": 58385,
+   "sha256": "0538c1ab57c8b311859fb7129e4eaa73c043b781a5bd5b1de99bc32fe14cb7c8"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-dark-1.png",
+   "bytes": 124949,
+   "sha256": "f8ee8f41ed45dd0152db743ba00d28f883ae269b8e9a0e1f06c7c45bb40c15f7"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-dark-2.png",
+   "bytes": 102906,
+   "sha256": "d7af8c1797aa1122fb36fd4c6f05793eb19ecb4f7c824b7130e84487eb6cb4a3"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-dark-3.png",
+   "bytes": 91190,
+   "sha256": "5142a6532d5bb7d1c8dcaf777bdaf9d297fe27a454413e39f4f21dbf94d7636e"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-dark-4.png",
+   "bytes": 108129,
+   "sha256": "e458765969fd2f99e09bd90f000c3a643d0a04c388aaeb64d1c43bee9f1a282a"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-dark-5.png",
+   "bytes": 112267,
+   "sha256": "4ee917fcde3e81d83833c0a26bc060934e95ffca9b833ebb8d07dfdac4a27fac"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-light-1.png",
+   "bytes": 120156,
+   "sha256": "2b1b1a42297878e0ba6b06f1762c32d87214c8403144a7ac0c1cadf31825af82"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-light-2.png",
+   "bytes": 88484,
+   "sha256": "3d1c1835362ba18600a9828ac30350bfa587104893905fa23df15bfbcb4de328"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-light-3.png",
+   "bytes": 137986,
+   "sha256": "4022b84fa03b0eb785806dd5d228cab25f277f296fb63aca024c5e9e473eb3e1"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-light-4.png",
+   "bytes": 133736,
+   "sha256": "c83c83e22ba1ca7e42f18b9a44eaf23c1e47323f01686fc60dbfad48fa520e3d"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-1280x800-light-5.png",
+   "bytes": 121007,
+   "sha256": "85d37b27b9691b7ca93b4823ca8d3c92f1da65e969224e646932637b84f200ec"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-dark-1.png",
+   "bytes": 70732,
+   "sha256": "13bc3b87c4f7d62457de88700cc0dfe0defe33082466e27df6617721f608d052"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-dark-2.png",
+   "bytes": 63107,
+   "sha256": "29fc95a70bed292253e65f7f37205a35590c17c52ccc1eeaa7bfad0b131872e2"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-dark-3.png",
+   "bytes": 63459,
+   "sha256": "55884b1f0005e892e1c94a397f57c66db8ab3ee55f4306daf464b3e2334948ed"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-dark-4.png",
+   "bytes": 68270,
+   "sha256": "fa7c2acea3ced42c3a55a5e06641045306f9da936888a28fd8154827ba81e756"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-dark-5.png",
+   "bytes": 59990,
+   "sha256": "f6bcdc8dbba517070c50d9ca2deeccca43d9b07f40494da771dd4fcbf0824a80"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-light-1.png",
+   "bytes": 73143,
+   "sha256": "6162000392bdc44e3a6ed70ec5933c12854d05d5b233b4ebd0a2fdc965399aa8"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-light-2.png",
+   "bytes": 65460,
+   "sha256": "d4fdcbf84d0b851d350fc3e1c09bf1277b58292ca4b6bfcab126c0635280b890"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-light-3.png",
+   "bytes": 74175,
+   "sha256": "502cce78b7829fd64c7db0bf4d07aa157e10305ccd474f928f90c06b42634bce"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-light-4.png",
+   "bytes": 74257,
+   "sha256": "7dad94bea54fefa026f3e1c91df3fbd560c545bc17ec338669344e6ffda18ea9"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-320x720-light-5.png",
+   "bytes": 72469,
+   "sha256": "9c1518d4562946c3683a9965a3b9c305bd227bf16ad249f2621c5d262a5bba41"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-dark-1.png",
+   "bytes": 79087,
+   "sha256": "00462cb586258957495751f58bfe3071c7d7d61a51f9b1409551f617bb03ae91"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-dark-2.png",
+   "bytes": 71515,
+   "sha256": "fda47ac2325229afab832bb3d59a9781554237ee474585acde820f0372ac76b2"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-dark-3.png",
+   "bytes": 71091,
+   "sha256": "9834d913d7cecf0171963b5d1a5add8cb5e48a11580624166bac9fb7fc54f059"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-dark-4.png",
+   "bytes": 75163,
+   "sha256": "60281af2b98fbe01eb6c4400f8d88b7e1f0c96ea07f4b98dcbf9608624a2b82d"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-dark-5.png",
+   "bytes": 65728,
+   "sha256": "ff15fdbf59a836229cc75ae29b998018fa51e1007eeccec39b3449cb43621714"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-light-1.png",
+   "bytes": 80601,
+   "sha256": "6b591632f9ac63dcb06b3e499cbc623cdcf2c4f40d1ed66de9636272bc28f788"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-light-2.png",
+   "bytes": 73090,
+   "sha256": "f120c89d83f035d44c765d59ca4c3f22b2ef18570e91356f50f36811330e02e4"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-light-3.png",
+   "bytes": 82343,
+   "sha256": "dc6c3cdea609ba77d80830a930cc53f282354bf4fc44554841cace59553e9985"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-light-4.png",
+   "bytes": 81519,
+   "sha256": "5128f6f3ba1d06538feaffaed05c139d3699ab2966f8b2fd4e78a37ad7dd5cf9"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-360x800-light-5.png",
+   "bytes": 76910,
+   "sha256": "ef2dcb21e60eee4f01020f2220dfc42dacdd2a4e9762823d598ad646bab4f31b"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-dark-1.png",
+   "bytes": 84337,
+   "sha256": "5f3f1720c69b4b49ae340be99c18aeaf16763b5b8c8dc9650178b37125c2d442"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-dark-2.png",
+   "bytes": 76920,
+   "sha256": "f69e2cf48ab69e5dc31ba502809145b51fc3a9930da874f0a0e4534d9228a78e"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-dark-3.png",
+   "bytes": 75376,
+   "sha256": "de211c6db56698aa687ed26d2c4f18d2cc6b9761730f3ed89c2f952ff831f454"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-dark-4.png",
+   "bytes": 80936,
+   "sha256": "c88b65d566bda9bba10c3502ba8407ec819cfca04694f96f3fefc66085f37519"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-dark-5.png",
+   "bytes": 71001,
+   "sha256": "3ba36f2e0e5d292bde4cfe2b5a8c2dc3480689e7dc9cc178c65bd80519786c38"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-light-1.png",
+   "bytes": 89554,
+   "sha256": "b54814a98ceb9f567adeaaab79af766c68fb29d8d83a7285292f9988dc7301b1"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-light-2.png",
+   "bytes": 78798,
+   "sha256": "6e98c88ed153f0ba057d4c4d919a23bb3918de81b870d2d19bf2150c64b35b80"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-light-3.png",
+   "bytes": 89734,
+   "sha256": "e2bc9b46f0760f500e333ca332a0540da7c6b1eff23a38883a64b4c08997f74c"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-light-4.png",
+   "bytes": 89459,
+   "sha256": "d5a9d91e25ac902bdd1151629342b88e7f7493572b63278f9a7d2465df36251b"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-390x844-light-5.png",
+   "bytes": 84165,
+   "sha256": "3626055a3018bfca36d390cde2147bd3e161d75cf923ab36407419737735cec1"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-dark-1.png",
+   "bytes": 116782,
+   "sha256": "7bfe5562f70c45dfccc4ad2f596cb0812d5dcfe75a4d33e2d79a466bace982d5"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-dark-2.png",
+   "bytes": 99989,
+   "sha256": "a0addf77164ceaba0eb9d68c3f8c02d4f9e48c3554a1eb52e94797591b68f235"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-dark-3.png",
+   "bytes": 96928,
+   "sha256": "84780475c3779e1af651a75ec3cbd1969085f0feabed1b83fc2b4573c023e950"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-dark-4.png",
+   "bytes": 104210,
+   "sha256": "54b2b34167a1fbf6777f675e34c8a2b8cc275645964923b61a04683c5dedabad"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-dark-5.png",
+   "bytes": 100180,
+   "sha256": "05ab027061da561a7ee70664899989f3ced3db7e03b7c04479e2c178ffc4907a"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-light-1.png",
+   "bytes": 105643,
+   "sha256": "b015982d3db9c5e64345d49e8b0e8561d9102969ffd1b6fde95b28ccb12bb385"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-light-2.png",
+   "bytes": 95744,
+   "sha256": "1fdeccbe0eb51f97822d83c3d0ed700369b06461bb9abd3c5c6ded68b2555ea7"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-light-3.png",
+   "bytes": 121363,
+   "sha256": "ec2011e0776820d0680464aae3e3c8d5cc35318edc7c997276cbbee57fba410c"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-light-4.png",
+   "bytes": 119918,
+   "sha256": "a4675a33f45e99fc047c3d1464e6b14a0b28effb621c7e87d3fffff44b2fe980"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-768x1024-light-5.png",
+   "bytes": 108030,
+   "sha256": "f2c16821a3c7b089718746f9137030eca215d90ff028dd01a8a1304d5969efd3"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-full-1280x800-light-1.png",
+   "bytes": 161256,
+   "sha256": "ec84903d712b46b7503e17f8c9ab0609280940db19d9ca709832fb5fba164157"
+  },
+  {
+   "path": "tmp-c13/c6-2/screenshots/inicio-full-390x844-light-1.png",
+   "bytes": 128842,
+   "sha256": "f106eb87a21f0ef34d0725d6c5f848264bcc4e13b83af01d9a5723e363fc3a3e"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/a07-alertas-apos-390.png",
+   "bytes": 56842,
+   "sha256": "36c9b26d4b7ee434121f7cdc9685a1180188455a973dd0f161c5267a11241d6a"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/final-320-orcamento-bni.png",
+   "bytes": 45446,
+   "sha256": "9d6f46b628bedbed9758c2a1ea5a4473b11f248ce04ac896aec602b1dce79cb9"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/final-390-orcamento-bni.png",
+   "bytes": 61935,
+   "sha256": "296019657923d8fc7e0905a06bd2cf6ee3660fb6921a6924a984e08731041697"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-320.png",
+   "bytes": 84954,
+   "sha256": "50cc9469380ac8af54ae8a9fa30cabae00367bc9d210f5bef81050fc7fb210f2"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-360.png",
+   "bytes": 96725,
+   "sha256": "9b7112f3d129b8f21943b45abea9c8f74fb6274b4dcf26df183d26c9bc760c46"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-390-caixa.png",
+   "bytes": 124830,
+   "sha256": "d4622bd2d32bdaf4f87031859a903dec1154003574923f95fd0979f0cf251465"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-390-dashboard.png",
+   "bytes": 107256,
+   "sha256": "d7c0a541696903cf50048d90433072eb44dd73ed785ce00d1ffa245f56812777"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-390-escuro.png",
+   "bytes": 86618,
+   "sha256": "af20c7764b10bfac45443f3e021f2861ce7da122e90329dc7c9e58fa3d28a292"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-final-390.png",
+   "bytes": 99221,
+   "sha256": "5ad99696c99ff87e5382d9594c66b716d5f681122a7134582ecafe3c494742f7"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-uniformizada-320.png",
+   "bytes": 83655,
+   "sha256": "1797b5a8ef4bda56f88d39a1018da523c869f064acf0b09b50053726ef33e950"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-uniformizada-360.png",
+   "bytes": 96679,
+   "sha256": "a6caef27b5071b2415b0b23b26331c6368c8d185c1b42684bcdb7654337f521d"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/nav-uniformizada-390.png",
+   "bytes": 99206,
+   "sha256": "d34d7da5771f18449df5950139563549782357c0b9b75e0bfc641230d82e8e12"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-1280.png",
+   "bytes": 71581,
+   "sha256": "1a7d5d0ec3333467bbf2c2723cb21d0dc7b5cdd2ea8613b4c996b8449bf538fd"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-320-valores-linha.png",
+   "bytes": 45629,
+   "sha256": "79a3198bea0f90e4656b92844a43fddb475a5d0f697add782bf2bc20c5a1664a"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-320.png",
+   "bytes": 46833,
+   "sha256": "5eceeb460cac2b499d6fe406d955cc4bd37a72fb829c7eaf0bde53d1b226a80d"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-360.png",
+   "bytes": 62319,
+   "sha256": "46599ff8c2bd55fb81ad5e7f0c735a0c55d8ca35b098569ce51462b43480ca62"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-390-fontes-2.png",
+   "bytes": 21505,
+   "sha256": "3d8d6d02d165ede045ae11ee3be769775bef1d6854b2fad73d1da09df86e4d0b"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-390-fontes.png",
+   "bytes": 37580,
+   "sha256": "4e2b6dbf1a455a1a367b490c372bc65b2a5018999b2b610ab80c94649c81cec6"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-390.png",
+   "bytes": 62487,
+   "sha256": "a7ca43fd7208083a93b12424e2413cf4710faf51cc982f4e5be7809029c41efb"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-final-1280.png",
+   "bytes": 72299,
+   "sha256": "9734e90a38e66c37967ed831d318a933bd61bdf85c8ff9655827e509ca6717b3"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-final-320.png",
+   "bytes": 45481,
+   "sha256": "8fd116d69b25a3adc960d002206c863c34b24ab3dbaadbdb70b8a8f28dacbe44"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-final-360.png",
+   "bytes": 59112,
+   "sha256": "d749cbacf28632e6a59505a00533ec513741d49b88b12beb515d888c4ce11456"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/orcamento-final-390.png",
+   "bytes": 61946,
+   "sha256": "4ac1f34b243a362888b9b2584d601bec7d9fa748b4ebac7d56e4dde120f131af"
+  },
+  {
+   "path": "tmp-c13/c6-3/prints/p01-status-apos-390.png",
+   "bytes": 50814,
+   "sha256": "a6275f0cbfaf2c188faa60346063dc6d928d3e88ff6432fb2b0d6764d92291f8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/antes/fullpage-claro-1.png",
+   "bytes": 122235,
+   "sha256": "b46964d89c990a8ea50297b58288346a170cae0e535e1c1b2428a9159c1579e6"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/antes/fullpage-escuro-3.png",
+   "bytes": 117265,
+   "sha256": "6247b81d8c2d2ec1dcea9040834374f1754f10df9fdc399ea7181da6d0a73417"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 140938,
+   "sha256": "cedd4ff689e13a90ac4e7db3c96ec633b52fae6c12a73a10a0ecc78185b7544e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 133558,
+   "sha256": "b10bff2a98c70a679ae7b5b4810c28189c4efb7b587639f5e1dc5111bf3b4b4a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 151268,
+   "sha256": "3bf60fb404e2f02d864732cab43f1747a43ba301c4e10ffb4a07956abc53b0b9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 147086,
+   "sha256": "193de7b6d218bb46de64378df7a74532f82c01db960de14f8264cd97136ec113"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 133904,
+   "sha256": "afea28332a7738e3e068e5bc1c9c61d41a5c2b22eaa967068b4759a90ee72391"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 124006,
+   "sha256": "87d3ccde17d2460e9bfae3c02c87da0b27d566a472e37dd4c3652977b7c53345"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 115268,
+   "sha256": "0a4b5145bbd4b934d9b3c4454db3d12299182724e5cdc6794eb039761062188a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 119151,
+   "sha256": "dd1df0e02b188f0d1982737890a9d8c0055ec4ce7f3b37e0929edad20c64038b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 123726,
+   "sha256": "ed92ab68de6b4af576e0e3b451cab5f0c63f225e7c47eeaf623a4e785186b507"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 112412,
+   "sha256": "e77a6f6f1415b572a687aff1641b88cfd3e6b746992dd0edb7bc9eb84f94399e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 171538,
+   "sha256": "a04bea7837021636fa248a4f5f52eec580925dda9091ee146dc14412df046165"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 128294,
+   "sha256": "afb53bb4344a5129f095b74ed698f0264d9c1895216962ef4bcced080fa00f01"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 187503,
+   "sha256": "499b05e2744bdd8e21dda6fe7c85e999bf5851d96ff56aef62d7c645ebd25aec"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 178296,
+   "sha256": "8604f1b1bad265916702a9f6aafe3f028d7a495163a0f9cf460a610ab899b378"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 153187,
+   "sha256": "32fce705817f3f6099aae1f587e804861f3d5fe8f713399a1499f3cd2466feea"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 207119,
+   "sha256": "95fd409815e501a79d00ebfe7e5b14905e8d1c3e36509c605fd3e49682a9accd"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 183892,
+   "sha256": "e23b21f45c5bfc8b30c1cffe832b1dc34cd98cd7098fc4177f08505905896979"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 183068,
+   "sha256": "447d8aa96d8a7dd15f4e923dbaaf80f154aa9d25dcc084472d41f884cc9625e9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 192974,
+   "sha256": "b2d5cededc37d67e13075634e8d83394c1eda942554fa08a64083a08fadfe5b7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 189481,
+   "sha256": "11641aad5bd093ea3dd14eef4f4f7202e006f8fb880bd33c019975d0b237c423"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 97517,
+   "sha256": "d7b674f5f2173c10a5a9b0f5a4afabcdd225a542dba06d673ca9b16b41792b88"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 88507,
+   "sha256": "1fbce54a32d652c8c181fdc266a39b195a02d171971f8dd8b83dadf1650cf6b3"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 100639,
+   "sha256": "095b1c3d81c554b53cceca847d9714e91a069e52c5ed6d406262de781c45b1d1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 97612,
+   "sha256": "77c3f0db2e7d0f1589e6c7b10e19067e53423509e796559461efdac6741f43e1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 94276,
+   "sha256": "d20526024696b186c21e95d7b90af812205627bd1c95ff52b2fdca0a77aa832a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 79251,
+   "sha256": "52066f475fd8b06760a5810a2bbbe93de5fb036f1871cefbd00b3ef2fc29a835"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 75159,
+   "sha256": "63dd18d0502c21c2026bc09bba310df5deda5097dedc9f11ea503b20f9878840"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 74837,
+   "sha256": "45fc40b54420218a230ed81ee5737100bd0a6747fefd57e1f5a87b6faa87f8c8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 80076,
+   "sha256": "ad4462e23cedb3fc620684c8d5d061d921a840505cd476103d6e6a61f547f3e4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 72818,
+   "sha256": "2d118c5c92090ec262d0ba60c723462b4e8da33e3fd3bd74402d3f11d5d3983e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 109135,
+   "sha256": "0c7841f811b8324a5a6610882a726ed6779439dfee85197ffa0baadcae9c8543"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 98684,
+   "sha256": "89097fb39f37e6e85e269e43a29c89d7439ba6980ed56e002909d12f3db222f5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 113282,
+   "sha256": "8fc475a08351960a88344e6cdda26c02ce1dfe047a9e97ded7fd12888664a411"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 110259,
+   "sha256": "363df53d28cca2a0c9a840690c4194af31d083ee4a041756377a851d38e08e58"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 101413,
+   "sha256": "7b88d371f4736d972147e5af6a73a9fffa915cf750b2873ad6cae06aa079e420"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 91947,
+   "sha256": "499e2a0aa4b14ecf4d121a7a3a759cc8e1a6eed67ceb06e1f26d9edd35e668e0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 85097,
+   "sha256": "ca02a9f99f3d46fc645eb0ac313be4e4d47ff0e9b6a95ccc19d604dd65554832"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 83854,
+   "sha256": "46a4c1bf4197791a5fceb1fec836b4555e3f51548d1b738d82a72cdef8142a74"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 88712,
+   "sha256": "8cd0cb76fe2ce81c65dc8d2d9da362421663f367f72b3683a20811d214f41701"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 82569,
+   "sha256": "f5617373b38804fdf89b500924193439c03f8e97866cc65048a388109907b33b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 118324,
+   "sha256": "eb51b436e1ca60d53668abf67a62598219a5d6637f6e9ce68d1ad4430a630cec"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 102380,
+   "sha256": "760cb2f187f9a5c959cc87a25ddc2f16f58a855474851a4bfac91107a33fd7a5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 119235,
+   "sha256": "e28965ed5db3bdbebff2f6ea8811369f60ccb1776efdff58cc240cfd2cc301d5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 115213,
+   "sha256": "89d3563e500546200d1e36f9f16dbf3efd3ccf315f37e7b304e7f95448cc8010"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 111316,
+   "sha256": "1ba6b5adc905b8d36a65b4392d6b7a0ada9a9fae7617a002c02effea0c794c54"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 100141,
+   "sha256": "c63ba018c16106d32f15903f0a8bab66f776a6a7e3e045ac449d2ee783a551fa"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 91813,
+   "sha256": "b765f5183d556ba946d2eb6ef1b27d2ae352c853fdeb265fe7e12970248ec20c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 87712,
+   "sha256": "f059a1c6a746819d011bd5dfa3657603e97ab55e817d0252c63a8a7257194d6d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 92393,
+   "sha256": "b3c43f285dfaa7d97ff098deff94ef02f1ac62231e284c3261347c68969ee44e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 87269,
+   "sha256": "81a5daa5edda11ab3b4630759acd1fca25810af9fe9b3e46d85ae632b6a36865"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 144618,
+   "sha256": "2ff17a008edf24fc76126afdaeb20e5d4a00f751666fec62ef5c752eb81cf96d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 137297,
+   "sha256": "96dfd9ed665b8b18370898efc0d9cc7d8db09948ced50bc5efe7fcefd6abc51b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 154988,
+   "sha256": "0481b852ceb04e78007a70a26d11c0f1967ced92de32be8506e096064558d3ad"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 151109,
+   "sha256": "7419d925bbe1964cdd06f1c98df0cbd24ead8f1c6251927dde51cf7f35d3c225"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 137712,
+   "sha256": "3aa83164ed722b324efd88b5fb07b652270de4adae8fdcfda85eebe79a8182fe"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 124671,
+   "sha256": "c37ddfe6578a3b1e595e1f2673005398a0c8733cb410f34923ccffb5593c89ce"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 116661,
+   "sha256": "887be2fe6879f879c254114ef0081ecbaac97c0334371bb346779d884cd31812"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 120282,
+   "sha256": "e1cbed23ad0d7df9c0f0615b87162820a71af4a44a245e952df1c451cabf8176"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 124669,
+   "sha256": "b8dbddc0299869970a18aee5c78ceea1fddcd1eb6ef4cf7e1d4e2b681ad843e5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 114700,
+   "sha256": "83cfaee755b6b1b8e73597fb7c09a4c67881bd8c1b49899fa07eba68f6c546de"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 176485,
+   "sha256": "34b07c0a3ae32fc897386e8f1c1fd1adb710614854fd221b8990e40de322bcf4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 133099,
+   "sha256": "4aaf7865aea47887c7c4ecba477ecacb6d6addca9bc1e1b9ba29b5367177bfe0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 192471,
+   "sha256": "a2777290e3797da6cf1940f3ab51b1ebfb5adcebd5c452145787bd40e0c1dbbd"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 183057,
+   "sha256": "4426a7e4e623d91159445f6a3fe6c6a49f9c89c238a0c4799c724b47d8059616"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 157478,
+   "sha256": "1c5c740a72d1d4fe13eb54b834833d750c93b73433555174f05010f82afef859"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 207787,
+   "sha256": "2fdfa320c062b9cb166ff4d0bcf6eee9afac0f56353a7639b845cc87f0b225a1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 185717,
+   "sha256": "024c19da7d848a2595af6bdf38092c030e4c267dd36c96c83a0268dc9534c833"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 183634,
+   "sha256": "c24fa78fdb4023be30d2a682a6de3672cbf9926a647ce6059ec8e7c9ab56296b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 194296,
+   "sha256": "49142aa3fb8e782a29a21826f5a0d6f081121624dd4c6bfc3af0187f1898af77"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 190930,
+   "sha256": "ec452dece3a682fd27708ced849def286a4e0e602e4d67886d79f0a6f08b3b8f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 100107,
+   "sha256": "c4e197fa473035c1ff3fb56350be3291f4dc0bd6a022020d6bbbd492e7c14fd8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 91005,
+   "sha256": "c573ddfd79100676a6e1b74074b3b31001cff080b0de8e438104ea095fec498e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 102928,
+   "sha256": "bc04b283e41759bc46c5413de29deb714b2b9bfbd3d2328585cc21bdbdfc5a6b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 100183,
+   "sha256": "f30c24714aa9cbdc94a0205b6d4086a7f743563368c0ea598b39fb396e0f2cd2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 96554,
+   "sha256": "4420ca3922d0c3d9012b5711ff960abbd6072bfa89c651aaed4f62453a6413b4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 80920,
+   "sha256": "6eaeda3d1394c01269b4c94e266cb316a0a2c17d4d1fdf812fe06291953d331c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 76854,
+   "sha256": "0a95fb60c36d74d28ed90575a281ae544ca838ec9deb0569763f50769a889b39"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 76525,
+   "sha256": "6def9d9083b27fe386eb72726f75859a5dbe15ac888e9bce3028eb1ff5c29c8d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 81269,
+   "sha256": "122df410ed0a0f0f930b06e854872d97b205a306f693d8a77129872d6737321c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 74993,
+   "sha256": "2809af2fe3ef6a4362b5fa41eb688c57457ee11d9c08e43032207f61eb95cb6e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 113090,
+   "sha256": "402cef79ecb9ee41549820d840a88fb495c257b6fb2102d4c894f7b66fe27b8a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 103231,
+   "sha256": "357101dcb38dbb561f89dce8eb75cdddd4380e840ab22a86e3da1f01b93cb4cb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 117077,
+   "sha256": "116f7c58a89a49cff88da9894d7b0f5585b2a11a140a53d25c0a5a1fa30eaa6e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 114386,
+   "sha256": "ff94480f3b76d3c9d3c913d36c7df32e41c7422b2b46e1a5547fa6cd1d9ac8cb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 105805,
+   "sha256": "a0bf7021bbe106bbd54e6fa97eee82c640343a86a0b6054058f5bb84c2e98707"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 94951,
+   "sha256": "0172551419b471d598a6b9bc653af7c047bd57180b4128d1de9a5def3565a83a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 88367,
+   "sha256": "d1e0ce5fb3ff43f7c884fab9a8e4cfbd7ae06518b014a5fb1c5f5a7922d934fa"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 87451,
+   "sha256": "65bf3e1a7c98d1aa4f9bfec847136c34eba960c2e726323274b75e53d42cfb4f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 91483,
+   "sha256": "e560410c52674743e8bfcc121bdaeb8bd638c8c4b03e08afb4e434bdb73d2527"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 86106,
+   "sha256": "f714f21a0f7662c03aac424968a9aaf753764322aff3d6663dff3f5a570aa419"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 122003,
+   "sha256": "a1cdbc15b7de23418419546ef0cabe94ad93480ed3d4c3cd295093a7f5fc7c36"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 105609,
+   "sha256": "a722af78dcfea125dda833d9f8a7095132b975c3f24c1f04265827378b54ff2e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 122970,
+   "sha256": "a601530d7b5e8f9b074411fe9b907e9a146cb0064df7b5050ef1000baf0c3b8b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 118675,
+   "sha256": "c8f80bc9db13f36e41266ce15943456d476672a4e9695998a86832c1fcb61071"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 114572,
+   "sha256": "30875cf2bfae85e4e8e9a7bd18c5d0ebc32e6ad10c686c9dfa338753cd9e7b88"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 101678,
+   "sha256": "30ae8344c961cf4eb4a5060b0fc0a027b473246b088f7e410011d2f0960d3f17"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 93620,
+   "sha256": "dc922e131666d2acf37a5758418db8fb80f64ce9a585072607a947fb264797b6"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 89503,
+   "sha256": "4fe1fa038f67691bbf72d1906626f38366ff4a72521d1ecafae5889237640e6f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 94166,
+   "sha256": "37fd283e650ab6ea32ff5344e3d840a613ff8073719213097e5b441f0bb81ff9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido2/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 89496,
+   "sha256": "ebea8e1b0686076292956f4a1b4962b79a5fc609490fe5939be56b478e991b9a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 143794,
+   "sha256": "028e248d33a17aeae036cd6b69f5c564b8488564401a5237a1ac9f34ad72bf93"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 136521,
+   "sha256": "e51e71876606d0e495b4446f554cf564c1950c0fd4f6e7d5ac27445e84c9381f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 153959,
+   "sha256": "25278bbb2fdc94188bbf3559ced26959b9892b540f650ab3db666523c96849a8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 150378,
+   "sha256": "a8e54e2ae190c6d036ea19cc80ebd6609a36c51ef8571371679fac035bc7e2b9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 137008,
+   "sha256": "cee900b4e7c2d33793b4df9a9a5a0e0fcd237e49a3699652ca4e1a8a12c71ca5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 124246,
+   "sha256": "fcf4d2baa0be611e38ab1d6ad613c00a5939e697e0400b3ba302fa2bdeb6435b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 116093,
+   "sha256": "bb77976099a3dd4242f8ef79b56b9cf0b1e82d09151acb757db8b3d6779c8a62"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 119818,
+   "sha256": "637151c166958f9c7c32619bed9a6d67a43cf7c1eeb270754a731deb70bdcd15"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 124094,
+   "sha256": "1ebbae587642e225558c0cb5febd9a09ef558aa2ab2f389b2d4c59d245af8cc9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 114316,
+   "sha256": "056763a22d3245b5d8592082703e3db8a7f22b1f6c8aee2e01b972399a3df83d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 176523,
+   "sha256": "e46e16acba36a94ce25966894f67ce5501fb2e33bff4e9f8ba68b1960b7fd8fc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 133143,
+   "sha256": "204abdf481a156cc496125158e9319581261a607376be057205c989fe3c439a7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 192497,
+   "sha256": "5657fc011f4fb6f3f3116a3b5893e858aa682f5ed9c44acfabcb1acb6e1cb864"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 183095,
+   "sha256": "d084a89bff31247eecfc42b662060835d7f85965c6c5a3154b0b30ed2c7f83c2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 157482,
+   "sha256": "b77cb035af1e01d1d0e801599378a00a051d2a8b021fa778a901db5e1786092f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 207736,
+   "sha256": "705776fe3df5440fbe07805b3e40962a6b76191b285cc0c18f90060f6b9ab6b4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 185737,
+   "sha256": "17e540dacd41c4e0e5888efa7de0bed85ddbc20aa6389994814c5bf3703a0054"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 183584,
+   "sha256": "15c9e6f54cd8dd0f7031fe4f9505b3591cea7a3aa4f7edcfad413982f1bfa403"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 194273,
+   "sha256": "ace29e2121b330c606dc7e574dae7853be6cff1174368e9a5209b2b840ec319d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 190987,
+   "sha256": "258f6b059deac636d58a1a3801648db6a1cd7f4a0a3e992b0e1befd656e31012"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 100144,
+   "sha256": "4c2656ff43df6bef54f8132bdbcf98fc8206ef7c2a7db9c3f04b41ebc4530a49"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 90960,
+   "sha256": "6fd8f542b901052ca807241b702f92ca31ed17313e8abfe47ada14852e5d621b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 103088,
+   "sha256": "04e491a772231eaa919105469caa0d4310dfaa4cf5c1d372ea059ea2c999d772"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 100320,
+   "sha256": "1730afad549747e60ee052f078bb2108011bd3faa671f068d70156b5c5b10d07"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 96590,
+   "sha256": "c07256d747bb2dee2a108033af8d89f5c835e4c4d1b04329a7f34956fddda195"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 80926,
+   "sha256": "f4ecd58c501d474d9fa57fdec61cc97c3254a4485d5361ce83761d1cc007cd32"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 76864,
+   "sha256": "9e33acd55a8bd0948722824a74929c5812d4010f4a1e41f49f45ea0437babc4e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 76537,
+   "sha256": "bcaaacee377e63d6864170756a223a141340b5a8a294bf21e4ad4a102c8c7c70"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 81276,
+   "sha256": "1b7d7c5f6e523b96b7d54081c9069d4aaa11466e5d0c5b19932ae38b6b2ba60c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 75006,
+   "sha256": "5c6a0680f34e7e738a20a8ebf828f790cf68203471e3aa2f99e2e5e20842870c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 113336,
+   "sha256": "69ef02a06f6489afc4dc14c5092c74039940be06077581a6d8a075f0a2daab38"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 103638,
+   "sha256": "43fcb570013787c23456228d22c02554ff7d5af06a7a1202bf1163caea0467c4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 117308,
+   "sha256": "57781f8570b4faaa47d97da37f012bf00b9285b1418d878b99f1a978472da77b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 114641,
+   "sha256": "9cea3613ff20c3ab164774cad09c60c02d01e65fbb191fda01de50e46610a61b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 106022,
+   "sha256": "61efe62c2e08c75c904533784321511ac16530409a229814babd4e9cfac59b18"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 95057,
+   "sha256": "91efdcef1dc74d340c2e7b4714627087863d5d049c0d5bcea88aed458bcb8679"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 88536,
+   "sha256": "c21201d35d04f2c64a23beabe60bc6f59170ea66187bf50dd02d42a6c7d6d31f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 87516,
+   "sha256": "22c8b20c911361a194b9732c8d98ae57d108f989e9736c4b54c27b7bd86c9fe5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 91684,
+   "sha256": "8326947eb21675f2402ca1cb3c01ed5680bfe15b130d1675fa5562fa7efbb214"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 86398,
+   "sha256": "f861c2a9f9fd76ea0dcc4e7a3012d2192cba9287f89b88f10cc61913b50d6c24"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 122154,
+   "sha256": "6f09bb694fb1e9cca0d64e4c3f995583d296a63e11ca9a0e0bd6b7a3f92979a8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 105698,
+   "sha256": "aab2873b3d74a982b0c071ec3b78b842098748e97bb5056bbc6c8870d645f2d0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 122986,
+   "sha256": "346536aaf53fd14d6f83c9e790aff8f4f029a1b9f9938c657d330a03e0e9822b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 118791,
+   "sha256": "2f0a111d0c0521d2e3b34ea3734249e39011509406fb2502b6239511d902b6e4"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 114688,
+   "sha256": "7fb05a0e327b049b4885e99a58a380a541e05cb550b2f8172138d9ac81493628"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 101817,
+   "sha256": "f4bd31a76a482beb972948f7606f6439ae4e67e18b979ab5501c092d3c631b3d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 93626,
+   "sha256": "98c2f412a57758110da0d135c7f768eeb2796ad5ffb9e424961aa23705beb090"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 89760,
+   "sha256": "3e42435d199e70a8620a971e0c20720c2b3e496be32129d0f6124d6477a48107"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 94321,
+   "sha256": "1963aefe444576b8393c18c4916373ed819e14e9668d51cc8b322aca039c31f9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido3/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 89573,
+   "sha256": "7c1c5abf18af2e19fd1d78635ff7dd89c5799ea087ede0d72d5d29bd1e58c64f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 145438,
+   "sha256": "f7b3471d49f81ecfe82b603e034a9aeb5e1c9db49eb68562208efdc882287a1c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 137952,
+   "sha256": "eba8b5628a9e1d2881a54b7cb9dd0c7757b2135e1a972b5d659a5e79e66790fc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 155541,
+   "sha256": "46b6a7785fa8719010ee9493232d454e25f794afb578bbd2a4d36c0f83eeee99"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 151932,
+   "sha256": "779a691caee664706559543a16e5a855352df3617daf49ce70f08d18252d5931"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 138362,
+   "sha256": "9d6df9f83f637c45d9008c785681db55c6f0f2a2bef6fa1a7e226ef11d408428"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 125813,
+   "sha256": "ef51ad54cddcaeb5cebb37cca20119bdfaa4d90314a173aa80a434ee51318ccd"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 117883,
+   "sha256": "ada93d86853057588bb9e8fff4cabfbd9428d19bafdf821b0cf0be42cf2a5a84"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 121492,
+   "sha256": "954d7fa6ac82d97521a569a841cfbe97b43f371008dc7a93a23bd28a14c9b0d7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 125947,
+   "sha256": "9aac1a1e106122875132fc03b611b0ac112345d4144bea598ad019bb35df085c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 115894,
+   "sha256": "b716011a3efc6b2e840cef96cf937142fd0b9d2bc5c1ef09d00e3eee18b50a96"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 174608,
+   "sha256": "defafdc483142a45a3570912594086d8e8f13dc22827d19459d070e0a5f35d8f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 131076,
+   "sha256": "32de3740b73337251abc93529b3cb56b6864bdad3748b479879c017b0bcd3ad0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 190413,
+   "sha256": "d15dae67b072fc5069f418b881cd32c382782f7ca7761083a37eb94c545840d7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 181148,
+   "sha256": "57eb303b4c87e363ad8e7acbd625bea71ff7fb4491c4049e93f9b845005dcce0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 155510,
+   "sha256": "ad3d2e66f70e28a9bdfac5527e1cd246055c921a18c71d3c7bf4aa773d5ae01a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 206357,
+   "sha256": "30c7882653c2b7aaacd57ce5a53bdd2f4347b0d373edd5fe53eda2541ef3ee99"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 184018,
+   "sha256": "d31b8fd77e01a90952f100dba19d0bd0f6ab222359bef2115726adab524ae542"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 181564,
+   "sha256": "367817f9a825c63fb8f84c2718283541f035179793ff680731c3b90de265e30f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 192124,
+   "sha256": "3bd187acad626e355e664d8ad4a33dac99b575e3f01caf506bef63098fb1863d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 189129,
+   "sha256": "0500c9d2e6eef6b16ae132f3530d3de095ca54980ebd6377a5646d7293d449ce"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 101155,
+   "sha256": "283ad330ef66222a0c03f154871e0dc698606ac64261f9409fc04277c65e62b5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 92179,
+   "sha256": "01b291fb6092e470d3327ac3c239f52dbda55010635664217d6601e53c62fbe9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 104368,
+   "sha256": "15dc01d6998170e0f7c4a07fd18f780fed003acd4604202d5c4a9d675c6d3cb1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 101335,
+   "sha256": "adff104a742cb598d644fe74797510848710613b47e56be48cb249637e86bff2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 97640,
+   "sha256": "450b1207c72be6cd556b22327bd05992779124adac87c3c63ccc20b3fd095fd9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 82028,
+   "sha256": "27f00b55d75816145584ca531e5be0948b505a066538056ca8efa24386b64b27"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 77955,
+   "sha256": "1b66745669c19b74481ab6ab5087962f97647407943df38def91ecc9a837206e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 77844,
+   "sha256": "ef6143acbfcd73acd214a8d779a7d9cd58e27e9a82b0992487fd7dab95825f4b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 82534,
+   "sha256": "6f28d65c708b71948c6e00c26aa6d98c937bc46c417c13e1ee5efbe04a6b8e7e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 75824,
+   "sha256": "7b3f0bd06cbe4aa100e1adbed47a1f540efac646cb44cef1f226d7137f7f6973"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 113479,
+   "sha256": "4b7183b605a1935a85b039ed612f2aa40cce41e423078c99bbb103c6e2354e7a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 103184,
+   "sha256": "fd7a2ff1349c9fab5306cb0a1ddd9eeceb9b4c73c62149e6dce40a2a54cacd8b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 117250,
+   "sha256": "41065f1ad47a345ec7f0637420d289c7590081321df5dd61e763d9be3bd85e58"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 114132,
+   "sha256": "ac7b801bb5b739555491e3b687c6adaa8939f2ce7535c446998bf257d16b05e3"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 105628,
+   "sha256": "e1b37c6daccfe7e4b86cdfaee1c9a321f6c4a85cac2efb5e01d3be69dd13c5ad"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 94483,
+   "sha256": "3a68fbbcd33babcdbbe0986295a03eba0a3f420af7a48d03f2e53326151dde59"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 87861,
+   "sha256": "68af64baf4955b6775151b8e1a14bfbd3557e3b4c7983ff545fbc73c66566489"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 86979,
+   "sha256": "98e890f53ed29226560944b1aeec6794007c68697de72e453795839e156555cc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 91034,
+   "sha256": "91a10d3b6555f48d76d7ef932250cfee81c5641dd1a5521e6201bc296d5a2a07"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 85468,
+   "sha256": "d8e30fba51dccac29563dcb7c3aee281fbb098514bd7570ae59e5d8466d28730"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 121633,
+   "sha256": "b2833bba9fe6dd258b7e9e4dd96c047888bc3ef4b3883f4bb5470fafcff50786"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 107549,
+   "sha256": "cf99310de4aed901161acaaea9cc3ca21f2a8cfccf81688def3fa5dcbbec9b47"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 124612,
+   "sha256": "2741980d529593d72d3184f87fddd9e27a3a90444850ab37f0d69f8a12ab1cb9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 120617,
+   "sha256": "4783b0d0a9ae9abc66c03eaf4f9d92a602f9b23aefbe75f59a710b5133fe03a8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 114401,
+   "sha256": "e83af27fed3d4e45d68200e6427303b89abe732c592d3016098b49c339ec119c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 101528,
+   "sha256": "1a2d1d238403613caa727f2a73804c0311162a2344f47117c9fc1aa3e2163c24"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 93261,
+   "sha256": "e528b589690ffb4aba96fb710ed945e35783d596a675d322309381fe2246c5c8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 91580,
+   "sha256": "7dce9cb5d7fa60a691ff4511f3775f5e1c88d51fde2fcd7a2aa732ffc8edff70"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 96169,
+   "sha256": "86ff8b9533bf7b5b2006c8016dda74ea8dd677bca98ad2e0f16d2aa83383a976"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/corrigido4/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 89245,
+   "sha256": "4ca4c22531b050c974bc1556d70a182fccd19a9866d26b0e6d9a8843d632f420"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/fullpage-claro-1.png",
+   "bytes": 160439,
+   "sha256": "8586cde587340210ac0f7ddb956303d5f03b44be91125797314e9ea8d7338cbb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/fullpage-escuro-3.png",
+   "bytes": 121485,
+   "sha256": "d5da0dcab439030a9181b62d26d0ae14c40f0b92d94aec747af7dfc96386cd8c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 160439,
+   "sha256": "8586cde587340210ac0f7ddb956303d5f03b44be91125797314e9ea8d7338cbb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 156528,
+   "sha256": "5c18a1908cb5c632ffeb9a3b2c7635c4fc689501a243eab3cc7cfcde6b2d96f7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 170577,
+   "sha256": "734226221b1c69136ca06948e0fed75741fe601d2e6e0f0897aa69e781e05893"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 170901,
+   "sha256": "16b73e586a529cfc3a46462d4170691a44cbf0760f9b82cb4563500560598cc3"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 125714,
+   "sha256": "6cf3fea699e6edcee0ec76d179d5ffb2de0b73dfdaff958b6a469bcdc4277a7d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 125565,
+   "sha256": "394ae371a3f2fc67b575463913e0a19cb6728a867c9520c14c263758ccd7c9ec"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 117696,
+   "sha256": "896fe4a4d962a5dba175f9f7594c95aa413d169ae563bd66170b1bd8c6704a80"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 121485,
+   "sha256": "d5da0dcab439030a9181b62d26d0ae14c40f0b92d94aec747af7dfc96386cd8c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 126016,
+   "sha256": "c13938264fd6bd03bd1c897ca09ec126b5c9e1c37289ad5177de573e8994a9ed"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 114473,
+   "sha256": "e1cbc078bc423f466785d19e4c24c3ae2d0c3149c6693bcc7af8be171e550ed9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 247190,
+   "sha256": "b506db9debea9e2358f8d18cc9a7a7044fd227da20414a582749703e4d305134"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 208049,
+   "sha256": "96e6d412ba989eb4e6503a686ce4c33dee19f7319c5998d32185233715230c50"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 262020,
+   "sha256": "0a95d923054abfdf682a3cc8e0654975e668397046b47f895769e039da1357ff"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 257516,
+   "sha256": "b4123f80b4d3ee304b34be23129f5fb80519151c37d7e5af2436c7ab08763724"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 133951,
+   "sha256": "d56abf52b66c54d52ee26a95759fd1b376692593bc909b3cf76f508b15b3b4b8"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 196219,
+   "sha256": "b19fe179e93cd3694d8f9feda509266eff820349ae1c0af7cc69e62b277287b9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 175031,
+   "sha256": "eded0cb443e48ce626b3afe527dd25839d4bd602fab534716c747a627815450a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 184319,
+   "sha256": "abae7f8dadf7ba9e4df1645f2c5cbddd663466052e956cdc9ce7f29f1417e802"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 156758,
+   "sha256": "c636ee396c05b5f1193fbd2fb28bb5fec2ef92306b8856986baea1b7c432f5e1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 182175,
+   "sha256": "4393728a42b3b9f02de7d3e0f2bce504a44f4e548f7f10ff1d1588be309697f0"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 110849,
+   "sha256": "c70e805640a84a834f1fe8407d61931c1e407dc706b3bf3d565b811a0d002cbc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 102013,
+   "sha256": "9c0abd16744fb644927c0f086fc1a7f492e4ef6eba6f6391041fea4bf20040ab"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 115472,
+   "sha256": "6e6819ebb0743d7c182f01c7da29ea9cfb5a1fcc3bc0d787e48bef7d84e6f585"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 114820,
+   "sha256": "289ed565cf0ea30a9dbdea0b7a8a6974afe6b2e8514d9547e33b01a8e429ea7f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 85981,
+   "sha256": "0de6d89a6c98a4bd849aa0e6cc2f624bef52a837cdb098f2a5c950f16e763cd1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 79970,
+   "sha256": "db9a4f4d91a03a120329576d77f086d0cc9470f5fffc96ca13f0bcf63e7edb00"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 76242,
+   "sha256": "9c61dd98197a1e4759e461ec0b913bbe1e402896d836a0077a93c065d6b48c3f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 75516,
+   "sha256": "7634f5e8804acf25a0c563bd168b4ea041bfa2579998fafce91187ec81d41417"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 80401,
+   "sha256": "4fc0f1503532c5a86b8d566efc7f4ce3c0b79aa74c358bbc3a743817bd89f809"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 73822,
+   "sha256": "9ec6bb10738622ed6fb5ebc64d8c85764407b8b74fffe02d16c4ffc8bba4efaa"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 125374,
+   "sha256": "a7b20cd20067d3ce87da2549387d04328f7ae4372465ac509c2cd010fab497d7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 119603,
+   "sha256": "3d5e161fab6d03137ac6b93860cfc27a5cd3287c5c370c84318c68193c49c985"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 130354,
+   "sha256": "f9816b1a9405d27e444d54971336ef1d762c802abe681fb03fdcf9c7f78da1ac"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 130480,
+   "sha256": "7fb6d0535f35b6c5aa3fce06b9ae568d9b89729ce6e8b90d7f8fb4a499a2d1db"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 92636,
+   "sha256": "e746e3ed0c60d64da29643af87ae14c5152d903cf4ac7dfbe981b7f84c771a75"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 93655,
+   "sha256": "df087809b67e56c7bd2db7e034926860a51952b274ca17e84a400ac0e7861931"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 86707,
+   "sha256": "ab337c87bab2bc3b251e28295a8b2bfa1c41c464773a0bac25ab947bfa2c7ae6"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 85558,
+   "sha256": "c0073c8ea24bfca1635ec94c84d89fcf64ea519dd0a3ba078143daebd4a77c34"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 89957,
+   "sha256": "547c7b1133396789caa1bd96c5ea94530045c8c50a946862b489d950871d4530"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 84095,
+   "sha256": "259c56bf6df7d98f5972605f85f23137fb3320abb3b01db7da86f5e0561b4a76"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 135123,
+   "sha256": "936a7016d9aac7ff6eba775d47db9c6e8ccafd48aad6158b2830965f67929405"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 124272,
+   "sha256": "abe49b7e785d27ca44a1b70f40358851190beb4c27613156a784c546d1f243b7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 138063,
+   "sha256": "67ae102d4f0acacf9a03c0179204e514f3ec3b0052ca4fa4e94d5cec1708aa92"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 138510,
+   "sha256": "379b2d2f68c7fede62df035587d254e52fda89a77e79b83a25fc9ec1f42f7108"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 101696,
+   "sha256": "22bfe3c038e193f8030e4513095e2942d46beaf738d74ac16a3d5b75f40eee57"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 101410,
+   "sha256": "07c1de8e5e164eb08bb2fb3dec4cc67c926470c47e49c5fc8317c28f26698a59"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 93800,
+   "sha256": "7873f7cb4cd820b1505db260861163352ce6507e1269ec534816928b90e0350d"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 88851,
+   "sha256": "faf600ff40c17c461a6eaf354da6f5059f9aaa757aa610fd0aa31e9a5d2e3f4a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 93562,
+   "sha256": "c178b24a33d54bceba42eb182c77e6c985365ecae57554594cfec74eea68e68e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/depois/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 88834,
+   "sha256": "b115ab8ccb76418b5f39edb796cd97d907f04d19a06cc87672751ad21b8fe7f1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-claro-1-oliva.png",
+   "bytes": 145452,
+   "sha256": "5bde995cea703ca7ad0dd0054bd39d818d5d22449c18ff4125ee284b9bb00782"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-claro-2-verde.png",
+   "bytes": 137995,
+   "sha256": "cc8eef8fd05a2246bf25e03c1cf2ca303d0ae5d189a4120901fb9043a08b8d5a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-claro-3-lima.png",
+   "bytes": 155510,
+   "sha256": "e1df7a9cebac32e5f69ba6686457db44b6e817f977b8216707cdb847ecf443ed"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-claro-4-terracota.png",
+   "bytes": 151911,
+   "sha256": "7fc28bb17ccf693219e1fbff3980f5877a117f73344f0580744a1b3e838abb36"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-claro-5-laranja.png",
+   "bytes": 138393,
+   "sha256": "68d61c26c1de12e64a8acd816de3a77e4b9560d85c1ec750996459aa436c9261"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 125500,
+   "sha256": "8b1a9b55e7f27b586a60b18baba01e10c017327c12716762b6e0203c284a404c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-escuro-2-verde.png",
+   "bytes": 117583,
+   "sha256": "21f3a3fe2dfc223c733f7c96d3ac0c6b372f57ce0f696f04b9e486af3f043dd1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-escuro-3-bege.png",
+   "bytes": 121380,
+   "sha256": "a5d577ef3a0ebdb0f50c6cf9dabd3db97f257c5fa8b9619fc71c555fb8e18d6f"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 125699,
+   "sha256": "7da50fb0b726cd0d74a9472326b629b8f5690baab74bf007c774c2f487f1da63"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/fullpage/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 115642,
+   "sha256": "60ad0869b2cc4b4d8b0260a4ff9e3999ae139100f5c69b3e64e9352a6b47cd6e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-claro-1-oliva.png",
+   "bytes": 174623,
+   "sha256": "32731b466139736b20c9c0b8f49c97ba239e5022264cee1add9ebcb5a8a8eacb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-claro-2-verde.png",
+   "bytes": 131084,
+   "sha256": "9667bb80fa836d5825df0fab7ff603976a02413e8f8787fc503c52b5ffeea6e7"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-claro-3-lima.png",
+   "bytes": 190407,
+   "sha256": "813b63d37e19dbb510223c8770b76490918f10d51d4d094ff37fb459edb3da2b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-claro-4-terracota.png",
+   "bytes": 181165,
+   "sha256": "ada833257d294af212cbcaa0cd968cf3a5fc12b8962f88ed31b4a3df566fcc59"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-claro-5-laranja.png",
+   "bytes": 155514,
+   "sha256": "2208f2b77ffd3dff5c4a3df286e5e6b010c0624350aa2990657cda1a45f01c50"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-escuro-1-oliva.png",
+   "bytes": 206329,
+   "sha256": "3647d28237ba5728c9124256d5d7182fc3ae5f3c639eb965442a7cd6404105e5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-escuro-2-verde.png",
+   "bytes": 183979,
+   "sha256": "963636f2dff124a77eba0e11f16581472d3e6a44eb201cc623df198266c014fc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-escuro-3-bege.png",
+   "bytes": 181545,
+   "sha256": "960ac0a016b496087d225133395e1b876939408e378ab65275c9dd5c74d4af07"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-escuro-4-terracota.png",
+   "bytes": 192059,
+   "sha256": "19f513b2bcd3856f54e0ff7d54c4d4550abd870fa6256ac5fc3c8d9db4314b2c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 189077,
+   "sha256": "5bc8e712e2fa5695069222a39c52659ab5f83832b56d24fa69409af48fc8997b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-claro-1-oliva.png",
+   "bytes": 101155,
+   "sha256": "283ad330ef66222a0c03f154871e0dc698606ac64261f9409fc04277c65e62b5"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-claro-2-verde.png",
+   "bytes": 92179,
+   "sha256": "01b291fb6092e470d3327ac3c239f52dbda55010635664217d6601e53c62fbe9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-claro-3-lima.png",
+   "bytes": 104368,
+   "sha256": "15dc01d6998170e0f7c4a07fd18f780fed003acd4604202d5c4a9d675c6d3cb1"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-claro-4-terracota.png",
+   "bytes": 101335,
+   "sha256": "adff104a742cb598d644fe74797510848710613b47e56be48cb249637e86bff2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-claro-5-laranja.png",
+   "bytes": 97640,
+   "sha256": "450b1207c72be6cd556b22327bd05992779124adac87c3c63ccc20b3fd095fd9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-escuro-1-oliva.png",
+   "bytes": 82028,
+   "sha256": "27f00b55d75816145584ca531e5be0948b505a066538056ca8efa24386b64b27"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-escuro-2-verde.png",
+   "bytes": 77955,
+   "sha256": "1b66745669c19b74481ab6ab5087962f97647407943df38def91ecc9a837206e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-escuro-3-bege.png",
+   "bytes": 77844,
+   "sha256": "ef6143acbfcd73acd214a8d779a7d9cd58e27e9a82b0992487fd7dab95825f4b"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-escuro-4-terracota.png",
+   "bytes": 82534,
+   "sha256": "6f28d65c708b71948c6e00c26aa6d98c937bc46c417c13e1ee5efbe04a6b8e7e"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-320x720-escuro-5-laranja.png",
+   "bytes": 75824,
+   "sha256": "7b3f0bd06cbe4aa100e1adbed47a1f540efac646cb44cef1f226d7137f7f6973"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-claro-1-oliva.png",
+   "bytes": 113404,
+   "sha256": "0605addff5fefcbec44a14b974fb5fc5af8b25360cab9af6d3eeb543b9d1b158"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-claro-2-verde.png",
+   "bytes": 103152,
+   "sha256": "eae526e2b092117bbb7757323bb3f109aea3697ee561ebe835ed9a2bf7e8baa3"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-claro-3-lima.png",
+   "bytes": 117266,
+   "sha256": "b6dfa1b6975f563600c3e65a0bdea9b24e29109445131341d8da76d91b922e19"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-claro-4-terracota.png",
+   "bytes": 114136,
+   "sha256": "9bf53d800cb896afd99b090a715c3c2795cd8fbf8b06b90f99c173af0a1b2e60"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-claro-5-laranja.png",
+   "bytes": 105547,
+   "sha256": "9f6e213b6e4a98e3d7673d377c4cfed8b9f63be3f4d2249a713efbb5f3de8f8c"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-escuro-1-oliva.png",
+   "bytes": 94486,
+   "sha256": "355c1cb75e9cfcb08b284b85b507b9b26d2aa4becfe96df8d29bb94189aa8cea"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-escuro-2-verde.png",
+   "bytes": 87892,
+   "sha256": "c976a3cee904351d1dfd16b3540811d06d1cd667209ec0952c6a9cbf0ecf1416"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-escuro-3-bege.png",
+   "bytes": 86899,
+   "sha256": "c41871e8ea628565aedcfa1fcd1431714feee93c6696cb86b9090eb7a178c5de"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-escuro-4-terracota.png",
+   "bytes": 91087,
+   "sha256": "79a67b13b23b8deefd077e6ae35bb6a194d635334cf7ddd9b7f7e40b20fd6029"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-360x800-escuro-5-laranja.png",
+   "bytes": 85373,
+   "sha256": "2f596f04663cb7d0f893c98a4b5b0db034ef3bb67a235a35e46e2e9ebe508063"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-claro-1-oliva.png",
+   "bytes": 121600,
+   "sha256": "7cdf19099e54e207375945608e26bc5fccc8013205a00861eaf61600814c26ad"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-claro-2-verde.png",
+   "bytes": 107565,
+   "sha256": "72900f000424eaf3bdeb224f98b471979bddde723dc950fd0134c763955c94cb"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-claro-3-lima.png",
+   "bytes": 124575,
+   "sha256": "425dbf8e669cf2fac761d6d0b88836032453330cc44cbb89785b6e8256cfe1a2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-claro-4-terracota.png",
+   "bytes": 120587,
+   "sha256": "2c128c396062e84b35e3e0912ebda165d8db7ddf25bfeaa462d813ff2ac26ef2"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-claro-5-laranja.png",
+   "bytes": 114395,
+   "sha256": "8fee91ec68ec399e7a439b30d16a4f96f7a79725084c4b99d71cf862db20cf6a"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 101327,
+   "sha256": "fa4e23e22b0ffafae80c38b5df5769a43e8b5821d98663b6d38c9a206a0df247"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-escuro-2-verde.png",
+   "bytes": 93117,
+   "sha256": "ee4b4156cdcca4b29593dc985bbca5f65522c96c6852c6a42f42c8b3c5c4d2fc"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-escuro-3-bege.png",
+   "bytes": 91530,
+   "sha256": "ac5005447a97266e346454bdc49bb79335487d8711866b976078a6b79f1faa31"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-escuro-4-terracota.png",
+   "bytes": 96029,
+   "sha256": "4befbdd3926ca4a4fca3646c17008c5d6b150d85c93284cbb315a5ba67f98b16"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/prints/viewport/inicio-390x844-escuro-5-laranja.png",
+   "bytes": 89021,
+   "sha256": "f259c6dc894bc23f0dda6731a957ddfb8f33047ca621b72d0c374d3926216cc9"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/silhuetas/inicio-1280x800-escuro-5-laranja.png",
+   "bytes": 2161,
+   "sha256": "e8758011290812fff8c071488928d0b003dfcc49c49e6f00afcdfd34b6ae35ca"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/silhuetas/inicio-390x844-claro-1-oliva.png",
+   "bytes": 2876,
+   "sha256": "4260349a391057dcaefdfad6f5dc50ff2c7afac2054c79adf27a38faaa855588"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/profundo/silhuetas/inicio-390x844-escuro-1-oliva.png",
+   "bytes": 2190,
+   "sha256": "c238c4239e14887f48e15193863782cbf2afcb4385fc7db2df6f81e1b97f6dfe"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/skills/silhueta-inicio-390x844-claro-1-oliva.png",
+   "bytes": 2854,
+   "sha256": "3a0f98bf7886eea2bf38241b489fb9ea5466c54ebdef5b2be1555f1979eb3618"
+  },
+  {
+   "path": "tmp-c13/c6-3/refinamento-visual/skills/silhueta-inicio-390x844-escuro-1-oliva.png",
+   "bytes": 2228,
+   "sha256": "a0380ad3aaad62eef70aeca674175ff35c662961d2ce09743b297eaedd612fa5"
+  },
+  {
+   "path": "tmp-c13/c6-4/auditoria/fullpage-390.png",
+   "bytes": 119563,
+   "sha256": "c915c4b79ba823c5e856a15dbe91ca0e41f605b92048c724aec3d900b62940b9"
+  },
+  {
+   "path": "tmp-c13/c6-4/auditoria/viewport-1280.png",
+   "bytes": 149225,
+   "sha256": "be79beea0a2563e5180755ef57cc32068fa13a37f888c4950e07bbee273405cf"
+  },
+  {
+   "path": "tmp-c13/c6-4/auditoria/viewport-320.png",
+   "bytes": 89155,
+   "sha256": "2eaf0df41e9ac92e853d32596abea6e3e5987ef89df1eb99817262ef2c73a713"
+  },
+  {
+   "path": "tmp-c13/c6-4/auditoria/viewport-360.png",
+   "bytes": 100339,
+   "sha256": "0d1d8cdd5ac3ba4febbb74df812d32eea44d96a75ccd5e2535edf7fc481552da"
+  },
+  {
+   "path": "tmp-c13/c6-4/auditoria/viewport-390.png",
+   "bytes": 103707,
+   "sha256": "d741daeee710e0609cba2527552f52fd206c1e2789363e49b7af15a2e190ee54"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/fullpage-390.png",
+   "bytes": 119622,
+   "sha256": "5d93a8834232606ab562178fcb89798c1ca4f6b4a3d10d7a9e0a60583911c365"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/claro-01-oliva.png",
+   "bytes": 272773,
+   "sha256": "f7c243a922e58b90f7d96f5a73003dacbd85a7453f5c62ab2c3c694709982fc2"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/claro-02-verde.png",
+   "bytes": 244204,
+   "sha256": "9434e149c4f4bdc5305dcf0969e4b1d784530f3ffebb825e189c25d0206564ab"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/claro-03-lima.png",
+   "bytes": 297989,
+   "sha256": "21a94e2bd590645bfffd2f0a0b4e3e0b269d97b399cce9be64542316af9edf86"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/claro-04-terracota.png",
+   "bytes": 297798,
+   "sha256": "98c3f7cb8bfe0c2867fdc69fb1500cc24e7fe8b72f490aa131e0a0c3fd601ff3"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/claro-05-laranja.png",
+   "bytes": 285862,
+   "sha256": "e8fb9a89e4fdccad8d2f4bf3325e34d8f0ac449378bad67b86613b980f1e24a5"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/escuro-01-oliva.png",
+   "bytes": 278631,
+   "sha256": "590e1328eea23b2abc469b484dc60e414e5759858460d268455a4b9ada333c8a"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/escuro-02-verde.png",
+   "bytes": 246956,
+   "sha256": "9841f586e994764b2549ad4a6f3bc50385933f4db9805c621f6a35947c78b5ca"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/escuro-03-bege.png",
+   "bytes": 241913,
+   "sha256": "ddb52165bf7ddae207f6b6b0c61956c299ceffad5d86f026a51a282cbddd2db3"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/escuro-04-terracota.png",
+   "bytes": 258929,
+   "sha256": "3f45151ff2cd2e1a651242d6ae8ae5b894cd98bedefafe4ffd5461b82d6d5777"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/prints/escuro-05-laranja.png",
+   "bytes": 255331,
+   "sha256": "b2e67cb2a997aa18129b90c2b5a4f82da9af806b045c81298f34af82590198bf"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/viewport-1280.png",
+   "bytes": 149875,
+   "sha256": "2aad4c1b2d29b270cda2c3f1cda48463a37fdaac837a61d82ad28618486680a7"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/viewport-320.png",
+   "bytes": 89170,
+   "sha256": "738abb7924169e02169105ae49929a4b880a2b03724fe828645430ece7bc9c51"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/viewport-360.png",
+   "bytes": 100348,
+   "sha256": "b4805c7fbeea033cad981127c01a0100cf8a74d75740645b878f12b651d18ca8"
+  },
+  {
+   "path": "tmp-c13/c6-4/finalizacao/viewport-390.png",
+   "bytes": 103773,
+   "sha256": "3840fd5c2053aa81321ec5e1e45288543b35deb34f9dbc06316a6ea937e6085d"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/claro-01-oliva.png",
+   "bytes": 272546,
+   "sha256": "f0bff1df2276b1fa4119300efb38a90afebb38d928ba7a0f3b223093b6316737"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/claro-02-verde.png",
+   "bytes": 243993,
+   "sha256": "25bd32034b56607d954e354fdd5155a6b2d83969859cace25a9328da98b95eae"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/claro-03-lima.png",
+   "bytes": 297749,
+   "sha256": "06f5eeeeb3ea156c04bffb58d7a37a03fea561bbcc8c53b9a6c65f8a6cd7a087"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/claro-04-terracota.png",
+   "bytes": 297508,
+   "sha256": "9e9110102bdd3e1ad73edbc56296b3c0b8ea1911e65f72cf76c3d398d7885e83"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/claro-05-laranja.png",
+   "bytes": 285540,
+   "sha256": "b49a48fe4e2d7a3ea38b85fdd91062d03add9c8d9b18dae19b2864b9092c9b38"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/escuro-01-oliva.png",
+   "bytes": 278405,
+   "sha256": "367212fb62fab4b52a25872babe193290c211bff5ae4c3d700688ac0a2a97b0f"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/escuro-02-verde.png",
+   "bytes": 246780,
+   "sha256": "a0fb01b8385854f2c95ee55a64252612cfc4b8d5fbe55e6f5ecc0ee100812635"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/escuro-03-bege.png",
+   "bytes": 241694,
+   "sha256": "c72153b0b20ce44a965f04ef34c1d00dc126d322dcc75e13440230606b7528ed"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/escuro-04-terracota.png",
+   "bytes": 258682,
+   "sha256": "9df31576ce082be8abfb93cc2f2183fc8cd7703e8a2b05410f7420c73f6cff51"
+  },
+  {
+   "path": "tmp-c13/c6-4/prints/escuro-05-laranja.png",
+   "bytes": 255140,
+   "sha256": "b77e72ecaf05da9a873eb77bc878e6b8b3cbf2d3799fcdbd09284f1ca52c6a23"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-dark-390.png",
+   "bytes": 87954,
+   "sha256": "cdc4cedfbab1314e52a906a3c8e51b8a5c36e23355b22149594d5c8564a34a5c"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-dark-600.png",
+   "bytes": 96005,
+   "sha256": "8bc7715fdf5510179e5e8bf2e5f323a62c292eca65f537fbcdc86c4a50bd1d9a"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-1024.png",
+   "bytes": 134526,
+   "sha256": "f8377def69bb0301bf51221226c1b8d745a860dc614fae84d732e66c61686a71"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-359.png",
+   "bytes": 93322,
+   "sha256": "d7e793d6a8f7df5f19fd24e68f3116932477bf8401fc3d228c8545b11dd911ed"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-360.png",
+   "bytes": 96383,
+   "sha256": "3a0bae60c1ba2800ee4deb7a13828c6eb5ab7203d473fc563b359e2cb80e8598"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-600.png",
+   "bytes": 122297,
+   "sha256": "fbad41f3837a86c6c42e47e779fa1b3ba8cc321a49c027a3d49e120953596f4f"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-601.png",
+   "bytes": 123346,
+   "sha256": "ab7b7d4321093fa05784f991419a469cc56d2960bfaf9eff28ea40f9e6c5ee77"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-680.png",
+   "bytes": 131450,
+   "sha256": "b973bf484c1d6013d55a6d13aac6f0f1506a8e648eb05d17cef986d2796ed936"
+  },
+  {
+   "path": "tmp-c13/c6-6/prints/inicio-light-681.png",
+   "bytes": 121292,
+   "sha256": "9f32ee8c033233d796364f4104f58a724028a116dc47be197c086e06e55bd536"
+  },
+  {
+   "path": "tmp-c13/c6-9/prints/c9-recuperado.png",
+   "bytes": 38860,
+   "sha256": "a0eef9f6b76df0a79bb2269818c3988f65b67f7813dabf40d451c9e320c955a4"
+  },
+  {
+   "path": "tmp-c13/c6-9/prints/c9-sem-historico.png",
+   "bytes": 52535,
+   "sha256": "ca057cca5d5558554874f2f234e7aef4dcbf84fa054a3dd543a3a250d48486af"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/01-mobile-oliva-claro-visao-geral-topo.png",
+   "bytes": 288324,
+   "sha256": "4dbf2b3fc8882f3842b1fc66d2d47c275196abdf87e96099f809fa7dda35c62d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/02-mobile-oliva-claro-visao-geral-meio.png",
+   "bytes": 186681,
+   "sha256": "b2e2709a0d9de8741bc7fb67427543a089eb9c78f47d0b2c898258548af2f8a5"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/03-mobile-oliva-claro-visao-geral-fundo.png",
+   "bytes": 134526,
+   "sha256": "db6d2dd49e9f43f86825bef2415da038d70001f000b1f46c112dd30196498fde"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/04-mobile-oliva-claro-dashboard-topo.png",
+   "bytes": 392909,
+   "sha256": "02e88da8d3de86298ff0df17c4937cad5fa9655e2795825d68069d7f061e93f7"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/05-mobile-oliva-claro-dashboard-meio.png",
+   "bytes": 136015,
+   "sha256": "6a5bd0c715ab5ef71a9d47071149f08e8f1e23ebce874cc2756b976aa04c9e8a"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/06-mobile-oliva-claro-dashboard-fundo.png",
+   "bytes": 151407,
+   "sha256": "9373efdb778ea768bc1fa7148660e0964966e148b2c937ee65b970a2156a2f1d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/07-mobile-oliva-escuro-visao-geral-topo.png",
+   "bytes": 288181,
+   "sha256": "214b1769484ae2d9aafcf359e3d3fe6344a52a4e905a5e6287e87df141042336"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/08-mobile-oliva-escuro-visao-geral-meio.png",
+   "bytes": 178001,
+   "sha256": "2e05993285ea2da3dcd79ca7dd2187b74598538f1818d8d70ff2852b4272c095"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/09-mobile-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 126422,
+   "sha256": "2596bb907ff6e5e3d5cf1ee188c6a4aa2cd195ea312b60193037e7833bb9727c"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/10-mobile-oliva-escuro-dashboard-topo.png",
+   "bytes": 386498,
+   "sha256": "e329e05423d2f5558a51029e4ac2a095537a970cd52840fbdd13ec55023c05e6"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/11-mobile-oliva-escuro-dashboard-meio.png",
+   "bytes": 132805,
+   "sha256": "b6cfb49f65c5b275be12ae0c8bd374fc15f8b6e22160fe701b87fa9f0b252e9d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/12-mobile-oliva-escuro-dashboard-fundo.png",
+   "bytes": 145022,
+   "sha256": "5684f85810a28b7e377722ef7590c53541c07cf348c1253a8ee44de9bbe0bfec"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/13-desktop-oliva-claro-visao-geral-topo.png",
+   "bytes": 178499,
+   "sha256": "82217425de5618ae15684040b402608b1cfea0be33b79215a5461f84027b0ad7"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/14-desktop-oliva-claro-visao-geral-meio.png",
+   "bytes": 96263,
+   "sha256": "65dd0d8a014156be4019cabd06690742cda82e9cf4e37e7af3a80d8eb8293d0c"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/15-desktop-oliva-claro-visao-geral-fundo.png",
+   "bytes": 71909,
+   "sha256": "8f6a80c0fceec4923d8beaaed6688fc87da85e9bdb27d332cb2fa62f270f4eea"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/16-desktop-oliva-claro-dashboard-topo.png",
+   "bytes": 299968,
+   "sha256": "d43a73da5ef2db9d2813ec76c389f13966c4670769b578b864078b4476a01445"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/17-desktop-oliva-claro-dashboard-meio.png",
+   "bytes": 91890,
+   "sha256": "524feb153e400fc079d74c3fbd84d31aa35154de608d367fba367d8a097cdaff"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/18-desktop-oliva-claro-dashboard-fundo.png",
+   "bytes": 146607,
+   "sha256": "f8f9fd8e4a40ae0c3adbcb605c70d037b44901c9bc7a88cffc96cbe90a95054e"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/19-desktop-oliva-escuro-visao-geral-topo.png",
+   "bytes": 184595,
+   "sha256": "d4f961174f9365171941e9709d0b71950c99af820fa3c7d2a60c421712e69a01"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/20-desktop-oliva-escuro-visao-geral-meio.png",
+   "bytes": 93375,
+   "sha256": "6d1e3d9cbfb29b1b441d6167b66cf74f2a15556e8785703ef1d911973fb499ed"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/21-desktop-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 68722,
+   "sha256": "aa95f6f86a67fa8871d28540e17749c845810fe9c3c95e88ca439268d5e6606b"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/22-desktop-oliva-escuro-dashboard-topo.png",
+   "bytes": 310549,
+   "sha256": "6fe5461de2a47bf2669f600464b32ae5b4742949d35ce726b9ff8e81defbc1c9"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/23-desktop-oliva-escuro-dashboard-meio.png",
+   "bytes": 89964,
+   "sha256": "ad545876514ad668485ba1036c6ffc096343db3a357e271f1cbe0df4fb464829"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-rolagem/24-desktop-oliva-escuro-dashboard-fundo.png",
+   "bytes": 139448,
+   "sha256": "973c88d0e6c8faf0e2e137403b943dc5cc461879426e6c7de65451cc915ee968"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-claro-visao-geral-fundo.png",
+   "bytes": 72664,
+   "sha256": "876129804b5f4e029f17aaeea699fbd522472d2963555c53d0c79f6b84ee8a8f"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-claro-visao-geral-meio.png",
+   "bytes": 93249,
+   "sha256": "93a224a67ab78a1283a97bbe4b339ddd1ee326270310ce00dbf24d87fe2ecec1"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-claro-visao-geral-topo.png",
+   "bytes": 178697,
+   "sha256": "569ee67a133b4b5c031747a20a96601a3318ef3498df2412ab57972c6f0feb44"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 70487,
+   "sha256": "624910f613a298cbfb0c922ab23702642b999feaa0a7d809d62c34beee45a978"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-escuro-visao-geral-meio.png",
+   "bytes": 90832,
+   "sha256": "fe0b1c3d84572aa9931c561991cac88e762a866dc95908da9cf879e3cce3d7fd"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-desktop-oliva-escuro-visao-geral-topo.png",
+   "bytes": 184957,
+   "sha256": "2e848f371a9de98dc6c56ca1aa6070a82141e94401817ec13b452f89ac986a5f"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-claro-visao-geral-fundo.png",
+   "bytes": 138414,
+   "sha256": "344c1b3891b0888bfeed2d8b3fb0dcf68dc28d76fa68a1ef190235449432b6dd"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-claro-visao-geral-meio.png",
+   "bytes": 189556,
+   "sha256": "db76c6cdd0f39b1c6631474537733bb156918143d75cda0e4f68cdbc125af890"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-claro-visao-geral-topo.png",
+   "bytes": 292741,
+   "sha256": "fbf1dc8b889c431dbefeeababd3efd47bb8aecbef929aeaf3eb20ae2b63de281"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 131132,
+   "sha256": "e3afe631df13366fa6873f9e024e69c0afdaed58a83c134f2da69a41cb8912d0"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-escuro-visao-geral-meio.png",
+   "bytes": 181311,
+   "sha256": "225d908b702d5c1a0d71afd32f31bc8f63f26a92e82b73e295d81551d8ce9b21"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-mobile-oliva-escuro-visao-geral-topo.png",
+   "bytes": 292170,
+   "sha256": "25227038e2c1df8f9baf048c6e123bef7a120c9c69058b785906e1932ab2c49c"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-desktop-oliva-claro-acompanhamento.png",
+   "bytes": 22835,
+   "sha256": "29fd0b8858e28d2ac1d74e31441a786951f4559db594b88d54067dd4e0438d7a"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-desktop-oliva-claro-filtros.png",
+   "bytes": 16997,
+   "sha256": "9d71347fdab7102b5d2fa222b8869257397cc9fbcd06a077502c464c1406a7f6"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-desktop-oliva-escuro-acompanhamento.png",
+   "bytes": 22722,
+   "sha256": "2f9440105c08948789888a97e49895b1f19a5878c433c0f1e42b1897d95f8ec6"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-desktop-oliva-escuro-filtros.png",
+   "bytes": 16907,
+   "sha256": "9493fb622027983676e9e9047455d26dd0e11d5203d606e4f3b7661983321442"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-mobile-oliva-claro-acompanhamento.png",
+   "bytes": 119381,
+   "sha256": "3478301c78f0bc5b6f621a6fbf64fa8fb91a08d3d55dca9c424a6659da0cd90d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-mobile-oliva-claro-filtros.png",
+   "bytes": 86385,
+   "sha256": "01cc123f9e7d29823e1d2ad0755ee4c266d939834de9974300570ef7705e2330"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-mobile-oliva-escuro-acompanhamento.png",
+   "bytes": 118049,
+   "sha256": "f719d7f3edbff314f7fbd04d30d9040a3533047444441c89b40b61684e75991d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/antes-recorte-mobile-oliva-escuro-filtros.png",
+   "bytes": 84356,
+   "sha256": "f5b41b4abf9732b11b50850290f131ea244b39117aa3f8b221132df7aeffc8d5"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-claro-visao-geral-fundo.png",
+   "bytes": 74874,
+   "sha256": "f413b8a9f9abbe3dc41a61250eddd7cdf8e7ae3b84a6055287f16bd5eaa985f3"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-claro-visao-geral-meio.png",
+   "bytes": 93217,
+   "sha256": "06b138dc989793bb4dbf62459b3da60d342a09cae90c65f47f0a226a2522f200"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-claro-visao-geral-topo.png",
+   "bytes": 179444,
+   "sha256": "1195d304433aad3a5e4edfbc2ec34dd40cbf236442a855f7a83c2b8aece65d63"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 72485,
+   "sha256": "14454a9dc548e41b441a20fd882d89131201b7b8fed9eb3e2f367a9684c01f41"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-escuro-visao-geral-meio.png",
+   "bytes": 90771,
+   "sha256": "07e67e05a7762629c239ddcbecdfdeb0d888c42821babe8788ef3dab51581fc2"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-desktop-oliva-escuro-visao-geral-topo.png",
+   "bytes": 185646,
+   "sha256": "a908536479449850a62a4e967debca98b0cb3b69753ed1d39163ceb9d6b3fe37"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-claro-visao-geral-fundo.png",
+   "bytes": 143454,
+   "sha256": "b22bf94d4c21f10a047315ee230902423efb74138c20674178fb2f0c096d6dbc"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-claro-visao-geral-meio.png",
+   "bytes": 191036,
+   "sha256": "abde3eaa37a09b77dc85ec929c8428bbd45e2a80cd01819a2e7ae71becfe3fdb"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-claro-visao-geral-topo.png",
+   "bytes": 292806,
+   "sha256": "7475fdf5de4f8563c5bbba441496e731cc0fff8900123b6ce31fdf4809811a48"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 135832,
+   "sha256": "a2c006a0e83bf4708e5ddce68d4cad26431161923e4ffab444bba138857b4bea"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-escuro-visao-geral-meio.png",
+   "bytes": 183216,
+   "sha256": "74877dfc15bcf8acfee173427c5f69f7e192c652076ef8f2e37f01a18cc9063d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-mobile-oliva-escuro-visao-geral-topo.png",
+   "bytes": 292277,
+   "sha256": "7494ab3b01571794b5ea2675de0129c3875a1796ff709b6866c686c05996d120"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-claro-acompanhamento-com-pagamento.png",
+   "bytes": 25945,
+   "sha256": "698a0a856a2206ed1ed53ca8989a58e7c449548804f6c37b443d04a9a5cf919d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-claro-acompanhamento.png",
+   "bytes": 22109,
+   "sha256": "fd2578c4c81b95454961f712a97116a5d97c735c5bf64c23784fc8e54b5947ff"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-claro-filtros.png",
+   "bytes": 17765,
+   "sha256": "2936e81954109360336fbee3d09b71af586d6d7d8e9e05534510d5eb250769d1"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-escuro-acompanhamento-com-pagamento.png",
+   "bytes": 26106,
+   "sha256": "716dfe5c124225712a4c7ec61ada7a3746d694e092b39022b71d0e53e5fee90c"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-escuro-acompanhamento.png",
+   "bytes": 21867,
+   "sha256": "3e3bb2965111e0c3c37fc4f305515ee300cac7973e647e6aa572270bd74dc45e"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-desktop-oliva-escuro-filtros.png",
+   "bytes": 17683,
+   "sha256": "7a74714a37c1cba0cccc65a3359b7661d5c891018d48e0733c9f1cb4b54ebf96"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-claro-acompanhamento-com-pagamento.png",
+   "bytes": 128314,
+   "sha256": "a45b7bfd57e3ae72568a00d983824aa5d7f8da621fc9eac0aa0fbb2fb52632f1"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-claro-acompanhamento.png",
+   "bytes": 114159,
+   "sha256": "ec90854c05f8487304f77ab844d13d0c5182870bec8b1018be21a5ffc9b6263a"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-claro-filtros.png",
+   "bytes": 86140,
+   "sha256": "b582c4b5917d1f26bf92fd5c0066b1464f26ea5bb32095e47852b54545a212a8"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-escuro-acompanhamento-com-pagamento.png",
+   "bytes": 127681,
+   "sha256": "6ee8bfc14c1e519bd781e95cb3c6d696ae25bfa2de2d85d6ba8a0bd3d2f0ebff"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-escuro-acompanhamento.png",
+   "bytes": 113037,
+   "sha256": "337c7ebc512e3e51beb2042fbc892f7782e4061ebfa28fcadc520e263f45cc18"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-correcao/depois-recorte-mobile-oliva-escuro-filtros.png",
+   "bytes": 84069,
+   "sha256": "a9f8d0ca51f391777fa8a3ba29bbdff5ae3516c1b97133d8c8413526a9002cb3"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/01-mobile-oliva-claro-visao-geral-topo.png",
+   "bytes": 292741,
+   "sha256": "fbf1dc8b889c431dbefeeababd3efd47bb8aecbef929aeaf3eb20ae2b63de281"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/02-mobile-oliva-claro-visao-geral-meio.png",
+   "bytes": 189556,
+   "sha256": "db76c6cdd0f39b1c6631474537733bb156918143d75cda0e4f68cdbc125af890"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/03-mobile-oliva-claro-visao-geral-fundo.png",
+   "bytes": 138414,
+   "sha256": "344c1b3891b0888bfeed2d8b3fb0dcf68dc28d76fa68a1ef190235449432b6dd"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/04-mobile-oliva-escuro-visao-geral-topo.png",
+   "bytes": 292170,
+   "sha256": "25227038e2c1df8f9baf048c6e123bef7a120c9c69058b785906e1932ab2c49c"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/05-mobile-oliva-escuro-visao-geral-meio.png",
+   "bytes": 181311,
+   "sha256": "225d908b702d5c1a0d71afd32f31bc8f63f26a92e82b73e295d81551d8ce9b21"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/06-mobile-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 131132,
+   "sha256": "e3afe631df13366fa6873f9e024e69c0afdaed58a83c134f2da69a41cb8912d0"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/07-desktop-oliva-claro-visao-geral-topo.png",
+   "bytes": 179418,
+   "sha256": "cf7513c2a875a37999382e9f68d5e5cae51346ba45282f911dd1a63e5248485f"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/08-desktop-oliva-claro-visao-geral-meio.png",
+   "bytes": 93249,
+   "sha256": "93a224a67ab78a1283a97bbe4b339ddd1ee326270310ce00dbf24d87fe2ecec1"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/09-desktop-oliva-claro-visao-geral-fundo.png",
+   "bytes": 72664,
+   "sha256": "876129804b5f4e029f17aaeea699fbd522472d2963555c53d0c79f6b84ee8a8f"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/10-desktop-oliva-escuro-visao-geral-topo.png",
+   "bytes": 185640,
+   "sha256": "341676ae0082db6697c5b79a64a865b36f7df861b9765c0cdabeb2416a1ca950"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/11-desktop-oliva-escuro-visao-geral-meio.png",
+   "bytes": 90832,
+   "sha256": "fe0b1c3d84572aa9931c561991cac88e762a866dc95908da9cf879e3cce3d7fd"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas-vg03-a-depois/12-desktop-oliva-escuro-visao-geral-fundo.png",
+   "bytes": 70487,
+   "sha256": "624910f613a298cbfb0c922ab23702642b999feaa0a7d809d62c34beee45a978"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/01-mobile-oliva-claro-visao-geral.png",
+   "bytes": 288324,
+   "sha256": "4dbf2b3fc8882f3842b1fc66d2d47c275196abdf87e96099f809fa7dda35c62d"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/02-mobile-oliva-claro-dashboard.png",
+   "bytes": 392909,
+   "sha256": "02e88da8d3de86298ff0df17c4937cad5fa9655e2795825d68069d7f061e93f7"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/03-mobile-oliva-escuro-visao-geral.png",
+   "bytes": 288181,
+   "sha256": "214b1769484ae2d9aafcf359e3d3fe6344a52a4e905a5e6287e87df141042336"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/04-mobile-oliva-escuro-dashboard.png",
+   "bytes": 386498,
+   "sha256": "e329e05423d2f5558a51029e4ac2a095537a970cd52840fbdd13ec55023c05e6"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/05-desktop-oliva-claro-visao-geral.png",
+   "bytes": 178499,
+   "sha256": "82217425de5618ae15684040b402608b1cfea0be33b79215a5461f84027b0ad7"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/06-desktop-oliva-claro-dashboard.png",
+   "bytes": 299968,
+   "sha256": "d43a73da5ef2db9d2813ec76c389f13966c4670769b578b864078b4476a01445"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/07-desktop-oliva-escuro-visao-geral.png",
+   "bytes": 184601,
+   "sha256": "baf65bc4721ec01ed2d4a7d91f693dad38fa9ae97a20b1d448b6a2d79c033d2b"
+  },
+  {
+   "path": "tmp-c13/c6-vg03/capturas/08-desktop-oliva-escuro-dashboard.png",
+   "bytes": 310549,
+   "sha256": "6fe5461de2a47bf2669f600464b32ae5b4742949d35ce726b9ff8e81defbc1c9"
+  },
+  {
+   "path": "tmp-c13/d05-antes-desktop-claro.png",
+   "bytes": 116673,
+   "sha256": "2428fa5ce48097c653242679b7e4f30997fb86a65bf5b72e603b477a254e3434"
+  },
+  {
+   "path": "tmp-c13/d05-antes-desktop-escuro.png",
+   "bytes": 89607,
+   "sha256": "3f73a194f88b8d3234759679568799b0fd26b213953b2ae66610f371b65ce464"
+  },
+  {
+   "path": "tmp-c13/d05-antes-mobile-claro.png",
+   "bytes": 85985,
+   "sha256": "e60208c1d00fd9ed6df4ef2a09924df4b4dc071fda729cb03d582856a9c749fa"
+  },
+  {
+   "path": "tmp-c13/d05-antes-mobile-escuro.png",
+   "bytes": 74876,
+   "sha256": "5dda22a11e5009b03c5f0f5bcf5aa200c09e77b6ae2f00fb527b2e216b77fbb5"
+  },
+  {
+   "path": "tmp-c13/d05-depois-desktop-claro.png",
+   "bytes": 126801,
+   "sha256": "496253481cb1398ca8ef317a425a32e087af6bf9640db093b8bd25e6ed139660"
+  },
+  {
+   "path": "tmp-c13/d05-depois-desktop-escuro.png",
+   "bytes": 99236,
+   "sha256": "b60fe1b0c71a5dee3f78ba0dae85ac38aadf224959fc0cca937d7babe1d0d07d"
+  },
+  {
+   "path": "tmp-c13/d05-depois-mobile-claro.png",
+   "bytes": 84456,
+   "sha256": "54c99194f4b8073b36efb49783d36ca5741a29aa280e1d271f3aad11c7c0e154"
+  },
+  {
+   "path": "tmp-c13/d05-depois-mobile-escuro.png",
+   "bytes": 73370,
+   "sha256": "b31d40a275ea5381abc5e80860400b94c9d593914b9b3e51c4452241a5a03c0a"
+  }
+ ]
+}
