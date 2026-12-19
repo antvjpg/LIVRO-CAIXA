@@ -35,5 +35,8 @@
     "chrome-remote-interface": "^0.34.0",
     "firebase-tools": "^15.34.1",
     "turbo": "^2.11.17"
+  },
+  "dependencies": {
+    "workflow": "^5.13.1"
   }
 }
