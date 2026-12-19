@@ -34,15 +34,15 @@ const MOBILE_SCREENS = [
   { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
   { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil', desc: 'Perfil', tab: 'profile' },
-  { key: 'perfil-rolagem', desc: 'Perfil — conteúdo abaixo da dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'perfil-rolagem-nav-visivel', desc: 'Perfil — conteúdo inferior com nav reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
+  { key: 'perfil', desc: 'Conta e configurações', tab: 'profile' },
+  { key: 'perfil-rolagem', desc: 'Segurança — conteúdo abaixo da dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
+  { key: 'perfil-rolagem-nav-visivel', desc: 'Assistência e integrações — conteúdo inferior com nav reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
 ];
 const DESKTOP_SCREENS = [
   { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
   { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil', desc: 'Perfil', tab: 'profile' },
+  { key: 'perfil', desc: 'Conta e configurações', tab: 'profile' },
 ];
 const VIEW_ID_MAP = {
   caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
@@ -123,6 +123,8 @@ async function capture(client, viewport, theme, screenKey, manifest) {
   const themeRes = await applyThemeDirect(Runtime, theme);
   if (screenKey === 'menu-aberto') await openDrawerDirect(Runtime);
   else { await navigateDirect(Runtime, desc.tab); await sleep(250); }
+  if (screenKey === 'perfil-rolagem') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=security]")?.click()');
+  if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=intelligence]")?.click()');
   /* Sem drawer: a navegação já posiciona a view desejada. */
   if (desc?.scroll === 'fundo') {
     await evalJS(Runtime, '(() => { var se = document.scrollingElement || document.documentElement; window.scrollTo(0, se.scrollHeight); return 1; })()');
