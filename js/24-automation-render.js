@@ -214,9 +214,6 @@
     const kind = pocketMovementTarget.kind;
     const item = pockets.find(x => x.id === pocketMovementTarget.id);
     const isYield = kind === 'rendimento';
-    document.getElementById('pmAporte').classList.toggle('active-in', kind === 'aporte');
-    document.getElementById('pmResgate').classList.toggle('active-out', kind === 'resgate');
-    document.getElementById('pmRendimento').classList.toggle('active-yield', isYield);
     document.getElementById('pmDataLabel').textContent = 'Data';
     const label = movementKindLabel(kind);
     const verb = pocketMovementEditingId ? 'Atualizar' : 'Registrar';
@@ -224,12 +221,6 @@
     document.getElementById('panelPocketMovementTitle').innerHTML = `${escapeHTML(pocketTitle)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
     document.getElementById('panelPocketMovement').setAttribute('aria-label', pocketTitle);
     document.getElementById('pmSalvar').textContent = `${verb} ${label}`;
-  }
-
-  function setPocketMovementMode(kind) {
-    if (!pocketMovementTarget) return;
-    pocketMovementTarget.kind = ['aporte','resgate','rendimento'].includes(kind) ? kind : 'aporte';
-    updatePocketMovementUI();
   }
 
   function loadInvestmentMovementForEdit(y) {

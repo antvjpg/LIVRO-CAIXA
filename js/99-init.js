@@ -1902,10 +1902,6 @@ window.deletePocket = function(id) {
     openModal('panelPocketMovement');
   };
 
-  document.getElementById('pmAporte').onclick = () => setPocketMovementMode('aporte');
-  document.getElementById('pmResgate').onclick = () => setPocketMovementMode('resgate');
-  document.getElementById('pmRendimento').onclick = () => setPocketMovementMode('rendimento');
-
     document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imFetchPrice').onclick = fetchInvestmentMovementPrice;

@@ -105,13 +105,9 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function openMovement(page, name, kind = 'aporte') {
-    await createLivroCaixaAdapter(page).actions.openPanel(
-      card(page, name).locator('button[aria-label="Movimentações da caixinha"]'),
-      '#panelPocketMovement.open',
-      15_000
-    );
-    if (kind === 'resgate') await page.click('#pmResgate');
-    else if (kind === 'rendimento') await page.click('#pmRendimento');
+    await card(page, name).locator('.pockets-detail-link').click();
+    const actionLabel = { aporte: 'Depositar', resgate: 'Retirar', rendimento: 'Rendimento' }[kind] || 'Depositar';
+    await page.locator('.pocket-detail-actions .pocket-operation-button').filter({ hasText: actionLabel }).click();
     await expect(page.locator('#panelPocketMovement #pmSalvar')).toHaveText(`Registrar ${KIND_LABEL[kind]}`);
   }
 
