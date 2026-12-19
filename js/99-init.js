@@ -422,7 +422,11 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
+  const tabScrollPositions = {};
   window.switchTabOriginal = function(tabName) {
+    const previousTab = currentTab;
+    const sameTab = previousTab === tabName;
+    if (previousTab && previousTab !== tabName) tabScrollPositions[previousTab] = window.scrollY;
     if (tabName !== 'pockets' && typeof window.closePocketDetail === 'function') window.closePocketDetail();
     currentTab = tabName;
     persistLastTab(tabName);
@@ -474,6 +478,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const navActive = navEl?.dataset.active || tabName;
     navEl?.querySelectorAll('button').forEach(button => button.classList.toggle('is-active', button.dataset.destination === navActive));
     if (tabName === 'profile') renderProfile();
+    if (sameTab) window.scrollTo(0, 0);
+    else if (tabScrollPositions[tabName] != null) {
+      const target = tabScrollPositions[tabName];
+      requestAnimationFrame(() => window.scrollTo(0, target));
+    }
   };
   // Base da navegação: BNI e onclick usam switchTab
   if (typeof window.switchTab !== 'function') {
@@ -1646,9 +1655,9 @@ if (circle1) {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
     if (action === 'search') { closeNavMenu(); openUniversalSearch(); return; }
-    if (action === 'inicio') { window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    if (action === 'overview') { window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    if (action === 'dash') { window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'inicio') { tabScrollPositions.inicio = 0; window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'overview') { tabScrollPositions.caixa = 0; window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'dash') { tabScrollPositions.dash = 0; window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'entries') { window.switchTab('caixa'); setTimeout(() => scrollTo('ledgerBody'), 20); }
     if (action === 'bills') window.switchTab('bills');
     if (action === 'receivables') window.switchTab('receivables');
@@ -1662,7 +1671,7 @@ if (circle1) {
     if (action === 'banks') openBankManagementPanel();
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
-    if (action === 'profile') { window.switchTab('profile'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'profile') { tabScrollPositions.profile = 0; window.switchTab('profile'); window.scrollTo({ top:0, behavior:'smooth' }); }
     closeNavMenu();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNavMenu(); closeNotifications(); closeUniversalSearch(); } });

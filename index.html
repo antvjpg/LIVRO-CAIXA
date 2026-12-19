@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="./style/themes.css?v=20-23">
   <link rel="stylesheet" href="./style/base.css?v=20-25">
   <link rel="stylesheet" href="./style/components.css?v=20-33">
-  <link rel="stylesheet" href="./style/layout.css?v=20-49">
-  <link rel="stylesheet" href="./style/features.css?v=20-39">
+  <link rel="stylesheet" href="./style/layout.css?v=20-52">
+  <link rel="stylesheet" href="./style/features.css?v=20-40">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-25">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
@@ -165,27 +165,27 @@
       <input type="search" id="navMenuSearch" placeholder="Buscar no menu" aria-label="Buscar no menu" autocomplete="off">
     </div>
     <div class="nav-menu-group">
-      <span class="nav-menu-group-label">Visão geral</span>
-      <nav class="nav-menu-grid" aria-label="Visão geral">
+      <span class="nav-menu-group-label">Principal</span>
+      <nav class="nav-menu-grid" aria-label="Principal">
         <button type="button" data-drawer-action="inicio"><span class="nav-menu-icon"><i class="fi fi-rr-home" aria-hidden="true"></i></span><span>Início</span></button>
         <button type="button" data-drawer-action="overview"><span class="nav-menu-icon"><i class="fi fi-rr-book-bookmark" aria-hidden="true"></i></span><span>Livro-Caixa</span></button>
         <button type="button" data-drawer-action="dash"><span class="nav-menu-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span>Dashboard</span></button>
-      </nav>
-    </div>
-    <div class="nav-menu-group">
-      <span class="nav-menu-group-label">Finanças</span>
-      <nav class="nav-menu-grid" aria-label="Finanças">
         <button type="button" data-drawer-action="pockets"><span class="nav-menu-icon"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span><span>Caixinhas</span></button>
         <button type="button" data-drawer-action="investments"><span class="nav-menu-icon"><i class="fi fi-rr-chat-arrow-grow" aria-hidden="true"></i></span><span>Investimentos</span></button>
         <button type="button" data-drawer-action="goals"><span class="nav-menu-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span>Metas</span></button>
-        <button type="button" data-drawer-action="cards"><span class="nav-menu-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span>Cartões</span></button>
+      </nav>
+    </div>
+    <div class="nav-menu-group">
+      <span class="nav-menu-group-label">Movimentações</span>
+      <nav class="nav-menu-grid" aria-label="Movimentações">
         <button type="button" data-drawer-action="bills"><span class="nav-menu-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span>Contas & Calendário</span></button>
+        <button type="button" data-drawer-action="cards"><span class="nav-menu-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span>Cartões</span></button>
         <button type="button" data-drawer-action="receivables"><span class="nav-menu-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span>Valores a Receber</span></button>
       </nav>
     </div>
     <div class="nav-menu-group">
       <span class="nav-menu-group-label">Conta e ferramentas</span>
-      <nav class="nav-menu-grid" aria-label="Conta e ferramentas">
+      <nav class="nav-menu-grid nav-menu-grid--compact" aria-label="Conta e ferramentas">
         <button type="button" data-drawer-action="profile"><span class="nav-menu-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span>Perfil</span></button>
         <button type="button" data-drawer-action="lab"><span class="nav-menu-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span>LABS</span></button>
         <button type="button" data-drawer-action="novoLog"><span class="nav-menu-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span>Novo LOG</span></button>
@@ -1766,11 +1766,11 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script src="./js/domain/simple-log.js?v=1"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navegação principal">
-  <button type="button" data-destination="inicio" aria-label="Início"><span class="nav-icon"><i class="fi fi-rr-home nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-home nav-icon-solid" aria-hidden="true"></i></span></button>
-  <button type="button" data-destination="pockets" aria-label="Caixinhas"><span class="nav-icon"><i class="fi fi-rr-piggy-bank nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-piggy-bank nav-icon-solid" aria-hidden="true"></i></span></button>
-  <button type="button" class="is-active" aria-current="page" data-destination="caixa" aria-label="Livro-Caixa"><span class="nav-icon"><i class="fi fi-rr-book-bookmark nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-book-bookmark nav-icon-solid" aria-hidden="true"></i></span></button>
-  <button type="button" data-destination="invest" aria-label="Investimentos"><span class="nav-icon"><i class="fi fi-rr-chat-arrow-grow nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-chat-arrow-grow nav-icon-solid" aria-hidden="true"></i></span></button>
-  <button type="button" data-destination="profile" aria-label="Perfil"><span class="nav-icon"><i class="fi fi-rr-user nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-user nav-icon-solid" aria-hidden="true"></i></span></button>
+  <button type="button" data-destination="inicio" aria-label="Início"><span class="nav-icon"><i class="fi fi-rr-home nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-home nav-icon-solid" aria-hidden="true"></i></span><span class="nav-label">Início</span></button>
+  <button type="button" data-destination="pockets" aria-label="Caixinhas"><span class="nav-icon"><i class="fi fi-rr-piggy-bank nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-piggy-bank nav-icon-solid" aria-hidden="true"></i></span><span class="nav-label">Caixinhas</span></button>
+  <button type="button" class="is-active" aria-current="page" data-destination="caixa" aria-label="Livro-Caixa"><span class="nav-icon"><i class="fi fi-rr-book-bookmark nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-book-bookmark nav-icon-solid" aria-hidden="true"></i></span><span class="nav-label">Livro</span></button>
+  <button type="button" data-destination="invest" aria-label="Investimentos"><span class="nav-icon"><i class="fi fi-rr-chat-arrow-grow nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-chat-arrow-grow nav-icon-solid" aria-hidden="true"></i></span><span class="nav-label">Investir</span></button>
+  <button type="button" data-destination="profile" aria-label="Perfil"><span class="nav-icon"><i class="fi fi-rr-user nav-icon-regular" aria-hidden="true"></i><i class="fi fi-sr-user nav-icon-solid" aria-hidden="true"></i></span><span class="nav-label">Perfil</span></button>
 </nav>
 <button type="button" id="btnToggleNavMenu" class="nav-menu-floating" title="Abrir menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="navMenuOverlay"><i class="fi fi-rr-menu-burger" aria-hidden="true"></i></button>
 <div class="emoji-float-overlay" id="emojiFloatOverlay" role="dialog" aria-modal="true" aria-label="Escolher ícone">
