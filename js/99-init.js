@@ -1584,6 +1584,7 @@ if (circle1) {
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
     if (action === 'profile') openMenuProfile(button.dataset.profileSection || 'account');
+    if (action === 'budget') openBudgetModal();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
   /* Telas internas do Menu: cada categoria abre sua própria página. */
@@ -1592,7 +1593,6 @@ if (circle1) {
   const profileSections = [
     { key: 'account', label: 'Conta' },
     { key: 'preferences', label: 'Preferências' },
-    { key: 'budget', label: 'Orçamentos' },
     { key: 'reconciliation', label: 'Conciliação' },
     { key: 'intelligence', label: 'Análise assistida' },
     { key: 'security', label: 'Segurança' }
