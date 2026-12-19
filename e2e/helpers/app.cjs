@@ -105,7 +105,7 @@ async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'pr
   if (tab === 'profile') {
     await page.evaluate(() => window.switchTab('menu'));
     await page.waitForFunction(() => document.getElementById('viewMenu')?.classList.contains('active') === true, null, { timeout: 10_000 });
-    await page.locator('#viewMenu [data-drawer-action="profile"]').click();
+    await page.locator('#viewMenu [data-profile-section="account"]').click();
     await page.waitForFunction(() => { const view = document.getElementById('viewProfile'); return !!view && !view.hidden; }, null, { timeout: 10_000 });
     return;
   }
