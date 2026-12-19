@@ -2,8 +2,23 @@
   "$schema": "turbo/schema.json",
   "globalDependencies": ["node"],
   "pipeline": {
+    "build": {
+      "outputs": ["dist/**", "!.next/**"],
+      "cache": true,
+      "env": {
+        "NODE_ENV": "production"
+      }
+    },
     "test": {
-      "outputs": ["**/.turbo/test/**"],
+      "outputs": [".*"],
+      "cache": true,
+      "env": {
+        "NODE_ENV": "test"
+      }
+    },
+    "export": {
+      "dependsOn": ["build"],
+      "outputs": ["dist/**"],
       "cache": true
     }
   }
