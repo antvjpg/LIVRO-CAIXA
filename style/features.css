@@ -8131,24 +8131,6 @@ body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;
   body[data-tab="inicio"] #balanceStrip .balance-card .label{font-size:9px;letter-spacing:0;}
 }
 
-/* FAB centralizado sobre a BNI, com o mesmo centro vertical da busca. */
-@media (max-width:680px){
-  .fab-add{
-    left:calc(14px + (100% - 90px)/2 - 27px);
-    right:auto;
-    bottom:21px;
-    width:54px;
-    height:54px;
-  }
-  body[data-tab="inicio"] .fab-add{
-    left:calc(14px + (100% - 90px)/2 - 24px);
-    bottom:24px;
-    width:48px;
-    height:48px;
-  }
-}
-
-
 /* Caixinha em detalhe — hierarquia entre resumo, operações e histórico. */
 #viewPockets .pocket-detail-top{margin-bottom:18px}
 #viewPockets .pocket-detail-balance{padding:16px;border-radius:16px}
