@@ -190,7 +190,7 @@ function skipSemCredencial() {
   }
 
   async function openHistory(page, name) {
-    await card(page, name).click();
+    await card(page, name).locator('button.asset-open-detail').click();
     await expect(page.locator('#investDetailView')).toBeVisible();
     const details = page.locator('#investDetailView details.yield-history');
     await details.locator('summary').click();

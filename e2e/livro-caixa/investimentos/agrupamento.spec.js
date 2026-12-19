@@ -179,7 +179,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     const nome = `${NOME_PREFIXO}_${sufixo}`;
     const instituicao = `${INST_PREFIXO} ${sufixo}`;
     const chave = instituicao.trim().toLowerCase();
-    const cardCriado = institutionCard(page, chave);
+    const cardCriado = page.locator('#investGrid .institution-card').filter({ hasText: nome });
     await expect(cardCriado, 'instituição nova antes da criação').toHaveCount(0);
 
     try {
@@ -245,6 +245,12 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
     await expect(page.locator('#investWorkspaceType')).toBeVisible();
     await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
+    const secondary = page.locator('#viewInvest .invest-secondary-panel');
+    await expect(secondary).toHaveCount(2);
+    await secondary.nth(0).locator('summary').click();
+    await expect(page.locator('#investActivityList')).toBeVisible();
+    await secondary.nth(1).locator('summary').click();
+    await expect(page.locator('#investMaturitiesList')).toBeVisible();
 
     const suffix = Date.now().toString(36);
     const name = `CODE_TEST_INVWORKSPACE_${suffix}`;
@@ -263,7 +269,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       await page.selectOption('#investWorkspaceSort', 'name');
       await expect(assetCard(page, name)).toBeVisible();
 
-      await assetCard(page, name).click();
+      await assetCard(page, name).locator('button.asset-open-detail').click();
       await expect(page.locator('#investMainView')).toBeHidden();
       await expect(page.locator('#investDetailView')).toBeVisible();
       await expect(page.locator('#investDetailView .pocket-detail-heading h3')).toContainText(name);
