@@ -1,6 +1,17 @@
 /* LIVRO-CAIXA · js/99-init.js — dispatcher DOMContentLoaded: fiiação (listeners, handlers e chamadas) extraída de app.js (app.js: 457-15501). Separação por responsabilidade; conteúdo preservado. */
 /* [JS 10] INICIALIZAÇÃO / BOOTSTRAP */
 document.addEventListener('DOMContentLoaded', () => {
+  /* A antiga tela Perfil passa a ser uma área interna do Menu. */
+  const profileView = document.getElementById('viewProfile');
+  const profileHost = document.getElementById('menuProfileHost');
+  const menuMainContent = document.getElementById('menuMainContent');
+  if (profileView && profileHost) {
+    profileHost.appendChild(profileView);
+    profileView.classList.remove('tab-content', 'active');
+    profileView.classList.add('menu-profile-subview');
+    profileView.hidden = true;
+  }
+
   /* Rede de segurança: registrada NO INÍCIO do handler para que qualquer erro
      posterior em inicialização não impeça o registro. Se a sessão não resolver
      em 8s (callback Firebase pendurado ou erro antes do auth), revela o login
@@ -369,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
   LAST_TAB_STORAGE_KEY = 'livrocaixa_last_tab';
   PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
-  TAB_NAMES = ['dash', 'dashboard', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'profile', 'goals', 'inicio', 'menu'];
+  TAB_NAMES = ['dash', 'dashboard', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'inicio', 'menu'];
   currentTab = 'caixa';
   lastTabRestored = false;
 
@@ -444,7 +455,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewCards')?.classList.toggle('active', tabName === 'cards');
     document.getElementById('viewReceivables')?.classList.toggle('active', tabName === 'receivables');
     document.getElementById('viewBills')?.classList.toggle('active', tabName === 'bills');
-    document.getElementById('viewProfile')?.classList.toggle('active', tabName === 'profile');
     document.getElementById('viewGoals')?.classList.toggle('active', tabName === 'goals');
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
     document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
@@ -474,7 +484,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const navEl = document.querySelector('.mobile-bottom-nav');
     const navActive = navEl?.dataset.active || tabName;
     navEl?.querySelectorAll('button').forEach(button => button.classList.toggle('is-active', button.dataset.destination === navActive));
-    if (tabName === 'profile') renderProfile();
     if (sameTab) window.scrollTo(0, 0);
     else if (tabScrollPositions[tabName] != null) {
       const target = tabScrollPositions[tabName];
@@ -1665,9 +1674,69 @@ if (circle1) {
     if (action === 'banks') openBankManagementPanel();
     if (action === 'categories') document.getElementById('btnCategoria')?.click();
     if (action === 'theme') document.getElementById('btnThemeToggle')?.click();
-    if (action === 'profile') { tabScrollPositions.profile = 0; window.switchTab('profile'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'profile') openMenuProfile();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
+  /* Subabas internas da área Conta e configurações. */
+  const profileShell = profileView ? profileView.querySelector('.profile-shell') : null;
+  const profileGroups = profileShell ? Array.from(profileShell.querySelectorAll(':scope > .profile-group')) : [];
+  const profileSections = [
+    { key: 'account', label: 'Conta' },
+    { key: 'preferences', label: 'Preferências' },
+    { key: 'automation', label: 'Automações' },
+    { key: 'budget', label: 'Orçamento' },
+    { key: 'reconciliation', label: 'Conciliação' },
+    { key: 'intelligence', label: 'Assistência e integrações' },
+    { key: 'security', label: 'Segurança' }
+  ];
+  if (profileShell && profileGroups.length === profileSections.length) {
+    const heading = profileShell.querySelector('.profile-heading');
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'menu-profile-back';
+    back.innerHTML = '<i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span>';
+    if (heading) heading.insertAdjacentElement('beforebegin', back);
+    const nav = document.createElement('nav');
+    nav.className = 'menu-profile-tabs';
+    nav.setAttribute('aria-label', 'Seções da conta');
+    nav.innerHTML = profileSections.map((section, index) => '<button type="button" data-profile-tab="' + section.key + '" aria-selected="' + (index === 0 ? 'true' : 'false') + '">' + section.label + '</button>').join('');
+    if (heading) heading.insertAdjacentElement('afterend', nav);
+    profileGroups.forEach((group, index) => { group.dataset.profileSection = profileSections[index].key; group.hidden = index !== 0; });
+    nav.addEventListener('click', event => {
+      const button = event.target.closest('[data-profile-tab]');
+      if (!button) return;
+      profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== button.dataset.profileTab; });
+      nav.querySelectorAll('[data-profile-tab]').forEach(tab => {
+        const selected = tab === button;
+        tab.classList.toggle('is-active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    nav.querySelector('[data-profile-tab="account"]')?.classList.add('is-active');
+    back.addEventListener('click', closeMenuProfile);
+  }
+  function openMenuProfile() {
+    if (!profileView || !menuMainContent) return;
+    window.switchTab('menu');
+    menuMainContent.hidden = true;
+    profileView.hidden = false;
+    profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== 'account'; });
+    profileShell?.querySelectorAll('[data-profile-tab]').forEach(tab => {
+      const selected = tab.dataset.profileTab === 'account';
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+    if (typeof renderProfile === 'function') renderProfile();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeMenuProfile() {
+    if (!profileView || !menuMainContent) return;
+    profileView.hidden = true;
+    menuMainContent.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;
