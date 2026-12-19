@@ -498,12 +498,9 @@
        touchmove do ponteiro capturado para o browser não converter o drag
        vertical em scroll + pointercancel. */
     document.addEventListener('touchmove', event => {
-      if (!state || !state.active || state.pointerType !== 'touch') return;
-      if (!event.cancelable) return;
-      const touch = Array.from(event.changedTouches || []).find(item =>
-        item.identifier === state.pointerId
-      );
-      if (touch) event.preventDefault();
+      if (collectionName !== 'pockets' || !state || !state.active || state.pointerType !== 'touch') return;
+      if (!event.cancelable || !event.touches?.length) return;
+      event.preventDefault();
     }, { passive: false, capture: true });
 
     container.addEventListener('pointermove', event => {
