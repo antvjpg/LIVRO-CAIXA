@@ -2690,11 +2690,8 @@ function renderCategoryManageList() {
     const graceRaw = String(source.lockGraceMinutes ?? '').trim();
     const graceNum = Number(graceRaw);
     return {
-      autoLaunchRecurring: source.autoLaunchRecurring === true,
       reminders: source.reminders !== false,
       pushNotifications: source.pushNotifications === true,
-      autoRefreshQuotes: source.autoRefreshQuotes === true,
-      quoteRefreshMinutes: Math.min(1440, Math.max(1, Number(source.quoteRefreshMinutes) || 15)),
       projectionMonths: Math.min(24, Math.max(1, Number(source.projectionMonths) || 6)),
       autoCategorization: source.autoCategorization === true,
       reminderAdvanceDays: Math.min(30, Math.max(0, Number(source.reminderAdvanceDays) || 0)),

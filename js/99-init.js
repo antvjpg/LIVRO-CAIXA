@@ -61,10 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
   editingPurchaseId = null;
   pendingImport = [];
   FEATURE_SETTINGS_KEY = 'livrocaixa-feature-settings';
-  featureSettings = { autoLaunchRecurring: false, reminders: true, autoRefreshQuotes: false, quoteRefreshMinutes: 15, projectionMonths: 6, autoCategorization: false, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
+  featureSettings = { reminders: true, projectionMonths: 6, autoCategorization: false, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
   FCM_TOKEN_KEY = 'livrocaixa-fcm-token';
   pushForegroundBound = false;
-  featureAutomationTimer = null;
   pendingImportSource = '';
   currentType = 'in';
   editingEntryId = null;
@@ -1276,15 +1275,8 @@ if (circle1) {
       applyProfileAvatar(primeiro.id);
     }
   }
-  document.getElementById('btnRecEnableQuotes')?.addEventListener('click', () => {
-    document.getElementById('featureAutoQuotes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    document.getElementById('featureAutoQuotes')?.focus?.();
-  });
   document.getElementById('btnRecEnableReminders')?.addEventListener('click', () => {
     document.getElementById('featureReminders')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-  document.getElementById('btnRecEnableBills')?.addEventListener('click', () => {
-    document.getElementById('featureAutoBills')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   document.getElementById('btnRunDiagnostic')?.addEventListener('click', renderDiagnosticResults);
 

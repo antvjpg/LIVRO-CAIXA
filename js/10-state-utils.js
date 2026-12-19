@@ -41,8 +41,6 @@
 
   let pushForegroundBound;
 
-  let featureAutomationTimer;
-
   let pendingImportSource;
 
   let currentType;

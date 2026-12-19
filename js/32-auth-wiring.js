@@ -90,7 +90,6 @@
         if (overlay) overlay.classList.add('hidden');
         renderUserBar();
         startSessionSecurity();
-        startFeatureAutomation();
         loadState().then(() => {
         }).catch(err => {
           console.warn('[INIT] Falha ao carregar dados após autenticação:', err);
@@ -107,7 +106,6 @@
         pinUnlocked = false;
         hidePinOverlay();
         clearPinActivity();
-        if (featureAutomationTimer) { clearInterval(featureAutomationTimer); featureAutomationTimer = null; }
         realtimeUnsubscribers.forEach(unsub => unsub());
         realtimeUnsubscribers = [];
         lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
