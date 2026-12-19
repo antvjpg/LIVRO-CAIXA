@@ -1,0 +1,10 @@
+{
+  "$schema": "turbo/schema.json",
+  "globalDependencies": ["node"],
+  "pipeline": {
+    "test": {
+      "outputs": ["**/.turbo/test/**"],
+      "cache": true
+    }
+  }
+}
