@@ -1823,7 +1823,23 @@
     initMoneyMasks();
     renderReconciliationHistory();
   }
-  function openFeatureProfile() { renderFeatureProfile(); openModal('panelFeatureProfile'); }
+  function openFeatureProfile() {
+    renderFeatureProfile();
+    const menu = document.getElementById('viewMenu');
+    const main = document.getElementById('menuMainContent');
+    const labs = document.getElementById('panelFeatureProfile');
+    const profile = document.getElementById('viewProfile');
+    const log = document.getElementById('panelLOG');
+    if (!menu || !main || !labs) return;
+    window.switchTab('menu');
+    main.hidden = true;
+    if (profile) profile.hidden = true;
+    if (log) log.hidden = true;
+    labs.hidden = false;
+    document.body.classList.add('menu-account-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    labs.querySelector('[data-labs-back]')?.focus({ preventScroll: true });
+  }
 
   function openBudgetModal() { renderBudgetManagement(); openModal('panelOrcamento'); }
 

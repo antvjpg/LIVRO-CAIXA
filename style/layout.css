@@ -819,3 +819,10 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 #panelLOG.menu-log-view .log-card{margin-top:0;}
 #viewMenu .menu-logout-entry{margin-top:8px;color:var(--danger);}
 #viewMenu .menu-logout-entry .menu-entry-icon{color:var(--danger);}
+
+
+/* Subtítulos e ação de logout do Menu: capitalização natural e largura integral. */
+#viewMenu .menu-entry small{text-transform:none!important;letter-spacing:normal!important;font-variant:normal!important;}
+#viewMenu .menu-logout-entry{display:flex;width:100%;box-sizing:border-box;}
+#viewMenu .menu-logout-entry>span:nth-child(2){flex:1;min-width:0;}
+#viewMenu .menu-logout-entry .menu-entry-arrow{margin-left:auto;}

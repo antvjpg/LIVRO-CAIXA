@@ -6,9 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
   const menuLogView = document.getElementById('panelLOG');
+  const menuLabsView = document.getElementById('panelFeatureProfile');
+  const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
   const menuProfileHeading = profileView?.querySelector('.profile-heading');
   const menuLogBack = menuLogView?.querySelector('[data-log-back]');
   if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
+  if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
   let activeProfileEntry = null;
   if (profileView && profileHost) {
     profileHost.appendChild(profileView);
@@ -1613,6 +1616,7 @@ if (circle1) {
     menuMainContent.hidden = true;
     profileView.hidden = false;
     if (menuLogView) menuLogView.hidden = true;
+    if (menuLabsView) menuLabsView.hidden = true;
     if (menuProfileHeading) menuProfileHeading.hidden = selected !== 'account';
     document.body.classList.add('menu-account-open');
     activeProfileEntry = entry;
@@ -1628,6 +1632,7 @@ if (circle1) {
     if (!profileView || !menuMainContent) return;
     profileView.hidden = true;
     if (menuLogView) menuLogView.hidden = true;
+    if (menuLabsView) menuLabsView.hidden = true;
     menuMainContent.hidden = false;
     document.body.classList.remove('menu-account-open');
     activeProfileEntry?.setAttribute('aria-expanded', 'false');
@@ -1648,6 +1653,12 @@ if (circle1) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     menuLogBack?.focus({ preventScroll: true });
   }
+  menuLabsBack?.addEventListener('click', () => {
+    menuLabsView.hidden = true;
+    menuMainContent.hidden = false;
+    document.body.classList.remove('menu-account-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   menuLogBack?.addEventListener('click', () => {
     menuLogView.hidden = true;
     menuMainContent.hidden = false;
