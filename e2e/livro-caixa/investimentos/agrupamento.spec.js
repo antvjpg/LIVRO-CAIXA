@@ -209,7 +209,6 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await startPage(page, creds);
 
     await app.openTab(page, 'invest');
-    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="portfolio"]').click();
     await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible({ timeout: 20_000 });
 
     const rest = await sessionFromPage(page);

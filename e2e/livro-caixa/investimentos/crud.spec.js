@@ -280,11 +280,19 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function openHistory(page, name) {
-    const details = card(page, name).locator('details.yield-history');
+    await card(page, name).click();
+    await expect(page.locator('#investDetailView')).toBeVisible();
+    const details = page.locator('#investDetailView details.yield-history');
     const aberto = await details.evaluate((el) => !!el.open).catch(() => false);
     if (!aberto) await details.locator('summary').click();
     await expect(details).toHaveJSProperty('open', true);
     return details.locator('.yield-history-list');
+  }
+
+  async function closeInvestmentDetail(page) {
+    const back = page.locator('#investDetailView .pocket-back-button');
+    if (await back.isVisible()) await back.click();
+    await expect(page.locator('#investMainView')).toBeVisible();
   }
 
   async function editYieldByKind(page, name, kindLabel) {
@@ -514,6 +522,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await expect(rfFirst.locator('.history-kind')).toHaveText('Resgate');
     await expect(rfFirst.locator('.history-audit strong').nth(0)).toContainText('1.250,00');
     await expect(rfFirst.locator('.history-audit strong').nth(2)).toContainText('1.150,00');
+    await closeInvestmentDetail(page);
 
     // histórico auditário — ST (unidades): mais recente primeiro
     const stHist = await openHistory(page, NAME_ST);
@@ -522,6 +531,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await expect(stFirst.locator('.history-kind')).toHaveText('Resgate');
     await expect(stFirst.locator('.history-audit strong').nth(0)).toContainText('27,5');
     await expect(stFirst.locator('.history-audit strong').nth(2)).toContainText('24,5');
+    await closeInvestmentDetail(page);
 
     expect(watchAtual.pageErrors(), 'erros não tratados durante o fluxo').toHaveLength(0);
   });
@@ -546,6 +556,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await fillMoney(page, '#imValor', 300);
     await createLivroCaixaAdapter(page).actions.clickGuarded('#imSalvar');
     await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvestMovement.open');
+    await closeInvestmentDetail(page);
     expect(await cardValue(page, NAME_RF), 'card RF após editar aporte').toBeCloseTo(1250, 2);
 
     // rentabilidade após edição: base=1200, pct≈4.17
@@ -557,9 +568,11 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     // excluir RF resgate → value 1000+300+50=1350
     await deleteYieldByKind(page, NAME_RF, 'Resgate');
     await waitDialog(page, dialogs, 'Deseja excluir este registro de movimentação? O saldo será ajustado automaticamente.');
+    await closeInvestmentDetail(page);
     await expect.poll(async () => cardValue(page, NAME_RF), { timeout: 10_000 }).toBeCloseTo(1350, 2);
     const rfHist2 = await openHistory(page, NAME_RF);
     await expect(rfHist2.locator('.yield-row')).toHaveCount(2);
+    await closeInvestmentDetail(page);
 
     // rentabilidade negativa no OUT via SDK (seed) — Firestore path livrocaixa/{uid}
     const rest = await sessionFromPage(page);

@@ -190,8 +190,12 @@ function skipSemCredencial() {
   }
 
   async function openHistory(page, name) {
-    await card(page, name).locator('details.yield-history summary').click();
-    return card(page, name).locator('.yield-history-list');
+    await card(page, name).click();
+    await expect(page.locator('#investDetailView')).toBeVisible();
+    const details = page.locator('#investDetailView details.yield-history');
+    await details.locator('summary').click();
+    await expect(details).toHaveJSProperty('open', true);
+    return details.locator('.yield-history-list');
   }
 
   /* Estado persistido lido pelo Firestore REST — o mesmo oráculo usado pelas
@@ -321,7 +325,7 @@ function skipSemCredencial() {
     await expect(audit.nth(2), 'saldo posterior do registro legado em unidades').toHaveText(
       `${UNITS_INICIAL_BR} ${NAME_USDT}`
     );
-    await card(page, NAME_USDT).locator('details.yield-history summary').click();
+    await page.locator('#investDetailView .pocket-back-button').click();
 
     /* O drawer "diagnostico" e o painel #panelDiagnostico foram removidos
        intencionalmente (202045e, remoção do sistema central de LOG); o aviso
