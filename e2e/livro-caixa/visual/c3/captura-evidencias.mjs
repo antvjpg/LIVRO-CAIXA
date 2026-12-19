@@ -292,6 +292,8 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   } else {
     await navigateDirect(Runtime, screens.find(function(s) { return s.key === screenKey; }).tab);
     await sleep(800);
+    if (screenKey === 'perfil-rolagem') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=security]")?.click()');
+    if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=intelligence]")?.click()');
   }
 
   /* Não há overlay de navegação a fechar; cada captura já navega para a view alvo. */
