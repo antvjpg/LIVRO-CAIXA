@@ -99,11 +99,10 @@ async function waitForDataReady(page, timeout = 60_000) {
 }
 
 async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'profile' */) {
-  const known = ['inicio', 'dashboard', 'caixa', 'pockets', 'cards', 'invest', 'goals', 'dash', 'receivables', 'profile'];
+  const known = ['inicio', 'dashboard', 'caixa', 'pockets', 'cards', 'invest', 'goals', 'dash', 'receivables', 'profile', 'menu'];
   if (!known.includes(tab)) throw new Error(`Aba desconhecida: ${tab}`);
-  /* A navegação por abas do topo foi removida (menu lateral + bottom-nav são
-     as únicas rotas). switchTab é a rota pública usada por ambos e também
-     pelos links internos do app. */
+  /* switchTab é a rota pública usada pela navegação inferior, pelo Menu e
+     pelos links internos do aplicativo. */
   await page.evaluate((t) => window.switchTab(t), tab);
   await page.waitForFunction(
     (t) =>

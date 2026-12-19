@@ -33,7 +33,7 @@ const MOBILE_SCREENS = [
   { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
   { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'menu-aberto', desc: 'Menu flutuante aberto', tab: 'caixa' },
+  { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
   { key: 'perfil', desc: 'Perfil', tab: 'profile' },
   { key: 'perfil-rolagem', desc: 'Perfil — conteúdo abaixo da dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'perfil-rolagem-nav-visivel', desc: 'Perfil — conteúdo inferior com nav reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
