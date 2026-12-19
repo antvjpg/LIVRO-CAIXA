@@ -211,7 +211,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function openInvest(page) {
     await app.openTab(page, 'invest');
-    await page.locator('[data-invest-view="portfolio"]').click();
+    await page.locator('#viewInvest .invest-workspace-nav [data-invest-view="portfolio"]').click();
     await expect(page.locator('#universalPeriodBar')).toBeVisible({ timeout: 10_000 });
     if (!(await page.locator('#btnPeriodAll').isVisible())) {
       await page.click('#btnTogglePeriodBar');
