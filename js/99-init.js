@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginOv) loginOv.classList.remove('hidden');
   }, 8000);
 
-  const navMenuOverlay = document.getElementById('navMenuOverlay');
-  const openNavMenu = () => window.openDrawer?.();
+  const navMenuOverlay = null;
+  const openNavMenu = () => window.switchTab?.('menu');
   const closeNavMenu = () => window.closeDrawer?.();
-  const toggleNavMenu = () => navMenuOverlay?.classList.contains('is-open') ? closeNavMenu() : openNavMenu();
+  const toggleNavMenu = () => window.switchTab?.('menu');
 
   // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

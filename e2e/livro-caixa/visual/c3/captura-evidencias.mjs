@@ -95,6 +95,7 @@ const VIEW_ID_MAP = {
   'profile': 'viewProfile',
   'invest': 'viewInvest',
   'pockets': 'viewPockets',
+  'menu': 'viewMenu',
 };
 
 const manifest = [];
