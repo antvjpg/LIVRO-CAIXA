@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
   editingPurchaseId = null;
   pendingImport = [];
   FEATURE_SETTINGS_KEY = 'livrocaixa-feature-settings';
-  featureSettings = { reminders: true, projectionMonths: 6, autoCategorization: false, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
+  featureSettings = { reminders: true, projectionMonths: 6, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
   FCM_TOKEN_KEY = 'livrocaixa-fcm-token';
   pushForegroundBound = false;
   pendingImportSource = '';
@@ -795,7 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
   isSaving = false;
 
   const FEATURE_AUTOSAVE_IDS = [
-    'featureReminders', 'featureAutoCategorization', 'featureReminderAdvanceDays',
+    'featureReminders', 'featureReminderAdvanceDays',
     'featureSavingsGoalAmount', 'chkLockOnOpen', 'featureLockGrace'
   ];
   FEATURE_AUTOSAVE_IDS.forEach(id => document.getElementById(id)?.addEventListener('change', scheduleFeatureSettingsAutosave));

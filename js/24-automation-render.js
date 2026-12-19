@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/24-automation-render.js — automação e render de componentes (app.js: 8287-8859). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/24-automation-render.js — renderização e componentes (app.js: 8287-8859). Separação por responsabilidade; conteúdo preservado. */
 
 
   function renderReconciliationHistory() {

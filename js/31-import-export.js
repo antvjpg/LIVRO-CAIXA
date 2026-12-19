@@ -596,7 +596,7 @@
     const normalizedText = String(text || '').replace(/\r/g, '\n').replace(/\u00A0/g, ' ').trim();
     if (!normalizedText) { alert('Não encontrei texto para importar.'); return false; }
     if (normalizedText.length > IMPORT_MAX_TEXT_LENGTH) { alert('O conteúdo é muito extenso. Importe um trecho menor, de até 120 mil caracteres.'); return false; }
-    const rows = applySimpleAutoCategorization(parseClosingImportText(normalizedText, source)).slice(0, IMPORT_MAX_ROWS);
+    const rows = parseClosingImportText(normalizedText, source).slice(0, IMPORT_MAX_ROWS);
     if (!rows.length) { alert('Não encontrei lançamentos estruturados. Use o texto do fechamento com data, descrição, categoria e valor.'); return false; }
     pendingImport = rows;
     pendingImportSource = source;

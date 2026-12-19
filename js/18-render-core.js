@@ -2693,7 +2693,6 @@ function renderCategoryManageList() {
       reminders: source.reminders !== false,
       pushNotifications: source.pushNotifications === true,
       projectionMonths: Math.min(24, Math.max(1, Number(source.projectionMonths) || 6)),
-      autoCategorization: source.autoCategorization === true,
       reminderAdvanceDays: Math.min(30, Math.max(0, Number(source.reminderAdvanceDays) || 0)),
       monthlySavingsGoal: Math.max(0, Number(source.monthlySavingsGoal) || 0),
       lockOnOpen: source.lockOnOpen !== false,
