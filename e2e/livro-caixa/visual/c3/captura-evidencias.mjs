@@ -1,23 +1,25 @@
-/* C.3.0.2 — Matriz normalizada: validação real da navegação inferior e
-   complementação da cobertura mobile com a nav reexibida.
+/* C.3.0.2 â Matriz normalizada: validaÃ§Ã£o real da navegaÃ§Ã£o inferior e
+   complementaÃ§Ã£o da cobertura mobile com a nav reexibida.
    Uso: node e2e/livro-caixa/visual/c3/captura-evidencias.mjs [tema] [--theme=tema] [--screen=tela]
    Ex.: node e2e/livro-caixa/visual/c3/captura-evidencias.mjs --screen=perfil-rolagem-nav-visivel
    Requer: servidor local em :8000 e Chromium com --remote-debugging-port=9222
-   NÃO modifica fonte do app. Apenas manipula DOM em runtime para capturas.
-   Cada captura começa em estado limpo (recarrega index.html).
+   NÃO modifica fonte do app. Apenas manipula DOM em runtime para capturas.
+   Cada captura comeÃ§a em estado limpo (recarrega index.html).
    Abrange todos os 10 temas: 5 claros + 5 escuros. */
 
 import { connectCdp, appBaseUrl } from '../../../cdp/core/cdp-client.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '../../../..');
 const OUT = path.resolve(__dirname, 'evidencias');
 const BASE = `${appBaseUrl()}/index.html`;
-const HEAD_SHA = 'ab656b9e7a7d224b4269e598db649fcdce2d41a4';
-/* Commit que publicou as 110 evidências (imagens + manifesto + script). */
-const SHA_PUBLICACAO = 'e172cf40bce2e2eef2ba7db69acea341757747e7';
+const HEAD_SHA = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+/* Commit que publicou as 110 evidÃªncias (imagens + manifesto + script). */
+const SHA_PUBLICACAO = process.env.CODE_CAPTURE_PUBLICATION_SHA || null;
 
 const VIEWPORTS = [
   { name: 'mobile', width: 390, height: 844, scale: 2, mobile: true },
@@ -25,7 +27,7 @@ const VIEWPORTS = [
 ];
 
 const THEMES_ALL = [
-  /* 5 temas claros — accent/paper = valores computados comprovados por verificar-paletas.mjs */
+  /* 5 temas claros â accent/paper = valores computados comprovados por verificar-paletas.mjs */
   { name: 'oliva-claro',    modo: 'claro', temaId: '1', accent: '#5f7a43', paper: '#f7f5ef' },
   { name: 'verde-claro',    modo: 'claro', temaId: '2', accent: '#327957', paper: '#f8f7f2' },
   { name: 'lima-claro',     modo: 'claro', temaId: '3', accent: '#40916c', paper: '#faf9f6' },
@@ -51,38 +53,38 @@ cliArgs.forEach(function(a) {
 const THEMES = temaArg ? THEMES_ALL.filter(function(t) { return t.name === temaArg; }) : THEMES_ALL;
 
 if (temaArg && THEMES.length === 0) {
-  console.error('Tema não encontrado: ' + temaArg);
+  console.error('Tema nÃ£o encontrado: ' + temaArg);
   process.exit(1);
 }
 
 /* Cada registro representa um estado visual distinto.
-   `tela-inicial` é a captura canônica de `viewCaixa` (ativa por padrão); não há
-   segundo estado distinto para o mesmo destino `caixa`, então não se repete.
-   A navegação inferior mobile é validada em todas as capturas mobile, não como
-   tela separada (era idêntica a `tela-inicial`). */
+   `tela-inicial` Ã© a captura canÃ´nica de `viewCaixa` (ativa por padrÃ£o); nÃ£o hÃ¡
+   segundo estado distinto para o mesmo destino `caixa`, entÃ£o nÃ£o se repete.
+   A navegaÃ§Ã£o inferior mobile Ã© validada em todas as capturas mobile, nÃ£o como
+   tela separada (era idÃªntica a `tela-inicial`). */
 const MOBILE_SCREENS = [
-  { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
-  { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
-  { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
+  { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrÃ£o)', tab: 'caixa' },
+  { key: 'view-inicio',    desc: 'View InÃ­cio', tab: 'inicio' },
+  { key: 'view-inicio-rolagem', desc: 'View InÃ­cio â conteÃºdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'menu-aberto',  desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil',         desc: 'Conta e configurações', tab: 'profile' },
-  { key: 'perfil-rolagem', desc: 'Segurança — conteúdo abaixo da primeira dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'perfil-rolagem-nav-visivel', desc: 'Assistência e integrações — conteúdo inferior com navegação reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
+  { key: 'perfil',         desc: 'Conta e configuraÃ§Ãµes', tab: 'profile' },
+  { key: 'perfil-rolagem', desc: 'SeguranÃ§a â conteÃºdo abaixo da primeira dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
+  { key: 'perfil-rolagem-nav-visivel', desc: 'AssistÃªncia e integraÃ§Ãµes â conteÃºdo inferior com navegaÃ§Ã£o reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
 ];
 
 const DESKTOP_SCREENS = [
-  { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
-  { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
+  { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrÃ£o)', tab: 'caixa' },
+  { key: 'view-inicio',    desc: 'View InÃ­cio', tab: 'inicio' },
   { key: 'menu-aberto',  desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil',         desc: 'Conta e configurações', tab: 'profile' },
+  { key: 'perfil',         desc: 'Conta e configuraÃ§Ãµes', tab: 'profile' },
 ];
 
 if (screenArg) {
   var allScreenKeys = MOBILE_SCREENS.map(function(s) { return s.key; })
     .concat(DESKTOP_SCREENS.map(function(s) { return s.key; }));
   if (allScreenKeys.indexOf(screenArg) === -1) {
-    console.error('Tela não encontrada: ' + screenArg);
-    console.error('Telas disponíveis: ' + allScreenKeys.join(', '));
+    console.error('Tela nÃ£o encontrada: ' + screenArg);
+    console.error('Telas disponÃ­veis: ' + allScreenKeys.join(', '));
     process.exit(1);
   }
 }
@@ -147,14 +149,14 @@ async function closeDrawerDirect(Runtime) {
 }
 
 async function applyThemeDirect(Runtime, theme) {
-  /* Força classe dark-mode no body conforme o modo solicitado */
+  /* ForÃ§a classe dark-mode no body conforme o modo solicitado */
   var modeRes = await evalJS(Runtime,
     '(() => { var queroEscuro = "' + theme.modo + '" === "escuro"; if (queroEscuro) { document.body.classList.add("dark-mode"); } else { document.body.classList.remove("dark-mode"); } return queroEscuro ? "dark-mode-set" : "light-mode-set"; })()'
   );
   await sleep(500);
 
-  /* Chama applyLightTheme / applyDarkTheme global com o temaId e lê de volta
-     o dataset e as variáveis CSS computadas (prova real da paleta). */
+  /* Chama applyLightTheme / applyDarkTheme global com o temaId e lÃª de volta
+     o dataset e as variÃ¡veis CSS computadas (prova real da paleta). */
   var applyFn = theme.modo === 'escuro' ? 'applyDarkTheme' : 'applyLightTheme';
   var applyRes = await evalJS(Runtime,
     '(() => { if (typeof window.' + applyFn + ' !== "function") return { erro: "' + applyFn + '-nao-encontrado" }; window.' + applyFn + '("' + theme.temaId + '", false); var cs = getComputedStyle(document.body); return { chamada: "' + applyFn + '-chamado:' + theme.temaId + '", dataset: "' + theme.modo + '" === "escuro" ? (document.body.dataset.darkTheme || "") : (document.body.dataset.lightTheme || ""), accent: (cs.getPropertyValue("--accent") || "").trim().toLowerCase(), paper: (cs.getPropertyValue("--paper") || "").trim().toLowerCase() }; })()'
@@ -207,13 +209,17 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   var pickerRaw = await checkOverlayHidden(Runtime, '#panelThemePicker');
   checks.themePicker = (pickerRaw === 'oculto' || pickerRaw === 'nao-existe') ? 'oculto' : 'visivel';
 
-  if (screenKey !== 'menu-aberto') {
-    var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
-    checks.menu = (screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0) ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : ((menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel');
-  } else {
-    var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
+  var menuRaw = await checkViewActiveById(Runtime, 'viewMenu');
+  var isProfileSubview = screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0;
+  checks.menuView = menuRaw;
+  if (screenKey === 'menu-aberto') {
     checks.menuVisible = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
     checks.menu = checks.menuVisible;
+  } else if (isProfileSubview) {
+    var menuContentRaw = await checkOverlayHidden(Runtime, '#menuMainContent');
+    checks.menu = menuContentRaw === 'oculto' ? 'oculto' : 'visivel';
+  } else {
+    checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
   }
 
   checks.modoCorreto = await checkBodyMode(Runtime, theme.modo);
@@ -283,10 +289,10 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   /* Oculta auth overlay em runtime */
   var authRes = await ensureAuthHidden(Runtime);
 
-  /* Aplica o tema diretamente via funções globais + body class */
+  /* Aplica o tema diretamente via funÃ§Ãµes globais + body class */
   var themeRes = await applyThemeDirect(Runtime, theme);
 
-  /* Navega para a tela desejada via manipulação direta do DOM */
+  /* Navega para a tela desejada via manipulaÃ§Ã£o direta do DOM */
   if (screenKey === 'menu-aberto') {
     var drawerRes = await openDrawerDirect(Runtime);
   } else {
@@ -296,7 +302,7 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
     if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=intelligence]")?.click()');
   }
 
-  /* Não há overlay de navegação a fechar; cada captura já navega para a view alvo. */
+  /* NÃ£o hÃ¡ overlay de navegaÃ§Ã£o a fechar; cada captura jÃ¡ navega para a view alvo. */
 
   /* Posiciona a rolagem:
      - 'fundo': captura complementar abaixo da dobra (nav oculta pelo app);
@@ -442,7 +448,7 @@ async function main() {
   var manifestFinal = manifestExistente.concat(manifestNovo);
   fs.writeFileSync(manifestPath, JSON.stringify(manifestFinal, null, 2));
   console.log('\nManifest gravado: ' + manifestPath);
-  console.log('Capturas nesta execução: ' + total);
+  console.log('Capturas nesta execuÃ§Ã£o: ' + total);
   console.log('Total acumulado: ' + manifestFinal.length);
 }
 

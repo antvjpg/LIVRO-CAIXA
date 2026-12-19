@@ -1,5 +1,5 @@
-/* C6-INICIO-01 — cobertura E2E permanente de navegação e renderização da aba Início.
-   Valida estrutura, sem depender de saldo, lançamentos ou compromissos. */
+/* C6-INICIO-01 â cobertura E2E permanente de navegaÃ§Ã£o e renderizaÃ§Ã£o da aba InÃ­cio.
+   Valida estrutura, sem depender de saldo, lanÃ§amentos ou compromissos. */
 'use strict';
 
 const { test, expect } = require('@playwright/test');
@@ -10,7 +10,7 @@ const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
 const { fixtures } = require('../../fixtures/fixtures');
 
-test.describe('Início — navegação e renderização', () => {
+test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -18,7 +18,7 @@ test.describe('Início — navegação e renderização', () => {
     watchAtual = null;
   });
 
-  test('abre a sessão QA e renderiza a aba Início', async ({ page }, testInfo) => {
+  test('abre a sessÃ£o QA e renderiza a aba InÃ­cio', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -33,10 +33,10 @@ test.describe('Início — navegação e renderização', () => {
           sessaoPersistida: Object.keys(localStorage).some((k) => k.indexOf('firebase:authUser:') === 0),
           overlayAuthOculto: document.getElementById('authOverlay')?.classList.contains('hidden') === true,
         }))
-        .catch(() => ({ erro: 'sem acesso ao contexto da página' }));
+        .catch(() => ({ erro: 'sem acesso ao contexto da pÃ¡gina' }));
       test.skip(
         true,
-        `BLOCKED: sem sessão QA — ${sessao.error} | ${sessao.hint || ''} — origem=${diag.origem} chaves=${diag.chavesLocalStorage} persistida=${diag.sessaoPersistida} overlayOculto=${diag.overlayAuthOculto}`
+        `BLOCKED: sem sessÃ£o QA â ${sessao.error} | ${sessao.hint || ''} â origem=${diag.origem} chaves=${diag.chavesLocalStorage} persistida=${diag.sessaoPersistida} overlayOculto=${diag.overlayAuthOculto}`
       );
     }
 
@@ -48,7 +48,7 @@ test.describe('Início — navegação e renderização', () => {
     await app.openTab(page, 'inicio');
 
     await expect(page.locator('#viewInicio')).toHaveClass(/active/);
-    await expect(page.locator('main > .inicio-header h2')).toHaveText('Início');
+    await expect(page.locator('main > .inicio-header h2')).toHaveText('InÃ­cio');
     await expect(page.locator('main > .inicio-header .light-theme-option')).toHaveCount(5);
     await expect(page.locator('main > .inicio-header .dark-theme-option')).toHaveCount(5);
 
@@ -79,9 +79,9 @@ test.describe('Início — navegação e renderização', () => {
     await expect(page.locator('#viewInicio .advanced-dashboard-card .balance-symbol i')).toHaveClass(/fi-rr-financial-health/);
 
     const cards = [
-      { label: 'Patrimônio total', selector: 'main > .inicio-patrimonio' },
-      { label: 'Saúde Financeira', selector: '#viewInicio .advanced-dashboard-card' },
-      { label: 'Próximo Pagamento', selector: '#viewInicio .dashboard-next-payment-card' },
+      { label: 'PatrimÃ´nio total', selector: 'main > .inicio-patrimonio' },
+      { label: 'SaÃºde Financeira', selector: '#viewInicio .advanced-dashboard-card' },
+      { label: 'PrÃ³ximo Pagamento', selector: '#viewInicio .dashboard-next-payment-card' },
     ];
     for (const card of cards) {
       await expect(page.locator(card.selector), `card ${card.label}`).toBeVisible();
@@ -108,7 +108,7 @@ test.describe('Início — navegação e renderização', () => {
       '.inicio-health-metric',
     ];
     for (const selector of healthSelectors) {
-      await expect(page.locator(`#viewInicio .advanced-dashboard ${selector}`).first(), `saúde ${selector}`).toBeVisible();
+      await expect(page.locator(`#viewInicio .advanced-dashboard ${selector}`).first(), `saÃºde ${selector}`).toBeVisible();
     }
     await expect(page.locator('#viewInicio .inicio-health-metric')).toHaveCount(3);
 
@@ -152,8 +152,8 @@ test.describe('Início — navegação e renderização', () => {
     expect(healthSnapshot.eyebrow).toBe('Seu momento financeiro');
     expect(healthSnapshot.label.length).toBeGreaterThan(0);
     expect(healthSnapshot.detail.length).toBeGreaterThan(0);
-    expect(healthSnapshot.metricLabels).toEqual(['Entradas', 'Saídas', 'Resultado']);
-    expect(healthSnapshot.flowLabels).toEqual(['Entradas no período', 'Saídas no período', 'Fluxo líquido', 'Patrimônio atual']);
+    expect(healthSnapshot.metricLabels).toEqual(['Entradas', 'SaÃ­das', 'Resultado']);
+    expect(healthSnapshot.flowLabels).toEqual(['Entradas no perÃ­odo', 'SaÃ­das no perÃ­odo', 'Fluxo lÃ­quido', 'PatrimÃ´nio atual']);
     expect(healthSnapshot.metricValues[0]).toBe(healthSnapshot.flowValues[0]);
     expect(healthSnapshot.metricValues[1]).toBe(healthSnapshot.flowValues[1]);
     expect(healthSnapshot.metricValues[2]).toBe(healthSnapshot.flowValues[2]);
@@ -161,7 +161,7 @@ test.describe('Início — navegação e renderização', () => {
       expect(healthSnapshot.score.value).toMatch(/^\d+$/);
       expect(healthSnapshot.score.hasDe100).toBe(true);
       expect(healthSnapshot.score.role).toBe('img');
-      expect(healthSnapshot.score.ariaLabel).toBe(`Score de saúde financeira: ${healthSnapshot.score.value} de 100`);
+      expect(healthSnapshot.score.ariaLabel).toBe(`Score de saÃºde financeira: ${healthSnapshot.score.value} de 100`);
     } else {
       await expect(page.locator('#viewInicio .inicio-health-score')).toHaveCount(0);
     }
@@ -305,7 +305,7 @@ test.describe('Início — navegação e renderização', () => {
     }
     expect(compositionSnapshot.deltaCount).toBeLessThanOrEqual(1);
     if (compositionSnapshot.deltaCount === 1) {
-      expect(compositionSnapshot.deltaText).toMatch(/^[↑↓] \d+(?:,\d)?%$/);
+      expect(compositionSnapshot.deltaText).toMatch(/^[ââ] \d+(?:,\d)?%$/);
     }
     expect(compositionSnapshot.titleSizes.patrimonio).toBe(compositionSnapshot.titleSizes.saude);
     expect(compositionSnapshot.titleSizes.evolucao).toBe(compositionSnapshot.titleSizes.saude);
@@ -366,16 +366,16 @@ test.describe('Início — navegação e renderização', () => {
     const canvas = page.locator('#patrimonySparklineInicio');
     const evolutionData = page.locator('#inicioEvolutionData');
     await expect(canvas).toHaveAttribute('aria-describedby', 'inicioEvolutionData');
-    await expect(canvas).toHaveAttribute('aria-label', 'Evolução do patrimônio nos últimos 6 meses');
+    await expect(canvas).toHaveAttribute('aria-label', 'EvoluÃ§Ã£o do patrimÃ´nio nos Ãºltimos 6 meses');
     expect((await evolutionData.textContent() || '').split(';').length).toBe(6);
     await expect(page.locator('#inicioPatrimonyEvolutionEmpty')).toHaveAttribute('role', 'status');
     await expect(page.locator('#inicioPatrimonyEvolutionEmpty')).toHaveAttribute('aria-live', 'polite');
 
     await page.locator('#inicioPeriodSelect').selectOption('3m');
-    await expect.poll(async () => canvas.getAttribute('aria-label')).toBe('Evolução do patrimônio nos últimos 3 meses');
+    await expect.poll(async () => canvas.getAttribute('aria-label')).toBe('EvoluÃ§Ã£o do patrimÃ´nio nos Ãºltimos 3 meses');
     await expect.poll(async () => (await evolutionData.textContent() || '').split(';').length).toBe(3);
     await page.locator('#inicioPeriodSelect').selectOption('1y');
-    await expect.poll(async () => canvas.getAttribute('aria-label')).toBe('Evolução do patrimônio no último ano');
+    await expect.poll(async () => canvas.getAttribute('aria-label')).toBe('EvoluÃ§Ã£o do patrimÃ´nio no Ãºltimo ano');
     await expect.poll(async () => (await evolutionData.textContent() || '').split(';').length).toBe(12);
     await page.locator('#inicioPeriodSelect').selectOption('6m');
     await expect.poll(async () => (await evolutionData.textContent() || '').split(';').length).toBe(6);
@@ -401,14 +401,16 @@ test.describe('Início — navegação e renderização', () => {
     });
     expect(fabMenuAlignment).toBe(true);
     const menuSearch = page.locator('#menuSearchInput');
-    await menuSearch.fill('cartões');
+    await menuSearch.fill('cartÃµes');
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(1);
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('Cartões');
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('CartÃµes');
     await menuSearch.fill('');
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(10);
     await page.locator('#viewMenu [data-drawer-action="profile"]').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#viewProfile')).toBeVisible();
+    await expect(page.locator('#viewProfile')).not.toHaveClass(/tab-content/);
+    await expect(page.locator('#menuMainContent')).toBeHidden();
     await expect(page.locator('.menu-profile-tabs [data-profile-tab]')).toHaveCount(7);
     for (const key of ['account', 'preferences', 'automation', 'budget', 'reconciliation', 'intelligence', 'security']) {
       await page.locator('.menu-profile-tabs [data-profile-tab="' + key + '"]').click();
@@ -522,10 +524,10 @@ test.describe('Início — navegação e renderização', () => {
       contentType: 'text/plain',
     });
 
-    expect(watch.pageErrors(), 'erros não tratados na página').toHaveLength(0);
+    expect(watch.pageErrors(), 'erros nÃ£o tratados na pÃ¡gina').toHaveLength(0);
   });
 
-  test('FAB global abre novo lançamento na aba Início', async ({ page }, testInfo) => {
+  test('FAB global abre novo lanÃ§amento na aba InÃ­cio', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -540,10 +542,10 @@ test.describe('Início — navegação e renderização', () => {
           sessaoPersistida: Object.keys(localStorage).some((k) => k.indexOf('firebase:authUser:') === 0),
           overlayAuthOculto: document.getElementById('authOverlay')?.classList.contains('hidden') === true,
         }))
-        .catch(() => ({ erro: 'sem acesso ao contexto da página' }));
+        .catch(() => ({ erro: 'sem acesso ao contexto da pÃ¡gina' }));
       test.skip(
         true,
-        `BLOCKED: sem sessão QA — ${sessao.error} | ${sessao.hint || ''} — origem=${diag.origem} chaves=${diag.chavesLocalStorage} persistida=${diag.sessaoPersistida} overlayOculto=${diag.overlayAuthOculto}`
+        `BLOCKED: sem sessÃ£o QA â ${sessao.error} | ${sessao.hint || ''} â origem=${diag.origem} chaves=${diag.chavesLocalStorage} persistida=${diag.sessaoPersistida} overlayOculto=${diag.overlayAuthOculto}`
       );
     }
 
@@ -563,7 +565,7 @@ test.describe('Início — navegação e renderização', () => {
     await app.openNewEntry(page, fixtures.bank.name);
 
     await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-    await expect(page.locator('#panelNovoTitle')).toContainText('Novo lançamento');
+    await expect(page.locator('#panelNovoTitle')).toContainText('Novo lanÃ§amento');
     await expect(page.locator('#viewInicio')).toHaveClass(/active/);
     await expect(page.locator('body')).toHaveAttribute('data-tab', 'inicio');
 
@@ -587,7 +589,7 @@ test.describe('Início — navegação e renderização', () => {
 
     await page.evaluate(() => window.closeAllPanels?.());
     await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
-    expect(await app.ledgerCount(page), 'nenhum lançamento deve ser salvo ao fechar o painel').toBe(ledgerAntes);
-    expect(watch.pageErrors(), 'erros não tratados na página').toHaveLength(0);
+    expect(await app.ledgerCount(page), 'nenhum lanÃ§amento deve ser salvo ao fechar o painel').toBe(ledgerAntes);
+    expect(watch.pageErrors(), 'erros nÃ£o tratados na pÃ¡gina').toHaveLength(0);
   });
 });

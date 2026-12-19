@@ -30,19 +30,19 @@ const THEMES_ALL = [
   { name: 'laranja-escuro', modo: 'escuro', temaId: '5', accent: '#e85002', paper: '#000000' },
 ];
 const MOBILE_SCREENS = [
-  { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
-  { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
-  { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
+  { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrÃ£o)', tab: 'caixa' },
+  { key: 'view-inicio', desc: 'View InÃ­cio', tab: 'inicio' },
+  { key: 'view-inicio-rolagem', desc: 'View InÃ­cio â conteÃºdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil', desc: 'Conta e configurações', tab: 'profile' },
-  { key: 'perfil-rolagem', desc: 'Segurança — conteúdo abaixo da dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'perfil-rolagem-nav-visivel', desc: 'Assistência e integrações — conteúdo inferior com nav reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
+  { key: 'perfil', desc: 'Conta e configuraÃ§Ãµes', tab: 'profile' },
+  { key: 'perfil-rolagem', desc: 'SeguranÃ§a â conteÃºdo abaixo da dobra', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
+  { key: 'perfil-rolagem-nav-visivel', desc: 'AssistÃªncia e integraÃ§Ãµes â conteÃºdo inferior com nav reexibida', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
 ];
 const DESKTOP_SCREENS = [
-  { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
-  { key: 'view-inicio', desc: 'View Início', tab: 'inicio' },
+  { key: 'tela-inicial', desc: 'Tela inicial do app (viewCaixa por padrÃ£o)', tab: 'caixa' },
+  { key: 'view-inicio', desc: 'View InÃ­cio', tab: 'inicio' },
   { key: 'menu-aberto', desc: 'Tela Menu', tab: 'menu' },
-  { key: 'perfil', desc: 'Conta e configurações', tab: 'profile' },
+  { key: 'perfil', desc: 'Conta e configuraÃ§Ãµes', tab: 'profile' },
 ];
 const VIEW_ID_MAP = {
   caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
@@ -97,7 +97,16 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   c.auth = (await checkOverlayHidden(Runtime, '#authOverlay')) === 'oculto' ? 'oculto' : 'visivel';
   c.themePicker = (await checkOverlayHidden(Runtime, '#panelThemePicker')) === 'oculto' ? 'oculto' : 'visivel';
   const menuRaw = await checkViewActive(Runtime, 'viewMenu');
-  c.menu = screenKey === 'menu-aberto' || screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0 ? (menuRaw === 'ativa' ? 'visivel' : 'nao-visivel') : (menuRaw === 'inativa' ? 'oculto' : 'visivel');
+  const isProfileSubview = screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0;
+  c.menuView = menuRaw;
+  if (screenKey === 'menu-aberto') {
+    c.menu = menuRaw === 'ativa' ? 'visivel' : 'nao-visivel';
+  } else if (isProfileSubview) {
+    const menuContentRaw = await checkOverlayHidden(Runtime, '#menuMainContent');
+    c.menu = menuContentRaw === 'oculto' ? 'oculto' : 'visivel';
+  } else {
+    c.menu = menuRaw === 'inativa' ? 'oculto' : 'visivel';
+  }
   c.modoCorreto = await checkBodyMode(Runtime, theme.modo);
   if (viewport.mobile) {
     c.navMobile = await evalJS(Runtime, '(() => { var n = document.querySelector(".mobile-bottom-nav"); if (!n) return { estado: "ausente", total: 0 }; var cs = getComputedStyle(n); var r = n.getBoundingClientRect(); return { estado: cs.display === "none" ? "ausente" : (n.classList.contains("nav-hidden") ? "oculta-intencional" : "visivel"), total: n.querySelectorAll("button").length, geometria: { width: Math.round(r.width), height: Math.round(r.height) } }; })()');
@@ -125,7 +134,7 @@ async function capture(client, viewport, theme, screenKey, manifest) {
   else { await navigateDirect(Runtime, desc.tab); await sleep(250); }
   if (screenKey === 'perfil-rolagem') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=security]")?.click()');
   if (screenKey === 'perfil-rolagem-nav-visivel') await evalJS(Runtime, 'document.querySelector("#viewProfile [data-profile-tab=intelligence]")?.click()');
-  /* Sem drawer: a navegação já posiciona a view desejada. */
+  /* Sem drawer: a navegaÃ§Ã£o jÃ¡ posiciona a view desejada. */
   if (desc?.scroll === 'fundo') {
     await evalJS(Runtime, '(() => { var se = document.scrollingElement || document.documentElement; window.scrollTo(0, se.scrollHeight); return 1; })()');
     await sleep(500);
