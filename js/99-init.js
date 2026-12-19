@@ -122,12 +122,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   fmtPrecise = (n) => {
     const v = Number(n);
-    if (!Number.isFinite(v)) return fmt(0);
-    const minimumFractionDigits = Math.abs(v) < 0.01 ? 4 : 2;
+    if (!Number.isFinite(v) || v === 0 || Math.abs(v) >= 0.01) return fmt(v);
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
       currency: 'BRL',
-      minimumFractionDigits,
+      minimumFractionDigits: 4,
       maximumFractionDigits: 8
     }).format(v);
   };
