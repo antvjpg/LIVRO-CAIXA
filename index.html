@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="./style/base.css?v=20-25">
   <link rel="stylesheet" href="./style/components.css?v=20-33">
   <link rel="stylesheet" href="./style/layout.css?v=20-53">
-  <link rel="stylesheet" href="./style/features.css?v=20-41">
+  <link rel="stylesheet" href="./style/features.css?v=20-42">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-25">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
@@ -150,6 +150,7 @@
     <i class="fi fi-rr-search" aria-hidden="true"></i><span>Buscar no Livro-Caixa</span>
   </button>
   <div class="app-header-actions">
+    <button type="button" id="btnOpenMenuPage" class="header-icon-button header-menu-page-button" aria-label="Abrir menu" title="Menu"><i class="fi fi-rr-menu-burger" aria-hidden="true"></i></button>
     <button type="button" id="btnNotifications" class="header-icon-button notification-button" aria-label="Abrir avisos" title="Avisos"><i class="fi fi-rr-bell-notification-social-media" aria-hidden="true"></i><span id="notificationBadge" class="notification-badge" hidden>0</span></button>
     <button type="button" id="btnThemeToggle" class="header-icon-button" title="Alternar Tema Escuro/Claro" aria-label="Alternar tema"><i class="fi fi-sr-contrast" aria-hidden="true"></i></button>
     <div id="userBar"></div>
@@ -481,7 +482,7 @@
       <section class="menu-section" aria-labelledby="menuAnalyticsTitle">
         <h3 id="menuAnalyticsTitle">Análise financeira</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="dash" data-menu-item data-menu-keywords="dashboard análise visão geral"><span class="menu-entry-icon"><i class="fi fi-rr-chart-histogram" aria-hidden="true"></i></span><span><strong>Dashboard</strong><small>Indicadores e análise financeira</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="dash" data-menu-item data-menu-keywords="dashboard análise visão geral"><span class="menu-entry-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span><strong>Dashboard</strong><small>Indicadores e análise financeira</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="goals" data-menu-item data-menu-keywords="metas objetivos planejamento"><span class="menu-entry-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span><strong>Metas</strong><small>Acompanhe seus objetivos financeiros</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
@@ -491,7 +492,7 @@
         <div class="menu-section-list">
           <button type="button" class="menu-entry" data-drawer-action="bills" data-menu-item data-menu-keywords="contas calendário vencimentos faturas"><span class="menu-entry-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span><strong>Contas e calendário</strong><small>Contas recorrentes, vencimentos e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="cards" data-menu-item data-menu-keywords="cartões crédito compras faturas"><span class="menu-entry-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span><strong>Cartões</strong><small>Cartões, compras e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="receivables" data-menu-item data-menu-keywords="valores receber recebíveis cobranças"><span class="menu-entry-icon"><i class="fi fi-rr-hand-holding-usd" aria-hidden="true"></i></span><span><strong>Valores a receber</strong><small>Gerencie valores pendentes e recebidos</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="receivables" data-menu-item data-menu-keywords="valores receber recebíveis cobranças"><span class="menu-entry-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span><strong>Valores a receber</strong><small>Gerencie valores pendentes e recebidos</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
@@ -513,7 +514,7 @@
       <section class="menu-section" aria-labelledby="menuToolsTitle">
         <h3 id="menuToolsTitle">Ferramentas</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="lab" data-menu-item data-menu-keywords="labs laboratório recursos experimentais"><span class="menu-entry-icon"><i class="fi fi-rr-flask" aria-hidden="true"></i></span><span><strong>LABS</strong><small>Recursos experimentais</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="lab" data-menu-item data-menu-keywords="labs laboratório recursos experimentais"><span class="menu-entry-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span><strong>LABS</strong><small>Recursos experimentais</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
           <button type="button" class="menu-entry" data-drawer-action="novoLog" data-menu-item data-menu-keywords="novo log registro diagnóstico técnico"><span class="menu-entry-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span><strong>Novo LOG</strong><small>Registro técnico e diagnóstico</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>

@@ -64,7 +64,7 @@ const MOBILE_SCREENS = [
   { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
   { key: 'view-inicio-rolagem', desc: 'View Início — conteúdo abaixo da primeira dobra', tab: 'inicio', scroll: 'fundo', navEsperada: 'oculta' },
-  { key: 'drawer-aberto',  desc: 'Menu flutuante aberto', tab: 'caixa' },
+  { key: 'menu-aberto',  desc: 'Menu flutuante aberto', tab: 'caixa' },
   { key: 'perfil',         desc: 'Perfil', tab: 'profile' },
   { key: 'perfil-rolagem', desc: 'Perfil — conteúdo abaixo da primeira dobra (relação com a navegação inferior fixa)', tab: 'profile', scroll: 'fundo', navEsperada: 'oculta' },
   { key: 'perfil-rolagem-nav-visivel', desc: 'Perfil — conteúdo inferior com navegação inferior reexibida após pequeno movimento para cima.', tab: 'profile', scroll: 'revelar-nav', navEsperada: 'visivel' },
@@ -73,7 +73,7 @@ const MOBILE_SCREENS = [
 const DESKTOP_SCREENS = [
   { key: 'tela-inicial',   desc: 'Tela inicial do app (viewCaixa por padrão)', tab: 'caixa' },
   { key: 'view-inicio',    desc: 'View Início', tab: 'inicio' },
-  { key: 'drawer-aberto',  desc: 'Drawer aberto', tab: 'caixa' },
+  { key: 'menu-aberto',  desc: 'Drawer aberto', tab: 'caixa' },
   { key: 'perfil',         desc: 'Perfil', tab: 'profile' },
 ];
 
@@ -139,11 +139,10 @@ async function ensureAuthHidden(Runtime) {
 
 async function closeDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var overlay = document.getElementById("navMenuOverlay"); if (!overlay) return "sem-overlay-menu"; overlay.classList.remove("is-open"); overlay.setAttribute("aria-hidden", "true"); document.getElementById("btnToggleNavMenu")?.setAttribute("aria-expanded", "false"); return "fechou-menu"; })()'
+    '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("inicio"); return document.getElementById("viewMenu")?.classList.contains("active") ? "menu-ainda-ativo" : "menu-fechado"; })()'
   );
-  await sleep(500);
-  var status = await checkOverlayHidden(Runtime, '#navMenuOverlay');
-  return res + ' | menu-status:' + status;
+  await sleep(400);
+  return res;
 }
 
 async function applyThemeDirect(Runtime, theme) {
@@ -187,9 +186,9 @@ async function navigateDirect(Runtime, tabName) {
 
 async function openDrawerDirect(Runtime) {
   var res = await evalJS(Runtime,
-    '(() => { var btn = document.getElementById("btnToggleNavMenu"); if (btn && getComputedStyle(btn).display !== "none") btn.click(); else document.getElementById("btnUniversalSearch")?.click(); return document.getElementById("navMenuOverlay")?.classList.contains("is-open") ? "menu-flutuante-aberto" : "menu-nao-aberto"; })()'
+    '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("menu"); return document.getElementById("viewMenu")?.classList.contains("active") ? "menu-dedicado-aberto" : "menu-nao-aberto"; })()'
   );
-  await sleep(800);
+  await sleep(500);
   return res;
 }
 
@@ -202,11 +201,11 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   var pickerRaw = await checkOverlayHidden(Runtime, '#panelThemePicker');
   checks.themePicker = (pickerRaw === 'oculto' || pickerRaw === 'nao-existe') ? 'oculto' : 'visivel';
 
-  if (screenKey !== 'drawer-aberto') {
-    var menuRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
+  if (screenKey !== 'menu-aberto') {
+    var menuRaw = await checkViewActive(Runtime, '#viewMenu');
     checks.menu = (menuRaw === 'oculto' || menuRaw === 'nao-existe') ? 'oculto' : 'visivel';
   } else {
-    var menuRaw = await checkOverlayHidden(Runtime, '#navMenuOverlay');
+    var menuRaw = await checkViewActive(Runtime, '#viewMenu');
     checks.menuVisible = menuRaw;
     checks.menu = menuRaw === 'visivel' ? 'visivel' : 'nao-visivel';
   }
@@ -242,7 +241,7 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
     checks.navMobileValido = 'nao-aplica';
   }
 
-  if (screenKey !== 'drawer-aberto') {
+  if (screenKey !== 'menu-aberto') {
     var tabName = null;
     for (var i = 0; i < (viewport.mobile ? MOBILE_SCREENS : DESKTOP_SCREENS).length; i++) {
       var s = (viewport.mobile ? MOBILE_SCREENS : DESKTOP_SCREENS)[i];
@@ -282,15 +281,15 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   var themeRes = await applyThemeDirect(Runtime, theme);
 
   /* Navega para a tela desejada via manipulação direta do DOM */
-  if (screenKey === 'drawer-aberto') {
+  if (screenKey === 'menu-aberto') {
     var drawerRes = await openDrawerDirect(Runtime);
   } else {
     await navigateDirect(Runtime, screens.find(function(s) { return s.key === screenKey; }).tab);
     await sleep(800);
   }
 
-  /* Fecha drawer se não for drawer-aberto */
-  if (screenKey !== 'drawer-aberto') {
+  /* Fecha drawer se não for menu-aberto */
+  if (screenKey !== 'menu-aberto') {
     await closeDrawerDirect(Runtime);
   }
 
@@ -324,8 +323,8 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   var falhas = [];
   if (checks.auth !== 'oculto') falhas.push('auth-visivel');
   if (checks.themePicker !== 'oculto') falhas.push('tema-picker-visivel');
-  if (screenKey !== 'drawer-aberto' && checks.drawer !== 'oculto') falhas.push('drawer-visivel');
-  if (screenKey === 'drawer-aberto' && checks.drawer !== 'visivel') falhas.push('drawer-nao-visivel');
+  if (screenKey !== 'menu-aberto' && checks.drawer !== 'oculto') falhas.push('drawer-visivel');
+  if (screenKey === 'menu-aberto' && checks.drawer !== 'visivel') falhas.push('drawer-nao-visivel');
   if (checks.modoCorreto !== 'correto') falhas.push('modo-incorreto');
   if (viewport.mobile) {
     if (checks.navEsperada === 'oculta' && checks.navMobileEstado !== 'oculta-intencional') {
@@ -338,7 +337,7 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
       falhas.push('nav-mobile-invalido:' + checks.navMobileEstado + ':' + JSON.stringify(checks.navMobileDetalhes));
     }
   }
-  if (screenKey !== 'drawer-aberto' && checks.viewActive !== 'ativa') falhas.push('view-nao-ativa:' + checks.viewActive);
+  if (screenKey !== 'menu-aberto' && checks.viewActive !== 'ativa') falhas.push('view-nao-ativa:' + checks.viewActive);
   if ((rolagemEsperada === 'fundo' || rolagemEsperada === 'revelar-nav') && checks.rolagem.y <= 0) falhas.push('rolagem-nao-efetuada');
   if (themeRes.verify !== 'correto') falhas.push('tema-verificacao-falhou:' + themeRes.verify);
   if (themeRes.apply && themeRes.apply.indexOf('nao-encontrado') !== -1) falhas.push('tema-apply-falhou:' + themeRes.apply);
@@ -375,10 +374,10 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
     overlaysVerificados: {
       authOculto: checks.auth,
       temaPickerOculto: checks.themePicker,
-      drawerOculto: screenKey !== 'drawer-aberto' ? checks.drawer : 'nao-aplica',
-      drawerVisivel: screenKey === 'drawer-aberto' ? checks.drawerVisible : 'nao-aplica',
+      drawerOculto: screenKey !== 'menu-aberto' ? checks.drawer : 'nao-aplica',
+      drawerVisivel: screenKey === 'menu-aberto' ? checks.drawerVisible : 'nao-aplica',
       modoCorreto: checks.modoCorreto,
-      viewActive: screenKey !== 'drawer-aberto' ? checks.viewActive : 'nao-aplica',
+      viewActive: screenKey !== 'menu-aberto' ? checks.viewActive : 'nao-aplica',
       navMobileValido: viewport.mobile ? checks.navMobileValido : 'nao-aplica',
     },
     falhas: falhas,

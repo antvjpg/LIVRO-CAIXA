@@ -1640,6 +1640,7 @@ if (circle1) {
   });
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
   document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
+  document.getElementById('btnOpenMenuPage')?.addEventListener('click', () => window.switchTab('menu'));
   document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
   document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
   document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
@@ -1678,14 +1679,14 @@ if (circle1) {
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;
-    const query = String(menuSearchInput.value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+    const query = String(menuSearchInput.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const sections = document.querySelectorAll('#viewMenu .menu-section');
     let visibleCount = 0;
     sections.forEach(section => {
       const items = section.querySelectorAll('[data-menu-item]');
       let sectionCount = 0;
       items.forEach(item => {
-        const searchable = (item.textContent + ' ' + (item.dataset.menuKeywords || '')).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+        const searchable = (item.textContent + ' ' + (item.dataset.menuKeywords || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const visible = !query || searchable.includes(query);
         item.hidden = !visible;
         if (visible) sectionCount += 1;

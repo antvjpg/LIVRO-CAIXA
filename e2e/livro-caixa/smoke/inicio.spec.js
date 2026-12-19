@@ -409,6 +409,9 @@ test.describe('Início — navegação e renderização', () => {
     await page.locator('#viewMenu [data-drawer-action="profile"]').click();
     await expect(page.locator('#viewProfile')).toHaveClass(/active/);
     await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.locator('#btnOpenMenuPage')).toBeVisible();
+    await page.locator('#btnOpenMenuPage').click();
+    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
 
     await app.openTab(page, 'caixa');
     const caixaStrip = await page.evaluate(() => ({
