@@ -431,6 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
   const tabScrollPositions = {};
   window.switchTabOriginal = function(tabName) {
+    /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
+    if (tabName === 'menu' && profileView && !profileView.hidden) closeMenuProfile();
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
     if (previousTab && previousTab !== tabName) tabScrollPositions[previousTab] = window.scrollY;
