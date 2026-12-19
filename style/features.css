@@ -8085,8 +8085,8 @@ body.pocket-detail-open #fabAdd,
 body.pocket-detail-open nav.mobile-bottom-nav,
 body.pocket-detail-open #universalPeriodBar,
 body.pocket-detail-open footer{display:none;}
-body.pocket-detail-open main{padding-top:8px;padding-bottom:0;}
-body.pocket-detail-open #viewPockets{min-height:100dvh;padding:8px 8px 0;}
+body.pocket-detail-open main{padding-top:4px;padding-bottom:0;}
+body.pocket-detail-open #viewPockets{min-height:100dvh;padding:4px 4px 0;}
 body.pocket-detail-open #viewPockets .pocket-detail-view{height:calc(100dvh - 8px);min-height:0;display:flex;flex-direction:column;}
 body.pocket-detail-open #viewPockets .pocket-detail-history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
 body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
@@ -8097,7 +8097,7 @@ body.pocket-detail-open #viewPockets .pocket-detail-movement-list{flex:1 1 auto;
 .mobile-bottom-nav button.is-active .nav-icon .nav-icon-solid{display:inline-block;}
 
 /* Caixinhas: affordance, CTA, foco e movimento reduzido. */
-#viewPockets .pockets-item{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;}
+#viewPockets .pockets-item{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:auto;}
 #viewPockets .pockets-item.is-dragging{cursor:grabbing;}
 #viewPockets .pockets-drag-hint{margin-right:auto;display:inline-flex;align-items:center;gap:4px;color:var(--ink-soft);font-size:9px;white-space:nowrap;}
 #viewPockets .pockets-empty-cta{margin-top:4px;}

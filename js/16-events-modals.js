@@ -447,6 +447,7 @@
         handle,
         id,
         pointerId: event.pointerId,
+        pointerType: event.pointerType || 'mouse',
         startX: event.clientX,
         startY: event.clientY,
         lastX: event.clientX,
@@ -491,6 +492,19 @@
         }, HOLD_MS)
       };
     });
+
+    /* Em touch, a rolagem nativa continua liberada enquanto o usuário
+       ainda está decidindo. Depois do long-press, bloqueamos somente o
+       touchmove do ponteiro capturado para o browser não converter o drag
+       vertical em scroll + pointercancel. */
+    document.addEventListener('touchmove', event => {
+      if (!state || !state.active || state.pointerType !== 'touch') return;
+      if (!event.cancelable) return;
+      const touch = Array.from(event.changedTouches || []).find(item =>
+        item.identifier === state.pointerId
+      );
+      if (touch) event.preventDefault();
+    }, { passive: false, capture: true });
 
     container.addEventListener('pointermove', event => {
       if (!state || state.pointerId !== event.pointerId) return;
