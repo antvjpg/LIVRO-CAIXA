@@ -390,6 +390,7 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const bottomNav = page.locator('.mobile-bottom-nav');
     await expect(bottomNav.locator('button[data-destination]')).toHaveCount(5);
+    await expect(bottomNav.locator('[data-destination="profile"]')).toHaveCount(0);
     await expect(page.locator('#btnToggleNavMenu')).toHaveCount(0);
     await bottomNav.locator('[data-destination="menu"]').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
@@ -406,12 +407,20 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('CartÃµes');
     await menuSearch.fill('');
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(10);
-    await page.locator('#viewMenu [data-drawer-action="profile"]').click();
+    const accountEntry = page.locator('#viewMenu [data-drawer-action="profile"]');
+    await accountEntry.click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#viewProfile')).toBeVisible();
     await expect(page.locator('#viewProfile')).not.toHaveClass(/tab-content/);
+    await expect(page.locator('#viewProfile')).toHaveAttribute('role', 'region');
+    await expect(page.locator('#viewProfile .profile-shell')).toBeVisible();
     await expect(page.locator('#menuMainContent')).toBeHidden();
+    await expect(accountEntry).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#fabAdd')).toBeHidden();
     await expect(page.locator('.menu-profile-tabs [data-profile-tab]')).toHaveCount(7);
+    await page.locator('.menu-profile-tabs [data-profile-tab="account"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.menu-profile-tabs [data-profile-tab="preferences"]')).toHaveAttribute('aria-selected', 'true');
     for (const key of ['account', 'preferences', 'automation', 'budget', 'reconciliation', 'intelligence', 'security']) {
       await page.locator('.menu-profile-tabs [data-profile-tab="' + key + '"]').click();
       await expect(page.locator('#viewProfile .profile-group:visible')).toHaveCount(1);
@@ -419,6 +428,15 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await page.locator('.menu-profile-back').click();
     await expect(page.locator('#menuMainContent')).toBeVisible();
     await expect(page.locator('#viewProfile')).toBeHidden();
+    await expect(accountEntry).toHaveAttribute('aria-expanded', 'false');
+    await expect(accountEntry).toBeFocused();
+    await expect(page.locator('#fabAdd')).toBeVisible();
+    await page.evaluate(() => sessionStorage.setItem('livrocaixa_last_tab', 'profile'));
+    await page.reload();
+    await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+    await expect(page.locator('#menuMainContent')).toBeVisible();
+    await expect(page.locator('#viewProfile')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('livrocaixa_last_tab'))).toBe('menu');
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.locator('#btnOpenMenuPage')).toBeVisible();
     await page.locator('#btnOpenMenuPage').click();

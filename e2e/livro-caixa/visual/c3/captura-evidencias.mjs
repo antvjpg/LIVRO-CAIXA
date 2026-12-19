@@ -218,6 +218,8 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   } else if (isProfileSubview) {
     var menuContentRaw = await checkOverlayHidden(Runtime, '#menuMainContent');
     checks.menu = menuContentRaw === 'oculto' ? 'oculto' : 'visivel';
+    checks.accountSubview = await checkOverlayHidden(Runtime, '#viewProfile');
+    checks.accountContent = await checkOverlayHidden(Runtime, '#viewProfile .profile-shell');
   } else {
     checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
   }
@@ -336,6 +338,10 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
   if (checks.themePicker !== 'oculto') falhas.push('tema-picker-visivel');
   if (screenKey !== 'menu-aberto' && checks.menu !== 'oculto') falhas.push('menu-page-visivel');
   if (screenKey === 'menu-aberto' && checks.menu !== 'visivel') falhas.push('menu-page-nao-visivel');
+  if (screenKey === 'perfil' || screenKey.indexOf('perfil-') === 0) {
+    if (checks.accountSubview !== 'visivel') falhas.push('conta-subview-nao-visivel:' + checks.accountSubview);
+    if (checks.accountContent !== 'visivel') falhas.push('conteudo-conta-nao-visivel:' + checks.accountContent);
+  }
   if (checks.modoCorreto !== 'correto') falhas.push('modo-incorreto');
   if (viewport.mobile) {
     if (checks.navEsperada === 'oculta' && checks.navMobileEstado !== 'oculta-intencional') {
@@ -387,6 +393,8 @@ async function captureScreen(client, Runtime, Page, viewport, theme, screens, sc
       temaPickerOculto: checks.themePicker,
       menuOculto: screenKey !== 'menu-aberto' ? checks.menu : 'nao-aplica',
       menuVisivel: screenKey === 'menu-aberto' ? checks.menuVisible : 'nao-aplica',
+      contaSubview: checks.accountSubview || 'nao-aplica',
+      conteudoConta: checks.accountContent || 'nao-aplica',
       modoCorreto: checks.modoCorreto,
       viewActive: screenKey !== 'menu-aberto' ? checks.viewActive : 'nao-aplica',
       navMobileValido: viewport.mobile ? checks.navMobileValido : 'nao-aplica',

@@ -1,7 +1,7 @@
 # Especificação da Navegação — APP LAYOUT REDESIGN
 
 **Classificação:** especificação derivada de auditoria — aprovada como referência arquitetural em `docs/AUDIT_DOCUMENTATION_REPORT.md` C.2.12. A implementação da C.2 permaneceu sem liberação em C.2.10; este documento não é evidência de aprovação de código.
-**Baseline histórico:** branch `feat/app-layout-redesign` · HEAD `95b92c6aaf059f4d224dddc478ef201a2b31f503` · auditoria runtime em 21/11/2026 com Chromium 156 headless + CDP, recursos externos bloqueados e stub mínimo do Firebase. **Estado atual (19/12/2026):** `4a125ed3`; o Drawer foi substituído pela página de Menu — as seções 1–9 descrevem o estado histórico e a §10 descreve o vigente.
+**Baseline histórico:** branch `feat/app-layout-redesign` · HEAD `95b92c6aaf059f4d224dddc478ef201a2b31f503` · auditoria runtime em 21/11/2026 com Chromium 156 headless + CDP, recursos externos bloqueados e stub mínimo do Firebase. **Estado atual (19/12/2026):** HEAD vigente de `feat/app-layout-redesign`; o Drawer foi substituído pela página de Menu e a área Conta foi incorporada como subview — as seções 1–9 descrevem o estado histórico e a §10 descreve o vigente.
 **Evidência:** `tmp-c13/c2-navegacao.json` (script `tmp-c13/c2-navegacao.cjs`); resultados: bottom 5/5, drawer 12/12, persistência 2/2, desktop 7/7, 0 erros de console, 0 exceções. *(Evidência histórica: `tmp-c13` foi removida em 19/12/2026; registros preservados em `docs/auditorias/historico-tmp-c13/` e no histórico do git.)*
 
 ## 1. Objetivo e escopo
@@ -106,7 +106,7 @@ Não há dispatcher paralelo: há uma cadeia de embrulhos sobre a mesma função
 As seções 1–9 permanecem como registro histórico. O comportamento atual é:
 
 ### 10.1 Views e abas
-- `TAB_NAMES` (`js/99-init.js:371`): `dash`, `dashboard`, `caixa`, `invest`, `pockets`, `cards`, `receivables`, `bills`, `profile`, `goals`, `inicio`, `menu`.
+- `TAB_NAMES` (`js/99-init.js`): `dash`, `dashboard`, `caixa`, `invest`, `pockets`, `cards`, `receivables`, `bills`, `goals`, `inicio`, `menu`. `profile` não é mais um destino de navegação.
 - Nova view `#viewMenu` (`index.html:471`), ativada em `switchTabOriginal` (`js/99-init.js:449`).
 
 ### 10.2 Barra inferior (BNI)
@@ -119,22 +119,26 @@ As seções 1–9 permanecem como registro histórico. O comportamento atual é:
   - Análise financeira: Dashboard (`dash`), Metas (`goals`)
   - Movimentações: Contas e calendário (`bills`), Cartões (`cards`), Valores a receber (`receivables`)
   - Gestão: Bancos e contas (`banks`), Categorias (`categories`)
-  - Conta: Perfil e configurações (`profile`)
+  - Conta: Conta e configurações — abre a subview `#viewProfile` dentro de `#menuProfileHost`, sem rota ou aba própria.
   - Ferramentas: LABS (`lab`), Novo LOG (`novoLog`)
-- A busca filtra por texto visível + `data-menu-keywords`, normalizando acentos, e mostra `#menuSearchEmpty` quando não há resultado (`js/99-init.js:1670-1692`).
+- A busca filtra por texto visível + `data-menu-keywords`, normalizando acentos, e mostra `#menuSearchEmpty` quando não há resultado (`js/99-init.js`).
+- A subview Conta possui sete sub-abas: Conta, Preferências, Automações, Orçamento, Conciliação, Assistência e integrações, Segurança. Apenas uma seção fica visível por vez; as abas usam `role=tablist/tab/tabpanel`, setas esquerda/direita e Home/End.
 - Gatilhos: botão `#btnOpenMenuPage` no header (`js/99-init.js:1638`) e botão `data-destination="menu"` da BNI. `openDrawer()` passou a executar `switchTab('menu')` (`js/18-render-core.js:1048-1052`).
 - Não há mais overlay/gaveta: `closeDrawer()` apenas remove classes residuais de trava (`nav-menu-open`, `nav-menu-locked`). `Escape` fecha notificações e busca universal, não o Menu (que é uma aba).
 
 ### 10.4 Camadas de dispatcher
-- Base: `window.switchTabOriginal` (`js/99-init.js:421`).
+- Base: `window.switchTabOriginal` (`js/99-init.js`).
+- A ação de Menu `profile` chama `openMenuProfile()`; ela alterna a subview da Conta, sem chamar `switchTab('profile')`.
+- Ao sair da subview para qualquer destino, `closeMenuProfile(false)` recolhe a Conta e restaura o Menu/estado do FAB.
 - Patch de Metas: `js/legacy/patches.js:19` (ainda embrulha `switchTab`).
-- FAB: embrulho que atualiza `aria-label` (`js/99-init.js:3911`).
+- FAB: embrulho que atualiza `aria-label` (`js/99-init.js`).
 
 ### 10.5 Persistência
-- Inalterada: `sessionStorage['livrocaixa_last_tab']` (`js/99-init.js:368`), restauração síncrona (`js/99-init.js:493-497`) e `persistLastTab` (`js/15-tabs-nav.js:14-17`).
+- Chave: `sessionStorage['livrocaixa_last_tab']`; restauração síncrona no bootstrap.
+- Compatibilidade: valor legado `profile` é normalizado para `menu`, pois Perfil deixou de ser destino válido.
 - A memória de rolagem por aba é mantida em memória por `tabScrollPositions` dentro de `switchTabOriginal`.
 
 ### 10.6 Divergências vigentes
-1. Abas secundárias sem botão próprio na BNI (`dash`, `dashboard`, `cards`, `bills`, `receivables`, `goals`, `profile`) fazem `updateNavIndicator` recair no botão `menu`, comportamento atual e não bug funcional.
+1. Abas secundárias sem botão próprio na BNI (`dash`, `dashboard`, `cards`, `bills`, `receivables`, `goals`) fazem `updateNavIndicator` recair no botão `menu`, comportamento atual e não bug funcional.
 2. `dashboard` continua em `TAB_NAMES` como rota legada sem entrada ativa.
 3. Não há roteamento por URL/hash.

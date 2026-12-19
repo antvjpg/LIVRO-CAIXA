@@ -5,10 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileView = document.getElementById('viewProfile');
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
+  const profileEntry = document.querySelector('#viewMenu [data-drawer-action="profile"]');
   if (profileView && profileHost) {
     profileHost.appendChild(profileView);
     profileView.classList.remove('tab-content', 'active');
     profileView.classList.add('menu-profile-subview');
+    profileView.setAttribute('role', 'region');
+    profileView.setAttribute('aria-label', 'Conta e configurações');
     profileView.hidden = true;
   }
 
@@ -432,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabScrollPositions = {};
   window.switchTabOriginal = function(tabName) {
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    if (tabName === 'menu' && profileView && !profileView.hidden) closeMenuProfile();
+    if (profileView && !profileView.hidden) closeMenuProfile(false);
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
     if (previousTab && previousTab !== tabName) tabScrollPositions[previousTab] = window.scrollY;
@@ -503,7 +506,11 @@ document.addEventListener('DOMContentLoaded', () => {
      Executado aqui (depois de switchTabOriginal e window.switchTab definidos)
      para que o patch de metas e o switch original estejam disponíveis. */
   try {
-    const savedTab = sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
+    let savedTab = sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
+    if (savedTab === 'profile') {
+      savedTab = 'menu';
+      sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'menu');
+    }
     if (savedTab && TAB_NAMES.includes(savedTab) && typeof window.switchTab === 'function') {
       currentTab = savedTab;
       lastTabRestored = true;
@@ -1739,13 +1746,15 @@ if (circle1) {
       tabs[next].click();
     });
     nav.querySelector('[data-profile-tab="account"]')?.classList.add('is-active');
-    back.addEventListener('click', closeMenuProfile);
+    back.addEventListener('click', () => closeMenuProfile(true));
   }
   function openMenuProfile() {
     if (!profileView || !menuMainContent) return;
     window.switchTab('menu');
     menuMainContent.hidden = true;
     profileView.hidden = false;
+    document.body.classList.add('menu-account-open');
+    profileEntry?.setAttribute('aria-expanded', 'true');
     profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== 'account'; });
     profileShell?.querySelectorAll('[data-profile-tab]').forEach(tab => {
       const selected = tab.dataset.profileTab === 'account';
@@ -1755,11 +1764,15 @@ if (circle1) {
     });
     if (typeof renderProfile === 'function') renderProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    profileView.querySelector('.menu-profile-back')?.focus({ preventScroll: true });
   }
-  function closeMenuProfile() {
+  function closeMenuProfile(restoreFocus = false) {
     if (!profileView || !menuMainContent) return;
     profileView.hidden = true;
     menuMainContent.hidden = false;
+    document.body.classList.remove('menu-account-open');
+    profileEntry?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) profileEntry?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

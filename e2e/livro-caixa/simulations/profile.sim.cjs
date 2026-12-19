@@ -4,17 +4,18 @@ const { defineModule } = require('../../sim/api.cjs');
 
 module.exports = defineModule({
   name: 'profile',
-  title: 'Perfil',
+  title: 'Conta e configurações',
   scenarios: [
     {
       name: 'aparencia-avatares-categorias',
       gestures: ['tap', 'swipe', 'scroll'],
       async run({ page, touch, actions, assertions, step }) {
-        await step('abrir Perfil', async () => {
+        await step('abrir Conta pelo Menu', async () => {
           await actions.openTab('profile');
           const activeTab = await actions.activeTab();
           if (activeTab !== 'viewMenu') throw new Error(`view principal esperada=viewMenu obtida=${activeTab}`);
           await assertions.visible('#viewProfile:not([hidden])');
+          await assertions.visible('#viewProfile .profile-shell');
         });
 
         await step('abrir Preferências', async () => {
