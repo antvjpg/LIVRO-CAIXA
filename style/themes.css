@@ -131,7 +131,7 @@
   }
   /* Terracota claro: endpoint do gradiente escurecido para preservar contraste AA. */
   body:not(.dark-mode)[data-light-theme="4"] {
-    --paper:#FBF6EF; --paper-2:#F2E8DC; --ink:#342C25; --ink-soft:#81766B; --color-green:#5F8A70; --color-green-subtle:#E0ECE2; --line:#E2D3C0; --color-gold:#C66F50; --gold-rgb:198,111,80; --color-gold-subtle:#F7E7E0; --color-red:#B3432B; --color-red-subtle:#F3E2DC;
+    --paper:#FBF6EF; --paper-2:#F2E8DC; --ink:#342C25; --ink-soft:#75695C; --color-green:#5F8A70; --color-green-subtle:#E0ECE2; --line:#E2D3C0; --color-gold:#C66F50; --gold-rgb:198,111,80; --color-gold-subtle:#F7E7E0; --color-red:#B3432B; --color-red-subtle:#F3E2DC;
     --surface:#FFFDF8; --surface-raised:#FFFBF5; --surface-accent:#8F4F3C; --accent:#C66F50; --accent-rgb:198,111,80; --accent-to:#D88766; --accent-foreground:#FFFFFF; --accent-subtle:#F7E7E0; --header-from:#8F4F3C; --header-to:#9F6349; --header-foreground:#FFFFFF; --header-control-bg:rgba(74,37,27,.30); --action-border:#E1C8B5;
   }
   /* Branding Orange — modo claro. Header-to ajustado para contraste AA (texto branco ≥4.5:1). */
