@@ -2,6 +2,8 @@
 
 Arquivos de texto de `tmp-c13` que não eram referenciados por documentação nem por scripts, incorporados aqui para reduzir a contagem de arquivos. Cada seção preserva o caminho original.
 
+> Nota: links relativos de imagem/caminho foram preservados do texto original e podem não resolver, pois as evidências binárias de `tmp-c13` foram removidas em 19/12/2026.
+
 ## Índice
 
 - `tmp-c13/c6-1/RELATORIO-C6-1-INICIO.md`

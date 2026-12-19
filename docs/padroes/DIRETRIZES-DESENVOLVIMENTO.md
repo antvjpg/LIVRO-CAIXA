@@ -334,7 +334,7 @@ Não concluir que uma tela está correta apenas pela leitura do JSX, CSS ou aná
 
 - Sempre: `node --check` nos arquivos `.js` alterados.
 - Worker: `node --test worker/test/*.test.mjs`.
-- E2E/visual: Playwright não roda no Termux/Android (`Unsupported platform: android`) — usar Chromium headless (`--headless=new --no-sandbox`) + CDP, ex.: `e2e/visual/audit-categorias.mjs`; Playwright apenas em CI/PC Linux.
+- E2E/visual: Playwright não roda no Termux/Android (`Unsupported platform: android`) — usar Chromium headless (`--headless=new --no-sandbox`) + CDP, ex.: `e2e/livro-caixa/visual/audit-categorias.mjs`; Playwright apenas em CI/PC Linux.
 - Classificar cada teste como PASS / FAIL / BLOCKED / NOT RUN. Nunca promover NOT RUN ou BLOCKED a PASS.
 - Em testes financeiros, verificar o valor resultante esperado, não apenas a ausência de exceção.
 
@@ -803,7 +803,7 @@ Revisar estas diretrizes quando houver mudança arquitetural relevante, novo ris
 | Testes do worker | `node --test worker/test/*.test.mjs` |
 | Estado do repositório | `git status --short` e `git diff --stat` |
 | Procurar duplicação antes de criar | `rg "nomeDaFuncao" js/ worker/ style/` |
-| Auditoria visual (CDP) | Chromium headless (`--headless=new --no-sandbox`) + `e2e/visual/audit-categorias.mjs` |
+| Auditoria visual (CDP) | Chromium headless (`--headless=new --no-sandbox`) + `e2e/livro-caixa/visual/audit-categorias.mjs` |
 | E2E Playwright | Apenas em CI/PC Linux (não roda no Termux/Android) |
 
 Registrar o que foi executado, onde foi executado e o resultado real. Teste não executado não é teste aprovado.

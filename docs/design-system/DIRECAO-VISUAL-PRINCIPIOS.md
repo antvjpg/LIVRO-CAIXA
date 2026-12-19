@@ -141,12 +141,9 @@ Regra: use os tokens antes de valores literais. Valores literais pequenos já ex
 
 ### 2.5 Iconografia
 
-O repositório carrega duas fontes de ícones:
+O `index.html` carrega apenas Flaticon/Uicons (regular e solid) via CDN. O pacote Tabler Icons permanece em `vendor/tabler-icons/` e no precache do Service Worker, mas não é carregado pelo HTML.
 
-- Tabler Icons local: `index.html:40`;
-- Flaticon CDN: `index.html:41-42`.
-
-Regra transitória: novas implementações devem preferir Tabler Icons. Ícones Flaticon existentes permanecem até substituição planejada; não misturar bibliotecas dentro de um mesmo componente sem necessidade.
+Regra: novas implementações usam Flaticon/Uicons (`fi fi-rr-*`/`fi fi-sr-*`); não introduzir uma segunda biblioteca de ícones.
 
 ### 2.6 Baseline visual
 
@@ -315,7 +312,7 @@ Estado não pode ser comunicado apenas por cor.
 
 ### 5.2 Navegação
 
-A navegação inferior possui cinco destinos (`ESPECIFICACAO-NAVEGACAO.md:29-39`): Início, Caixinhas, Livro-Caixa, Investimentos e Perfil. O drawer contém as ações secundárias, incluindo `dash`, cartões, contas, recebíveis, metas e lab.
+A navegação inferior possui cinco destinos (`ESPECIFICACAO-NAVEGACAO.md`): Início, Caixinhas, Livro-Caixa, Investimentos e Menu. O Menu (`#viewMenu`) contém as ações secundárias: dashboard, metas, contas, cartões, recebíveis, bancos, categorias, perfil, LABS e novo LOG.
 
 Regras:
 
@@ -371,7 +368,7 @@ Regras:
 
 ### 6.3 Tema escuro
 
-O tema escuro base usa `--paper:#0F1712`, `--surface:#16211A`, `--ink:#F3EFE4` e `--accent:#C9A86A` (`themes.css:172-200`).
+O tema escuro base usa `--paper:#0F1712`, `--surface:#16211A`, `--ink:#F3EFE4` e `--accent:#C9A86A` (`themes.css:172-222`).
 
 Regras:
 

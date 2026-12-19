@@ -31,7 +31,7 @@ Arquivos consultados:
 - Termux/Android não é ambiente válido para Playwright (AGENTS.md: "Unsupported platform: android")
 - Não transportar conexão "chrome-remote-interface" em porta independente
 - Não alterar ".github/workflows/code-e2e.yml" nesta fase
-- Não remover `tmp-c13/C4-FINAL-RECORD.md`
+- Não remover `docs/auditorias/historico-tmp-c13/C4-FINAL-RECORD.md` (antes em `tmp-c13/C4-FINAL-RECORD.md`)
 - Não alterar branch pausada "feat/app-navigation-redesign"
 
 ## 2. Gates — Status e Correções da 5ª Retificação

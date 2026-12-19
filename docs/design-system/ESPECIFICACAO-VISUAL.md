@@ -2,7 +2,7 @@
 
 **Classificação:** baseline visual e especificação **aprovada pelo usuário em 21/11/2026** (aceite registrado nesta sessão; não é auditoria independente humana). Não é aprovação de redesign nem relatório de regressão. Publicação: commit `9159039c5423ea534e1d93cf0a85349177f5cadc`.
 **Baseline:** branch `feat/app-layout-redesign` · HEAD `cdbcb88354e74a3f1956e868905e9b67bfbd31e4` · coleta em 21/11/2026 com Chromium 156 headless (CDP :9222), servidor estático local em `http://127.0.0.1:8000`.
-**Evidência:** `e2e/visual/c3/coleta-cdbcb88/manifest.json`, 110 PNGs em `e2e/visual/c3/coleta-cdbcb88/capturas/`, script `e2e/visual/c3/captura-head.mjs`.
+**Evidência:** `e2e/livro-caixa/visual/c3/coleta-cdbcb88/manifest.json`, 110 PNGs em `e2e/livro-caixa/visual/c3/coleta-cdbcb88/capturas/`, script `e2e/livro-caixa/visual/c3/captura-head.mjs`.
 
 ## 1. Objetivo
 
@@ -31,7 +31,7 @@ Registrar o estado visual real por tela, tema e viewport no HEAD atual, substitu
 
 ## 4. Baseline histórico
 
-O pacote `e2e/visual/c3/evidencias/` (110 capturas, `shaHEAD=ab656b9`, `shaPublicacao=e172cf4`) permanece **intacto** como registro histórico. Ele foi considerado obsoleto para o HEAD atual porque, entre a coleta antiga e `cdbcb88`, houve mudanças visuais relevantes:
+O pacote `e2e/livro-caixa/visual/c3/evidencias/` (110 capturas, `shaHEAD=ab656b9`, `shaPublicacao=e172cf4`) permanece **intacto** como registro histórico. Ele foi considerado obsoleto para o HEAD atual porque, entre a coleta antiga e `cdbcb88`, houve mudanças visuais relevantes:
 
 - D-01: primeiro destino da barra inferior trocado de `dashboard` para `inicio`.
 - D-02: nova entrada `inicio` no Drawer.
@@ -89,4 +89,4 @@ Critérios comuns: nenhum overlay de autenticação, nenhum seletor de tema vis�
 
 ## 9. Evidências
 
-`e2e/visual/c3/coleta-cdbcb88/manifest.json` · `e2e/visual/c3/coleta-cdbcb88/capturas/*.png` · `e2e/visual/c3/captura-head.mjs` · logs `tmp-c13/c3-http-server.log`, `tmp-c13/c3-chromium-claro.log`, `tmp-c13/c3-chromium-escuro.log`.
+`e2e/livro-caixa/visual/c3/coleta-cdbcb88/manifest.json` · `e2e/livro-caixa/visual/c3/coleta-cdbcb88/capturas/*.png` · `e2e/livro-caixa/visual/c3/captura-head.mjs` · logs `tmp-c13/c3-http-server.log`, `tmp-c13/c3-chromium-claro.log`, `tmp-c13/c3-chromium-escuro.log`.

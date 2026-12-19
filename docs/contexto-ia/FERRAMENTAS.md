@@ -26,7 +26,7 @@ Resumo operacional. O inventário completo e datado está em `../infra/INVENTARI
 - Chromium headless.
 - Chrome DevTools Protocol (CDP), normalmente na porta `9222`.
 - `chrome-remote-interface`.
-- `@playwright/test` para lançamento e sessões CDP.
+- `@playwright/test` para lançamento e sessões CDP em CI/Linux. No Termux/Android o Playwright não é suportado: usar Chromium headless + CDP.
 - `Emulation.setEmulatedMedia` para `prefers-reduced-motion`.
 - `document.getAnimations()`, `getComputedStyle`, eventos de transição/animação e callbacks `onProgress`/`onComplete` do Chart.js.
 

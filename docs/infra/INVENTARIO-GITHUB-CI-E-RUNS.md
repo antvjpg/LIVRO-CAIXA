@@ -56,7 +56,7 @@ Existem 9 workflows versionados em `.github/workflows/` e 2 scripts auxiliares e
 | Retenção A11Y (artifacts) | `retention.yml` | push com paths; agenda diária; dispatch | usa `github.token` |
 | worker | `worker.yml` | push/PR em `main` com paths; dispatch | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variável `SMOKE_BASE_URL` |
 
-Observação: os workflows de sincronização `Repository sync (GitHub → GitLab)` e `Repository sync trigger` aparecem no histórico de runs, mas não estão mais versionados neste checkout; a branch `chore/repository-sync-infrastructure` já foi excluída.
+Observação: os workflows de sincronização `Repository sync (GitHub → GitLab)` e `Repository sync trigger` aparecem no histórico de runs, mas não estão mais versionados neste checkout; a branch `chore/repository-sync-infrastructure` foi excluída no remoto; a cópia local permanece no checkout.
 
 ## 2. Workflows em detalhe (snapshot histórico de 16/12/2026)
 

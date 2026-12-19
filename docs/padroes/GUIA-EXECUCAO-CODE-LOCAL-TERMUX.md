@@ -22,7 +22,7 @@ Este guia descreve esse caminho, incluindo o que é necessário, o que é opcion
 
 ### 2.1 Você chama um script `npm run code:*`
 
-Os scripts estão em `package.json:8-27`. Para a fatia local usada neste trabalho:
+Os scripts estão na seção `scripts` do `package.json`. Para a fatia local usada neste trabalho:
 
 ```bash
 npm run code:smoke
@@ -64,7 +64,7 @@ Ele não depende de `npx playwright`, porque no Termux o fluxo padrão aborta co
 
 ### 2.5 O Playwright prepara o ambiente
 
-Em `playwright.config.cjs:18-129`:
+Em `playwright.config.cjs`:
 
 - `testDir` é `./e2e`;
 - execução serial (`workers: 1`), porque a conta QA é compartilhada pela run;
@@ -91,7 +91,7 @@ Isso é diferente de abrir uma sessão CDP própria. Aqui o Playwright lança o 
 
 ### 2.7 A conta QA é efêmera
 
-`global-setup.cjs` gera e-mail e senha em memória. O projeto `setup` (`e2e/auth/qa.setup.js`) cria ou reaproveita a sessão pela interface do aplicativo.
+`global-setup.cjs` gera e-mail e senha em memória. O projeto `setup` (`e2e/livro-caixa/auth/qa.setup.js`) cria ou reaproveita a sessão pela interface do aplicativo.
 
 `e2e/helpers/qa-account.cjs:66-85` registra `createdByCode = true` somente quando a run criou a conta. Isso autoriza a exclusão no final.
 
@@ -137,7 +137,7 @@ Neste guia:
 
 O comentário no topo de `playwright.config.cjs` diz que o Playwright não roda no Termux. Isso descreve o fluxo padrão com browsers instalados pelo Playwright. O caminho validado aqui é diferente: Chromium do sistema + `executablePath` + `--no-sandbox`.
 
-Auditorias visuais antigas em `e2e/visual/` usam CDP direto com `--remote-debugging-port`. Isso é outra ferramenta e outro fluxo.
+Auditorias visuais antigas em `e2e/livro-caixa/visual/` usam CDP direto com `--remote-debugging-port`. Isso é outra ferramenta e outro fluxo.
 
 ## 5. Pré-requisitos no Termux
 
@@ -203,7 +203,7 @@ Não abre navegador.
 ```bash
 npm run code:syntax
 node --check js/20-dashboard.js
-node --check e2e/smoke/visao-geral-contexto.spec.js
+node --check e2e/livro-caixa/smoke/visao-geral-contexto.spec.js
 git diff --check
 ```
 
@@ -212,7 +212,7 @@ git diff --check
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=/data/data/com.termux/files/usr/tmp/opencode/ms-playwright \
 CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
-npm run code:smoke -- e2e/smoke/visao-geral-contexto.spec.js \
+npm run code:smoke -- e2e/livro-caixa/smoke/visao-geral-contexto.spec.js \
   --grep "score indisponível|score disponível|fluxo negativo|indicador contextual"
 ```
 
@@ -221,7 +221,7 @@ npm run code:smoke -- e2e/smoke/visao-geral-contexto.spec.js \
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=/data/data/com.termux/files/usr/tmp/opencode/ms-playwright \
 CODE_CHROMIUM_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
-npm run code:smoke -- e2e/smoke/visao-geral-contexto.spec.js
+npm run code:smoke -- e2e/livro-caixa/smoke/visao-geral-contexto.spec.js
 ```
 
 ### 8.5 Rodar a fatia smoke completa

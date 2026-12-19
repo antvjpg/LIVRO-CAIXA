@@ -85,12 +85,12 @@ A sobrescrita antiga de `features.css` foi removida.
 ### Placeholder/elevação/tema
 
 - Campos usam `var(--surface-raised)` para distinguir da Surface principal.
-- `.auth-box` usa `var(--surface)`, `var(--line)` e `var(--shadow-color)`.
+- `.auth-box` usa `var(--surface)`, `var(--line)` e `var(--shadow-lg)`.
 - Regras duplicadas de background transparente de `.auth-box` no claro e escuro foram removidas.
 
 ### Acessibilidade de movimento
 
-- Novo `@media (prefers-reduced-motion: reduce)` desativa a animação do indicador de diagnóstico em:
+- Novo `@media (prefers-reduced-motion: reduce)` (hoje em `style/features.css`) desativa a animação do indicador de diagnóstico em:
   - `#authDiagnosticToggle::after`
   - `#authDiagnosticToggle > span`
 

@@ -337,7 +337,7 @@ O CSS atual já usa `--surface-accent` com `--header-foreground` em `body:not(.d
 | `--shadow-sm` | `0 1px 3px var(--shadow-color)` | `:root` | Sombra pequena; `.balance-card` (`style/base.css`), `.feature-profile-switch:after` (`style/features.css`) |
 | `--shadow-md` | `0 4px 14px var(--shadow-color)` | `:root` | Sombra média; `.fab-add`, `.log-card` (`style/components.css`) |
 | `--shadow-lg` | `0 18px 42px var(--shadow-color)` | `:root` | Sombra grande; `.auth-box` (`style/components.css`) |
-| `--shadow-overlay` | `0 -18px 50px rgba(0,0,0,.28)` | `:root` | Sombra de overlay; `#panelExportFormat`, `#panelDiagnostico`, `#panelEntryHistory`, `#panelImport` (`style/features.css`) |
+| `--shadow-overlay` | `0 -18px 50px rgba(0,0,0,.28)` | `:root` | Sombra de overlay; `#panelExportFormat`, `#panelEntryHistory`, `#panelImport` (`style/features.css`) |
 | `--theme-swatch` | por opção de tema, definida nos seletores em `style/themes.css` | `style/themes.css` | Cor do swatch do seletor |
 | `--z-modal` | `1400` | `:root` | Camada modal |
 | `--z-fab` | `1300` | `:root` | Camada FAB |
@@ -527,9 +527,9 @@ Seletor:
 
 1. `style/themes.css` primeiro **entre as folhas de `style/`** (define `:root`, seletores de tema e ações).
 2. Em seguida, `style/base.css`, `style/components.css`, `style/layout.css`, `style/features.css`, `style/dashboard-chat.css` conforme o HTML.
-3. Depois vem `vendor/tabler-icons/tabler-icons.css`, que também é local, mas não define tokens. Antes das folhas locais há Google Fonts (externa); depois há duas folhas Flaticon (externas).
+3. Não há folha local do Tabler no HTML. Antes das folhas locais há Google Fonts (externa); depois há duas folhas Flaticon (externas).
 
-A ordem foi confirmada no runtime em 21/11/2026: 10 folhas no total (7 locais + 3 externas). Ela importa porque `body` resolve `--accent` com o valor cascaded do tema/seletor, por isso as ações ficam em `body`, não em `:root`. Ainda assim, `features.css` carrega depois de `themes.css` e redefine `--action-border` (`:root` e `body.dark-mode` em `features.css:3838,3842`); isso é comportamento atual e deve ser considerado ao alterar tokens de ação.
+A ordem foi confirmada no runtime em 21/11/2026: 9 folhas no total (6 locais + 3 externas). Ela importa porque `body` resolve `--accent` com o valor cascaded do tema/seletor, por isso as ações ficam em `body`, não em `:root`. Ainda assim, `features.css` carrega depois de `themes.css` e redefine `--action-border` (`:root` e `body.dark-mode` em `features.css:3832,3836`); isso é comportamento atual e deve ser considerado ao alterar tokens de ação.
 
 ---
 
@@ -547,7 +547,7 @@ Esta seção registra a auditoria **somente leitura** executada no HEAD `95b92c6
 | Condições `@media` de largura | 15/15 atingidas em alguma largura |
 | Overflow horizontal | 0 falhas |
 | `#viewInicio .inicio-grid` | 1 coluna até 680 px (`row-gap:18px`); 2 colunas acima disso (`column-gap:16px`, `row-gap:20px`). Cards: Saúde Financeira, Próximo Pagamento e Orçamentos |
-| `.mobile-bottom-nav` | `display:grid` em mobile; `display:none` em desktop |
+| `.mobile-bottom-nav` | `display:flex` em mobile; `display:none` em desktop |
 
 Condições ambientais (`prefers-reduced-motion`, `max-height`) foram registradas no CSSOM, mas não dependem de largura e não foram forçadas nesta coleta.
 
