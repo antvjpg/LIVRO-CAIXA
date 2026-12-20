@@ -184,6 +184,24 @@
 <main>
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
 
+  <header class="caixa-page-heading">
+    <div class="caixa-page-heading-copy">
+      <div class="caixa-page-heading-title-row"><h2>Livro-Caixa</h2><div class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
+        <div class="period-selector-picker">
+          <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
+            <span class="period-selector-calendar" aria-hidden="true"></span>
+            <span id="periodActiveLabelTop">—</span>
+            <span class="period-selector-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
+        </div>
+        <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
+        <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
+      </div></div>
+      <p class="hint">Acompanhe suas entradas, saídas e movimentações.</p>
+    </div>
+  </header>
+
   <div class="inicio-header">
     <h2>Início</h2>
     <p class="hint">Resumo financeiro rápido</p>
@@ -293,24 +311,6 @@
 
   <!-- [VIEW] Livro-Caixa -->
 <div id="viewCaixa" class="tab-content active">
-    <header class="caixa-page-heading">
-      <div class="caixa-page-heading-copy">
-        <h2>Livro-Caixa</h2>
-        <p class="hint">Acompanhe suas entradas, saídas e movimentações.</p>
-      </div>
-      <div class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
-        <div class="period-selector-picker">
-          <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
-            <span class="period-selector-calendar" aria-hidden="true"></span>
-            <span id="periodActiveLabelTop">—</span>
-            <span class="period-selector-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
-        </div>
-        <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
-        <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
-      </div>
-    </header>
     <div class="toolbar">
       <button class="quick-action" id="btnTransferencia"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-money-bill-transfer" aria-hidden="true"></i></span><span>Transferência</span></button>
       <button class="quick-action" id="btnPasteTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-paste" aria-hidden="true"></i></span><span>Colar texto</span></button>
@@ -403,7 +403,10 @@
   <div id="viewInvest" class="tab-content invest-workspace">
     <div id="investMainView">
       <header class="invest-workspace-header">
-        <div class="invest-workspace-heading"><h2>Investimentos</h2><p class="hint">Acompanhe seus ativos e a evolução do patrimônio investido.</p></div>
+        <div class="invest-workspace-heading">
+          <div class="invest-workspace-title-row"><h2>Investimentos</h2></div>
+          <p class="hint">Acompanhe seus ativos e a evolução do patrimônio investido.</p>
+        </div>
       </header>
       <div class="invest-workspace-panel" data-invest-panel="overview">
       <section class="invest-overview-compact" aria-label="Resumo dos investimentos"><div class="balance-strip section-balance-strip" id="investBalanceStrip"></div><div id="investWorkspaceMetrics" class="invest-workspace-metrics"></div></section>
@@ -449,7 +452,10 @@
   <!-- [VIEW] Caixinhas — conteúdo delimitado pela view; header global permanece intacto -->
   <div id="viewPockets" class="tab-content pockets-view">
     <section id="pocketsHeading" class="pockets-heading" aria-labelledby="pocketsTitle">
-      <div class="pockets-heading-copy"><h2 id="pocketsTitle">Caixinhas</h2><p class="hint">Organize seu dinheiro por objetivos.</p></div>
+      <div class="pockets-heading-copy">
+        <div class="pockets-heading-title-row"><h2 id="pocketsTitle">Caixinhas</h2></div>
+        <p class="hint">Organize seu dinheiro por objetivos.</p>
+      </div>
     </section>
     <section id="pocketsOverview" class="pockets-overview" aria-label="Visão geral das caixinhas"><div class="balance-strip pockets-metrics" id="pocketBalanceStrip"></div></section>
     <div id="pocketListView">
