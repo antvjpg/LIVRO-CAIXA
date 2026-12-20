@@ -8665,9 +8665,15 @@ body.invest-wallet-open main{margin-top:0;padding-top:max(14px, env(safe-area-in
 #viewInvest .invest-list-heading h3{font-size:var(--font-size-title);font-weight:var(--font-weight-bold);line-height:var(--line-height-tight);}
 #viewInvest .invest-list-heading .hint{font-size:var(--font-size-small);line-height:var(--line-height-body);}
 #viewInvest .invest-result-count{flex:0 0 auto;margin:0 0 2px;color:var(--ink-soft);font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);font-variant-numeric:tabular-nums;}
-#viewInvest .asset-card-name{font-family:var(--font-family-ui);font-size:var(--font-size-body);font-weight:var(--font-weight-bold);line-height:var(--line-height-body);}
-#viewInvest .asset-card-value{font-family:var(--font-family-ui);font-size:var(--font-size-title);font-weight:var(--font-weight-bold);font-variant-numeric:tabular-nums;}
-#viewInvest .asset-card-meta{font-family:var(--font-family-ui);font-size:var(--font-size-caption);line-height:var(--line-height-body);}
+#viewInvest .asset-card-name,
+#viewInvest .asset-card-sub,
+#viewInvest .asset-card-tag,
+#viewInvest .asset-card-value,
+#viewInvest .asset-card-meta,
+#viewInvest .asset-card-actions button{font-family:var(--font-family-ui);}
+#viewInvest .asset-card-name{font-size:var(--font-size-body);font-weight:var(--font-weight-bold);line-height:var(--line-height-body);}
+#viewInvest .asset-card-value{font-size:var(--font-size-title);font-weight:var(--font-weight-bold);font-variant-numeric:tabular-nums;}
+#viewInvest .asset-card-meta{font-size:var(--font-size-caption);line-height:var(--line-height-body);}
 @media(max-width:520px){#viewInvest .invest-portfolio-tools{gap:7px;}#viewInvest .invest-list-heading{align-items:flex-start;}#viewInvest .invest-list-heading>div{min-width:0;}#viewInvest .invest-list-heading .hint{max-width:260px;}#viewInvest .invest-result-count{padding-top:3px;}#viewInvest .invest-filter-panel{grid-template-columns:minmax(0,1fr);align-items:stretch;}#viewInvest .invest-filter-clear{width:100%;}}
 
 /* Visão Geral de Investimentos: três indicadores equilibrados e histórico expansível. */

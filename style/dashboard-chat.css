@@ -889,6 +889,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 
 /* [CSS · INVESTIMENTOS] botão de busca de cotação */
 .quote-fetch-button{
+  font-family:var(--font-family-ui);
   flex:1;
   min-width:0;
   white-space:nowrap;
