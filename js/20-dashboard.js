@@ -1,5 +1,15 @@
 /* LIVRO-CAIXA · js/20-dashboard.js — dashboard e indicadores (app.js: 4732-6319). Separação por responsabilidade; conteúdo preservado. */
 
+  function dashChartTypographyToken(name, fallback) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  function dashChartFontFamily() {
+    return getComputedStyle(document.body).fontFamily || 'sans-serif';
+  }
+
   function dashChartTheme() {
     const styles = getComputedStyle(document.body);
     const readVar = (name, fallbackValue) => styles.getPropertyValue(name).trim() || fallbackValue;
@@ -331,7 +341,7 @@
             display: !isMobileLayout,
             position: 'bottom',
             labels: {
-              font: { family: 'var(--font-family-ui)', size: 11, weight: '500' },
+              font: { family: dashChartFontFamily(), size: dashChartTypographyToken('--font-size-label', 11), weight: dashChartTypographyToken('--font-weight-medium', 500) },
               color: textColor,
               boxWidth: 12
             }
@@ -433,7 +443,7 @@
           legend: {
             position: 'bottom',
             labels: {
-              font: { family: 'var(--font-family-ui)', size: 11, weight: '500' },
+              font: { family: dashChartFontFamily(), size: dashChartTypographyToken('--font-size-label', 11), weight: dashChartTypographyToken('--font-weight-medium', 500) },
               color: inkSoft,
               boxWidth: 12,
               padding: 12
@@ -453,19 +463,19 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: ink, font: { size: 10, weight: '600' }, maxRotation: 0, autoSkip: true }
+            ticks: { color: ink, font: { size: dashChartTypographyToken('--font-size-caption', 10), weight: dashChartTypographyToken('--font-weight-semibold', 600) }, maxRotation: 0, autoSkip: true }
           },
           y: {
             position: 'left',
             beginAtZero: true,
             grid: { color: lineColor },
-            ticks: { color: inkSoft, font: { size: 10 }, callback: tick }
+            ticks: { color: inkSoft, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
           },
           y1: {
             position: 'right',
             beginAtZero: true,
             grid: { drawOnChartArea: false },
-            ticks: { color: gold, font: { size: 10 }, callback: tick }
+            ticks: { color: gold, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
           }
         }
       }
@@ -1464,7 +1474,7 @@
           legend: {
             position: 'bottom',
             labels: {
-              font: { family: 'var(--font-family-ui)', size: 11, weight: '500' },
+              font: { family: dashChartFontFamily(), size: dashChartTypographyToken('--font-size-label', 11), weight: dashChartTypographyToken('--font-weight-medium', 500) },
               color: inkSoft,
               boxWidth: 12,
               padding: 12
@@ -1488,18 +1498,18 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: ink, font: { size: 10, weight: '600' }, maxRotation: 0, autoSkip: true }
+            ticks: { color: ink, font: { size: dashChartTypographyToken('--font-size-caption', 10), weight: dashChartTypographyToken('--font-weight-semibold', 600) }, maxRotation: 0, autoSkip: true }
           },
           y: {
             position: 'left',
             beginAtZero: true,
             grid: { color: lineColor },
-            ticks: { color: inkSoft, font: { size: 10 }, callback: tick }
+            ticks: { color: inkSoft, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
           },
           y1: {
             position: 'right',
             grid: { drawOnChartArea: false },
-            ticks: { color: gold, font: { size: 10 }, callback: tick }
+            ticks: { color: gold, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
           }
         }
       }
