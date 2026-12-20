@@ -1797,6 +1797,10 @@ function renderCategoryManageList() {
     });
   }
 
+  /* Interruptor local: desliga a exibição dos cards de ativo.
+     O markup, as regras de estilo e os dados permanecem preservados. */
+  const INVEST_ASSET_CARDS_ENABLED = true;
+
   function renderInvestments() {
     applyCachedQuotesToInvestments();
     const container = document.getElementById('investGrid');
@@ -1809,12 +1813,18 @@ function renderCategoryManageList() {
       const count = filteredInvestments.length;
       resultCount.textContent = count === 1 ? '1 ativo' : count + ' ativos';
     }
-    if (investments.length === 0) {
-      container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Use “Novo ativo” para começar sua carteira.</div>`;
-    } else if (!filteredInvestments.length) {
-      container.innerHTML = '<div class="invest-workspace-empty">Nenhum investimento corresponde à busca ou ao filtro selecionado.</div>';
-    } else {
-      container.innerHTML = buildInvestmentCardsHTML(filteredInvestments);
+    const listHeading = document.querySelector('#viewInvest .invest-list-heading');
+    if (listHeading) listHeading.hidden = !INVEST_ASSET_CARDS_ENABLED;
+    if (container) {
+      if (!INVEST_ASSET_CARDS_ENABLED) {
+        container.innerHTML = '';
+      } else if (investments.length === 0) {
+        container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Use “Novo ativo” para começar sua carteira.</div>`;
+      } else if (!filteredInvestments.length) {
+        container.innerHTML = '<div class="invest-workspace-empty">Nenhum investimento corresponde à busca ou ao filtro selecionado.</div>';
+      } else {
+        container.innerHTML = buildInvestmentCardsHTML(filteredInvestments);
+      }
     }
     const distribution = document.getElementById('investDistribution');
     if (distribution) {

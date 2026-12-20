@@ -483,14 +483,6 @@
     margin-top:8px;
     font-size:var(--font-size-body);
   }
-
-  .invest-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    align-items: start;
-    gap: 16px;
-    margin-top: 16px;
-  }
   .invest-box {
     border: 1.5px solid var(--line);
     background: var(--paper-2);
@@ -1008,13 +1000,6 @@
     display:grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb, var(--accent) 28%, var(--line));border-radius:8px;background:color-mix(in srgb, var(--accent) 10%, var(--surface));color:var(--accent);font-size:var(--font-size-subtitle);cursor:pointer;
   }
   .reconcile-btn:hover{background:color-mix(in srgb, var(--accent) 18%, var(--surface));border-color:var(--accent);color:var(--accent);}
-  .quote-refresh-btn{
-    display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:1px solid color-mix(in srgb,var(--accent) 35%,transparent); border-radius:10px; background:var(--paper); color:var(--ink); font-size:var(--font-size-body); font-weight:var(--font-weight-bold); cursor:pointer;
-  }
-  .quote-refresh-btn:hover{background:var(--accent-subtle);border-color:var(--accent);}
-  .quote-refresh-icon{display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;}
-  .quote-refresh-icon i{font-size:var(--font-size-subtitle);line-height:var(--line-height-none);display:block;}
-  .quote-refresh-icon.is-spinning{animation:quoteRefreshPulse 0.6s ease-in-out infinite;}
   @keyframes quoteRefreshPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
   .btn-expand-movement{
     display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink-soft);font-size:var(--font-size-small);font-weight:var(--font-weight-bold);cursor:pointer;
@@ -1099,7 +1084,8 @@
     flex-direction:column;
   }
   .log-scroll{
-    flex:1;
+    flex:0 0 auto;
+    height:320px;
     max-height:320px;
     overflow-y:auto;
     border:none;

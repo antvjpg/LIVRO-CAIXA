@@ -31,12 +31,12 @@
   <!-- Sanitização de entrada para prevenir XSS. -->
   <script type="module" src="./js/domain/security-utils.js"></script>
 
-  <link rel="stylesheet" href="./style/themes.css?v=20-31">
+  <link rel="stylesheet" href="./style/themes.css?v=20-32">
   <link rel="stylesheet" href="./style/base.css?v=20-34">
-  <link rel="stylesheet" href="./style/components.css?v=20-40">
-  <link rel="stylesheet" href="./style/layout.css?v=20-62">
-  <link rel="stylesheet" href="./style/features.css?v=20-83">
-  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-32">
+  <link rel="stylesheet" href="./style/components.css?v=20-43">
+  <link rel="stylesheet" href="./style/layout.css?v=20-67">
+  <link rel="stylesheet" href="./style/features.css?v=20-91">
+  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-33">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
 </head>
@@ -412,34 +412,39 @@
       <div class="invest-workspace-panel" data-invest-panel="overview">
       <section class="invest-overview-compact" aria-label="Resumo dos investimentos"><div class="balance-strip section-balance-strip" id="investBalanceStrip"></div><div id="investWorkspaceMetrics" class="invest-workspace-metrics"></div></section>
       <div class="invest-distribution-wrap"><span class="invest-distribution-title">Distribuição por classe</span><div class="invest-distribution" id="investDistribution" role="group" aria-label="Distribuição por ativo"></div></div>
-      <button type="button" class="invest-wallet-open" data-invest-view="wallet">
-        <span class="invest-wallet-open-head"><span><strong>Minha carteira</strong><small>Ver ativos e filtros</small></span><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></span>
-        <span class="invest-wallet-open-cards" id="investWalletTopCards"></span>
+      <button type="button" class="invest-wallet-entry" data-invest-view="wallet">
+        <span class="invest-wallet-entry-head"><span><strong>Minha carteira</strong><small>Ver ativos e filtros</small></span><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></span>
+        <span class="invest-wallet-entry-cards" id="investWalletTopCards"></span>
       </button>
       <details class="invest-secondary-panel"><summary>Atividades recentes</summary><div id="investActivityList" class="invest-activity-list" aria-live="polite"></div></details>
       <details class="invest-secondary-panel"><summary>Vencimentos</summary><div id="investMaturitiesList" class="invest-maturities-list" aria-live="polite"></div></details>
       <div id="investPeriodSummary" hidden></div>
       </div>
-      <div class="invest-workspace-panel" data-invest-panel="wallet" hidden>
-      <button type="button" class="invest-workspace-back" data-invest-view="overview"><i class="fi fi-rr-angle-small-left" aria-hidden="true"></i> Investimentos</button>
-      <div class="invest-portfolio-tools">
-        <label class="invest-search"><i class="fi fi-rr-search" aria-hidden="true"></i><input id="investWorkspaceSearch" type="search" placeholder="Buscar investimento" autocomplete="off" aria-label="Buscar investimento"></label>
-        <div class="invest-type-group">
-          <label class="invest-type-filter"><span class="sr-only">Tipo de investimento</span><select id="investWorkspaceType"><option value="all">Todos os tipos</option></select></label>
-          <button type="button" id="investWorkspaceFilterBtn" class="invest-filter-button" aria-label="Abrir opções de ordenação" aria-expanded="false" aria-controls="investWorkspaceFilters"><i class="fi fi-rr-filter" aria-hidden="true"></i></button>
+      <div class="invest-wallet-page" data-invest-panel="wallet" hidden>
+        <button type="button" class="pocket-back-button invest-wallet-back" data-invest-view="overview"><span aria-hidden="true">‹</span> Investimentos</button>
+        <div class="invest-wallet-tools">
+          <label class="invest-search"><i class="fi fi-rr-search" aria-hidden="true"></i><input id="investWorkspaceSearch" type="search" placeholder="Buscar investimento" autocomplete="off" aria-label="Buscar investimento"></label>
+          <div class="invest-type-group">
+            <label class="invest-type-filter"><span class="sr-only">Tipo de investimento</span><select id="investWorkspaceType"><option value="all">Todos os tipos</option></select></label>
+            <button type="button" id="investWorkspaceFilterBtn" class="invest-filter-button" aria-label="Abrir opções de ordenação" aria-expanded="false" aria-controls="investWorkspaceFilters"><i class="fi fi-rr-filter" aria-hidden="true"></i></button>
+          </div>
+          <div id="investWorkspaceFilters" class="invest-filter-panel" hidden>
+            <div class="invest-filter-panel-heading"><strong>Ordenação</strong><span>Defina como os ativos serão exibidos</span></div>
+            <label class="invest-filter-field"><span>Ordenar por</span><select id="investWorkspaceSort" aria-label="Ordenar investimentos"><option value="value">Maior saldo</option><option value="name">Nome</option><option value="due">Vencimento</option></select></label>
+            <button type="button" id="investFilterClear" class="invest-filter-clear">Limpar busca e filtros</button>
+          </div>
+          <div class="invest-quote-row">
+            <button type="button" id="btnUpdateAllPrices" class="quote-refresh-btn" aria-label="Atualizar cotações"><span class="quote-refresh-icon"><i class="fi fi-rr-refresh" aria-hidden="true"></i></span><span>Atualizar cotações</span></button>
+            <span id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
-        <div id="investWorkspaceFilters" class="invest-filter-panel" hidden>
-          <div class="invest-filter-panel-heading"><strong>Ordenação</strong><span>Defina como os ativos serão exibidos</span></div>
-          <label class="invest-filter-field"><span>Ordenar por</span><select id="investWorkspaceSort" aria-label="Ordenar investimentos"><option value="value">Maior saldo</option><option value="name">Nome</option><option value="due">Vencimento</option></select></label>
-          <button type="button" id="investFilterClear" class="invest-filter-clear">Limpar busca e filtros</button>
-        </div>
-      <div class="invest-quote-row">
-        <button type="button" id="btnUpdateAllPrices" class="quote-refresh-btn" aria-label="Atualizar cotações"><span class="quote-refresh-icon"><i class="fi fi-rr-refresh" aria-hidden="true"></i></span><span>Atualizar cotações</span></button>
-        <span id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></span>
-      </div>
-      </div>
-      <div class="invest-list-heading"><div><h3>Minha carteira</h3><p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p></div><span id="investWorkspaceResultCount" class="invest-result-count" aria-live="polite"></span></div>
-      <div id="investGrid" class="invest-grid"></div>
+        <header class="invest-wallet-header">
+          <div class="invest-wallet-heading">
+            <h2>Minha carteira</h2>
+            <span id="investWorkspaceResultCount" class="invest-wallet-count" aria-live="polite"></span>
+          </div>
+          <p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p>
+        </header>
       </div>
     </div>
     <section id="investDetailView" class="invest-detail-view" aria-live="polite" hidden></section>
@@ -901,7 +906,7 @@
     </div>
 
     <section class="menu-labs-view feature-profile-panel" id="panelFeatureProfile" data-no-autofocus hidden aria-label="Recursos experimentais">
-      <button type="button" class="menu-profile-back" data-labs-back><i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span></button>
+      <button type="button" class="menu-profile-back" data-labs-back><span aria-hidden="true">‹</span> Voltar ao Menu</button>
       <div class="feature-profile-header">
         <div class="feature-profile-title-wrap">
           <span class="feature-profile-kicker">LABS · EXPERIMENTAL</span>
@@ -975,7 +980,7 @@
 
 
     <section class="menu-log-view" id="panelLOG" hidden aria-label="Registro técnico">
-      <button type="button" class="menu-profile-back" data-log-back><i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span></button>
+      <button type="button" class="menu-profile-back" data-log-back><span aria-hidden="true">‹</span> Voltar ao Menu</button>
       <h2>Log</h2>
       <div class="log-card">
         <div class="log-scroll">
@@ -1693,11 +1698,11 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script src="./js/13-backup.js?v=20-26"></script>
   <script src="./js/14-theme.js?v=20-25"></script>
   <script src="./js/15-tabs-nav.js?v=20-25"></script>
-  <script src="./js/16-events-modals.js?v=20-25"></script>
+  <script src="./js/16-events-modals.js?v=20-27"></script>
   <script type="module" src="./js/domain/audit-trail.js?v=20-41"></script>
   <script defer src="./js/17-sync-persistence.js?v=20-25"></script>
   <script type="module" src="./js/domain/pin-protection.js"></script>
-  <script defer src="./js/18-render-core.js?v=20-53"></script>
+  <script defer src="./js/18-render-core.js?v=20-56"></script>
   <script defer src="./js/19-goals.js?v=20-25"></script>
   <script defer src="./js/20-dashboard.js?v=20-26"></script>
   <script defer src="./js/21-ai-features.js?v=20-26"></script>
@@ -1706,11 +1711,11 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script defer src="./js/25-bills-receivables.js?v=20-25"></script>
   <script defer src="./js/26-receipts.js?v=20-25"></script>
   <script defer src="./js/27-cards.js?v=20-25"></script>
-  <script defer src="./js/29-invest-movements.js?v=20-25"></script>
+  <script defer src="./js/29-invest-movements.js?v=20-26"></script>
   <script defer src="./js/30-transfer-receipts.js?v=20-25"></script>
   <script defer src="./js/31-import-export.js?v=20-26"></script>
   <script defer src="./js/32-auth-wiring.js?v=20-27"></script>
-  <script defer src="./js/99-init.js?v=20-37"></script>
+  <script defer src="./js/99-init.js?v=20-40"></script>
   <script src="./js/domain/simple-log.js?v=1"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navegação principal">

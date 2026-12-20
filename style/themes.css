@@ -108,6 +108,8 @@
     --radius-xl:18px;
     --radius-2xl:24px;
     --radius-pill:999px;
+    /* Margem horizontal de segurança do conteúdo (regra do app: 14px). */
+    --safe-inline:14px;
     /* Cores fixas do gráfico de fluxo do Dashboard — não são redefinidas por tema. */
     --dash-flow-income:#3E9B6E;
     --dash-flow-expense:#C2553B;

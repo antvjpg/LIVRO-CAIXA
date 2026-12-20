@@ -36,7 +36,7 @@
     #btnNotifications{font-size:var(--font-size-title);}
     #btnNotifications .notification-badge{box-shadow:0 0 0 2px var(--surface-accent);}
 
-    main { max-width:none; margin:-18px 0 0; padding:14px 14px 24px; position:relative; z-index:3; background:var(--paper); border-radius:24px 24px 0 0; }
+    main { max-width:none; margin:-18px 0 0; padding:14px var(--safe-inline) 24px; position:relative; z-index:3; background:var(--paper); border-radius:24px 24px 0 0; }
     .nav-tabs { margin:0 0 13px; padding:4px; gap:2px; border:1px solid var(--line); border-radius:13px; background:var(--surface); overflow:visible; box-shadow:0 4px 14px rgba(20,48,36,.04); }
     .nav-tab { flex:1; min-width:0; padding:10px 4px; border:0; border-radius:9px; color:var(--ink-soft); font-size:var(--font-size-micro); letter-spacing:var(--letter-spacing-subtle); text-transform:none; }
     .nav-tab.active { background:var(--surface-accent); color:var(--surface); box-shadow:0 5px 10px rgba(17,52,39,.16); }
@@ -92,7 +92,7 @@
     .tab-content .toolbar .quick-action{flex-direction:column;gap:5px;min-height:68px;padding:6px 4px;font-size:var(--font-size-micro);line-height:var(--line-height-tight);text-transform:none;letter-spacing:var(--letter-spacing-none);}
     .quick-action-icon{display:grid;place-items:center;width:28px;height:28px;border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);border-radius:10px;background:var(--color-green-subtle);color:var(--accent);line-height:var(--line-height-none);}
     .quick-action-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;}
-    #btnUpdateAllPrices { display: inline-flex; align-items: center; gap: 8px; border-color:var(--action-border); background:var(--accent-subtle); color:var(--accent); }
+    #btnUpdateAllPrices { display: inline-flex; align-items: center; gap: 8px; border-color:var(--action-border); background:var(--accent-subtle); color:var(--ink); }
     .cat-summary { margin:0 0 13px; padding:14px 13px; border:1px solid var(--line); border-radius:18px; background:var(--surface); box-shadow:0 2px 7px rgba(20,48,36,.03); }
     .cat-summary h3 { font-size:var(--font-size-title-large); letter-spacing:var(--letter-spacing-tight); margin-bottom:12px; }
     .cat-summary-content { display:grid; grid-template-columns:minmax(116px,.82fr) minmax(0,1.18fr); gap:12px; align-items:center; }
@@ -148,7 +148,6 @@
     .ledger-filter-button:hover { background:var(--accent); color:var(--surface); }
     .ledger-filter-button:active { transform:translateY(-50%) scale(.975); }
     .cat-row .cat-bar { background:var(--category-color,var(--danger)); }
-    .invest-grid { grid-template-columns:1fr; gap:10px; margin-top:8px; }
     .invest-box { padding:16px; border-radius:15px; background:var(--surface); border-color:var(--line); }
     .invest-box h4 { font-size:var(--font-size-title); }
     .invest-box,.yield-history,.yield-history-list,.yield-row { min-width:0; max-width:100%; }
@@ -806,7 +805,6 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 #viewMenu .menu-entry{padding-block:8px;}
 #viewMenu .menu-page{padding-top:8px;}
 #viewMenu .menu-profile-subview .profile-shell{padding-top:8px;}
-#viewProfile .menu-profile-back{margin:0 0 8px;padding:7px 0;border:0;background:transparent;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:var(--font-size-small);}
 #viewProfile .profile-group{margin-top:12px;}
 #viewProfile .profile-group-title{margin-bottom:8px;}
 
@@ -814,7 +812,7 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 /* Ajustes finais das telas internas do Menu. */
 #viewProfile .profile-group-title{text-transform:none;letter-spacing:var(--letter-spacing-none);font-weight:var(--font-weight-bold);}
 #viewProfile .profile-heading[hidden],#panelLOG[hidden]{display:none;}
-#panelLOG.menu-log-view{display:block;width:100%;max-width:100%;margin:0;padding:8px 0;background:transparent;border:0;box-shadow:none;color:var(--ink);}
+#panelLOG.menu-log-view:not([hidden]){display:block;width:100%;max-width:100%;margin:0;padding:8px 0;background:transparent;border:0;box-shadow:none;color:var(--ink);}
 #panelLOG.menu-log-view h2{margin:8px 0 12px;font-size:var(--font-size-title-large);color:var(--ink);}
 #panelLOG.menu-log-view .log-card{margin-top:0;}
 #viewMenu .menu-logout-entry{margin-top:8px;color:var(--danger);}

@@ -161,16 +161,16 @@
     const btn = document.getElementById('btnUpdateAllPrices');
     const candidates = Array.isArray(requestedCandidates) ? requestedCandidates : investments.filter(inv => isCryptoType(inv.type) && cryptoCurrentUnits(inv) > 0);
     if (candidates.length === 0) {
-      statusEl.textContent = 'Nenhum ativo com unidades cadastradas para atualizar automaticamente (ativos sem "unidades/tokens" precisam ser editados manualmente).';
+      if (statusEl) statusEl.textContent = 'Nenhum ativo com unidades cadastradas para atualizar automaticamente (ativos sem "unidades/tokens" precisam ser editados manualmente).';
       return;
     }
-    btn.disabled = true;
-    const icon = btn.querySelector('.quote-refresh-icon');
+    if (btn) btn.disabled = true;
+    const icon = btn ? btn.querySelector('.quote-refresh-icon') : null;
     if (icon) icon.classList.add('is-spinning');
     let updated = 0, failed = [];
     for (let i = 0; i < candidates.length; i++) {
       const inv = candidates[i];
-      statusEl.textContent = `Atualizando ${i + 1}/${candidates.length}: ${escapeHTML(inv.name)}...`;
+      if (statusEl) statusEl.textContent = `Atualizando ${i + 1}/${candidates.length}: ${escapeHTML(inv.name)}...`;
       try {
         const coin = inv.coinGeckoId ? { id: inv.coinGeckoId, symbol: inv.name } : await fetchCoinMatch(inv.name);
         if (!coin) { failed.push(inv.name); continue; }
@@ -200,8 +200,8 @@
       await persistAll();
     }
     render();
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
     if (icon) icon.classList.remove('is-spinning');
-    statusEl.textContent = `${updated} de ${candidates.length} cotação(ões) atualizada(s).` +
+    if (statusEl) statusEl.textContent = `${updated} de ${candidates.length} cotação(ões) atualizada(s).` +
       (failed.length ? ` Não encontrados: ${failed.join(', ')}.` : '');
   }

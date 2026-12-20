@@ -1152,7 +1152,6 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 @media (prefers-reduced-motion: reduce){
   body{transition:none;}
   .sync-spinner{animation:none;}
-  .quote-refresh-icon.is-spinning{animation:none;}
   .reconciliation-balances{animation:none;}
   .card-hero-slide{transition:none;}
   #viewDash .dash-commitments-content{animation:none;}
@@ -1162,6 +1161,5 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   body.is-data-loading #categorySummary::after,
   body.is-data-loading #ledgerBody::after,
   body.is-data-loading #pocketBalanceStrip::after,
-  body.is-data-loading #viewInvest .invest-grid > *::after,
   body.is-data-loading #pocketGrid > *::after{animation:none;}
 }

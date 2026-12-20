@@ -1297,41 +1297,6 @@ if (circle1) {
     }
   });
 
-  // Bottom nav hide/show on scroll
-  (function initBottomNavScroll() {
-    const bottomNav = document.querySelector('.mobile-bottom-nav');
-    const fab = document.querySelector('.fab-add');
-    if (!bottomNav) return;
-
-    let lastScrollY = window.scrollY;
-    let ticking = false;
-
-    function onScroll() {
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollY;
-      const isScrollingDown = delta > 5; // threshold to avoid jitter
-      const isScrollingUp = delta < -5;
-      const isNearTop = currentScrollY < 50;
-
-      if (isScrollingDown && !bottomNav.classList.contains('nav-hidden')) {
-        bottomNav.classList.add('nav-hidden');
-        document.body.classList.add('nav-hidden');
-      } else if ((isScrollingUp || isNearTop) && bottomNav.classList.contains('nav-hidden')) {
-        bottomNav.classList.remove('nav-hidden');
-        document.body.classList.remove('nav-hidden');
-      }
-
-      lastScrollY = currentScrollY;
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(onScroll);
-        ticking = true;
-      }
-    }, { passive: true });
-  })();
   inputProjectionMonths = document.getElementById('featureProjectionMonths');
 
   let projectionSaveTimer = null;
@@ -1602,7 +1567,7 @@ if (circle1) {
   const profileBack = document.createElement('button');
   profileBack.type = 'button';
   profileBack.className = 'menu-profile-back';
-  profileBack.innerHTML = '<i class="fi fi-rr-arrow-left" aria-hidden="true"></i><span>Voltar ao Menu</span>';
+  profileBack.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
   if (profileShell) {
     const heading = profileShell.querySelector('.profile-heading');
     if (heading) heading.insertAdjacentElement('beforebegin', profileBack);
@@ -3148,7 +3113,8 @@ VALOR: ${fmt(pseudoBill.amount)}
   sleep = (ms) => new Promise(res => setTimeout(res, ms));
   QUOTE_STALE_MS = 6 * 60 * 60 * 1000;
 
-  document.getElementById('btnUpdateAllPrices').onclick = () => updateAllInvestmentPrices({ auto: false });
+  const btnUpdateAllPrices = document.getElementById('btnUpdateAllPrices');
+  if (btnUpdateAllPrices) btnUpdateAllPrices.onclick = () => updateAllInvestmentPrices({ auto: false });
 
   document.getElementById('bSalvar').onclick = async () => {
     const name = document.getElementById('bNome').value.trim();
