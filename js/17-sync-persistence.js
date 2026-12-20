@@ -507,18 +507,12 @@ document.body.classList.remove('is-data-loading');
   }
   function updatePeriodUI() {
     const label = periodLabel();
-    const active = document.getElementById('periodActiveLabel');
-    const button = document.getElementById('btnPeriodPicker');
+    const activeTop = document.getElementById('periodActiveLabelTop');
     const input = document.getElementById('periodMonthInput');
-    const all = document.getElementById('btnPeriodAll');
-    const prev = document.getElementById('btnPeriodPrev');
-    const next = document.getElementById('btnPeriodNext');
-    if (active) active.textContent = label;
-    if (button) button.textContent = viewPeriod.mode === 'all' ? 'Escolher mês ▾' : `${label} ▾`;
+    const picker = document.getElementById('btnPeriodPicker');
+    if (activeTop) activeTop.textContent = viewPeriod.mode === 'all' ? 'Todo o histórico' : label;
+    if (picker) picker.setAttribute('aria-label', viewPeriod.mode === 'all' ? 'Escolher mês (todo o histórico selecionado)' : `Escolher mês: ${label}`);
     if (input) input.value = viewPeriod.mode === 'all' ? '' : viewPeriod.month;
-    if (all) { all.classList.toggle('is-active', viewPeriod.mode === 'all'); all.setAttribute('aria-pressed', viewPeriod.mode === 'all' ? 'true' : 'false'); }
-    if (prev) prev.disabled = viewPeriod.mode === 'all';
-    if (next) next.disabled = viewPeriod.mode === 'all';
   }
   function setViewPeriod(mode, month = currentMonthYM(), rerender = true) {
     viewPeriod = { mode: mode === 'all' ? 'all' : 'month', month: String(month || currentMonthYM()).slice(0,7) };
