@@ -1857,12 +1857,16 @@ function renderCategoryManageList() {
         filterBtn.setAttribute('aria-expanded', String(open));
       });
       document.getElementById('investFilterClear')?.addEventListener('click', () => {
+        investmentWorkspaceQuery = '';
         investmentWorkspaceType = 'all';
         investmentWorkspaceSort = 'value';
+        if (search) search.value = '';
         if (typeSelect) typeSelect.value = 'all';
         if (filterType) filterType.value = 'all';
         if (sortSelect) sortSelect.value = 'value';
         renderInvestments();
+        filterPanel.hidden = true;
+        filterBtn?.setAttribute('aria-expanded', 'false');
       });
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !filterPanel || filterPanel.hidden) return;
@@ -1897,6 +1901,11 @@ function renderCategoryManageList() {
     const total = totalInvestBalance();
     summary.innerHTML = `<div class="balance-card total"><div class="balance-card-head"><span class="label">Total investido</span><span class="balance-symbol" aria-hidden="true">${financialIcon('growth')}</span></div><span class="amount">${fmt(total)}</span></div>`;
     const filteredInvestments = filteredInvestmentWorkspaceItems();
+    const resultCount = document.getElementById('investWorkspaceResultCount');
+    if (resultCount) {
+      const count = filteredInvestments.length;
+      resultCount.textContent = count === 1 ? '1 ativo' : count + ' ativos';
+    }
     if (investments.length === 0) {
       container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Use “Novo ativo” para começar sua carteira.</div>`;
     } else if (!filteredInvestments.length) {

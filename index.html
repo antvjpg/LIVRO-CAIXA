@@ -426,19 +426,19 @@
         <label class="invest-search"><i class="fi fi-rr-search" aria-hidden="true"></i><input id="investWorkspaceSearch" type="search" placeholder="Buscar investimento" autocomplete="off" aria-label="Buscar investimento"></label>
         <div class="invest-type-group">
           <label class="invest-type-filter"><span class="sr-only">Tipo de investimento</span><select id="investWorkspaceType"><option value="all">Todos os tipos</option></select></label>
-          <button type="button" id="investWorkspaceFilterBtn" class="invest-filter-button" aria-label="Filtrar e ordenar investimentos" aria-expanded="false" aria-controls="investWorkspaceFilters"><i class="fi fi-rr-filter" aria-hidden="true"></i></button>
+          <button type="button" id="investWorkspaceFilterBtn" class="invest-filter-button" aria-label="Abrir opções de ordenação" aria-expanded="false" aria-controls="investWorkspaceFilters"><i class="fi fi-rr-filter" aria-hidden="true"></i></button>
         </div>
         <div id="investWorkspaceFilters" class="invest-filter-panel" hidden>
-          <label class="invest-filter-field"><span>Tipo</span><select id="investFilterType"><option value="all">Todos os tipos</option></select></label>
+          <div class="invest-filter-panel-heading"><strong>Ordenação</strong><span>Defina como os ativos serão exibidos</span></div>
           <label class="invest-filter-field"><span>Ordenar por</span><select id="investWorkspaceSort" aria-label="Ordenar investimentos"><option value="value">Maior saldo</option><option value="name">Nome</option><option value="due">Vencimento</option></select></label>
-          <button type="button" id="investFilterClear" class="invest-filter-clear">Limpar filtros</button>
+          <button type="button" id="investFilterClear" class="invest-filter-clear">Limpar busca e filtros</button>
         </div>
       <div class="invest-quote-row">
         <button type="button" id="btnUpdateAllPrices" class="quote-refresh-btn" aria-label="Atualizar cotações"><span class="quote-refresh-icon"><i class="fi fi-rr-refresh" aria-hidden="true"></i></span><span>Atualizar cotações</span></button>
         <span id="updateAllStatus" class="invest-update-status" role="status" aria-live="polite"></span>
       </div>
       </div>
-      <div class="invest-list-heading"><div><h3>Minha carteira</h3><p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p></div></div>
+      <div class="invest-list-heading"><div><h3>Minha carteira</h3><p class="hint">Selecione um ativo para consultar detalhes e movimentações.</p></div><span id="investWorkspaceResultCount" class="invest-result-count" aria-live="polite"></span></div>
       <div id="investGrid" class="invest-grid"></div>
       </div>
     </div>
