@@ -367,9 +367,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const selector = document.getElementById('universalPeriodBar');
     if (!selector) return;
     const targetByTab = {
-      caixa: '#viewCaixa .caixa-page-heading',
-      pockets: '#viewPockets .pockets-heading',
-      invest: '#viewInvest .invest-workspace-header'
+      caixa: 'main > .caixa-page-heading .caixa-page-heading-title-row',
+      pockets: '#viewPockets .pockets-heading-title-row',
+      invest: '#viewInvest .invest-workspace-title-row'
     };
     const target = targetByTab[tabName] ? document.querySelector(targetByTab[tabName]) : null;
     if (target && selector.parentElement !== target) target.appendChild(selector);
