@@ -8669,3 +8669,9 @@ body.invest-wallet-open main{margin-top:0;padding-top:max(14px, env(safe-area-in
 #viewInvest .asset-card-value{font-family:var(--font-family-ui);font-size:var(--font-size-title);font-weight:var(--font-weight-bold);font-variant-numeric:tabular-nums;}
 #viewInvest .asset-card-meta{font-family:var(--font-family-ui);font-size:var(--font-size-caption);line-height:var(--line-height-body);}
 @media(max-width:520px){#viewInvest .invest-portfolio-tools{gap:7px;}#viewInvest .invest-list-heading{align-items:flex-start;}#viewInvest .invest-list-heading>div{min-width:0;}#viewInvest .invest-list-heading .hint{max-width:260px;}#viewInvest .invest-result-count{padding-top:3px;}#viewInvest .invest-filter-panel{grid-template-columns:minmax(0,1fr);align-items:stretch;}#viewInvest .invest-filter-clear{width:100%;}}
+
+/* Visão Geral de Investimentos: três indicadores equilibrados e histórico expansível. */
+#viewInvest #investWorkspaceMetrics{grid-template-columns:repeat(3,minmax(0,1fr));}
+#viewInvest .invest-activity-toggle{display:flex;justify-content:center;width:100%;min-height:38px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;}
+#viewInvest .invest-distribution-empty{padding:14px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--ink-soft);font-size:12px;line-height:1.45;}
+@media(max-width:520px){#viewInvest #investWorkspaceMetrics{grid-template-columns:repeat(2,minmax(0,1fr));}}

@@ -1742,6 +1742,7 @@ function renderCategoryManageList() {
   let investmentWorkspaceQuery = '';
   let investmentWorkspaceType = 'all';
   let investmentWorkspaceSort = 'value';
+  let investmentActivitiesExpanded = false;
 
   function investmentWorkspaceDate(value) {
     const raw = String(value || '').slice(0, 10);
@@ -1750,7 +1751,8 @@ function renderCategoryManageList() {
   }
 
   function renderInvestmentWorkspaceContent() {
-    const yieldTotal = yieldsLog.filter(move => move && move.targetType === 'invest' && (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum, move) => sum + (Number(move.amount) || 0), 0);
+    const periodInvestmentMoves = yieldsLog.filter(move => move && move.targetType === 'invest' && periodMatchesMovement(move));
+    const yieldTotal = periodInvestmentMoves.filter(move => (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum, move) => sum + (Number(move.amount) || 0), 0);
     const upcoming = investments
       .filter(inv => /^\d{4}-\d{2}-\d{2}$/.test(String(inv.dueDate || '')))
       .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
@@ -1759,7 +1761,8 @@ function renderCategoryManageList() {
     const metrics = document.getElementById('investWorkspaceMetrics');
     if (metrics) {
       metrics.innerHTML = [
-        '<article class="invest-workspace-metric"><span>Rendimentos registrados</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Rendimentos no período</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
+        '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>',
         '<article class="invest-workspace-metric"><span>Instituições</span><strong>' + new Set(investments.map(inv => String(inv.institution || '').trim()).filter(Boolean)).size + '</strong></article>'
       ].join('');
     }
@@ -1796,10 +1799,11 @@ function renderCategoryManageList() {
     const activityHost = document.getElementById('investActivityList');
     if (activityHost) {
       const assetNames = new Map(investments.map(inv => [inv.id, inv.alias || inv.name || 'Investimento']));
-      const moves = yieldsLog.filter(move => move && move.targetType === 'invest')
+      const moves = periodInvestmentMoves
         .slice()
         .sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')));
-      activityHost.innerHTML = moves.length ? moves.map(move => {
+      const visibleMoves = investmentActivitiesExpanded ? moves : moves.slice(0, 5);
+      activityHost.innerHTML = moves.length ? visibleMoves.map(move => {
         const kind = String(move.kind || 'rendimento');
         const labels = { aporte: 'Aporte', resgate: 'Resgate', rendimento: 'Rendimento' };
         const positive = kind !== 'resgate';
@@ -1807,7 +1811,7 @@ function renderCategoryManageList() {
         const name = assetNames.get(move.targetId) || 'Ativo não localizado';
         const date = investmentWorkspaceDate(move.date || move.createdAt);
         return '<article class="invest-activity-row"><span class="invest-activity-symbol ' + (positive ? 'positive' : 'negative') + '"><i class="fi ' + (kind === 'aporte' ? 'fi-rr-arrow-down-left' : kind === 'resgate' ? 'fi-rr-arrow-up-right' : 'fi-rr-chart-line-up') + '" aria-hidden="true"></i></span><span class="invest-activity-copy"><strong>' + (labels[kind] || 'Movimentação') + '</strong><small>' + escapeHTML(name) + (move.desc ? ' · ' + escapeHTML(move.desc) : '') + '</small></span><span class="invest-activity-value"><strong class="' + (positive ? 'positive' : 'negative') + '">' + (positive ? '+' : '−') + fmt(amount) + '</strong><small>' + date + '</small></span></article>';
-      }).join('') : '<div class="invest-workspace-empty">Nenhuma atividade registrada para os investimentos.</div>';
+      }).join('') + (moves.length > 5 ? '<button type="button" class="invest-activity-toggle" data-invest-activity-toggle aria-expanded="' + String(investmentActivitiesExpanded) + '">' + (investmentActivitiesExpanded ? 'Mostrar menos' : 'Ver todas as ' + moves.length + ' atividades') + '</button>' : '') : '<div class="invest-workspace-empty">Nenhuma atividade registrada no período selecionado.</div>';
     }
 
     const maturityHost = document.getElementById('investMaturitiesList');
@@ -1824,6 +1828,8 @@ function renderCategoryManageList() {
     const view = document.getElementById('viewInvest');
     if (view && !view.dataset.workspaceBound) {
       view.addEventListener('click', event => {
+        const activityToggle = event.target.closest('[data-invest-activity-toggle]');
+        if (activityToggle) { investmentActivitiesExpanded = !investmentActivitiesExpanded; renderInvestments(); return; }
         const openTarget = event.target.closest('[data-investment-open]');
         if (openTarget) { window.openInvestmentDetail(openTarget.getAttribute('data-investment-open')); return; }
         const target = event.target.closest('[data-invest-view]');
@@ -1917,7 +1923,7 @@ function renderCategoryManageList() {
     if (distribution) {
       const palette = ['#5F7A43', '#C66F50', '#40916C', '#426980', '#B89034', '#593553', '#678974', '#AC5E88'];
       const byClass = new Map();
-      for (const inv of filteredInvestments) {
+      for (const inv of investments) {
         const label = String(inv.type || 'Outros');
         byClass.set(label, (byClass.get(label) || 0) + Math.max(0, investmentDisplayValueFor(inv)));
       }
@@ -1927,7 +1933,7 @@ function renderCategoryManageList() {
         .sort((a, b) => b.value - a.value);
       const sum = items.reduce((acc, item) => acc + item.value, 0);
       if (!sum) {
-        distribution.innerHTML = '';
+        distribution.innerHTML = '<div class="invest-distribution-empty">Ainda não há saldo positivo suficiente para exibir a distribuição.</div>';
         distribution.setAttribute('aria-label', 'Distribuição por classe: sem saldo');
       } else {
         distribution.innerHTML = items.map((item, index) => {

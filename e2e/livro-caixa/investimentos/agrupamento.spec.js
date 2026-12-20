@@ -242,6 +242,8 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await expect(page.locator('#investMainView')).toBeVisible();
     await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible();
     await expect(page.locator('#investWorkspaceMetrics')).toBeVisible();
+    await expect(page.locator('#investWorkspaceMetrics')).toContainText('Rendimentos no período');
+    await expect(page.locator('#investWorkspaceMetrics')).toContainText('Ativos cadastrados');
     await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
     await expect(page.locator('#investWorkspaceType')).toBeVisible();
     await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
@@ -259,8 +261,12 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       await openNewAsset(page);
       await saveAsset(page, { name, type: 'Renda Fixa', institution, value: VALOR_ATIVO });
 
+      const distributionBeforeFilter = await page.locator('#investDistribution').innerText();
+      expect(distributionBeforeFilter).toContain('Renda Fixa');
       await page.fill('#investWorkspaceSearch', '__sem_resultado_e2e__');
       await expect(page.locator('#investGrid .invest-workspace-empty')).toContainText('Nenhum investimento corresponde');
+      await expect(page.locator('#investDistribution')).toContainText('Renda Fixa');
+      expect(await page.locator('#investDistribution').innerText()).toBe(distributionBeforeFilter);
       await page.fill('#investWorkspaceSearch', name);
       await expect(assetCard(page, name)).toBeVisible();
 
