@@ -8578,3 +8578,29 @@ body.dark-mode .ledger{color:var(--ink);}
   #viewInvest .pocket-movement-mark{width:32px;height:32px;flex-basis:32px;}
   #viewInvest .pocket-movement-actions .action-btn{width:25px;height:25px;min-width:25px;}
 }
+
+
+/* Investimento em detalhe: mesmo comportamento de tela inteira das Caixinhas. */
+body.investment-detail-open header.app-header,
+body.investment-detail-open #fabAdd,
+body.investment-detail-open nav.mobile-bottom-nav,
+body.investment-detail-open #universalPeriodBar,
+body.investment-detail-open footer{display:none!important;}
+body.investment-detail-open{padding-bottom:0;overflow:hidden;}
+body.investment-detail-open main{height:100dvh;min-height:0;padding-top:0;padding-bottom:0;overflow:hidden;}
+body.investment-detail-open #viewInvest{display:block!important;height:100dvh;min-height:0;padding:0;overflow:hidden;}
+body.investment-detail-open #viewInvest .invest-detail-view{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 0 12px;}
+body.investment-detail-open #viewInvest .pocket-detail-top,
+body.investment-detail-open #viewInvest .invest-detail-balance,
+body.investment-detail-open #viewInvest .pocket-detail-operations,
+body.investment-detail-open #viewInvest .invest-detail-information{flex:0 0 auto;}
+body.investment-detail-open #viewInvest .pocket-detail-history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+body.investment-detail-open #viewInvest .pocket-detail-movement-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+body.investment-detail-open #viewInvest .pocket-detail-history>.pocket-detail-section-head{flex:0 0 auto;}
+@media(max-width:520px){
+  body.investment-detail-open #viewInvest .invest-detail-information{margin-bottom:12px;}
+  body.investment-detail-open #viewInvest .pocket-detail-movement{flex-wrap:wrap;}
+  body.investment-detail-open #viewInvest .pocket-movement-copy{flex-basis:calc(100% - 45px);}
+  body.investment-detail-open #viewInvest .pocket-movement-amount{margin-left:41px;}
+  body.investment-detail-open #viewInvest .pocket-movement-actions{margin-left:auto;}
+}

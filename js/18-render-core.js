@@ -1992,17 +1992,29 @@ function renderCategoryManageList() {
     const host = document.getElementById('investDetailView');
     if (!host || !investment) return;
     const balance = investmentDisplayValueFor(investment);
-    const moves = yieldsLog.filter(move => move && move.targetType === 'invest' && move.targetId === investment.id).slice().sort((a,b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')));
+    const moves = yieldsLog.filter(move => move && move.targetType === 'invest' && String(move.targetId) === String(investment.id)).slice().sort((a,b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')) || String(b.id || '').localeCompare(String(a.id || '')));
     const earnings = moves.filter(move => (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum,move) => sum + (Number(move.amount) || 0),0);
     const contributed = moves.filter(move => move.kind === 'aporte').reduce((sum,move) => sum + Math.abs(Number(move.amount) || 0),0);
     const withdrawn = moves.filter(move => move.kind === 'resgate').reduce((sum,move) => sum + Math.abs(Number(move.amount) || 0),0);
-    const history = yieldHistoryHTML('invest', investment.id);
+    const history = moves.length ? moves.map(move => {
+      const kind = move.kind || 'rendimento';
+      const amount = Number(move.amount) || 0;
+      const negative = kind === 'resgate' || amount < 0;
+      const label = movementKindLabel(kind);
+      const date = investmentWorkspaceDate(move.date || move.createdAt);
+      return '<article class="pocket-detail-movement">' +
+        '<span class="pocket-movement-mark ' + (negative ? 'is-negative' : '') + '" aria-hidden="true"><i class="fi ' + (negative ? 'fi-rr-arrow-up-right' : 'fi-rr-arrow-down-left') + '"></i></span>' +
+        '<span class="pocket-movement-copy"><strong>' + escapeHTML(label) + '</strong><small>' + escapeHTML(move.desc || 'Sem descrição') + ' · ' + escapeHTML(date) + '</small></span>' +
+        '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmt(Math.abs(amount)) + '</strong>' +
+        '<span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Excluir movimentação" title="Excluir"></button></span>' +
+      '</article>';
+    }).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada neste ativo.</p>';
     const due = investment.dueDate ? investmentWorkspaceDate(investment.dueDate) : 'Não informado';
     host.innerHTML = '<div class="pocket-detail-top"><button type="button" class="pocket-back-button" onclick="closeInvestmentDetail()"><span aria-hidden="true">‹</span> Minha carteira</button><div class="pocket-detail-heading"><span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-chart-histogram"></i></span><div><h3>' + escapeHTML(investment.alias || investment.name || 'Investimento') + '</h3><p>' + escapeHTML([investment.institution,investment.type].filter(Boolean).join(' · ') || 'Instituição não informada') + '</p></div><div class="pocket-detail-manage"><button type="button" class="action-btn icon-button edit" onclick="editInvest(\'' + escapeHTML(String(investment.id)) + '\')" aria-label="Editar investimento"></button><button type="button" class="action-btn icon-button delete" onclick="deleteInvest(\'' + escapeHTML(String(investment.id)) + '\')" aria-label="Excluir investimento"></button></div></div></div>' +
       '<section class="pocket-detail-balance invest-detail-balance"><span>Saldo atual</span><strong>' + fmt(balance) + '</strong><div class="pocket-detail-stats"><div><small>Rendimento acumulado</small><strong>' + fmt(earnings) + '</strong></div><div><small>Vencimento</small><strong>' + due + '</strong></div></div></section>' +
       '<div class="pocket-detail-operations"><div class="pocket-detail-section-head pocket-detail-operations-heading"><h4>Operações</h4><span>Gerenciar investimento</span></div><section class="pocket-detail-actions" aria-label="Operações do investimento"><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'aporte\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-inbox-in" aria-hidden="true"></i> Aplicar</button><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'resgate\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-inbox-out" aria-hidden="true"></i> Resgatar</button><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'rendimento\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i> Rendimento</button><button type="button" class="pocket-operation-button" onclick="openCryptoReconcileModal(\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button></section></div>' +
       '<section class="invest-detail-information"><div class="pocket-detail-section-head"><h4>Informações do ativo</h4></div><div class="invest-detail-information-grid"><div><small>Tipo</small><strong>' + escapeHTML(investment.type || 'Não informado') + '</strong></div><div><small>Instituição</small><strong>' + escapeHTML(investment.institution || 'Não informada') + '</strong></div><div><small>Taxa / indexador</small><strong>' + escapeHTML(investment.rate || 'Não informado') + '</strong></div><div><small>Total aportado</small><strong>' + fmt(contributed) + '</strong></div><div><small>Total resgatado</small><strong>' + fmt(withdrawn) + '</strong></div></div></section>' +
-      '<section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>' + moves.length + ' registro(s)</span></div>' + history + '</section>';
+      '<section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>' + moves.length + ' registro(s)</span></div><div class="pocket-detail-movement-list">' + history + '</div></section>';
   }
   window.openInvestmentDetail = function(id) {
     if (!investments.some(item => String(item.id) === String(id))) return;
@@ -2177,11 +2189,13 @@ function renderCategoryManageList() {
       if (mainView) mainView.hidden = true;
       if (detailView) { detailView.hidden = false; renderInvestmentDetail(selectedInvestment); }
       document.getElementById('viewInvest')?.classList.add('invest-detail-open');
+      document.body.classList.add('investment-detail-open');
     } else {
       activeInvestmentDetailId = null;
       if (mainView) mainView.hidden = false;
       if (detailView) detailView.hidden = true;
       document.getElementById('viewInvest')?.classList.remove('invest-detail-open');
+      document.body.classList.remove('investment-detail-open');
     }
     const investTotalSymbol = summary.querySelector('.balance-card.total .balance-symbol');
     const investTotalBtn = document.getElementById('btnExpandInvestTotal');
