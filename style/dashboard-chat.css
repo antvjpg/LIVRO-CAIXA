@@ -789,7 +789,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 }
 #viewDash .dash-metric-value{
   
-  font-size:16px;
+  font-size:var(--font-size-subtitle);
   font-weight:var(--font-weight-bold);
   color:var(--ink);
   overflow-wrap:anywhere;
@@ -866,7 +866,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   #viewDash .dash-panel{padding:11px 10px;}
   #viewDash .dash-part-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;}
   #viewDash .dash-part-mini-bar{grid-column:1/-1;max-width:none;}
-  #viewDash .dash-cat-value b{font-size:9.5px;}
+  #viewDash .dash-cat-value b{font-size:var(--font-size-micro-plus);}
 }
 
 /* [CSS · DASHBOARD] gráfico de fluxo de caixa (Chart.js) */
@@ -893,7 +893,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   flex:1;
   min-width:0;
   white-space:nowrap;
-  font-size:11.5px;
+  font-size:var(--font-size-label-plus);
   padding:0 8px;
 }
 .quote-fetch-button .fi{

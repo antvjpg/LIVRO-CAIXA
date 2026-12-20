@@ -176,3 +176,35 @@ Sem artefato persistido com hash nesta auditoria; as evidências são comandos r
 ## Preservação
 
 Nenhum commit, push ou deploy foi realizado. O working tree contém 10 arquivos modificados e este relatório como arquivo novo não rastreado. Instrumentos temporários de análise foram mantidos fora do repositório (`usr/tmp/opencode/`).
+
+
+---
+
+## 11. Reavaliação após correções — 20/12/2026
+
+**Commits de correção:** `a7f6e37c` e `0fe49a02` (branch `feat/app-layout-redesign`).
+
+### Itens 1–6
+
+- **1. HTML:** os quatro estilos tipográficos literais identificados no HTML foram transferidos para classes CSS. Os estilos inline restantes já utilizam tokens ou controlam propriedades não tipográficas.
+- **2. JavaScript dinâmico:** toast e modal de confirmação passaram a usar classes CSS; não restaram declarações tipográficas inline nesses componentes.
+- **3. CSS:** valores recorrentes de tamanho, peso, entrelinha e espaçamento entre letras foram migrados para tokens com valores numéricos equivalentes. Valores únicos, escalas fluidas (`clamp()`) e tamanhos de ícones/símbolos foram preservados quando não havia ganho claro em criar outro token. A migração não declara resíduo zero para toda declaração numérica.
+- **4. Chart.js:** os tamanhos de ticks consultam os tokens CSS em runtime por `getTypographyTokenSize()`, com fallback numérico para resiliência. A escala móvel de 8px foi preservada com token próprio.
+- **5. Letter-spacing:** criada uma escala semântica para os valores recorrentes. Valores especiais e raros permanecem literais por decisão de preservação visual.
+- **6. Token órfão:** `--font-size-heading` foi removido por não possuir consumidores.
+
+### Revisão estática
+
+- Classes HTML/JS e seletores CSS foram conferidos no diff.
+- Os tokens novos mantêm os mesmos valores numéricos dos estilos que substituem; não foi intencionada alteração visual.
+- As declarações inline de tipografia dos componentes dinâmicos foram removidas.
+- Os valores numéricos não recorrentes, regras fluidas e tamanhos de glifos continuam sendo exceções documentadas, não violações automaticamente convertidas.
+
+### Limitações de validação
+
+- A revisão foi estática, baseada no diff e no consumo dos tokens.
+- Playwright/E2E e inspeção visual em navegador não foram executados nesta etapa.
+- O teste de contraste não-textual das barras da distribuição continua fora deste lote; permanece como pendência da auditoria de contraste, não como bloqueio da migração de tokens.
+- Esta revisão não substitui uma revisão independente por outro agente.
+
+**Estado:** itens 1, 2, 4, 5 e 6 concluídos; item 3 concluído para valores recorrentes e semanticamente agrupáveis, com exceções preservadas. A validação visual/E2E permanece pendente.
