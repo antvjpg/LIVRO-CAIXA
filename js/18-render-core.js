@@ -433,7 +433,7 @@ function editInstitution(btn, key) {
     if (!box || !Array.isArray(investments)) return;
     const groups = typeof groupInvestmentsByInstitution === 'function' ? groupInvestmentsByInstitution(investments) : [];
     if (!groups.length) {
-      box.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--ink-soft);">Nenhum investimento cadastrado.</div>';
+      box.innerHTML = '<div style="padding:14px;font-size:var(--font-size-small);color:var(--ink-soft);">Nenhum investimento cadastrado.</div>';
       return;
     }
     box.innerHTML = '<canvas id="investBreakdownChart" role="img" aria-label="Separação de investimentos por instituição" style="max-height:260px;"></canvas>';

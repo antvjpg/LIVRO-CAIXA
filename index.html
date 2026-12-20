@@ -31,12 +31,12 @@
   <!-- Sanitização de entrada para prevenir XSS. -->
   <script type="module" src="./js/domain/security-utils.js"></script>
 
-  <link rel="stylesheet" href="./style/themes.css?v=20-24">
-  <link rel="stylesheet" href="./style/base.css?v=20-26">
-  <link rel="stylesheet" href="./style/components.css?v=20-33">
-  <link rel="stylesheet" href="./style/layout.css?v=20-54">
-  <link rel="stylesheet" href="./style/features.css?v=20-72">
-  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-25">
+  <link rel="stylesheet" href="./style/themes.css?v=20-27">
+  <link rel="stylesheet" href="./style/base.css?v=20-30">
+  <link rel="stylesheet" href="./style/components.css?v=20-36">
+  <link rel="stylesheet" href="./style/layout.css?v=20-57">
+  <link rel="stylesheet" href="./style/features.css?v=20-75">
+  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-28">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
 </head>
@@ -87,7 +87,7 @@
     </div>
     <div id="authDiagnosticWrap" style="margin-top:18px;">
       <button type="button" id="authDiagnosticToggle" aria-expanded="false"
-        style="width:100%;font-size:11px;opacity:.86;position:relative;">
+        style="width:100%;font-size:var(--font-size-label);opacity:.86;position:relative;">
         ⚙ Diagnóstico
         <span style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;background:var(--color-gold);border-radius:50%;border:2px solid var(--paper);animation:diag-pulse 1.5s ease-in-out infinite;"></span>
 </button>
@@ -361,7 +361,7 @@
     <div class="card" style="padding:16px; margin-bottom:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
         <button type="button" id="btnBillPrev">‹</button>
-        <strong id="billMonthLabel" style="font-size:18px;text-transform:capitalize;"></strong>
+        <strong id="billMonthLabel" style="font-size:var(--font-size-title);text-transform:capitalize;"></strong>
         <button type="button" id="btnBillNext">›</button>
       </div>
       <div id="billCalendar" class="bill-calendar"></div>
@@ -589,7 +589,7 @@
             <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div><div class="profile-item grouped-item">
               <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
               <span class="profile-item-copy"><strong>Fonte do app</strong><span>Escolha a tipografia usada nas telas.</span></span>
-              <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:11px;">
+              <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:var(--font-size-label);">
                 <option value="plus-jakarta">Plus Jakarta Sans</option>
                 <option value="inter">Inter</option>
                 <option value="roboto">Roboto</option>
@@ -773,7 +773,7 @@
           <div
             id="receiptFileStatus"
             aria-live="polite"
-            style="display:none; margin-top:8px; font-size:12px; opacity:.8;"
+            style="display:none; margin-top:8px; font-size:var(--font-size-small); opacity:.8;"
           ></div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
@@ -1021,7 +1021,7 @@
           <div
             id="transferReceiptFileStatus"
             aria-live="polite"
-            style="display:none; margin-top:8px; font-size:12px; opacity:.8;"
+            style="display:none; margin-top:8px; font-size:var(--font-size-small); opacity:.8;"
           ></div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
@@ -1301,12 +1301,12 @@
           <div>
             <label for="iUnidades" id="iUnidadesLabel">Saldo Inicial</label>
             <input type="number" id="iUnidades" step="0.000001" placeholder="Ex: 50.00">
-            <div id="iUnidadesInitialHint" style="font-size:11px; margin-top:4px; opacity:0.7;">Editável. O saldo final é calculado pelas movimentações.</div>
+            <div id="iUnidadesInitialHint" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Editável. O saldo final é calculado pelas movimentações.</div>
           </div>
           <div>
             <label for="iUnidadesAtual" id="iUnidadesAtualLabel">Saldo Final</label>
             <input type="number" id="iUnidadesAtual" step="0.000001" placeholder="Calculado automaticamente" readonly aria-readonly="true">
-            <div id="iUnidadesFinalHint" style="font-size:11px; margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
+            <div id="iUnidadesFinalHint" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
           </div>
           <div>
             <label for="iCotacao" id="iCotacaoLabel">Cotação (R$ por unidade)</label>
@@ -1314,12 +1314,12 @@
               <input type="text" id="iCotacao" data-money="true" placeholder="R$ 0,00" style="flex:2; min-width:0;">
               <button type="button" id="btnFetchPrice" class="quote-fetch-button" title="Buscar cotação automática"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Cotação</button>
             </div>
-            <div id="fetchPriceStatus" aria-live="polite" style="font-size:11px; margin-top:4px; opacity:0.7;">Você pode digitar a cotação manualmente ou clicar em "Cotação" para buscar pela internet.</div>
+            <div id="fetchPriceStatus" aria-live="polite" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Você pode digitar a cotação manualmente ou clicar em "Cotação" para buscar pela internet.</div>
           </div>
           <div>
             <label for="iValor">Valor Total Atual (R$)</label>
             <input type="text" id="iValor" data-money="true" placeholder="Calculado automaticamente" readonly aria-readonly="true" style="width:100%;">
-            <div style="font-size:11px; margin-top:4px; opacity:0.7;">Com cotação e quantidade preenchidas, o valor é calculado automaticamente.</div>
+            <div style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Com cotação e quantidade preenchidas, o valor é calculado automaticamente.</div>
           </div>
         </div>
 
@@ -1342,12 +1342,12 @@
           <div>
             <label for="iValorSimples">Saldo Inicial (R$)</label>
             <input type="text" id="iValorSimples" data-money="true" placeholder="R$ 0,00" aria-label="Saldo Inicial (R$)">
-            <div style="font-size:11px; margin-top:4px; opacity:0.7;">Editável. O saldo atual é recalculado pelas movimentações.</div>
+            <div style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Editável. O saldo atual é recalculado pelas movimentações.</div>
           </div>
           <div>
             <label for="iValorAtualSimples">Saldo Atual / Final (R$)</label>
             <input type="text" id="iValorAtualSimples" data-money="true" placeholder="Calculado automaticamente" readonly aria-readonly="true" style="width:100%;">
-            <div style="font-size:11px; margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
+            <div style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
           </div>
         </div>
 
@@ -1441,7 +1441,7 @@
             <input type="text" id="imCotacao" data-money="true" placeholder="R$ 0,00" style="flex:2; min-width:0;">
             <button type="button" id="imFetchPrice" class="quote-fetch-button" title="Buscar cotação automática"><i class="fi fi-rr-refresh" aria-hidden="true"></i></button>
           </div>
-          <div id="imPriceStatus" aria-live="polite" style="font-size:11px; margin-top:4px; opacity:0.7;">Digite a cotação manualmente ou clique no botão <i class="fi fi-rr-refresh" aria-hidden="true"></i> para buscar pela internet.</div>
+          <div id="imPriceStatus" aria-live="polite" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Digite a cotação manualmente ou clique no botão <i class="fi fi-rr-refresh" aria-hidden="true"></i> para buscar pela internet.</div>
         </div>
         <div>
           <label for="imValor">Valor (R$)</label>
@@ -1498,7 +1498,7 @@
 
     <div class="panel" id="panelExportFormat">
       <h3>Exportar Extrato <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
-      <p id="exportPreviewCaption" style="font-size:13px; opacity:0.8; margin-top:8px;">Confira a prévia respeitando os filtros atuais antes de escolher o formato.</p>
+      <p id="exportPreviewCaption" style="font-size:var(--font-size-body); opacity:0.8; margin-top:8px;">Confira a prévia respeitando os filtros atuais antes de escolher o formato.</p>
       <div id="exportPreview" class="export-preview" aria-live="polite"></div>
       <div class="toolbar" style="margin-top:14px;">
         <button class="primary" id="btnExportFormatPdf"><i class="fi fi-rr-file-pdf" aria-hidden="true"></i>PDF</button>
@@ -1697,12 +1697,12 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script type="module" src="./js/domain/audit-trail.js?v=20-41"></script>
   <script defer src="./js/17-sync-persistence.js?v=20-25"></script>
   <script type="module" src="./js/domain/pin-protection.js"></script>
-  <script defer src="./js/18-render-core.js?v=20-49"></script>
+  <script defer src="./js/18-render-core.js?v=20-50"></script>
   <script defer src="./js/19-goals.js?v=20-25"></script>
   <script defer src="./js/20-dashboard.js?v=20-26"></script>
   <script defer src="./js/21-ai-features.js?v=20-26"></script>
   <script defer src="./js/22-profile.js?v=20-27"></script>
-  <script defer src="./js/24-automation-render.js?v=20-26"></script>
+  <script defer src="./js/24-automation-render.js?v=20-27"></script>
   <script defer src="./js/25-bills-receivables.js?v=20-25"></script>
   <script defer src="./js/26-receipts.js?v=20-25"></script>
   <script defer src="./js/27-cards.js?v=20-25"></script>
