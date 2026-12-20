@@ -132,3 +132,29 @@
   #viewPockets .pockets-heading{gap:6px;}
   .period-selector-current{gap:5px;padding-inline:5px;}
 }
+
+
+/* Cabeçalhos: seletor na linha do título; subtítulo mantém a largura integral. */
+main > .caixa-page-heading{display:none;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);}
+body[data-tab="caixa"] main > .caixa-page-heading{display:block;}
+.caixa-page-heading-copy,
+#viewPockets .pockets-heading-copy,
+#viewInvest .invest-workspace-heading{display:block;flex:1 1 auto;min-width:0;width:100%;}
+.caixa-page-heading-title-row,
+#viewPockets .pockets-heading-title-row,
+#viewInvest .invest-workspace-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;}
+.caixa-page-heading-title-row h2,
+#viewPockets .pockets-heading-title-row h2,
+#viewInvest .invest-workspace-title-row h2{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;}
+.caixa-page-heading-copy > .hint,
+#viewPockets .pockets-heading-copy > .hint,
+#viewInvest .invest-workspace-heading > .hint{display:block;width:100%;max-width:none;margin:4px 0 0;white-space:normal;}
+#viewPockets .pockets-heading,
+#viewInvest .invest-workspace-header{display:block;min-width:0;}
+#universalPeriodBar.period-selector{flex:0 0 auto;width:auto;margin:0 0 0 auto;}
+@media(max-width:380px){
+  .caixa-page-heading-title-row,
+  #viewPockets .pockets-heading-title-row,
+  #viewInvest .invest-workspace-title-row{gap:6px;}
+  .period-selector-current{gap:5px;padding-inline:5px;}
+}
