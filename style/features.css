@@ -8512,3 +8512,69 @@ body.dark-mode .ledger{color:var(--ink);}
 #ledgerBody .card-badge{color:var(--ink);}
 #ledgerBody .card-category{background:color-mix(in srgb, var(--category-color) 72%, #101010);color:#fff;}
 .action-btn.icon-button.delete{color:color-mix(in srgb, var(--color-red) 55%, var(--ink));}
+
+
+/* Tela interna de Investimentos — os estilos de Caixinhas são escopados em #viewPockets,
+   portanto a tela de ativos precisa de sua própria aplicação dos mesmos padrões visuais. */
+#viewInvest .invest-detail-view{display:block;min-width:0;padding:0 0 24px;color:var(--ink);}
+#viewInvest .invest-detail-view[hidden]{display:none!important;}
+#viewInvest .pocket-detail-top{margin:0 0 18px;}
+#viewInvest .pocket-back-button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer;}
+#viewInvest .pocket-back-button:hover,#viewInvest .pocket-back-button:focus-visible{border-color:var(--accent);color:var(--accent);outline-offset:2px;}
+#viewInvest .pocket-back-button>span{font-size:20px;line-height:1;}
+#viewInvest .pocket-detail-heading{display:flex;align-items:center;gap:10px;min-width:0;margin-top:12px;}
+#viewInvest .pocket-detail-heading .pockets-item-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:var(--accent-subtle);color:var(--accent);font-size:17px;}
+#viewInvest .pocket-detail-heading>div:nth-child(2){flex:1;min-width:0;}
+#viewInvest .pocket-detail-heading h3{margin:0;color:var(--ink);font-size:19px;line-height:1.25;font-weight:800;overflow-wrap:anywhere;}
+#viewInvest .pocket-detail-heading p{margin:3px 0 0;color:var(--ink-soft);font-size:11px;}
+#viewInvest .pocket-detail-manage{display:flex;gap:4px;margin-left:auto;}
+#viewInvest .pocket-detail-manage .action-btn{width:32px;height:32px;min-width:32px;}
+#viewInvest .pocket-detail-balance{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);}
+#viewInvest .pocket-detail-balance>span{display:block;color:var(--ink-soft);font-size:11px;font-weight:700;}
+#viewInvest .pocket-detail-balance>strong{display:block;margin:5px 0 14px;color:var(--ink);font-size:clamp(27px,5vw,36px);line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#viewInvest .pocket-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:13px;border-top:1px solid var(--line);}
+#viewInvest .pocket-detail-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0;}
+#viewInvest .pocket-detail-stats small{color:var(--ink-soft);font-size:10px;}
+#viewInvest .pocket-detail-stats strong{color:var(--ink);font-size:14px;font-weight:800;overflow-wrap:anywhere;}
+#viewInvest .pocket-detail-operations{margin:18px 0 22px;}
+#viewInvest .pocket-detail-operations-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;}
+#viewInvest .pocket-detail-section-head h4{margin:0;color:var(--ink);font-size:15px;font-weight:800;}
+#viewInvest .pocket-detail-operations-heading>span,#viewInvest .pocket-detail-section-head>span{color:var(--ink-soft);font-size:11px;font-weight:600;}
+#viewInvest .pocket-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;}
+#viewInvest .pocket-operation-button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:750;cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+#viewInvest .pocket-operation-button i{color:var(--accent);font-size:15px;}
+#viewInvest .pocket-operation-button:hover{border-color:var(--accent);background:var(--surface-raised);}
+#viewInvest .pocket-operation-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#viewInvest .invest-detail-information{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);}
+#viewInvest .invest-detail-information .pocket-detail-section-head{margin-bottom:12px;}
+#viewInvest .invest-detail-information-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px;}
+#viewInvest .invest-detail-information-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#viewInvest .invest-detail-information-grid small{color:var(--ink-soft);font-size:10px;}
+#viewInvest .invest-detail-information-grid strong{color:var(--ink);font-size:12px;font-weight:750;overflow-wrap:anywhere;}
+#viewInvest .pocket-detail-history{min-width:0;margin-top:0;padding-top:16px;border-top:1px solid var(--line);}
+#viewInvest .pocket-detail-history>.pocket-detail-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+#viewInvest .pocket-detail-history>.pocket-detail-section-head>span{padding:4px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+#viewInvest .pocket-detail-movement-list{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line);}
+#viewInvest .pocket-detail-movement{display:flex;align-items:center;gap:9px;min-width:0;padding:12px 0;border-bottom:1px solid var(--line);}
+#viewInvest .pocket-movement-mark{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:var(--accent-subtle);color:var(--accent);}
+#viewInvest .pocket-movement-mark.is-negative{background:var(--paper-2);color:var(--ink-soft);}
+#viewInvest .pocket-movement-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;}
+#viewInvest .pocket-movement-copy strong{color:var(--ink);font-size:13px;}
+#viewInvest .pocket-movement-copy small{color:var(--ink-soft);font-size:10px;line-height:1.4;overflow-wrap:anywhere;}
+#viewInvest .pocket-movement-amount{white-space:nowrap;color:var(--ink);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;}
+#viewInvest .pocket-movement-amount.is-positive{color:var(--success);}
+#viewInvest .pocket-movement-amount.is-negative{color:var(--danger);}
+#viewInvest .pocket-movement-actions{display:flex;gap:2px;flex:0 0 auto;}
+#viewInvest .pocket-movement-actions .action-btn{width:28px;height:28px;min-width:28px;}
+#viewInvest .pocket-detail-empty{padding:16px 0;color:var(--ink-soft);font-size:12px;}
+@media(max-width:520px){
+  #viewInvest .pocket-detail-heading{gap:8px;}
+  #viewInvest .pocket-detail-heading .pockets-item-icon{width:38px;height:38px;flex-basis:38px;}
+  #viewInvest .pocket-detail-heading h3{font-size:17px;}
+  #viewInvest .pocket-detail-manage{gap:2px;}
+  #viewInvest .pocket-detail-balance{padding:14px;}
+  #viewInvest .pocket-detail-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #viewInvest .pocket-detail-movement{gap:7px;padding:11px 0;}
+  #viewInvest .pocket-movement-mark{width:32px;height:32px;flex-basis:32px;}
+  #viewInvest .pocket-movement-actions .action-btn{width:25px;height:25px;min-width:25px;}
+}
