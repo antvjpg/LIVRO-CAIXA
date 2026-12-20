@@ -191,7 +191,7 @@ Nenhum commit, push ou deploy foi realizado. O working tree contém 10 arquivos 
 - **3. CSS:** valores recorrentes de tamanho, peso, entrelinha e espaçamento entre letras foram migrados para tokens com valores numéricos equivalentes. Valores únicos, escalas fluidas (`clamp()`) e tamanhos de ícones/símbolos foram preservados quando não havia ganho claro em criar outro token. A migração não declara resíduo zero para toda declaração numérica.
 - **4. Chart.js:** os tamanhos de ticks consultam os tokens CSS em runtime por `getTypographyTokenSize()`, com fallback numérico para resiliência. A escala móvel de 8px foi preservada com token próprio.
 - **5. Letter-spacing:** criada uma escala semântica para os valores recorrentes. Valores especiais e raros permanecem literais por decisão de preservação visual.
-- **6. Token órfão:** `--font-size-heading` foi removido por não possuir consumidores.
+- **6. Token `--font-size-heading`:** a revisão do código encontrou um consumidor em `style/components.css` (título de destaque); o token foi mantido e validado, corrigindo a conclusão incorreta do inventário anterior.
 
 ### Revisão estática
 
