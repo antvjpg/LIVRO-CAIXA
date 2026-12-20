@@ -61,6 +61,16 @@
   }
   function compoundPctLabel(pct) { return String(Number(Number(pct).toFixed(2))).replace('.', ','); }
   function compoundRateInputValue(pct) { return String(Number(Number(pct).toFixed(3))).replace('.', ','); }
+  function compoundChartTypographyToken(name, fallback) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  function compoundChartFontFamily() {
+    return getComputedStyle(document.body).fontFamily || 'sans-serif';
+  }
+
   function renderCompoundCalcChart(months, scenario, benchmarks) {
     const box = document.getElementById('ciChartBox');
     const canvas = document.getElementById('ciChart');
@@ -100,12 +110,12 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'bottom', labels: { color: textColor, boxWidth: 14, boxHeight: 2, padding: 12, font: { size: 11 } } },
+          legend: { position: 'bottom', labels: { color: textColor, boxWidth: 14, boxHeight: 2, padding: 12, font: { family: compoundChartFontFamily(), size: compoundChartTypographyToken('--font-size-label', 11) } } },
           tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } }
         },
         scales: {
-          x: { ticks: { color: textColor, maxTicksLimit: 9, font: { size: 10 } }, grid: { display: false } },
-          y: { ticks: { color: textColor, font: { size: 10 }, callback: (value) => { const v = Number(value) || 0; if (Math.abs(v) >= 1000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'; return fmt(v); } }, grid: { color: gridColor } }
+          x: { ticks: { color: textColor, maxTicksLimit: 9, font: { family: compoundChartFontFamily(), size: compoundChartTypographyToken('--font-size-caption', 10) } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { family: compoundChartFontFamily(), size: compoundChartTypographyToken('--font-size-caption', 10) }, callback: (value) => { const v = Number(value) || 0; if (Math.abs(v) >= 1000) return 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'; return fmt(v); } }, grid: { color: gridColor } }
         }
       }
     });
