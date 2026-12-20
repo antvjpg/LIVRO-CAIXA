@@ -2,6 +2,12 @@
 
 /* LIVRO-CAIXA · js/18-render-core.js — renderização principal e views (app.js: 2416-4290). Separação por responsabilidade; conteúdo preservado. */
 
+function getTypographyTokenSize(token, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const size = Number.parseFloat(value);
+  return Number.isFinite(size) ? size : fallback;
+}
+
 /* Handlers seguros dos grupos de instituição.
    Nunca interpolam o nome da instituição (dado do usuário) em inline-JS ou
    seletores CSS. Recebem o elemento do botão e leem o identificador seguro
@@ -340,14 +346,14 @@ function editInstitution(btn, key) {
         },
         scales: isInicioEvolution
           ? {
-              x: { display: true, grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } },
+              x: { display: true, grid: { display: false }, ticks: { color: tickColor, font: { size: getTypographyTokenSize('--font-size-caption', 10) } } },
               y: {
                 display: true,
                 beginAtZero: true,
                 grace: '10%',
                 border: { display: false },
                 grid: { color: gridColor },
-                ticks: { color: tickColor, font: { size: 9 }, maxTicksLimit: 4, padding: 6, callback: value => fmt(value) }
+                ticks: { color: tickColor, font: { size: getTypographyTokenSize('--font-size-micro', 9) }, maxTicksLimit: 4, padding: 6, callback: value => fmt(value) }
               }
             }
           : { x: { display: false }, y: { display: false, min: min - pad, max: max + pad } }
@@ -485,7 +491,7 @@ function editInstitution(btn, key) {
         },
         scales: {
           y: { beginAtZero: true, max: Math.max(100, ...values.map(Math.ceil)) + 10, ticks: { callback: v => v + '%' } },
-          x: { ticks: { font: { size: 11 } } }
+          x: { ticks: { font: { size: getTypographyTokenSize('--font-size-label', 11) } } }
         }
       }
     });
@@ -2518,7 +2524,7 @@ function renderCategoryManageList() {
             border: { display: false },
             ticks: {
               color: textColor,
-              font: { size: isMobileLayout ? 8 : 9 },
+              font: { size: isMobileLayout ? getTypographyTokenSize('--font-size-micro', 8) : getTypographyTokenSize('--font-size-micro', 9) },
               autoSkip: false,
               padding: 4,
               callback: function(value) {

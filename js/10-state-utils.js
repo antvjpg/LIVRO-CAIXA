@@ -154,6 +154,7 @@
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const toast = document.createElement('div');
     toast.id = `toast-${id}`;
+    toast.className = 'app-toast';
     toast.style.cssText = `
       background: ${c.bg};
       border: 1px solid ${c.border};
@@ -161,8 +162,6 @@
       padding: 12px 16px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      font-size: 14px;
-      line-height: 1.4;
       opacity: 0;
       transform: translateX(100%);
       transition: ${reduceMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease'};
@@ -237,10 +236,10 @@
         transition: transform 0.2s ease;
       `;
       modal.innerHTML = `
-        <p style="margin: 0 0 20px; font-size: 15px; color: #1a1a1a; line-height: 1.5;"></p>
+        <p class="app-confirm-message" style="margin: 0 0 20px; color: #1a1a1a;"></p>
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button id="confirm-cancel" style="padding: 10px 16px; border: 1px solid #c9d1d9; background: white; border-radius: 6px; cursor: pointer; font-size: 14px;"></button>
-          <button id="confirm-ok" style="padding: 10px 16px; border: 1px solid #0b5fff; background: #0b5fff; color: white; border-radius: 6px; cursor: pointer; font-size: 14px;"></button>
+          <button id="confirm-cancel" class="app-confirm-button" style="padding: 10px 16px; border: 1px solid #c9d1d9; background: white; border-radius: 6px; cursor: pointer;"></button>
+          <button id="confirm-ok" class="app-confirm-button" style="padding: 10px 16px; border: 1px solid #0b5fff; background: #0b5fff; color: white; border-radius: 6px; cursor: pointer;"></button>
         </div>
       `;
       modal.querySelector('p').textContent = message;

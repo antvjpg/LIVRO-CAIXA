@@ -307,3 +307,12 @@
   .invest-summary-card .balance-symbol{background:var(--accent-subtle);color:var(--accent);}
   .cat-legend-head{display:none;}
 
+
+
+/* Tipografia compartilhada para conteúdo HTML e componentes dinâmicos. */
+.auth-divider-label{font-size:var(--font-size-caption);}
+.section-title-large{font-size:var(--font-size-title-large);}
+.quick-category-button{font-size:var(--font-size-body-emphasis);font-weight:var(--font-weight-bold);}
+.app-toast{font-size:var(--font-size-body-emphasis);line-height:var(--line-height-comfortable);}
+.app-confirm-message{font-size:var(--font-size-body-large);line-height:var(--line-height-body);}
+.app-confirm-button{font-family:var(--font-family-ui);font-size:var(--font-size-body-emphasis);}
