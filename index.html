@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="./style/components.css?v=20-43">
   <link rel="stylesheet" href="./style/layout.css?v=20-67">
   <link rel="stylesheet" href="./style/features.css?v=20-93">
-  <link rel="stylesheet" href="./style/period-selector.css?v=1">
+  <link rel="stylesheet" href="./style/period-selector.css?v=2">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-33">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
@@ -182,20 +182,6 @@
      Cartões / Recebíveis / Investimentos / Metas
      ========================================================= -->
 <main>
-  <!-- Seletor global minimalista: abre diretamente o seletor nativo de mês. -->
-  <div class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
-    <div class="period-selector-picker">
-      <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
-        <span class="period-selector-calendar" aria-hidden="true"></span>
-        <span id="periodActiveLabelTop">—</span>
-        <span class="period-selector-chevron" aria-hidden="true">⌄</span>
-      </button>
-      <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
-    </div>
-    <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
-    <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
-  </div>
-
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
 
   <div class="inicio-header">
@@ -307,6 +293,24 @@
 
   <!-- [VIEW] Livro-Caixa -->
 <div id="viewCaixa" class="tab-content active">
+    <header class="caixa-page-heading">
+      <div class="caixa-page-heading-copy">
+        <h2>Livro-Caixa</h2>
+        <p class="hint">Acompanhe suas entradas, saídas e movimentações.</p>
+      </div>
+      <div class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
+        <div class="period-selector-picker">
+          <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
+            <span class="period-selector-calendar" aria-hidden="true"></span>
+            <span id="periodActiveLabelTop">—</span>
+            <span class="period-selector-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
+        </div>
+        <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
+        <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
+      </div>
+    </header>
     <div class="toolbar">
       <button class="quick-action" id="btnTransferencia"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-money-bill-transfer" aria-hidden="true"></i></span><span>Transferência</span></button>
       <button class="quick-action" id="btnPasteTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-paste" aria-hidden="true"></i></span><span>Colar texto</span></button>
