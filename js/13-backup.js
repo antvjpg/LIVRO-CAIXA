@@ -133,7 +133,6 @@
       avatar: localStorage.getItem('lc_profile_avatar'),
       patrimonySparkVisible: localStorage.getItem('livro-caixa-patrimony-spark'),
       viewPeriod: localStorage.getItem('livrocaixa_view_period_v18_08'),
-      investTotalExpanded: typeof investTotalExpanded !== 'undefined' ? investTotalExpanded : null,
       investTotalViewMode: typeof investTotalViewMode !== 'undefined' ? investTotalViewMode : null
     };
     return {

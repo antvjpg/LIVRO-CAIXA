@@ -373,6 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentTab = tabName;
     persistLastTab(tabName);
     try { document.body.dataset.tab = tabName || 'caixa'; } catch (e) {}
+    if (tabName !== 'invest') document.body.classList.remove('invest-wallet-open');
     document.body.classList.add('tab-changing');
     window.setTimeout(() => document.body.classList.remove('tab-changing'), 240);
     updateNavIndicator(tabName);
@@ -468,8 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
      Atribuí-los aqui lançava "TypeError: Assignment to constant variable" no
      DOMContentLoaded, abortando todo o restante da inicialização (inclusive o
      bindAuthHandlers do botão Google). Ler a chave já declarada basta. */
-  investTotalExpanded = localStorage.getItem(INVEST_TOTAL_EXPANDED_KEY) === '1';
-  investTotalViewMode = localStorage.getItem(INVEST_TOTAL_VIEW_MODE_KEY) || 'institution';
+  investTotalViewMode = 'asset';
   CATEGORY_PALETTE = ['#93584B', '#386D54', '#B89034', '#426980', '#593553', '#AA825A', '#678974', '#AC5E88'];
   CATEGORY_ICON_RULES = [
     [/aliment|restaur|mercado|comida/i, '🍔'], [/transporte|uber|ônibus|combust/i, '🚗'],

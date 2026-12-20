@@ -137,18 +137,8 @@ function editInstitution(btn, key) {
 
   let patrimonySparkVisible;
   let investBreakdownVisible = false;
-  let investTotalExpanded = false;
-  let investTotalChartInstance;
-  let investTotalActiveSliceIndex = null;
-  let investTotalViewMode = 'institution';
-  const INVEST_TOTAL_EXPANDED_KEY = 'livro-caixa-invest-total-expanded';
+  let investTotalViewMode = 'asset';
   const INVEST_TOTAL_VIEW_MODE_KEY = 'livro-caixa-invest-total-view-mode';
-
-  function saveInvestTotalExpanded() {
-    try {
-      localStorage.setItem(INVEST_TOTAL_EXPANDED_KEY, investTotalExpanded ? '1' : '0');
-    } catch (_) { /* armazenamento indisponível */ }
-  }
 
   function saveInvestTotalViewMode() {
     try {
@@ -427,295 +417,11 @@ function editInstitution(btn, key) {
     }
   }
 
-  function toggleInvestTotal() {
-    // Alterna entre dois tamanhos de card definidos no CSS (normal 110px / expandido 340px)
-    // e mostra/oculta o breakdown de investimentos por instituição abaixo do total.
-    investTotalExpanded = !investTotalExpanded;
-    saveInvestTotalExpanded();
-    const card = document.querySelector('#investBalanceStrip .balance-card.total');
-    const symbol = card?.querySelector('.balance-symbol');
-    const box = document.getElementById('investTotalBox');
-    const btn = document.getElementById('btnExpandInvestTotal');
-    if (symbol) {
-      symbol.setAttribute('aria-expanded', String(investTotalExpanded));
-      symbol.setAttribute('aria-label', investTotalExpanded ? 'Recolher total investido' : 'Expandir total investido');
-    }
-    if (card) {
-      card.classList.toggle('is-expanded', investTotalExpanded);
-    }
-    if (box) {
-      box.classList.toggle('is-collapsed', !investTotalExpanded);
-      box.setAttribute('aria-hidden', String(!investTotalExpanded));
-      if (investTotalExpanded) {
-        renderInvestTotalBox();
-      } else {
-        if (investTotalChartInstance) {
-          try { investTotalChartInstance.destroy(); } catch (_) {}
-          investTotalChartInstance = null;
-        }
-        investTotalActiveSliceIndex = null;
-      }
-    }
-    if (btn) {
-      btn.setAttribute('aria-expanded', String(investTotalExpanded));
-      btn.textContent = investTotalExpanded ? 'Recolher' : 'Expandir';
-    }
-  }
-
   function truncateText(text, maxLength = 28) {
     if (!text) return '';
     const escaped = escapeHTML(text);
     if (escaped.length <= maxLength) return escaped;
     return escaped.slice(0, maxLength - 1) + '…';
-  }
-
-  function renderInvestTotalBox() {
-    const box = document.getElementById('investTotalBox');
-    if (!box) {
-      return;
-    }
-    if (!Array.isArray(investments)) {
-      box.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--ink-soft);">Nenhum investimento cadastrado.</div>';
-      return;
-    }
-    if (investments.length === 0) {
-      box.innerHTML = '<div style="padding:14px;font-size:12px;color:var(--ink-soft);">Nenhum investimento cadastrado.</div>';
-      return;
-    }
-    const total = totalInvestBalance();
-    // Função para calcular valor de um investimento individual
-    const investmentValue = (inv) => {
-      if (inv.type === 'Renda Fixa') return fixedIncomeCurrentValue(inv);
-      let v = Number(inv.value);
-      if (!(v >= 0) || (v === 0 && isCryptoType(inv.type) && cryptoCurrentUnits(inv) > 0 && Number(inv.price) > 0)) {
-        v = cryptoValueFromUnits(inv.type, cryptoCurrentUnits(inv), inv.price || 0);
-      }
-      return Number(v) || 0;
-    };
-    const isAssetView = investTotalViewMode === 'asset';
-    // Agrupa por instituição (modo padrão)
-    const groups = typeof groupInvestmentsByInstitution === 'function' ? groupInvestmentsByInstitution(investments) : [];
-    const groupsWithTotals = groups.map(g => {
-      const groupTotal = g.investments.reduce((sum, inv) => sum + investmentValue(inv), 0);
-      return { ...g, groupTotal };
-    }).sort((a, b) => b.groupTotal - a.groupTotal);
-    // Lista de ativos individuais (modo por ativo)
-    const assetsWithTotals = investments.map(inv => ({
-      ...inv,
-      invValue: investmentValue(inv)
-    })).filter(inv => inv.invValue > 0).sort((a, b) => b.invValue - a.invValue);
-    const maxAssetTotal = assetsWithTotals.reduce((max, a) => Math.max(max, a.invValue), 0);
-
-    if (isAssetView) {
-      const visibleAssets = assetsWithTotals.filter(a => {
-        const pctNum = total > 0 ? (a.invValue / total) * 100 : 0;
-        return pctNum > 0;
-      });
-      const maxAssetTotal = visibleAssets.reduce((max, a) => Math.max(max, a.invValue), 0);
-      const assetRows = visibleAssets.map((a, ai) => {
-        const pctNum = total > 0 ? (a.invValue / total) * 100 : 0;
-        const barPct = maxAssetTotal > 0 ? (a.invValue / maxAssetTotal) * 100 : 0;
-        const pct = pctNum.toFixed(2).replace('.', ',');
-        const color = categoryColor({ name: a.institution || a.name || 'Sem instituição' });
-        return `<div class="cat-row" style="--category-color:${color};cursor:pointer;" data-index="${ai}">
-          <span class="cat-name">${escapeHTML(a.alias || a.name || 'Sem nome')}</span>
-          <span class="cat-bar-wrap"><div class="cat-bar" style="width:${barPct}%"></div></span>
-          <span class="cat-amt">${fmt(a.invValue)}</span>
-          <span class="cat-pct">${pct}%</span>
-        </div>`;
-      }).join('');
-      const html = `<div style="padding-top:24px;">
-        <div class="invest-total-chart-card">
-          <div class="invest-total-view-toggle" role="group" aria-label="Modo de visualização">
-            <button type="button" class="${investTotalViewMode === 'institution' ? 'is-active' : ''}" data-invest-total-view="institution" aria-pressed="${investTotalViewMode === 'institution'}" aria-label="Por instituição" title="Por instituição"><i class="fi fi-rr-building" aria-hidden="true"></i></button>
-            <button type="button" class="${investTotalViewMode === 'asset' ? 'is-active' : ''}" data-invest-total-view="asset" aria-pressed="${investTotalViewMode === 'asset'}" aria-label="Por ativo" title="Por ativo"><i class="fi fi-rr-coins" aria-hidden="true"></i></button>
-          </div>
-          <div class="invest-total-rule"></div>
-          <div class="chart-container">
-            <canvas id="investTotalChart" role="img" aria-label="Separação de investimentos por ativo" style="width:100%;display:block;"></canvas>
-            <div id="investTotalCenterOverlay" class="chart-center-total" aria-hidden="true"><span class="chart-center-total-label">Total</span><strong id="investTotalCenterValue" class="chart-center-total-value">${fmt(total)}</strong></div>
-          </div>
-          <div class="cat-bars-list">
-            <div class="cat-legend-head"><span>Ativo</span><span>Valor</span><span>%</span></div>
-            ${assetRows}
-          </div>
-        </div>
-      </div></div>`;
-      if (box.innerHTML !== html) box.innerHTML = html;
-      box.querySelectorAll('.cat-row').forEach((row, index) => {
-        row.addEventListener('click', () => { investTotalToggleSlice(index); });
-      });
-      box.querySelectorAll('[data-invest-total-view]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          investTotalViewMode = btn.getAttribute('data-invest-total-view');
-          saveInvestTotalViewMode();
-          renderInvestTotalBox();
-        });
-      });
-      renderInvestTotalChart(visibleAssets.map(a => ({ label: a.alias || a.name || 'Sem nome', investments: [a], groupTotal: a.invValue })), total);
-      return;
-    }
-
-    // Modo por instituição (padrão)
-    const visibleGroups = groupsWithTotals.filter(g => {
-      const pctNum = total > 0 ? (g.groupTotal / total) * 100 : 0;
-      return pctNum > 0;
-    });
-    const maxGroupTotal = visibleGroups.reduce((max, g) => Math.max(max, g.groupTotal), 0);
-    const rows = visibleGroups.map((g, gi) => {
-      const pctNum = total > 0 ? (g.groupTotal / total) * 100 : 0;
-      const barPct = maxGroupTotal > 0 ? (g.groupTotal / maxGroupTotal) * 100 : 0;
-      const pct = pctNum.toFixed(2).replace('.', ',');
-      const color = categoryColor({ name: g.label });
-      return `<div class="cat-row" style="--category-color:${color};cursor:pointer;" data-index="${gi}">
-        <span class="cat-name">${escapeHTML(g.label)}</span>
-        <span class="cat-bar-wrap"><div class="cat-bar" style="width:${barPct}%"></div></span>
-        <span class="cat-amt">${fmt(g.groupTotal)}</span>
-        <span class="cat-pct">${pct}%</span>
-      </div>`;
-    }).join('');
-    const html = `<div style="padding-top:24px;">
-      <div class="invest-total-chart-card">
-        <div class="invest-total-view-toggle" role="group" aria-label="Modo de visualização">
-          <button type="button" class="${investTotalViewMode === 'institution' ? 'is-active' : ''}" data-invest-total-view="institution" aria-pressed="${investTotalViewMode === 'institution'}" aria-label="Por instituição" title="Por instituição"><i class="fi fi-rr-building" aria-hidden="true"></i></button>
-          <button type="button" class="${investTotalViewMode === 'asset' ? 'is-active' : ''}" data-invest-total-view="asset" aria-pressed="${investTotalViewMode === 'asset'}" aria-label="Por ativo" title="Por ativo"><i class="fi fi-rr-coins" aria-hidden="true"></i></button>
-        </div>
-        <div class="invest-total-rule"></div>
-        <div class="chart-container">
-          <canvas id="investTotalChart" role="img" aria-label="Separação de investimentos por instituição" style="width:100%;display:block;"></canvas>
-          <div id="investTotalCenterOverlay" class="chart-center-total" aria-hidden="true"><span class="chart-center-total-label">Total</span><strong id="investTotalCenterValue" class="chart-center-total-value">${fmt(total)}</strong></div>
-        </div>
-        <div class="cat-bars-list">
-          <div class="cat-legend-head"><span>Instituição</span><span>Valor</span><span>%</span></div>
-          ${rows}
-        </div>
-      </div>
-    </div></div>`;
-    if (box.innerHTML !== html) box.innerHTML = html;
-    box.querySelectorAll('.cat-row').forEach((row, index) => {
-      row.addEventListener('click', () => { investTotalToggleSlice(index); });
-    });
-    box.querySelectorAll('[data-invest-total-view]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        investTotalViewMode = btn.getAttribute('data-invest-total-view');
-        saveInvestTotalViewMode();
-        renderInvestTotalBox();
-      });
-    });
-    renderInvestTotalChart(visibleGroups, total);
-  }
-
-  function investTotalToggleSlice(index) {
-    investTotalActiveSliceIndex = investTotalActiveSliceIndex === index ? null : index;
-    investTotalApplyActiveSlice();
-  }
-
-  function investTotalApplyActiveSlice() {
-    const valueEl = document.getElementById('investTotalCenterValue');
-    if (valueEl) {
-      const slice = investTotalActiveSliceIndex !== null ? groupsByIndex[investTotalActiveSliceIndex] : null;
-      valueEl.textContent = slice ? fmt(slice.groupTotal) : fmt(totalInvestBalance());
-    }
-    if (!investTotalChartInstance) return;
-    investTotalChartInstance.data.datasets[0].backgroundColor = investTotalBaseColors.map((color, sliceIndex) =>
-      (investTotalActiveSliceIndex === null || sliceIndex === investTotalActiveSliceIndex) ? color : investTotalDimSliceColor(color)
-    );
-    if (investTotalActiveSliceIndex !== null) {
-      investTotalChartInstance.data.datasets[0].offset = groupsByIndex.map((_, sliceIndex) => sliceIndex === investTotalActiveSliceIndex ? 6 : 0);
-    } else {
-      investTotalChartInstance.data.datasets[0].offset = groupsByIndex.map(() => 0);
-    }
-    investTotalChartInstance.update();
-  }
-
-  function investTotalDimSliceColor(color) {
-    if (typeof color !== 'string') return color;
-    if (/^#[0-9a-fA-F]{6}$/.test(color)) return color + '40';
-    const hslMatch = color.match(/^hsl\((.+)\)$/);
-    if (hslMatch) return 'hsla(' + hslMatch[1] + ', 0.3)';
-    return color;
-  }
-
-  let investTotalBaseColors = [];
-  let groupsByIndex = [];
-
-  function renderInvestTotalChart(groups, total) {
-    if (investTotalChartInstance) {
-      try { investTotalChartInstance.destroy(); } catch (_) {}
-      investTotalChartInstance = null;
-    }
-    investTotalActiveSliceIndex = null;
-    const canvas = document.getElementById('investTotalChart');
-    if (!canvas || !groups.length) return;
-    groupsByIndex = groups;
-    const labels = groups.map(g => escapeHTML(g.label));
-    const rawValues = groups.map(g => {
-      const groupTotal = g.investments.reduce((sum, inv) => {
-        if (inv.type === 'Renda Fixa') return sum + fixedIncomeCurrentValue(inv);
-        let v = Number(inv.value);
-        if (!(v >= 0) || (v === 0 && isCryptoType(inv.type) && cryptoCurrentUnits(inv) > 0 && Number(inv.price) > 0)) {
-          v = cryptoValueFromUnits(inv.type, cryptoCurrentUnits(inv), inv.price || 0);
-        }
-        return sum + (Number(v) || 0);
-      }, 0);
-      return total > 0 ? (groupTotal / total) * 100 : 0;
-    });
-    // Piso de 2% para fatias pequenas (mesma regra do gráfico de categoria)
-    const displayValues = pieSliceDisplayData(groups.map((g, i) => ({ total: rawValues[i] })), total, 2);
-    const styles = getComputedStyle(document.body);
-    const readVar = (name, fallbackValue) => styles.getPropertyValue(name).trim() || fallbackValue;
-    const isDark = document.body.classList.contains('dark-mode');
-    const textColor = getComputedStyle(document.body).getPropertyValue('--ink').trim() || (isDark ? '#E3E8E4' : '#1C2B24');
-    const borderColor = getComputedStyle(document.body).getPropertyValue('--paper').trim() || (isDark ? '#121915' : '#F7F5EF');
-    const isMobileLayout = window.matchMedia('(max-width: 680px)').matches;
-    // Usa categoryColor para cores consistentes com o restante do app
-    investTotalBaseColors = groups.map(g => categoryColor({ name: g.label }));
-    // Overlay de total no centro (mesmo plugin do gráfico de categoria)
-    const centerTotalOverlayPlugin = {
-      id: 'investTotalCenterOverlay',
-      afterDraw: function(chart) {
-        const overlay = document.getElementById('investTotalCenterOverlay');
-        const area = chart.chartArea;
-        if (!overlay || !area) return;
-        const width = chart.width || 0;
-        const height = chart.height || 0;
-        if (!width || !height) return;
-        overlay.style.left = (((area.left + area.right) / 2) / width * 100) + '%';
-        overlay.style.top = (((area.top + area.bottom) / 2) / height * 100) + '%';
-      }
-    };
-    investTotalChartInstance = new Chart(canvas, {
-      type: 'doughnut',
-      data: {
-        labels: labels,
-      datasets: [{
-        label: '% do total',
-        data: displayValues,
-        backgroundColor: investTotalBaseColors,
-        borderColor: borderColor,
-        borderWidth: 2,
-        borderRadius: 6,
-        borderSkipped: false
-      }]
-      },
-      plugins: [centerTotalOverlayPlugin],
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: isMobileLayout ? '67%' : '62%',
-        onClick: function(event, elements) {
-          if (elements.length) investTotalToggleSlice(elements[0].index);
-          else if (investTotalActiveSliceIndex !== null) {
-            investTotalActiveSliceIndex = null;
-            investTotalApplyActiveSlice();
-          }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: { enabled: false }
-        }
-      }
-    });
   }
 
   function renderInvestBreakdown() {
@@ -1862,6 +1568,7 @@ function renderCategoryManageList() {
   // - if expandedInstitutionKeys has saved keys, only those groups are open
   // - if expandedInstitutionKeys is empty (fresh session), all groups are open by default
   function isGroupOpen(key) {
+    if (key === '__all__') return true;
     return expandedInstitutionKeys.has(key) || expandedInstitutionKeys.size === 0;
   }
 
@@ -1869,6 +1576,17 @@ function renderCategoryManageList() {
     const set = expandedInstitutionKeys;
     if (set.has(key)) set.delete(key); else set.add(key);
     renderInvestments();
+  }
+
+  function investmentTypeIcon(type) {
+    const t = String(type || '').toLowerCase();
+    if (/cripto|bitcoin|stable|eth|sol|usdt|usdc|coin/.test(t)) return 'fi-rr-coins';
+    if (/tesouro/.test(t)) return 'fi-rr-bank';
+    if (/fii|im[oó]vel|fundo imobili[aá]rio/.test(t)) return 'fi-rr-building';
+    if (/etf|[ií]ndice/.test(t)) return 'fi-rr-chart-pie';
+    if (/renda fixa|cdb|lci|lca|deb[eê]nture|previd[eê]ncia/.test(t)) return 'fi-rr-chart-line-up';
+    if (/a[cç][aã]o|stock/.test(t)) return 'fi-rr-chart-line-up';
+    return 'fi-rr-chat-arrow-grow';
   }
 
   function investmentDisplayValueFor(inv) {
@@ -1893,8 +1611,6 @@ function renderCategoryManageList() {
     const entries = list.map((inv, idx) => ({ inv, idx }));
     const visibleEntries = isOpen ? entries : entries.slice(0, 1);
     const hiddenCount = Math.max(0, entries.length - visibleEntries.length);
-    const firstIdx = entries.length ? entries[0].idx : -1;
-    const lastIdx = entries.length ? entries[entries.length - 1].idx : -1;
     const groupTotal = entries.reduce((sum, e) => sum + investmentDisplayValueFor(e.inv), 0);
     const groupYield = investmentsGroupYieldTotal(list);
     const groupBase = groupTotal - groupYield;
@@ -1935,14 +1651,10 @@ function renderCategoryManageList() {
         '          ' + (inv.dueDate ? '<span>Venc.: ' + inv.dueDate.split('-').reverse().join('/') + '</span>' : ''),
         '        </div>',
         '        ' + rentabilityHTML('invest', inv.id, displayVal),
-        '        ' + yieldHistoryHTML('invest', inv.id),
                 '<div class="asset-card-actions item-action-row">',
         '          <button type="button" class="action-btn asset-open-detail" data-investment-open="' + escapeHTML(String(inv.id)) + '" aria-label="Abrir detalhes do investimento" title="Detalhes"><i class="fi fi-rr-angle-small-right" aria-hidden="true"></i></button>',
-        '          <div class="reorder-actions">',
-        '            <button type="button" class="action-btn" onclick="moveInvestment(' + "'" + inv.id + "'" + ',-1)" ' + (entry.idx === firstIdx ? 'disabled' : '') + ' aria-label="Mover para cima">↑</button>',
-        '            <button type="button" class="action-btn" onclick="moveInvestment(' + "'" + inv.id + "'" + ',1)" ' + (entry.idx === lastIdx ? 'disabled' : '') + ' aria-label="Mover para baixo">↓</button>',
-        '          </div>',
-        '          <button type="button" class="action-btn icon-button move" onclick="openInvestmentMovementModal(' + "'" + 'aporte' + "'" + ',' + "'" + inv.id + "'" + ')" aria-label="Movimentações"></button>',
+        '          <button type="button" class="action-btn" onclick="openInvestmentMovementModal(' + "'" + 'aporte' + "'" + ',' + "'" + inv.id + "'" + ')" aria-label="Aportar" title="Aportar"><i class="fi fi-rr-inbox-in" aria-hidden="true"></i></button>',
+        '          <button type="button" class="action-btn" onclick="openInvestmentMovementModal(' + "'" + 'resgate' + "'" + ',' + "'" + inv.id + "'" + ')" aria-label="Resgatar" title="Resgatar"><i class="fi fi-rr-inbox-out" aria-hidden="true"></i></button>',
         '          <button type="button" class="action-btn reconcile-btn" onclick="openCryptoReconcileModal(' + "'" + inv.id + "'" + ')" aria-label="Conciliar saldo"><i class="fi fi-rr-money-bill-wave" aria-hidden="true"></i></button>',
         '          <button type="button" class="action-btn icon-button edit" onclick="editInvest(' + "'" + inv.id + "'" + ')" aria-label="Editar"></button>',
         '          <button type="button" class="action-btn icon-button delete" onclick="deleteInvest(' + "'" + inv.id + "'" + ')" aria-label="Excluir"></button>',
@@ -1994,8 +1706,6 @@ function renderCategoryManageList() {
     const balance = investmentDisplayValueFor(investment);
     const moves = yieldsLog.filter(move => move && move.targetType === 'invest' && String(move.targetId) === String(investment.id)).slice().sort((a,b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')) || String(b.id || '').localeCompare(String(a.id || '')));
     const earnings = moves.filter(move => (move.kind || 'rendimento') === 'rendimento' && !move.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(move.desc || ''))).reduce((sum,move) => sum + (Number(move.amount) || 0),0);
-    const contributed = moves.filter(move => move.kind === 'aporte').reduce((sum,move) => sum + Math.abs(Number(move.amount) || 0),0);
-    const withdrawn = moves.filter(move => move.kind === 'resgate').reduce((sum,move) => sum + Math.abs(Number(move.amount) || 0),0);
     const history = moves.length ? moves.map(move => {
       const kind = move.kind || 'rendimento';
       const amount = Number(move.amount) || 0;
@@ -2012,9 +1722,9 @@ function renderCategoryManageList() {
     const due = investment.dueDate ? investmentWorkspaceDate(investment.dueDate) : 'Não informado';
     host.innerHTML = '<div class="pocket-detail-top"><button type="button" class="pocket-back-button" onclick="closeInvestmentDetail()"><span aria-hidden="true">‹</span> Minha carteira</button><div class="pocket-detail-heading"><span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-chart-histogram"></i></span><div><h3>' + escapeHTML(investment.alias || investment.name || 'Investimento') + '</h3><p>' + escapeHTML([investment.institution,investment.type].filter(Boolean).join(' · ') || 'Instituição não informada') + '</p></div><div class="pocket-detail-manage"><button type="button" class="action-btn icon-button edit" onclick="editInvest(\'' + escapeHTML(String(investment.id)) + '\')" aria-label="Editar investimento"></button><button type="button" class="action-btn icon-button delete" onclick="deleteInvest(\'' + escapeHTML(String(investment.id)) + '\')" aria-label="Excluir investimento"></button></div></div></div>' +
       '<section class="pocket-detail-balance invest-detail-balance"><span>Saldo atual</span><strong>' + fmt(balance) + '</strong><div class="pocket-detail-stats"><div><small>Rendimento acumulado</small><strong>' + fmt(earnings) + '</strong></div><div><small>Vencimento</small><strong>' + due + '</strong></div></div></section>' +
-      '<div class="pocket-detail-operations"><div class="pocket-detail-section-head pocket-detail-operations-heading"><h4>Operações</h4><span>Gerenciar investimento</span></div><section class="pocket-detail-actions" aria-label="Operações do investimento"><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'aporte\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-inbox-in" aria-hidden="true"></i> Aplicar</button><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'resgate\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-inbox-out" aria-hidden="true"></i> Resgatar</button><button type="button" class="pocket-operation-button" onclick="openInvestmentMovementModal(\'rendimento\',\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i> Rendimento</button><button type="button" class="pocket-operation-button" onclick="openCryptoReconcileModal(\'' + escapeHTML(String(investment.id)) + '\')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button></section></div>' +
-      '<section class="invest-detail-information"><div class="pocket-detail-section-head"><h4>Informações do ativo</h4></div><div class="invest-detail-information-grid"><div><small>Tipo</small><strong>' + escapeHTML(investment.type || 'Não informado') + '</strong></div><div><small>Instituição</small><strong>' + escapeHTML(investment.institution || 'Não informada') + '</strong></div><div><small>Taxa / indexador</small><strong>' + escapeHTML(investment.rate || 'Não informado') + '</strong></div><div><small>Total aportado</small><strong>' + fmt(contributed) + '</strong></div><div><small>Total resgatado</small><strong>' + fmt(withdrawn) + '</strong></div></div></section>' +
-      '<section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>' + moves.length + ' registro(s)</span></div><div class="pocket-detail-movement-list">' + history + '</div></section>';
+      '<section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>' + moves.length + ' registro(s)</span></div><div class="pocket-detail-movement-list">' +
+        history +
+      '</div></section>';
   }
   window.openInvestmentDetail = function(id) {
     if (!investments.some(item => String(item.id) === String(id))) return;
@@ -2046,22 +1756,13 @@ function renderCategoryManageList() {
       .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const nextDue = upcoming.find(inv => new Date(String(inv.dueDate) + 'T00:00:00') >= today);
     const metrics = document.getElementById('investWorkspaceMetrics');
     if (metrics) {
       metrics.innerHTML = [
         '<article class="invest-workspace-metric"><span>Rendimentos registrados</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Instituições</span><strong>' + new Set(investments.map(inv => String(inv.institution || '').trim()).filter(Boolean)).size + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Próximo vencimento</span><strong>' + (nextDue ? investmentWorkspaceDate(nextDue.dueDate) : '—') + '</strong></article>'
+        '<article class="invest-workspace-metric"><span>Instituições</span><strong>' + new Set(investments.map(inv => String(inv.institution || '').trim()).filter(Boolean)).size + '</strong></article>'
       ].join('');
     }
-
-    const count = document.getElementById('investPortfolioCount');
-    if (count) count.textContent = String(investments.length);
-    const resultCount = document.getElementById('investPortfolioResultCount');
-    const visibleCount = filteredInvestmentWorkspaceItems().length;
-    if (resultCount) resultCount.textContent = visibleCount + (visibleCount === 1 ? ' ativo' : ' ativos');
 
     const navButtons = document.querySelectorAll('#viewInvest [data-invest-view]');
     navButtons.forEach(button => {
@@ -2075,19 +1776,22 @@ function renderCategoryManageList() {
     document.querySelectorAll('#viewInvest [data-invest-panel]').forEach(panel => {
       panel.hidden = panel.getAttribute('data-invest-panel') !== investmentWorkspaceSection;
     });
+    document.body.classList.toggle('invest-wallet-open', investmentWorkspaceSection === 'wallet');
 
     const search = document.getElementById('investWorkspaceSearch');
     if (search && search.value !== investmentWorkspaceQuery) search.value = investmentWorkspaceQuery;
     const typeSelect = document.getElementById('investWorkspaceType');
+    const filterType = document.getElementById('investFilterType');
     const sortSelect = document.getElementById('investWorkspaceSort');
     if (sortSelect) sortSelect.value = investmentWorkspaceSort;
-    if (typeSelect) {
-      const selected = investmentWorkspaceType;
-      const types = Array.from(new Set(investments.map(inv => String(inv.type || 'Outros')).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      typeSelect.innerHTML = '<option value="all">Todos os tipos</option>' + types.map(type => '<option value="' + escapeHTML(type) + '">' + escapeHTML(type) + '</option>').join('');
-      typeSelect.value = types.includes(selected) ? selected : 'all';
-      investmentWorkspaceType = typeSelect.value;
+    const types = Array.from(new Set(investments.map(inv => String(inv.type || 'Outros')).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const typeOptions = '<option value="all">Todos os tipos</option>' + types.map(type => '<option value="' + escapeHTML(type) + '">' + escapeHTML(type) + '</option>').join('');
+    for (const select of [typeSelect, filterType]) {
+      if (!select) continue;
+      select.innerHTML = typeOptions;
+      select.value = types.includes(investmentWorkspaceType) ? investmentWorkspaceType : 'all';
     }
+    investmentWorkspaceType = typeSelect?.value || filterType?.value || 'all';
 
     const activityHost = document.getElementById('investActivityList');
     if (activityHost) {
@@ -2132,13 +1836,38 @@ function renderCategoryManageList() {
         investmentWorkspaceQuery = search.value.trim();
         renderInvestments();
       });
-      typeSelect?.addEventListener('change', () => {
-        investmentWorkspaceType = typeSelect.value;
+      const syncType = (value) => {
+        investmentWorkspaceType = value;
+        if (typeSelect) typeSelect.value = value;
+        if (filterType) filterType.value = value;
         renderInvestments();
-      });
+      };
+      typeSelect?.addEventListener('change', () => syncType(typeSelect.value));
+      filterType?.addEventListener('change', () => syncType(filterType.value));
       sortSelect?.addEventListener('change', () => {
         investmentWorkspaceSort = sortSelect.value;
         renderInvestments();
+      });
+      const filterBtn = document.getElementById('investWorkspaceFilterBtn');
+      const filterPanel = document.getElementById('investWorkspaceFilters');
+      filterBtn?.addEventListener('click', () => {
+        if (!filterPanel) return;
+        const open = filterPanel.hidden;
+        filterPanel.hidden = !open;
+        filterBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.getElementById('investFilterClear')?.addEventListener('click', () => {
+        investmentWorkspaceType = 'all';
+        investmentWorkspaceSort = 'value';
+        if (typeSelect) typeSelect.value = 'all';
+        if (filterType) filterType.value = 'all';
+        if (sortSelect) sortSelect.value = 'value';
+        renderInvestments();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !filterPanel || filterPanel.hidden) return;
+        filterPanel.hidden = true;
+        filterBtn?.setAttribute('aria-expanded', 'false');
       });
       document.getElementById('btnInvestNew')?.addEventListener('click', () => document.getElementById('fabAdd')?.click());
       view.dataset.workspaceBound = '1';
@@ -2162,23 +1891,52 @@ function renderCategoryManageList() {
   }
 
   function renderInvestments() {
-    if (investTotalChartInstance) {
-      try { investTotalChartInstance.destroy(); } catch (_) {}
-      investTotalChartInstance = null;
-    }
     applyCachedQuotesToInvestments();
     const container = document.getElementById('investGrid');
     const summary = document.getElementById('investBalanceStrip');
     const total = totalInvestBalance();
-    summary.innerHTML = `<div class="balance-card total"><div class="balance-card-head"><span class="label">Total investido</span><span class="balance-symbol" role="button" tabindex="0" aria-expanded="${investTotalExpanded}" aria-controls="investTotalBox" aria-label="${investTotalExpanded ? 'Recolher total investido' : 'Expandir total investido'}">${financialIcon('growth')}</span></div><span class="amount">${fmt(total)}</span><div class="invest-total-box${investTotalExpanded ? '' : ' is-collapsed'}" id="investTotalBox" aria-hidden="${!investTotalExpanded}"></div></div>`;
+    summary.innerHTML = `<div class="balance-card total"><div class="balance-card-head"><span class="label">Total investido</span><span class="balance-symbol" aria-hidden="true">${financialIcon('growth')}</span></div><span class="amount">${fmt(total)}</span></div>`;
     const filteredInvestments = filteredInvestmentWorkspaceItems();
     if (investments.length === 0) {
       container.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Nenhum ativo ou investimento cadastrado. Use “Novo ativo” para começar sua carteira.</div>`;
     } else if (!filteredInvestments.length) {
       container.innerHTML = '<div class="invest-workspace-empty">Nenhum investimento corresponde à busca ou ao filtro selecionado.</div>';
     } else {
-      const groups = groupInvestmentsByInstitution(filteredInvestments);
-      container.innerHTML = groups.map((group, gi) => buildInvestmentsGroupCardHTML(group, gi)).join('');
+      container.innerHTML = buildInvestmentsGroupCardHTML({ key: '__all__', label: '', investments: filteredInvestments }, 0);
+    }
+    const distribution = document.getElementById('investDistribution');
+    if (distribution) {
+      const palette = ['#5F7A43', '#C66F50', '#40916C', '#426980', '#B89034', '#593553', '#678974', '#AC5E88'];
+      const byClass = new Map();
+      for (const inv of filteredInvestments) {
+        const label = String(inv.type || 'Outros');
+        byClass.set(label, (byClass.get(label) || 0) + Math.max(0, investmentDisplayValueFor(inv)));
+      }
+      const items = [...byClass.entries()]
+        .map(([name, value]) => ({ name, value }))
+        .filter(item => item.value > 0)
+        .sort((a, b) => b.value - a.value);
+      const sum = items.reduce((acc, item) => acc + item.value, 0);
+      if (!sum) {
+        distribution.innerHTML = '';
+        distribution.setAttribute('aria-label', 'Distribuição por classe: sem saldo');
+      } else {
+        distribution.innerHTML = items.map((item, index) => {
+          const pct = (item.value / sum) * 100;
+          const color = palette[index % palette.length];
+          return '<div class="invest-distribution-row"><span class="invest-distribution-head"><span class="invest-distribution-icon" style="color:' + color + '"><i class="fi ' + investmentTypeIcon(item.name) + '" aria-hidden="true"></i></span><strong class="invest-distribution-name">' + escapeHTML(item.name) + '</strong><span class="invest-distribution-value">' + fmt(item.value) + '</span><span class="invest-distribution-pct">' + pct.toFixed(0) + '%</span></span><span class="invest-distribution-track"><i style="width:' + pct.toFixed(2) + '%;background:' + color + '"></i></span></div>';
+        }).join('');
+        distribution.setAttribute('aria-label', 'Distribuição por classe: ' + items.slice(0, 6).map(item => item.name + ' ' + ((item.value / sum) * 100).toFixed(0) + '%').join(', '));
+      }
+    }
+    const walletTopCards = document.getElementById('investWalletTopCards');
+    if (walletTopCards) {
+      const top = investments.slice()
+        .sort((a, b) => investmentDisplayValueFor(b) - investmentDisplayValueFor(a))
+        .slice(0, 3);
+      walletTopCards.innerHTML = top.length
+        ? top.map(inv => '<span class="invest-wallet-mini"><span class="invest-wallet-mini-icon"><i class="fi ' + investmentTypeIcon(inv.type) + '" aria-hidden="true"></i></span><span class="invest-wallet-mini-copy"><span class="invest-wallet-mini-name">' + escapeHTML(inv.alias || inv.name || 'Ativo') + '</span><span class="invest-wallet-mini-inst">' + escapeHTML(inv.institution || 'Sem instituição') + '</span></span><strong class="invest-wallet-mini-value">' + fmt(investmentDisplayValueFor(inv)) + '</strong></span>').join('')
+        : '<span class="invest-wallet-mini is-empty">Sem ativos</span>';
     }
     renderPriceCharts();
     renderInvestmentWorkspaceContent();
@@ -2196,33 +1954,6 @@ function renderCategoryManageList() {
       if (detailView) detailView.hidden = true;
       document.getElementById('viewInvest')?.classList.remove('invest-detail-open');
       document.body.classList.remove('investment-detail-open');
-    }
-    const investTotalSymbol = summary.querySelector('.balance-card.total .balance-symbol');
-    const investTotalBtn = document.getElementById('btnExpandInvestTotal');
-    const toggle = () => {
-      toggleInvestTotal();
-      if (investTotalBtn) {
-        investTotalBtn.setAttribute('aria-expanded', String(investTotalExpanded));
-        investTotalBtn.textContent = investTotalExpanded ? 'Recolher' : 'Expandir';
-      }
-    };
-    if (investTotalSymbol && !investTotalSymbol.dataset.listenerAttached) {
-      investTotalSymbol.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-      investTotalSymbol.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } });
-      investTotalSymbol.dataset.listenerAttached = '1';
-    }
-    // O botão do toolbar é estático (não é recriado pelo innerHTML), então seus
-    // listeners devem ser anexados apenas uma vez para evitar acumularem e
-    // dispararem toggleInvestTotal múltiplas vezes em um único clique.
-    if (investTotalBtn && !investTotalBtn.dataset.listenerAttached) {
-      investTotalBtn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-      investTotalBtn.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } });
-      investTotalBtn.dataset.listenerAttached = '1';
-    }
-    if (investTotalExpanded) {
-      const card = summary.querySelector('.balance-card.total');
-      card?.classList.add('is-expanded');
-      renderInvestTotalBox();
     }
   }
 

@@ -38,6 +38,8 @@
     overflow-x: hidden;
     width:100%;
   }
+  /* Controles de formulário não herdam a fonte por padrão (Arial do navegador). */
+  button,input,select,textarea{font-family:inherit;}
   ::selection{background:var(--accent);color:var(--accent-foreground);}
   header{
     padding:36px 24px 20px;
