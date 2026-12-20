@@ -363,6 +363,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
   const tabScrollPositions = {};
+  function syncPeriodSelectorPlacement(tabName) {
+    const selector = document.getElementById('universalPeriodBar');
+    if (!selector) return;
+    const targetByTab = {
+      caixa: '#viewCaixa .caixa-page-heading',
+      pockets: '#viewPockets .pockets-heading',
+      invest: '#viewInvest .invest-workspace-header'
+    };
+    const target = targetByTab[tabName] ? document.querySelector(targetByTab[tabName]) : null;
+    if (target && selector.parentElement !== target) target.appendChild(selector);
+    selector.classList.toggle('section-hidden', !target);
+  }
   window.switchTabOriginal = function(tabName) {
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
     if (profileView && !profileView.hidden) closeMenuProfile(false);
@@ -395,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
     document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
     document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'caixa' && tabName !== 'inicio');
-    document.getElementById('universalPeriodBar')?.classList.toggle('section-hidden', !['caixa','pockets','invest'].includes(tabName));
+    syncPeriodSelectorPlacement(tabName);
     if (tabName === 'bills') renderBills();
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
