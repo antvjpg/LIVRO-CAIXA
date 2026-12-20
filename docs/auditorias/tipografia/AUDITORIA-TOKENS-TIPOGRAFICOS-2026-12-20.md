@@ -208,3 +208,29 @@ Nenhum commit, push ou deploy foi realizado. O working tree contém 10 arquivos 
 - Esta revisão não substitui uma revisão independente por outro agente.
 
 **Estado:** itens 1, 2, 4, 5 e 6 concluídos; item 3 concluído para valores recorrentes e semanticamente agrupáveis, com exceções preservadas. A validação visual/E2E permanece pendente.
+
+
+---
+
+## 12. Auditoria complementar dos gráficos — 20/12/2026
+
+A inspeção posterior aos itens 1–6 identificou configurações Chart.js que não estavam cobertas pela primeira migração:
+
+- `js/20-dashboard.js`: gráficos do Início ainda definiam tamanhos 10/11 diretamente e passavam `var(--font-family-ui)` como string literal para o canvas.
+- `js/21-ai-features.js`: gráfico do calculador de juros compostos mantinha tamanhos 10/11 fixos e não recebia a família tipográfica selecionada.
+- `js/18-render-core.js`: os tamanhos já consultavam tokens, mas as fontes dos ticks não explicitavam a família da UI.
+
+### Correções aplicadas
+
+- Os tamanhos dos ticks e legendas passaram a ler `--font-size-caption` e `--font-size-label`.
+- Os pesos configurados nos gráficos do Início passaram a ler `--font-weight-medium` e `--font-weight-semibold`.
+- A família tipográfica é obtida por `getComputedStyle(document.body).fontFamily`, que retorna a família efetiva em vez de transmitir a expressão CSS `var(...)` ao Chart.js.
+- As configurações dos gráficos centrais, do Início e do calculador de juros compostos agora seguem a preferência global da aplicação.
+
+### Revisão estática complementar
+
+- Busca por tamanhos literais de 8, 9, 10, 11, 12, 14 e 16 nas configurações Chart.js consultadas não retornou ocorrências.
+- Nenhuma alteração de dados, séries, cores, dimensões ou lógica de cálculo dos gráficos foi intencionada.
+- A validação de sintaxe e execução em navegador será confirmada pelo pipeline da branch.
+
+**Estado:** correção de família e escala tipográfica nos gráficos aplicada; validação automatizada ainda em execução.
