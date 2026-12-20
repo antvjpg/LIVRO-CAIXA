@@ -1,0 +1,92 @@
+/* Seletor global de período — componente compacto independente da antiga barra retrátil. */
+#universalPeriodBar.period-selector{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:48px;
+  margin:0 0 14px;
+  padding:7px 10px;
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  box-shadow:none;
+}
+#universalPeriodBar.period-selector.section-hidden{display:none;}
+.period-selector-label{
+  flex:0 0 auto;
+  color:var(--ink-soft);
+  font-size:var(--font-size-micro);
+  font-weight:var(--font-weight-bold);
+  letter-spacing:var(--letter-spacing-wide);
+}
+.period-selector-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  min-width:0;
+}
+.period-selector-nav,
+.period-selector-current,
+.period-selector-all{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
+}
+.period-selector-nav{
+  width:34px;
+  padding:0;
+  font-size:20px;
+  line-height:1;
+}
+.period-selector-picker{position:relative;min-width:0;}
+.period-selector-current{
+  min-width:124px;
+  padding:0 11px;
+  font-size:var(--font-size-caption);
+  font-weight:var(--font-weight-semibold);
+  white-space:nowrap;
+}
+.period-selector-all{
+  padding:0 11px;
+  font-size:var(--font-size-caption);
+  font-weight:var(--font-weight-semibold);
+  white-space:nowrap;
+}
+.period-selector-all.is-active{
+  border-color:var(--accent);
+  background:var(--accent-subtle);
+  color:var(--accent);
+}
+.period-selector-nav:disabled{opacity:.35;cursor:not-allowed;}
+.period-selector-nav:not(:disabled):hover,
+.period-selector-current:hover,
+.period-selector-all:hover{border-color:var(--accent);background:var(--accent-subtle);}
+.period-selector .period-picker-input{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+@media(max-width:480px){
+  #universalPeriodBar.period-selector{gap:8px;padding:7px 8px;margin-bottom:10px;}
+  .period-selector-controls{gap:4px;}
+  .period-selector-nav{width:30px;min-height:34px;}
+  .period-selector-current{min-width:0;padding:0 8px;}
+  .period-selector-all{padding:0 8px;font-size:var(--font-size-micro);}
+}
+@media(prefers-reduced-motion:reduce){
+  #universalPeriodBar.period-selector *{transition:none!important;animation:none!important;}
+}

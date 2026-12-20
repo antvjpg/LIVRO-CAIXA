@@ -181,29 +181,18 @@
      Cartões / Recebíveis / Investimentos / Metas
      ========================================================= -->
 <main>
-  <!-- Período global compartilhado por Livro Caixa, Caixinhas e Investimentos. -->
-  <section class="period-bar is-collapsed" id="universalPeriodBar" aria-label="Período de visualização">
-    <button type="button" class="period-bar-toggle" id="btnTogglePeriodBar" aria-expanded="false" aria-controls="periodBarBody">
-      <span class="period-bar-toggle-copy"><span class="period-eyebrow">Período ativo</span><strong class="period-active-label" id="periodActiveLabelTop">—</strong></span>
-      <span class="period-bar-chevron" aria-hidden="true">▾</span>
-    </button>
-    <div class="period-bar-body" id="periodBarBody">
-    <div class="period-bar-body-inner">
-    <div class="period-bar-copy">
-      <div class="period-hint" id="periodActiveHint">O filtro afeta somente os históricos e lançamentos exibidos.</div>
-      <strong class="period-active-label" id="periodActiveLabel" hidden aria-hidden="true">Agosto / 2026</strong>
-    </div>
-    <div class="period-controls">
-      <button type="button" class="period-nav" id="btnPeriodPrev" aria-label="Mês anterior" title="Mês anterior">‹</button>
-      <div class="period-picker-wrap">
-        <button type="button" class="period-picker-button" id="btnPeriodPicker">Agosto / 2026 ▾</button>
+  <!-- Seletor global compacto de período — compartilhado por Livro-Caixa, Caixinhas e Investimentos. -->
+  <section class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
+    <span class="period-selector-label">PERÍODO</span>
+    <div class="period-selector-controls">
+      <button type="button" class="period-selector-nav" id="btnPeriodPrev" aria-label="Mês anterior" title="Mês anterior">‹</button>
+      <div class="period-selector-picker">
+        <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês">—</button>
         <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
       </div>
-      <button type="button" class="period-nav" id="btnPeriodNext" aria-label="Próximo mês" title="Próximo mês">›</button>
-      <button type="button" class="period-all" id="btnPeriodAll" aria-pressed="false">Todos</button>
+      <button type="button" class="period-selector-nav" id="btnPeriodNext" aria-label="Próximo mês" title="Próximo mês">›</button>
+      <button type="button" class="period-selector-all" id="btnPeriodAll" aria-pressed="false">Todo o histórico</button>
     </div>
-    </div>
-  </div>
   </section>
 
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
