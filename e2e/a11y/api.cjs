@@ -33,6 +33,7 @@ const core = namespace({
 const runtime = namespace({
   axeRunner: './runtime/axe-runner.cjs',
   artifactStore: './runtime/artifact-store.cjs',
+  themeMatrix: './runtime/theme-matrix.cjs',
 });
 
 const perf = Object.freeze({

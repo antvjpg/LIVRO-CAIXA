@@ -14,7 +14,8 @@
 const axePath = require.resolve('axe-core/axe.min.js');
 const ENGINE_VERSION = require('axe-core/package.json').version;
 
-const DEFAULT_TAGS = Object.freeze(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+/* Alvo do projeto: WCAG 2.2 nível AA (inclui A e AA de 2.0/2.1/2.2). */
+const DEFAULT_TAGS = Object.freeze(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
 
 function countByRule(items) {
   return (Array.isArray(items) ? items : []).map((item) => Object.freeze({

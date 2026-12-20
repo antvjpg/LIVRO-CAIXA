@@ -4,7 +4,7 @@
  *
  * Uso:
  *   node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
- *     [--tags wcag2a,wcag2aa] [--json-out caminho.json] [--md-out caminho.md] \
+ *     [--tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa] [--json-out caminho.json] [--md-out caminho.md] \
  *     [--diagnostic-out arquivo.json] [--fail-on-violations] [--store]
  *
  * Não roda no Termux (Playwright: Unsupported platform: android); a execução

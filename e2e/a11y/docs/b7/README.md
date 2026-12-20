@@ -21,7 +21,7 @@ Incremento inicial de 11/12/2026. Não concede `PASS` contratual, aprovação in
 
 ```
 node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html \
-  [--tags wcag2a,wcag2aa] [--json-out arquivo.json]
+  [--tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa] [--json-out arquivo.json]
 ```
 
 - **Termux/Android:** `NOT RUN` — Playwright aborta com `Unsupported platform: android`. Não simular execução.

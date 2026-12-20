@@ -24,6 +24,7 @@ const { buildRequest, toRuntimeRecord } = code.a11y.runtime.axeRunner;
 const { renderA11yHtmlReport } = code.a11y.core.renderHtmlReport;
 const { collectScreenReaderAudit } = code.a11y.screenReader.audit;
 const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
+const { THEMES, CONTRAST_RULE_TAGS, THEME_SCAN_VIEWPORT, applyTheme, captureTheme, restoreTheme, summarizeThemeScans } = code.a11y.runtime.themeMatrix;
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
@@ -140,11 +141,11 @@ async function inspectReducedMotion(page) {
   return result;
 }
 
-function requestAutenticado(page, aba) {
+function requestAutenticado(page, aba, tags = DEFAULT_TAGS) {
   const target = new URL(page.url());
   target.search = '';
   target.hash = '';
-  const request = buildRequest(target.href, DEFAULT_TAGS);
+  const request = buildRequest(target.href, tags);
   request.requestId = `${request.requestId}-${aba}`;
   request.scenario = { id: `b7-authenticated-${aba}` };
   request.profile = {
@@ -159,7 +160,7 @@ function requestAutenticado(page, aba) {
 }
 
 test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
   const creds = resolveCredentials();
   const sessao = await qa.ensureUiSession(page, creds);
   expect(sessao.status, `sessão QA: ${sessao.status}`).toBe('ok');
@@ -172,6 +173,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const cobertura = {};
   const teclado = {};
   const screenReader = {};
+  const temasA11y = [];
   let reducedMotion = null;
   const manualChecks = [
     { id: 'reduced-motion-suppression', status: 'OBSERVED_PENDING_POLICY', task: 'A preferência reduce foi observada, mas a supressão de animações/transições deve ser verificada pela evidência ativa; elementos ainda animados são reportados, não causam falha operacional.' },
@@ -246,6 +248,26 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     }
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+
+  /* Matriz de temas (5 claros + 5 escuros) em 1280px, restrita à regra de
+     contraste (wcag143) para manter o tempo de execução limitado. */
+  const temaOriginal = await captureTheme(page);
+  for (const tema of THEMES) {
+    await applyTheme(page, tema);
+    for (const aba of [...ABAS, 'menu']) {
+      await app.openTab(page, aba);
+      await waitForTabStable(page, aba, simCtx.actions);
+      const request = requestAutenticado(page, `tema-${tema.key}-${aba}`, CONTRAST_RULE_TAGS);
+      request.scenario = { id: `b7-tema-${tema.key}-${aba}` };
+      const findings = [];
+      const resultado = await runAlpha02(request, createAxeAdapter({ page, tags: CONTRAST_RULE_TAGS, onDiagnostic: (items) => findings.push(...items) }));
+      const key = `tema:${tema.key}:${aba}@${THEME_SCAN_VIEWPORT}`;
+      registrarScan(key, request, resultado, findings);
+      temasA11y.push({ theme: tema.key, tab: aba, counts: resumos[key]?.counts || null });
+    }
+  }
+  await restoreTheme(page, temaOriginal);
+
   reducedMotion = await inspectReducedMotion(page);
 
 
@@ -364,7 +386,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks, screenReader: { scope: screenReaderScope, tabs: screenReader } });
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
-  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && key.includes('@')).length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
+  const matrizResponsiva = JSON.stringify({ widths: VIEWPORTS, responsiveScans: Object.keys(resumos).filter((key) => !key.startsWith('state:') && !key.startsWith('tema:') && key.includes('@')).length, themeScans: temasA11y.length, totalScans: Object.keys(resumos).length, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks }, null, 2);
   const matrizCobertura = JSON.stringify(buildCoverageMatrix({
     tabs: ABAS,
     viewports: VIEWPORTS,
@@ -378,6 +400,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   }), null, 2);
   const contrasteJson = JSON.stringify(diagnosticoContraste, null, 2);
   const screenReaderJson = JSON.stringify({ schema: 'a11y-screen-reader-matrix/1.0', scope: screenReaderScope, tabs: screenReader }, null, 2);
+  const matrizTemasJson = JSON.stringify({ schema: 'code-a11y-theme-matrix/1.0', viewport: THEME_SCAN_VIEWPORT, tags: CONTRAST_RULE_TAGS, summary: summarizeThemeScans(temasA11y), scans: temasA11y }, null, 2);
   const artifactDir = path.resolve(process.cwd(), 'e2e/.artifacts/a11y/authenticated');
   await fs.mkdir(artifactDir, { recursive: true });
   await Promise.all([
@@ -388,6 +411,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     fs.writeFile(path.join(artifactDir, 'diagnostico-contraste-documento.json'), contrasteJson, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizCobertura, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'screen-reader-audit.json'), screenReaderJson, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'matriz-temas-a11y.json'), matrizTemasJson, 'utf8'),
   ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
   await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
@@ -395,6 +419,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await testInfo.attach('matriz-responsiva.json', { body: matrizResponsiva, contentType: 'application/json' });
   await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizCobertura, contentType: 'application/json' });
   await testInfo.attach('screen-reader-audit.json', { body: screenReaderJson, contentType: 'application/json' });
+  await testInfo.attach('matriz-temas-a11y.json', { body: matrizTemasJson, contentType: 'application/json' });
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
     (resumo.violations || []).map((v) => ({ estado, ...v })));
