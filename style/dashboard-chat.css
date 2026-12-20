@@ -49,7 +49,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #dashFilterShell .dash-filter-label{
   font-size:var(--font-size-micro);
   font-weight:var(--font-weight-extrabold);
-  letter-spacing:.08em;
+  letter-spacing:var(--letter-spacing-uppercase);
   text-transform:uppercase;
   color:var(--ink-soft);
 }
@@ -111,7 +111,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   padding:5px;
 }
 #dashFilterShell .dash-segmented button#dashCustomPeriodBtn .fi{
-  font-size:14px;
+  font-size:var(--font-size-body-emphasis);
   line-height:var(--line-height-none);
 }
 #dashFilterShell .dash-select{
@@ -186,14 +186,14 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-bold);
-  letter-spacing:.14em;
+  letter-spacing:var(--letter-spacing-eyebrow);
   color:var(--accent);
 }
 #viewDash .dash-section-head h3{
   margin:0;
   
-  font-size:20px;
-  letter-spacing:-.02em;
+  font-size:var(--font-size-title-large);
+  letter-spacing:var(--letter-spacing-tight);
   color:var(--ink);
 }
 #viewDash .dash-section-head p{
@@ -289,7 +289,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #viewDash .dash-kpi strong.negative{color:var(--danger);}
 #viewDash .dash-kpi-note{
   font-size:var(--font-size-micro);
-  line-height:1.3;
+  line-height:var(--line-height-copy);
   color:var(--ink-soft);
 }
 #viewDash .dash-kpi-main{
@@ -329,7 +329,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   background:var(--success-subtle);
   color:var(--ink-soft);
   font-size:var(--font-size-caption);
-  line-height:1.4;
+  line-height:var(--line-height-comfortable);
 }
 
 /* ---- 03 gastos ---- */
@@ -647,7 +647,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   border-color:color-mix(in srgb,var(--danger) 38%,var(--line));
 }
 #viewDash .dash-evo-item.dash-evo-delta strong{
-  font-size:14px;
+  font-size:var(--font-size-body-emphasis);
   font-weight:var(--font-weight-bold);
   white-space:nowrap;
 }
@@ -767,7 +767,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   border-radius:10px;
   display:grid;
   place-items:center;
-  font-size:14px;
+  font-size:var(--font-size-body-emphasis);
 }
 #viewDash .dash-metric-icon.positive{background:var(--success-subtle);color:var(--success);}
 #viewDash .dash-metric-icon.negative{background:var(--danger-subtle);color:var(--danger);}
@@ -793,7 +793,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   font-weight:var(--font-weight-bold);
   color:var(--ink);
   overflow-wrap:anywhere;
-  line-height:1.2;
+  line-height:var(--line-height-ui);
 }
 #viewDash .dash-metric-value.positive{color:var(--success);}
 #viewDash .dash-metric-value.negative{color:var(--danger);}
@@ -824,11 +824,11 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #viewDash .dash-budgets{font-size:var(--font-size-label);gap:8px;}
 #viewDash .dash-budgets .budget-summary-row>div:first-child strong{
   font-size:var(--font-size-label);
-  line-height:1.3;
+  line-height:var(--line-height-copy);
   color:var(--ink);
   overflow-wrap:anywhere;
 }
-#viewDash .dash-budgets .budget-summary-row>div:first-child span{font-size:var(--font-size-micro);line-height:1.3;}
+#viewDash .dash-budgets .budget-summary-row>div:first-child span{font-size:var(--font-size-micro);line-height:var(--line-height-copy);}
 
 /* [CSS · DASHBOARD] cores fixas da legenda do fluxo — mesmas do gráfico */
 #viewDash .legend-dot.income{background:var(--dash-flow-income);}
@@ -860,7 +860,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   #viewDash .dash-kpi{padding:9px 8px;}
   #viewDash .dash-kpi strong{font-size:var(--font-size-label);}
   #viewDash .dash-kpi-main{padding:10px 9px;}
-  #viewDash .dash-kpi-main strong{font-size:14px;}
+  #viewDash .dash-kpi-main strong{font-size:var(--font-size-body-emphasis);}
   #viewDash .dash-kpi-main small{font-size:var(--font-size-micro);}
   #viewDash .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
   #viewDash .dash-panel{padding:11px 10px;}
@@ -982,7 +982,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 .budget-status{
   display:inline-flex;align-items:center;justify-content:center;
   padding:2px 8px;border-radius:999px;white-space:nowrap;
-  font-size:var(--font-size-micro);font-weight:var(--font-weight-extrabold);line-height:1.4;
+  font-size:var(--font-size-micro);font-weight:var(--font-weight-extrabold);line-height:var(--line-height-comfortable);
   background:var(--surface);border:1px solid var(--line);color:var(--ink);
 }
 .budget-status.normal{background:var(--success-subtle);border-color:color-mix(in srgb,var(--success) 45%,transparent);}

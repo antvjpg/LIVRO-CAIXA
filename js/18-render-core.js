@@ -2524,7 +2524,7 @@ function renderCategoryManageList() {
             border: { display: false },
             ticks: {
               color: textColor,
-              font: { size: isMobileLayout ? getTypographyTokenSize('--font-size-micro', 8) : getTypographyTokenSize('--font-size-micro', 9) },
+              font: { size: isMobileLayout ? getTypographyTokenSize('--font-size-micro-compact', 8) : getTypographyTokenSize('--font-size-micro', 9) },
               autoSkip: false,
               padding: 4,
               callback: function(value) {
