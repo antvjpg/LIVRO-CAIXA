@@ -79,6 +79,7 @@
   height:100%;
   opacity:0;
   cursor:pointer;
+  pointer-events:none;
 }
 @media(max-width:480px){
   #universalPeriodBar.period-selector{gap:8px;padding:7px 8px;margin-bottom:10px;}
