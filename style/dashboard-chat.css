@@ -111,7 +111,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   padding:5px;
 }
 #dashFilterShell .dash-segmented button#dashCustomPeriodBtn .fi{
-  font-size:var(--font-size-body-emphasis);
+  font-size:var(--font-size-body);
   line-height:var(--line-height-none);
 }
 #dashFilterShell .dash-select{
@@ -186,7 +186,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-bold);
-  letter-spacing:var(--letter-spacing-eyebrow);
+  letter-spacing:var(--letter-spacing-kicker);
   color:var(--accent);
 }
 #viewDash .dash-section-head h3{
@@ -199,7 +199,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #viewDash .dash-section-head p{
   margin:0;
   font-size:var(--font-size-label);
-  line-height:var(--line-height-relaxed);
+  line-height:var(--line-height-comfortable);
   color:var(--ink-soft);
 }
 #viewDash .dash-section-meta{
@@ -274,7 +274,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 }
 #viewDash .dash-kpi small{
   font-size:var(--font-size-micro);
-  line-height:var(--line-height-snug);
+  line-height:var(--line-height-copy);
   text-transform:uppercase;
   letter-spacing:0.3px;
   color:var(--ink-soft);
@@ -299,7 +299,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   box-shadow:0 3px 10px rgba(var(--accent-rgb),0.13);
 }
 #viewDash .dash-kpi-main strong{
-  font-size:17px;
+  font-size:var(--font-size-title);
   font-weight:var(--font-weight-bold);
 }
 #viewDash .dash-kpi-main small{
@@ -647,14 +647,14 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   border-color:color-mix(in srgb,var(--danger) 38%,var(--line));
 }
 #viewDash .dash-evo-item.dash-evo-delta strong{
-  font-size:var(--font-size-body-emphasis);
+  font-size:var(--font-size-body);
   font-weight:var(--font-weight-bold);
   white-space:nowrap;
 }
 #viewDash .dash-evo-item small{
   font-size:var(--font-size-micro);
   color:var(--ink-soft);
-  line-height:var(--line-height-snug);
+  line-height:var(--line-height-copy);
 }
 #viewDash .dash-evo-item strong{
   
@@ -767,7 +767,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   border-radius:10px;
   display:grid;
   place-items:center;
-  font-size:var(--font-size-body-emphasis);
+  font-size:var(--font-size-body);
 }
 #viewDash .dash-metric-icon.positive{background:var(--success-subtle);color:var(--success);}
 #viewDash .dash-metric-icon.negative{background:var(--danger-subtle);color:var(--danger);}
@@ -785,7 +785,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   text-transform:uppercase;
   letter-spacing:0.4px;
   color:var(--ink-soft);
-  line-height:var(--line-height-snug);
+  line-height:var(--line-height-copy);
 }
 #viewDash .dash-metric-value{
   
@@ -793,14 +793,14 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   font-weight:var(--font-weight-bold);
   color:var(--ink);
   overflow-wrap:anywhere;
-  line-height:var(--line-height-ui);
+  line-height:var(--line-height-tight);
 }
 #viewDash .dash-metric-value.positive{color:var(--success);}
 #viewDash .dash-metric-value.negative{color:var(--danger);}
 #viewDash .dash-metric-value.neutral{color:var(--ink-soft);}
 #viewDash .dash-metric-note{
   font-size:var(--font-size-micro);
-  line-height:var(--line-height-normal);
+  line-height:var(--line-height-copy);
   color:var(--ink-soft);
 }
 #viewDash .dash-metric-base{
@@ -860,13 +860,13 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   #viewDash .dash-kpi{padding:9px 8px;}
   #viewDash .dash-kpi strong{font-size:var(--font-size-label);}
   #viewDash .dash-kpi-main{padding:10px 9px;}
-  #viewDash .dash-kpi-main strong{font-size:var(--font-size-body-emphasis);}
+  #viewDash .dash-kpi-main strong{font-size:var(--font-size-body);}
   #viewDash .dash-kpi-main small{font-size:var(--font-size-micro);}
   #viewDash .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
   #viewDash .dash-panel{padding:11px 10px;}
   #viewDash .dash-part-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;}
   #viewDash .dash-part-mini-bar{grid-column:1/-1;max-width:none;}
-  #viewDash .dash-cat-value b{font-size:var(--font-size-micro-plus);}
+  #viewDash .dash-cat-value b{font-size:var(--font-size-micro);}
 }
 
 /* [CSS · DASHBOARD] gráfico de fluxo de caixa (Chart.js) */
@@ -893,7 +893,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   flex:1;
   min-width:0;
   white-space:nowrap;
-  font-size:var(--font-size-label-plus);
+  font-size:var(--font-size-label);
   padding:0 8px;
 }
 .quote-fetch-button .fi{
@@ -1011,7 +1011,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #viewReceivables .receivables-list .hint{
   margin-top:5px;
   font-size:var(--font-size-caption);
-  line-height:var(--line-height-relaxed);
+  line-height:var(--line-height-comfortable);
   color:var(--ink-soft);
 }
 #viewReceivables .bill-status{

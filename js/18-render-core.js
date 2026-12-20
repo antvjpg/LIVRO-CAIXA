@@ -12,51 +12,6 @@ function getTypographyTokenFamily() {
   return getComputedStyle(document.body).fontFamily || 'sans-serif';
 }
 
-/* Handlers seguros dos grupos de instituição.
-   Nunca interpolam o nome da instituição (dado do usuário) em inline-JS ou
-   seletores CSS. Recebem o elemento do botão e leem o identificador seguro
-   armazenado em data-institution-key (valor escapado no atributo HTML, lido
-   de volta via getAttribute). */
-
-function instToggle(btn) {
-  const key = btn.getAttribute('data-institution-key') || '';
-  toggleInvestmentsInstitutionView(key);
-}
-
-function instEdit(btn) {
-  const key = btn.getAttribute('data-institution-key') || '';
-  editInstitution(btn, key);
-}
-
-function editInstitution(btn, key) {
-  const article = btn.closest('.institution-card');
-  if (!article) { console.error('[instituição] grupo não encontrado', key); return; }
-  const h3 = article.querySelector('.institution-card-heading h3');
-  const current = h3 ? (h3.textContent || '').trim() : key;
-  const raw = prompt('Nova instituição:', current);
-  if (raw === null) return;
-  const newName = String(raw).trim();
-  if (!newName) { alert('Nome não pode ser vazio.'); return; }
-  if (newName === current) return;
-  if (!Array.isArray(investments)) { console.error('[instituição] coleção não disponível'); return; }
-  const matches = investments.filter(inv => inv && normalizeInstitutionKey(inv.institution) === key);
-  if (!matches.length) { alert('Nenhum investimento pertencia a essa instituição.'); return; }
-  if (!window.confirm('Renomear "' + current + '" para "' + newName + '"?\nIsso alterará ' + matches.length + ' investimento(s) desta instituição.')) return;
-  const changed = [];
-  for (const inv of investments) {
-    if (!inv) continue;
-    if (normalizeInstitutionKey(inv.institution) === key) {
-      inv.institution = newName;
-      changed.push(inv.id);
-    }
-  }
-  window.investments = sortDisplayOrder(investments);
-  saveInvestments().then(() => {
-    render();
-  }).catch(err => { console.error('[instituição] rename persist failed', err); alert('Não foi possível salvar a renomeação. Tente novamente.'); });
-}
-
-
   /* [JS 08] RENDERIZAÇÃO / VIEWS */
   /* B.1.3.3 — uma instância Chart.js por contexto (Início e strip), para que
      os dois gráficos coexistam sem que um destrua o outro. */
@@ -1564,30 +1519,6 @@ function renderCategoryManageList() {
      reemitir o mesmo aviso. Limpa sozinho quando a contagem volta a zero. */
   let unitsWarningLogged;
 
-  const expandedInstitutionKeys = new Set();
-  loadInvestInstExpansion();
-
-  function loadInvestInstExpansion() {
-    try {
-      const keys = JSON.parse(localStorage.getItem('livro-caixa-invest-inst-expanded') || '[]');
-      keys.forEach((k) => expandedInstitutionKeys.add(k));
-    } catch (_) { /* armazenamento indisponível */ }
-  }
-
-  // Helper to check if a group is considered open:
-  // - if expandedInstitutionKeys has saved keys, only those groups are open
-  // - if expandedInstitutionKeys is empty (fresh session), all groups are open by default
-  function isGroupOpen(key) {
-    if (key === '__all__') return true;
-    return expandedInstitutionKeys.has(key) || expandedInstitutionKeys.size === 0;
-  }
-
-  function toggleInvestmentsInstitutionView(key) {
-    const set = expandedInstitutionKeys;
-    if (set.has(key)) set.delete(key); else set.add(key);
-    renderInvestments();
-  }
-
   function investmentTypeIcon(type) {
     const t = String(type || '').toLowerCase();
     if (/cripto|bitcoin|stable|eth|sol|usdt|usdc|coin/.test(t)) return 'fi-rr-coins';
@@ -1615,18 +1546,8 @@ function renderCategoryManageList() {
     return totalYield;
   }
 
-  function buildInvestmentsGroupCardHTML(group, gi) {
-    const list = group.investments;
-    const isOpen = isGroupOpen(group.key);
-    const entries = list.map((inv, idx) => ({ inv, idx }));
-    const visibleEntries = isOpen ? entries : entries.slice(0, 1);
-    const hiddenCount = Math.max(0, entries.length - visibleEntries.length);
-    const groupTotal = entries.reduce((sum, e) => sum + investmentDisplayValueFor(e.inv), 0);
-    const groupYield = investmentsGroupYieldTotal(list);
-    const groupBase = groupTotal - groupYield;
-    const groupPct = groupBase > 0 ? (groupYield / groupBase) * 100 : null;
-    const assetsHtml = visibleEntries.map(entry => {
-      const inv = entry.inv;
+  function buildInvestmentCardsHTML(list) {
+    return (list || []).map(inv => {
       const displayVal = investmentDisplayValueFor(inv);
       const missingUnits = isCryptoType(inv.type) ? cryptoMissingUnitsCount(inv) : 0;
       if (missingUnits > 0) {
@@ -1640,7 +1561,7 @@ function renderCategoryManageList() {
         'Stablecoin':'STABLE', 'Bitcoin':'BTC', 'Criptomoeda':'CRIPTO', 'Ações':'AÇÕES',
         'Renda Fixa':'RF', 'FII':'FII', 'ETF':'ETF', 'Tesouro':'TESOURO'
       })[inv.type] || String(inv.type || '').slice(0, 10);
-      const assetHtml = [
+      return [
         '      <article class="invest-box asset-card" data-item-id="' + inv.id + '">',
         '        <div class="asset-card-head">',
         '          <div class="asset-card-title">',
@@ -1672,42 +1593,8 @@ function renderCategoryManageList() {
         '      </article>',
         ''
       ].join('\n');
-      return assetHtml;
     }).join('');
-    const assetsId = 'institution-assets-' + gi;
-    const viewAllButton = list.length > 1
-      ? '<button type="button" class="institution-view-all" data-institution-key="' + escapeHTML(group.key) + '" onclick="instToggle(this)" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + assetsId + '">' + (isOpen ? 'Ver menos' : 'Ver investimentos') + '</button>'
-      : '';
-    const moreBlock = (list.length > 1 && !isOpen) ? '<div class="institution-more"><span>+ ' + hiddenCount + ' outros investimentos</span>' + viewAllButton + '</div>' : (list.length > 1 ? viewAllButton : '');
-    return [
-      '      <article class="institution-card" data-institution-key="' + escapeHTML(group.key) + '">',
-      '        <header class="institution-card-header">',
-      '          <div class="institution-card-identity">',
-      '            <i class="institution-icon fi fi-rr-bank" aria-hidden="true"></i>',
-      '            <div class="institution-card-heading">',
-      '              <h3>' + escapeHTML(group.label) + '</h3>',
-      '              <span>' + list.length + ' investimentos</span>',
-      '            </div>',
-      '          </div>',
-          (list.length > 1 ? '          <button type="button" class="institution-menu" aria-label="Ver investimentos" title="Ver mais/menos investimentos" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + assetsId + '" data-institution-key="' + escapeHTML(group.key) + '" onclick="instToggle(this)">\u25bc</button>' : ''),
-          '          <button type="button" class="action-btn icon-button edit institution-rename" aria-label="Editar instituição" title="Editar instituição" data-institution-key="' + escapeHTML(group.key) + '" onclick="instEdit(this)"></button>',
-      '        </header>',
-      '        <div class="institution-summary">',
-      '          <strong>' + fmt(groupTotal) + '</strong>',
-      '          <div class="institution-summary-metrics">',
-      '            <span>' + fmt(groupYield) + '</span>',
-      '            <span>' + (groupPct !== null ? groupPct.toFixed(2) + '%' : '—') + '</span>',
-      '          </div>',
-      '        </div>',
-      '        <div class="institution-assets" id="' + assetsId + '">',
-      '          ' + assetsHtml,
-      '        </div>',
-      '        ' + moreBlock,
-      '      </article>'
-    ].join('\n');
   }
-
-
 
   let activeInvestmentDetailId = null;
   function renderInvestmentDetail(investment) {
@@ -1927,7 +1814,7 @@ function renderCategoryManageList() {
     } else if (!filteredInvestments.length) {
       container.innerHTML = '<div class="invest-workspace-empty">Nenhum investimento corresponde à busca ou ao filtro selecionado.</div>';
     } else {
-      container.innerHTML = buildInvestmentsGroupCardHTML({ key: '__all__', label: '', investments: filteredInvestments }, 0);
+      container.innerHTML = buildInvestmentCardsHTML(filteredInvestments);
     }
     const distribution = document.getElementById('investDistribution');
     if (distribution) {
@@ -2528,7 +2415,7 @@ function renderCategoryManageList() {
             border: { display: false },
             ticks: {
               color: textColor,
-              font: { family: getTypographyTokenFamily(), size: isMobileLayout ? getTypographyTokenSize('--font-size-micro-compact', 8) : getTypographyTokenSize('--font-size-micro', 9) },
+              font: { family: getTypographyTokenFamily(), size: getTypographyTokenSize('--font-size-micro', 9) },
               autoSkip: false,
               padding: 4,
               callback: function(value) {
