@@ -182,19 +182,19 @@
      Cartões / Recebíveis / Investimentos / Metas
      ========================================================= -->
 <main>
-  <!-- Seletor global compacto de período — compartilhado por Livro-Caixa, Caixinhas e Investimentos. -->
-  <section class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
-    <span class="period-selector-label">PERÍODO</span>
-    <div class="period-selector-controls">
-      <button type="button" class="period-selector-nav" id="btnPeriodPrev" aria-label="Mês anterior" title="Mês anterior">‹</button>
-      <div class="period-selector-picker">
-        <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês">—</button>
-        <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
-      </div>
-      <button type="button" class="period-selector-nav" id="btnPeriodNext" aria-label="Próximo mês" title="Próximo mês">›</button>
-      <button type="button" class="period-selector-all" id="btnPeriodAll" aria-pressed="false">Todo o histórico</button>
+  <!-- Seletor global minimalista: abre diretamente o seletor nativo de mês. -->
+  <div class="period-selector" id="universalPeriodBar" aria-label="Período de visualização">
+    <div class="period-selector-picker">
+      <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
+        <span class="period-selector-calendar" aria-hidden="true"></span>
+        <span id="periodActiveLabelTop">—</span>
+        <span class="period-selector-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
     </div>
-  </section>
+    <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
+    <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
+  </div>
 
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
 

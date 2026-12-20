@@ -1,93 +1,82 @@
-/* Seletor global de período — componente compacto independente da antiga barra retrátil. */
+/* Seletor global minimalista de período. */
 #universalPeriodBar.period-selector{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  width:100%;
-  min-height:48px;
-  margin:0 0 14px;
-  padding:7px 10px;
-  box-sizing:border-box;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--surface);
+  justify-content:flex-start;
+  width:max-content;
+  max-width:100%;
+  min-height:0;
+  margin:0 0 12px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
   box-shadow:none;
 }
 #universalPeriodBar.period-selector.section-hidden{display:none;}
-.period-selector-label{
-  flex:0 0 auto;
-  color:var(--ink-soft);
-  font-size:var(--font-size-micro);
-  font-weight:var(--font-weight-bold);
-  letter-spacing:var(--letter-spacing-wide);
-}
-.period-selector-controls{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:6px;
-  min-width:0;
-}
-.period-selector-nav,
-.period-selector-current,
-.period-selector-all{
+.period-selector-picker{position:relative;display:inline-flex;min-width:0;}
+.period-selector-current{
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  min-height:34px;
-  border:1px solid var(--line);
-  border-radius:9px;
+  gap:7px;
+  min-height:30px;
+  padding:3px 8px;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ink-soft);
+  font:inherit;
+  font-size:var(--font-size-caption);
+  font-weight:var(--font-weight-semibold);
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.period-selector-current:hover,
+.period-selector-current:focus-visible{
+  border-color:var(--line);
   background:var(--surface-raised);
   color:var(--ink);
-  font:inherit;
-  cursor:pointer;
+  outline:none;
 }
-.period-selector-nav{
-  width:34px;
-  padding:0;
-  font-size:20px;
-  line-height:1;
+.period-selector-calendar{
+  position:relative;
+  display:inline-block;
+  width:13px;
+  height:12px;
+  border:1.4px solid currentColor;
+  border-radius:3px;
+  opacity:.75;
+  box-sizing:border-box;
 }
-.period-selector-picker{position:relative;min-width:0;}
-.period-selector-current{
-  min-width:124px;
-  padding:0 11px;
-  font-size:var(--font-size-caption);
-  font-weight:var(--font-weight-semibold);
-  white-space:nowrap;
+.period-selector-calendar::before{
+  content:"";
+  position:absolute;
+  left:-1px;right:-1px;top:3px;
+  border-top:1.2px solid currentColor;
 }
-.period-selector-all{
-  padding:0 11px;
-  font-size:var(--font-size-caption);
-  font-weight:var(--font-weight-semibold);
-  white-space:nowrap;
+.period-selector-calendar::after{
+  content:"";
+  position:absolute;
+  top:-3px;left:3px;
+  width:5px;height:4px;
+  border-left:1.2px solid currentColor;
+  border-right:1.2px solid currentColor;
 }
-.period-selector-all.is-active{
-  border-color:var(--accent);
-  background:var(--accent-subtle);
-  color:var(--accent);
-}
-.period-selector-nav:disabled{opacity:.35;cursor:not-allowed;}
-.period-selector-nav:not(:disabled):hover,
-.period-selector-current:hover,
-.period-selector-all:hover{border-color:var(--accent);background:var(--accent-subtle);}
+.period-selector-chevron{font-size:15px;line-height:1;opacity:.65;margin-left:1px;}
 .period-selector .period-picker-input{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
   opacity:0;
-  cursor:pointer;
   pointer-events:none;
 }
-@media(max-width:480px){
-  #universalPeriodBar.period-selector{gap:8px;padding:7px 8px;margin-bottom:10px;}
-  .period-selector-controls{gap:4px;}
-  .period-selector-nav{width:30px;min-height:34px;}
-  .period-selector-current{min-width:0;padding:0 8px;}
-  .period-selector-all{padding:0 8px;font-size:var(--font-size-micro);}
+.period-selector-history{
+  padding-left:8px;
+  color:var(--ink-soft);
+  font-size:var(--font-size-caption);
 }
+.period-selector-all{display:none;}
 @media(prefers-reduced-motion:reduce){
   #universalPeriodBar.period-selector *{transition:none!important;animation:none!important;}
 }
