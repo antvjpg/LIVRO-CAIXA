@@ -2,8 +2,8 @@
 #universalPeriodBar.period-selector{
   display:flex;
   align-items:center;
-  justify-content:flex-start;
-  width:max-content;
+  justify-content:flex-end;
+  width:100%;
   max-width:100%;
   min-height:0;
   margin:0 0 12px;
@@ -62,7 +62,20 @@
   border-left:1.2px solid currentColor;
   border-right:1.2px solid currentColor;
 }
-.period-selector-chevron{font-size:15px;line-height:1;opacity:.65;margin-left:1px;}
+/* Chevron desenhado em CSS para evitar o desalinhamento óptico do glifo textual. */
+.period-selector-chevron{
+  display:inline-block;
+  flex:0 0 6px;
+  width:6px;
+  height:6px;
+  margin: -3px 2px 0 2px;
+  border-right:1.4px solid currentColor;
+  border-bottom:1.4px solid currentColor;
+  transform:rotate(45deg);
+  opacity:.65;
+  font-size:0;
+  line-height:0;
+}
 .period-selector .period-picker-input{
   position:absolute;
   inset:0;
