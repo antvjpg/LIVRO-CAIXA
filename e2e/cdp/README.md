@@ -19,14 +19,20 @@ e2e/cdp/
 │   ├── panel-catalog.cjs
 │   ├── panel-opener.cjs
 │   ├── visual-measure.cjs
+│   ├── safe-margin.cjs
+│   ├── tab-overlap.cjs
 │   └── qa-session.cjs
 ├── tools/
-│   └── app-check.mjs
+│   ├── app-check.mjs
+│   ├── safe-margin-check.mjs
+│   └── tab-overlap-check.mjs
 ├── tests/
 │   ├── cdp-session.spec.js
 │   ├── cdp-bridge.spec.js
 │   ├── cdp-protocol.test.cjs
 │   ├── visual-harness.test.cjs
+│   ├── safe-margin.test.cjs
+│   ├── tab-overlap.test.cjs
 │   └── qa-session.test.cjs
 └── original/          # cópia histórica congelada; não renomear nem editar
 ```
@@ -78,6 +84,20 @@ node e2e/cdp/tools/app-check.mjs --manter     # não limpa a conta ao final
 - Cleanup: reset do Firestore em `livrocaixa/{uid}` e exclusão da conta Auth **somente** se criada nesta execução.
 - Relatório sanitizado em `e2e/.artifacts/app-check/app-check.json` (sem senha, token ou e-mail completo).
 - Usa Playwright apenas para lançar o Chromium no Termux (`core/browser-launch.cjs`) e a `CDPSession` do Playwright; não abre porta 9222.
+
+## Regras de layout (margem segura e sobreposição de abas)
+
+Dois verificadores standalone usam o Chromium já aberto com CDP (porta `9222` por padrão) e o app servido (`npm run code:serve`):
+
+```bash
+node e2e/cdp/tools/safe-margin-check.mjs --url http://127.0.0.1:8000
+node e2e/cdp/tools/tab-overlap-check.mjs --url http://127.0.0.1:8000
+```
+
+- `safe-margin-check.mjs` percorre todas as abas (e a carteira de investimentos) e exige que o conteúdo visível respeite `--safe-inline` (14px) nas bordas esquerda e direita. Falha com exit 1 e lista os elementos infratores.
+- `tab-overlap-check.mjs` exige exatamente uma `.tab-content` visível por aba, que seja a ativa, e nenhuma sobreposição entre páginas visíveis. Detecta páginas "repetidas" fora da aba correspondente. Também abre as subpáginas do Menu (Conta, Preferências, Segurança, Conciliação, Análise, Lab e Log) e reprova elementos com `[hidden]` que continuam visíveis.
+- Ambos gravam JSON em `e2e/.artifacts/<nome>/` e aceitam `--port`, `--url` e `--out`.
+- Regras puras em `core/safe-margin.cjs` e `core/tab-overlap.cjs`, testadas com `node --test e2e/cdp/tests/safe-margin.test.cjs e2e/cdp/tests/tab-overlap.test.cjs`.
 
 ## Preservação histórica
 
