@@ -3511,6 +3511,8 @@ document.getElementById('tSalvar').onclick = async () => {
   document.getElementById('fileBackupImport').onchange = (ev) => {
     const file = ev.target.files[0];
     if (!file || restoringBackup) return;
+    const confirmed = confirm('Restaurar este backup substituirá os dados financeiros atuais pelos dados do arquivo. Deseja continuar?');
+    if (!confirmed) { ev.target.value = ''; return; }
     restoringBackup = true;
     const reader = new FileReader();
     reader.onload = async (e) => {
