@@ -3,10 +3,11 @@
   display:flex;
   align-items:center;
   justify-content:flex-end;
-  width:100%;
+  flex:0 0 auto;
+  width:auto;
   max-width:100%;
   min-height:0;
-  margin:0 0 12px;
+  margin:0;
   padding:0;
   border:0;
   border-radius:0;
@@ -92,4 +93,42 @@
 .period-selector-all{display:none;}
 @media(prefers-reduced-motion:reduce){
   #universalPeriodBar.period-selector *{transition:none!important;animation:none!important;}
+}
+
+/* O seletor ocupa a mesma linha do título da área, sem criar uma faixa própria. */
+.caixa-page-heading,
+#viewInvest .invest-workspace-header,
+#viewPockets .pockets-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:nowrap;
+}
+.caixa-page-heading{
+  margin:0 0 16px;
+}
+.caixa-page-heading-copy,
+#viewInvest .invest-workspace-heading,
+#viewPockets .pockets-heading-copy{
+  flex:1 1 auto;
+  min-width:0;
+}
+.caixa-page-heading-copy h2{
+  margin:0 0 4px;
+  color:var(--ink);
+  font-size:var(--font-size-title-large);
+  line-height:var(--line-height-copy);
+  font-weight:var(--font-weight-extrabold);
+}
+.caixa-page-heading-copy .hint{margin:0;font-size:var(--font-size-small);}
+#viewInvest .invest-workspace-heading h2{margin:0;}
+#viewInvest .invest-workspace-heading .hint{margin:4px 0 0;}
+#viewPockets .pockets-heading{margin-bottom:16px;}
+#universalPeriodBar .period-selector-current{white-space:nowrap;}
+@media(max-width:380px){
+  .caixa-page-heading,
+  #viewInvest .invest-workspace-header,
+  #viewPockets .pockets-heading{gap:6px;}
+  .period-selector-current{gap:5px;padding-inline:5px;}
 }
