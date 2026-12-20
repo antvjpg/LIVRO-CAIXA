@@ -166,7 +166,7 @@
   }
   input,select,textarea{
     width:100%;
-    font-family:'Inter',sans-serif;
+    font-family:var(--font-family-ui);
     font-size:14px;
     padding:9px 10px;
     border:1.5px solid var(--line);
@@ -925,7 +925,7 @@
     word-break:break-word;
     white-space:normal;
     max-width:100%;
-    font-family: 'Inter', sans-serif;
+    font-family:var(--font-family-ui);
     font-size: 14px;
     font-weight: 500;
     margin: 0;
