@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
     document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
     document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'caixa' && tabName !== 'inicio');
-    document.getElementById('universalPeriodBar')?.classList.toggle('section-hidden', !['caixa','pockets'].includes(tabName));
+    document.getElementById('universalPeriodBar')?.classList.toggle('section-hidden', !['caixa','pockets','invest'].includes(tabName));
     if (tabName === 'bills') renderBills();
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
