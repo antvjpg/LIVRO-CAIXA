@@ -1659,8 +1659,7 @@ function renderCategoryManageList() {
     if (metrics) {
       metrics.innerHTML = [
         '<article class="invest-workspace-metric"><span>Rendimentos no período</span><strong class="' + (yieldTotal >= 0 ? 'positive' : 'negative') + '">' + (yieldTotal > 0 ? '+' : '') + fmt(yieldTotal) + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>',
-        '<article class="invest-workspace-metric"><span>Instituições</span><strong>' + new Set(investments.map(inv => String(inv.institution || '').trim()).filter(Boolean)).size + '</strong></article>'
+        '<article class="invest-workspace-metric"><span>Ativos cadastrados</span><strong>' + investments.length + '</strong></article>'
       ].join('');
     }
 
@@ -1730,9 +1729,12 @@ function renderCategoryManageList() {
         const openTarget = event.target.closest('[data-investment-open]');
         if (openTarget) { window.openInvestmentDetail(openTarget.getAttribute('data-investment-open')); return; }
         const target = event.target.closest('[data-invest-view]');
-        if (!target) return;
-        investmentWorkspaceSection = target.getAttribute('data-invest-view') || 'overview';
-        renderInvestments();
+        if (target) { investmentWorkspaceSection = target.getAttribute('data-invest-view') || 'overview'; renderInvestments(); return; }
+        const grid = event.target.closest('#investGrid');
+        if (grid && !grid.dataset.suppressClick && !event.target.closest('button,a,input,select,textarea,.drag-handle')) {
+          const card = event.target.closest('.asset-card');
+          if (card?.dataset.itemId) window.openInvestmentDetail(card.dataset.itemId);
+        }
       });
       
       search?.addEventListener('input', () => {
