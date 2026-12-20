@@ -8,6 +8,10 @@ function getTypographyTokenSize(token, fallback) {
   return Number.isFinite(size) ? size : fallback;
 }
 
+function getTypographyTokenFamily() {
+  return getComputedStyle(document.body).fontFamily || 'sans-serif';
+}
+
 /* Handlers seguros dos grupos de instituição.
    Nunca interpolam o nome da instituição (dado do usuário) em inline-JS ou
    seletores CSS. Recebem o elemento do botão e leem o identificador seguro
@@ -346,14 +350,14 @@ function editInstitution(btn, key) {
         },
         scales: isInicioEvolution
           ? {
-              x: { display: true, grid: { display: false }, ticks: { color: tickColor, font: { size: getTypographyTokenSize('--font-size-caption', 10) } } },
+              x: { display: true, grid: { display: false }, ticks: { color: tickColor, font: { family: getTypographyTokenFamily(), size: getTypographyTokenSize('--font-size-caption', 10) } } },
               y: {
                 display: true,
                 beginAtZero: true,
                 grace: '10%',
                 border: { display: false },
                 grid: { color: gridColor },
-                ticks: { color: tickColor, font: { size: getTypographyTokenSize('--font-size-micro', 9) }, maxTicksLimit: 4, padding: 6, callback: value => fmt(value) }
+                ticks: { color: tickColor, font: { family: getTypographyTokenFamily(), size: getTypographyTokenSize('--font-size-micro', 9) }, maxTicksLimit: 4, padding: 6, callback: value => fmt(value) }
               }
             }
           : { x: { display: false }, y: { display: false, min: min - pad, max: max + pad } }
@@ -491,7 +495,7 @@ function editInstitution(btn, key) {
         },
         scales: {
           y: { beginAtZero: true, max: Math.max(100, ...values.map(Math.ceil)) + 10, ticks: { callback: v => v + '%' } },
-          x: { ticks: { font: { size: getTypographyTokenSize('--font-size-label', 11) } } }
+          x: { ticks: { font: { family: getTypographyTokenFamily(), size: getTypographyTokenSize('--font-size-label', 11) } } }
         }
       }
     });
@@ -2524,7 +2528,7 @@ function renderCategoryManageList() {
             border: { display: false },
             ticks: {
               color: textColor,
-              font: { size: isMobileLayout ? getTypographyTokenSize('--font-size-micro-compact', 8) : getTypographyTokenSize('--font-size-micro', 9) },
+              font: { family: getTypographyTokenFamily(), size: isMobileLayout ? getTypographyTokenSize('--font-size-micro-compact', 8) : getTypographyTokenSize('--font-size-micro', 9) },
               autoSkip: false,
               padding: 4,
               callback: function(value) {
