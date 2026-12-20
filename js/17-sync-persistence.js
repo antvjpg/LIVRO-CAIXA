@@ -537,7 +537,6 @@ document.body.classList.remove('is-data-loading');
     const net = income - expense;
     const caixa = document.getElementById('caixaPeriodSummary');
     if (caixa) caixa.innerHTML = periodSummaryHTML([
-      {label:'Movimentações', value:String(entryItems.length)},
       {label:'Entradas', value:fmt(income), tone:'positive'},
       {label:'Saídas', value:fmt(expense), tone:'negative'},
       {label:'Resultado', value:fmt(net), tone:net >= 0 ? 'positive' : 'negative'}
