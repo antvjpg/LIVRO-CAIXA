@@ -19,7 +19,7 @@ module.exports = defineModule({
         });
 
         await step('abrir Preferências', async () => {
-          await touch.tap('#viewMenu [data-profile-section="preferences"]');
+          await touch.tap('#viewMenu button[data-profile-section="preferences"]');
         });
 
         await step('abrir Aparência', async () => {

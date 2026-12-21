@@ -153,17 +153,8 @@ function skipSemCredencial() {
 
   async function openInvest(page) {
     await app.openTab(page, 'invest');
-    /* A barra de período é colapsada por padrão e só existe nas abas
-       caixa/investimentos/caixinhas — precisa abrir antes de escolher "Todos",
-       senão o histórico auditável mostra só o mês corrente. */
-    await expect(page.locator('#universalPeriodBar'), 'barra de período na aba Investimentos').toBeVisible({
-      timeout: 10_000,
-    });
-    if (!(await page.locator('#btnPeriodAll').isVisible())) {
-      await page.click('#btnTogglePeriodBar');
-    }
-    await expect(page.locator('#btnPeriodAll')).toBeVisible({ timeout: 10_000 });
-    await page.click('#btnPeriodAll');
+    /* A aba Investimentos não exibe mais a barra de período; o histórico
+       auditável usa o período global já selecionado. */
   }
 
   async function openNewAsset(page) {

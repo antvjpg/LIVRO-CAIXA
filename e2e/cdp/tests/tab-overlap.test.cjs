@@ -44,3 +44,30 @@ test('summarizeTabStates: agrega e lista abas reprovadas', () => {
   assert.equal(s.failed, 1);
   assert.deepEqual(s.failedTabs, ['caixa']);
 });
+
+test('sobreposição: retângulo de área zero não conta como visível', () => {
+  const r = analyzeTabState({ tab: 'x', views: [view('a', { active: true, rect: rect(0, 0, 0, 0) }), view('b', { display: 'none' })] });
+  assert.equal(r.visible.length, 0);
+  assert.equal(r.status, 'FAIL');
+});
+
+test('resumo: lista vazia é PASS', () => {
+  const s = summarizeTabStates([]);
+  assert.equal(s.status, 'PASS');
+  assert.equal(s.total, 0);
+});
+
+test('sobreposição: opacity 0 e visibility hidden não contam como visíveis', () => {
+  const r = analyzeTabState({ tab: 'x', views: [view('a', { active: true }), view('b', { opacity: 0 }), view('c', { visibility: 'hidden' })] });
+  assert.deepEqual(r.visible, ['a']);
+  assert.equal(r.status, 'PASS');
+});
+
+test('sobreposição: retângulos que apenas encostam não se sobrepõem', () => {
+  assert.equal(overlapArea(rect(0, 0, 100, 100), rect(100, 0, 100, 100)), 0);
+});
+
+test('sobreposição: view sem rect é ignorada', () => {
+  const r = analyzeTabState({ tab: 'x', views: [view('a', { active: true }), { id: 'b', display: 'block', visibility: 'visible', opacity: 1 }] });
+  assert.deepEqual(r.visible, ['a']);
+});

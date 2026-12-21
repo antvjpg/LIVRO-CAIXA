@@ -67,7 +67,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
   /* Abre Preferências no Menu e acessa o gerenciamento de categorias */
   async function openCategoryModal(page) {
     await app.openTab(page, 'menu');
-    await page.locator('#viewMenu [data-profile-section="preferences"]').click();
+    await page.locator('#viewMenu button[data-profile-section="preferences"]').click();
     await simActions(page).openPanel('#btnCategoria', '#panelCategoria.open');
   }
 

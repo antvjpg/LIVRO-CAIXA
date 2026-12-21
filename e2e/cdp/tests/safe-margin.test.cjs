@@ -47,3 +47,31 @@ test('summarizeTargets: agrega alvos e lista os reprovados', () => {
   assert.equal(s.failed, 1);
   assert.deepEqual(s.failedTargets, ['invest:wallet']);
 });
+
+test('margem segura: viewport inválido lança', () => {
+  assert.throws(() => marginViolations([], 14, 0), TypeError);
+  assert.throws(() => marginViolations([], 14, 'x'), TypeError);
+});
+
+test('margem segura: lista vazia passa sem extremos', () => {
+  const r = marginViolations([], 14, 390);
+  assert.equal(r.status, 'PASS');
+  assert.equal(r.minLeft, null);
+  assert.equal(r.minRight, null);
+});
+
+test('margem segura: entradas nulas ou não numéricas são ignoradas', () => {
+  const r = marginViolations([null, { name: 'x', left: 'a', right: 2 }, { name: 'ok', left: 14, right: 376 }], 14, 390);
+  assert.equal(r.status, 'PASS');
+  assert.equal(r.violations.length, 0);
+});
+
+test('margem segura: limite exato da tolerância', () => {
+  assert.equal(marginViolations([{ left: 13.5, right: 376.5 }], 14, 390).status, 'PASS');
+  assert.equal(marginViolations([{ left: 13.4, right: 376 }], 14, 390).status, 'FAIL');
+});
+
+test('parseSafeInline: negativo ou ilegível usa fallback', () => {
+  assert.equal(parseSafeInline('-2px'), 14);
+  assert.equal(parseSafeInline('não é número', 20), 20);
+});

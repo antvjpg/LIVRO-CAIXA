@@ -112,8 +112,9 @@ function createAppContext() {
   const initSrc99 = fs.readFileSync(path.join(ROOT, 'js/99-init.js'), 'utf8');
   const normalizeMoneyMatch = /^\s*normalizeMoney = \(n\) => \{[\s\S]*?\};/m.exec(initSrc99);
   const fmtMatch = /^\s*fmt = \(n\) => \{[\s\S]*?\};/m.exec(initSrc99);
-  assert.ok(normalizeMoneyMatch && fmtMatch, 'normalizeMoney/fmt não encontrados em js/99-init.js');
-  new vm.Script(`${normalizeMoneyMatch[0]}\n${fmtMatch[0]}`, { filename: 'money-fmt (js/99-init.js)' }).runInContext(ctx);
+  const moneyFormatterMatch = /^\s*MONEY_FORMATTER = new Intl\.NumberFormat\([^\n]*\);/m.exec(initSrc99);
+  assert.ok(normalizeMoneyMatch && fmtMatch && moneyFormatterMatch, 'normalizeMoney/fmt/MONEY_FORMATTER não encontrados em js/99-init.js');
+  new vm.Script(`${normalizeMoneyMatch[0]}\n${moneyFormatterMatch[0]}\n${fmtMatch[0]}`, { filename: 'money-fmt (js/99-init.js)' }).runInContext(ctx);
   // CATEGORY_ICON_RULES é atribuído no init do app (js/99-init.js); extrai o
   // literal REAL do fonte para cobrir o fallback por nome no render.
   const initSrc = initSrc99;

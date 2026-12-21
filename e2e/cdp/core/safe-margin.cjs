@@ -24,8 +24,9 @@ function marginViolations(elements, safeInline, viewportWidth, tolerance = 0.5) 
   let minLeft = Infinity;
   let minRight = Infinity;
   for (const el of list) {
-    const left = Number(el && el.left);
-    const right = Number(el && el.right);
+    if (!el) continue;
+    const left = Number(el.left);
+    const right = Number(el.right);
     if (!Number.isFinite(left) || !Number.isFinite(right)) continue;
     minLeft = Math.min(minLeft, left);
     minRight = Math.min(minRight, width - right);

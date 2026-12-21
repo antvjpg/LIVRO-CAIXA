@@ -409,7 +409,7 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(15);
     const internalSections = ['account', 'preferences', 'security', 'reconciliation', 'intelligence'];
     for (const key of internalSections) {
-      const entry = page.locator('#viewMenu [data-profile-section="' + key + '"]');
+      const entry = page.locator('#viewMenu button[data-profile-section="' + key + '"]');
       await entry.click();
       await expect(page.locator('#viewMenu')).toHaveClass(/active/);
       await expect(page.locator('#viewProfile')).toBeVisible();

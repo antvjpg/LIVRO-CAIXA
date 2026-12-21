@@ -211,12 +211,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function openInvest(page) {
     await app.openTab(page, 'invest');
-    await expect(page.locator('#universalPeriodBar')).toBeVisible({ timeout: 10_000 });
-    if (!(await page.locator('#btnPeriodAll').isVisible())) {
-      await page.click('#btnTogglePeriodBar');
-    }
-    await expect(page.locator('#btnPeriodAll')).toBeVisible({ timeout: 10_000 });
-    await page.click('#btnPeriodAll');
+    /* A aba Investimentos não exibe mais a barra de período. */
   }
 
   async function openNewAsset(page) {

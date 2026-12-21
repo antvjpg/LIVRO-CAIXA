@@ -1,0 +1,100 @@
+'use strict';
+
+/* C.O.D.E. CDP — testes das métricas de conforto visual (sem navegador). */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { summarizeTypography, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
+
+test('tipografia: conta tamanhos, mínimos e proporções de line-height', () => {
+  const r = summarizeTypography([
+    { fontSize: 10, lineHeight: 15, width: 100, area: 150, textLength: 20 },
+    { fontSize: 9, lineHeight: 9, width: 50, area: 45, textLength: 8 },
+    { fontSize: 16, lineHeight: 'normal', width: 200, area: 320, textLength: 40 },
+  ]);
+  assert.equal(r.count, 3);
+  assert.equal(r.minFontSize, 9);
+  assert.equal(r.maxFontSize, 16);
+  assert.equal(r.belowCritical, 1);
+  assert.equal(r.belowSmall, 2);
+  assert.equal(r.normalLineHeight, 1);
+  assert.equal(r.outsideComfortable, 1);
+  assert.equal(r.textArea, 515);
+});
+
+test('tipografia: ignora amostras inválidas', () => {
+  const r = summarizeTypography([null, { fontSize: 0 }, { fontSize: 'x' }, { fontSize: 12, lineHeight: 18, width: 10 }]);
+  assert.equal(r.count, 1);
+});
+
+test('cobertura: retângulo cheio cobre 100% e metade cobre ~50%', () => {
+  assert.equal(coverageRatio([[0, 0, 100, 100]], { width: 100, height: 100 }), 1);
+  const metade = coverageRatio([[0, 0, 100, 50]], { width: 100, height: 100 }, 4);
+  assert.ok(metade > 0.45 && metade < 0.55, String(metade));
+});
+
+test('cobertura: sobreposição não soma duas vezes', () => {
+  const um = coverageRatio([[0, 0, 100, 100]], { width: 100, height: 100 });
+  const dois = coverageRatio([[0, 0, 100, 100], [0, 0, 100, 100]], { width: 100, height: 100 });
+  assert.equal(um, dois);
+});
+
+test('cobertura: recorta fora do viewport', () => {
+  const r = coverageRatio([[-50, -50, 150, 150]], { width: 100, height: 100 });
+  assert.equal(r, 1);
+});
+
+test('classificação: aponta atenção para fonte pequena, linha longa e baixa densidade', () => {
+  assert.equal(classifyComfort({ minFontSize: 12, maxCh: 60, contentCoverage: 0.4, whitespace: 0.6 }).status, 'PASS');
+  const r = classifyComfort({ minFontSize: 8, maxCh: 120, contentCoverage: 0.1, whitespace: 0.9 });
+  assert.equal(r.status, 'ATENCAO');
+  assert.equal(r.issues.length, 4);
+});
+
+test('resumo: agrega abas com atenção', () => {
+  const s = summarizeTabs([{ tab: 'inicio', status: 'PASS' }, { tab: 'caixa', status: 'ATENCAO' }]);
+  assert.equal(s.status, 'ATENCAO');
+  assert.equal(s.attention, 1);
+  assert.deepEqual(s.attentionTabs, ['caixa']);
+});
+
+test('tipografia: lista vazia não inventa extremos', () => {
+  const r = summarizeTypography([]);
+  assert.equal(r.count, 0);
+  assert.equal(r.minFontSize, null);
+  assert.equal(r.maxCh, 0);
+});
+
+test('cobertura: viewport inválido ou lista vazia dá 0', () => {
+  assert.equal(coverageRatio([], { width: 100, height: 100 }), 0);
+  assert.equal(coverageRatio([[0, 0, 10, 10]], { width: 0, height: 100 }), 0);
+  assert.equal(coverageRatio([[0, 0, 10, 10]], null), 0);
+});
+
+test('cobertura: retângulos inválidos são ignorados', () => {
+  assert.equal(coverageRatio([[0, 0, 100, 100], null, ['x', 0, 1, 1]], { width: 100, height: 100 }), 1);
+});
+
+test('resumo: lista vazia é PASS', () => {
+  const s = summarizeTabs([]);
+  assert.equal(s.status, 'PASS');
+  assert.equal(s.total, 0);
+});
+
+test('tipografia: tamanhos inválidos são descartados e line-height curto é sinalizado', () => {
+  const r = summarizeTypography([{ fontSize: NaN }, { fontSize: -3 }, { fontSize: Infinity }, { fontSize: 12, lineHeight: 6, width: 10 }]);
+  assert.equal(r.count, 1);
+  assert.equal(r.outsideComfortable, 1);
+});
+
+test('cobertura: retângulos totalmente fora do viewport não cobrem nada', () => {
+  assert.equal(coverageRatio([[200, 200, 300, 300]], { width: 100, height: 100 }), 0);
+});
+
+test('classificação: métricas ausentes não geram atenção', () => {
+  assert.equal(classifyComfort({}).status, 'PASS');
+});
+
+test('classificação: limites personalizados', () => {
+  assert.equal(classifyComfort({ minFontSize: 11 }, { minFont: 12 }).status, 'ATENCAO');
+});

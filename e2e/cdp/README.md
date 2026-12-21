@@ -21,11 +21,17 @@ e2e/cdp/
 │   ├── visual-measure.cjs
 │   ├── safe-margin.cjs
 │   ├── tab-overlap.cjs
+│   ├── visual-comfort.cjs
+│   ├── vision-deficiency.cjs
+│   ├── motion-stability.cjs
 │   └── qa-session.cjs
 ├── tools/
 │   ├── app-check.mjs
 │   ├── safe-margin-check.mjs
-│   └── tab-overlap-check.mjs
+│   ├── tab-overlap-check.mjs
+│   ├── visual-comfort-check.mjs
+│   ├── vision-deficiency-check.mjs
+│   └── motion-stability-check.mjs
 ├── tests/
 │   ├── cdp-session.spec.js
 │   ├── cdp-bridge.spec.js
@@ -33,6 +39,9 @@ e2e/cdp/
 │   ├── visual-harness.test.cjs
 │   ├── safe-margin.test.cjs
 │   ├── tab-overlap.test.cjs
+│   ├── visual-comfort.test.cjs
+│   ├── vision-deficiency.test.cjs
+│   ├── motion-stability.test.cjs
 │   └── qa-session.test.cjs
 └── original/          # cópia histórica congelada; não renomear nem editar
 ```
@@ -98,6 +107,44 @@ node e2e/cdp/tools/tab-overlap-check.mjs --url http://127.0.0.1:8000
 - `tab-overlap-check.mjs` exige exatamente uma `.tab-content` visível por aba, que seja a ativa, e nenhuma sobreposição entre páginas visíveis. Detecta páginas "repetidas" fora da aba correspondente. Também abre as subpáginas do Menu (Conta, Preferências, Segurança, Conciliação, Análise, Lab e Log) e reprova elementos com `[hidden]` que continuam visíveis.
 - Ambos gravam JSON em `e2e/.artifacts/<nome>/` e aceitam `--port`, `--url` e `--out`.
 - Regras puras em `core/safe-margin.cjs` e `core/tab-overlap.cjs`, testadas com `node --test e2e/cdp/tests/safe-margin.test.cjs e2e/cdp/tests/tab-overlap.test.cjs`.
+
+## Conforto visual (tipografia, legibilidade e densidade)
+
+```bash
+node e2e/cdp/tools/visual-comfort-check.mjs --url http://127.0.0.1:8000
+node e2e/cdp/tools/visual-comfort-check.mjs --url http://127.0.0.1:8000 --strict --width 390
+```
+
+- Percorre todas as abas e coleta amostras de texto (tamanho, line-height, largura, área) e caixas visíveis com fundo/borda.
+- Calcula: fonte mínima, quantos textos abaixo de 10px/12px, proporções de line-height fora de 1,2–1,6, comprimento máximo de linha em `ch`, cobertura de texto, cobertura de conteúdo e espaço livre.
+- Sem `--strict` é somente medição (exit 0); com `--strict` retorna exit 1 quando alguma aba fica em `ATENCAO`.
+- Artefato em `e2e/.artifacts/visual-comfort/visual-comfort.json`.
+- Regras puras em `core/visual-comfort.cjs`, testadas com `node --test e2e/cdp/tests/visual-comfort.test.cjs`.
+
+## Deficiência visual de cor
+
+```bash
+node e2e/cdp/tools/vision-deficiency-check.mjs --url http://127.0.0.1:8000
+node e2e/cdp/tools/vision-deficiency-check.mjs --url http://127.0.0.1:8000 --strict --no-shots
+```
+
+- Coleta pares de cor reais (texto sobre fundo efetivo, por aba) e pares semânticos de tokens (`success`, `danger`, `warning`, `accent`, `ink`).
+- Simula protanopia, deuteranopia, tritanopia e acromatopsia; aponta pares que passam no contraste normal mas caem abaixo do limite (4,5:1 texto, 3:1 UI) na simulação.
+- Captura screenshots com `Emulation.setEmulatedVisionDeficiency` (`none`, 4 tipos e `blurredVision`) como evidência para revisão humana — o script não afirma nada sobre as imagens.
+- Sem `--strict` é somente medição (exit 0). Artefatos em `e2e/.artifacts/vision-deficiency/`.
+- Regras puras em `core/vision-deficiency.cjs`, testadas com `node --test e2e/cdp/tests/vision-deficiency.test.cjs`.
+
+## Estabilidade visual e fadiga por movimento
+
+```bash
+node e2e/cdp/tools/motion-stability-check.mjs --url http://127.0.0.1:8000
+node e2e/cdp/tools/motion-stability-check.mjs --url http://127.0.0.1:8000 --strict
+```
+
+- Coleta deslocamentos de layout por aba (`PerformanceObserver` de `layout-shift`) e calcula o **CLS por janela de sessão** (janelas de até 5s, gaps de até 1s).
+- Conta animações em execução e, com `Emulation.setEmulatedMedia({ features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })`, verifica se animações relevantes (`> 200ms`, repetidas ou infinitas) continuam rodando.
+- Classifica cada aba em `PASS`/`ATENCAO` (CLS > 0,1 atenção; > 0,25 instável) e grava `e2e/.artifacts/motion-stability/motion-stability.json`.
+- Regras puras em `core/motion-stability.cjs`, testadas com `node --test e2e/cdp/tests/motion-stability.test.cjs`.
 
 ## Preservação histórica
 

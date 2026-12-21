@@ -54,6 +54,8 @@ jobs:
 
       - name: Testes A11Y (contrato, sem browser)
         run: node --test "e2e/a11y/tests/*.test.cjs"
+      - name: Testes do harness CDP (regras visuais, sem browser)
+        run: node --test "e2e/cdp/tests/*.test.cjs"
 
       - name: Cache e relatório do C.O.D.E. (sem browser)
         run: node --test "e2e/scripts/*.test.cjs" "e2e/reports/*.test.cjs" "e2e/helpers/*.test.cjs"
