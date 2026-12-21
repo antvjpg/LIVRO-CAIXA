@@ -191,16 +191,38 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     await page.locator('#panelEntryDetails .modal-close').click();
     await expect(page.locator('#panelEntryDetails.open')).toBeHidden();
 
-    // A página completa agrupa os lançamentos por data e reutiliza os mesmos detalhes.
-    await page.evaluate(() => window.openCaixaMovements());
+    // Injeta duas linhas somente em memória para validar o limite de três e o botão real.
+    await page.evaluate(() => {
+      window.__codeE2eOriginalEntries = entries.slice();
+      const source = entries[0];
+      const extras = [1, 2].map((n) => ({
+        ...source,
+        id: `e999999999999999999${n}`,
+        desc: `CODE E2E extra ${n}`,
+        amount: 1,
+        history: [],
+      }));
+      entries = [...entries, ...extras];
+      render();
+    });
+    await expect(page.locator('#ledgerBody .card-lancamento')).toHaveCount(3);
+    await expect(page.locator('#ledgerMore')).toBeVisible();
+    await page.locator('#ledgerMore').click();
     await expect(page.locator('#caixaMovementsView')).toBeVisible();
-    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(2);
+    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(4);
     await expect(page.locator('#caixaMovementsList .caixa-movements-day')).toHaveCount(1);
-    await page.locator('#caixaMovementsList .card-lancamento').first().click();
+    await page.locator('#caixaMovementsList .card-lancamento').filter({ hasText: fixtures.movements.in.desc }).click();
     await expect(page.locator('#panelEntryDetails.open')).toBeVisible();
     await page.locator('#panelEntryDetails .modal-close').click();
     await page.locator('#caixaMovementsView .caixa-movements-back').click();
     await expect(page.locator('#caixaMovementsView')).toBeHidden();
+    await page.evaluate(() => {
+      if (window.__codeE2eOriginalEntries) {
+        entries = window.__codeE2eOriginalEntries;
+        delete window.__codeE2eOriginalEntries;
+        render();
+      }
+    });
 
     const uiIn = app.parseCurrency(rowIn.amountText);
     const uiOut = app.parseCurrency(rowOut.amountText);
@@ -208,7 +230,7 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
 
     const evidencia = [
       `UI  : entrada=${uiIn} saida=${uiOut} saldoBancario=${uiSaldoBancario} lancamentos=${await app.ledgerCount(page)}`,
-      `ORACLE: patrimonio=${oraclePatrimonio} net=${oracleLedger.net} lancamentos=${oracleLedger.count}`,
+      `ORACLE: saldoBancario=${oraclePatrimonio} net=${oracleLedger.net} lancamentos=${oracleLedger.count}`,
       `reset antes=${reset1.deleted} docs | dialogos=${dialogs.length}`,
     ].join('\n');
     await testInfo.attach('ui-vs-oracle.txt', { body: evidencia, contentType: 'text/plain' });
