@@ -2565,7 +2565,9 @@ function renderCategoryManageList() {
     const description = escapeHTML(String(e.desc || 'Lançamento'));
     return `
         <div class="card-lancamento movement-detail-trigger" role="button" tabindex="0"
-          data-entry-details="${entryId}" aria-label="Ver detalhes de ${description}, ${sinal} ${fmt(Math.abs(e.amount))}">
+          data-entry-details="${entryId}" aria-label="Ver detalhes de ${description}, ${sinal} ${fmt(Math.abs(e.amount))}"
+          onclick="openEntryDetails(this.dataset.entryDetails)"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEntryDetails(this.dataset.entryDetails)}">
           <div class="card-left">
             <div class="card-border-line"><span class="movement-category-icon">${categoryIconHTML(cat, e.type)}</span></div>
             <div class="card-info">
