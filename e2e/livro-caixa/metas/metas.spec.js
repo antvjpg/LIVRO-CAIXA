@@ -207,30 +207,46 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
   async function createPocket(page, { name, initial }) {
     await app.openTab(page, 'pockets');
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) await detail.locator('.pocket-back-button').click();
     await sim(page).actions.openPanel('#fabAdd', '#panelPocket', 15_000);
     await page.fill('#pNome', name);
     await fillMoney(page, '#pInicial', initial);
     await sim(page).actions.clickGuarded('#pSalvar');
     await sim(page).actions.waitPanelClosed('#panelPocket.open', 25_000);
-    await expect(page.locator('#pocketGrid .invest-box', { hasText: name })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#pocketGrid .pockets-item', { hasText: name })).toBeVisible({ timeout: 15_000 });
+  }
+
+  async function openPocketDetail(page, name) {
+    await app.openTab(page, 'pockets');
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) {
+      const currentName = (await detail.locator('.pocket-detail-heading h3').textContent()).trim();
+      if (currentName === name) return;
+      await detail.locator('.pocket-back-button').click();
+    }
+    await page.locator('#pocketGrid .pockets-item', { hasText: name }).locator('.pockets-detail-link').click();
+    await expect(detail).toBeVisible();
+    await expect(detail.locator('.pocket-detail-heading h3')).toHaveText(name);
   }
 
   async function pocketAporte(page, { name, amount }) {
-    await app.openTab(page, 'pockets');
-    const c = page.locator('#pocketGrid .invest-box', { hasText: name });
-    await sim(page).actions.openPanel(
-      c.locator('button[aria-label="Movimentações da caixinha"]'),
-      '#panelPocketMovement.open',
-      15_000
-    );
+    await openPocketDetail(page, name);
+    await page.locator('#pocketDetailView .pocket-operation-button').filter({ hasText: 'Depositar' }).click();
+    await expect(page.locator('#panelPocketMovement.open')).toBeVisible();
     await fillMoney(page, '#pmValor', amount);
     await sim(page).actions.clickGuarded('#pmSalvar');
     await sim(page).actions.waitPanelClosed('#panelPocketMovement.open', 25_000);
   }
 
   async function pocketBalance(page, name) {
+    await app.openTab(page, 'pockets');
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible() && (await detail.locator('.pocket-detail-heading h3').textContent()).trim() === name) {
+      return app.parseCurrency(await detail.locator('.pocket-detail-balance > strong').textContent());
+    }
     return app.parseCurrency(
-      await page.locator('#pocketGrid .invest-box', { hasText: name }).locator('.val').textContent()
+      await page.locator('#pocketGrid .pockets-item', { hasText: name }).locator('.pockets-item-balance').textContent()
     );
   }
 

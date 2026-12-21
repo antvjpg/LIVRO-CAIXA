@@ -41,6 +41,10 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
         '.dashboard-next-payment-card',
         '.inicio-budget-card',
         '#inicioBudgets',
+        'main > .inicio-patrimonio',
+        '#balanceStrip .bank-summary-card',
+        '#balanceStrip .pocket-summary-card',
+        '#balanceStrip .invest-summary-card',
       ]) await expect(page.locator('#viewInicio ' + selector)).toBeVisible();
     });
 
@@ -66,7 +70,11 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
     await test.step('Contas — saldo, prévia e detalhes', async () => {
       await app.openTab(page, 'caixa');
       await expect(page.locator('#viewContas')).toHaveClass(/active/);
-      for (const selector of ['#caixaBankBalance .balance-card', '#caixaPeriodSummary', '#ledgerBody']) {
+      await expect(page.locator('body')).toHaveAttribute('data-tab', 'contas');
+      await expect(page.locator('#balanceStrip > .balance-card')).toHaveCount(0);
+      await expect(page.locator('#caixaBankBalance .bank-summary-card')).toBeVisible();
+      await expect(page.locator('#caixaBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
+      for (const selector of ['#caixaPeriodSummary', '#ledgerBody']) {
         await expect(page.locator(selector)).toBeVisible();
       }
 
@@ -76,6 +84,7 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
         await expect(page.locator('#panelEntryDetails')).toHaveClass(/open/);
         for (const selector of [
           '.entry-details-summary',
+          '.entry-details-fields',
           '.entry-details-history',
           '.entry-details-edit',
           '.entry-details-delete',
@@ -140,6 +149,7 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
     await test.step('Perfil — área interna do Menu e Preferências', async () => {
       await app.openTab(page, 'profile');
       await expect(page.locator('#viewMenu')).toHaveClass(/active/);
+      await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(16);
       await expect(page.locator('#viewProfile')).toBeVisible();
       await expect(page.locator('#profile-section-account')).toBeVisible();
 
