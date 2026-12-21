@@ -194,7 +194,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       expect(String(chaveRenderizada || '').trim(), 'data-institution-key não vazio').not.toBe('');
       await expect(cardCriado.locator('.asset-card', { hasText: nome })).toBeVisible();
       await expect(cardCriado.locator('.institution-summary')).toBeVisible();
-      await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible();
+      await expect(page.locator('#investBalanceStrip .balance-card.total .amount')).not.toBeEmpty();
     } finally {
       await removerAtivo(page, nome);
     }
@@ -212,6 +212,8 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
 
     await app.openTab(page, 'invest');
     await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible({ timeout: 20_000 });
+    await page.locator('#viewInvest [data-invest-view="wallet"]').click();
+    await expect(page.locator('#investGrid')).toBeVisible();
 
     const rest = await sessionFromPage(page);
     const investimentos = await listCollection(rest.uid, rest.idToken, rest.projectId, 'investments');
