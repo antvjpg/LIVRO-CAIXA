@@ -24,7 +24,7 @@ import {
 const require = createRequire(import.meta.url);
 const { TIPOS, auditPairs, summarizeAudit } = require('../core/vision-deficiency.cjs');
 
-const TAB_FALLBACK = ['inicio', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
+const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 const HEIGHT = 844;
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 

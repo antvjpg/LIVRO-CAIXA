@@ -99,7 +99,7 @@ async function waitForDataReady(page, timeout = 60_000) {
 }
 
 async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'profile' */) {
-  const known = ['inicio', 'dashboard', 'caixa', 'pockets', 'cards', 'invest', 'goals', 'dash', 'receivables', 'profile', 'menu'];
+  const known = ['inicio', 'dashboard', 'caixa', 'contas', 'pockets', 'cards', 'invest', 'goals', 'dash', 'receivables', 'profile', 'menu'];
   if (!known.includes(tab)) throw new Error(`Aba desconhecida: ${tab}`);
   /* Perfil agora é uma subárea do Menu, não uma view principal. */
   if (tab === 'profile') {
@@ -110,7 +110,8 @@ async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'pr
     return;
   }
   await page.evaluate((t) => window.switchTab(t), tab);
-  await page.waitForFunction((t) => document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1))?.classList.contains('active') === true, tab, { timeout: 10_000 });
+  const viewTab = tab === 'caixa' ? 'contas' : tab;
+  await page.waitForFunction((t) => document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1))?.classList.contains('active') === true, viewTab, { timeout: 10_000 });
 }
 
 function parseCurrency(text) {

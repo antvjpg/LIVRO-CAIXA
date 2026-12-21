@@ -106,11 +106,11 @@ Não há dispatcher paralelo: há uma cadeia de embrulhos sobre a mesma função
 As seções 1–9 permanecem como registro histórico. O comportamento atual é:
 
 ### 10.1 Views e abas
-- `TAB_NAMES` (`js/99-init.js`): `dash`, `dashboard`, `caixa`, `invest`, `pockets`, `cards`, `receivables`, `bills`, `goals`, `inicio`, `menu`. `profile` não é mais um destino de navegação.
+- `TAB_NAMES` (`js/99-init.js`): `dash`, `dashboard`, `contas`, `invest`, `pockets`, `cards`, `receivables`, `bills`, `goals`, `inicio`, `menu`. `profile` não é mais um destino de navegação.
 - Nova view `#viewMenu` (`index.html:471`), ativada em `switchTabOriginal` (`js/99-init.js:449`).
 
 ### 10.2 Barra inferior (BNI)
-- Exatamente 5 destinos, nesta ordem: `inicio`, `pockets`, `caixa`, `invest`, `menu`.
+- Exatamente 5 destinos, nesta ordem: `inicio`, `pockets`, `contas`, `invest`, `menu`.
 - `profile` saiu da BNI; o acesso ao perfil agora é pelo item do Menu.
 - Indicador calculado em px por `updateNavIndicator()` (`js/00-bootstrap.js:57-80`), com offset de 6px.
 
@@ -135,10 +135,15 @@ As seções 1–9 permanecem como registro histórico. O comportamento atual é:
 
 ### 10.5 Persistência
 - Chave: `sessionStorage['livrocaixa_last_tab']`; restauração síncrona no bootstrap.
-- Compatibilidade: valor legado `profile` é normalizado para `menu`, pois Perfil deixou de ser destino válido.
+- Compatibilidade: valor legado `profile` é normalizado para `menu`; valor legado `caixa` é migrado para `contas`.
+- A aba inicial/raiz é `inicio` quando não há aba salva.
 - A memória de rolagem por aba é mantida em memória por `tabScrollPositions` dentro de `switchTabOriginal`.
 
 ### 10.6 Divergências vigentes
 1. Abas secundárias sem botão próprio na BNI (`dash`, `dashboard`, `cards`, `bills`, `receivables`, `goals`) fazem `updateNavIndicator` recair no botão `menu`, comportamento atual e não bug funcional.
 2. `dashboard` continua em `TAB_NAMES` como rota legada sem entrada ativa.
 3. Não há roteamento por URL/hash.
+
+### 10.7 Botão/gesto Voltar (20/12/2026)
+- Ordem em `goBackInsideApp` (`js/99-init.js`): primeiro modal/painel aberto; depois a subpágina mais interna (movimentações do banco, movimentações da caixinha, detalhe da caixinha, detalhe/carteira de investimentos, subpáginas do Menu); por fim retorna à aba `inicio`.
+- Na raiz (aba `inicio`, nada aberto) o sistema trata a saída.

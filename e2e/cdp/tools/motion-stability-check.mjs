@@ -22,7 +22,7 @@ import {
 const require = createRequire(import.meta.url);
 const { sessionWindowCls, classifyMotion, summarizeMotion } = require('../core/motion-stability.cjs');
 
-const TAB_FALLBACK = ['inicio', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
+const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 const HEIGHT = 844;
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 

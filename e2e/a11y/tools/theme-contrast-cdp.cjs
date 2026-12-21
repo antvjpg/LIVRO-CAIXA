@@ -17,7 +17,7 @@ const {
 } = require('../runtime/theme-matrix.cjs');
 
 const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const VIEW_BY_TAB = { inicio: 'viewInicio', pockets: 'viewPockets', caixa: 'viewCaixa', invest: 'viewInvest', menu: 'viewMenu' };
+const VIEW_BY_TAB = { inicio: 'viewInicio', pockets: 'viewPockets', caixa: 'viewContas', contas: 'viewContas', invest: 'viewInvest', menu: 'viewMenu' };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseArgs(argv) {

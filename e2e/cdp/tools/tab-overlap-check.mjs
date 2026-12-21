@@ -22,7 +22,7 @@ const require = createRequire(import.meta.url);
 const { analyzeTabState, summarizeTabStates } = require('../core/tab-overlap.cjs');
 
 const VIEWPORT = Object.freeze({ width: 390, height: 844 });
-const TAB_FALLBACK = ['inicio', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
+const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 /* Subpáginas do Menu: cada card troca a subview exibida. */
 const MENU_STATES = [
   ['account', '[data-profile-section="account"]', '#viewProfile .menu-profile-back'],

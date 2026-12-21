@@ -45,7 +45,7 @@ const DESKTOP_SCREENS = [
   { key: 'perfil', desc: 'Conta e configuraÃ§Ãµes', tab: 'profile' },
 ];
 const VIEW_ID_MAP = {
-  caixa: 'viewCaixa', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
+  caixa: 'viewContas', inicio: 'viewInicio', dashboard: 'viewDashboard', dash: 'viewDash', menu: 'viewMenu',
   profile: 'viewMenu', invest: 'viewInvest', pockets: 'viewPockets',
 };
 const modoArg = process.argv.find(a => a.startsWith('--modo='))?.slice(7) || null;

@@ -90,7 +90,7 @@ if (screenArg) {
 }
 
 const VIEW_ID_MAP = {
-  'caixa': 'viewCaixa',
+  'caixa': 'viewContas',
   'inicio': 'viewInicio',
   'dashboard': 'viewDashboard',
   'dash': 'viewDash',

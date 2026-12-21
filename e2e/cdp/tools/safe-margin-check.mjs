@@ -22,7 +22,7 @@ const require = createRequire(import.meta.url);
 const { parseSafeInline, marginViolations, summarizeTargets } = require('../core/safe-margin.cjs');
 
 const VIEWPORT = Object.freeze({ width: 390, height: 844 });
-const TAB_FALLBACK = ['inicio', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
+const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function arg(nome, argv) {

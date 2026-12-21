@@ -13,7 +13,7 @@ module.exports = defineModule({
         await step('abrir Livro Caixa', async () => {
           await actions.openTab('caixa');
           const activeTab = await actions.activeTab();
-          if (activeTab !== 'viewCaixa') throw new Error(`aba ativa esperada=viewCaixa obtida=${activeTab}`);
+          if (activeTab !== 'viewContas') throw new Error(`aba ativa esperada=viewContas obtida=${activeTab}`);
         });
 
         if (await page.locator('#balanceStrip .bank-summary-card').first().isVisible()) {
