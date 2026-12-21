@@ -8611,7 +8611,7 @@ body.caixa-movements-open header.app-header,
 body.caixa-movements-open nav.mobile-bottom-nav,
 body.caixa-movements-open #fabAdd,
 body.caixa-movements-open footer{display:none;}
-body.caixa-movements-open[data-tab="caixa"] main > .caixa-page-heading{display:none;}
+body.caixa-movements-open[data-tab="contas"] main > .caixa-page-heading{display:none;}
 body.caixa-movements-open main{margin-top:0;padding:0;}
 body.caixa-movements-open #viewContas{min-height:100dvh;padding:env(safe-area-inset-top, 0px) 0 0;}
 body.caixa-movements-open #viewContas #caixaBankBalance,
