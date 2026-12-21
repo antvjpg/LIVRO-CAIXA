@@ -72,7 +72,7 @@
     // (fonte única: mapeia 'dash'→'dashboard' e abas secundárias→'caixa'),
     // em vez do nome cru de 'tab', que não casa com nenhum destino da nav.
     var nav = document.querySelector('.mobile-bottom-nav');
-    var navActive = (nav && nav.dataset.active) || tab || 'caixa';
+    var navActive = (nav && nav.dataset.active) || tab || 'inicio';
     document.querySelectorAll('.mobile-bottom-nav button').forEach(function(button) {
       button.classList.toggle('is-active', button.dataset.destination === navActive);
     });
@@ -80,7 +80,7 @@
 
     // Garantir que o body não fique preso em goals
     if (document.body.dataset.tab === 'goals') {
-      document.body.dataset.tab = tab || 'caixa';
+      document.body.dataset.tab = tab || 'inicio';
     }
 
     return result;

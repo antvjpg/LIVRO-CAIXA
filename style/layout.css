@@ -120,7 +120,6 @@
 
     .ledger-scroll-area { max-height:470px; padding:4px 12px 10px; }
     .card-lancamento { padding:13px 0; margin:0; gap:8px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
-    .card-lancamento:last-child { border-bottom:0; }
     .card-lancamento:hover { background:transparent; }
     .card-border-line { width:38px; height:38px; border-radius:10px; background:var(--color-green-subtle); position:relative; }
     .card-border-line::after { display:none; }

@@ -289,17 +289,46 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('emojiFloatOverlay')?.classList.contains('open') ||
     document.getElementById('bill-day-panel-v19-16')
   );
+  const subpaginaVisivel = (id) => {
+    const el = document.getElementById(id);
+    return !!el && !el.hidden;
+  };
   const goBackInsideApp = () => {
-    if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
-      window.closePocketDetail();
-      return true;
-    }
+    /* Ordem: modal/painel por cima, depois subpáginas da mais interna para a
+       mais externa, e por fim a aba principal. */
     if (hasOpenBackOverlay()) {
       try { closeAllPanels(); } catch (_) {}
       return true;
     }
-    if ((document.body.dataset.tab || 'caixa') !== 'caixa') {
-      try { window.switchTab('caixa'); } catch (_) {}
+    if (subpaginaVisivel('caixaMovementsView') && typeof window.closeCaixaMovements === 'function') {
+      window.closeCaixaMovements();
+      return true;
+    }
+    if (subpaginaVisivel('pocketMovementsView') && typeof window.closePocketMovements === 'function') {
+      window.closePocketMovements();
+      return true;
+    }
+    if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
+      window.closePocketDetail();
+      return true;
+    }
+    if (document.body.classList.contains('investment-detail-open') && typeof window.closeInvestmentDetail === 'function') {
+      window.closeInvestmentDetail();
+      return true;
+    }
+    if (document.body.classList.contains('invest-wallet-open') && typeof window.closeInvestWallet === 'function') {
+      window.closeInvestWallet();
+      return true;
+    }
+    const menuVoltar = document.querySelector('#viewProfile:not([hidden]) .menu-profile-back')
+      || document.querySelector('#panelFeatureProfile:not([hidden]) [data-labs-back]')
+      || document.querySelector('#panelLOG:not([hidden]) [data-log-back]');
+    if (menuVoltar) {
+      menuVoltar.click();
+      return true;
+    }
+    if ((document.body.dataset.tab || 'inicio') !== 'inicio') {
+      try { window.switchTab('inicio'); } catch (_) {}
       return true;
     }
     return false;
@@ -313,8 +342,8 @@ document.addEventListener('DOMContentLoaded', () => {
   LAST_TAB_STORAGE_KEY = 'livrocaixa_last_tab';
   PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
-  TAB_NAMES = ['dash', 'dashboard', 'caixa', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'inicio', 'menu'];
-  currentTab = 'caixa';
+  TAB_NAMES = ['dash', 'dashboard', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'inicio', 'menu'];
+  currentTab = 'inicio';
   lastTabRestored = false;
 
   try { document.body.dataset.tab = currentTab; } catch (e) {}
@@ -376,6 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
     selector.classList.toggle('section-hidden', !target);
   }
   window.switchTabOriginal = function(tabName) {
+    if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
     if (profileView && !profileView.hidden) closeMenuProfile(false);
     const previousTab = currentTab;
@@ -384,20 +414,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabName !== 'pockets' && typeof window.closePocketDetail === 'function') window.closePocketDetail();
     currentTab = tabName;
     persistLastTab(tabName);
-    try { document.body.dataset.tab = tabName || 'caixa'; } catch (e) {}
+    try { document.body.dataset.tab = tabName || 'inicio'; } catch (e) {}
     if (tabName !== 'invest') document.body.classList.remove('invest-wallet-open');
     document.body.classList.add('tab-changing');
     window.setTimeout(() => document.body.classList.remove('tab-changing'), 240);
     updateNavIndicator(tabName);
     document.getElementById('tabBtnDash')?.classList.toggle('active', tabName === 'dash');
-    document.getElementById('tabBtnCaixa')?.classList.toggle('active', tabName === 'caixa');
+    document.getElementById('tabBtnContas')?.classList.toggle('active', tabName === 'contas');
     document.getElementById('tabBtnInvest')?.classList.toggle('active', tabName === 'invest');
     document.getElementById('tabBtnPockets')?.classList.toggle('active', tabName === 'pockets');
     document.getElementById('tabBtnCards')?.classList.toggle('active', tabName === 'cards');
     document.getElementById('tabBtnReceivables')?.classList.toggle('active', tabName === 'receivables');
     document.getElementById('viewDash')?.classList.toggle('active', tabName === 'dash');
     document.getElementById('viewDashboard')?.classList.toggle('active', tabName === 'dashboard');
-    document.getElementById('viewCaixa')?.classList.toggle('active', tabName === 'caixa');
+    document.getElementById('viewContas')?.classList.toggle('active', tabName === 'contas');
     document.getElementById('viewInvest')?.classList.toggle('active', tabName === 'invest');
     document.getElementById('viewPockets')?.classList.toggle('active', tabName === 'pockets');
     document.getElementById('viewCards')?.classList.toggle('active', tabName === 'cards');
@@ -406,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewGoals')?.classList.toggle('active', tabName === 'goals');
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
     document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
-    document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'caixa' && tabName !== 'inicio');
+    document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'contas' && tabName !== 'inicio');
     syncPeriodSelectorPlacement(tabName);
     if (tabName === 'bills') renderBills();
     if (tabName === 'cards') renderCards();
@@ -423,12 +453,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // C6-INICIO-02 — a faixa muda entre Início e Livro-Caixa; reconstruí-la
     // após a troca mantém o card Patrimônio Total apenas em caixa.
-    if (tabName === 'inicio' || tabName === 'caixa') {
+    if (tabName === 'inicio' || tabName === 'contas') {
       if (typeof renderBalances === 'function') renderBalances();
     } else if (typeof syncPatrimonySparklines === 'function') {
       syncPatrimonySparklines(!!currentUser && !!firstLoadDone);
     }
-    if (tabName === 'caixa') renderCategorySummary();
+    if (tabName === 'contas') renderCategorySummary();
     const navEl = document.querySelector('.mobile-bottom-nav');
     const navActive = navEl?.dataset.active || tabName;
     navEl?.querySelectorAll('button').forEach(button => button.classList.toggle('is-active', button.dataset.destination === navActive));
@@ -453,6 +483,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedTab === 'profile') {
       savedTab = 'menu';
       sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'menu');
+    }
+    if (savedTab === 'caixa') {
+      savedTab = 'contas';
+      sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'contas');
     }
     if (savedTab && TAB_NAMES.includes(savedTab) && typeof window.switchTab === 'function') {
       currentTab = savedTab;
@@ -1544,9 +1578,9 @@ if (circle1) {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
     if (action === 'inicio') { tabScrollPositions.inicio = 0; window.switchTab('inicio'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    if (action === 'overview') { tabScrollPositions.caixa = 0; window.switchTab('caixa'); window.scrollTo({ top:0, behavior:'smooth' }); }
+    if (action === 'overview') { tabScrollPositions.caixa = 0; window.switchTab('contas'); window.scrollTo({ top:0, behavior:'smooth' }); }
     if (action === 'dash') { tabScrollPositions.dash = 0; window.switchTab('dash'); window.scrollTo({ top:0, behavior:'smooth' }); }
-    if (action === 'entries') { window.switchTab('caixa'); setTimeout(() => scrollTo('ledgerBody'), 20); }
+    if (action === 'entries') { window.switchTab('contas'); setTimeout(() => scrollTo('ledgerBody'), 20); }
     if (action === 'bills') window.switchTab('bills');
     if (action === 'receivables') window.switchTab('receivables');
     if (action === 'cards') window.switchTab('cards');
@@ -1555,7 +1589,7 @@ if (circle1) {
       if (confirm('Deseja realmente sair da sua conta? Seus dados continuam salvos na nuvem — só a sessão neste aparelho é encerrada.')) auth.signOut();
     }
     if (action === 'lab') openFeatureProfile();
-    if (action === 'reports') { window.switchTab('caixa'); setTimeout(() => scrollTo('categorySummary'), 20); }
+    if (action === 'reports') { window.switchTab('contas'); setTimeout(() => scrollTo('categorySummary'), 20); }
     if (action === 'pockets') window.switchTab('pockets');
     if (action === 'goals') window.switchTab('goals');
     if (action === 'investments') window.switchTab('invest');
@@ -1670,7 +1704,8 @@ if (circle1) {
   };
   menuSearchInput?.addEventListener('input', filterMenuPage);
   menuSearchInput?.addEventListener('search', filterMenuPage);
-  document.getElementById('btnOpenFilters').onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
+  const btnOpenFilters = document.getElementById('btnOpenFilters');
+  if (btnOpenFilters) btnOpenFilters.onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
   document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
   document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');
   document.getElementById('filterChoiceClose').onclick = closeFilterChoice;

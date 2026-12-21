@@ -84,7 +84,7 @@ function getTypographyTokenFamily() {
   function activePatrimonySparkContext() {
     const tab = document.body.dataset.tab;
     if (tab === 'inicio') return 'inicio';
-    if (tab === 'caixa') return 'strip';
+    if (tab === 'contas') return 'strip';
     return null;
   }
 
@@ -476,7 +476,7 @@ function getTypographyTokenFamily() {
     const caixaBalance = document.getElementById('caixaBankBalance');
     if (!strip) return;
     const tab = document.body.dataset.tab;
-    if (tab !== 'inicio' && tab !== 'caixa') return;
+    if (tab !== 'inicio' && tab !== 'contas') return;
 
     const balancesReady = !!currentUser && !!firstLoadDone;
     const bankTotal = totalBankBalance();
@@ -526,7 +526,7 @@ function getTypographyTokenFamily() {
     </div>
     <div class="invest-breakdown-box${investBreakdownVisible ? '' : ' is-collapsed'}" id="investBreakdownBox" aria-hidden="${!investBreakdownVisible}"></div>`;
     strip.innerHTML = tab === 'inicio' ? html : '';
-    if (tab === 'caixa' && caixaBalance) {
+    if (tab === 'contas' && caixaBalance) {
       caixaBalance.innerHTML = `<div class="balance-card bank-summary-card caixa-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos" aria-label="Saldo em bancos: ${bankLabel}"><div class="balance-card-head"><span class="label">Saldo em bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div>`;
       markValueRefresh(caixaBalance);
     } else if (caixaBalance) caixaBalance.innerHTML = '';
@@ -547,7 +547,7 @@ function getTypographyTokenFamily() {
         togglePatrimonySparkline('strip');
       }
     });
-    const bankSummaryCard = (tab === 'caixa' ? caixaBalance : strip).querySelector('.bank-summary-card');
+    const bankSummaryCard = (tab === 'contas' ? caixaBalance : strip).querySelector('.bank-summary-card');
     const openBankPanel = () => openBankManagementPanel();
 
     // Atualiza card de Patrimônio Total da view Início
@@ -779,7 +779,7 @@ function getTypographyTokenFamily() {
     closeUniversalSearch();
     try {
       if (kind === 'entry') {
-        window.switchTab('caixa');
+        window.switchTab('contas');
         if (typeof window.editEntry === 'function') window.editEntry(id);
         return;
       }
@@ -789,7 +789,7 @@ function getTypographyTokenFamily() {
         const select = document.getElementById(selectId);
         if (select) Array.from(select.options).forEach(option => { option.selected = option.value === id; });
         refreshFilterChoiceSummaries();
-        window.switchTab('caixa');
+        window.switchTab('contas');
         refreshFilteredViews();
         return;
       }
@@ -1638,6 +1638,11 @@ function renderCategoryManageList() {
   window.closeInvestmentDetail = function() {
     const id = activeInvestmentDetailId; activeInvestmentDetailId = null; renderInvestments();
     if (id) document.querySelector('#investGrid [data-investment-open="' + CSS.escape(String(id)) + '"]')?.focus();
+  };
+
+  window.closeInvestWallet = function() {
+    investmentWorkspaceSection = 'overview';
+    renderInvestments();
   };
 
   let investmentWorkspaceSection = 'overview';
@@ -2551,41 +2556,12 @@ function renderCategoryManageList() {
     }
   }
 
-  function renderLedger() {
-    const body = document.getElementById('ledgerBody');
-    const filtered = getFilteredEntries();
-
-    if (filtered.length === 0) {
-      body.innerHTML = `<div class="empty">Nenhum lançamento encontrado para os filtros selecionados.</div>`;
-      return;
-    }
-
-    const sorted = [...filtered].sort((a, b) => {
-      const dateCmp = b.date.localeCompare(a.date);
-      if (dateCmp !== 0) return dateCmp;
-      // Dentro do mesmo dia: ordem de criação, mais recente primeiro (padrão bancário).
-      // IDs de lançamento começam com 'e' + timestamp, então a comparação de string já reflete a ordem cronológica.
-      return String(b.id || '').localeCompare(String(a.id || ''));
-    });
-
-    /* O card exibe apenas as 3 movimentações mais recentes; o restante segue
-       acessível pelos filtros/período e pela exportação. */
-    const recentes = sorted.slice(0, 3);
-    document.getElementById('ledgerCount').textContent = sorted.length > recentes.length
-      ? recentes.length + ' de ' + sorted.length + ' lançamento(s)'
-      : sorted.length + ' lançamento(s)';
-
-    let html = '';
-    recentes.forEach(e => {
-      const cat = categories.find(c => c.id === e.category);
-      const dateFmt = e.date.split('-').reverse().join('/');
-
-      // Define as cores e sinais baseado se é entrada (in) ou saída (out)
-      const tipoClasse = e.type === 'in' ? 'receita' : 'despesa';
-      const sinal = e.type === 'in' ? '+' : '−';
-
-      // Monta o novo Card usando as suas variáveis
-      html += `
+  function movementSummaryRowHTML(e) {
+    const cat = categories.find(c => c.id === e.category);
+    const dateFmt = e.date.split('-').reverse().join('/');
+    const tipoClasse = e.type === 'in' ? 'receita' : 'despesa';
+    const sinal = e.type === 'in' ? '+' : '−';
+    return `
         <div class="card-lancamento">
           <div class="card-left">
             <div class="card-border-line"><span class="movement-category-icon">${categoryIconHTML(cat, e.type)}</span></div>
@@ -2600,7 +2576,79 @@ function renderCategoryManageList() {
           </div>
         </div>
       `;
+  }
+
+  window.openCaixaMovementsFilters = function() {
+    if (typeof closeFilterChoice === 'function') closeFilterChoice();
+    openModal('panelFiltros');
+  };
+
+  function renderCaixaMovements() {
+    const lista = document.getElementById('caixaMovementsList');
+    if (!lista) return;
+    const doPeriodo = getFilteredEntries()
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.id || '').localeCompare(String(a.id || '')));
+    const count = document.getElementById('caixaMovementsCount');
+    if (count) count.textContent = doPeriodo.length + (doPeriodo.length === 1 ? ' lançamento' : ' lançamentos');
+    const grupos = new Map();
+    for (const e of doPeriodo) {
+      if (!grupos.has(e.date)) grupos.set(e.date, []);
+      grupos.get(e.date).push(e);
+    }
+    lista.innerHTML = doPeriodo.length
+      ? [...grupos.entries()].map(([data, itens]) => {
+          const titulo = String(data).split('-').reverse().join('/');
+          return '<section class="caixa-movements-day"><h4 class="caixa-movements-day-title">' + escapeHTML(titulo) + '</h4><div class="caixa-movements-day-list">' + itens.map(movementSummaryRowHTML).join('') + '</div></section>';
+        }).join('')
+      : '<div class="empty">Nenhuma movimentação no período selecionado.</div>';
+  }
+
+  window.openCaixaMovements = function() {
+    document.body.classList.add('caixa-movements-open');
+    const view = document.getElementById('caixaMovementsView');
+    if (view) view.hidden = false;
+    placePeriodSelector('#caixaMovementsPeriodHost');
+    renderCaixaMovements();
+    document.querySelector('#caixaMovementsView .pocket-back-button')?.focus();
+  };
+
+  window.closeCaixaMovements = function() {
+    document.body.classList.remove('caixa-movements-open');
+    const view = document.getElementById('caixaMovementsView');
+    if (view) view.hidden = true;
+    placePeriodSelector('main > .caixa-page-heading .caixa-page-heading-title-row');
+    document.getElementById('ledgerMore')?.focus();
+  };
+
+  function renderLedger() {
+    const body = document.getElementById('ledgerBody');
+    const filtered = getFilteredEntries();
+
+    const more = document.getElementById('ledgerMore');
+    if (filtered.length === 0) {
+      body.innerHTML = `<div class="empty">Nenhum lançamento encontrado para os filtros selecionados.</div>`;
+      if (more) more.hidden = true;
+      return;
+    }
+
+    const sorted = [...filtered].sort((a, b) => {
+      const dateCmp = b.date.localeCompare(a.date);
+      if (dateCmp !== 0) return dateCmp;
+      // Dentro do mesmo dia: ordem de criação, mais recente primeiro (padrão bancário).
+      // IDs de lançamento começam com 'e' + timestamp, então a comparação de string já reflete a ordem cronológica.
+      return String(b.id || '').localeCompare(String(a.id || ''));
     });
+
+    /* O card exibe as 3 movimentações mais recentes; o botão abre a página
+       completa com todas as movimentações do período atual. */
+    const exibidos = sorted.slice(0, 3);
+    document.getElementById('ledgerCount').textContent = sorted.length > exibidos.length
+      ? exibidos.length + ' de ' + sorted.length + ' lançamento(s)'
+      : sorted.length + ' lançamento(s)';
+    if (more) more.hidden = sorted.length <= 3;
+
+    let html = '';
+    exibidos.forEach(e => { html += movementSummaryRowHTML(e); });
 
     body.innerHTML = html;
   }

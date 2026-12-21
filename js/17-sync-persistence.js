@@ -517,7 +517,7 @@ document.body.classList.remove('is-data-loading');
   function setViewPeriod(mode, month = currentMonthYM(), rerender = true) {
     viewPeriod = { mode: mode === 'all' ? 'all' : 'month', month: String(month || currentMonthYM()).slice(0,7) };
     saveViewPeriod(); updatePeriodUI();
-    if (rerender) { renderCategorySummary(); renderLedger(); renderInvestments(); renderPocketBalances(); renderPockets(); renderPeriodSummaries(); }
+    if (rerender) { renderCategorySummary(); renderLedger(); renderInvestments(); renderPocketBalances(); renderPockets(); renderPeriodSummaries(); if (typeof renderCaixaMovements === 'function' && !document.getElementById('caixaMovementsView')?.hidden) renderCaixaMovements(); }
   }
   function shiftViewPeriod(delta) {
     if (viewPeriod.mode === 'all') return;

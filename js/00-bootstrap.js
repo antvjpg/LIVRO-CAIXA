@@ -65,7 +65,7 @@ window.addEventListener('beforeunload', e => {
       tabName = 'menu';
     }
     if (index < 0) index = 0;
-    nav.dataset.active = tabName || 'caixa';
+    nav.dataset.active = tabName || 'inicio';
     const active = buttons[index];
     if (active) {
       buttons.forEach(button => {
@@ -82,7 +82,7 @@ window.addEventListener('beforeunload', e => {
 
   window.addEventListener('resize', () => {
     const nav = document.querySelector('.mobile-bottom-nav');
-    if (nav) updateNavIndicator(nav.dataset.active || 'caixa');
+    if (nav) updateNavIndicator(nav.dataset.active || 'inicio');
   });
 
   function markValueRefresh(root = document) {

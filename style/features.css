@@ -8388,7 +8388,7 @@ body.investment-detail-open #viewInvest .pocket-detail-history>.pocket-detail-se
 
 /* Página da carteira em tela própria, sem o header global */
 body.invest-wallet-open header.app-header,
-body.invest-wallet-open .invest-workspace-header,
+body.invest-wallet-open #viewInvest .invest-workspace-header,
 body.invest-wallet-open nav.mobile-bottom-nav,
 body.invest-wallet-open #fabAdd,
 body.invest-wallet-open #universalPeriodBar,
@@ -8482,56 +8482,57 @@ body.invest-wallet-open #viewInvest{min-height:100dvh;padding:env(safe-area-inse
 
 
 /* Livro-Caixa — hierarquia centrada no saldo, nas ações e nas movimentações. */
-#viewCaixa .caixa-period-overview{margin:0 0 16px;}
-#viewCaixa .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;}
-#viewCaixa .period-summary-card{min-width:0;padding:11px 12px;border-radius:11px;background:var(--surface);border-color:var(--line);}
-#viewCaixa .period-summary-card small{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);letter-spacing:var(--letter-spacing-subtle);text-transform:none;}
-#viewCaixa .period-summary-card strong{font-size:clamp(var(--font-size-label),2.5vw,var(--font-size-body));}
-#viewCaixa .caixa-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;}
-#viewCaixa .caixa-quick-actions .quick-action{min-width:0;min-height:64px;padding:8px 5px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);line-height:var(--line-height-tight);text-align:left;text-transform:none;letter-spacing:var(--letter-spacing-none);}
-#viewCaixa .caixa-quick-actions .quick-action:hover,
-#viewCaixa .caixa-quick-actions .quick-action:focus-visible{border-color:var(--action-border);background:var(--surface-raised);}
-#viewCaixa .caixa-quick-actions .quick-action-icon{width:30px;height:30px;min-width:30px;display:grid;place-items:center;margin:0;border-radius:9px;background:var(--accent-subtle);color:var(--accent);}
-#viewCaixa .caixa-quick-actions .quick-action-icon i{font-size:16px;line-height:1;}
-#viewCaixa .caixa-quick-actions .quick-action>span:last-child{min-width:0;overflow-wrap:anywhere;}
-#viewCaixa .ledger{margin:0 0 16px;}
-#viewCaixa .ledger-month{display:flex;align-items:center;min-height:56px;padding:12px 54px 12px 16px;font-size:var(--font-size-subtitle);letter-spacing:var(--letter-spacing-none);}
-#viewCaixa .ledger-month #ledgerLabel{font-weight:var(--font-weight-bold);}
-#viewCaixa .ledger-scroll-area{max-height:min(470px, 58vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
-#viewCaixa .caixa-analysis-section{margin:0 0 16px;min-width:0;}
-#viewCaixa .caixa-analysis-section>h3{margin:0 0 10px;font-size:var(--font-size-subtitle);font-weight:var(--font-weight-bold);color:var(--ink);}
-#viewCaixa #categorySummary{margin:0 0 12px;}
-#viewCaixa #cashflowMiniSummary{margin:0;}
+#viewContas .caixa-period-overview{margin:0 0 16px;}
+#viewContas .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;}
+#viewContas .period-summary-card{min-width:0;padding:11px 12px;border-radius:11px;background:var(--surface);border-color:var(--line);}
+#viewContas .period-summary-card small{font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);letter-spacing:var(--letter-spacing-subtle);text-transform:none;}
+#viewContas .period-summary-card strong{font-size:var(--font-size-body);}
+#viewContas .caixa-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;}
+#viewContas .caixa-quick-actions .quick-action{min-width:0;min-height:64px;padding:8px 5px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);line-height:var(--line-height-tight);text-align:left;text-transform:none;letter-spacing:var(--letter-spacing-none);}
+#viewContas .caixa-quick-actions .quick-action:hover,
+#viewContas .caixa-quick-actions .quick-action:focus-visible{border-color:var(--action-border);background:var(--surface-raised);}
+#viewContas .caixa-quick-actions .quick-action-icon{width:30px;height:30px;min-width:30px;display:grid;place-items:center;margin:0;border-radius:9px;background:var(--accent-subtle);color:var(--accent);}
+#viewContas .caixa-quick-actions .quick-action-icon i{font-size:16px;line-height:1;}
+#viewContas .caixa-quick-actions .quick-action>span:last-child{min-width:0;overflow-wrap:anywhere;}
+#viewContas .ledger{margin:0 0 16px;}
+#viewContas .ledger-more{display:inline-flex;align-items:center;justify-content:center;gap:5px;align-self:center;min-height:40px;margin:0 auto 12px;padding:0 10px;border:0;background:transparent;color:var(--accent);font:inherit;font-size:var(--font-size-small);font-weight:var(--font-weight-bold);text-transform:none;cursor:pointer;}
+#viewContas .ledger-more[hidden]{display:none;}
+#viewContas .ledger-more-chevron{display:inline-block;width:9px;height:9px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;}
+#viewContas .ledger-more:hover{color:var(--ink);}
+#viewContas .ledger-month{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;font-size:var(--font-size-subtitle);letter-spacing:var(--letter-spacing-none);}
+#viewContas .ledger-month #ledgerLabel{font-weight:var(--font-weight-bold);}
+#viewContas .ledger-scroll-area{max-height:min(470px, 58vh);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#viewContas .caixa-analysis-section{margin:0 0 16px;min-width:0;}
+#viewContas .caixa-analysis-section>h3{margin:0 0 10px;font-size:var(--font-size-subtitle);font-weight:var(--font-weight-bold);color:var(--ink);}
+#viewContas #categorySummary{margin:0 0 12px;}
+#viewContas #cashflowMiniSummary{margin:0;}
 #profile-section-security .profile-backup-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
 #profile-section-security .profile-backup-card h4{margin:0 0 4px;font-size:var(--font-size-body);color:var(--ink);}
 #profile-section-security .profile-backup-card p{margin:0;font-size:var(--font-size-label);line-height:var(--line-height-body);color:var(--ink-soft);}
 #profile-section-security .profile-backup-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
 #profile-section-security .profile-backup-actions .btn-pin{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);}
 @media(max-width:680px){
-  #viewCaixa .caixa-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
-  #viewCaixa .caixa-quick-actions .quick-action{justify-content:flex-start;min-height:54px;padding:7px 8px;}
-  #viewCaixa .period-summary{gap:6px;}
-  #viewCaixa .period-summary-card{padding:9px 8px;}
-  #viewCaixa .period-summary-card strong{font-size:var(--font-size-label);}
-  #viewCaixa .ledger-scroll-area{padding:4px 12px 10px;}
+  #viewContas .caixa-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  #viewContas .caixa-quick-actions .quick-action{justify-content:flex-start;min-height:54px;padding:7px 8px;}
+  #viewContas .period-summary{gap:6px;}
+  #viewContas .period-summary-card{padding:9px 8px;}
+  #viewContas .ledger-scroll-area{padding:2px 12px 4px;}
   #profile-section-security .profile-backup-card{align-items:stretch;flex-direction:column;}
   #profile-section-security .profile-backup-actions{display:grid;grid-template-columns:1fr 1fr;}
 }
 @media(max-width:360px){
-  #viewCaixa .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
-  #viewCaixa .period-summary-card{padding:8px 6px;}
-  #viewCaixa .period-summary-card small{font-size:10px;}
-  #viewCaixa .period-summary-card strong{font-size:11px;}
+  #viewContas .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+  #viewContas .period-summary-card{padding:8px 6px;}
 }
 
 
 /* Livro-Caixa: saldo bancário único; tipografia e composição herdadas dos cards compartilhados. */
-#viewCaixa .caixa-bank-balance{margin:0 0 16px;}
+#viewContas .caixa-bank-balance{margin:0 0 16px;}
 
-body[data-tab="caixa"] #balanceStrip{display:none;}
+body[data-tab="contas"] #balanceStrip{display:none;}
 
 /* Padrão único dos cards de total (Livro-Caixa, Caixinhas e Investimentos) */
-#viewCaixa .caixa-bank-balance-card,
+#viewContas .caixa-bank-balance-card,
 #viewPockets .pockets-total-card,
 #viewInvest #investBalanceStrip .balance-card.total{
   display:flex;
@@ -8547,12 +8548,12 @@ body[data-tab="caixa"] #balanceStrip{display:none;}
   color:var(--on-solid);
   box-shadow:none;
 }
-#viewCaixa .caixa-bank-balance-card .balance-card-head,
+#viewContas .caixa-bank-balance-card .balance-card-head,
 #viewPockets .pockets-total-card .balance-card-head,
 #viewInvest #investBalanceStrip .balance-card.total .balance-card-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;
 }
-#viewCaixa .caixa-bank-balance-card .label,
+#viewContas .caixa-bank-balance-card .label,
 #viewPockets .pockets-total-card .label,
 #viewInvest #investBalanceStrip .balance-card.total .label{
   color:inherit;
@@ -8562,18 +8563,18 @@ body[data-tab="caixa"] #balanceStrip{display:none;}
   text-transform:uppercase;
   opacity:.85;
 }
-#viewCaixa .caixa-bank-balance-card .amount,
+#viewContas .caixa-bank-balance-card .amount,
 #viewPockets .pockets-total-card .amount,
 #viewInvest #investBalanceStrip .balance-card.total .amount{
   display:block;
   margin:0;
   color:inherit;
-  font-size:var(--font-size-heading);
+  font-size:var(--font-size-heading-large);
   line-height:var(--line-height-tight);
   font-weight:var(--font-weight-extrabold);
   letter-spacing:var(--letter-spacing-compact);
 }
-#viewCaixa .caixa-bank-balance-card .balance-symbol,
+#viewContas .caixa-bank-balance-card .balance-symbol,
 #viewPockets .pockets-total-card .balance-symbol,
 #viewInvest #investBalanceStrip .balance-card.total .balance-symbol{
   width:auto;height:auto;min-width:0;
@@ -8603,3 +8604,36 @@ body[data-tab="caixa"] #balanceStrip{display:none;}
 .pocket-movements-period{display:flex;justify-content:flex-end;margin:0 0 10px;}
 .pocket-movements-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:20px;}
 body.pocket-detail-open.pocket-movements-open #universalPeriodBar{display:flex;}
+
+/* Livro-Caixa: página completa de movimentações do período */
+body.caixa-movements-open{padding-bottom:0;overflow:hidden;}
+body.caixa-movements-open header.app-header,
+body.caixa-movements-open nav.mobile-bottom-nav,
+body.caixa-movements-open #fabAdd,
+body.caixa-movements-open footer{display:none;}
+body.caixa-movements-open[data-tab="caixa"] main > .caixa-page-heading{display:none;}
+body.caixa-movements-open main{margin-top:0;padding:0;}
+body.caixa-movements-open #viewContas{min-height:100dvh;padding:env(safe-area-inset-top, 0px) 0 0;}
+body.caixa-movements-open #viewContas #caixaBankBalance,
+body.caixa-movements-open #viewContas .caixa-period-overview,
+body.caixa-movements-open #viewContas .caixa-quick-actions,
+body.caixa-movements-open #viewContas .ledger,
+body.caixa-movements-open #viewContas .caixa-analysis-section{display:none;}
+.caixa-movements-view{min-height:calc(100dvh - env(safe-area-inset-top, 0px));flex-direction:column;padding:0 14px 20px;}
+.caixa-movements-view:not([hidden]){display:flex;}
+#viewContas .caixa-movements-back{align-self:flex-start;margin:14px 0 0;}
+#viewContas .pocket-back-button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 0;border:0;background:transparent;color:var(--accent);font-size:var(--font-size-small);font-weight:var(--font-weight-bold);cursor:pointer;}
+#viewContas .pocket-back-button>span{display:inline-flex;align-items:center;font-size:var(--font-size-title-large);line-height:1;}
+.caixa-movements-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.caixa-movements-period-host{display:flex;align-items:center;justify-content:flex-end;min-width:0;}
+.caixa-movements-filter-row{display:flex;justify-content:flex-end;margin:0 0 10px;}
+.caixa-movements-filter-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-caption);font-weight:var(--font-weight-bold);cursor:pointer;}
+.caixa-movements-filter-pill:hover{border-color:var(--accent);color:var(--accent);}
+.caixa-movements-filter-pill i{font-size:var(--font-size-small);}
+.caixa-movements-day{margin:0 0 14px;}
+.caixa-movements-day-title{margin:0 0 6px;font-size:var(--font-size-caption);font-weight:var(--font-weight-bold);letter-spacing:var(--letter-spacing-wide);text-transform:uppercase;color:var(--ink-soft);}
+.caixa-movements-day-list{display:flex;flex-direction:column;}
+.caixa-movements-heading h3{margin:0;font-size:var(--font-size-subtitle);font-weight:var(--font-weight-bold);color:var(--ink);}
+.caixa-movements-count{font-size:var(--font-size-caption);color:var(--ink-soft);}
+.caixa-movements-period{margin:0 0 10px;font-size:var(--font-size-caption);color:var(--ink-soft);}
+.caixa-movements-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
