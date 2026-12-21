@@ -527,7 +527,7 @@ function getTypographyTokenFamily() {
     <div class="invest-breakdown-box${investBreakdownVisible ? '' : ' is-collapsed'}" id="investBreakdownBox" aria-hidden="${!investBreakdownVisible}"></div>`;
     strip.innerHTML = tab === 'inicio' ? html : '';
     if (tab === 'caixa' && caixaBalance) {
-      caixaBalance.innerHTML = `<div class="balance-card bank-summary-card caixa-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos" aria-label="Saldo em bancos: ${bankLabel}"><div class="caixa-bank-balance-copy"><span class="label">Saldo em bancos</span><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div>`;
+      caixaBalance.innerHTML = `<div class="balance-card bank-summary-card caixa-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos" aria-label="Saldo em bancos: ${bankLabel}"><div class="balance-card-head"><span class="label">Saldo em bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div>`;
       markValueRefresh(caixaBalance);
     } else if (caixaBalance) caixaBalance.innerHTML = '';
     markValueRefresh(strip);
