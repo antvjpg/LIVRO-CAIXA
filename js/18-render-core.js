@@ -1890,8 +1890,11 @@ function renderCategoryManageList() {
     const strip = document.getElementById('pocketBalanceStrip');
     if (!strip) return;
     const moves = yieldsLog.filter(y => y && y.targetType === 'pocket');
+    const periodMoves = moves.filter(periodMatchesMovement);
     const total = totalPocketBalance();
-    const earnings = moves.filter(y => (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || ''))).reduce((s,y) => s + (Number(y.amount)||0), 0);
+    const earningsOf = list => list.filter(y => (y.kind || 'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc || ''))).reduce((s,y) => s + (Number(y.amount)||0), 0);
+    const earnings = earningsOf(moves);
+    const earningsPeriod = earningsOf(periodMoves);
     const saved = total - earnings;
     strip.innerHTML = `<article class="balance-card total pockets-total-card">
       <div class="balance-card-head"><span class="label">Total em caixinhas</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span></div>
@@ -1904,14 +1907,15 @@ function renderCategoryManageList() {
     </article>
     <article class="pockets-metric">
       <span class="pockets-metric-icon" aria-hidden="true"><i class="fi fi-rr-chart-line-up"></i></span>
-      <span class="pockets-metric-label">Rendimento acumulado</span>
-      <strong class="pockets-metric-value">${fmt(earnings)}</strong>
+      <span class="pockets-metric-label">Rendimento no período</span>
+      <strong class="pockets-metric-value">${fmt(earningsPeriod)}</strong>
     </article>`;
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
   }
 
   let activePocketDetailId = null;
+  let activePocketMovementsId = null;
 
   function renderPockets() {
     const container = document.getElementById('pocketGrid');
@@ -1922,18 +1926,26 @@ function renderCategoryManageList() {
     const overview = document.getElementById('pocketsOverview');
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
+    const movementsView = document.getElementById('pocketMovementsView');
     const selected = activePocketDetailId && pockets.find(p => p.id === activePocketDetailId);
+    const movementsSelected = activePocketMovementsId && pockets.find(p => p.id === activePocketMovementsId);
     if (selected) {
       document.body.classList.add('pocket-detail-open');
+      document.body.classList.toggle('pocket-movements-open', !!movementsSelected);
       if (listView) listView.hidden = true;
       if (heading) heading.hidden = true;
       if (overview) overview.hidden = true;
-      if (detailView) detailView.hidden = false;
-      renderPocketDetail(selected);
+      if (detailView) detailView.hidden = !!movementsSelected;
+      if (movementsView) movementsView.hidden = !movementsSelected;
+      if (movementsSelected) renderPocketMovements(movementsSelected);
+      else renderPocketDetail(selected);
       return;
     }
     document.body.classList.remove('pocket-detail-open');
+    document.body.classList.remove('pocket-movements-open');
     activePocketDetailId = null;
+    activePocketMovementsId = null;
+    if (movementsView) movementsView.hidden = true;
     if (listView) listView.hidden = false;
     if (heading) heading.hidden = false;
     if (overview) overview.hidden = false;
@@ -1991,21 +2003,12 @@ function renderCategoryManageList() {
     const goalAmount = Number(pocket.goalAmount)||0;
     const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
     const bank = banks.find(b => b.id === pocket.sourceBankId);
-    const moves = yieldsLog.filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id).slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || String(b.id||'').localeCompare(String(a.id||'')));
+    const moves = yieldsLog.filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id).slice().sort((a,b) => String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')) || String(b.id||'').localeCompare(String(a.id||'')));
     const received = Math.max(0,Number(pocket.initial ?? pocket.value ?? 0)||0) + moves.filter(y => y.kind === 'aporte').reduce((s,y) => s+Math.abs(Number(y.amount)||0),0);
     const earnings = moves.filter(y => (y.kind||'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc||''))).reduce((s,y) => s+(Number(y.amount)||0),0);
     const goal = goalAmount > 0 ? `<section class="pocket-detail-goal"><div class="pocket-detail-section-head"><strong>${escapeHTML(pocket.goal||'Objetivo')}</strong><span>${percent.toFixed(0).replace('.',',')}%</span></div><div class="pocket-detail-progress-track" role="progressbar" aria-label="Progresso do objetivo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent.toFixed(0)}"><i style="width:${percent.toFixed(2)}%"></i></div><div class="pocket-detail-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0,goalAmount-current))}</span></div></section>` : (pocket.goal ? `<p class="pocket-detail-description">${escapeHTML(pocket.goal)}</p>` : '');
-    const history = moves.length ? moves.map(y => {
-      const kind=y.kind||'rendimento', amount=Number(y.amount)||0, negative=kind==='resgate'||amount<0;
-      const label=kind==='aporte'?'Aporte':kind==='resgate'?'Resgate':'Rendimento';
-      const date=String(y.date||'').split('-').reverse().join('/');
-      return `<article class="pocket-detail-movement">
-        <span class="pocket-movement-mark ${negative?'is-negative':''}" aria-hidden="true"><i class="fi ${negative?'fi-rr-arrow-up-right':'fi-rr-arrow-down-left'}"></i></span>
-        <span class="pocket-movement-copy"><strong>${label}</strong><small>${escapeHTML(y.desc||'Sem descrição')} · ${escapeHTML(date||'Sem data')}</small></span>
-        <strong class="pocket-movement-amount ${negative?'is-negative':'is-positive'}">${negative?'−':'+'}${fmt(Math.abs(amount))}</strong>
-        <span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield('${y.id}')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield('${y.id}')" aria-label="Excluir movimentação" title="Excluir"></button></span>
-      </article>`;
-    }).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada nesta caixinha.</p>';
+    const recentes = moves.slice(0, 3);
+    const history = recentes.length ? recentes.map(pocketMovementPreviewRow).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada nesta caixinha.</p>';
     host.innerHTML = `<div class="pocket-detail-top">
       <button type="button" class="pocket-back-button" onclick="closePocketDetail()"><span aria-hidden="true">‹</span> Todas as caixinhas</button>
       <div class="pocket-detail-heading"><span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span><div><h3>${escapeHTML(pocket.name)}</h3><p>${bank?'Banco de origem: '+escapeHTML(bank.name):'Banco de origem não definido'}</p></div>
@@ -2023,21 +2026,86 @@ function renderCategoryManageList() {
       <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
       </section>
     </div>
-    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list">${history}</div></section>`;
+    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list pocket-movement-preview-list">${history}</div>${moves.length ? `<button type="button" class="pocket-movements-open" onclick="openPocketMovements('${escapeHTML(String(pocket.id))}')">Ver todas as movimentações</button>` : ''}</section>`;
   }
+
+  function pocketMovementDate(y) {
+    const raw = String((y && (y.date || y.createdAt)) || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw.split('-').reverse().join('/') : 'Sem data';
+  }
+
+  function pocketMovementPreviewRow(y) {
+    const kind = y.kind || 'rendimento';
+    const amount = Number(y.amount) || 0;
+    const negative = kind === 'resgate' || amount < 0;
+    return '<article class="pocket-movement-preview">' +
+      '<span class="pocket-movement-preview-copy"><strong>' + escapeHTML(y.desc || movementKindLabel(kind)) + '</strong><small>' + escapeHTML(pocketMovementDate(y)) + '</small></span>' +
+      '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmt(Math.abs(amount)) + '</strong>' +
+    '</article>';
+  }
+
+  function pocketMovementFullRow(y) {
+    const kind = y.kind || 'rendimento';
+    const amount = Number(y.amount) || 0;
+    const negative = kind === 'resgate' || amount < 0;
+    return `<article class="pocket-detail-movement">
+      <span class="pocket-movement-mark ${negative?'is-negative':''}" aria-hidden="true"><i class="fi ${negative?'fi-rr-arrow-up-right':'fi-rr-arrow-down-left'}"></i></span>
+      <span class="pocket-movement-copy"><strong>${movementKindLabel(kind)}</strong><small>${escapeHTML(y.desc||'Sem descrição')} · ${escapeHTML(pocketMovementDate(y))}</small></span>
+      <strong class="pocket-movement-amount ${negative?'is-negative':'is-positive'}">${negative?'−':'+'}${fmt(Math.abs(amount))}</strong>
+      <span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield('${escapeHTML(String(y.id))}')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield('${escapeHTML(String(y.id))}')" aria-label="Excluir movimentação" title="Excluir"></button></span>
+    </article>`;
+  }
+
+  function renderPocketMovements(pocket) {
+    const host = document.getElementById('pocketMovementsList');
+    if (!host || !pocket) return;
+    const moves = yieldsLog
+      .filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id && periodMatchesMovement(y))
+      .slice()
+      .sort((a, b) => String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')) || String(b.id||'').localeCompare(String(a.id||'')));
+    const count = document.getElementById('pocketMovementsCount');
+    if (count) count.textContent = moves.length + (moves.length === 1 ? ' registro' : ' registros');
+    host.innerHTML = moves.length ? moves.map(pocketMovementFullRow).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação no período selecionado.</p>';
+  }
+
+  function placePeriodSelector(selector) {
+    const bar = document.getElementById('universalPeriodBar');
+    const target = selector ? document.querySelector(selector) : null;
+    if (bar && target && bar.parentElement !== target) target.appendChild(bar);
+  }
+
+  window.openPocketMovements = function(id) {
+    if (!pockets.some(p => p.id === id)) return;
+    activePocketMovementsId = id;
+    renderPockets();
+    placePeriodSelector('#pocketMovementsPeriodHost');
+    document.querySelector('#pocketMovementsView .pocket-back-button')?.focus();
+  };
+
+  window.closePocketMovements = function() {
+    activePocketMovementsId = null;
+    document.body.classList.remove('pocket-movements-open');
+    renderPockets();
+    placePeriodSelector('#viewPockets .pockets-heading-title-row');
+    document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
+  };
 
   window.openPocketDetail = function(id) {
     if (!pockets.some(p => p.id === id)) return;
     activePocketDetailId=id;
+    activePocketMovementsId=null;
     renderPockets();
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior});
-    document.querySelector('.pocket-back-button')?.focus();
+    document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
   };
   window.closePocketDetail = function() {
     const id = activePocketDetailId;
     activePocketDetailId=null;
+    activePocketMovementsId=null;
+    document.body.classList.remove('pocket-movements-open');
     renderPockets();
+    placePeriodSelector('#viewPockets .pockets-heading-title-row');
     if (id) document.querySelector(`.pockets-item[data-item-id="${id}"]`)?.focus();
   };
 

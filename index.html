@@ -35,8 +35,8 @@
   <link rel="stylesheet" href="./style/base.css?v=20-34">
   <link rel="stylesheet" href="./style/components.css?v=20-43">
   <link rel="stylesheet" href="./style/layout.css?v=20-67">
-  <link rel="stylesheet" href="./style/features.css?v=20-96">
-  <link rel="stylesheet" href="./style/period-selector.css?v=2">
+  <link rel="stylesheet" href="./style/features.css?v=20-101">
+  <link rel="stylesheet" href="./style/period-selector.css?v=3">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-33">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
@@ -468,6 +468,15 @@
       </section>
     </div>
     <section id="pocketDetailView" class="pocket-detail-view" aria-live="polite" hidden></section>
+    <section id="pocketMovementsView" class="pocket-movements-view" aria-live="polite" hidden>
+      <button type="button" class="pocket-back-button pocket-movements-back" onclick="closePocketMovements()"><span aria-hidden="true">‹</span> Voltar</button>
+      <div class="pocket-movements-heading">
+        <h3>Movimentações</h3>
+        <span id="pocketMovementsCount" class="pocket-movements-count"></span>
+      </div>
+      <div id="pocketMovementsPeriodHost" class="pocket-movements-period"></div>
+      <div id="pocketMovementsList" class="pocket-movements-list"></div>
+    </section>
   </div>
 
   <!-- [VIEW] Cartões -->
@@ -1719,7 +1728,7 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script type="module" src="./js/domain/audit-trail.js?v=20-41"></script>
   <script defer src="./js/17-sync-persistence.js?v=20-25"></script>
   <script type="module" src="./js/domain/pin-protection.js"></script>
-  <script defer src="./js/18-render-core.js?v=20-57"></script>
+  <script defer src="./js/18-render-core.js?v=20-59"></script>
   <script defer src="./js/19-goals.js?v=20-25"></script>
   <script defer src="./js/20-dashboard.js?v=20-26"></script>
   <script defer src="./js/21-ai-features.js?v=20-26"></script>
