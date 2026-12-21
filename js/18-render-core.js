@@ -2555,8 +2555,6 @@ function renderCategoryManageList() {
     const body = document.getElementById('ledgerBody');
     const filtered = getFilteredEntries();
 
-    document.getElementById('ledgerCount').textContent = filtered.length + ' lançamento(s)';
-
     if (filtered.length === 0) {
       body.innerHTML = `<div class="empty">Nenhum lançamento encontrado para os filtros selecionados.</div>`;
       return;
@@ -2570,9 +2568,15 @@ function renderCategoryManageList() {
       return String(b.id || '').localeCompare(String(a.id || ''));
     });
 
-        let html = '';
-    sorted.forEach(e => {
-      const bank = banks.find(b => b.id === e.bank);
+    /* O card exibe apenas as 3 movimentações mais recentes; o restante segue
+       acessível pelos filtros/período e pela exportação. */
+    const recentes = sorted.slice(0, 3);
+    document.getElementById('ledgerCount').textContent = sorted.length > recentes.length
+      ? recentes.length + ' de ' + sorted.length + ' lançamento(s)'
+      : sorted.length + ' lançamento(s)';
+
+    let html = '';
+    recentes.forEach(e => {
       const cat = categories.find(c => c.id === e.category);
       const dateFmt = e.date.split('-').reverse().join('/');
 
@@ -2588,17 +2592,11 @@ function renderCategoryManageList() {
             <div class="card-info">
               <span class="card-date">${dateFmt}</span>
               <h3 class="card-title" title="${escapeHTML(e.desc)}" onclick="this.classList.toggle('is-expanded')">${escapeHTML(e.desc)}</h3>
-              <span class="card-meta"><span class="card-badge">${bank ? escapeHTML(bank.name) : 'Banco não informado'}</span><span class="card-category" style="--category-color:${categoryColor(cat)}">${cat ? escapeHTML((() => { const sub = e.subcategory && Array.isArray(cat.subcategories) ? cat.subcategories.find(s => s.id === e.subcategory) : null; return sub ? `${cat.name} › ${sub.name}` : cat.name; })()) : 'Sem categoria'}</span></span>
             </div>
           </div>
 
           <div class="card-right">
             <span class="card-amount ${tipoClasse}">${sinal} ${fmt(Math.abs(e.amount))}</span>
-            <div class="card-actions">
-              <button type="button" class="action-btn icon-button history" onclick="openEntryHistory('${e.id}')" aria-label="Histórico do lançamento" title="Histórico do lançamento"></button>
-              <button type="button" class="action-btn icon-button edit" onclick="editEntry('${e.id}')" aria-label="Editar lançamento" title="Editar lançamento"></button>
-              <button type="button" class="action-btn icon-button delete" onclick="deleteEntry('${e.id}')" aria-label="Excluir lançamento" title="Excluir lançamento"></button>
-            </div>
           </div>
         </div>
       `;

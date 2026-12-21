@@ -4086,8 +4086,8 @@ body:not([data-tab="dashboard"]) #dashboardNextPayment{
 }
 .card-lancamento .card-title{
   margin:2px 0 4px;
-  font-size:var(--font-size-body);
-  font-weight:var(--font-weight-bold);
+  font-size:var(--font-size-small);
+  font-weight:var(--font-weight-semibold);
   line-height:var(--line-height-copy);
   color:var(--ink);
   overflow-wrap:anywhere;
@@ -8482,24 +8482,24 @@ body.invest-wallet-open #viewInvest{min-height:100dvh;padding:env(safe-area-inse
 
 
 /* Livro-Caixa — hierarquia centrada no saldo, nas ações e nas movimentações. */
-#viewCaixa .caixa-period-overview{margin:0 0 14px;}
+#viewCaixa .caixa-period-overview{margin:0 0 16px;}
 #viewCaixa .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;}
 #viewCaixa .period-summary-card{min-width:0;padding:11px 12px;border-radius:11px;background:var(--surface);border-color:var(--line);}
-#viewCaixa .period-summary-card small{font-size:var(--font-size-micro);letter-spacing:var(--letter-spacing-subtle);text-transform:none;}
+#viewCaixa .period-summary-card small{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);letter-spacing:var(--letter-spacing-subtle);text-transform:none;}
 #viewCaixa .period-summary-card strong{font-size:clamp(var(--font-size-label),2.5vw,var(--font-size-body));}
-#viewCaixa .caixa-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px;padding:0;}
+#viewCaixa .caixa-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;}
 #viewCaixa .caixa-quick-actions .quick-action{min-width:0;min-height:64px;padding:8px 5px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);line-height:var(--line-height-tight);text-align:left;text-transform:none;letter-spacing:var(--letter-spacing-none);}
 #viewCaixa .caixa-quick-actions .quick-action:hover,
 #viewCaixa .caixa-quick-actions .quick-action:focus-visible{border-color:var(--action-border);background:var(--surface-raised);}
 #viewCaixa .caixa-quick-actions .quick-action-icon{width:30px;height:30px;min-width:30px;display:grid;place-items:center;margin:0;border-radius:9px;background:var(--accent-subtle);color:var(--accent);}
 #viewCaixa .caixa-quick-actions .quick-action-icon i{font-size:16px;line-height:1;}
 #viewCaixa .caixa-quick-actions .quick-action>span:last-child{min-width:0;overflow-wrap:anywhere;}
-#viewCaixa .ledger{margin:0 0 20px;}
-#viewCaixa .ledger-month{display:flex;align-items:center;min-height:56px;padding:12px 54px 12px 16px;font-size:var(--font-size-title);letter-spacing:var(--letter-spacing-none);}
+#viewCaixa .ledger{margin:0 0 16px;}
+#viewCaixa .ledger-month{display:flex;align-items:center;min-height:56px;padding:12px 54px 12px 16px;font-size:var(--font-size-subtitle);letter-spacing:var(--letter-spacing-none);}
 #viewCaixa .ledger-month #ledgerLabel{font-weight:var(--font-weight-bold);}
-#viewCaixa .ledger-scroll-area{max-height:none;overflow:visible;}
-#viewCaixa .caixa-analysis-section{margin:0 0 24px;min-width:0;}
-#viewCaixa .caixa-analysis-section>h3{margin:0 0 10px;font-size:var(--font-size-body);font-weight:var(--font-weight-semibold);color:var(--ink-soft);}
+#viewCaixa .ledger-scroll-area{max-height:min(470px, 58vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#viewCaixa .caixa-analysis-section{margin:0 0 16px;min-width:0;}
+#viewCaixa .caixa-analysis-section>h3{margin:0 0 10px;font-size:var(--font-size-subtitle);font-weight:var(--font-weight-bold);color:var(--ink);}
 #viewCaixa #categorySummary{margin:0 0 12px;}
 #viewCaixa #cashflowMiniSummary{margin:0;}
 #profile-section-security .profile-backup-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
@@ -8526,7 +8526,7 @@ body.invest-wallet-open #viewInvest{min-height:100dvh;padding:env(safe-area-inse
 
 
 /* Livro-Caixa: saldo bancário único; tipografia e composição herdadas dos cards compartilhados. */
-#viewCaixa .caixa-bank-balance{margin:0 0 14px;}
+#viewCaixa .caixa-bank-balance{margin:0 0 16px;}
 
 body[data-tab="caixa"] #balanceStrip{display:none;}
 
