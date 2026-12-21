@@ -1729,7 +1729,7 @@ if (circle1) {
   };
 
   window.deleteEntry = async function(id) {
-    if (confirm('Deseja realmente excluir este lançamento?')) {
+    if (!confirm('Deseja realmente excluir este lançamento?')) return false;
       const entry = entries.find(e => e.id === id);
       const previousEntries = entries.map(item => ({ ...item }));
       entries = entries.filter(e => e.id !== id);
@@ -1756,13 +1756,14 @@ if (circle1) {
         appendEntryHistory({ ...entry, _action: 'delete', _by: 'user' }, { action: 'delete', by: 'user' });
         populateFilterControls();
         render();
+        return true;
       } catch (err) {
         entries = previousEntries;
         console.error(err);
         showToast('Não foi possível excluir o lançamento.', 'error');
         render();
+        return false;
       }
-    }
   };
 
   window.deleteBank = function(id) {
@@ -1999,6 +2000,76 @@ window.deletePocket = function(id) {
     document.getElementById('fSalvar').textContent = 'Adicionar';
     if (typeof updateCategoryTriggerLabel === 'function') updateCategoryTriggerLabel();
     openModal('panelNovo');
+  };
+
+  // Detalhes do lançamento: consulta, histórico e ações no mesmo bottom sheet.
+  window.openEntryDetails = function(id) {
+    const entry = entries.find(item => item && item.id === id);
+    if (!entry) return;
+    const content = document.getElementById('entryDetailsContent');
+    if (!content) return;
+
+    const category = categories.find(item => item.id === entry.category);
+    const bank = banks.find(item => item.id === entry.bank);
+    const subcategory = category && Array.isArray(category.subcategories)
+      ? category.subcategories.find(item => item.id === entry.subcategory)
+      : null;
+    const isIncome = entry.type === 'in';
+    const dateLabel = typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
+      ? new Date(entry.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+      : 'Data não informada';
+    const history = Array.isArray(entry.history) ? [...entry.history].reverse() : [];
+    const esc = value => escapeHTML(String(value ?? '—'));
+    const valueLabel = value => typeof value === 'number' ? fmt(value) : esc(value);
+    const historyHTML = history.length ? history.map(item => {
+      const at = item.at ? new Date(item.at) : null;
+      const atLabel = at && !Number.isNaN(at.getTime())
+        ? at.toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Data não registrada';
+      const action = item.action === 'create' ? 'Lançamento criado' : item.action === 'delete' ? 'Lançamento excluído' : 'Lançamento editado';
+      const actor = item.by === 'auto' ? 'Automação' : item.by === 'user' ? 'Você' : 'Sistema';
+      const changes = Array.isArray(item.changes) ? item.changes : [];
+      return `<li class="entry-history-event">
+        <div class="entry-history-event-head"><strong>${action}</strong><time>${esc(atLabel)}</time></div>
+        <span class="entry-history-actor">${actor}</span>
+        ${changes.length ? '<ul class="entry-history-changes">' + changes.map(change =>
+          '<li><b>' + esc(change.field) + '</b><span>' + valueLabel(change.from) + ' <i class="fi fi-rr-arrow-right" aria-hidden="true"></i> ' + valueLabel(change.to) + '</span></li>'
+        ).join('') + '</ul>' : ''}
+      </li>`;
+    }).join('') : '<li class="entry-history-empty">Nenhuma alteração registrada para este lançamento.</li>';
+
+    content.innerHTML = `
+      <div class="entry-details-summary">
+        <span class="entry-details-type">${isIncome ? 'Entrada' : 'Saída'}</span>
+        <strong class="entry-details-amount ${isIncome ? 'is-income' : 'is-expense'}">${isIncome ? '+' : '−'} ${fmt(Math.abs(Number(entry.amount) || 0))}</strong>
+        <h4>${esc(entry.desc || 'Lançamento sem descrição')}</h4>
+        <p>${esc(dateLabel)}</p>
+      </div>
+      <section class="entry-details-section" aria-labelledby="entryDetailsInfoTitle">
+        <h4 id="entryDetailsInfoTitle">Informações</h4>
+        <dl class="entry-details-fields">
+          <div><dt>Tipo</dt><dd>${isIncome ? 'Entrada' : 'Saída'}</dd></div>
+          <div><dt>Conta</dt><dd>${esc(bank?.name || 'Conta não identificada')}</dd></div>
+          <div><dt>Categoria</dt><dd>${esc(category?.name || 'Sem categoria')}${subcategory ? ' · ' + esc(subcategory.name) : ''}</dd></div>
+          <div><dt>Data</dt><dd>${esc(dateLabel)}</dd></div>
+          <div><dt>Descrição</dt><dd>${esc(entry.desc || '—')}</dd></div>
+        </dl>
+      </section>
+      <section class="entry-details-section entry-details-history" aria-labelledby="entryDetailsHistoryTitle">
+        <div class="entry-details-history-heading"><h4 id="entryDetailsHistoryTitle">Histórico de alterações</h4><span>${history.length}</span></div>
+        <ol class="entry-history-timeline">${historyHTML}</ol>
+      </section>
+      <div class="entry-details-actions">
+        <button type="button" class="entry-details-edit" onclick="closeAllPanels(); editEntry('${esc(entry.id)}')"><i class="fi fi-rr-pencil" aria-hidden="true"></i> Editar</button>
+        <button type="button" class="entry-details-delete" onclick="deleteEntryFromDetails('${esc(entry.id)}')"><i class="fi fi-rr-trash" aria-hidden="true"></i> Excluir</button>
+      </div>`;
+    openModal('panelEntryDetails');
+    document.getElementById('panelEntryDetails')?.querySelector('.modal-close')?.focus();
+  };
+
+  window.deleteEntryFromDetails = async function(id) {
+    const deleted = await window.deleteEntry(id);
+    if (deleted) closeAllPanels();
   };
 
   // ===== Feature 14 — Log de alterações: painel de histórico do lançamento =====

@@ -2558,21 +2558,24 @@ function renderCategoryManageList() {
 
   function movementSummaryRowHTML(e) {
     const cat = categories.find(c => c.id === e.category);
-    const dateFmt = e.date.split('-').reverse().join('/');
+    const dateFmt = String(e.date || '').split('-').reverse().join('/');
     const tipoClasse = e.type === 'in' ? 'receita' : 'despesa';
     const sinal = e.type === 'in' ? '+' : '−';
+    const entryId = escapeHTML(String(e.id || ''));
+    const description = escapeHTML(String(e.desc || 'Lançamento'));
     return `
-        <div class="card-lancamento">
+        <div class="card-lancamento movement-detail-trigger" role="button" tabindex="0"
+          data-entry-details="${entryId}" aria-label="Ver detalhes de ${description}, ${sinal} ${fmt(Math.abs(e.amount))}">
           <div class="card-left">
             <div class="card-border-line"><span class="movement-category-icon">${categoryIconHTML(cat, e.type)}</span></div>
             <div class="card-info">
               <span class="card-date">${dateFmt}</span>
-              <h3 class="card-title" title="${escapeHTML(e.desc)}" onclick="this.classList.toggle('is-expanded')">${escapeHTML(e.desc)}</h3>
+              <h3 class="card-title" title="${description}">${description}</h3>
             </div>
           </div>
-
           <div class="card-right">
             <span class="card-amount ${tipoClasse}">${sinal} ${fmt(Math.abs(e.amount))}</span>
+            <span class="movement-detail-chevron" aria-hidden="true"><i class="fi fi-rr-angle-right"></i></span>
           </div>
         </div>
       `;

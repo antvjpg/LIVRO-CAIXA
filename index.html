@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="./style/base.css?v=20-34">
   <link rel="stylesheet" href="./style/components.css?v=20-43">
   <link rel="stylesheet" href="./style/layout.css?v=20-68">
-  <link rel="stylesheet" href="./style/features.css?v=20-112">
+  <link rel="stylesheet" href="./style/features.css?v=20-113">
   <link rel="stylesheet" href="./style/period-selector.css?v=4">
   <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-33">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
@@ -1556,6 +1556,15 @@
       <div id="entryHistoryList" class="history-list" aria-live="polite"></div>
     </div>
 
+    <div class="panel entry-details-sheet" id="panelEntryDetails" aria-labelledby="entryDetailsTitle">
+      <div class="entry-details-sheet-handle" aria-hidden="true"></div>
+      <div class="entry-details-sheet-heading">
+        <h3 id="entryDetailsTitle">Detalhes da movimentação</h3>
+        <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar detalhes"><i class="fi fi-rr-cross-small" aria-hidden="true"></i></button>
+      </div>
+      <div id="entryDetailsContent" class="entry-details-content" aria-live="polite"></div>
+    </div>
+
     <div class="panel" id="panelPaste">
       <h3>Colar texto do extrato <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
       <label for="pasteArea">Cole as movimentações no formato: DD/MM/AAAA / VALOR / BANCO / CATEGORIA / OBSERVAÇÃO</label>
@@ -1753,7 +1762,7 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script defer src="./js/30-transfer-receipts.js?v=20-25"></script>
   <script defer src="./js/31-import-export.js?v=20-26"></script>
   <script defer src="./js/32-auth-wiring.js?v=20-27"></script>
-  <script defer src="./js/99-init.js?v=20-43"></script>
+  <script defer src="./js/99-init.js?v=20-44"></script>
   <script src="./js/domain/simple-log.js?v=1"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navegação principal">
