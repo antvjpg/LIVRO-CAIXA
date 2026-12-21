@@ -41,11 +41,13 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
         '.dashboard-next-payment-card',
         '.inicio-budget-card',
         '#inicioBudgets',
+      ]) await expect(page.locator('#viewInicio ' + selector)).toBeVisible();
+      for (const selector of [
         'main > .inicio-patrimonio',
         '#balanceStrip .bank-summary-card',
         '#balanceStrip .pocket-summary-card',
         '#balanceStrip .invest-summary-card',
-      ]) await expect(page.locator('#viewInicio ' + selector)).toBeVisible();
+      ]) await expect(page.locator(selector)).toBeVisible();
     });
 
     await test.step('Caixinhas — lista e tela interna', async () => {
