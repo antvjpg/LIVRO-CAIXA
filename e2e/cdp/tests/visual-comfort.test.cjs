@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { summarizeTypography, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
+const { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
 
 test('tipografia: conta tamanhos, mínimos e proporções de line-height', () => {
   const r = summarizeTypography([
@@ -97,4 +97,41 @@ test('classificação: métricas ausentes não geram atenção', () => {
 
 test('classificação: limites personalizados', () => {
   assert.equal(classifyComfort({ minFontSize: 11 }, { minFont: 12 }).status, 'ATENCAO');
+});
+
+test('espaçamento: agrega valores acima do limite e máximos', () => {
+  const r = summarizeSpacing([
+    { el: 'card', pt: 44, pr: 12, pb: 44, pl: 12, mt: 0, mr: 0, mb: 0, ml: 0, gap: 8, gapCol: 8 },
+    { el: 'row', pt: 0, pr: 0, pb: 0, pl: 0, mt: 0, mr: 0, mb: 0, ml: 0, gap: 40, gapCol: 40 },
+  ]);
+  assert.equal(r.elementos, 2);
+  assert.equal(r.acimaDoLimite, 4); /* pt 44, pb 44, gap 40, gapCol 40 */
+  assert.equal(r.maxPadding, 44);
+  assert.equal(r.maxGap, 40);
+  assert.ok(r.principais.some((x) => x.valor === 'pt=44'));
+});
+
+test('espaçamento: lista vazia zera tudo', () => {
+  const r = summarizeSpacing([]);
+  assert.equal(r.acimaDoLimite, 0);
+  assert.equal(r.maxPadding, 0);
+  assert.deepEqual(r.principais, []);
+});
+
+test('tamanho: separa elementos mais largos que o viewport dos mais altos', () => {
+  const r = summarizeOversized([
+    { el: 'largo', h: 100, w: 500 },
+    { el: 'alto', h: 2000, w: 300 },
+    { el: 'normal', h: 100, w: 100 },
+  ], { width: 390, height: 844 });
+  assert.equal(r.largos.length, 1);
+  assert.equal(r.largos[0].el, 'largo');
+  assert.equal(r.maiores[0].el, 'alto');
+  assert.equal(r.total, 2);
+});
+
+test('classificação: espaçamento excessivo e largura > viewport geram atenção', () => {
+  const r = classifyComfort({ minFontSize: 12, maxCh: 40, contentCoverage: 0.5, whitespace: 0.5, spacingAcima: 4, overflowWidth: 1 });
+  assert.equal(r.status, 'ATENCAO');
+  assert.equal(r.issues.length, 2);
 });

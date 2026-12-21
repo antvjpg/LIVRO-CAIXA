@@ -79,6 +79,58 @@ function coverageRatio(rects, viewport, cell = 8) {
   return covered / (cols * rows);
 }
 
+/* Amostra de espaçamento por elemento: { el, h, w, pt, pr, pb, pl, mt, mr, mb, ml, gap, gapCol }. */
+function summarizeSpacing(samples, thresholds = {}) {
+  const t = { padding: 40, margin: 40, gap: 32, ...thresholds };
+  const list = Array.isArray(samples) ? samples.filter(Boolean) : [];
+  const props = {
+    padding: ['pt', 'pr', 'pb', 'pl'],
+    /* margens horizontais automáticas (alinhamento) resolvem para px no computed style */
+    margin: ['mt', 'mb'],
+    gap: ['gap', 'gapCol'],
+  };
+  const acima = [];
+  let maxPadding = 0;
+  let maxMargin = 0;
+  let maxGap = 0;
+  for (const s of list) {
+    for (const [tipo, chaves] of Object.entries(props)) {
+      for (const chave of chaves) {
+        const valor = Number(s[chave]) || 0;
+        if (tipo === 'padding') maxPadding = Math.max(maxPadding, valor);
+        else if (tipo === 'margin') maxMargin = Math.max(maxMargin, valor);
+        else maxGap = Math.max(maxGap, valor);
+        if (valor > t[tipo]) acima.push({ el: s.el || '', prop: chave, valor: Math.round(valor) });
+      }
+    }
+  }
+  const porProp = {};
+  for (const a of acima) {
+    const k = a.prop + '=' + a.valor;
+    if (!porProp[k]) porProp[k] = { valor: k, ocorrencias: 0, exemplo: a.el };
+    porProp[k].ocorrencias += 1;
+  }
+  return {
+    elementos: list.length,
+    acimaDoLimite: acima.length,
+    maxPadding: Math.round(maxPadding),
+    maxMargin: Math.round(maxMargin),
+    maxGap: Math.round(maxGap),
+    principais: Object.values(porProp).sort((a, b) => b.ocorrencias - a.ocorrencias).slice(0, 6),
+  };
+}
+
+/* Elementos maiores que o viewport (potenciais componentes grandes demais). */
+function summarizeOversized(elements, viewport) {
+  const vw = Number(viewport && viewport.width) || 0;
+  const vh = Number(viewport && viewport.height) || 0;
+  const list = Array.isArray(elements) ? elements.filter(Boolean) : [];
+  const mapped = list.map((e) => ({ el: e.el || '', h: Math.round(Number(e.h) || 0), w: Math.round(Number(e.w) || 0) }));
+  const largos = mapped.filter((e) => vw > 0 && e.w > vw + 0.5).sort((a, b) => b.w - a.w);
+  const altos = mapped.filter((e) => vh > 0 && e.h > vh).sort((a, b) => b.h - a.h);
+  return { total: largos.length + altos.length, largos: largos.slice(0, 5), maiores: altos.slice(0, 5) };
+}
+
 /* Classificação sem reprovar por padrão: aponta pontos de atenção. */
 function classifyComfort(metrics, thresholds = {}) {
   const m = metrics || {};
@@ -88,6 +140,8 @@ function classifyComfort(metrics, thresholds = {}) {
   if (m.maxCh != null && m.maxCh > t.maxLineCh) issues.push(`linha longa ~${m.maxCh}ch > ${t.maxLineCh}ch`);
   if (m.contentCoverage != null && m.contentCoverage < t.minContent) issues.push(`densidade ${(m.contentCoverage * 100).toFixed(0)}% < ${(t.minContent * 100).toFixed(0)}%`);
   if (m.whitespace != null && m.whitespace > t.maxWhitespace) issues.push(`espaço livre ${(m.whitespace * 100).toFixed(0)}% > ${(t.maxWhitespace * 100).toFixed(0)}%`);
+  if (m.spacingAcima) issues.push(`${m.spacingAcima} espaçamento(s) acima do limite`);
+  if (m.overflowWidth) issues.push(`${m.overflowWidth} elemento(s) mais largo(s) que o viewport`);
   return { status: issues.length ? 'ATENCAO' : 'PASS', issues };
 }
 
@@ -103,4 +157,4 @@ function summarizeTabs(tabs) {
   };
 }
 
-module.exports = { summarizeTypography, coverageRatio, classifyComfort, summarizeTabs };
+module.exports = { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs };

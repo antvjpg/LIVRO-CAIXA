@@ -20,7 +20,7 @@ import {
 } from '../core/cdp-client.mjs';
 
 const require = createRequire(import.meta.url);
-const { summarizeTypography, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
+const { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
 
 const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 const HEIGHT = 844;
@@ -71,17 +71,29 @@ const COLETA = (tab) => `(async () => {
       textLength: texto.length,
     });
   }
+  const descrever = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
+    (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ').filter(Boolean).slice(0, 2).join('.') : '');
   const caixas = [];
+  const espacos = [];
+  const tamanhos = [];
   for (const el of view.querySelectorAll('*')) {
     if (!visivel(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
     const cs = getComputedStyle(el);
+    const num = (v) => parseFloat(v) || 0;
+    tamanhos.push({ el: descrever(el), h: r.height, w: r.width, overflowY: cs.overflowY });
+    espacos.push({
+      el: descrever(el),
+      pt: num(cs.paddingTop), pr: num(cs.paddingRight), pb: num(cs.paddingBottom), pl: num(cs.paddingLeft),
+      mt: num(cs.marginTop), mr: num(cs.marginRight), mb: num(cs.marginBottom), ml: num(cs.marginLeft),
+      gap: num(cs.rowGap), gapCol: num(cs.columnGap),
+    });
     const temFundo = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
     const temBorda = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
     if (temFundo || temBorda) caixas.push([r.left, r.top, r.right, r.bottom]);
   }
-  return { target: view.id || ${JSON.stringify(tab)}, viewport: { width: window.innerWidth, height: window.innerHeight }, textos, caixas };
+  return { target: view.id || ${JSON.stringify(tab)}, viewport: { width: window.innerWidth, height: window.innerHeight }, textos, caixas, espacos, tamanhos };
 })()`;
 
 (async () => {
@@ -113,6 +125,8 @@ const COLETA = (tab) => `(async () => {
       const contentCoverage = coverageRatio(d.caixas, d.viewport);
       const areaViewport = d.viewport.width * d.viewport.height;
       const textCoverage = areaViewport ? tipografia.textArea / areaViewport : 0;
+      const espacamento = summarizeSpacing(d.espacos);
+      const grandes = summarizeOversized((d.tamanhos || []).filter((x) => x.overflowY !== 'auto' && x.overflowY !== 'scroll'), d.viewport);
       const metricas = {
         tab: d.target,
         viewport: d.viewport,
@@ -120,6 +134,13 @@ const COLETA = (tab) => `(async () => {
         textCoverage: Number(textCoverage.toFixed(3)),
         contentCoverage: Number(contentCoverage.toFixed(3)),
         whitespace: Number((1 - contentCoverage).toFixed(3)),
+        spacingAcima: espacamento.acimaDoLimite,
+        maxPadding: espacamento.maxPadding,
+        maxMargin: espacamento.maxMargin,
+        maxGap: espacamento.maxGap,
+        spacingPrincipais: espacamento.principais,
+        overflowWidth: grandes.largos.length,
+        maioresElementos: grandes.maiores,
       };
       const classificacao = classifyComfort(metricas);
       tabs.push({ ...metricas, status: classificacao.status, issues: classificacao.issues });
@@ -143,7 +164,7 @@ const COLETA = (tab) => `(async () => {
   fs.writeFileSync(arquivo, JSON.stringify(relatorio, null, 2) + '\n');
 
   console.log(`conforto visual · viewport ${width}×${HEIGHT}`);
-  console.log('aba'.padEnd(16), 'textos'.padStart(6), 'fonte'.padStart(6), '<10'.padStart(5), '<12'.padStart(5), 'lh fora'.padStart(8), 'ch'.padStart(5), 'texto%'.padStart(7), 'livre%'.padStart(7), 'status');
+  console.log('aba'.padEnd(16), 'textos'.padStart(6), 'fonte'.padStart(6), '<10'.padStart(5), '<12'.padStart(5), 'lh fora'.padStart(8), 'ch'.padStart(5), 'texto%'.padStart(7), 'livre%'.padStart(7), 'esp>'.padStart(5), 'largos'.padStart(7), 'status');
   for (const t of tabs) {
     console.log(
       String(t.tab).padEnd(16),
@@ -155,9 +176,13 @@ const COLETA = (tab) => `(async () => {
       String(t.maxCh).padStart(5),
       (t.textCoverage * 100).toFixed(1).padStart(7),
       (t.whitespace * 100).toFixed(1).padStart(7),
+      String(t.spacingAcima).padStart(5),
+      String(t.overflowWidth).padStart(7),
       t.status === 'PASS' ? 'PASS' : 'ATENCAO'
     );
     for (const i of t.issues) console.log('  ! ' + i);
+    if (t.spacingPrincipais && t.spacingPrincipais.length) console.log('  · ' + t.spacingPrincipais.map((x) => x.valor + ' (' + x.ocorrencias + (x.exemplo ? ', ' + x.exemplo : '') + ')').join(', '));
+    if (t.maioresElementos && t.maioresElementos.length) console.log('  · maior: ' + t.maioresElementos[0].el + ' ' + t.maioresElementos[0].h + 'px');
   }
   console.log(`resultado: ${resumo.status} (${resumo.passed}/${resumo.total} abas sem atenção)`);
   console.log(`artefato: ${path.relative(process.cwd(), arquivo)}`);

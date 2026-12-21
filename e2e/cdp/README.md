@@ -117,6 +117,7 @@ node e2e/cdp/tools/visual-comfort-check.mjs --url http://127.0.0.1:8000 --strict
 
 - Percorre todas as abas e coleta amostras de texto (tamanho, line-height, largura, área) e caixas visíveis com fundo/borda.
 - Calcula: fonte mínima, quantos textos abaixo de 10px/12px, proporções de line-height fora de 1,2–1,6, comprimento máximo de linha em `ch`, cobertura de texto, cobertura de conteúdo e espaço livre.
+- Também mede componentes grandes demais: elementos mais largos que o viewport (overflow horizontal), os maiores blocos por altura e espaçamentos (padding, margem vertical e gap) acima de 40/40/32px, com o elemento de exemplo.
 - Sem `--strict` é somente medição (exit 0); com `--strict` retorna exit 1 quando alguma aba fica em `ATENCAO`.
 - Artefato em `e2e/.artifacts/visual-comfort/visual-comfort.json`.
 - Regras puras em `core/visual-comfort.cjs`, testadas com `node --test e2e/cdp/tests/visual-comfort.test.cjs`.
