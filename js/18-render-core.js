@@ -473,6 +473,7 @@ function getTypographyTokenFamily() {
 
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
+    const caixaBalance = document.getElementById('caixaBankBalance');
     if (!strip) return;
     const tab = document.body.dataset.tab;
     if (tab !== 'inicio' && tab !== 'caixa') return;
@@ -506,7 +507,7 @@ function getTypographyTokenFamily() {
       ${balancesReady ? `<div class="patrimony-spark-box${patrimonySparkVisible ? '' : ' is-collapsed'}" id="patrimonySparkBox" aria-hidden="${!patrimonySparkVisible}"><canvas id="patrimonySparkline" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses"></canvas></div>` : ''}
       
     </div>`;
-    let html = tab === 'inicio' ? '' : totalCardHTML;
+    let html = '';
     html += `
     <div class="balance-card bank-summary-card" role="button" tabindex="0" title="Ver saldos dos bancos">
       <div class="balance-card-head"><span class="label" title="Bancos">Bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div>
@@ -524,7 +525,11 @@ function getTypographyTokenFamily() {
       ${investShare === null ? '' : `<span class="balance-share">${formatIndicatorPercent(investShare, 1)} do patrimônio</span>`}
     </div>
     <div class="invest-breakdown-box${investBreakdownVisible ? '' : ' is-collapsed'}" id="investBreakdownBox" aria-hidden="${!investBreakdownVisible}"></div>`;
-    strip.innerHTML = html;
+    strip.innerHTML = tab === 'inicio' ? html : '';
+    if (tab === 'caixa' && caixaBalance) {
+      caixaBalance.innerHTML = `<div class="balance-card bank-summary-card caixa-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos" aria-label="Saldo em bancos: ${bankLabel}"><div class="caixa-bank-balance-copy"><span class="label">Saldo em bancos</span><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div>`;
+      markValueRefresh(caixaBalance);
+    } else if (caixaBalance) caixaBalance.innerHTML = '';
     markValueRefresh(strip);
     // C6-INICIO-04 — a Início sempre abre com a evolução visível; a preferência
     // salva continua valendo para o gráfico da faixa do Livro-Caixa.
@@ -542,7 +547,7 @@ function getTypographyTokenFamily() {
         togglePatrimonySparkline('strip');
       }
     });
-    const bankSummaryCard = strip.querySelector('.bank-summary-card');
+    const bankSummaryCard = (tab === 'caixa' ? caixaBalance : strip).querySelector('.bank-summary-card');
     const openBankPanel = () => openBankManagementPanel();
 
     // Atualiza card de Patrimônio Total da view Início
