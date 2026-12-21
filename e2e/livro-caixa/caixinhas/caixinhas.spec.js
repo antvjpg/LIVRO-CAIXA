@@ -31,7 +31,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   const nameC1Edited = nameC1 + p.edit.nameSuffix;
   const KIND_LABEL = { aporte: 'Aporte', resgate: 'Resgate', rendimento: 'Rendimento' };
 
-  const card = (page, name) => page.locator('#pocketGrid .invest-box', { hasText: name });
+  const card = (page, name) => page.locator('#pocketGrid .pockets-item', { hasText: name });
 
   function skipSemCredencial() {
     const creds = resolveCredentials();
@@ -59,13 +59,33 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function cardBalance(page, name) {
-    return app.parseCurrency(await card(page, name).locator('.val').textContent());
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible() && (await detail.locator('.pocket-detail-heading h3').textContent()).trim() === name) {
+      return app.parseCurrency(await detail.locator('.pocket-detail-balance > strong').textContent());
+    }
+    return app.parseCurrency(await card(page, name).locator('.pockets-item-balance').textContent());
   }
 
   async function cardProgress(page, name) {
-    const label = card(page, name).locator('.pocket-goal-head strong');
-    if ((await label.count()) === 0) return null;
-    return (await label.textContent()).trim();
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible() && (await detail.locator('.pocket-detail-heading h3').textContent()).trim() === name) {
+      const label = detail.locator('.pocket-detail-goal .pocket-detail-section-head span');
+      return (await label.count()) ? (await label.textContent()).trim() : null;
+    }
+    const label = card(page, name).locator('.pockets-compact-goal span:last-child');
+    return (await label.count()) ? (await label.textContent()).replace(/\s+da meta$/, '').trim() : null;
+  }
+
+  async function openPocketDetail(page, name) {
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) {
+      const currentName = (await detail.locator('.pocket-detail-heading h3').textContent()).trim();
+      if (currentName === name) return;
+      await detail.locator('.pocket-back-button').click();
+    }
+    await card(page, name).locator('.pockets-detail-link').click();
+    await expect(detail).toBeVisible();
+    await expect(detail.locator('.pocket-detail-heading h3')).toHaveText(name);
   }
 
   async function stripTotal(page) {
@@ -83,6 +103,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function openNewPocket(page) {
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) await detail.locator('.pocket-back-button').click();
     await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelPocket.open', 15_000);
   }
 
@@ -97,6 +119,17 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function openEditPocket(page, name) {
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) {
+      const currentName = (await detail.locator('.pocket-detail-heading h3').textContent()).trim();
+      if (currentName === name) {
+        await createLivroCaixaAdapter(page).actions.openPanel(
+          detail.locator('button[aria-label="Editar caixinha"]'), '#panelPocket.open', 15_000
+        );
+        return;
+      }
+      await detail.locator('.pocket-back-button').click();
+    }
     await createLivroCaixaAdapter(page).actions.openPanel(
       card(page, name).locator('button[aria-label="Editar caixinha"]'),
       '#panelPocket.open',
@@ -105,13 +138,10 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   }
 
   async function openMovement(page, name, kind = 'aporte') {
-    await createLivroCaixaAdapter(page).actions.openPanel(
-      card(page, name).locator('button[aria-label="Movimentações da caixinha"]'),
-      '#panelPocketMovement.open',
-      15_000
-    );
-    if (kind === 'resgate') await page.click('#pmResgate');
-    else if (kind === 'rendimento') await page.click('#pmRendimento');
+    await openPocketDetail(page, name);
+    const operationLabel = { aporte: 'Depositar', resgate: 'Retirar', rendimento: 'Rendimento' }[kind];
+    await page.locator('#pocketDetailView .pocket-operation-button').filter({ hasText: operationLabel }).click();
+    await expect(page.locator('#panelPocketMovement.open')).toBeVisible();
     await expect(page.locator('#panelPocketMovement #pmSalvar')).toHaveText(`Registrar ${KIND_LABEL[kind]}`);
   }
 
@@ -166,7 +196,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
 
     expect(await cardBalance(page, nameC2), 'caixinha com valor inicial zero').toBe(0);
     await expect(
-      card(page, nameC2).locator('.pocket-goal'),
+      card(page, nameC2).locator('.pockets-compact-goal'),
       'caixinha sem objetivo não deve exibir barra de progresso'
     ).toHaveCount(0);
 
@@ -199,8 +229,9 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       .poll(() => cardBalance(page, nameC1), { timeout: 20_000, message: 'saldo da caixinha após movimentações' })
       .toBe(oracle1);
     expect(await cardProgress(page, nameC1), 'progresso diverge do ORACLE').toBe(progresso1);
-    const valores = (await card(page, nameC1).locator('.pocket-goal-values').textContent()).replace(/ /g, ' ');
-    expect(valores, 'valores do progresso divergem do ORACLE').toBe(
+    await openPocketDetail(page, nameC1);
+    const valores = (await page.locator('#pocketDetailView .pocket-detail-goal-values span').first().textContent()).replace(/ /g, ' ').trim();
+    expect(valores, 'valores da meta na tela interna divergem do ORACLE').toBe(
       `R$ ${formatBRL(oracle1)} de R$ ${formatBRL(p.c1.goalAmount)}`
     );
     await expect.poll(() => stripTotal(page), { timeout: 20_000, message: 'total em caixinhas' }).toBe(total1);

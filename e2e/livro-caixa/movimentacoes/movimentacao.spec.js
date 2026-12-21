@@ -131,9 +131,9 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
 
     /* 2) baseline — reset precisa ter deixado tudo zerado */
     const baseline = await app.ledgerCount(page);
-    const baselinePatrimonio = await app.readPatrimonio(page);
+    const baselineSaldoBancario = await app.readBankBalance(page);
     expect(baseline, 'ambiente QA não estava limpo após reset').toBe(0);
-    expect(baselinePatrimonio, 'patrimônio baseline deveria ser 0').toBe(0);
+    expect(baselineSaldoBancario, 'saldo bancário baseline deveria ser 0').toBe(0);
 
     /* 3) banco de teste */
     await comEvidencia(() => app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial));
@@ -178,13 +178,36 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     const rowOut = await app.findLedgerRow(page, fixtures.movements.out.desc);
     expect(rowIn, `linha ${fixtures.movements.in.desc} não apareceu no livro`).toBeTruthy();
     expect(rowOut, `linha ${fixtures.movements.out.desc} não apareceu no livro`).toBeTruthy();
+    // A lista abre os detalhes em bottom sheet, com histórico e ações.
+    const rowInLocator = page.locator('#ledgerBody .card-lancamento').filter({ hasText: fixtures.movements.in.desc });
+    await rowInLocator.click();
+    await expect(page.locator('#panelEntryDetails.open')).toBeVisible();
+    await expect(page.locator('#entryDetailsContent .entry-details-summary h4')).toHaveText(fixtures.movements.in.desc);
+    await expect(page.locator('#entryDetailsContent .entry-details-amount')).toHaveClass(/is-income/);
+    await expect(page.locator('#entryDetailsContent .entry-details-fields')).toContainText(fixtures.bank.name);
+    await expect(page.locator('#entryDetailsContent .entry-history-timeline')).toContainText('Lançamento criado');
+    await expect(page.locator('#entryDetailsContent .entry-details-edit')).toBeVisible();
+    await expect(page.locator('#entryDetailsContent .entry-details-delete')).toBeVisible();
+    await page.locator('#panelEntryDetails .modal-close').click();
+    await expect(page.locator('#panelEntryDetails.open')).toBeHidden();
+
+    // A página completa agrupa os lançamentos por data e reutiliza os mesmos detalhes.
+    await page.evaluate(() => window.openCaixaMovements());
+    await expect(page.locator('#caixaMovementsView')).toBeVisible();
+    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(2);
+    await expect(page.locator('#caixaMovementsList .caixa-movements-day')).toHaveCount(1);
+    await page.locator('#caixaMovementsList .card-lancamento').first().click();
+    await expect(page.locator('#panelEntryDetails.open')).toBeVisible();
+    await page.locator('#panelEntryDetails .modal-close').click();
+    await page.locator('#caixaMovementsView .caixa-movements-back').click();
+    await expect(page.locator('#caixaMovementsView')).toBeHidden();
 
     const uiIn = app.parseCurrency(rowIn.amountText);
     const uiOut = app.parseCurrency(rowOut.amountText);
-    const uiPatrimonio = await app.readPatrimonio(page);
+    const uiSaldoBancario = await app.readBankBalance(page);
 
     const evidencia = [
-      `UI  : entrada=${uiIn} saida=${uiOut} patrimonio=${uiPatrimonio} lancamentos=${await app.ledgerCount(page)}`,
+      `UI  : entrada=${uiIn} saida=${uiOut} saldoBancario=${uiSaldoBancario} lancamentos=${await app.ledgerCount(page)}`,
       `ORACLE: patrimonio=${oraclePatrimonio} net=${oracleLedger.net} lancamentos=${oracleLedger.count}`,
       `reset antes=${reset1.deleted} docs | dialogos=${dialogs.length}`,
     ].join('\n');
@@ -192,14 +215,14 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
 
     expect(uiIn, 'valor da entrada na UI diverge do esperado').toBe(fixtures.movements.in.amount);
     expect(uiOut, 'valor da saída na UI diverge do esperado').toBe(-fixtures.movements.out.amount);
-    expect(uiPatrimonio, 'patrimônio da UI diverge do ORACLE').toBe(oraclePatrimonio);
+    expect(uiSaldoBancario, 'saldo bancário da UI diverge do ORACLE').toBe(oraclePatrimonio);
 
     /* 7) persistência: reload e reconferência */
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await app.openTab(page, 'caixa');
     expect(await app.ledgerCount(page), 'lançamentos sumiram após reload').toBe(oracleLedger.count);
-    expect(await app.readPatrimonio(page), 'patrimônio mudou após reload').toBe(oraclePatrimonio);
+    expect(await app.readBankBalance(page), 'patrimônio mudou após reload').toBe(oraclePatrimonio);
 
     /* 8) Firestore (somente leitura) × UI × oracle */
     const rest = await signIn(creds.email, creds.password);

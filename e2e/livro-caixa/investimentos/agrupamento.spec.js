@@ -170,6 +170,8 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
 
     await app.openTab(page, 'invest');
     await expect(page.locator('#investBalanceStrip .balance-card.total')).toBeVisible({ timeout: 20_000 });
+    await page.locator('#viewInvest [data-invest-view="wallet"]').click();
+    await expect(page.locator('#investGrid')).toBeVisible();
 
     const cards = page.locator('#investGrid .institution-card');
     const baselineCards = await cards.count();
@@ -244,15 +246,18 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await expect(page.locator('#investWorkspaceMetrics')).toBeVisible();
     await expect(page.locator('#investWorkspaceMetrics')).toContainText('Rendimentos no período');
     await expect(page.locator('#investWorkspaceMetrics')).toContainText('Ativos cadastrados');
-    await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
-    await expect(page.locator('#investWorkspaceType')).toBeVisible();
-    await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
     const secondary = page.locator('#viewInvest .invest-secondary-panel');
     await expect(secondary).toHaveCount(2);
     await secondary.nth(0).locator('summary').click();
     await expect(page.locator('#investActivityList')).toBeVisible();
     await secondary.nth(1).locator('summary').click();
     await expect(page.locator('#investMaturitiesList')).toBeVisible();
+
+    await page.locator('#viewInvest [data-invest-view="wallet"]').click();
+    await expect(page.locator('#investGrid')).toBeVisible();
+    await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
+    await expect(page.locator('#investWorkspaceType')).toBeVisible();
+    await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
 
     const suffix = Date.now().toString(36);
     const name = `CODE_TEST_INVWORKSPACE_${suffix}`;

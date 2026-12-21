@@ -394,7 +394,7 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#btnToggleNavMenu')).toHaveCount(0);
     await bottomNav.locator('[data-destination="menu"]').click();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
-    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(15);
+    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(16);
     const fabMenuAlignment = await page.evaluate(() => {
       const fab = document.querySelector('#fabAdd')?.getBoundingClientRect();
       const nav = document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect();
@@ -406,7 +406,7 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(1);
     await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('CartÃµes');
     await menuSearch.fill('');
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(15);
+    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(16);
     const internalSections = ['account', 'preferences', 'security', 'reconciliation', 'intelligence'];
     for (const key of internalSections) {
       const entry = page.locator('#viewMenu button[data-profile-section="' + key + '"]');
@@ -440,15 +440,25 @@ test.describe('InÃ­cio â navegaÃ§Ã£o e renderizaÃ§Ã£o', () => {
     await expect(page.locator('#menuMainContent')).toBeVisible();
 
     await app.openTab(page, 'caixa');
-    const caixaStrip = await page.evaluate(() => ({
-      cards: document.querySelectorAll('#balanceStrip > .balance-card').length,
-      hasTotalCard: !!document.querySelector('#balanceStrip > .balance-card.total'),
+    await expect(page.locator('#viewContas')).toHaveClass(/active/);
+    await expect(page.locator('body')).toHaveAttribute('data-tab', 'contas');
+    const caixaBalance = await page.evaluate(() => ({
+      legacyCards: document.querySelectorAll('#balanceStrip > .balance-card').length,
+      bankCards: document.querySelectorAll('#caixaBankBalance > .bank-summary-card').length,
+      hasPatrimonyCard: !!document.querySelector('#caixaBankBalance > .balance-card.total'),
+      bankLabel: (document.querySelector('#caixaBankBalance .bank-summary-card .label')?.textContent || '').trim(),
     }));
-    expect(caixaStrip.cards).toBe(4);
-    expect(caixaStrip.hasTotalCard).toBe(true);
-    await expect.poll(async () => (await chartSnapshot()).strip).toBe(true);
-    expect((await chartSnapshot()).stripType).toBe('line');
+    expect(caixaBalance.legacyCards).toBe(0);
+    expect(caixaBalance.bankCards).toBe(1);
+    expect(caixaBalance.hasPatrimonyCard).toBe(false);
+    expect(caixaBalance.bankLabel).toBe('Saldo em bancos');
+    await expect(page.locator('#caixaBankBalance .bank-summary-card')).toBeVisible();
+    await expect.poll(async () => (await chartSnapshot()).strip).toBe(false);
+    expect((await chartSnapshot()).stripType).toBeNull();
     expect((await chartSnapshot()).inicio).toBe(false);
+    await page.locator('#caixaBankBalance .bank-summary-card').click();
+    await expect(page.locator('#panelBanco')).toHaveClass(/open/);
+    await page.evaluate(() => window.closeAllPanels?.());
 
     await app.openTab(page, 'dashboard');
     await expect.poll(async () => (await chartSnapshot()).strip).toBe(false);

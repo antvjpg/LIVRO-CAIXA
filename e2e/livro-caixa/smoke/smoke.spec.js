@@ -54,7 +54,7 @@ test.describe('Smoke — aplicação operacional', () => {
     await expect(page.locator('#fabAdd')).toBeVisible();
     await app.openTab(page, 'menu');
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
-    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(10);
+    await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(16);
 
     /* Visão Geral renderiza conteúdo */
     await app.openTab(page, 'dashboard');

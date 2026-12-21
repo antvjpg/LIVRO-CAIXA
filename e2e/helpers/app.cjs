@@ -137,10 +137,19 @@ function budgetInput(page, categoryName) {
     .locator('input[data-budget-category]');
 }
 
-/* Patrimônio total exibido na faixa de saldos (.balance-card.total). */
+/* Patrimônio total exibido na Início. */
 async function readPatrimonio(page) {
-  const text = await page.textContent('#balanceStrip .balance-card.total .amount');
+  const text = await page.textContent('main > .inicio-patrimonio .amount');
   return parseCurrency(text);
+}
+
+/* Saldo bancário consolidado: cartão dedicado em Contas ou card Bancos na Início. */
+async function readBankBalance(page) {
+  const tab = await page.locator('body').getAttribute('data-tab');
+  const selector = tab === 'contas'
+    ? '#caixaBankBalance .bank-summary-card .amount'
+    : '#balanceStrip > .bank-summary-card .amount';
+  return parseCurrency(await page.textContent(selector));
 }
 
 async function readCardAmount(page, selector) {
@@ -189,8 +198,12 @@ async function ensureBankExists(page, bankName, initial = 0) {
   const options = await page.$$eval('#fBanco option', (o) => o.map((x) => x.textContent.trim())).catch(() => []);
   if (options.includes(bankName)) return;
 
-  /* Cartão "Bancos" da faixa de saldos abre o painel (index.html:3969). */
-  await page.click('#balanceStrip .bank-summary-card');
+  /* O cartão de bancos fica na faixa da Início ou no slot dedicado de Contas. */
+  const activeTab = await page.locator('body').getAttribute('data-tab');
+  const bankCard = activeTab === 'contas'
+    ? '#caixaBankBalance .bank-summary-card'
+    : '#balanceStrip .bank-summary-card';
+  await page.locator(bankCard).click();
   await page.waitForSelector('#panelBanco.open', { timeout: 10_000 });
   await page.fill('#bNome', bankName);
   /* máscara de dinheiro: dígitos = centavos (readMoneyInput /100) */
@@ -292,6 +305,7 @@ module.exports = {
   openTab,
   parseCurrency,
   readPatrimonio,
+  readBankBalance,
   readCardAmount,
   ledgerCount,
   ledgerRows,

@@ -211,7 +211,9 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function openInvest(page) {
     await app.openTab(page, 'invest');
-    /* A aba Investimentos não exibe mais a barra de período. */
+    const wallet = page.locator('#viewInvest [data-invest-view="wallet"]');
+    if (await wallet.isVisible()) await wallet.click();
+    await expect(page.locator('#investGrid')).toBeVisible();
   }
 
   async function openNewAsset(page) {
