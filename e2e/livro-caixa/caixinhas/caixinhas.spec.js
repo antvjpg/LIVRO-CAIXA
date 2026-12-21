@@ -56,6 +56,9 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
 
   async function openPockets(page) {
     await app.openTab(page, 'pockets');
+    const detail = page.locator('#pocketDetailView');
+    if (await detail.isVisible()) await page.evaluate(() => window.closePocketDetail());
+    await expect(page.locator('#pocketGrid')).toBeVisible();
   }
 
   async function cardBalance(page, name) {
@@ -323,7 +326,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       .poll(() => cardBalance(page, nameC1Edited), { timeout: 20_000, message: 'saldo após edição' })
       .toBe(balanceEdited);
     expect(await cardProgress(page, nameC1Edited), 'progresso após edição').toBe(progressEdited);
-    expect((await card(page, nameC1Edited).locator('h4 span').textContent()).trim(), 'nome editado na UI').toBe(
+    expect((await card(page, nameC1Edited).locator('.pockets-item-heading h4').textContent()).trim(), 'nome editado na UI').toBe(
       nameC1Edited
     );
 
@@ -359,7 +362,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openPockets(page);
     expect(await cardBalance(page, nameC1Edited), 'saldo após reload').toBe(balanceLarge);
     expect(await cardProgress(page, nameC1Edited), 'progresso após reload').toBe(p.expected.cappedProgress);
-    expect((await card(page, nameC1Edited).locator('h4 span').textContent()).trim(), 'nome após reload').toBe(
+    expect((await card(page, nameC1Edited).locator('.pockets-item-heading h4').textContent()).trim(), 'nome após reload').toBe(
       nameC1Edited
     );
     expect(await stripTotal(page), 'total após reload').toBe(balanceLarge);
@@ -408,7 +411,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.fill('#pInicial', '99999999');
     await page.click('#panelPocket .modal-close');
     await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocket.open');
-    expect((await card(page, nameC1Edited).locator('h4 span').textContent()).trim(), 'nome alterou sem salvar').toBe(
+    expect((await card(page, nameC1Edited).locator('.pockets-item-heading h4').textContent()).trim(), 'nome alterou sem salvar').toBe(
       nameC1Edited
     );
     expect(await cardBalance(page, nameC1Edited), 'saldo alterou sem salvar').toBe(saldoBase);
@@ -416,7 +419,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await openPockets(page);
-    expect((await card(page, nameC1Edited).locator('h4 span').textContent()).trim(), 'nome fantasma após reload').toBe(
+    expect((await card(page, nameC1Edited).locator('.pockets-item-heading h4').textContent()).trim(), 'nome fantasma após reload').toBe(
       nameC1Edited
     );
     expect(await cardBalance(page, nameC1Edited), 'saldo fantasma após reload').toBe(saldoBase);
@@ -570,7 +573,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openPockets(page);
 
     await expect(card(page, nameC2)).toBeVisible();
-    expect(await page.locator('#pocketGrid .invest-box').count(), 'conta A deveria ter 1 caixinha').toBe(1);
+    expect(await page.locator('#pocketGrid .pockets-item').count(), 'conta A deveria ter 1 caixinha').toBe(1);
 
     const creds2 = { ...creds, email: creds.email.replace('@', '+2@') };
     const sessao2 = await qa.ensureSecondaryAccount(page, creds2);
@@ -581,7 +584,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openPockets(page);
 
     await expect(page.locator('#pocketGrid .empty')).toContainText('Nenhuma caixinha cadastrada');
-    expect(await page.locator('#pocketGrid .invest-box').count(), 'conta B não deveria ver caixinhas').toBe(0);
+    expect(await page.locator('#pocketGrid .pockets-item').count(), 'conta B não deveria ver caixinhas').toBe(0);
     expect(await stripTotal(page), 'total da conta B').toBe(0);
 
     const rest2 = await signIn(creds2.email, creds2.password);
