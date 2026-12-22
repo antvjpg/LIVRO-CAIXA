@@ -915,7 +915,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       const resolved = await page.evaluate(() => LC_ICON.resolveIcon('🎯'));
       expect(resolved).toBe('target');
       const iconClass = await page.evaluate(() => LC_ICON.getIconClass('🎯'));
-      expect(iconClass).toBe('ti ti-target');
+      expect(iconClass).toBe('fi fi-rr-bullseye');
 
       /* display resolution must not rewrite the original record */
       const raw = await page.evaluate((name) => {
