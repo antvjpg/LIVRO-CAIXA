@@ -4106,8 +4106,9 @@ body:not([data-tab="dashboard"]) #dashboardNextPayment{
   white-space:nowrap;
 }
 .card-lancamento .card-right{
-  display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;
+  display:flex;flex-direction:row;align-items:center;gap:6px;flex-shrink:0;
 }
+.card-lancamento .movement-detail-chevron{margin-left:0;}
 .card-lancamento .card-actions{
   display:flex;gap:4px;
 }
