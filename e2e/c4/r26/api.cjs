@@ -34,13 +34,13 @@ function resolveWithin(base, partes, label) {
 }
 
 /* Caminho relativo à raiz do harness (compatibilidade com o runner). */
-const file = (relative) => resolveWithin(DIR, [relative], 'raiz do harness');
+const file = (relative) => resolveWithin(DIR, [relative], 'da raiz do harness');
 
 /* Caminho dentro de uma área, validando a fronteira real do diretório. */
 function area(nome, ...partes) {
   const sub = AREAS[nome];
   if (!sub) throw new Error(`área desconhecida: ${nome} (use ${Object.keys(AREAS).join(', ')})`);
-  return resolveWithin(path.join(DIR, sub), partes, `área ${nome}`);
+  return resolveWithin(path.join(DIR, sub), partes, `da área ${nome}`);
 }
 
 const cores = (...partes) => area('cores', ...partes);
