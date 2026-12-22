@@ -253,6 +253,7 @@ code-e2e:
 
 c4-r26:
   stage: e2e
+  needs: []
   timeout: 30 minutes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
