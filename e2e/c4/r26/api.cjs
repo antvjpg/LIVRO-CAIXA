@@ -29,7 +29,7 @@ function resolveWithin(base, partes, label) {
   const destino = path.resolve(raiz, ...partes);
   const relativo = path.relative(raiz, destino);
   const fora = relativo === '..' || relativo.startsWith(`..${path.sep}`) || path.isAbsolute(relativo);
-  if (fora) throw new Error(`caminho fora de ${label}: ${partes.join('/')}`);
+  if (fora) throw new Error(`caminho fora ${label}: ${partes.join('/')}`);
   return destino;
 }
 
