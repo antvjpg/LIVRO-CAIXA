@@ -34,9 +34,7 @@
     "axe-core": "^4.14.1",
     "chrome-remote-interface": "^0.34.0",
     "firebase-tools": "^15.34.1",
-    "turbo": "^2.11.17"
-  },
-  "dependencies": {
+    "turbo": "^2.11.17",
     "workflow": "^5.13.1"
   }
 }

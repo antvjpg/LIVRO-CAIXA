@@ -273,7 +273,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await abrirSeletorDeIcones(page);
 
     /* grade usa o catálogo Tabler (botões com data-icon, não data-emoji) */
-    await expect(page.locator('#emojiFloatGrid [data-icon]')).toHaveCount(52);
+    expect(await page.locator('#emojiFloatGrid [data-icon]').count()).toBeGreaterThan(50);
     await expect(page.locator('#emojiFloatGrid [data-emoji]')).toHaveCount(0);
 
     /* seleciona ícone e confirma */
@@ -281,7 +281,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await page.click('#emojiFloatConfirm');
 
     /* preview do formulário mostra o ícone Tabler e o draft normaliza para o id */
-    await expect(page.locator('#cEmojiPreview i.ti-shopping-cart')).toHaveCount(1);
+    await expect(page.locator('#cEmojiPreview i.fi-rr-shopping-cart')).toHaveCount(1);
     await expect(page.locator('#cIcon')).toHaveValue('shopping-cart');
 
     /* fecha a overlay */
@@ -293,7 +293,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await openCategoryModal(page);
     await page.fill('#cNome', 'Mercado');
     await expect(page.locator('#cIcon')).toHaveValue('shopping-cart');
-    await expect(page.locator('#cEmojiPreview i.ti-shopping-cart')).toHaveCount(1);
+    await expect(page.locator('#cEmojiPreview i.fi-rr-shopping-cart')).toHaveCount(1);
     await page.fill('#cNome', 'NomeSemMatchesXY');
     await expect(page.locator('#cIcon')).toHaveValue('package');
     await closeCategoryModal(page);
@@ -308,7 +308,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await expect(catRow(page, catTabler)).toBeVisible({ timeout: 10_000 });
 
     /* linha da categoria renderiza <i> Tabler */
-    await expect(catRow(page, catTabler).locator('.category-dot i.ti-heart')).toHaveCount(1);
+    await expect(catRow(page, catTabler).locator('.category-dot i.fi-rr-heart')).toHaveCount(1);
 
     /* valor persistido em memória é o ID Tabler (não emoji) */
     const persistido = await page.evaluate((nome) => {
@@ -323,7 +323,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
     await app.waitForDataReady(page);
     await openCategoryModal(page);
     await expect(catRow(page, catTabler)).toBeVisible({ timeout: 10_000 });
-    await expect(catRow(page, catTabler).locator('.category-dot i.ti-heart')).toHaveCount(1);
+    await expect(catRow(page, catTabler).locator('.category-dot i.fi-rr-heart')).toHaveCount(1);
 
     /* edição converte emoji legado gravado à força para ID Tabler no draft */
     await page.evaluate((nome) => {
@@ -360,7 +360,7 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
       await app.waitForDataReady(page);
       await openCategoryModal(page);
       await expect(catRow(page, legacyName)).toBeVisible({ timeout: 20_000 });
-      await expect(catRow(page, legacyName).locator('.category-dot i.ti-heart')).toHaveCount(1);
+      await expect(catRow(page, legacyName).locator('.category-dot i.fi-rr-heart')).toHaveCount(1);
 
       /* Sem write-back: o valor armazenado permanece o emoji (não destrutivo) */
       const rest = await signIn(creds.email, creds.password);

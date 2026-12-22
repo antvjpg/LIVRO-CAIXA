@@ -15,7 +15,7 @@ const { resolveCredentials } = code.helpers.env;
 const qa = code.helpers.qaAccount;
 const { fixtures } = code.fixtures.loadFixture('base');
 const { renderA11yHtmlReport } = require('../../a11y/core/render-html-report.cjs');
-const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
+const ABAS = ['inicio', 'contas', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'menu'];
 
 async function publicarEvidencia(testInfo, nome, payload) {
   const body = JSON.stringify(payload, null, 2);

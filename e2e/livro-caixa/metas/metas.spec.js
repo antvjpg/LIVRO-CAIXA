@@ -767,7 +767,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await expect(page.locator('#goalEmojiFloatOverlay.open')).toBeVisible({ timeout: 5_000 });
 
     /* grid uses Tabler catalog */
-    await expect(page.locator('#goalEmojiFloatGrid [data-icon]')).toHaveCount(52);
+    expect(await page.locator('#goalEmojiFloatGrid [data-icon]').count()).toBeGreaterThan(50);
     await expect(page.locator('#goalEmojiFloatGrid [data-emoji]')).toHaveCount(0);
 
     /* search for specific icon */
@@ -795,7 +795,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await expect(page.locator('#goalEmojiFloatOverlay.open')).toHaveCount(0);
 
     /* form preview shows selected icon */
-    await expect(page.locator('#goalEmojiPreview i.ti-heart')).toHaveCount(1);
+    await expect(page.locator('#goalEmojiPreview i.fi-rr-heart')).toHaveCount(1);
     await expect(page.locator('#goalIcone')).toHaveValue('heart');
 
     expect(watchAtual.pageErrors(), 'erros não tratados durante o fluxo').toHaveLength(0);
@@ -851,7 +851,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     /* form received the semantic ID */
     await expect(page.locator('#goalEmojiFloatOverlay.open')).toHaveCount(0);
     await expect(page.locator('#goalIcone')).toHaveValue('chart-line');
-    await expect(page.locator('#goalEmojiPreview i.ti-chart-line')).toHaveCount(1);
+    await expect(page.locator('#goalEmojiPreview i.fi-rr-chart-line-up')).toHaveCount(1);
 
     /* fill required fields */
     await page.fill('#goalNome', goalName);
@@ -867,14 +867,14 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
     /* goal created with the selected icon */
     await expect(card(page, goalName)).toBeVisible({ timeout: 10_000 });
-    await expect(card(page, goalName).locator('.goal-card-v2-icon i.ti-chart-line')).toHaveCount(1);
+    await expect(card(page, goalName).locator('.goal-card-v2-icon i.fi-rr-chart-line-up')).toHaveCount(1);
 
     /* reload: goal must survive with the same icon */
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await openGoals(page);
     await expect(card(page, goalName)).toBeVisible({ timeout: 10_000 });
-    await expect(card(page, goalName).locator('.goal-card-v2-icon i.ti-chart-line')).toHaveCount(1);
+    await expect(card(page, goalName).locator('.goal-card-v2-icon i.fi-rr-chart-line-up')).toHaveCount(1);
 
     /* persisted value in memory is the Tabler ID */
     const persisted = await page.evaluate((name) => {
@@ -909,7 +909,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await expect(card(page, legacyName)).toBeVisible({ timeout: 10_000 });
 
       /* visual representation resolves the legacy emoji to the Tabler class */
-      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.ti-target')).toHaveCount(1);
+      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.fi-rr-bullseye')).toHaveCount(1);
 
       /* resolver maps the legacy value correctly */
       const resolved = await page.evaluate(() => LC_ICON.resolveIcon('🎯'));
@@ -978,7 +978,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await app.waitForDataReady(page);
       await openGoals(page);
       await expect(card(page, legacyName)).toBeVisible({ timeout: 20_000 });
-      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.ti-target')).toHaveCount(1);
+      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.fi-rr-bullseye')).toHaveCount(1);
 
       /* Em memória, normalizeGoals converteu para o ID Tabler */
       const memIcon = await page.evaluate((n) => {

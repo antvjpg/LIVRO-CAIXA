@@ -95,7 +95,7 @@ test.describe('Início — bloco de Orçamentos', () => {
         cycle: text('#inicioBudgetCycle') || (document.getElementById('inicioBudgetCycle')?.textContent || '').trim(),
         percent: text('.inicio-budget-percent strong'),
         status: text('.inicio-budget-percent small'),
-        values: [...host.querySelectorAll('.inicio-budget-values b')].map((el) => el.textContent.trim()),
+        values: [...host.querySelectorAll('.inicio-budget-values b')].map((el) => el.textContent.replace(/\s+/g, ' ').trim()),
         categories: [...host.querySelectorAll('.inicio-budget-category')].map((row) => ({
           name: (row.querySelector('.inicio-budget-category-head strong')?.textContent || '').trim(),
           percent: (row.querySelector('.inicio-budget-category-head b')?.textContent || '').trim(),

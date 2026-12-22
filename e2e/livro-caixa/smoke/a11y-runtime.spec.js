@@ -27,7 +27,7 @@ const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
 const { THEMES, CONTRAST_RULE_TAGS, THEME_SCAN_VIEWPORT, applyTheme, captureTheme, restoreTheme, summarizeThemeScans } = code.a11y.runtime.themeMatrix;
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
-const ABAS = ['inicio', 'caixa', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'profile'];
+const ABAS = ['inicio', 'contas', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'menu'];
 const VIEWPORTS = [320, 768, 1280];
 
 /* Espera condição de navegação e estabilidade observável do DOM, sem sleep fixo. */
