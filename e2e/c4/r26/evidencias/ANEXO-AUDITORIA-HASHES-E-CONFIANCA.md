@@ -1,9 +1,10 @@
 # Anexo de auditoria — hashes declarados e confiança dos resultados (C.4/R2.26)
 
 > **Natureza:** anexo de auditoria. Os relatórios originais **não foram reescritos**. Este documento registra divergências identificadas e como reinterpretá-las.
-> **SHA auditado:** `a2eae76d6b642ffd65c680074d63126ba12f1465` · **branch:** `feat/app-layout-redesign`
+> **SHA-base da comparação histórica:** `a2eae76d6b642ffd65c680074d63126ba12f1465` · **branch:** `feat/app-layout-redesign`
 > **Gerado em:** 2026-12-22T18:04:13.114Z
-> **Dados completos:** `ANEXO-HASHES.json` (hash declarado → arquivos atuais).
+> **Escopo:** fotografia da árvore existente naquele SHA; os números abaixo não representam o HEAD atual após a reorganização posterior.
+> **Dados completos:** `ANEXO-HASHES.json` (hash declarado → arquivos correspondentes na árvore comparada).
 
 ## 1. Hashes de fontes nos relatórios
 
@@ -66,6 +67,13 @@ O relatório da AUD-D descreve quatro estados (`PASS/FAIL/BLOCKED/INSUFFICIENT`)
 
 - Não altera os relatórios, os resultados ou os estados originais.
 - Não declara os resultados atuais reproduzidos: a reprodução depende de reexecução autorizada do harness.
+
+
+## 6. Atualização de conformidade após a reorganização
+
+Esta tabela é uma referência histórica e não deve ser reutilizada como verificação de checksums do HEAD posterior. A correção da API central e a execução dos testes de contrato são verificações distintas da comparação histórica dos 130 hashes.
+
+Na revisão posterior, a contenção de caminhos foi endurecida com comparação por `path.relative()`, incluindo proteção contra diretórios irmãos com prefixo semelhante e travessia em `file()`. Os testes de contrato correspondentes são executados pelo job GitLab `c4-r26` antes da suíte com Chromium. Isso não recalcula nem substitui os hashes históricos registrados neste anexo.
 
 
 ## 6. Atualização de conformidade após a reorganização
