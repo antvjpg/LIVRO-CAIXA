@@ -7,7 +7,7 @@
 
 ## 1. Hashes de fontes nos relatórios
 
-Os relatórios de revisão citam SHA-256 dos arquivos usados na execução. Muitos desses valores **não correspondem aos arquivos atuais**, por três motivos comprovados:
+Os relatórios de revisão citam SHA-256 dos arquivos usados na execução. Muitos desses valores **não correspondiam aos arquivos da árvore comparada**, por três motivos comprovados:
 
 1. a árvore foi migrada de `tmp-c13` para `e2e/c4/r26` (edição de caminhos dentro de validadores, casos e runner);
 2. validadores foram ajustados depois (ex.: adoção da API central `api.cjs`);
@@ -15,7 +15,7 @@ Os relatórios de revisão citam SHA-256 dos arquivos usados na execução. Muit
 
 Os hashes declarados continuam válidos como **registro do que foi executado** na árvore de origem; não são hashes dos arquivos atuais.
 
-| Relatório | Hashes declarados | Casam com arquivos atuais |
+| Relatório | Hashes declarados | Correspondem à árvore comparada |
 |---|---:|---:|
 | `evidencias/r2-6-4/RELATORIO-FASE0.md` | 3 | 1 |
 | `evidencias/r2-6-4/RELATORIO-FASE1.md` | 5 | 2 |
@@ -39,7 +39,7 @@ Os hashes declarados continuam válidos como **registro do que foi executado** n
 | `evidencias/r2-6-6-r266-aud-c/RELATORIO-R266-AUD-C.md` | 12 | 6 |
 | **Total** | **130** | **49** |
 
-Onde um hash casa, ele identifica o arquivo atual (ex.: núcleos `cores/c4-v05-b-*-core.cjs`, fixtures compartilhadas). Onde não casa, o valor é histórico.
+Onde um hash casa, ele identifica o arquivo correspondente naquela árvore (ex.: núcleos `cores/c4-v05-b-*-core.cjs`, fixtures compartilhadas). Onde não casa, o valor é histórico.
 
 ## 2. Confiança dos resultados (AUD-B/C/D)
 
@@ -66,3 +66,10 @@ O relatório da AUD-D descreve quatro estados (`PASS/FAIL/BLOCKED/INSUFFICIENT`)
 
 - Não altera os relatórios, os resultados ou os estados originais.
 - Não declara os resultados atuais reproduzidos: a reprodução depende de reexecução autorizada do harness.
+
+
+## 6. Atualização de conformidade após a reorganização
+
+Esta tabela é uma referência histórica e não deve ser reutilizada como verificação de checksums do HEAD posterior. A correção da API central e a execução dos testes de contrato são verificações distintas da comparação histórica dos 130 hashes.
+
+Na revisão posterior, a contenção de caminhos foi endurecida com comparação por `path.relative()`, incluindo proteção contra diretórios irmãos com prefixo semelhante e travessia em `file()`. Os testes de contrato correspondentes são executados pelo job GitLab `c4-r26` antes da suíte com Chromium. Isso não recalcula nem substitui os hashes históricos registrados neste anexo.

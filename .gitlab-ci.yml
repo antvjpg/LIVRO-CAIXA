@@ -260,6 +260,7 @@ c4-r26:
     - when: never
   script:
     - npm ci
+    - node --test e2e/cdp/tests/r26-api.test.cjs e2e/cdp/tests/core-contract.test.cjs
     - npx playwright install --with-deps chromium
     - node e2e/scripts/run-c4-r26.cjs
   artifacts:

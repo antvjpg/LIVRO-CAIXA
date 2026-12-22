@@ -21,16 +21,26 @@ const AREAS = Object.freeze({
   evidencias: 'evidencias',
 });
 
-/* Caminho relativo à raiz do harness (compatibilidade com o runner). */
-const file = (relative) => path.join(DIR, relative);
+/* Resolve caminhos sem permitir saída da raiz autorizada.
+ * A comparação por prefixo textual é insegura: "cores-escape" começa com "cores".
+ */
+function resolveWithin(base, partes, label) {
+  const raiz = path.resolve(base);
+  const destino = path.resolve(raiz, ...partes);
+  const relativo = path.relative(raiz, destino);
+  const fora = relativo === '..' || relativo.startsWith(`..${path.sep}`) || path.isAbsolute(relativo);
+  if (fora) throw new Error(`caminho fora de ${label}: ${partes.join('/')}`);
+  return destino;
+}
 
-/* Caminho dentro de uma área, validando o nome para não escapar da pasta. */
+/* Caminho relativo à raiz do harness (compatibilidade com o runner). */
+const file = (relative) => resolveWithin(DIR, [relative], 'raiz do harness');
+
+/* Caminho dentro de uma área, validando a fronteira real do diretório. */
 function area(nome, ...partes) {
   const sub = AREAS[nome];
   if (!sub) throw new Error(`área desconhecida: ${nome} (use ${Object.keys(AREAS).join(', ')})`);
-  const destino = path.join(DIR, sub, ...partes);
-  if (!destino.startsWith(path.join(DIR, sub))) throw new Error(`caminho fora da área ${nome}: ${partes.join('/')}`);
-  return destino;
+  return resolveWithin(path.join(DIR, sub), partes, `área ${nome}`);
 }
 
 const cores = (...partes) => area('cores', ...partes);

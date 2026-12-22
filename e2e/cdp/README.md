@@ -1,6 +1,6 @@
 # C.O.D.E. CDP
 
-Infraestrutura CDP ativa do C.O.D.E. `C4` é o nome histórico da fase; a pasta de execução atual é `e2e/cdp/`.
+Infraestrutura CDP compartilhada do C.O.D.E. `C4` é o nome histórico da fase, mas a infraestrutura CDP não é a pasta do harness C4-R26. O harness específico permanece em `e2e/c4/r26/`.
 
 ## Estrutura ativa
 
@@ -54,6 +54,16 @@ e2e/cdp/
 | `e2e/c4/playwright-cdp-session-lifecycle.cjs` | `e2e/cdp/core/cdp-session-lifecycle.cjs` |
 | `e2e/c4/cdp-session.spec.js` | `e2e/cdp/tests/cdp-session.spec.js` |
 | `e2e/c4/playwright-cdp-bridge.spec.js` | `e2e/cdp/tests/cdp-bridge.spec.js` |
+
+## Relação com C4-R26
+
+A arquitetura possui duas responsabilidades distintas:
+
+- `e2e/cdp/`: infraestrutura CDP compartilhada (cliente, ciclo de vida de sessão, adaptadores, ferramentas e testes de infraestrutura).
+- `e2e/c4/r26/`: harness específico da revisão C4-R26, com `cores/`, `execucoes/`, `evidencias/` e sua API central `api.cjs`.
+- `e2e/scripts/run-c4-r26.cjs`: runner da suíte R26; consome os caminhos do harness pela API central.
+
+Os testes de contrato da API e dos núcleos ficam em `e2e/cdp/tests/r26-api.test.cjs` e `e2e/cdp/tests/core-contract.test.cjs`. Eles são testes unitários sem navegador e devem ser executados antes do runner de browser no job GitLab `c4-r26`.
 
 ## Protocolo compartilhado
 

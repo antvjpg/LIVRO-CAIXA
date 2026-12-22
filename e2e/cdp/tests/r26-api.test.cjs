@@ -25,8 +25,20 @@ test('área desconhecida lança', () => {
   assert.throws(() => api.area('outra'), /área desconhecida/);
 });
 
-test('acessores não escapam da área', () => {
+test('acessores não escapam da área por travessia de diretório', () => {
   assert.throws(() => api.cores('..', 'execucoes', 'x'), /fora da área/);
+});
+
+test('acessores rejeitam diretório irmão com prefixo textual semelhante', () => {
+  assert.throws(() => api.cores('..', 'cores-escape', 'x.cjs'), /fora da área/);
+});
+
+test('acessores rejeitam caminho absoluto fora da área', () => {
+  assert.throws(() => api.cores(path.join(api.DIR, 'cores-escape', 'x.cjs')), /fora da área/);
+});
+
+test('file() rejeita travessia para fora da raiz do harness', () => {
+  assert.throws(() => api.file('../../fora-do-harness.cjs'), /fora da raiz do harness/);
 });
 
 test('file() mantém compatibilidade com a raiz do harness', () => {
