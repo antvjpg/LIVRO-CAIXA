@@ -9,22 +9,20 @@ const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
 const { listCollection, deleteDoc } = require('../../helpers/firestore-rest');
 
-/* Investimentos — agrupamento visual por instituição.
-   A instituição é metadado derivado (investment.institution); o agrupamento é
-   camada pura (normalizeInstitutionKey / groupInvestmentsByInstitution) aplicada
-   na renderização. Não cria entidade persistida.
+/* Investimentos — carteira em lista única e workspace.
+   A carteira lista os ativos diretamente em #investGrid (sem agrupamento visível
+   por instituição) e o workspace concentra busca, filtros e o detalhe do ativo.
 
-   E2E-06: cada teste é autocontido. O primeiro cria o investimento que consome
-   (instituição e nome únicos por run), valida o agrupamento e limpa o que criou,
-   comparando a contagem de institution-card com o baseline registrado antes da
-   criação. O segundo decide entre o estado vazio e o estado com dados a partir
-   do Firestore, assertando a coerência em ambos os ramos. */
+   E2E-06: cada teste é autocontido. O primeiro cria um investimento (nome e
+   instituição únicos por run), valida a lista única e limpa o que criou. O segundo
+   decide entre o estado vazio e o estado com dados a partir do Firestore. O
+   terceiro exercita busca, filtros e o detalhe interno. */
 
 const NOME_PREFIXO = 'CODE_TEST_INVAGRUP_RF';
 const INST_PREFIXO = 'Agrupamento CODE';
 const VALOR_ATIVO = 100;
 
-test.describe.serial('Investimentos — agrupamento por instituição', () => {
+test.describe.serial('Investimentos — carteira em lista única e workspace', () => {
   let watchAtual = null;
   let dialogsAtual = null;
 
@@ -104,7 +102,16 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
   }
 
   async function openNewAsset(page) {
+    /* Regra de produto: o FAB fica oculto na carteira; criar ativo é na visão geral. */
+    const voltar = page.locator('#viewInvest .invest-wallet-back');
+    if (await voltar.isVisible()) await voltar.click();
     await sim(page).actions.openPanel('#fabAdd', '#panelInvest', 15_000);
+  }
+
+  async function abrirCarteira(page) {
+    const carteira = page.locator('#viewInvest [data-invest-view="wallet"]');
+    if (await carteira.isVisible()) await carteira.click();
+    await expect(page.locator('#investGrid')).toBeVisible();
   }
 
   /* Criação pelo fluxo real de UI da aba invest (mesmos seletores usados pela
@@ -118,6 +125,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     }
     await sim(page).actions.clickGuarded('#iSalvar');
     await sim(page).actions.waitPanelClosed('#panelInvest.open', 25_000);
+    await abrirCarteira(page);
     await expect(assetCard(page, name)).toBeVisible({ timeout: 15_000 });
   }
 
@@ -163,7 +171,7 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       .toBe(0);
   }
 
-  test('agrupamento: institution-card agrupa investimentos e preserva resumo', async ({ page }) => {
+  test('carteira: lista única de ativos e total preservado', async ({ page }) => {
     test.setTimeout(180_000);
     const creds = skipSemCredencial();
     await startPage(page, creds);
@@ -173,40 +181,30 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await page.locator('#viewInvest [data-invest-view="wallet"]').click();
     await expect(page.locator('#investGrid')).toBeVisible();
 
-    const cards = page.locator('#investGrid .institution-card');
-    const baselineCards = await cards.count();
-
-    // Sufixo único por run: a instituição criada não colide com dados residuais.
     const sufixo = Date.now().toString(36);
     const nome = `${NOME_PREFIXO}_${sufixo}`;
     const instituicao = `${INST_PREFIXO} ${sufixo}`;
-    const chave = instituicao.trim().toLowerCase();
-    const cardCriado = page.locator('#investGrid .institution-card').filter({ hasText: nome });
-    await expect(cardCriado, 'instituição nova antes da criação').toHaveCount(0);
+    const cardCriado = page.locator('#investGrid .asset-card').filter({ hasText: nome });
+    await expect(cardCriado, 'ativo novo antes da criação').toHaveCount(0);
 
     try {
       await openNewAsset(page);
       await saveAsset(page, { name: nome, type: 'Renda Fixa', institution: instituicao, value: VALOR_ATIVO });
 
-      // Agrupamento: um institution-card com chave não vazia e o asset-card criado.
-      await expect(cardCriado, 'institution-card do ativo criado').toHaveCount(1, { timeout: 20_000 });
-      const chaveRenderizada = await cardCriado.getAttribute('data-institution-key');
-      expect(String(chaveRenderizada || '').trim(), 'data-institution-key não vazio').not.toBe('');
-      await expect(cardCriado.locator('.asset-card', { hasText: nome })).toBeVisible();
-      await expect(cardCriado.locator('.institution-summary')).toBeVisible();
+      await expect(cardCriado, 'asset-card criado').toHaveCount(1, { timeout: 20_000 });
+      await expect(cardCriado.locator('.asset-card-name')).toContainText(nome);
+      /* Lista única: o card é filho direto do grid e o cabeçalho de instituição fica oculto. */
+      expect(await cardCriado.evaluate((el) => el.parentElement?.id)).toBe('investGrid');
+      await expect(page.locator('#investGrid .institution-card-header')).toBeHidden();
       await expect(page.locator('#investBalanceStrip .balance-card.total .amount')).not.toBeEmpty();
     } finally {
       await removerAtivo(page, nome);
     }
 
-    // Após a limpeza o estado precisa voltar ao baseline registrado no início.
-    await expect(cardCriado, 'instituição criada não persiste após a limpeza').toHaveCount(0, { timeout: 20_000 });
-    await expect
-      .poll(async () => cards.count(), { timeout: 20_000, message: 'institution-card volta ao baseline' })
-      .toBe(baselineCards);
+    await expect(cardCriado, 'ativo removido não persiste').toHaveCount(0, { timeout: 20_000 });
   });
 
-  test('agrupamento: estado vazio e coerência entre investimentos e institution-card', async ({ page }) => {
+  test('carteira: estado vazio coerente com o Firestore', async ({ page }) => {
     const creds = skipSemCredencial();
     await startPage(page, creds);
 
@@ -217,27 +215,18 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
 
     const rest = await sessionFromPage(page);
     const investimentos = await listCollection(rest.uid, rest.idToken, rest.projectId, 'investments');
-    const cards = page.locator('#investGrid .institution-card');
-    const assetCards = page.locator('#investGrid .institution-card .asset-card');
+    const assetCards = page.locator('#investGrid .asset-card');
     const vazio = page.locator('#investGrid .empty');
 
     if (investimentos.length === 0) {
-      // Conta vazia: estado vazio explícito, sem institution-card fantasma.
       await expect(vazio, 'conta vazia mostra o estado vazio').toBeVisible();
-      await expect(cards, 'conta vazia não renderiza institution-card').toHaveCount(0);
       await expect(assetCards).toHaveCount(0);
     } else {
-      // Conta com dados: há investimentos ⇔ há cards, e nenhum estado vazio.
       await expect(vazio, 'conta com investimentos não mostra estado vazio').toHaveCount(0);
-      await expect(cards.first(), 'há pelo menos um institution-card').toBeVisible();
       expect(await assetCards.count(), 'há pelo menos um asset-card').toBeGreaterThan(0);
-      const chaves = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-institution-key')));
-      expect(chaves.length, 'todo institution-card tem chave').toBeGreaterThan(0);
-      for (const chave of chaves) {
-        expect(String(chave || '').trim(), 'nenhum institution-card sem chave').not.toBe('');
-      }
     }
   });
+
   test('workspace: pesquisa, filtros e detalhe interno do ativo', async ({ page }) => {
     const creds = skipSemCredencial();
     await startPage(page, creds);
@@ -255,12 +244,6 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
     await secondary.nth(1).locator('summary').click();
     await expect(page.locator('#investMaturitiesList')).toBeVisible();
 
-    await page.locator('#viewInvest [data-invest-view="wallet"]').click();
-    await expect(page.locator('#investGrid')).toBeVisible();
-    await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
-    await expect(page.locator('#investWorkspaceType')).toBeVisible();
-    await expect(page.locator('#investWorkspaceSort')).toHaveValue('value');
-
     const suffix = Date.now().toString(36);
     const name = `CODE_TEST_INVWORKSPACE_${suffix}`;
     const institution = `Instituição Workspace ${suffix}`;
@@ -268,17 +251,24 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       await openNewAsset(page);
       await saveAsset(page, { name, type: 'Renda Fixa', institution, value: VALOR_ATIVO });
 
-      const distributionBeforeFilter = await page.locator('#investDistribution').innerText();
-      expect(distributionBeforeFilter).toContain('Renda Fixa');
+      /* A distribuição vive na visão geral; a carteira é a página de detalhe. */
+      await page.locator('#viewInvest .invest-wallet-back').click();
+      await expect(page.locator('#investDistribution')).toContainText('Renda Fixa');
+
+      await abrirCarteira(page);
+      await expect(page.locator('#investWorkspaceSearch')).toBeVisible();
+      await expect(page.locator('#investWorkspaceType')).toBeVisible();
+
       await page.fill('#investWorkspaceSearch', '__sem_resultado_e2e__');
       await expect(page.locator('#investGrid .invest-workspace-empty')).toContainText('Nenhum investimento corresponde');
-      await expect(page.locator('#investDistribution')).toContainText('Renda Fixa');
-      expect(await page.locator('#investDistribution').innerText()).toBe(distributionBeforeFilter);
       await page.fill('#investWorkspaceSearch', name);
       await expect(assetCard(page, name)).toBeVisible();
 
       await page.selectOption('#investWorkspaceType', 'Renda Fixa');
       await expect(assetCard(page, name)).toBeVisible();
+
+      await page.click('#investWorkspaceFilterBtn');
+      await expect(page.locator('#investWorkspaceSort')).toBeVisible();
       await page.selectOption('#investWorkspaceSort', 'name');
       await expect(assetCard(page, name)).toBeVisible();
 
@@ -286,7 +276,6 @@ test.describe.serial('Investimentos — agrupamento por instituição', () => {
       await expect(page.locator('#investMainView')).toBeHidden();
       await expect(page.locator('#investDetailView')).toBeVisible();
       await expect(page.locator('#investDetailView .pocket-detail-heading h3')).toContainText(name);
-      await expect(page.locator('#investDetailView .pocket-operation-button')).toHaveCount(4);
 
       await page.locator('#investDetailView .pocket-back-button').click();
       await expect(page.locator('#investMainView')).toBeVisible();

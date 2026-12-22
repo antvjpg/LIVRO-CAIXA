@@ -217,7 +217,16 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   }
 
   async function openNewAsset(page) {
+    /* Regra de produto: o FAB fica oculto na carteira; criar ativo é na visão geral. */
+    const voltar = page.locator('#viewInvest .invest-wallet-back');
+    if (await voltar.isVisible()) await voltar.click();
     await createLivroCaixaAdapter(page).actions.openPanel('#fabAdd', '#panelInvest.open', 15_000);
+  }
+
+  async function abrirCarteira(page) {
+    const carteira = page.locator('#viewInvest [data-invest-view="wallet"]');
+    if (await carteira.isVisible()) await carteira.click();
+    await expect(page.locator('#investGrid')).toBeVisible();
   }
 
   async function saveAsset(page, { name, type, units = null, price = null, institution = '', value = 0 }) {
@@ -234,6 +243,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     }
     await createLivroCaixaAdapter(page).actions.clickGuarded('#iSalvar');
     await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelInvest.open');
+    await abrirCarteira(page);
     await expect(card(page, name)).toBeVisible({ timeout: 15_000 });
     await waitForRemoteAck(page);
     await confirmAssetPersisted(page, name);
