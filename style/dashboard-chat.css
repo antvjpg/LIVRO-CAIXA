@@ -1163,3 +1163,103 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   body.is-data-loading #pocketBalanceStrip::after,
   body.is-data-loading #pocketGrid > *::after{animation:none;}
 }
+
+
+/* [DASHBOARD · COMPOSIÇÃO] quatro núcleos contínuos, sem cartões externos aninhados. */
+#viewDash .dash-groups{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+#viewDash .dash-group{
+  min-width:0;
+  margin:0 0 24px;
+  padding:0 0 22px;
+  border-bottom:1px solid var(--line);
+}
+#viewDash .dash-group:last-child{
+  margin-bottom:0;
+  padding-bottom:0;
+  border-bottom:0;
+}
+#viewDash .dash-group-head{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin:0 0 15px;
+}
+#viewDash .dash-group-index{
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  background:var(--success-subtle);
+  color:var(--accent);
+  font-size:var(--font-size-caption);
+  font-weight:var(--font-weight-bold);
+  font-variant-numeric:tabular-nums;
+}
+#viewDash .dash-group-head>div{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+#viewDash .dash-group-head h2{
+  margin:0;
+  color:var(--ink);
+  font-size:var(--font-size-title);
+  font-weight:var(--font-weight-bold);
+  letter-spacing:var(--letter-spacing-tight);
+  line-height:var(--line-height-tight);
+}
+#viewDash .dash-group-head p{
+  margin:0;
+  color:var(--ink-soft);
+  font-size:var(--font-size-caption);
+  line-height:var(--line-height-comfortable);
+}
+#viewDash .dash-group>.dash-section{
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#viewDash .dash-group>.dash-section+.dash-section{
+  margin-top:18px;
+}
+#viewDash .dash-group>.dash-section .dash-section-head{
+  margin-bottom:11px;
+  padding-bottom:8px;
+}
+#viewDash .dash-group>.dash-health-section,
+#viewDash .dash-group>.dash-indicators-section{
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+@media(max-width:680px){
+  #viewDash .dash-group{
+    margin-bottom:20px;
+    padding-bottom:18px;
+  }
+  #viewDash .dash-group-head{
+    gap:9px;
+    margin-bottom:12px;
+  }
+  #viewDash .dash-group-index{
+    width:24px;
+    height:24px;
+    border-radius:7px;
+  }
+  #viewDash .dash-group-head h2{
+    font-size:var(--font-size-subtitle);
+  }
+  #viewDash .dash-group>.dash-section+.dash-section{
+    margin-top:15px;
+  }
+}

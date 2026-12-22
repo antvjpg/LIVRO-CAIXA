@@ -1338,7 +1338,7 @@
 
     return `
       <section class="dash-section" aria-label="Comparativo mês a mês">
-        ${dashSectionHead('07', 'Comparativo mês a mês', `${cmp.currentLabel} frente a ${cmp.previousLabel}.`, `dia ${cmp.day}/${cmp.daysInMonth}`)}
+        ${dashSectionHead('03', 'Comparativo mês a mês', `${cmp.currentLabel} frente a ${cmp.previousLabel}.`, `dia ${cmp.day}/${cmp.daysInMonth}`)}
         <div class="dash-panel">
           <p class="dash-inline-note">${sentences.join(' ')}</p>
           <div class="dash-metrics">
@@ -1552,7 +1552,7 @@
 
     return `
       <section class="dash-section" aria-labelledby="dashSec3">
-        ${dashSectionHead('03', 'Gastos e orçamento', 'Para onde o dinheiro saiu e o que já está planejado.', `Ciclo ${escapeHTML(s.budgets.cycle)}`)}
+        ${dashSectionHead('04', 'Gastos e orçamento', 'Para onde o dinheiro saiu e o que já está planejado.', `Ciclo ${escapeHTML(s.budgets.cycle)}`)}
         <div class="dash-two-col">
           <div class="dash-panel">
             <div class="dash-panel-head"><strong>Categorias</strong><span class="js-money">${fmt(s.categories.total)}</span></div>
@@ -1635,7 +1635,7 @@
 
     return `
       <section class="dash-section" aria-labelledby="dashSec4">
-        ${dashSectionHead('04', 'Compromissos', `Vencimentos a partir de hoje (${dashLongDate(s.obligations.today)}).`, visibleTotal ? `${visibleTotal} compromisso(s)` : 'tudo em dia')}
+        ${dashSectionHead('05', 'Compromissos', `Vencimentos a partir de hoje (${dashLongDate(s.obligations.today)}).`, visibleTotal ? `${visibleTotal} compromisso(s)` : 'tudo em dia')}
         <div class="dash-two-col">
           ${cardsPanel}
           <div class="dash-panel">
@@ -1701,7 +1701,7 @@
 
     return `
       <section class="dash-section" aria-labelledby="dashSec5">
-        ${dashSectionHead('05', 'Patrimônio e metas', 'Composição do patrimônio, evolução e progresso das metas.', '')}
+        ${dashSectionHead('06', 'Patrimônio e metas', 'Composição do patrimônio, evolução e progresso das metas.', '')}
         <div class="dash-two-col">
           <div class="dash-panel">
             <div class="dash-panel-head"><strong>Composição atual</strong><span class="js-money">${fmt(totalParts)}</span></div>
@@ -1736,7 +1736,7 @@
 
     return `
       <section class="dash-section dash-health-section" aria-labelledby="dashSec6">
-        ${dashSectionHead('06', 'Saúde financeira', 'Indicadores-chave da sua situação financeira.', s.period.text)}
+        ${dashSectionHead('07', 'Saúde financeira', 'Indicadores-chave da sua situação financeira.', s.period.text)}
         ${score}
         <div class="dash-metrics">${rows}</div>
         <p class="dashboard-footnote">Poupança = resultado ÷ entradas · Despesas fixas = contas recorrentes com vencimento no período ÷ entradas · Comprometido = cartões + contas dos próximos 30 dias ÷ patrimônio · Reserva = patrimônio ÷ saída média mensal.</p>
@@ -1795,15 +1795,41 @@
     dashDestroyFlowChart();
     const summary = buildDashboardSummary();
     dashSyncFilterUI(summary);
-    host.innerHTML =
-      renderDashSummary(summary) +
-      renderDashFlow(summary) +
-      renderDashSpending(summary) +
-      renderDashCommitments(summary) +
-      renderDashPatrimony(summary) +
-      renderDashHealth(summary) +
-      renderDashComparison(summary) +
-      renderDashIndicators();
+    host.innerHTML = `
+      <div class="dash-groups">
+        <section class="dash-group dash-group-performance" aria-labelledby="dashGroupPerformance">
+          <header class="dash-group-head">
+            <span class="dash-group-index" aria-hidden="true">01</span>
+            <div><h2 id="dashGroupPerformance">Desempenho financeiro</h2><p>Entradas, saídas, resultado e evolução do fluxo no período.</p></div>
+          </header>
+          ${renderDashSummary(summary)}
+          ${renderDashFlow(summary)}
+          ${renderDashComparison(summary)}
+        </section>
+        <section class="dash-group dash-group-expenses" aria-labelledby="dashGroupExpenses">
+          <header class="dash-group-head">
+            <span class="dash-group-index" aria-hidden="true">02</span>
+            <div><h2 id="dashGroupExpenses">Despesas e compromissos</h2><p>Distribuição dos gastos, limites planejados e próximos vencimentos.</p></div>
+          </header>
+          ${renderDashSpending(summary)}
+          ${renderDashCommitments(summary)}
+        </section>
+        <section class="dash-group dash-group-patrimony" aria-labelledby="dashGroupPatrimony">
+          <header class="dash-group-head">
+            <span class="dash-group-index" aria-hidden="true">03</span>
+            <div><h2 id="dashGroupPatrimony">Patrimônio e evolução</h2><p>Composição dos recursos, variação patrimonial e progresso das metas.</p></div>
+          </header>
+          ${renderDashPatrimony(summary)}
+        </section>
+        <section class="dash-group dash-group-health" aria-labelledby="dashGroupHealth">
+          <header class="dash-group-head">
+            <span class="dash-group-index" aria-hidden="true">04</span>
+            <div><h2 id="dashGroupHealth">Saúde e indicadores</h2><p>Indicadores da situação financeira e referências do mercado.</p></div>
+          </header>
+          ${renderDashHealth(summary)}
+          ${renderDashIndicators()}
+        </section>
+      </div>`;
     dashRenderFlowChart(summary);
   }
 
