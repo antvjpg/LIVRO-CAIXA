@@ -2,8 +2,8 @@
 
 ## Regras
 
-1. Núcleos em `cores/<revisão>/` são **evidência congelada**: nunca editar, consolidar ou remover. Cada um é pinado por SHA em `e2e/scripts/run-c4-r26.cjs`.
-2. O motor canônico para **novas revisões** é `cores/lib/cdp-engine.cjs`; `cores/atual/c4-v05-b-atual-core.cjs` apenas o reexporta. Correções e capacidades novas entram no `lib` uma única vez.
+1. Núcleos históricos em `cores/` são **evidência congelada**: nunca editar, consolidar ou remover. Cada um é pinado por SHA em `e2e/scripts/run-c4-r26.cjs`.
+2. O motor canônico para **novas revisões** é `cores/cdp-engine.cjs`; `cores/c4-v05-b-atual-core.cjs` apenas o reexporta. Correções e capacidades novas entram no `lib` uma única vez.
 3. Toda mudança no `lib` exige `node --test e2e/cdp/tests/core-contract.test.cjs`.
 4. Cada revisão tem uma responsabilidade própria (delta). A responsabilidade compartilhada é o motor acumulado; a distinta é o delta.
 
@@ -19,7 +19,7 @@
 | `aud` | 22 | `ruleSpecificity`, `analyzeSelectorSyntax`, `specificityFromSelector`, `inheritanceProvider`, `cascadeLimitations` |
 | `aud-b` | 24 | `normalizeCdpIdentity`, `avaliarLimitacoes` |
 | `aud-c` | 26 | `readImportance`, `originRank` |
-| `atual`/`lib` | 26 | equivalente ao `aud-c`; base para novas revisões |
+| `atual` / `cdp-engine` | 26 | equivalente ao `aud-c`; base para novas revisões |
 
 ## Consumidores (runner)
 

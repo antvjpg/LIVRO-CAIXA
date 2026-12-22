@@ -2,21 +2,23 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const CDP = require('chrome-remote-interface');
+const { sha, extensionIdFromPath, navigate, openInjectPage, injectUser, browserComputed, browserComputedJs } = require('../lib/cdp-harness.cjs');
 
 const DIR = __dirname;
 const CASOS_PATH = path.join(DIR, 'casos.json');
 const CORE_PATH = path.resolve(
   DIR,
-  '../../../../../e2e/c4/r26/cores/r2-6-6-r266-aud-c/c4-v05-b-r2-6-6-r266-aud-c-core.cjs',
+  r26.cores('c4-v05-b-r2-6-6-r266-aud-c-core.cjs'),
 );
 const coreArgIndex = process.argv.findIndex((arg) => arg.startsWith('--core='));
 const CORE_EFETIVO = coreArgIndex >= 0 ? path.resolve(process.argv[coreArgIndex].slice('--core='.length)) : CORE_PATH;
 const outArgIndex = process.argv.findIndex((arg) => arg.startsWith('--out='));
 const OUT = outArgIndex >= 0
   ? path.resolve(process.argv[outArgIndex].slice('--out='.length))
-  : path.join(DIR, 'resultados', 'resultado-navegador-r266-aud-d.json');
+  : r26.evidencias('r2-6-6-d', 'resultados', 'resultado-navegador-r266-aud-d.json');
 
 const CASOS = JSON.parse(fs.readFileSync(CASOS_PATH, 'utf8'));
 const { createCDPAuditCore } = require(CORE_EFETIVO);
@@ -25,74 +27,7 @@ const EXTENSION_DIR = path.join(DIR, 'extension');
 const INJECT_SOURCE = fs.readFileSync(path.join(EXTENSION_DIR, 'inject.js'), 'utf8');
 const CSS_TEXT = (INJECT_SOURCE.match(/const CSS_TEXT = '([^']+)'/) || [])[1] || null;
 
-function sha(value) {
-  return crypto.createHash('sha256').update(value).digest('hex');
-}
-
-function extensionIdFromPath(dir) {
-  const hash = crypto.createHash('sha256').update(dir).digest('hex').slice(0, 32);
-  return Array.from(hash, (digit) => String.fromCharCode(97 + parseInt(digit, 16))).join('');
-}
-
 const EXTENSION_ID = extensionIdFromPath(EXTENSION_DIR);
-
-async function navigate(Page, url) {
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('navegacao excedeu 30s')), 30000);
-    Page.loadEventFired(() => {
-      clearTimeout(timer);
-      resolve();
-    });
-    Page.navigate({ url }).catch((err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-  });
-}
-
-async function openInjectPage(client, extensionId) {
-  const created = await client.Target.createTarget({ url: `chrome-extension://${extensionId}/inject.html` });
-  const attached = await client.Target.attachToTarget({ targetId: created.targetId, flatten: true });
-  const sessionId = attached.sessionId;
-  await client.send('Runtime.enable', {}, sessionId);
-  let title = '';
-  for (let attempt = 0; attempt < 30; attempt += 1) {
-    const res = await client.send('Runtime.evaluate', { expression: 'document.title', returnByValue: true }, sessionId);
-    title = res.result && res.result.value;
-    if (title && title !== 'r266-pending') break;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  await client.Target.closeTarget({ targetId: created.targetId });
-  return title;
-}
-
-async function injectUser(client) {
-  const title = await openInjectPage(client, EXTENSION_ID);
-  return {
-    extensionId: EXTENSION_ID,
-    operacao: 'chrome.scripting.insertCSS',
-    originInformada: 'USER',
-    cssText: CSS_TEXT,
-    title,
-    confirmada: title === 'r266-d-inject:ok',
-  };
-}
-
-async function browserComputed(client, nodeId, property) {
-  const computed = await client.CSS.getComputedStyleForNode({ nodeId });
-  const found = (computed.computedStyle || []).find((item) => item.name === property);
-  return found ? found.value : null;
-}
-
-async function browserComputedJs(client, nodeId, property) {
-  const { object } = await client.DOM.resolveNode({ nodeId });
-  const res = await client.Runtime.callFunctionOn({
-    objectId: object.objectId,
-    functionDeclaration: `function(){ return getComputedStyle(this)[${JSON.stringify(property)}]; }`,
-    returnByValue: true,
-  });
-  return res && res.result ? res.result.value : null;
-}
 
 async function run() {
   const client = await CDP({ port: 9222 });
@@ -110,7 +45,7 @@ async function run() {
 
   const core = createCDPAuditCore({ CDP: client, DOM, CSS, Runtime, consoleErrors, exceptions, cdpErrors });
   await navigate(Page, CASOS.url);
-  const injecao = await injectUser(client);
+  const injecao = await injectUser(client, { extensionId: EXTENSION_ID, cssText: CSS_TEXT, expectedTitle: 'r266-d-inject:ok' });
   const { root } = await DOM.getDocument({ depth: -1, pierce: true });
   const casos = [];
 

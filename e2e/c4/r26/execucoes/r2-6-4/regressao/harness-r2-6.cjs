@@ -22,11 +22,12 @@ const CDP = require('chrome-remote-interface');
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
+const r26 = require('../../../api.cjs');
 
 const SCRIPT_DIR = path.dirname(__filename);
 // Copia controlada R2.6: origem preservada; apenas CORE_PATH aponta ao nucleo corrigido.
 // Nao substitui o harness historico R2.5.7.
-const CORE_PATH = path.resolve(SCRIPT_DIR, '../../../../../../e2e/c4/r26/cores/r2-6/c4-v05-b-r2-6-core.cjs');
+const CORE_PATH = path.resolve(SCRIPT_DIR, r26.cores('c4-v05-b-r2-6-core.cjs'));
 const {
   hash,
   sleep,
@@ -182,7 +183,7 @@ const WINNING_PROPS = [
 ];
 
 // R25-08: repositório raiz resolvido a partir do script (portabilidade)
-const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../../../..');
+const REPO_ROOT = path.resolve(SCRIPT_DIR, '../../../../../..');
 
 // ============================================================================
 // R25.6 — Integracao do mecanismo rigoroso de visibilidade

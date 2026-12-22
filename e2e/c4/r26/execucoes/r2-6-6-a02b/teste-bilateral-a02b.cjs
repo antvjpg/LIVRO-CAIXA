@@ -2,12 +2,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const { validateDisputa } = require(path.join(__dirname, 'validacao-bilateral.cjs'));
 
 const CASOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'casos.json'), 'utf8'));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
-const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(__dirname, 'resultados/teste-bilateral-a02b.json');
+const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : r26.evidencias('r2-6-6-a02b', 'resultados/teste-bilateral-a02b.json');
 
 function sha(value) {
   return crypto.createHash('sha256').update(value).digest('hex');

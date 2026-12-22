@@ -2,11 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const { selectMaxSpecificity, avaliarEspecificidade } = require(path.join(__dirname, 'especificidade-maxima.cjs'));
 
 const outArg = process.argv.find((a) => a.startsWith('--out='));
-const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(__dirname, 'resultados/teste-especificidade-a03b.json');
+const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : r26.evidencias('r2-6-6-a03b', 'resultados/teste-especificidade-a03b.json');
 
 function sha(value) {
   return crypto.createHash('sha256').update(value).digest('hex');

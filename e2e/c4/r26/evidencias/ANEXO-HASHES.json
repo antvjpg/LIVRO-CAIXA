@@ -1,0 +1,778 @@
+{
+  "schema": "c4-r26-anexo-hashes/1.0",
+  "head": "a2eae76d6b642ffd65c680074d63126ba12f1465",
+  "geradoEm": "2026-12-22T18:04:13.105Z",
+  "relatorios": [
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE0.md",
+      "hashesDeclarados": 3,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "43b0039e491096fa5497ec6bc4c6e2f29efe86665491b51d741ed0b4b832f006",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-5-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "a373707ae029b0c7465d66959f9ae02aea36c8486953ecedc1fb6c2245232a70",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "c3b8249bc3db097ed1883d8eafb5273e06f188d5c29f495a75c5bde69768d5b2",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE1.md",
+      "hashesDeclarados": 5,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "a373707ae029b0c7465d66959f9ae02aea36c8486953ecedc1fb6c2245232a70",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "43b0039e491096fa5497ec6bc4c6e2f29efe86665491b51d741ed0b4b832f006",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-5-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "3563d93a9bf245a0f6517d3eda1502470850eb5d2f8cbe7744a307ba7ba60abc",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/comparador-ordem-inversa.json"
+          ]
+        },
+        {
+          "hash": "27ea2e549144fde8c3582140c382f3c434299441deb1c6e8d7cfb6eaae41b878",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "f0f0571036fb7e5bcd13301ab154161e9ac98a87acd092a71c5737f6eba858a7",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE2.md",
+      "hashesDeclarados": 1,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "0d587140a8a7b4333a89ac436842971df973e82d1fe37c18b56fb775ac155487",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/fase2-inline-valores.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE3.md",
+      "hashesDeclarados": 1,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "dffacc572f50b819d7f7deeca3b9252fbd12233f373183dbd6eb22564c1ffca6",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/fase3-heranca.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE4.md",
+      "hashesDeclarados": 1,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "924345e02a5517dbba906144dca5fc79fc799020d4c9a926f81a44172dd9f8dc",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/fase4-pseudoelemento.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE5.md",
+      "hashesDeclarados": 3,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "7172b6033a6a6d9dd1639354da63f3bcc55bcc014e005d4d875facf8940895a1",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/fase5-matriz.json"
+          ]
+        },
+        {
+          "hash": "6da3ccb19600f179ac725db8ba643c2bbb0f81dd9665b82f390b01cfcd0796fc",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "0d34ab80dcdcbf644e02ba7a9f7c08aa34165d201ff0e8f4ff909db776a46133",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/fase5-contrato-erros.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-FASE6.md",
+      "hashesDeclarados": 3,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "f6367ef735606813534624d6675a3c2dac644ce726cd758a98c06ed02a708ef4",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "1e047da2cd5dbfebaa70f7fc7f97ffdd4315aaa265bf8747eaf7c32515644c03",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5762bcb4f232c260988a56dfc8e4c9cbe5e1d9549fa4fbca83995f87882beb9f",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/regressao/test-r2-6.log"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-4/RELATORIO-R2-6-4.md",
+      "hashesDeclarados": 7,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "385d364bc624799af8ead55ba15514101b2e3e13770237146d7fbb7a8654e024",
+          "arquivosAtuais": [
+            "execucoes/r2-6-2/fixture.html"
+          ]
+        },
+        {
+          "hash": "e7e7142c08c906e7aafb9b70f3694786b6153e0892d2d67252e7a819614ef5e5",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "6f10c234cdcae20ac830998d3fec5416ea0847b0745800fc461567d9aeff7ce5",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "43b0039e491096fa5497ec6bc4c6e2f29efe86665491b51d741ed0b4b832f006",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-5-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "a373707ae029b0c7465d66959f9ae02aea36c8486953ecedc1fb6c2245232a70",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "27ea2e549144fde8c3582140c382f3c434299441deb1c6e8d7cfb6eaae41b878",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "f0f0571036fb7e5bcd13301ab154161e9ac98a87acd092a71c5737f6eba858a7",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-5/RELATORIO-R2-6-5.md",
+      "hashesDeclarados": 11,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "a373707ae029b0c7465d66959f9ae02aea36c8486953ecedc1fb6c2245232a70",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "3bfbebc61a2ca8bbe09c40bd1d9db1315f39db322cc49ed7c3d128c242dbd7db",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "0fcd36b63b0577e77e17c43904816ec67eb8addf350e280c400b0ec8024377f4",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "94ffe5ca771b374c26d5c42d73b05c1e6a9cd431af42953a5fb43d66321298af",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "58598b61f13122cad24d260995caf81a0018aca6a13e5296063ad75f40af0cb4",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5762bcb4f232c260988a56dfc8e4c9cbe5e1d9549fa4fbca83995f87882beb9f",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/regressao/test-r2-6.log"
+          ]
+        },
+        {
+          "hash": "514bb87348592f73378007d0d6db5d522b1e829c7378f0905fef0b7292e63096",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "69e33b3bb244a8ff69c35c2a118c10cc4a0c43981babf66d8797aba5c5000fca",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "f0d3d99217936defff8b12cad9f497657e123a0c67abe245708d056af2d324f1",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "bd46eccb045d772a5c45c84ad8dbeab1494cb1ebc29af05dad0c49ca9ec05de9",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "3c26771ef688800d057d8db4bff44e7c79cc667d5173a255a54679208cb5b3dc",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6/RELATORIO-R2-6-6.md",
+      "hashesDeclarados": 6,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "3bfbebc61a2ca8bbe09c40bd1d9db1315f39db322cc49ed7c3d128c242dbd7db",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "8a6e08d3982c201ad36bd5973f05da7580182f70d0c42691b2279754de0636c4",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-core.cjs"
+          ]
+        },
+        {
+          "hash": "5f6626a64cabc55d40ab35eeaa04a396dc0c8536c7599adeaaf51f54cf3e71db",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5593e9b5a9e05a9042fb794454e2462fd2512eede3f5d88baa552c269f638bf6",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "b4e3b9b0ded0b8b77ccb1717ca417e0c2fa4618a910ad242a3969970e22a5606",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "56c5c5e0ca510304b223a56b6c219351e370dcc1398f3eff7e01e250e8ef060b",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a01/RELATORIO-A01.md",
+      "hashesDeclarados": 7,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "e6b66c91316f18c9c23cafdc7e0c3eb28cbcec19076bbff7425bad4101cab774",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-a01-core.cjs"
+          ]
+        },
+        {
+          "hash": "c2e6e2396266d1071a6fcfa36719b6e93dc6dc3c8ec8d46b9ea33358d66d14c8",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "208d7176d0cd66cc909c28a19df67e3ef204e4fa0cbf8185b25b9fd543e07127",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "c007ebab5715e093ac42005a87065bbe3821a5ac2f5a27f4de7d52ca59630259",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "bf499b7062181a3ff74bb47777f04a0c1c205ad6daf53484dc2332b23c817710",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-a01/resultados/teste-comparador-a01.json"
+          ]
+        },
+        {
+          "hash": "8ceed2fbc63bd4cc4a83202025509f20fb9f5a0a4ebb280e413806aaf4a49442",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "ee0e738aab2fee63a1374e682ff60cbe58cb6aa3c21b8a9eea8e92d765ae7929",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a01b/RELATORIO-A01B.md",
+      "hashesDeclarados": 8,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "903de0737ff5d035e8de2cdf4700e52a6f76b0ad9b3febec5aaf092725a664f7",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6/extension/sw.js",
+            "execucoes/r2-6-6-d/extension/sw.js"
+          ]
+        },
+        {
+          "hash": "379c3adfff0f0a8b557f5a94c3b16f61bd7f4a2f2fa1be47f02392f7175bae84",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "a3ad862fb5033493bb9573b1a6eee70d545a855e689e4911739fca66b0cd9a05",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-a01b-core.cjs"
+          ]
+        },
+        {
+          "hash": "b75a769b4fc368d0e7d3284d09b428a5770ac3539a17d95cba725783278a5952",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "c9f757594e0b4c65d9d037c3daca565f08b41d46177af0ff00ac1a4669bd5593",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "0617623fa81887bb85f5268ad316829a05ab631daca9d2c91b208332ba96058d",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "c304868c20d7fa0ec3f58188e5f4f29c54512cbf400c07271d717f45d73012c8",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5d566858f238a716aa0cde2a937cd7479fe6d13c85e74b615d43e2f8dbd9e2c1",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a02/RELATORIO-A02.md",
+      "hashesDeclarados": 7,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "d232d8040c3719e13047ce3dff646c26029951dde59b6895ac677366e1fb85c1",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a02/validacao-bilateral.cjs"
+          ]
+        },
+        {
+          "hash": "d9b7ff9b0e9001852b6edd7d7f8bc304f382a13275073f6d3ae69a65194c318e",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "87192913ce69e0d049edd9929819cc3c13fb308e5908ddff6c2a8c6afa04aa18",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "582239e058dee7cab0b865ea3b7a1c55f38ee9c4456946466c2eb109d0c6948f",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "6d454768523d231c0a794aa31813ed6b46bc24bc84b50384168b29129daf684c",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "0a70caf9916b3184bf5517f905a4e2725aa5054b54903e389c39b2d49962b570",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "7c1abb09421a7d166015cfc7981617a01460373ec6e584d3bd570c580311b92e",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a02b/RELATORIO-A02B.md",
+      "hashesDeclarados": 7,
+      "casamHoje": 1,
+      "hashes": [
+        {
+          "hash": "1672b1e2a08329226ff4630f703821c5d161dc93d48992d7899af8b593c8cc41",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a02b/validacao-bilateral.cjs"
+          ]
+        },
+        {
+          "hash": "8a334562da143446efee911fc5eca80b451e18974849b699cfed7fb22e0a333c",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "294d57fb83b870212555b095f347a72358cd6d95f00502e3669031c928680a9b",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "f9eeda32c980690e2f602da725ac35f593ad4e9739bf6be1098744a94670e195",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "492e468fbfa7e816811421721ead99a3194f7258288329eb92a8661f25df95b1",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "8938668488ae596fd6b3665b385a42979f2aee55ac2afa61ba5eaef8944498a2",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "e67fa395e6a59a35ee3df70918e3a1ef8b22b89009fc61125ac042d866281c4a",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a03/RELATORIO-A03.md",
+      "hashesDeclarados": 8,
+      "casamHoje": 2,
+      "hashes": [
+        {
+          "hash": "bcc273ff99416ac1cc71f0e3add7a617b6bfb007cffbb3a8bce751817c91e133",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a03/especificidade-maxima.cjs"
+          ]
+        },
+        {
+          "hash": "590c2047d28c1426a57bf30ff9ecf32df90b140225367898873e098b64f5dc6e",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "72e9db9cfbd4b2c40095e32c18ab962b46d1efb121828992d2edc6d70c0283f5",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "b7a07bde7500fb10e06988aa35008901e1093df91e2d02cea2455a03afbfb28b",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a03/fixture.html",
+            "execucoes/r2-6-6-a03b/fixture.html"
+          ]
+        },
+        {
+          "hash": "dbddada4013507820597b4fe323b8e85ba79fde3d5decee74b024224bf5cdea1",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "9239b91aa3297a1a010b0f1dc38dbc11b547bc24e96fa315a3ce5bff6386a475",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "8173731b09b2e6bc22c58d365a94a80d7380b02cc6ed0e7928a2cb903acd9b6d",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "09623449818c01f369cb5e8d4fac29907851694d0c738d5b0c5a8dea1213d3e3",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-a03b/RELATORIO-A03B.md",
+      "hashesDeclarados": 8,
+      "casamHoje": 3,
+      "hashes": [
+        {
+          "hash": "583e018371d52a06356f53791d70f35393e00359cfb93bcb059fed0a19593da3",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a03b/especificidade-maxima.cjs"
+          ]
+        },
+        {
+          "hash": "1f3b3f6e09bf2a21b2e1706ba828305339c2dd8969686e4e4f871c64b3c3510d",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "aa1567319dee6d8cd1f2ef405aac4ac88be91f0f83afa5c0d7ce304893e8d389",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "b7a07bde7500fb10e06988aa35008901e1093df91e2d02cea2455a03afbfb28b",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-a03/fixture.html",
+            "execucoes/r2-6-6-a03b/fixture.html"
+          ]
+        },
+        {
+          "hash": "375e5185bf3e689702995b0a00fa1c3919050ec30b7624e4559e07e08a584b9b",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5ce297cb956ac10009fde4086fedc0b096ed704f4183a247496470f635cf1dc0",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-a03b/resultados/teste-especificidade-a03b.json"
+          ]
+        },
+        {
+          "hash": "dc2cd5faa9e9773a42c08d48b03cc943b355b298480543c69296654231a2e396",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "825af41dd29bc558eb911e06b983d2d21e7045084daad2d7d495677e3865e2e8",
+          "arquivosAtuais": []
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-d/RELATORIO-R266-AUD-D.md",
+      "hashesDeclarados": 11,
+      "casamHoje": 6,
+      "hashes": [
+        {
+          "hash": "40449cee589a534cdf017439c16f19285a18ad499c1b78640efd261127ad1b0e",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-r266-aud-c-core.cjs"
+          ]
+        },
+        {
+          "hash": "3f028e2cf19f9d80197a56063949395645534c654b3193e498bd8dafcb503b8c",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-d/fixture.html"
+          ]
+        },
+        {
+          "hash": "fec7cccdca4829de36ab199b3cd6e3d8e305aa4e1d41b9631a2d0df7e264f2b2",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "5475c08c691c2e2d49b952af3e36c7dd498647abaf195b3d69bbe3d65ea5afff",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-d/contrato-disputa.cjs"
+          ]
+        },
+        {
+          "hash": "dfd277ed431d816040cd3d4a99cca2acdc8b3c264ff70e9d2225da174eb7548e",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "ede39042e3734cdd015cea205e75b17566e4550492bc4fa3eb933881f8cd0359",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "c1c52a60c727aab046bbda64fbaf6b1c2cea7ff834ebc327356c34900a62568c",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "1e38a45eca432b2a82cd6aafbb9981e8e21024de51b060e689449234393cb061",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "d47b64cb88ff2cf2072a1e1eba35f5c2740cb94edadaf101285ca643e6315aac",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-r266-aud-d-unitario.json"
+          ]
+        },
+        {
+          "hash": "2d3798c40d5025512ced26db6df94c3e6aedb292e47c3e19ebac804d202ca95c",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-r266-aud-d-matriz.json"
+          ]
+        },
+        {
+          "hash": "9a5d38eec0435496d8591b4a7a60cf916c2dff1025992163a5707cc8a976b1ed",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-ci-summary-r266-aud-d.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-r266-aud/RELATORIO-R266-AUD.md",
+      "hashesDeclarados": 10,
+      "casamHoje": 4,
+      "hashes": [
+        {
+          "hash": "1ab22bb421cbb1048218ddabdd99651f63115ce15d7447eb01b09c27b265315d",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-r266-aud-core.cjs"
+          ]
+        },
+        {
+          "hash": "eb522a92c32178530b76b1b8baf9e52658adc841ba9601384fd1977edbd8dc51",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-r266-aud/fixture.html",
+            "execucoes/r2-6-6-r266-aud-b/fixture.html"
+          ]
+        },
+        {
+          "hash": "c11153e53b92cd3fd0dc658693195ce08fa70119bfaf4deccb44107d2836e3be",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "73a4251488c75f721ab12b86b5c4ed576ad5430f542085d2aa3e4ddadd92c832",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "678bfe98888586e52dcc1c62504bf11620a42958a4a6692086e6ee4c8d34c1b3",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "2bf59bf9e04948653402239c7f73985cd616a016a466fdb9315f13006ab90520",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "cb01955e3a708b3055a0bc4d4121fd24df52257da7a89b0de95d5a534c8d7db1",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "be11e3dc4faea6426c7db2f722153fb38b645e7187ee45657457a67acefe9637",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "93799df5c2441cc343b133669abcc78cec2619ed132d91781b3ec549dbd7f52f",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-ci-summary-cd526d3.json"
+          ]
+        },
+        {
+          "hash": "5762bcb4f232c260988a56dfc8e4c9cbe5e1d9549fa4fbca83995f87882beb9f",
+          "arquivosAtuais": [
+            "evidencias/r2-6-4/regressao/test-r2-6.log"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-r266-aud-b/RELATORIO-R266-AUD-B.md",
+      "hashesDeclarados": 11,
+      "casamHoje": 7,
+      "hashes": [
+        {
+          "hash": "f92d7016de979d30c34083f8cb320f9e0f74f4ab7d9916513db467e7c1d43926",
+          "arquivosAtuais": [
+            "cores/c4-v05-b-r2-6-6-r266-aud-b-core.cjs"
+          ]
+        },
+        {
+          "hash": "eef93bfe563e39dd09e62eaea576ae36e60180f6012b3d86a5ffa5a952d835f3",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "eb522a92c32178530b76b1b8baf9e52658adc841ba9601384fd1977edbd8dc51",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-r266-aud/fixture.html",
+            "execucoes/r2-6-6-r266-aud-b/fixture.html"
+          ]
+        },
+        {
+          "hash": "7b912b9180c92b88c22b2e41fa0eee23577ae08e6e938db4b2cad9bb70ffa9f3",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "bf51bea88fd33c941a7891457ac0e941ee73c33f0c5241802d5e980b992b1d00",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "acfaff2cfdf67fdd3ec4790aa0a30186f612b7a7ded05154aac56ae78a67751b",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "579e7c42205ad2dfcfcce1f2dddd4d59da083c2fc62296e676a6db07919e9f99",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-r266-aud-b-unitario.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-r266-aud-b-unitario-19eebff.json"
+          ]
+        },
+        {
+          "hash": "8e43cd6ae57128350aab00f71dbce64b03b2a06575d339fb2e30daf787c41a18",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-r266-aud-b-matriz.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-r266-aud-b-matriz-19eebff.json"
+          ]
+        },
+        {
+          "hash": "61e7832af7d1178be1f3121aea4a36eee57b0d4ccb5aaf4462a36e04879fb7cd",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-6-historico-matriz.json"
+          ]
+        },
+        {
+          "hash": "2837d892650e486fa899132b60bae0aff81b54dc625be913a2fb602176767b19",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-6-matriz-r266-aud-b.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-6-matriz-19eebff.json"
+          ]
+        },
+        {
+          "hash": "2eaa9f648948cacaa48af19a81600ad595e07c769cf8ded5d76582f552445912",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-b/resultados/r2-6-ci-summary-r266-aud-b.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-ci-summary-19eebff.json"
+          ]
+        }
+      ]
+    },
+    {
+      "relatorio": "evidencias/r2-6-6-r266-aud-c/RELATORIO-R266-AUD-C.md",
+      "hashesDeclarados": 12,
+      "casamHoje": 6,
+      "hashes": [
+        {
+          "hash": "ec948eb4d3f62b6b1281a5460ff304cd3331d16256ac5ea975d3b606431f18d3",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "11999fd9f7531d536c01b3b4b5ccfddb849155aadf6edab9735dcbdc38127323",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "93f87652e459881028c383fb33e60d6a8baedb74da1785e76b773bbccf8bd7b0",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "71ffa6054d9b81e7bbaf416b1ce7d73d31e73905dc8c70d891342001b5629734",
+          "arquivosAtuais": [
+            "execucoes/r2-6-6-r266-aud-c/fixture.html"
+          ]
+        },
+        {
+          "hash": "bffbdc826c992f22a266ce05c1ca95e4d446ee1e4b863375717dae530ae5afc3",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "bf9e684c9b5c072f78d32651d9c6b0346a5879f7900263507d21b00c20a648ed",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "08ae8446103589f5865de7f1a2ec77232ba3044d5b21b77795fa332261ac3f6d",
+          "arquivosAtuais": []
+        },
+        {
+          "hash": "9f5993fe2bf74d55bd97d690c920498fef362dc87464661b2efd3d8b3c9f99f3",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-r266-aud-c-unitario-d0edd21.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-r266-aud-c-unitario.json"
+          ]
+        },
+        {
+          "hash": "85cfdf10d9b5c4249fbb4292b48312457f5b0cbad241b05dd9d76c0823b608fd",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-r266-aud-c-matriz-d0edd21.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-r266-aud-c-matriz.json"
+          ]
+        },
+        {
+          "hash": "38e41833cbe7f0f7d5757c2bc62932eda4f05b1968c759f8d7a0a49fc933d5b7",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-r266-aud-b-comparativo-matriz.json"
+          ]
+        },
+        {
+          "hash": "1df57726da635171c551639f01385bd2f02737917524f1a054ee0e9c87e69bce",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-6-matriz-d0edd21.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-6-matriz-r266-aud-c.json"
+          ]
+        },
+        {
+          "hash": "bbcbcd1e9bb5403b000df7c26f515769c39b0a30b640d2391d49ee7f849d4cd4",
+          "arquivosAtuais": [
+            "evidencias/r2-6-6-d/resultados/r2-6-ci-summary-d0edd21.json",
+            "evidencias/r2-6-6-r266-aud-c/resultados/r2-6-ci-summary-r266-aud-c.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

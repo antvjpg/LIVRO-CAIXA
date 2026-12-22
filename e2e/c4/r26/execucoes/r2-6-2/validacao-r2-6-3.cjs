@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const CDP = require('chrome-remote-interface');
 
@@ -8,11 +9,11 @@ const coreArg = process.argv.find((a) => a.startsWith('--core='));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
 const CORE_LABEL = coreArg
   ? coreArg.slice('--core='.length)
-  : 'e2e/c4/r26/cores/r2-5-6/c4-v05-b-r2-5-6-core.cjs';
-const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : path.join(DIR, '../../../../../', CORE_LABEL);
-const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.resolve(DIR, '../../evidencias/r2-6-2/resultado.json');
+  : 'c4-v05-b-r2-5-6-core.cjs';
+const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : r26.cores(CORE_LABEL);
+const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : r26.evidencias('r2-6-2/resultado.json');
 const { createCDPAuditCore } = require(CORE_PATH);
-const MATRIZ = JSON.parse(fs.readFileSync(path.resolve(DIR, '../../evidencias/r2-6-2/matriz.json'), 'utf8'));
+const MATRIZ = JSON.parse(fs.readFileSync(r26.evidencias('r2-6-2/matriz.json'), 'utf8'));
 const URL = 'http://127.0.0.1:8000/e2e/c4/r26/execucoes/r2-6-2/fixture.html';
 
 function sha(s) {

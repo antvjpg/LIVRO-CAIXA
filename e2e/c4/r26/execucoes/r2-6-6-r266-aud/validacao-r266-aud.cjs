@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const CDP = require('chrome-remote-interface');
 
@@ -7,7 +8,7 @@ const DIR = __dirname;
 const CASOS_PATH = path.join(DIR, 'casos.json');
 const CORE_PATH = path.resolve(
   DIR,
-  '../../../../../e2e/c4/r26/cores/r2-6-6-r266-aud/c4-v05-b-r2-6-6-r266-aud-core.cjs',
+  r26.cores('c4-v05-b-r2-6-6-r266-aud-core.cjs'),
 );
 const coreArgIndex = process.argv.findIndex((arg) => arg.startsWith('--core='));
 const CORE_EFETIVO = coreArgIndex >= 0
@@ -16,7 +17,7 @@ const CORE_EFETIVO = coreArgIndex >= 0
 const outArgIndex = process.argv.findIndex((arg) => arg.startsWith('--out='));
 const OUT = outArgIndex >= 0
   ? path.resolve(process.argv[outArgIndex].slice('--out='.length))
-  : path.join(DIR, 'resultados', 'resultado-navegador-r266-aud.json');
+  : r26.evidencias('r2-6-6-r266-aud', 'resultados', 'resultado-navegador-r266-aud.json');
 
 const CASOS = JSON.parse(fs.readFileSync(CASOS_PATH, 'utf8'));
 const { createCDPAuditCore } = require(CORE_EFETIVO);

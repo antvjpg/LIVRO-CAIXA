@@ -2,11 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
-const { createCDPAuditCore } = require(path.resolve(__dirname, '../../../../../e2e/c4/r26/cores/r2-6-6-a01/c4-v05-b-r2-6-6-a01-core.cjs'));
+const { createCDPAuditCore } = require(path.resolve(__dirname, r26.cores('c4-v05-b-r2-6-6-a01-core.cjs')));
 
 const outArg = process.argv.find((a) => a.startsWith('--out='));
-const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(__dirname, 'resultados/teste-comparador-a01.json');
+const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : r26.evidencias('r2-6-6-a01', 'resultados/teste-comparador-a01.json');
 
 function sha(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -165,7 +166,7 @@ async function main() {
   const result = {
     id: 'A-01-TESTE-A',
     data: new Date().toISOString(),
-    nucleo: 'e2e/c4/r26/cores/r2-6-6-a01/c4-v05-b-r2-6-6-a01-core.cjs',
+    nucleo: 'c4-v05-b-r2-6-6-a01-core.cjs',
     metodo: 'createCDPAuditCore.getWinningRule com dominios CDP simulados',
     testes,
     rastreabilidade,

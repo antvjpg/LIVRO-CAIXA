@@ -2,6 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
+const { createUnitHarness } = require('../lib/unit-harness.cjs');
 const crypto = require('crypto');
 const { validarDisputa } = require(path.join(__dirname, 'contrato-disputa.cjs'));
 
@@ -29,29 +31,7 @@ function expected(winner, competitors, computed) {
   return { winner, concorrentes: competitors, computed };
 }
 
-const testes = [];
-const pendencias = [];
-function check(id, categoria, descricao, executar) {
-  pendencias.push(Promise.resolve().then(executar).then((resultado) => {
-    testes.push({
-      id,
-      categoria,
-      descricao,
-      status: resultado.ok ? 'PASS' : 'FAIL',
-      esperado: resultado.esperado,
-      observado: resultado.observado,
-    });
-  }).catch((e) => {
-    testes.push({
-      id,
-      categoria,
-      descricao,
-      status: 'FAIL',
-      esperado: null,
-      observado: { erro: e && e.message ? e.message : String(e) },
-    });
-  }));
-}
+const { testes, check, concluir } = createUnitHarness();
 
 const matriz = [
   ['U01', 'AUTHOR normal vence USER normal', cand('author', 'rgb(0, 0, 255)', false), cand('user', 'rgb(20, 0, 255)', false), expected({ origin: 'author', value: 'rgb(0, 0, 255)', important: false }, [{ origin: 'author', value: 'rgb(0, 0, 255)', important: false }, { origin: 'user', value: 'rgb(20, 0, 255)', important: false, cdpOrigin: 'user-agent' }], 'rgb(0, 0, 255)')],
@@ -123,35 +103,5 @@ check('C02-P', 'C2', 'cenario C2 com dois candidatos aprovado', async () => {
   return { ok: observado.status === 'PASS', esperado: { status: 'PASS' }, observado };
 });
 
-Promise.all(pendencias).then(() => {
-  const resumo = {
-    total: testes.length,
-    PASS: testes.filter((item) => item.status === 'PASS').length,
-    FAIL: testes.filter((item) => item.status === 'FAIL').length,
-  };
-  const outIndex = process.argv.findIndex((arg) => arg.startsWith('--out='));
-  const OUT = outIndex >= 0
-    ? path.resolve(process.argv[outIndex].slice('--out='.length))
-    : path.join(__dirname, 'resultados', 'teste-r266-aud-d.json');
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  const resultado = {
-    meta: { id: 'r266-aud-d-unitario', data: new Date().toISOString() },
-    testes,
-    resumo,
-  };
-  const semHash = JSON.parse(JSON.stringify(resultado));
-  const hash = sha(JSON.stringify(semHash, null, 2));
-  resultado.meta.hash = hash;
-  resultado.verification = { hashMatches: true, declared: hash, recalculated: hash };
-  fs.writeFileSync(OUT, `${JSON.stringify(resultado, null, 2)}\n`);
-  const relido = JSON.parse(fs.readFileSync(OUT, 'utf8'));
-  const recalculado = JSON.parse(JSON.stringify(relido));
-  delete recalculado.meta.hash;
-  delete recalculado.verification;
-  const h2 = sha(JSON.stringify(recalculado, null, 2));
-  relido.verification.hashMatches = h2 === hash;
-  relido.verification.recalculated = h2;
-  fs.writeFileSync(OUT, `${JSON.stringify(relido, null, 2)}\n`);
-  console.log(`R266-AUD-D unitario: ${resumo.PASS} PASS / ${resumo.FAIL} FAIL`);
-  if (resumo.FAIL > 0 || !relido.verification.hashMatches) process.exitCode = 1;
-});
+concluir({ id: 'r266-aud-d-unitario', out: r26.evidencias('r2-6-6-d', 'resultados', 'teste-r266-aud-d.json'), meta: {}, label: 'R266-AUD-D unitario' })
+  .then((r) => { if (r.resumo.FAIL > 0 || !r.hashMatches) process.exitCode = 1; });

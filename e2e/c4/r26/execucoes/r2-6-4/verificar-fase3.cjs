@@ -1,9 +1,10 @@
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const CDP = require('chrome-remote-interface');
-const { createCDPAuditCore } = require('../../../../../e2e/c4/r26/cores/r2-6/c4-v05-b-r2-6-core.cjs');
+const { createCDPAuditCore } = require(r26.cores('c4-v05-b-r2-6-core.cjs'));
 
-const OUT = path.join(__dirname, 'fase3-heranca.json');
+const OUT = r26.evidencias('r2-6-4', 'fase3-heranca.json');
 const URL = 'http://127.0.0.1:8000/e2e/c4/r26/execucoes/r2-6-2/fixture.html';
 
 function canon(v) {

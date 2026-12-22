@@ -2,19 +2,20 @@
 
 const fs = require('fs');
 const path = require('path');
+const r26 = require('../../api.cjs');
 const crypto = require('crypto');
 const CDP = require('chrome-remote-interface');
 
 const DIR = __dirname;
-const FIXTURE_DIR = path.resolve(DIR, '../r2-6-6');
+const FIXTURE_DIR = r26.execucoes('r2-6-6');
 const coreArg = process.argv.find((a) => a.startsWith('--core='));
 const outArg = process.argv.find((a) => a.startsWith('--out='));
-const CORE_LABEL = coreArg ? coreArg.slice('--core='.length) : 'e2e/c4/r26/cores/r2-6-6-a01b/c4-v05-b-r2-6-6-a01b-core.cjs';
-const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : path.resolve(DIR, '../../../../../', CORE_LABEL);
-const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(DIR, 'resultados/resultado-navegador-a03.json');
+const CORE_LABEL = coreArg ? coreArg.slice('--core='.length) : 'c4-v05-b-r2-6-6-a01b-core.cjs';
+const CORE_PATH = coreArg ? path.resolve(CORE_LABEL) : r26.cores(CORE_LABEL);
+const OUT = outArg ? path.resolve(outArg.slice('--out='.length)) : r26.evidencias('r2-6-6-a03', 'resultados/resultado-navegador-a03.json');
 const CASOS = JSON.parse(fs.readFileSync(path.join(DIR, 'casos.json'), 'utf8'));
 const { createCDPAuditCore } = require(CORE_PATH);
-const { validateDisputa } = require(path.join(DIR, '../r2-6-6-a02b/validacao-bilateral.cjs'));
+const { validateDisputa } = require(r26.execucoes('r2-6-6-a02b/validacao-bilateral.cjs'));
 const { selectMaxSpecificity } = require(path.join(DIR, 'especificidade-maxima.cjs'));
 const INJECT_SOURCE = fs.readFileSync(path.join(FIXTURE_DIR, 'extension/inject.js'), 'utf8');
 const CSS_TEXT = (INJECT_SOURCE.match(/const CSS_TEXT = '([^']+)'/) || [])[1] || null;

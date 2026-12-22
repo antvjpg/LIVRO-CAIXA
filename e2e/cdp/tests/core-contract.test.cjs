@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 const CORES = path.resolve(__dirname, '../../c4/r26/cores');
-const core = (rev, nome) => require(path.join(CORES, rev, nome));
+const core = (rev, nome) => require(path.join(CORES, nome));
 
 const R25_6 = core('r2-5-6', 'c4-v05-b-r2-5-6-core.cjs');
 const R26 = core('r2-6', 'c4-v05-b-r2-6-core.cjs');
