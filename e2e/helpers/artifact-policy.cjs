@@ -5,7 +5,7 @@
    o conteúdo JSON é parseado, classificado recursivamente, limitado,
    sanitizado estruturalmente e só então liberado. Qualquer ambiguidade nega. */
 
-const { classifyValue, CLASS_RANK } = require('../a11y/core/classification.cjs');
+const { classifyValue, CLASS_RANK } = require('./classification.cjs');
 const { sanitizeForDestination } = require('./sanitize.cjs');
 const { MAX_ARTIFACT_BYTES } = require('./retention.cjs');
 const { POLICY_VERSION } = require('./policy-vocabulary.cjs');
