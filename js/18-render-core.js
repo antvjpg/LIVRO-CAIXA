@@ -1616,7 +1616,7 @@ function renderCategoryManageList() {
       const date = investmentWorkspaceDate(move.date || move.createdAt);
       return '<article class="pocket-detail-movement">' +
         '<span class="pocket-movement-mark ' + (negative ? 'is-negative' : '') + '" aria-hidden="true"><i class="fi ' + (negative ? 'fi-rr-arrow-up-right' : 'fi-rr-arrow-down-left') + '"></i></span>' +
-        '<span class="pocket-movement-copy"><strong>' + escapeHTML(label) + '</strong><small>' + escapeHTML(move.desc || 'Sem descrição') + ' · ' + escapeHTML(date) + '</small></span>' +
+        '<span class="pocket-movement-copy"><strong>' + escapeHTML(label) + '</strong><small>' + escapeHTML(move.desc || 'Sem descrição') + ' · ' + escapeHTML(date) + (move.units != null ? ' · ' + formatCryptoUnits(investment.type, move.units, investment.name) : '') + '</small></span>' +
         '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmtPrecise(Math.abs(amount)) + '</strong>' +
         '<span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Excluir movimentação" title="Excluir"></button></span>' +
       '</article>';

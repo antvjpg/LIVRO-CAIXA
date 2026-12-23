@@ -423,7 +423,7 @@ test.describe('Início — navegação e renderização', () => {
       await expect(page.locator('#viewProfile .profile-group:visible')).toHaveAttribute('data-profile-section', key);
       await expect(entry).toHaveAttribute('aria-expanded', 'true');
       await expect(page.locator('#fabAdd')).toBeHidden();
-      await page.locator('.menu-profile-back').click();
+      await page.locator('#viewProfile .menu-profile-back').click();
       await expect(page.locator('#menuMainContent')).toBeVisible();
       await expect(page.locator('#viewProfile')).toBeHidden();
       await expect(entry).toHaveAttribute('aria-expanded', 'false');
