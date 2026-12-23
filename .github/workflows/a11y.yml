@@ -251,6 +251,7 @@ jobs:
         if: always()
         run: |
           mkdir -p e2e/.artifacts/reduced-motion
+          for _ in $(seq 1 20); do [ -s e2e/.artifacts/reduced-motion/all.json ] && break; sleep 1; done
           if [ ! -s e2e/.artifacts/reduced-motion/all.json ]; then
             echo '{"error":"all.json ausente ou vazio; confronto integral não executável."}' > e2e/.artifacts/reduced-motion/confront.json
             echo "::error::RM Audit não produziu all.json; confronto integral obrigatório."
