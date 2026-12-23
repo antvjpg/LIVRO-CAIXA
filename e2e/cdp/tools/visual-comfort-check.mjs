@@ -20,7 +20,7 @@ import {
 } from '../core/cdp-client.mjs';
 
 const require = createRequire(import.meta.url);
-const { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
+const { summarizeTypography, summarizeSpacing, summarizeOversized, summarizeHeadings, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
 
 const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 const HEIGHT = 844;
@@ -93,7 +93,12 @@ const COLETA = (tab) => `(async () => {
     const temBorda = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
     if (temFundo || temBorda) caixas.push([r.left, r.top, r.right, r.bottom]);
   }
-  return { target: view.id || ${JSON.stringify(tab)}, viewport: { width: window.innerWidth, height: window.innerHeight }, textos, caixas, espacos, tamanhos };
+  const titulos = [...view.querySelectorAll('h1,h2,h3,h4')].filter(visivel).map((h) => {
+    const r = h.getBoundingClientRect();
+    return { el: descrever(h), tag: h.tagName.toLowerCase(), text: (h.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 40), left: r.left };
+  });
+  const safeInline = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-inline')) || 14;
+  return { target: view.id || ${JSON.stringify(tab)}, viewport: { width: window.innerWidth, height: window.innerHeight }, textos, caixas, espacos, tamanhos, titulos, safeInline };
 })()`;
 
 (async () => {
@@ -127,6 +132,7 @@ const COLETA = (tab) => `(async () => {
       const textCoverage = areaViewport ? tipografia.textArea / areaViewport : 0;
       const espacamento = summarizeSpacing(d.espacos);
       const grandes = summarizeOversized((d.tamanhos || []).filter((x) => x.overflowY !== 'auto' && x.overflowY !== 'scroll'), d.viewport);
+      const titulosResumo = summarizeHeadings(d.titulos, { safeInline: d.safeInline });
       const metricas = {
         tab: d.target,
         viewport: d.viewport,
@@ -140,6 +146,9 @@ const COLETA = (tab) => `(async () => {
         maxGap: espacamento.maxGap,
         spacingPrincipais: espacamento.principais,
         overflowWidth: grandes.largos.length,
+        headingIndentAtencao: titulosResumo.atencao,
+        titulosRecuados: titulosResumo.titulos.filter((t) => t.status === 'ATENCAO').slice(0, 5),
+        titulosDesvio: titulosResumo.titulos.slice(0, 5),
         maioresElementos: grandes.maiores,
       };
       const classificacao = classifyComfort(metricas);
@@ -183,6 +192,7 @@ const COLETA = (tab) => `(async () => {
     for (const i of t.issues) console.log('  ! ' + i);
     if (t.spacingPrincipais && t.spacingPrincipais.length) console.log('  · ' + t.spacingPrincipais.map((x) => x.valor + ' (' + x.ocorrencias + (x.exemplo ? ', ' + x.exemplo : '') + ')').join(', '));
     if (t.maioresElementos && t.maioresElementos.length) console.log('  · maior: ' + t.maioresElementos[0].el + ' ' + t.maioresElementos[0].h + 'px');
+    for (const tt of t.titulosRecuados || []) console.log('  · título recuado: ' + tt.el + ' (+' + tt.desvio + 'px) ' + tt.text);
   }
   console.log(`resultado: ${resumo.status} (${resumo.passed}/${resumo.total} abas sem atenção)`);
   console.log(`artefato: ${path.relative(process.cwd(), arquivo)}`);

@@ -4,7 +4,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
+const { summarizeTypography, summarizeSpacing, summarizeOversized, summarizeHeadings, coverageRatio, classifyComfort, summarizeTabs } = require('../core/visual-comfort.cjs');
 
 test('tipografia: conta tamanhos, mínimos e proporções de line-height', () => {
   const r = summarizeTypography([
@@ -134,4 +134,27 @@ test('classificação: espaçamento excessivo e largura > viewport geram atenç�
   const r = classifyComfort({ minFontSize: 12, maxCh: 40, contentCoverage: 0.5, whitespace: 0.5, spacingAcima: 4, overflowWidth: 1 });
   assert.equal(r.status, 'ATENCAO');
   assert.equal(r.issues.length, 2);
+});
+
+test('títulos: aponta recuo acima da tolerância com seletor', () => {
+  const r = summarizeHeadings([
+    { el: '#a h2.sec', tag: 'h2', text: 'Desempenho', left: 14 },
+    { el: '#b h2.sec', tag: 'h2', text: 'Despesas', left: 76 },
+  ], { safeInline: 14, tolerancia: 48 });
+  assert.equal(r.total, 2);
+  assert.equal(r.atencao, 1);
+  assert.equal(r.titulos[0].el, '#b h2.sec');
+  assert.equal(r.titulos[0].desvio, 62);
+});
+
+test('títulos: dentro da tolerância não gera atenção; lista vazia', () => {
+  assert.equal(summarizeHeadings([{ el: 'h2', left: 40 }], { safeInline: 14, tolerancia: 48 }).atencao, 0);
+  const vazio = summarizeHeadings([]);
+  assert.equal(vazio.total, 0);
+  assert.equal(vazio.atencao, 0);
+});
+
+test('títulos: entradas inválidas são ignoradas', () => {
+  const r = summarizeHeadings([null, { el: 'x', left: 'a' }, { el: 'ok', left: 20 }]);
+  assert.equal(r.total, 1);
 });

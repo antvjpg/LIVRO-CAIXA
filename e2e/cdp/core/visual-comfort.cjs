@@ -131,6 +131,18 @@ function summarizeOversized(elements, viewport) {
   return { total: largos.length + altos.length, largos: largos.slice(0, 5), maiores: altos.slice(0, 5) };
 }
 
+/* Desvio da borda esquerda dos títulos em relação à margem segura.
+ * headings: [{ el, tag, text, left }]; tolerancia em px. */
+function summarizeHeadings(headings, { safeInline = 14, tolerancia = 48 } = {}) {
+  const list = (Array.isArray(headings) ? headings : []).filter((h) => h && Number.isFinite(Number(h.left)));
+  const titulos = list.map((h) => {
+    const desvio = Math.round(Number(h.left) - Number(safeInline));
+    return { el: h.el || h.tag || '', tag: h.tag || '', text: String(h.text || '').slice(0, 40), desvio, status: desvio > tolerancia ? 'ATENCAO' : 'OK' };
+  });
+  titulos.sort((a, b) => b.desvio - a.desvio);
+  return { safeInline: Number(safeInline), tolerancia, total: titulos.length, atencao: titulos.filter((t) => t.status === 'ATENCAO').length, titulos };
+}
+
 /* Classificação sem reprovar por padrão: aponta pontos de atenção. */
 function classifyComfort(metrics, thresholds = {}) {
   const m = metrics || {};
@@ -142,6 +154,7 @@ function classifyComfort(metrics, thresholds = {}) {
   if (m.whitespace != null && m.whitespace > t.maxWhitespace) issues.push(`espaço livre ${(m.whitespace * 100).toFixed(0)}% > ${(t.maxWhitespace * 100).toFixed(0)}%`);
   if (m.spacingAcima) issues.push(`${m.spacingAcima} espaçamento(s) acima do limite`);
   if (m.overflowWidth) issues.push(`${m.overflowWidth} elemento(s) mais largo(s) que o viewport`);
+  if (m.headingIndentAtencao) issues.push(`${m.headingIndentAtencao} título(s) recuado(s) além da margem segura`);
   return { status: issues.length ? 'ATENCAO' : 'PASS', issues };
 }
 
@@ -157,4 +170,4 @@ function summarizeTabs(tabs) {
   };
 }
 
-module.exports = { summarizeTypography, summarizeSpacing, summarizeOversized, coverageRatio, classifyComfort, summarizeTabs };
+module.exports = { summarizeTypography, summarizeSpacing, summarizeOversized, summarizeHeadings, coverageRatio, classifyComfort, summarizeTabs };
