@@ -41,6 +41,7 @@ const perf = Object.freeze({
   adapters: namespace({ cdp: './perf/adapters/cdp-perf-adapter.cjs' }),
   core: namespace({
     requestContract: './perf/core/request-contract.cjs',
+    interactionPlan: './perf/core/interaction-plan.cjs',
   }),
   tools: namespace({ exitCodes: './perf/tools/exit-codes.cjs' }),
 });

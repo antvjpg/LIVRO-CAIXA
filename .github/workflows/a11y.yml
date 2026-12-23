@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'e2e/a11y/**'
+      - 'e2e/cdp/tools/interaction-sweep-cdp.mjs'
       - 'e2e/helpers/**'
       - 'e2e/reports/**'
       - 'e2e/sim/**'
@@ -267,6 +268,48 @@ jobs:
             e2e/.artifacts/reduced-motion/runtime.json
             e2e/.artifacts/reduced-motion/all.json
             e2e/.artifacts/reduced-motion/confront.json
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+
+  interaction-sweep:
+    name: Varredura de interações (PERF, relatório)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Varredura de interações
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
+          SERVER=$!
+          CHROME="$(node -e "process.stdout.write(require('@playwright/test').chromium.executablePath())")"
+          "$CHROME" --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
+          BROWSER=$!
+          trap "kill $BROWSER $SERVER 2>/dev/null || true" EXIT
+          sleep 3
+          node e2e/cdp/tools/interaction-sweep-cdp.mjs --url http://127.0.0.1:8000 --budget-min 30
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: interaction-sweep-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e/.artifacts/interaction-sweep/
           if-no-files-found: warn
           retention-days: 7
           include-hidden-files: true

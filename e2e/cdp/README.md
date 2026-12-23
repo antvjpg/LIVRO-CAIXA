@@ -157,6 +157,19 @@ node e2e/cdp/tools/motion-stability-check.mjs --url http://127.0.0.1:8000 --stri
 - Classifica cada aba em `PASS`/`ATENCAO` (CLS > 0,1 atenção; > 0,25 instável) e grava `e2e/.artifacts/motion-stability/motion-stability.json`.
 - Regras puras em `core/motion-stability.cjs`, testadas com `node --test e2e/cdp/tests/motion-stability.test.cjs`.
 
+## Varredura de interações (PERF)
+
+```bash
+node e2e/cdp/tools/interaction-sweep-cdp.mjs --url http://127.0.0.1:8000 --dry-run
+node e2e/cdp/tools/interaction-sweep-cdp.mjs --url http://127.0.0.1:8000 --budget-min 30
+```
+
+- Descobre os elementos interativos de todas as abas, classifica risco (negar ações destrutivas, campos de arquivo/senha, links externos) e aciona cada alvo com eventos reais do domínio Input.
+- Mede por alvo: duração do evento (Event Timing), tempo somado das funções `render*`, long tasks e layout shift.
+- Somente relatório (sem gate): artefato `e2e/.artifacts/interaction-sweep/interaction-sweep-cdp.json` com p50/p95 e top ofensores.
+- Regras puras em `e2e/a11y/perf/core/interaction-plan.cjs`, consumidas por `e2e/api.cjs` (`code.a11y.perf.core.interactionPlan`).
+- `--dry-run` lista os alvos; `--max-targets`, `--budget-min`, `--tabs` e `--only` limitam a execução.
+
 ## Preservação histórica
 
 `e2e/cdp/original/` é a cópia byte-idêntica documentada em `SOURCE-MANIFEST.md`. Seus caminhos internos, hashes e manifestos continuam mencionando `e2e/c4/original/` de propósito: são registro histórico congelado. O mesmo vale para referências antigas em `tmp-c13/`, `R2-relatorio.md` e documentos de proveniência da A11Y. Elas não devem ser reescritas.
