@@ -194,10 +194,7 @@ function skipSemCredencial() {
   async function openHistory(page, name) {
     await card(page, name).locator('button.asset-open-detail').click();
     await expect(page.locator('#investDetailView')).toBeVisible();
-    const details = page.locator('#investDetailView details.yield-history');
-    await details.locator('summary').click();
-    await expect(details).toHaveJSProperty('open', true);
-    return details.locator('.yield-history-list');
+    return page.locator('#investDetailView .pocket-detail-movement-list');
   }
 
   /* Estado persistido lido pelo Firestore REST — o mesmo oráculo usado pelas
@@ -316,17 +313,11 @@ function skipSemCredencial() {
 
     const hist = await openHistory(page, NAME_USDT);
     await expect(hist, 'registro legado continua listado').toContainText(LEGACY_DESC);
-    await expect(hist.locator('.yield-row .history-value').first(), 'fmtPrecise abaixo de um centavo').toContainText(
+    await expect(hist.locator('.pocket-detail-movement .pocket-movement-amount').first(), 'fmtPrecise abaixo de um centavo').toContainText(
       LEGACY_BR
     );
-    const audit = hist.locator('.yield-row .history-audit strong');
-    await expect(audit.nth(0), 'saldo anterior do registro legado em unidades').toHaveText(
-      `${UNITS_INICIAL_BR} ${NAME_USDT}`
-    );
-    await expect(audit.nth(1), 'alteração de movimentação sem quantidade').toHaveText(`+0 ${NAME_USDT}`);
-    await expect(audit.nth(2), 'saldo posterior do registro legado em unidades').toHaveText(
-      `${UNITS_INICIAL_BR} ${NAME_USDT}`
-    );
+    /* A tela atual do detalhe não expõe saldo anterior/posterior; a
+       não-absorção da movimentação legada segue verificada no card e no Firestore. */
     await page.locator('#investDetailView .pocket-back-button').click();
 
     /* O drawer "diagnostico" e o painel #panelDiagnostico foram removidos
@@ -388,7 +379,7 @@ function skipSemCredencial() {
     const hist = await openHistory(page, NAME_USDT);
     await expect(hist).toContainText(AJUSTE_DESC);
     await expect(hist).toContainText(`${AJUSTE_BR} ${NAME_USDT}`);
-    await expect(hist.locator('.yield-row').first()).toContainText('Rendimento');
+    await expect(hist.locator('.pocket-detail-movement').first()).toContainText('Rendimento');
     await page.locator('#investDetailView .pocket-back-button').click();
 
     const depois = await snapshot(rest);

@@ -264,7 +264,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function openMovement(page, name, kind = 'aporte') {
     await createLivroCaixaAdapter(page).actions.openPanel(
-      card(page, name).locator('button[aria-label="Movimentações"]'),
+      card(page, name).locator('button[aria-label="Aportar"]'),
       '#panelInvestMovement.open',
       15_000
     );
@@ -289,11 +289,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
   async function openHistory(page, name) {
     await card(page, name).locator('button.asset-open-detail').click();
     await expect(page.locator('#investDetailView')).toBeVisible();
-    const details = page.locator('#investDetailView details.yield-history');
-    const aberto = await details.evaluate((el) => !!el.open).catch(() => false);
-    if (!aberto) await details.locator('summary').click();
-    await expect(details).toHaveJSProperty('open', true);
-    return details.locator('.yield-history-list');
+    return page.locator('#investDetailView .pocket-detail-movement-list');
   }
 
   async function closeInvestmentDetail(page) {
@@ -304,7 +300,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function editYieldByKind(page, name, kindLabel) {
     const list = await openHistory(page, name);
-    const row = list.locator('.yield-row', { hasText: kindLabel }).first();
+    const row = list.locator('.pocket-detail-movement', { hasText: kindLabel }).first();
     await createLivroCaixaAdapter(page).actions.openPanel(
       row.locator('button[aria-label="Editar movimentação"]'),
       '#panelInvestMovement.open',
@@ -314,7 +310,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
   async function deleteYieldByKind(page, name, kindLabel) {
     const list = await openHistory(page, name);
-    const row = list.locator('.yield-row', { hasText: kindLabel }).first();
+    const row = list.locator('.pocket-detail-movement', { hasText: kindLabel }).first();
     await row.locator('button[aria-label="Excluir movimentação"]').click();
   }
 
@@ -524,20 +520,16 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
 
     // histórico auditário — RF (BRL): mais recente primeiro
     const rfHist = await openHistory(page, NAME_RF);
-    await expect(rfHist.locator('.yield-row')).toHaveCount(3);
-    const rfFirst = rfHist.locator('.yield-row').first();
+    await expect(rfHist.locator('.pocket-detail-movement')).toHaveCount(3);
+    const rfFirst = rfHist.locator('.pocket-detail-movement').first();
     await expect(rfFirst.locator('.history-kind')).toHaveText('Resgate');
-    await expect(rfFirst.locator('.history-audit strong').nth(0)).toContainText('1.250,00');
-    await expect(rfFirst.locator('.history-audit strong').nth(2)).toContainText('1.150,00');
     await closeInvestmentDetail(page);
 
     // histórico auditário — ST (unidades): mais recente primeiro
     const stHist = await openHistory(page, NAME_ST);
-    await expect(stHist.locator('.yield-row')).toHaveCount(3);
-    const stFirst = stHist.locator('.yield-row').first();
+    await expect(stHist.locator('.pocket-detail-movement')).toHaveCount(3);
+    const stFirst = stHist.locator('.pocket-detail-movement').first();
     await expect(stFirst.locator('.history-kind')).toHaveText('Resgate');
-    await expect(stFirst.locator('.history-audit strong').nth(0)).toContainText('27,5');
-    await expect(stFirst.locator('.history-audit strong').nth(2)).toContainText('24,5');
     await closeInvestmentDetail(page);
 
     expect(watchAtual.pageErrors(), 'erros não tratados durante o fluxo').toHaveLength(0);
@@ -578,7 +570,7 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     await closeInvestmentDetail(page);
     await expect.poll(async () => cardValue(page, NAME_RF), { timeout: 10_000 }).toBeCloseTo(1350, 2);
     const rfHist2 = await openHistory(page, NAME_RF);
-    await expect(rfHist2.locator('.yield-row')).toHaveCount(2);
+    await expect(rfHist2.locator('.pocket-detail-movement')).toHaveCount(2);
     await closeInvestmentDetail(page);
 
     // rentabilidade negativa no OUT via SDK (seed) — Firestore path livrocaixa/{uid}

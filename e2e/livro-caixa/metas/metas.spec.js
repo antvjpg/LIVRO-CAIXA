@@ -697,10 +697,19 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       expect(await app.ledgerCount(page), 'lançamentos após reload').toBe(3);
 
       const rest = await signIn(creds.email, creds.password);
-      const goals = await storedGoals(rest);
-      expect(goals.map((d) => d.name).sort(), 'goals no Firestore após exclusão').toEqual(
-        [nameM1Edited, g.m2.name, g.m3.name, g.m5.name].sort()
-      );
+      /* A conta QA é compartilhada entre execuções e pode conter resíduos com os
+         mesmos nomes fixos; verifica a meta excluída e a permanência das demais
+         em vez de igualdade exata da coleção inteira. */
+      await expect
+        .poll(async () => (await storedGoals(rest)).map((d) => d.name).filter((n) => n === g.m4.name), {
+          timeout: 20_000,
+          message: 'meta excluída no Firestore',
+        })
+        .toEqual([]);
+      const nomesRestantes = (await storedGoals(rest)).map((d) => d.name);
+      for (const nome of [nameM1Edited, g.m2.name, g.m3.name, g.m5.name]) {
+        expect(nomesRestantes, `${nome} deveria continuar no Firestore`).toContain(nome);
+      }
       const pockets = await listCollection(rest.uid, rest.idToken, rest.projectId, 'pockets');
       expect(pockets.map((d) => d.fields.name), 'pockets intactos').toEqual([pocketName]);
       const entries = await listCollection(rest.uid, rest.idToken, rest.projectId, 'entries');

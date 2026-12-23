@@ -406,10 +406,10 @@ test.describe('Início — navegação e renderização', () => {
     expect(fabMenuAlignment).toBe(true);
     const menuSearch = page.locator('#menuSearchInput');
     await menuSearch.fill('cartões');
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(1);
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toContainText('Cartões');
+    await expect(page.locator('#viewMenu [data-menu-item]:visible:not(.menu-logout-entry)')).toHaveCount(1);
+    await expect(page.locator('#viewMenu [data-menu-item]:visible:not(.menu-logout-entry)')).toContainText('Cartões');
     await menuSearch.fill('');
-    await expect(page.locator('#viewMenu [data-menu-item]:visible')).toHaveCount(16);
+    await expect(page.locator('#viewMenu [data-menu-item]:visible:not(.menu-logout-entry)')).toHaveCount(16);
     const internalSections = ['account', 'preferences', 'security', 'reconciliation', 'intelligence'];
     for (const key of internalSections) {
       const entry = page.locator('#viewMenu button[data-profile-section="' + key + '"]');
