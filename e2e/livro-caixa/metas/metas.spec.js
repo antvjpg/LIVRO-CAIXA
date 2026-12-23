@@ -12,7 +12,7 @@ const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials, guardReasonText } = require('../../helpers/env');
 const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-rest');
-const { fixtures, MARK } = require('../../fixtures/fixtures');
+const { fixtures, MARK } = require('../../fixtures/api.cjs').loadFixture('base');
 const {
   goalRemaining,
   goalProgressLabel,

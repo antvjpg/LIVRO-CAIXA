@@ -13,9 +13,9 @@
 const { test, expect } = require('@playwright/test');
 const app = require('../../api.cjs').helpers.app;
 const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
-const qa = require('../../helpers/qa-account.cjs');
-const { resolveCredentials } = require('../../helpers/env.cjs');
-const { signIn, listCollection, deleteDoc } = require('../../helpers/firestore-rest.cjs');
+const qa = require('../../helpers/api.cjs').qaAccount;
+const { resolveCredentials } = require('../../helpers/api.cjs').env;
+const { signIn, listCollection, deleteDoc } = require('../../helpers/api.cjs').firestoreRest;
 const { calculateLimit, invoiceState } = require('../oracles/card.js');
 const { getEstadoFatura, getLimiteCartao } = require('../oracles/cartao-fatura.js');
 

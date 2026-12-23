@@ -14,7 +14,7 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind, OPAQUE_REF, pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdTextDeep } = require('./shared.cjs');
 const { THRESHOLD_KEYS } = require('./request-contract.cjs');
-const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../../helpers/sanitize.cjs');
+const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../../helpers/api.cjs').sanitize;
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 
 function opaqueReference(value) {

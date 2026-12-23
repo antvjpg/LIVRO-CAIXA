@@ -7,10 +7,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { config } = require('../helpers/env.cjs');
-const { sanitizeText } = require('../helpers/sanitize.cjs');
-const { isCollectableArtifact, validateCollectableArtifact } = require('../helpers/artifact-policy.cjs');
-const { maskEmail, maskUid } = require('../helpers/identity.cjs');
+const { config } = require('../helpers/api.cjs').env;
+const { sanitizeText } = require('../helpers/api.cjs').sanitize;
+const { isCollectableArtifact, validateCollectableArtifact } = require('../helpers/api.cjs').artifactPolicy;
+const { maskEmail, maskUid } = require('../helpers/api.cjs').identity;
 
 const rawResultsPath = path.join(config.root, 'e2e', '.artifacts', 'raw', 'results.json');
 const sanitizedResultsPath = path.join(config.reportsDir, 'results.json');

@@ -19,7 +19,7 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { config, guardReasonText } = require('../../helpers/env');
 const identity = require('../../helpers/identity');
-const { secureSessionFile } = require('../../helpers/session-state.cjs');
+const { secureSessionFile } = require('../../helpers/api.cjs').sessionState;
 function markPreflightBlocked(reason) {
   try {
     identity.patch({ createdByCode: false, state: `blocked-preflight:${reason}` });

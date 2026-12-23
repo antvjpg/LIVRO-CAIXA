@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 const { isNonEmptyString } = require('./shared.cjs');
-const { CLASSES, DESTINATIONS, PURPOSES, isSupportedPolicyVersion } = require('../../helpers/policy-vocabulary.cjs');
+const { CLASSES, DESTINATIONS, PURPOSES, isSupportedPolicyVersion } = require('../../helpers/api.cjs').policyVocabulary;
 const { isSupportedSchemaVersion } = require('./versions.cjs');
 
 const ARTIFACT_METADATA_FIELDS = Object.freeze([

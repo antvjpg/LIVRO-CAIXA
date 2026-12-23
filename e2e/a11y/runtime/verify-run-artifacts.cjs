@@ -10,7 +10,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { POLICY_REGISTRY, POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
+const { POLICY_REGISTRY, POLICY_VERSION } = require('../../helpers/api.cjs').policyVocabulary;
 const { assertRunId } = require('./artifact-store.cjs');
 
 class VerifyError extends Error {

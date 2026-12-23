@@ -7,7 +7,7 @@ const {
   isObject, isNonEmptyString, isSafeToken, valueKind, OPAQUE_REF,
   pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdTextDeep,
 } = require('./shared.cjs');
-const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
+const { sanitizeValue, sanitizeText, isSanitizedForDestination } = require('../../helpers/api.cjs').sanitize;
 const { evaluatePublication, isPublicationApproved, PublicationError } = require('./publication-gate.cjs');
 const { assertArtifactOfType } = require('./artifact-contract.cjs');
 

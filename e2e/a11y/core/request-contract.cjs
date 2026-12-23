@@ -1,9 +1,9 @@
 'use strict';
 
 const { SUPPORTED_CONTRACT_VERSIONS } = require('./versions.cjs');
-const { CAPABILITY_POLICIES } = require('../../helpers/policy-vocabulary.cjs');
+const { CAPABILITY_POLICIES } = require('../../helpers/api.cjs').policyVocabulary;
 const { isObject, isNonEmptyString } = require('./shared.cjs');
-const { isSensitiveKey } = require('../../helpers/sanitize.cjs');
+const { isSensitiveKey } = require('../../helpers/api.cjs').sanitize;
 const RUN_ID_CI = /^\d+$/;
 const RUN_ID_LOCAL = /^local-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const EXTENSION_NAMESPACE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;

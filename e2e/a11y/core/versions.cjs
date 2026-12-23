@@ -2,7 +2,7 @@
 
 const CONTRACT_VERSION = '1.0.0';
 const SCHEMA_VERSION = 'a11y-result/1.0';
-const { POLICY_VERSION, SUPPORTED_POLICY_VERSIONS, isSupportedPolicyVersion } = require('../../helpers/policy-vocabulary.cjs');
+const { POLICY_VERSION, SUPPORTED_POLICY_VERSIONS, isSupportedPolicyVersion } = require('../../helpers/api.cjs').policyVocabulary;
 
 const SUPPORTED_CONTRACT_VERSIONS = new Set([CONTRACT_VERSION]);
 const SUPPORTED_SCHEMA_VERSIONS = new Set([SCHEMA_VERSION]);

@@ -14,8 +14,8 @@
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { isObject, isNonEmptyString, isSafeToken, isUtcInstant } = require('./shared.cjs');
-const { isSanitizedForDestination } = require('../../helpers/sanitize.cjs');
-const { policyRegistryEntry, capabilityOutputType, CLASSES } = require('../../helpers/policy-vocabulary.cjs');
+const { isSanitizedForDestination } = require('../../helpers/api.cjs').sanitize;
+const { policyRegistryEntry, capabilityOutputType, CLASSES } = require('../../helpers/api.cjs').policyVocabulary;
 const { isSupportedContractVersion, isSupportedSchemaVersion, isSupportedPolicyVersion } = require('./versions.cjs');
 const { CLASS_RANK, DESTINATIONS, PURPOSES, classifyValue, evaluatePurposeDestination } = require('./classification.cjs');
 

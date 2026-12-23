@@ -3,7 +3,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const identity = require('../../helpers/identity.cjs');
+const identity = require('../../helpers/api.cjs').identity;
 const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');

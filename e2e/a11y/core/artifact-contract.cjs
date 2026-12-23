@@ -16,7 +16,7 @@
 
 const {
   CLASSES, DESTINATIONS, PURPOSES, CAPABILITY_POLICIES, policyRegistryEntry,
-} = require('../../helpers/policy-vocabulary.cjs');
+} = require('../../helpers/api.cjs').policyVocabulary;
 const {
   isObject, isNonEmptyString, isSafeToken, isUtcInstant, valueKind,
   SHA256_HEX, UTC_DAY,

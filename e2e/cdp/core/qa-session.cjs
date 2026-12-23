@@ -16,8 +16,8 @@
 
 const crypto = require('crypto');
 const { evaluate } = require('./cdp-protocol.cjs');
-const { isQaEmail, resolveCredentials } = require('../../helpers/env.cjs');
-const rest = require('../../helpers/firestore-rest.cjs');
+const { isQaEmail, resolveCredentials } = require('../../helpers/api.cjs').env;
+const rest = require('../../helpers/api.cjs').firestoreRest;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const { CLASSES } = require('../../helpers/policy-vocabulary.cjs');
+const { CLASSES } = require('../../helpers/api.cjs').policyVocabulary;
 
 /* B6/C14 aprovado em 10/12/2026: fluxo de incidente e exceção.
  *

@@ -17,7 +17,7 @@ const qa = require('../../helpers/qa-account');
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const { signIn, listCollection } = require('../../helpers/firestore-rest');
-const { fixtures } = require('../../fixtures/fixtures');
+const { fixtures } = require('../../fixtures/api.cjs').loadFixture('base');
 const { banksBalance, patrimonio } = require('../oracles/balance');
 const { ledgerSummary, entriesByDescription } = require('../oracles/movement');
 

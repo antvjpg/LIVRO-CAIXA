@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isObject, isSafeToken } = require('../core/shared.cjs');
 const { getMinimizationManifest } = require('../core/record.cjs');
-const { POLICY_VERSION } = require('../../helpers/policy-vocabulary.cjs');
+const { POLICY_VERSION } = require('../../helpers/api.cjs').policyVocabulary;
 
 const MANIFEST_SCHEMA = 'a11y-minimization-manifest/1.0';
 const SUMMARY_SCHEMA = 'axe-summary/1.0';

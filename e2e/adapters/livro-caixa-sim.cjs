@@ -3,7 +3,7 @@
 /* Adaptador do LIVRO-CAIXA para o SIM.
  * Mantém fora do núcleo o que depende dos IDs, painéis e fluxo do app. */
 
-const app = require('../helpers/app.cjs');
+const app = require('../helpers/api.cjs').app;
 
 function createLivroCaixaAdapter(page) {
   if (!page) throw new TypeError('createLivroCaixaAdapter: page obrigatório');

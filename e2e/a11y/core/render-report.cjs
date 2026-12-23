@@ -10,7 +10,7 @@
  * emissão é recusada. Sem violações NÃO é aprovação. */
 
 const { isObject, isSafeToken } = require('./shared.cjs');
-const { sanitizeText } = require('../../helpers/sanitize.cjs');
+const { sanitizeText } = require('../../helpers/api.cjs').sanitize;
 const { combine, contentClass, CLASS_RANK } = require('./classification.cjs');
 const { toA11yRecord } = require('./record.cjs');
 

@@ -10,7 +10,7 @@
  */
 
 const { isObject, isSafeToken, pseudonymizeRequestId, pseudonymizeRequestIds, pseudonymizeRequestIdText, pseudonymizeRequestIdTextDeep } = require('./shared.cjs');
-const { sanitizeText, sanitizeValue } = require('../../../helpers/sanitize.cjs');
+const { sanitizeText, sanitizeValue } = require('../../../helpers/api.cjs').sanitize;
 
 const CAMPOS_DO_SCHEMA = new Set([
   'kind', 'name', 'code', 'message', 'requestId', 'operation', 'context',
