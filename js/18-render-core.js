@@ -1981,7 +1981,7 @@ function renderCategoryManageList() {
         <strong class="pockets-item-balance">${fmt(current)}</strong>${goal}
         <div class="pockets-item-actions">
           <span class="pockets-drag-hint"><i class="fi fi-rr-grip-dots-vertical" aria-hidden="true"></i> Segure para mover</span>
-          <button type="button" class="pockets-detail-link" onclick="openPocketDetail('${p.id}')">Ver caixinha <span aria-hidden="true">›</span></button>
+          <button type="button" class="pockets-detail-link" onclick="openPocketDetail('${p.id}')">Ver caixinha <span class="pockets-detail-chevron" aria-hidden="true"></span></button>
         </div>
       </article>`;
     }).join('');
@@ -2009,11 +2009,13 @@ function renderCategoryManageList() {
     const percent = goalAmount > 0 ? Math.min(100,Math.max(0,current/goalAmount*100)) : null;
     const bank = banks.find(b => b.id === pocket.sourceBankId);
     const moves = yieldsLog.filter(y => y && y.targetType === 'pocket' && y.targetId === pocket.id).slice().sort((a,b) => String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')) || String(b.id||'').localeCompare(String(a.id||'')));
+    /* Card do detalhe lista todas as movimentações do mês atual. */
+    const mesAtual = typeof currentMonthYM === 'function' ? currentMonthYM() : new Date().toISOString().slice(0, 7);
+    const movesDoMes = moves.filter((y) => String(y.date || y.createdAt || '').startsWith(mesAtual));
     const received = Math.max(0,Number(pocket.initial ?? pocket.value ?? 0)||0) + moves.filter(y => y.kind === 'aporte').reduce((s,y) => s+Math.abs(Number(y.amount)||0),0);
     const earnings = moves.filter(y => (y.kind||'rendimento') === 'rendimento' && !y.isReconciliationAdjustment && !/^Ajuste de conciliação/.test(String(y.desc||''))).reduce((s,y) => s+(Number(y.amount)||0),0);
     const goal = goalAmount > 0 ? `<section class="pocket-detail-goal"><div class="pocket-detail-section-head"><strong>${escapeHTML(pocket.goal||'Objetivo')}</strong><span>${percent.toFixed(0).replace('.',',')}%</span></div><div class="pocket-detail-progress-track" role="progressbar" aria-label="Progresso do objetivo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent.toFixed(0)}"><i style="width:${percent.toFixed(2)}%"></i></div><div class="pocket-detail-goal-values"><span>${fmt(current)} de ${fmt(goalAmount)}</span><span>Faltam ${fmt(Math.max(0,goalAmount-current))}</span></div></section>` : (pocket.goal ? `<p class="pocket-detail-description">${escapeHTML(pocket.goal)}</p>` : '');
-    const recentes = moves.slice(0, 3);
-    const history = recentes.length ? recentes.map(pocketMovementPreviewRow).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada nesta caixinha.</p>';
+    const history = movesDoMes.length ? movesDoMes.map(pocketMovementPreviewRow).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação neste mês.</p>';
     host.innerHTML = `<div class="pocket-detail-top">
       <button type="button" class="pocket-back-button" onclick="closePocketDetail()"><span aria-hidden="true">‹</span> Todas as caixinhas</button>
       <div class="pocket-detail-heading"><span class="pockets-item-icon" aria-hidden="true"><i class="fi fi-rr-piggy-bank"></i></span><div><h3>${escapeHTML(pocket.name)}</h3><p>${bank?'Banco de origem: '+escapeHTML(bank.name):'Banco de origem não definido'}</p></div>
@@ -2031,7 +2033,7 @@ function renderCategoryManageList() {
       <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
       </section>
     </div>
-    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list pocket-movement-preview-list">${history}</div>${moves.length ? `<button type="button" class="pocket-movements-open" onclick="openPocketMovements('${escapeHTML(String(pocket.id))}')">Ver todas as movimentações</button>` : ''}</section>`;
+    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list pocket-movement-preview-list">${history}</div></section>`;
   }
 
   function pocketMovementDate(y) {

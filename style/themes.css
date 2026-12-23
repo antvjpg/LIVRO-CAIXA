@@ -152,7 +152,7 @@
   /* Terracota claro: endpoint do gradiente escurecido para preservar contraste AA. */
   body:not(.dark-mode)[data-light-theme="4"] {
     --paper:#FBF6EF; --paper-2:#F2E8DC; --ink:#342C25; --ink-soft:#75695C; --color-green:#5F8A70; --color-green-subtle:#E0ECE2; --line:#E2D3C0; --color-gold:#C66F50; --gold-rgb:198,111,80; --color-gold-subtle:#F7E7E0; --color-red:#B3432B; --color-red-subtle:#F3E2DC;
-    --surface:#FFFDF8; --surface-raised:#FFFBF5; --surface-accent:#8F4F3C; --accent:#C66F50; --accent-rgb:198,111,80; --accent-to:#D88766; --accent-foreground:#FFFFFF; --accent-subtle:#F7E7E0; --header-from:#8F4F3C; --header-to:#9F6349; --header-foreground:#FFFFFF; --header-control-bg:rgba(74,37,27,.30); --action-border:#E1C8B5;
+    --surface:#FFFDF8; --surface-raised:#FFFBF5; --surface-accent:#8F4F3C; --accent:#C66F50; --accent-rgb:198,111,80; --accent-to:#D88766; --accent-foreground:#121212; --on-solid:#121212; --accent-subtle:#F7E7E0; --header-from:#8F4F3C; --header-to:#9F6349; --header-foreground:#FFFFFF; --header-control-bg:rgba(74,37,27,.30); --action-border:#E1C8B5;
   }
   /* Branding Orange — modo claro. Header-to ajustado para contraste AA (texto branco ≥4.5:1). */
   body:not(.dark-mode)[data-light-theme="5"] {
@@ -160,7 +160,7 @@
     --color-green:#E85002; --color-green-subtle:#FFF0E8; --line:#E8E8E8; --color-gold:#F16001; --gold-rgb:241,96,1; --color-gold-subtle:#FFEDDF;
     --color-red:#C10801; --color-red-subtle:#FFE8E0;
     --surface:#FFFFFF; --surface-raised:#F4F4F4; --surface-accent:#E85002;
-    --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#FFFFFF; --accent-subtle:#FFF0E8;
+    --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#121212; --on-solid:#121212; --accent-subtle:#FFF0E8;
     --header-from:#C10801; --header-to:#CA4602; --header-foreground:#FFFFFF;
     --header-control-bg:rgba(0,0,0,.28); --action-border:#FFD4B8;
     --on-solid:#FFFFFF; --shadow-color:rgba(232,80,2,.12); --hover-soft:rgba(232,80,2,.06);
@@ -172,7 +172,7 @@
     --surface:#ffffff; --surface-raised:#F3F6EF; --surface-accent:#31572C;
     --color-green:#357A57; --color-green-subtle:#f2f6c6;
     --color-gold:#90A955; --gold-rgb:144,169,85; --color-gold-subtle:#f2f6c6; --color-red:#90A955; --color-red-subtle:#e8efe0;
-    --accent:#40916C; --accent-rgb:64,145,108; --accent-to:#4EA77B; --accent-foreground:#FAF9F6; --accent-subtle:color-mix(in srgb,#ECF39E 55%,#FAF9F6);
+    --accent:#40916C; --accent-rgb:64,145,108; --accent-to:#4EA77B; --accent-foreground:#121212; --on-solid:#121212; --accent-subtle:color-mix(in srgb,#ECF39E 55%,#FAF9F6);
     --on-solid:#FAF9F6; --action-border:color-mix(in srgb,var(--accent) 35%,var(--line));
     --header-from:#31572C; --header-to:#38805F; --header-foreground:#FAF9F6; --header-control-bg:rgba(49,87,44,.32);
   }
@@ -255,7 +255,7 @@
     --paper:#000000; --paper-2:#121212; --surface:#121212; --surface-raised:#1A1A1A; --surface-accent:#2A1208;
     --ink:#F9F9F9; --ink-soft:#A7A7A7; --color-green:#E85002; --color-green-subtle:#2A1208; --line:#333333; --color-gold:#F16001; --gold-rgb:241,96,1; --color-gold-subtle:#2A1208;
     --color-red:#FF5A3A; --color-red-subtle:#3A1210;
-    --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#FFFFFF; --accent-subtle:#4A1C08;
+    --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#121212; --on-solid:#121212; --accent-subtle:#4A1C08;
     --header-from:#000000; --header-to:#C10801; --on-solid:#FFFFFF;
     --overlay-color:rgba(0,0,0,.82); --shadow-color:rgba(0,0,0,.45); --hover-soft:rgba(255,255,255,.06);
   }

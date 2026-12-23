@@ -50,7 +50,7 @@
     .balance-card .label { font-size:var(--font-size-micro); color:var(--ink); opacity:.9; margin-bottom:0; font-weight:var(--font-weight-extrabold); letter-spacing:var(--letter-spacing-subtle); word-break:normal; overflow-wrap:normal; line-height:var(--line-height-tight); white-space:nowrap; }
     .balance-card .amount { font-size:var(--font-size-title-large); letter-spacing:var(--letter-spacing-compact); }
     .balance-card.total { color:var(--header-foreground); }
-    .balance-card.total .label { color:color-mix(in srgb,var(--header-foreground) 72%,transparent); opacity:1; }
+    .balance-card.total .label { color:var(--accent-foreground); opacity:1; }
     .balance-card.total .amount { color:var(--header-foreground); font-size:clamp(37px,10.5vw,48px); line-height:var(--line-height-none); font-weight:var(--font-weight-bold); }
     .balance-card-head{margin-bottom:8px;align-items:center;}
     .balance-card .balance-symbol{width:32px;height:32px;min-width:32px;border-radius:10px;background:var(--color-green-subtle);color:var(--accent);box-shadow:none;}
@@ -158,7 +158,7 @@
     .fab-add { width:54px; height:54px; right:18px; bottom:104px; z-index:72; background:var(--accent); color:var(--accent-foreground); box-shadow:0 9px 20px color-mix(in srgb,var(--accent) 35%,transparent); }
     main:has(.modal-overlay.open) { z-index:100; }
     .modal-overlay { z-index:300; align-items:center; padding:16px; background:var(--overlay-color); backdrop-filter:blur(7px); min-height:100svh; }
-    .panel { display:none; width:100%; max-width:560px; max-height:86svh; margin:0 auto; padding:18px 16px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:18px; box-shadow:0 14px 34px rgba(20,48,36,.20); }
+    .panel { display:none; width:100%; max-width:560px; max-height:86svh; margin:0 auto; padding:18px 16px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow-lg); }
     .panel.open { display:block; animation:mobile-panel-enter .22s cubic-bezier(.23,1,.32,1) both; }
     #panelDiagnostico.panel.open { display:flex; flex-direction:column; }
     .panel h3 { margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--ink); font-size:var(--font-size-title-large); letter-spacing:var(--letter-spacing-compact); }
@@ -168,13 +168,13 @@
     .panel label { margin-bottom:5px; color:var(--ink-soft); font-size:var(--font-size-micro); letter-spacing:var(--letter-spacing-wider); }
     .panel input,.panel select,.panel textarea { min-height:43px; padding:10px 11px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); font-size:var(--font-size-body); box-shadow:none; }
     .panel textarea { min-height:104px; }
-    .panel input:focus,.panel select:focus,.panel textarea:focus { border-color:var(--accent); outline:2px solid rgba(50,121,87,.16); outline-offset:1px; }
+    .panel input:focus,.panel select:focus,.panel textarea:focus { border-color:var(--accent); outline:2px solid rgba(var(--accent-rgb),.16); outline-offset:1px; }
     .panel button:not(.primary) { border-radius:10px; }
     .panel .type-toggle { border:1px solid var(--line); border-radius:10px; background:var(--paper); }
     .panel .type-toggle button { min-height:42px; padding:8px; border:0; border-radius:8px; color:var(--ink-soft); background:transparent; font-size:var(--font-size-caption); }
     .panel .type-toggle button.active-in { background:var(--accent); color:var(--surface); }
     .panel .type-toggle button.active-out { background:var(--danger); color:var(--surface); }
-    .panel button.primary { min-height:48px; border:0; border-radius:10px; background:var(--accent); color:var(--surface); box-shadow:0 7px 14px rgba(50,121,87,.18); font-size:var(--font-size-label); letter-spacing:var(--letter-spacing-wider); }
+    .panel button.primary { min-height:48px; border:0; border-radius:10px; background:var(--accent); color:var(--surface); box-shadow:0 7px 14px rgba(var(--accent-rgb),.18); font-size:var(--font-size-label); letter-spacing:var(--letter-spacing-wider); }
     .panel .hint { margin-top:5px; color:var(--ink-soft); font-size:var(--font-size-caption); line-height:var(--line-height-copy); }
     .panel .bank-list-item,.panel .cat-list-item { margin-top:4px; padding:6px 0; border:0; border-radius:0; background:transparent; color:var(--ink); }
     .category-dot { width:30px; height:30px; display:grid; place-items:center; border-radius:9px; font-size:var(--font-size-subtitle); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--header-foreground) 42%,transparent); }
@@ -208,7 +208,7 @@
     .mobile-bottom-nav button.is-disabled { opacity:.35; pointer-events:none; }
     body.dark-mode { background:var(--paper); }
     body.dark-mode main,body.dark-mode .mobile-bottom-nav { background:var(--paper); }
-    body.dark-mode .nav-tabs,body.dark-mode .balance-card:not(.total),body.dark-mode .ledger,body.dark-mode .panel { background:var(--surface); border-color:var(--line); color:var(--accent-subtle); box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 color-mix(in srgb,var(--header-foreground) 14%,transparent); }
+    body.dark-mode .nav-tabs,body.dark-mode .balance-card:not(.total),body.dark-mode .ledger,body.dark-mode .panel { background:var(--surface); border-color:var(--line); color:var(--accent-subtle); box-shadow:0 6px 16px var(--shadow-color),inset 0 1px 0 color-mix(in srgb,var(--header-foreground) 14%,transparent); }
     body.dark-mode .cat-summary { background:var(--surface); border-color:var(--line); color:var(--ink); box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 color-mix(in srgb,var(--header-foreground) 14%,transparent); }
     /* Contraste: accent-subtle é tinta de superfície; caixinhas/investimentos usam texto principal. */
     body.dark-mode .invest-box { background:var(--surface); border-color:var(--line); color:var(--ink); box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 color-mix(in srgb,var(--header-foreground) 14%,transparent); }
@@ -230,7 +230,7 @@
     body.dark-mode .panel h3,body.dark-mode .manage-item-copy { color:var(--accent-subtle); border-color:var(--line); }
     body.dark-mode .panel label,body.dark-mode .panel .hint,body.dark-mode .manage-item-copy span { color:var(--ink-soft); }
     body.dark-mode .manage-item-value { color:var(--accent); }
-    body.dark-mode .panel button.primary { background:linear-gradient(100deg,var(--accent),var(--accent-to)); color:var(--accent-foreground); box-shadow:0 7px 14px rgba(0,0,0,.22); }
+    body.dark-mode .panel button.primary { background:linear-gradient(100deg,var(--accent),var(--accent-to)); color:var(--accent-foreground); box-shadow:0 7px 14px var(--shadow-color); }
     body.dark-mode .panel .type-toggle { background:var(--paper); border-color:var(--line); }
     body.dark-mode .panel .type-toggle button { color:var(--ink-soft); }
     body.dark-mode .panel .type-toggle button.active-in { background:var(--accent); color:var(--accent-foreground); }
@@ -571,7 +571,7 @@ body.dark-mode .mobile-bottom-nav button:active .nav-icon{transform:scale(.9);}
     body:not(.dark-mode) .nav-tab { color:var(--ink-soft); }
     body:not(.dark-mode) .nav-tab.active { background:var(--surface-accent); color:var(--header-foreground); }
     body:not(.dark-mode) .balance-card.total { background:linear-gradient(120deg,var(--surface-accent),var(--accent)); color:var(--header-foreground); box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 24%,transparent); }
-    body:not(.dark-mode) .balance-card.total .label,body:not(.dark-mode) .balance-card.total .amount { color:var(--header-foreground); }
+    body:not(.dark-mode) .balance-card.total .label,body:not(.dark-mode) .balance-card.total .amount { color:var(--on-solid); }
     body:not(.dark-mode) .balance-card.total::after { color:color-mix(in srgb,var(--header-foreground) 88%,transparent); }
     body:not(.dark-mode) .balance-detail-link,body:not(.dark-mode) .ledger-month #ledgerCount { color:var(--accent); }
     body:not(.dark-mode) .toolbar button { background:var(--surface-raised); border-color:var(--action-border); color:var(--ink); box-shadow:0 2px 5px color-mix(in srgb,var(--accent) 9%,transparent); }
@@ -781,7 +781,7 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 #panelBanco .manage-item-copy strong,
 #panelBanco .manage-item-value{color:var(--ink);}
 
-.balance-card.total .label { color: color-mix(in srgb, var(--header-foreground) 72%, transparent); opacity: 1; }
+.balance-card.total .label { color: var(--accent-foreground); opacity: 1; }
 
 
 

@@ -151,7 +151,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
 #dashFilterShell .dash-filter-range{
   
   font-size:var(--font-size-caption);
-  color:var(--accent);
+  color:var(--ink);
   background:var(--success-subtle);
   border-radius:999px;
   padding:5px 9px;
@@ -187,7 +187,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-bold);
   letter-spacing:var(--letter-spacing-kicker);
-  color:var(--accent);
+  color:var(--ink);
 }
 #viewDash .dash-section-head h3{
   margin:0;
@@ -208,7 +208,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   padding:6px 10px;
   border-radius:999px;
   background:var(--success-subtle);
-  color:var(--accent);
+  color:var(--ink);
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-extrabold);
   text-align:right;
@@ -499,7 +499,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   padding:4px 8px;
   font-size:var(--font-size-micro);
   font-weight:var(--font-weight-semibold);
-  color:var(--accent);
+  color:var(--ink);
   background:var(--success-subtle);
   border:1px solid var(--accent);
   border-radius:6px;
@@ -1204,7 +1204,7 @@ body[data-tab="dashboard"] #dashFilterShell{display:block;}
   height:27px;
   border-radius:8px;
   background:var(--success-subtle);
-  color:var(--accent);
+  color:var(--ink);
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-bold);
   font-variant-numeric:tabular-nums;

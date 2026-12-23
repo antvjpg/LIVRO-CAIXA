@@ -34,10 +34,17 @@
   cursor:pointer;
   transition:background-color .15s ease,border-color .15s ease,color .15s ease;
 }
-.period-selector-current:hover,
-.period-selector-current:focus-visible{
+.period-selector-current:hover{
   border-color:var(--line);
   background:var(--surface-raised);
+  color:var(--ink);
+  outline:none;
+}
+.period-selector-current:focus,
+.period-selector-current:focus-visible{
+  border-color:transparent;
+  background:transparent;
+  box-shadow:none;
   color:var(--ink);
   outline:none;
 }
