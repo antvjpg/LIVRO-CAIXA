@@ -26,7 +26,13 @@ function teardownArtifacts({ root = config.root, agora = Date.now() } = {}) {
   const limites = checkRetentionLimits(
     RAIZES_COM_RETENCAO.flatMap((raiz) => listarArquivos(path.join(root, raiz)))
   );
-  if (!limites.ok) avisos.push('teardown: limite de retenção excedido');
+  if (!limites.ok) {
+    const mb = (n) => (Number(n) / (1024 * 1024)).toFixed(1) + ' MB';
+    const detalhe = `total=${mb(limites.totalBytes)} limite=${mb(limites.maxRunBytes)}` +
+      (limites.oversized.length ? `; ${limites.oversized.length} arquivo(s) > ${mb(limites.maxArtifactBytes)}: ` + limites.oversized.slice(0, 3).join(', ') : '');
+    avisos.push(`teardown: limite de retenção excedido (${detalhe})`);
+    console.log(`[C.O.D.E.] retenção acima do limite: ${detalhe}`);
+  }
   return Object.freeze({ resultados: Object.freeze(resultados), limites, avisos: Object.freeze(avisos) });
 }
 

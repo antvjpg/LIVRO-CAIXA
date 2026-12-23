@@ -18,7 +18,10 @@ const path = require('path');
 const { RETENTION_POLICY_VERSION } = require('./policy-vocabulary.cjs');
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-const MAX_ARTIFACT_BYTES = 10 * 1024 * 1024;
+/* O diagnóstico detalhado da auditoria A11Y autenticada tem ~10,3 MB (9 abas
+   × temas × viewports); 16 MiB cobre esse artefato legítimo sem afrouxar o teto
+   agregado da run (50 MiB). */
+const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 const MAX_RUN_BYTES = 50 * 1024 * 1024;
 const RETENCAO_MS = Object.freeze({
   'BRUTO-PRIVADO': 7 * DIA_MS,

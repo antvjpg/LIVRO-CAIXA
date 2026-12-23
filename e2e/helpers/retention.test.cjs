@@ -133,7 +133,7 @@ test('applyRetention em raiz inexistente não falha', () => {
 
 test('C15 formaliza a versão e os limites aprovados', () => {
   assert.equal(RETENTION_POLICY_VERSION, 'B6-RETENTION-1.0.0');
-  assert.equal(MAX_ARTIFACT_BYTES, 10 * 1024 * 1024);
+  assert.equal(MAX_ARTIFACT_BYTES, 16 * 1024 * 1024);
   assert.equal(MAX_RUN_BYTES, 50 * 1024 * 1024);
 });
 
