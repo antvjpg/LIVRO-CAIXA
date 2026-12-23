@@ -68,11 +68,7 @@ Resumo operacional. O inventário completo e datado está em `../infra/INVENTARI
 - `ponytail`
 - `reverse-engineer-anything`
 - `vercel-cli-with-tokens`
-- `vercel-composition-patterns`
 - `vercel-optimize`
-- `vercel-react-best-practices`
-- `vercel-react-native-skills`
-- `vercel-react-view-transitions`
 - `web-design-guidelines`
 - `writing-guidelines`
 

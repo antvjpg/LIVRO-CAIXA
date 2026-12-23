@@ -12,22 +12,11 @@ Esta pasta reúne contexto operacional para agentes de código que trabalham no 
 
 ## Precedência
 
-1. Instrução explícita atual do usuário.
-2. Código e estado atuais do repositório.
-3. Contratos públicos e dados persistidos.
-4. `../../AGENTS.md`.
-5. Documentação histórica e relatórios antigos.
+A ordem completa está em `../../AGENTS.md` §2: instrução atual do usuário > estado atual do repositório > contratos e dados persistidos > `AGENTS.md` > documentação histórica.
 
 ## Processo importante
 
-O processo central deste projeto é **evidência antes de conclusão**:
-
-- localizar → entender → verificar dependências → planejar → implementar → validar;
-- nunca declarar conformidade sem evidência reproduzível;
-- `BLOCKED`, `NOT RUN`, `INCONCLUSIVO` e `NOT OBSERVED` nunca viram `CONFORME`;
-- `ACHADO` de acessibilidade não reprova a auditoria; ele é documentado;
-- falha de infraestrutura, harness ou divergência documental é classificada separadamente;
-- commit e push só ocorrem quando solicitados explicitamente.
+O processo central é **evidência antes de conclusão** (`AGENTS.md` §53) e as regras de confiabilidade de relatórios estão na §60. Em resumo: nunca converter `BLOCKED`, `NOT RUN`, `INCONCLUSIVO` ou `NOT OBSERVED` em `CONFORME`; `ACHADO` de acessibilidade é documentado, não reprovado.
 
 ## Manutenção
 
