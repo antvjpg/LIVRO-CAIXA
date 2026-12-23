@@ -257,8 +257,13 @@ jobs:
             echo "::error::RM Audit não produziu all.json; confronto integral obrigatório."
             exit 1
           fi
+          set +e
           node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/all.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
+          report_status=$?
+          set -e
           cat e2e/.artifacts/reduced-motion/confront.json
+          echo "RM Audit report exit: $report_status"
+          exit $report_status
 
       - name: Artefato
         if: always()
