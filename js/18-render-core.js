@@ -1617,7 +1617,7 @@ function renderCategoryManageList() {
       return '<article class="pocket-detail-movement">' +
         '<span class="pocket-movement-mark ' + (negative ? 'is-negative' : '') + '" aria-hidden="true"><i class="fi ' + (negative ? 'fi-rr-arrow-up-right' : 'fi-rr-arrow-down-left') + '"></i></span>' +
         '<span class="pocket-movement-copy"><strong>' + escapeHTML(label) + '</strong><small>' + escapeHTML(move.desc || 'Sem descrição') + ' · ' + escapeHTML(date) + '</small></span>' +
-        '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmt(Math.abs(amount)) + '</strong>' +
+        '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmtPrecise(Math.abs(amount)) + '</strong>' +
         '<span class="pocket-movement-actions"><button type="button" class="action-btn icon-button edit" onclick="editYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Editar movimentação" title="Editar"></button><button type="button" class="action-btn icon-button delete" onclick="deleteYield(\'' + escapeHTML(String(move.id)) + '\')" aria-label="Excluir movimentação" title="Excluir"></button></span>' +
       '</article>';
     }).join('') : '<p class="pocket-detail-empty">Nenhuma movimentação registrada neste ativo.</p>';
@@ -2045,7 +2045,7 @@ function renderCategoryManageList() {
     const negative = kind === 'resgate' || amount < 0;
     return '<article class="pocket-movement-preview">' +
       '<span class="pocket-movement-preview-copy"><strong>' + escapeHTML(y.desc || movementKindLabel(kind)) + '</strong><small>' + escapeHTML(pocketMovementDate(y)) + '</small></span>' +
-      '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmt(Math.abs(amount)) + '</strong>' +
+      '<strong class="pocket-movement-amount ' + (negative ? 'is-negative' : 'is-positive') + '">' + (negative ? '−' : '+') + fmtPrecise(Math.abs(amount)) + '</strong>' +
     '</article>';
   }
 

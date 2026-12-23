@@ -522,14 +522,14 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     const rfHist = await openHistory(page, NAME_RF);
     await expect(rfHist.locator('.pocket-detail-movement')).toHaveCount(3);
     const rfFirst = rfHist.locator('.pocket-detail-movement').first();
-    await expect(rfFirst.locator('.history-kind')).toHaveText('Resgate');
+    await expect(rfFirst.locator('.pocket-movement-copy strong')).toHaveText('Resgate');
     await closeInvestmentDetail(page);
 
     // histórico auditário — ST (unidades): mais recente primeiro
     const stHist = await openHistory(page, NAME_ST);
     await expect(stHist.locator('.pocket-detail-movement')).toHaveCount(3);
     const stFirst = stHist.locator('.pocket-detail-movement').first();
-    await expect(stFirst.locator('.history-kind')).toHaveText('Resgate');
+    await expect(stFirst.locator('.pocket-movement-copy strong')).toHaveText('Resgate');
     await closeInvestmentDetail(page);
 
     expect(watchAtual.pageErrors(), 'erros não tratados durante o fluxo').toHaveLength(0);

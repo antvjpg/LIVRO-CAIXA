@@ -697,6 +697,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       expect(await app.ledgerCount(page), 'lançamentos após reload').toBe(3);
 
       const rest = await signIn(creds.email, creds.password);
+      const goals = await storedGoals(rest);
       /* A conta QA é compartilhada entre execuções e pode conter resíduos com os
          mesmos nomes fixos; verifica a meta excluída e a permanência das demais
          em vez de igualdade exata da coleção inteira. */
