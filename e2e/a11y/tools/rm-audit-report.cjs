@@ -2,7 +2,9 @@
 /* Confronta os estados medidos no runtime com a matriz canônica do relatório.
  * Usa somente o marcador estruturado RM-AUDIT-STATUS; texto histórico e
  * menções livres nunca são aceitos como prova de classificação atual.
- * Divergências são reportadas para aviso não bloqueante no workflow.
+ * Divergências e achados são reportados para documentação/revisão; não devem
+ * derrubar a run por si só. Apenas erros de contrato do marcador ou falha de
+ * harness tornam o resultado bloqueante.
  */
 'use strict';
 
@@ -68,6 +70,7 @@ for (const r of results) {
 }
 const suggestedMarker = '<!-- RM-AUDIT-STATUS ' + TARGETS.map((key) => `${key}=${suggested[key]}`).join(' ') + ' -->';
 
+const divergences = results.filter((r) => r.ok === false);
 const summary = {
   evidence: path.basename(evidencePath),
   report: path.basename(reportPath),
@@ -75,8 +78,12 @@ const summary = {
   canonicalMarkerCount: [...markdown.matchAll(/^<!-- RM-AUDIT-STATUS /gm)].length,
   contractErrors: canonical.errors,
   suggestedMarker,
+  divergences: divergences.map(({ item, measured, documented }) => ({ item, measured, documented })),
   results,
-  ok: failed === 0 && !harnessFailure,
+  ok: canonical.errors.length === 0 && !harnessFailure,
 };
 console.log(JSON.stringify(summary, null, 2));
+if (divergences.length > 0) {
+  console.error(`[rm-audit-report] ${divergences.length} divergência(s) medida×documentado (não bloqueante): ` + divergences.map((d) => `${d.item}:${d.measured}!=${d.documented}`).join(', '));
+}
 if (!summary.ok) process.exit(1);

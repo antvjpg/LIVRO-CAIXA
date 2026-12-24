@@ -30,11 +30,17 @@ test('confronta apenas marcador canônico e ignora menções históricas conflit
   assert.equal(data.results.find((x) => x.item === 'skeletons').documented, 'ACHADO');
 });
 
-test('detecta divergência mesmo quando status antigo aparece depois do marcador', () => {
+test('detecta divergência mas não bloqueia (achados devem ser documentados, não falhar a run)', () => {
   const result = run({ reportSuffix: '\nRegistro histórico posterior: toast CONFORME.\n', statuses: { toast: 'CONFORME' } });
-  assert.equal(result.status, 1);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
   const data = JSON.parse(result.stdout);
-  assert.equal(data.results.find((x) => x.item === 'toast').ok, false);
+  const toast = data.results.find((x) => x.item === 'toast');
+  assert.equal(toast.ok, false);
+  assert.equal(toast.measured, 'CONFORME');
+  assert.equal(toast.documented, 'ACHADO');
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.divergences, [{ item: 'toast', measured: 'CONFORME', documented: 'ACHADO' }]);
+  assert.match(result.stderr, /divergência\(s\) medida×documentado \(não bloqueante\)/);
 });
 
 test('não aprova marcador ausente ou duplicado', () => {
@@ -53,7 +59,7 @@ test('não aprova marcador ausente ou duplicado', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('BLOCKED e INCONCLUSIVO permanecem SKIP; AUSENTE é divergência', () => {
+test('BLOCKED e INCONCLUSIVO permanecem SKIP; AUSENTE é divergência reportada mas não bloqueante', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rm-audit-report-'));
   try {
     const evidencePath = path.join(dir, 'runtime.json');
@@ -65,11 +71,14 @@ test('BLOCKED e INCONCLUSIVO permanecem SKIP; AUSENTE é divergência', () => {
     fs.writeFileSync(evidencePath, JSON.stringify({ items }));
     fs.writeFileSync(reportPath, marker());
     const result = spawnSync(process.execPath, [SCRIPT, evidencePath, reportPath], { encoding: 'utf8' });
-    assert.equal(result.status, 1, result.stderr + result.stdout);
+    assert.equal(result.status, 0, result.stderr + result.stdout);
     const data = JSON.parse(result.stdout);
     assert.equal(data.results.find((x) => x.item === 'toast').ok, null);
     assert.equal(data.results.find((x) => x.item === 'quickActionColor').ok, null);
     assert.equal(data.results.find((x) => x.item === 'skeletons').ok, false);
+    assert.equal(data.ok, true);
+    assert.deepEqual(data.divergences, [{ item: 'skeletons', measured: 'AUSENTE', documented: 'ACHADO' }]);
+    assert.match(result.stderr, /divergência\(s\) medida×documentado \(não bloqueante\)/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
