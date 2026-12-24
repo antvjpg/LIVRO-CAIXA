@@ -161,7 +161,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao criar bolso').toHaveLength(0);
   });
 
-  test('edita bolso existente via SIM', async ({ page }) => {
+  test('edita bolso existente via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -225,7 +225,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao editar bolso').toHaveLength(0);
   });
 
-  test('remove bolso existente via SIM', async ({ page }) => {
+  test('remove bolso existente via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);

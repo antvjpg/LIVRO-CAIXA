@@ -102,7 +102,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     expect(watch.pageErrors(), 'erros ao criar investimento zero').toHaveLength(0);
   });
 
-  test('deleta investimento via SIM', async ({ page }) => {
+  test('deleta investimento via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
