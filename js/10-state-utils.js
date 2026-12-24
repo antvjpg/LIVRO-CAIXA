@@ -162,8 +162,8 @@
       padding: 12px 16px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      opacity: 0;
-      transform: translateX(100%);
+      opacity: ${reduceMotion ? '1' : '0'};
+      transform: ${reduceMotion ? 'none' : 'translateX(100%)'};
       transition: ${reduceMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease'};
       pointer-events: auto;
     `;

@@ -8700,3 +8700,47 @@ body.caixa-movements-open #viewContas .caixa-analysis-section{display:none;}
 .movement-detail-chevron{display:inline-flex;align-items:center;margin-left:8px;color:var(--ink-soft);font-size:var(--font-size-caption);}
 @keyframes entry-details-sheet-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#panelEntryDetails.entry-details-sheet.open{animation:none;}}
+
+/* A11Y run 51500110241 — correções de contraste WCAG 4.5:1 (axe autenticado).
+   Cards sólidos sobre --accent ganham fundo escurecido nos temas com texto
+   claro (ratios recalculados 5.2-6.9); claro4 é a exceção de texto escuro. */
+body:not(.dark-mode)[data-light-theme="1"] #viewContas .caixa-bank-balance-card,
+body:not(.dark-mode)[data-light-theme="1"] #viewPockets .pockets-total-card,
+body:not(.dark-mode)[data-light-theme="1"] #viewInvest #investBalanceStrip .balance-card.total,
+body:not(.dark-mode)[data-light-theme="2"] #viewContas .caixa-bank-balance-card,
+body:not(.dark-mode)[data-light-theme="2"] #viewPockets .pockets-total-card,
+body:not(.dark-mode)[data-light-theme="2"] #viewInvest #investBalanceStrip .balance-card.total,
+body:not(.dark-mode)[data-light-theme="3"] #viewContas .caixa-bank-balance-card,
+body:not(.dark-mode)[data-light-theme="3"] #viewPockets .pockets-total-card,
+body:not(.dark-mode)[data-light-theme="3"] #viewInvest #investBalanceStrip .balance-card.total,
+body:not(.dark-mode)[data-light-theme="5"] #viewContas .caixa-bank-balance-card,
+body:not(.dark-mode)[data-light-theme="5"] #viewPockets .pockets-total-card,
+body:not(.dark-mode)[data-light-theme="5"] #viewInvest #investBalanceStrip .balance-card.total,
+body.dark-mode[data-dark-theme="5"] #viewContas .caixa-bank-balance-card,
+body.dark-mode[data-dark-theme="5"] #viewPockets .pockets-total-card,
+body.dark-mode[data-dark-theme="5"] #viewInvest #investBalanceStrip .balance-card.total{background:color-mix(in srgb,var(--accent) 72%,#000);}
+body:not(.dark-mode)[data-light-theme="4"] #viewPockets .pockets-total-card{background:color-mix(in srgb,var(--accent) 88%,#fff);}
+body:not(.dark-mode)[data-light-theme="4"] #viewPockets .pockets-total-card .balance-card-head .label{color:#121212;opacity:1;}
+body:not(.dark-mode)[data-light-theme="3"] #btnNewReceivable,
+body:not(.dark-mode)[data-light-theme="5"] #btnNewReceivable,
+body.dark-mode[data-dark-theme="5"] #btnNewReceivable{background:color-mix(in srgb,var(--accent) 72%,#000);}
+body:not(.dark-mode)[data-light-theme="2"] .dashboard-health-card.neutral>b,
+body:not(.dark-mode)[data-light-theme="2"] .dashboard-projection-card small,
+body:not(.dark-mode)[data-light-theme="2"] .dashboard-projection-card p,
+body:not(.dark-mode)[data-light-theme="3"] .dashboard-health-card.neutral>b,
+body:not(.dark-mode)[data-light-theme="3"] .dashboard-projection-card small,
+body:not(.dark-mode)[data-light-theme="3"] .dashboard-projection-card p,
+body:not(.dark-mode)[data-light-theme="4"] .dashboard-health-card.neutral>b,
+body:not(.dark-mode)[data-light-theme="4"] .dashboard-projection-card small,
+body:not(.dark-mode)[data-light-theme="4"] .dashboard-projection-card p{color:color-mix(in srgb,var(--ink-soft) 76%,#000);}
+body:not(.dark-mode)[data-light-theme="3"] .dashboard-next-payment-card .next-pay-kicker,
+body:not(.dark-mode)[data-light-theme="4"] .dashboard-next-payment-card .next-pay-kicker,
+body:not(.dark-mode)[data-light-theme="5"] .dashboard-next-payment-card .next-pay-kicker{color:color-mix(in srgb,var(--accent) 76%,#000);}
+body:not(.dark-mode) .goals-v2-intro{color:color-mix(in srgb,var(--ink) 85%,transparent);}
+body.dark-mode[data-dark-theme="4"] .dashboard-period,
+body.dark-mode[data-dark-theme="5"] .dashboard-period{color:color-mix(in srgb,var(--accent) 80%,#fff);}
+#viewMenu .menu-entry:hover,#viewMenu .menu-entry:focus-visible{color:var(--ink);}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+  .toolbar .quick-action:hover,.toolbar .quick-action:active{transform:none!important;}
+}
