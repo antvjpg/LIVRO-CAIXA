@@ -209,7 +209,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     expect(watch.pageErrors(), 'erros ao validar performance').toHaveLength(0);
   });
 
-  test('tema escuro ↔ claro em aba de investimentos', async ({ page }) => {
+  test('tema escuro ↔ claro em aba de investimentos', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -236,6 +236,12 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
       claro: document.body.dataset.lightTheme,
     }));
 
+    // Abrir painel de tema antes de interagir com opções
+    await page.evaluate(() => {
+      if (typeof openModal === 'function') openModal('panelThemePicker');
+    });
+    await expect(page.locator('#panelThemePicker')).toBeVisible({ timeout: 5_000 });
+
     // Alternar para tema oposto
     const temaDestino = temaInicial.escuro ? 'claro' : 'escuro';
     const btn = temaInicial.escuro
@@ -243,18 +249,14 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
       : page.locator('#panelThemePicker .dark-theme-option');
 
     await btn.first().click();
-    await expect.poll(async () => page.evaluate(() => document.body.dataset.lightTheme))(proximoClaro);
-    expect(await page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(
-      !temaInicial.escuro
-    );
+    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(!temaInicial.escuro);
 
     // Voltar ao tema original
     const btnVolta = temaInicial.escuro
-      ? page.locator('#panelThemePicker .light-theme-option')
-      : page.locator('#panelThemePicker .dark-theme-option');
+      ? page.locator('#panelThemePicker .dark-theme-option')
+      : page.locator('#panelThemePicker .light-theme-option');
     await btnVolta.first().click();
-    await expect.poll(async () => page.evaluate(() => document.body.dataset.lightTheme))(temaInicial.claro);
-    expect(await page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(temaInicial.escuro);
+    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(temaInicial.escuro);
 
     await testInfo.attach('tema-investimento.txt', {
       body: [

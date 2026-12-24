@@ -38,7 +38,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     return { actions, assertions, step: simStep };
   };
 
-  test('busca no menu com várias queries via SIM', async ({ page }) => {
+  test('busca no menu com várias queries via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -102,7 +102,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao buscar no menu').toHaveLength(0);
   });
 
-  test('deep-link por perfil section via SIM', async ({ page }) => {
+  test('deep-link por perfil section via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -176,7 +176,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao navegar deep-link no menu').toHaveLength(0);
   });
 
-  test('persistência de aba ativa após reload', async ({ page }) => {
+  test('persistência de aba ativa após reload', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -227,7 +227,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao testar persistência de aba').toHaveLength(0);
   });
 
-  test('FAB visibility conforme seção do perfil via SIM', async ({ page }) => {
+  test('FAB visibility conforme seção do perfil via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);

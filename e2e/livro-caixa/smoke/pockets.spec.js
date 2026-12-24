@@ -103,7 +103,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     expect(watch.pageErrors(), 'erros não tratados na aba Pockets').toHaveLength(0);
   });
 
-  test('cria novo bolso via SIM', async ({ page }) => {
+  test('cria novo bolso via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -314,6 +314,8 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
     await app.openTab(page, 'pockets');
+    await page.evaluate(() => window.closeAllPanels?.());
+    await expect(page.locator('#modalOverlay')).not.toHaveClass(/open/);
 
     // Grid view
     await page.locator('#pocketGrid button').first().click({ timeout: 3_000 });

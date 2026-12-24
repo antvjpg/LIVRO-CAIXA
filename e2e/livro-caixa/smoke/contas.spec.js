@@ -235,6 +235,13 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
 });
 
 test.describe('Contas — filtros e visualização', () => {
+  let watchAtual = null;
+
+  test.afterEach(async ({ page }, testInfo) => {
+    watchAtual?.attach(testInfo);
+    watchAtual = null;
+  });
+
   test('filtro de ledger por período', async ({ page }) => {
     const creds = resolveCredentials();
     const watch = watchPage(page);
@@ -260,7 +267,7 @@ test.describe('Contas — filtros e visualização', () => {
     expect(watch.pageErrors(), 'erros ao filtrar ledger').toHaveLength(0);
   });
 
-  test('visibilidade de cartões no balance strip', async ({ page }) => {
+  test('visibilidade de cartões no balance strip', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const watch = watchPage(page);
     watchAtual = watch;
