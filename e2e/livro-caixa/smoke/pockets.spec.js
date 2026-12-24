@@ -124,33 +124,24 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     await app.openTab(page, 'pockets');
 
-    // SIM: criar novo bolso
-    await setupSim(page);
-    // O SIM pockets simulation cobre criação, mas como pode variar,
-    // adicionamos interações específicas aqui
-    const createBtn = page.locator('#btnNovoPocket');
+    // Criar pela ação global real da aba Caixinhas.
+    const pocketsBefore = await page.locator('#pocketGrid .pockets-item').count();
+    const createBtn = page.locator('#fabAdd');
     const temCriar = await createBtn.isVisible({ timeout: 3_000 });
+    expect(temCriar, 'FAB de criação deve estar disponível em Caixinhas').toBe(true);
+    await createBtn.click();
+    await expect(page.locator('#panelPocket')).toHaveClass(/open/);
+    await expect(page.locator('#panelPocketTitle')).toContainText('Nova Caixinha');
 
-    if (temCriar) {
-      await createBtn.click();
-      await expect(page.locator('#panelNovoPocket')).toHaveClass(/open/);
-      await expect(page.locator('#panelNovoPocketTitle')).toContainText('Novo bolso');
+    const nomeTeste = `Caixinha E2E ${Date.now()}`;
+    await page.fill('#pNome', nomeTeste);
+    await page.fill('#pMetaValor', '1000,00');
+    await page.locator('#pSalvar').click();
+    await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
 
-      // Preencher nome do bolso
-      await page.fill('#novoPocketNome', 'Bolso Teste');
-      await page.fill('#novoPocketMeta', '1000.00');
-      await page.click('#salvarPocket');
-      await expect(page.locator('#panelNovoPocket')).not.toHaveClass(/open/);
-
-      // Verificar que o novo bolso apareceu na lista
-      await expect(page.locator('#pocketListView .pockets-item')).toHaveCount(1);
-      await expect(page.locator('#pocketListView .pockets-item')).toHaveText('Bolso Teste');
-    } else {
-      test.info().annotations.push({
-        type: 'info',
-        description: 'Botão de criar bolso não encontrado — fluxo pode estar disabled neste build',
-      });
-    }
+    // Preserva caixinhas preexistentes e comprova a inclusão de exatamente uma.
+    await expect(page.locator('#pocketGrid .pockets-item')).toHaveCount(pocketsBefore + 1);
+    await expect(page.locator('#pocketGrid .pockets-item').filter({ hasText: nomeTeste })).toBeVisible();
 
     await testInfo.attach('criacao-pocket.txt', {
       body: [
@@ -165,7 +156,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     // Fechar painéis abertos
     await page.evaluate(() => window.closeAllPanels?.());
-    await expect(page.locator('#panelNovoPocket')).not.toHaveClass(/open/);
+    await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
 
     expect(watch.pageErrors(), 'erros ao criar bolso').toHaveLength(0);
   });
@@ -294,7 +285,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     expect(watch.pageErrors(), 'erros ao remover bolso').toHaveLength(0);
   });
 
-  test('alternância grid ↔ lista de bolso', async ({ page }) => {
+  test('renderização da grade responsiva de caixinhas', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -317,24 +308,24 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     await page.evaluate(() => window.closeAllPanels?.());
     await expect(page.locator('#modalOverlay')).not.toHaveClass(/open/);
 
-    // Grid view
-    await page.locator('#pocketGrid button').first().click({ timeout: 3_000 });
-    await expect(page.locator('#pocketGrid')).toBeVisible();
-
-    // Mudar para lista view
-    await page.locator('#pocketListView button').first().click({ timeout: 3_000 });
-    await expect(page.locator('#pocketListView')).toBeVisible();
+    // A tela atual possui uma única grade responsiva; não há alternância grade/lista.
+    const grid = page.locator('#pocketGrid');
+    await expect(grid).toBeVisible();
+    const items = grid.locator('.pockets-item');
+    const itemCount = await items.count();
+    if (itemCount > 0) await expect(items.first()).toBeVisible();
 
     await testInfo.attach('grid-lista-pocket.txt', {
       body: [
         `url=${page.url()}`,
         `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
+        `itensNaGrade=${itemCount}`,
         `dialogos=${dialogs.length}`,
         `console=${JSON.stringify(watch.counts())}`,
       ].join('\n'),
       contentType: 'text/plain',
     });
 
-    expect(watch.pageErrors(), 'erros ao alternar grid/lista').toHaveLength(0);
+    expect(watch.pageErrors(), 'erros ao renderizar grade de caixinhas').toHaveLength(0);
   });
 });

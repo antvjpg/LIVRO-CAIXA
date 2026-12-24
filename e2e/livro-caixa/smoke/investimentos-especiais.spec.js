@@ -39,7 +39,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     return { actions, assertions, step: simStep };
   };
 
-  test('cria investimento de zero valor via SIM', async ({ page }) => {
+  test('cria investimento de zero valor via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -156,7 +156,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     expect(watch.pageErrors(), 'erros ao deletar investimento').toHaveLength(0);
   });
 
-  test('performance com muitos investimentos', async ({ page }) => {
+  test('performance de abertura da carteira de investimentos', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -177,12 +177,12 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
 
     await app.openTab(page, 'invest');
 
-    // Medir tempo de carregamento
-    const inicio = Date.now();
-
-    // Apenas validar que a grade carrega sem erro (já vem com dados de teste)
-    await expect(page.locator('#investGrid')).toBeVisible({ timeout: 15_000 });
+    // A visão inicial é o resumo; a grade de ativos fica na subpágina Minha carteira.
+    await expect(page.locator('#viewInvest [data-invest-panel="overview"]')).toBeVisible();
     await expect(page.locator('#investDistribution')).toBeVisible({ timeout: 15_000 });
+    const inicio = Date.now();
+    await page.locator('#viewInvest [data-invest-view="wallet"]').click();
+    await expect(page.locator('#investGrid')).toBeVisible({ timeout: 15_000 });
 
     const fim = Date.now();
     const tempoCarregamento = fim - inicio;
@@ -192,7 +192,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
         `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
         `tempoCarregamentoMs=${tempoCarregamento}`,
         `dialogos=${dialogs.length}`,
-        `itensGrid=${await page.locator('#investGrid .invest-wallet-entry').count()}`,
+        `itensGrid=${await page.locator('#investGrid .asset-card').count()}`,
         `console=${JSON.stringify(watch.counts())}`,
       ].join('\n'),
       contentType: 'text/plain',
@@ -230,39 +230,21 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
 
     await app.openTab(page, 'invest');
 
-    // Capturar tema inicial
-    const temaInicial = await page.evaluate(() => ({
-      escuro: document.body.classList.contains('dark-mode'),
-      claro: document.body.dataset.lightTheme,
-    }));
+    // Validar o controle global real de alternância claro/escuro.
+    const temaInicial = await page.evaluate(() => document.body.classList.contains('dark-mode'));
+    const temaDestino = temaInicial ? 'claro' : 'escuro';
+    await page.locator('#btnThemeToggle').click();
+    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(!temaInicial);
 
-    // Abrir painel de tema antes de interagir com opções
-    await page.evaluate(() => {
-      if (typeof openModal === 'function') openModal('panelThemePicker');
-    });
-    await expect(page.locator('#panelThemePicker')).toBeVisible({ timeout: 5_000 });
-
-    // Alternar para tema oposto
-    const temaDestino = temaInicial.escuro ? 'claro' : 'escuro';
-    const btn = temaInicial.escuro
-      ? page.locator('#panelThemePicker .light-theme-option')
-      : page.locator('#panelThemePicker .dark-theme-option');
-
-    await btn.first().click();
-    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(!temaInicial.escuro);
-
-    // Voltar ao tema original
-    const btnVolta = temaInicial.escuro
-      ? page.locator('#panelThemePicker .dark-theme-option')
-      : page.locator('#panelThemePicker .light-theme-option');
-    await btnVolta.first().click();
-    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(temaInicial.escuro);
+    // Restaurar o tema original para não contaminar os testes seguintes.
+    await page.locator('#btnThemeToggle').click();
+    await expect.poll(async () => page.evaluate(() => document.body.classList.contains('dark-mode'))).toBe(temaInicial);
 
     await testInfo.attach('tema-investimento.txt', {
       body: [
         `url=${page.url()}`,
         `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
-        `temaInicial=${JSON.stringify(temaInicial)}`,
+        `temaInicial=${temaInicial ? 'escuro' : 'claro'}`,
         `temaDestino=${temaDestino}`,
         `dialogos=${dialogs.length}`,
         `console=${JSON.stringify(watch.counts())}`,
