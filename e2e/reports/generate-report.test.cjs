@@ -22,8 +22,13 @@ function prepararArvore(bodyBase64) {
   fs.mkdirSync(path.join(base, 'reports'), { recursive: true });
   fs.mkdirSync(path.join(base, 'helpers'), { recursive: true });
   fs.mkdirSync(path.join(base, 'a11y', 'core'), { recursive: true });
-  for (const nome of ['env.cjs', 'identity.cjs', 'sanitize.cjs', 'policy-vocabulary.cjs', 'artifact-policy.cjs', 'retention.cjs']) {
-    fs.copyFileSync(path.join(E2E, 'helpers', nome), path.join(base, 'helpers', nome));
+  // O gerador consome helpers/api.cjs (API pública): a fixture copia o
+  // conjunto não-teste de helpers em vez de enumerar módulos internos,
+  // para acompanhar a API sem quebrar a cada novo módulo exposto.
+  for (const nome of fs.readdirSync(path.join(E2E, 'helpers'))) {
+    if (nome.endsWith('.cjs') && !nome.endsWith('.test.cjs')) {
+      fs.copyFileSync(path.join(E2E, 'helpers', nome), path.join(base, 'helpers', nome));
+    }
   }
   for (const nome of ['shared.cjs', 'classification.cjs']) {
     fs.copyFileSync(path.join(E2E, 'a11y', 'core', nome), path.join(base, 'a11y', 'core', nome));
