@@ -124,7 +124,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await app.openTab(page, 'menu');
 
     // SIM: navegação no menu
-    const { actions, assertions, step: simStep } = setupSim(page);
+    const { actions, assertions, step: simStep } = await setupSim(page);
     await profileSim.scenarios[0].run({
       page,
       touch: null,
@@ -249,7 +249,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await app.openTab(page, 'menu');
 
     // SIM: navegação no menu
-    const { actions, assertions, step: simStep } = setupSim(page);
+    const { actions, assertions, step: simStep } = await setupSim(page);
     await profileSim.scenarios[0].run({
       page,
       touch: null,
