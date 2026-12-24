@@ -262,12 +262,18 @@ test.describe('Contas — filtros e visualização', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
     await app.openTab(page, 'caixa');
 
-    // Clicar em "mais" para mostrar filtros
-    if (await page.locator('#ledgerMore').isVisible({ timeout: 5_000 })) {
-      await page.locator('#ledgerMore').click();
+    // "Todas as movimentações" abre a tela de movimentações; os filtros
+    // ficam no botão próprio dessa tela, não no botão de expansão do ledger.
+    const ledgerMore = page.locator('#ledgerMore');
+    if (await ledgerMore.isVisible()) {
+      await ledgerMore.click();
+      await expect(page.locator('#caixaMovementsView')).toBeVisible();
+      await page.locator('#caixaMovementsFilter').click();
       await expect(page.locator('#panelFiltros')).toHaveClass(/open/);
       await page.evaluate(() => window.closeAllPanels?.());
       await expect(page.locator('#panelFiltros')).not.toHaveClass(/open/);
+      await page.evaluate(() => window.closeCaixaMovements?.());
+      await expect(page.locator('#caixaMovementsView')).toBeHidden();
     }
 
     expect(watch.pageErrors(), 'erros ao filtrar ledger').toHaveLength(0);

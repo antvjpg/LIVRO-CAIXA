@@ -191,16 +191,17 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
       await primeiroPocket.click();
       await expect(page.locator('#pocketDetailView')).toBeVisible();
 
-      // Editar nome (se houver campo editável)
-      const editBtn = page.locator('#pocketDetailView .pocket-edit-button');
-      const temEditar = await editBtn.isVisible({ timeout: 3_000 });
-
-      if (temEditar) {
-        await editBtn.click();
-        await page.fill('#pocketNomeEditado', 'Bolso Editado');
-        await page.click('#salvarPocketEdicao');
-        await expect(page.locator('#pocketDetailView .pocket-nome')).toHaveText('Bolso Editado');
-      }
+      // Editar pelo formulário compartilhado real da caixinha.
+      const editBtn = page.locator('#pocketDetailView button[aria-label="Editar caixinha"]');
+      await expect(editBtn).toBeVisible();
+      await editBtn.click();
+      await expect(page.locator('#panelPocket')).toHaveClass(/open/);
+      await expect(page.locator('#panelPocketTitle')).toContainText('Editar Caixinha');
+      const nomeEditado = `Caixinha Editada ${Date.now()}`;
+      await page.fill('#pNome', nomeEditado);
+      await page.locator('#pSalvar').click();
+      await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
+      await expect(page.locator('#pocketDetailView .pocket-detail-heading h3')).toHaveText(nomeEditado);
 
       await page.locator('#pocketDetailView .pocket-back-button').click();
       await expect(page.locator('#pocketListView')).toBeVisible();
@@ -246,31 +247,18 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     await app.openTab(page, 'pockets');
 
-    // Verificar se há bolos para remover
-    const primeiroPocket = page.locator('#pocketListView .pockets-item').first();
-    const pocketVisible = await primeiroPocket.isVisible({ timeout: 3_000 });
+    // Excluir uma caixinha existente pelo controle real do detalhe.
+    const cards = page.locator('#pocketGrid .pockets-item');
+    const countBefore = await cards.count();
+    if (countBefore === 0) test.skip(true, 'Nenhuma caixinha disponível para exclusão');
 
-    if (pocketVisible) {
-      // Clicar no bolso para detalhes
-      await primeiroPocket.click();
-      await expect(page.locator('#pocketDetailView')).toBeVisible();
-
-      // Remover bolso (se houver botão)
-      const removeBtn = page.locator('#pocketDetailView .pocket-remove-button');
-      const temRemover = await removeBtn.isVisible({ timeout: 3_000 });
-
-      if (temRemover) {
-        await removeBtn.click();
-        // Verificar bolso sumiu da lista (ou mensagem de confirmação)
-        await page.locator('#pocketDetailView .pocket-back-button').click();
-        await expect(page.locator('#pocketListView .pockets-item')).toHaveCount(0);
-      }
-
-      await page.evaluate(() => window.closeAllPanels?.());
-      await expect(page.locator('#pocketListView')).toBeVisible();
-    } else {
-      test.skip(true, 'Nenhum bolso listado para remover — teste pulado');
-    }
+    await cards.first().click();
+    await expect(page.locator('#pocketDetailView')).toBeVisible();
+    const removeBtn = page.locator('#pocketDetailView button[aria-label="Excluir caixinha"]');
+    await expect(removeBtn).toBeVisible();
+    await removeBtn.click();
+    await expect(page.locator('#pocketGrid .pockets-item')).toHaveCount(countBefore - 1);
+    await expect(page.locator('#pocketListView')).toBeVisible();
 
     await testInfo.attach('remocao-pocket.txt', {
       body: [

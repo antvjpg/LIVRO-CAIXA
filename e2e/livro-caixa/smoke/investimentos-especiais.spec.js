@@ -39,7 +39,7 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     return { actions, assertions, step: simStep };
   };
 
-  test('cria investimento de zero valor via SIM', async ({ page }, testInfo) => {
+  test('abre formulário de novo investimento via SIM', async ({ page }, testInfo) => {
     const creds = resolveCredentials();
     const dialogs = app.attachDialogHandler(page);
     const watch = watchPage(page);
@@ -73,31 +73,28 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     // Validações adicionais após SIM setup
     await expect(page.locator('#viewInvest')).toHaveClass(/active/);
 
-    // Verificar se há botão de criar novo investimento
-    const createBtn = page.locator('#btnNovoInvestimento');
-    const temCriar = await createBtn.isVisible({ timeout: 3_000 });
+    // O FAB é a ação de criação real nesta composição da aba Investimentos.
+    const createBtn = page.locator('#fabAdd');
+    await expect(createBtn).toBeVisible();
+    await createBtn.click();
+    await expect(page.locator('#panelInvest')).toHaveClass(/open/);
+    await expect(page.locator('#panelInvestTitle')).toContainText('Novo Ativo');
+    await expect(page.locator('#iNome')).toBeVisible();
 
-    if (temCriar) {
-      await testInfo.attach('investimento-zero.txt', {
-        body: [
-          `url=${page.url()}`,
-          `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
-          `temCriar=${temCriar}`,
-          `dialogos=${dialogs.length}`,
-          `console=${JSON.stringify(watch.counts())}`,
-        ].join('\n'),
-        contentType: 'text/plain',
-      });
+    await testInfo.attach('investimento-formulario.txt', {
+      body: [
+        `url=${page.url()}`,
+        `usuario=${creds ? identity.maskEmail(creds.email) : 'n/d'}`,
+        `formulario=aberto`,
+        `dialogos=${dialogs.length}`,
+        `console=${JSON.stringify(watch.counts())}`,
+      ].join('\n'),
+      contentType: 'text/plain',
+    });
 
-      // Fechar painéis
-      await page.evaluate(() => window.closeAllPanels?.());
-      await expect(page.locator('#viewInvest [data-invest-panel="overview"]')).toBeVisible();
-    } else {
-      test.info().annotations.push({
-        type: 'info',
-        description: 'Botão de criar investimento não encontrado — fluxo pode estar disabled',
-      });
-    }
+    await page.evaluate(() => window.closeAllPanels?.());
+    await expect(page.locator('#panelInvest')).not.toHaveClass(/open/);
+    await expect(page.locator('#viewInvest [data-invest-panel="overview"]')).toBeVisible();
 
     expect(watch.pageErrors(), 'erros ao criar investimento zero').toHaveLength(0);
   });
