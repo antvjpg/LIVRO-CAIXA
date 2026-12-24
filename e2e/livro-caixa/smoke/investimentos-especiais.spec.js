@@ -61,13 +61,13 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     await app.openTab(page, 'invest');
 
     // SIM: cenário de criação de investimento
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await investSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Validações adicionais após SIM setup
@@ -124,13 +124,13 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     await app.openTab(page, 'invest');
 
     // SIM: cenário de deleção de investimento
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await investSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Verificar deleção após SIM run

@@ -60,13 +60,13 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await app.openTab(page, 'menu');
 
     // SIM: navegação inicial do menu
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await profileSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Testar busca com diferentes tipos de query
@@ -124,13 +124,13 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await app.openTab(page, 'menu');
 
     // SIM: navegação no menu
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await profileSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Navegar para seções internas do perfil via botões de menu
@@ -249,13 +249,13 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await app.openTab(page, 'menu');
 
     // SIM: navegação no menu
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await profileSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Testar FAB visibility em diferentes seções de perfil

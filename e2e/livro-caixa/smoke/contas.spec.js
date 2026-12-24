@@ -59,13 +59,13 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
     // SIM: abrir Contas e validar estrutura inicial
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await caixaSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Validações adicionais após SIM setup

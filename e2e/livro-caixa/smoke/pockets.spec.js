@@ -59,13 +59,13 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
     // SIM: abrir Pockets e validar estrutura
-    const { actions, assertions } = setupSim(page);
+    const { actions, assertions, step: simStep } = setupSim(page);
     await pocketsSim.scenarios[0].run({
       page,
       touch: null,
       actions,
       assertions,
-      step: step => step(`SIM-${step}`),
+      step: simStep,
     });
 
     // Validações adicionais após SIM setup
