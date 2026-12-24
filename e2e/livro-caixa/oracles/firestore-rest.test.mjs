@@ -148,12 +148,17 @@ test('isTransientNetworkError: classifica apenas falhas recuperáveis', () => {
 });
 
 test('firestore-rest: fetchCollectionPage não é usada por escrita ou exclusão', () => {
-  const fonte = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'helpers', 'firestore-rest.cjs'), 'utf8');
+  /* implementação migrou da fachada firestore-rest.cjs para firestore-client.cjs */
+  const fonte = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'helpers', 'firestore-client.cjs'), 'utf8');
   const linhas = fonte.split('\n');
   const usos = linhas.filter((linha) => linha.includes('fetchCollectionPage('));
   assert.equal(usos.length, 2, 'definição + uso exclusivo em listCollection');
   assert.ok(usos[0].trim().startsWith('async function fetchCollectionPage('));
   assert.ok(usos[1].includes('await fetchCollectionPage(url,'));
-  const deletes = linhas.filter((linha) => linha.includes('fetchWithQuotaRetry(`https://firestore.googleapis.com/v1/'));
+  const reset = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'helpers', 'firestore-qa-reset.cjs'), 'utf8');
+  const deletes = [
+    ...linhas.filter((linha) => linha.includes('fetchWithQuotaRetry(`https://firestore.googleapis.com/v1/')),
+    ...reset.split('\n').filter((linha) => linha.includes('fetchWithQuotaRetry(`https://firestore.googleapis.com/v1/')),
+  ];
   assert.equal(deletes.length, 2, 'deleteDoc e DELETE raiz seguem no retry de quota, sem retry de rede');
 });

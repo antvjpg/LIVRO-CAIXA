@@ -52,7 +52,7 @@ const lines = [
   '',
   '| Job | Resultado |',
   '|---|---|',
-  ...[['Contrato A11Y', process.env.JOB_CONTRACT], ['Runtime A11Y', process.env.JOB_RUNTIME], ['Authenticated A11Y', process.env.JOB_AUTHENTICATED], ['PERF runtime', process.env.JOB_PERF], ['RM Audit', process.env.JOB_RM_AUDIT]].map(([name, status]) => `| ${name} | ${status || 'n/a'} |`),
+  ...[['Contrato A11Y', process.env.JOB_CONTRACT], ['Runtime A11Y', process.env.JOB_RUNTIME], ['Authenticated A11Y', process.env.JOB_AUTHENTICATED], ['PERF runtime', process.env.JOB_PERF], ['RM Audit', process.env.JOB_RM_AUDIT], ['Varredura de interações', process.env.JOB_SWEEP]].map(([name, status]) => `| ${name} | ${status || 'n/a'} |`),
   '',
   '## Artefatos consolidados',
   '',
@@ -86,12 +86,32 @@ if (medidas) {
     lines.push('| Medida | Total | Conforme | Achado | Inconclusivo | Pior razão |', '|---|---:|---:|---:|---:|---:|');
     lines.push(`| Contraste de texto sobre gradiente | ${num(g.total)} | ${num(g.conforme)} | ${num(g.achado)} | ${num(g.inconclusivo)} | ${num(g.minRatio)} |`);
     lines.push(`| Nome acessível × texto visível | ${num(n.total)} | ${num(n.conforme)} | ${num(n.achado)} | ${num(n.inconclusivo)} | — |`);
+    const nt = data.nonTextContrast && data.nonTextContrast.summary ? data.nonTextContrast.summary : null;
+    if (nt) lines.push(`| Contraste não textual (1.4.11) | ${num(nt.total)} | ${num(nt.conforme)} | ${num(nt.achado)} | ${num(nt.inconclusivo)} | ${num(nt.minRatio)} |`);
     lines.push('');
     for (const f of (g.findings || [])) lines.push(`- ACHADO gradiente: \`${String(f.selector || '').replace(/\|/g, '\\|')}\` razão=${f.ratio} fg=${f.fg}`);
     for (const f of (n.findings || [])) lines.push(`- ACHADO nome: \`${String(f.selector || '').replace(/\|/g, '\\|')}\` nome="${String(f.accessibleName || '').replace(/\|/g, '\\|')}" visível="${String(f.visibleText || '').replace(/\|/g, '\\|')}"`);
+    if (nt) for (const f of (nt.findings || [])) lines.push(`- ACHADO não-textual: ${f.kind} \`${String(f.selector || '').replace(/\|/g, '\\|')}\` razão=${f.ratio} fg=${f.fg} bg=${f.bg || '—'}`);
     lines.push('');
   } else {
     lines.push('`medidas-estendidas-a11y.json` presente, mas ilegível.', '');
+  }
+}
+
+const sweepReport = files.find((f) => path.basename(f) === 'interaction-sweep-cdp.json');
+if (sweepReport) {
+  const data = readJson(sweepReport);
+  lines.push('## Varredura de interações (PERF)', '');
+  if (data && data.summary) {
+    const s = data.summary;
+    const num = (v) => (v === undefined || v === null ? '—' : v);
+    lines.push(`- Alvos: total=${num(s.total)} medidos=${num(s.medidos)} não executados=${num(s.naoExecutados)}`);
+    lines.push(`- Interação (ms): p50=${num(s.p50)} p95=${num(s.p95)} máx=${num(s.max)}`);
+    lines.push(`- Alvos com long task: ${num(s.comLongTask)}; com layout shift: ${num(s.comLayoutShift)}`);
+    for (const o of (s.ofensores || []).slice(0, 5)) lines.push(`- mais lenta: ${o.tab} \`${String(o.selector || '').replace(/\|/g, '\\|')}\` ${num(o.ms)}ms`);
+    lines.push('');
+  } else {
+    lines.push('`interaction-sweep-cdp.json` presente, mas ilegível.', '');
   }
 }
 
@@ -143,7 +163,7 @@ if (manifestArg) {
     ref: process.env.CURRENT_REF || null,
     runId: process.env.RUN_ID || null,
     runAttempt: process.env.RUN_ATTEMPT || null,
-    jobs: { contract: process.env.JOB_CONTRACT || 'unknown', runtime: process.env.JOB_RUNTIME || 'unknown', authenticated: process.env.JOB_AUTHENTICATED || 'unknown', perf: process.env.JOB_PERF || 'unknown', rmAudit: process.env.JOB_RM_AUDIT || 'unknown' },
+    jobs: { contract: process.env.JOB_CONTRACT || 'unknown', runtime: process.env.JOB_RUNTIME || 'unknown', authenticated: process.env.JOB_AUTHENTICATED || 'unknown', perf: process.env.JOB_PERF || 'unknown', rmAudit: process.env.JOB_RM_AUDIT || 'unknown', sweep: process.env.JOB_SWEEP || 'unknown' },
     fileCount: files.length,
     files: files.map((file) => ({ path: path.relative(root, file).split(path.sep).join('/'), bytes: fs.statSync(file).size })),
   };

@@ -173,4 +173,7 @@ test('api pública expõe as medidas estendidas para os consumidores', () => {
   assert.equal(typeof api.runtime.nameVisibleMatch.collectNameCandidates, 'function');
   assert.equal(typeof api.runtime.nameVisibleMatch.evaluateNameEntries, 'function');
   assert.equal(typeof api.runtime.nameVisibleMatch.summarizeNames, 'function');
+  assert.equal(typeof api.runtime.nonTextContrast.collectRawCandidates, 'function');
+  assert.equal(typeof api.runtime.nonTextContrast.evaluateRaw, 'function');
+  assert.equal(typeof api.runtime.nonTextContrast.summarizeNonText, 'function');
 });

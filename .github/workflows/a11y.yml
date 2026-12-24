@@ -91,7 +91,12 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 --directory . &
           SERVER=$!
           trap 'kill "$SERVER"' EXIT
-          sleep 1
+          ready=0
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then echo "::error::servidor local não respondeu em http://127.0.0.1:8000/index.html"; exit 1; fi
           node e2e/a11y/runtime/run-axe.cjs --url http://127.0.0.1:8000/index.html --json-out "${{ runner.temp }}/a11y-runtime.json" --md-out "${{ runner.temp }}/a11y-runtime.md" --store --diagnostic-out "${{ runner.temp }}/a11y-diagnostics.json"
 
       - name: Verificar artefatos autorizados
@@ -109,7 +114,7 @@ jobs:
             ${{ runner.temp }}/a11y-runtime.json
             ${{ runner.temp }}/a11y-runtime.md
             ${{ runner.temp }}/a11y-diagnostics.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
 
@@ -150,7 +155,7 @@ jobs:
             e2e/.artifacts/a11y/authenticated/**
             e2e/.artifacts/html/**
             e2e/reports/CODE-relatorio-*.md
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
 
@@ -187,7 +192,7 @@ jobs:
         with:
           name: perf-runtime-${{ github.run_id }}-${{ github.run_attempt }}
           path: e2e/.artifacts/performance/*.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
 
@@ -258,7 +263,7 @@ jobs:
             exit 1
           fi
           set +e
-          node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/all.json docs/auditorias/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
+          node e2e/a11y/tools/rm-audit-report.cjs e2e/.artifacts/reduced-motion/all.json e2e/a11y/relatorio-runtime-reduced-motion-preview.md > e2e/.artifacts/reduced-motion/confront.json
           report_status=$?
           set -e
           cat e2e/.artifacts/reduced-motion/confront.json
@@ -274,7 +279,7 @@ jobs:
             e2e/.artifacts/reduced-motion/runtime.json
             e2e/.artifacts/reduced-motion/all.json
             e2e/.artifacts/reduced-motion/confront.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
 
@@ -307,7 +312,12 @@ jobs:
           "$CHROME" --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
           BROWSER=$!
           trap "kill $BROWSER $SERVER 2>/dev/null || true" EXIT
-          sleep 3
+          ready=0
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null && curl -fsS http://127.0.0.1:9222/json/version >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then echo "::error::servidor local ou CDP (9222) não respondeu"; exit 1; fi
           node e2e/cdp/tools/interaction-sweep-cdp.mjs --url http://127.0.0.1:8000 --budget-min 30
 
       - name: Publicar relatório
@@ -316,13 +326,13 @@ jobs:
         with:
           name: interaction-sweep-${{ github.run_id }}-${{ github.run_attempt }}
           path: e2e/.artifacts/interaction-sweep/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
 
   global-report:
     name: Relatório global A11Y
-    needs: [contract, runtime, a11y-authenticated-runtime, perf-runtime, rm-audit]
+    needs: [contract, runtime, a11y-authenticated-runtime, perf-runtime, rm-audit, interaction-sweep]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -351,6 +361,7 @@ jobs:
           JOB_AUTHENTICATED: ${{ needs.a11y-authenticated-runtime.result }}
           JOB_PERF: ${{ needs.perf-runtime.result }}
           JOB_RM_AUDIT: ${{ needs.rm-audit.result }}
+          JOB_SWEEP: ${{ needs.interaction-sweep.result }}
         run: |
           mkdir -p a11y-global
           node e2e/a11y/tools/global-summary.cjs a11y-global/evidencias a11y-global/summary.md a11y-global/manifest.json
@@ -362,7 +373,7 @@ jobs:
         with:
           name: a11y-global-${{ github.run_id }}-${{ github.run_attempt }}
           path: a11y-global
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
           include-hidden-files: true
 
@@ -372,7 +383,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          pattern="^(a11y-runtime|a11y-b7-authenticated|perf-runtime|rm-audit)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}$"
+          pattern="^(a11y-runtime|a11y-b7-authenticated|perf-runtime|rm-audit|interaction-sweep)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}$"
           ids=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq ".artifacts[] | select(.name | test(\"${pattern}\")) | .id")
           for id in $ids; do
             gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" >/dev/null && echo "staging removido: ${id}" || echo "::warning::falha ao remover staging ${id}"

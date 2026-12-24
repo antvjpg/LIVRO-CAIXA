@@ -834,7 +834,8 @@ test('evidência de console é anexada mesmo em FALHA e o relatório embute o co
 
 /* ==== Guard anti-clique-duplo do app (1200ms) não pode engolir o salvar ==== */
 test('cliques de salvamento esperam a trava anti-clique-duplo do app liberar', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'e2e', 'helpers', 'app.cjs'), 'utf8');
+  /* implementação migrou da fachada app.cjs para app-actions.cjs */
+  const src = fs.readFileSync(path.join(ROOT, 'e2e', 'helpers', 'app-actions.cjs'), 'utf8');
   assert.ok(src.includes('function esperaTravaAntiDuplo'), 'o helper de espera da trava deve existir');
   const cliques = (re) => (src.match(re) || []).length;
   assert.ok(

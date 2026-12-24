@@ -36,6 +36,7 @@ const runtime = namespace({
   themeMatrix: './runtime/theme-matrix.cjs',
   gradientTextContrast: './runtime/gradient-text-contrast.cjs',
   nameVisibleMatch: './runtime/name-visible-match.cjs',
+  nonTextContrast: './runtime/non-text-contrast.cjs',
 });
 
 const perf = Object.freeze({

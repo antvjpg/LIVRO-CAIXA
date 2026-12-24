@@ -27,6 +27,7 @@ const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
 const { THEMES, CONTRAST_RULE_TAGS, THEME_SCAN_VIEWPORT, applyTheme, captureTheme, restoreTheme, summarizeThemeScans } = code.a11y.runtime.themeMatrix;
 const { collectGradientTextCandidates, evaluateGradientEntries, summarizeGradient } = code.a11y.runtime.gradientTextContrast;
 const { collectNameCandidates, evaluateNameEntries, summarizeNames } = code.a11y.runtime.nameVisibleMatch;
+const { collectRawCandidates, evaluateRaw, summarizeNonText } = code.a11y.runtime.nonTextContrast;
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'contas', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'menu'];
@@ -227,8 +228,9 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
      coleta é registrado em collectionErrors, sem derrubar a varredura. */
   const entradasGradiente = new Map();
   const entradasNome = new Map();
+  const entradasNaoTextual = new Map();
   const errosMedidas = [];
-  const coletarMedidas = async (onde, { gradiente = true, nomes = false } = {}) => {
+  const coletarMedidas = async (onde, { gradiente = true, nomes = false, naoTextual = false } = {}) => {
     if (gradiente) {
       try {
         for (const item of await page.evaluate(collectGradientTextCandidates, {})) {
@@ -245,6 +247,15 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
         }
       } catch (error) {
         errosMedidas.push({ onde, kind: 'name', error: String(error && error.name || 'Error') });
+      }
+    }
+    if (naoTextual) {
+      try {
+        for (const item of await page.evaluate(collectRawCandidates, {})) {
+          entradasNaoTextual.set([item.kind, item.selector, item.fg, item.bg, item.against || ''].join('|'), item);
+        }
+      } catch (error) {
+        errosMedidas.push({ onde, kind: 'non-text', error: String(error && error.name || 'Error') });
       }
     }
   };
@@ -266,7 +277,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
       if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
       cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
       if (width === 1280) screenReader[aba] = await collectScreenReaderAudit(page);
-      if (width === 1280) await coletarMedidas(`${aba}@${width}`, { nomes: true });
+      if (width === 1280) await coletarMedidas(`${aba}@${width}`, { nomes: true, naoTextual: true });
       if (aba === 'inicio' && width === 320) {
         await simCtx.keyboard.tab();
         const focus = await simCtx.keyboard.inspectFocus();
@@ -418,19 +429,23 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
 
   const resultadosGradiente = evaluateGradientEntries([...entradasGradiente.values()]);
   const resultadosNome = evaluateNameEntries([...entradasNome.values()]);
+  const resultadosNaoTextual = evaluateRaw([...entradasNaoTextual.values()]);
   const resumoGradiente = summarizeGradient(resultadosGradiente);
   const resumoNome = summarizeNames(resultadosNome);
+  const resumoNaoTextual = summarizeNonText(resultadosNaoTextual);
   const medidasEstendidas = {
     schema: 'code-a11y-extended-measures/1.0',
-    note: 'Resolve os incompletos do axe sobre gradiente (color-contrast) e nome×texto visível (label-content-name-mismatch). Achados são evidência da auditoria, não falhas de execução.',
+    note: 'Resolve os incompletos do axe sobre gradiente (color-contrast) e nome×texto visível (label-content-name-mismatch), e mede contraste não textual (1.4.11). Achados são evidência da auditoria, não falhas de execução.',
     gradientText: { summary: resumoGradiente, results: resultadosGradiente },
     nameVisible: { summary: resumoNome, results: resultadosNome },
+    nonTextContrast: { summary: resumoNaoTextual, results: resultadosNaoTextual },
     collectionErrors: errosMedidas,
   };
   const medidasJson = JSON.stringify(medidasEstendidas, null, 2);
   console.log('[B7][MEDIDAS_ESTENDIDAS] ' + JSON.stringify({
     gradientText: { total: resumoGradiente.total, conforme: resumoGradiente.conforme, achado: resumoGradiente.achado, inconclusivo: resumoGradiente.inconclusivo, minRatio: resumoGradiente.minRatio },
     nameVisible: { total: resumoNome.total, conforme: resumoNome.conforme, achado: resumoNome.achado, inconclusivo: resumoNome.inconclusivo },
+    nonTextContrast: { total: resumoNaoTextual.total, conforme: resumoNaoTextual.conforme, achado: resumoNaoTextual.achado, inconclusivo: resumoNaoTextual.inconclusivo, minRatio: resumoNaoTextual.minRatio },
     collectionErrors: errosMedidas.length,
   }));
 

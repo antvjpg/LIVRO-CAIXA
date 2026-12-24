@@ -129,7 +129,7 @@ const CHART_FUNCTIONAL = (canvasId) => `(async () => {
   ds.data[0] = original;
   chart.update('none');
   chart.options.animation = prevAnim;
-  return { status: samples.length ? 'ACHADO' : 'INCONCLUSIVO', animationDuration: prevAnim?.duration ?? null, sampleCount: samples.length, spanMs: samples.length ? samples[samples.length - 1] - samples[0] : 0, pointsCompared: animatedFinal.length, finalEqual };
+  return { status: samples.length ? 'ACHADO' : 'CONFORME', animationDuration: prevAnim?.duration ?? null, sampleCount: samples.length, spanMs: samples.length ? samples[samples.length - 1] - samples[0] : 0, pointsCompared: animatedFinal.length, finalEqual };
 })()`;
 
 const STYLE_SNAPSHOT = (selector) => `(() => {
@@ -205,7 +205,7 @@ try {
     };
   })()`);
   report.items.diagPulse = {
-    status: diag.visible && (diag.running.length || diag.span?.animationName === 'diag-pulse') ? 'ACHADO' : 'INCONCLUSIVO',
+    status: diag.visible && (diag.running.length || diag.span?.animationName === 'diag-pulse') ? 'ACHADO' : diag.visible ? 'CONFORME' : 'INCONCLUSIVO',
     ...diag,
   };
   await setReducedMotion('no-preference');
@@ -377,29 +377,33 @@ try {
   } catch (e) {
     valueUpdate = { status: 'NOT RUN', error: String(e.message || e).slice(0, 200) };
   }
-  if (report.items.valueRefresh.animationName !== 'none' || valueUpdate.status === 'ACHADO') report.items.valueRefresh.status = 'ACHADO';
-  else if (valueUpdate.status === 'CONFORME') report.items.valueRefresh.status = 'CONFORME';
-  else report.items.valueRefresh.status = 'INCONCLUSIVO';
+  if (valueRefresh) {
+    if (report.items.valueRefresh.animationName !== 'none' || valueUpdate.status === 'ACHADO') report.items.valueRefresh.status = 'ACHADO';
+    else if (valueUpdate.status === 'CONFORME') report.items.valueRefresh.status = 'CONFORME';
+    else report.items.valueRefresh.status = 'INCONCLUSIVO';
+  }
   report.items.valueRefresh.update = valueUpdate;
   const runningSpinner = spinnerSamples.filter(s => s.running.length);
   const visibleRunningSpinner = runningSpinner.filter(s => s.parent && s.parent.display !== 'none' && s.parent.visibility !== 'hidden' && Number(s.parent.opacity) > 0);
-  report.items.syncSpinner = { status: visibleRunningSpinner.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, visibleRunningSamples: visibleRunningSpinner.length, animation: visibleRunningSpinner[0] || null };
+  report.items.syncSpinner = { status: visibleRunningSpinner.length ? 'ACHADO' : spinnerSamples.length ? 'CONFORME' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSpinner.length, visibleRunningSamples: visibleRunningSpinner.length, animation: visibleRunningSpinner[0] || null };
   const runningSkeletons = spinnerSamples.filter(s => s.pulses && s.pulses.length);
-  report.items.skeletons = { status: runningSkeletons.length ? 'ACHADO' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSkeletons.length, first: runningSkeletons[0] || null };
+  report.items.skeletons = { status: runningSkeletons.length ? 'ACHADO' : spinnerSamples.length ? 'CONFORME' : 'INCONCLUSIVO', samples: spinnerSamples.length, runningSamples: runningSkeletons.length, first: runningSkeletons[0] || null };
 
   await simActions.closePanels();
   await switchTab('caixa');
   const periodVisible = await evaluate("(() => { const e=document.getElementById('universalPeriodBar'); if(!e) return false; const r=e.getBoundingClientRect(); return getComputedStyle(e).display!=='none' && r.width>0 && r.height>0; })()");
   let periodProps = [];
+  let periodTriggered = false;
   if (periodVisible) {
     if (!(await evaluate("document.getElementById('universalPeriodBar')?.classList.contains('is-collapsed')"))) await evaluate("document.getElementById('btnTogglePeriodBar')?.click()");
     await sleep(400);
-    const periodExpand = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
-    const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { document.getElementById('btnTogglePeriodBar')?.click(); return true; })()"), 700);
+    const periodExpand = await sample('#periodBarBody', () => evaluate("(() => { const b=document.getElementById('btnTogglePeriodBar'); if(!b) return false; b.click(); return true; })()"), 700);
+    const periodCollapse = await sample('#periodBarBody', () => evaluate("(() => { const b=document.getElementById('btnTogglePeriodBar'); if(!b) return false; b.click(); return true; })()"), 700);
     periodProps = [...new Set([...periodExpand.events, ...periodCollapse.events].map(e => `${e.p}:${e.elapsed}`))];
+    periodTriggered = !!(periodExpand.triggered && periodCollapse.triggered);
   }
   report.items.periodBar = periodVisible
-    ? { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : 'INCONCLUSIVO', properties: periodProps }
+    ? { status: periodProps.some(p => p.startsWith('grid-template-rows') || p.startsWith('opacity') || p.startsWith('transform')) ? 'ACHADO' : periodTriggered ? 'CONFORME' : 'INCONCLUSIVO', properties: periodProps, triggered: periodTriggered }
     : { status: 'NOT OBSERVED', reason: 'barra de período não visível' };
 
   await resetEvents();
@@ -424,7 +428,7 @@ try {
   const toastTransforms = [...new Set(toastSamples.filter(Boolean).map(s => s.transform))];
   const toastOpacities = [...new Set(toastSamples.filter(Boolean).map(s => s.opacity))];
   const toastExecuted = toastTransforms.length > 1 || toastOpacities.length > 1 || toastEvents.some(e => (e.p === 'transform' || e.p === 'opacity') && e.elapsed > 0);
-  report.items.toast = { status: toastExecuted ? 'ACHADO' : 'INCONCLUSIVO', triggered: toastTriggered, events: toastEvents.filter(e => e.p === 'transform' || e.p === 'opacity').slice(0, 20), distinctTransforms: toastTransforms.slice(0, 10), distinctOpacities: toastOpacities.slice(0, 10), style: toastSamples.find(Boolean) || null };
+  report.items.toast = { status: toastExecuted ? 'ACHADO' : toastTriggered ? 'CONFORME' : 'INCONCLUSIVO', triggered: toastTriggered, events: toastEvents.filter(e => e.p === 'transform' || e.p === 'opacity').slice(0, 20), distinctTransforms: toastTransforms.slice(0, 10), distinctOpacities: toastOpacities.slice(0, 10), style: toastSamples.find(Boolean) || null };
   await sleep(1200);
 
   await simActions.closePanels();
@@ -433,7 +437,7 @@ try {
   const dashExpanded = await evaluate("(() => { const b=document.querySelector('#viewDash .dash-expand-btn'); if(!b) return false; b.click(); return true; })()");
   await sleep(400);
   const dashEvents = await recentEvents();
-  report.items.dashSlideDown = { status: dashEvents.some(e => e.p === 'dashSlideDown' && e.elapsed === 0.2) ? 'ACHADO' : 'INCONCLUSIVO', triggered: dashExpanded, events: dashEvents.filter(e => e.p === 'dashSlideDown').slice(0, 20) };
+  report.items.dashSlideDown = { status: dashEvents.some(e => e.p === 'dashSlideDown' && e.elapsed === 0.2) ? 'ACHADO' : dashExpanded ? 'CONFORME' : 'INCONCLUSIVO', triggered: dashExpanded, events: dashEvents.filter(e => e.p === 'dashSlideDown').slice(0, 20) };
 
   await switchTab('cards');
   const hero = await evaluate("(() => { const e=document.querySelector('.card-hero-viewport'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; })()");
@@ -460,7 +464,7 @@ try {
     }
     const operationChanged = activeBefore !== activeAfter || (keyboardTarget !== null && keyboardAfter === keyboardTarget);
     report.items.carousel = {
-      status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) && operationChanged ? 'ACHADO' : 'INCONCLUSIVO',
+      status: evs.some(e => e.p === 'transform' && e.elapsed === 0.5) && operationChanged ? 'ACHADO' : operationChanged ? 'CONFORME' : 'INCONCLUSIVO',
       events: evs.filter(e => e.p === 'transform' || e.p === 'filter' || e.p === 'box-shadow').slice(0, 20),
       activeBefore, activeAfter, keyboardTarget, keyboardAfter, operationChanged,
     };
@@ -470,14 +474,14 @@ try {
 
   await simActions.closePanels();
   await switchTab('caixa');
-  const overlayOpen = await sample('#modalOverlay', () => evaluate("(() => { document.getElementById('btnOpenFilters')?.click(); return true; })()"), 350);
+  const overlayOpen = await sample('#modalOverlay', () => evaluate("(() => { const b=document.getElementById('btnOpenFilters'); if(!b) return false; b.click(); return true; })()"), 350);
   await sleep(350);
   const overlayClose = await sample('#modalOverlay', () => evaluate("(() => { const b=document.querySelector('#panelFiltros .modal-close, #modalOverlay .modal-close'); if(!b) return false; b.click(); return true; })()"), 350);
   const overlayEvents = [...overlayOpen.events, ...overlayClose.events].filter(e => e.p);
   const overlaySpatial = overlayEvents.filter(e => ['transform', 'width', 'height', 'top', 'left', 'margin', 'grid-template-rows'].some(p => e.p.startsWith(p)));
   const overlayNonSpatial = overlayEvents.filter(e => ['opacity', 'background-color', 'color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'].includes(e.p));
   report.items.modalOverlay = {
-    status: overlaySpatial.length ? 'ACHADO' : overlayNonSpatial.length ? 'CONFORME' : 'INCONCLUSIVO',
+    status: overlaySpatial.length ? 'ACHADO' : (overlayOpen.triggered && overlayClose.triggered) || overlayNonSpatial.length ? 'CONFORME' : 'INCONCLUSIVO',
     events: overlayEvents.slice(0, 20),
     spatialProperties: [...new Set(overlaySpatial.map(e => e.p))],
     exception: overlayNonSpatial.length && !overlaySpatial.length ? 'D.10' : null,
@@ -508,7 +512,7 @@ try {
     ...quickActive.style ? [quickActive.style.transform] : [],
   ];
   const quickSpatial = quickTransform.some(t => t && t !== 'none') || quickActive.events.some(e => e.p === 'transform' && e.elapsed > 0);
-  report.items.quickActionColor = { status: quickSpatial ? 'ACHADO' : quickEvents.length ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, activeEvents: quickActive.events.filter(e => e.p === 'transform').slice(0, 10), exception: quickSpatial ? null : 'D.10' };
+  report.items.quickActionColor = { status: quickSpatial ? 'ACHADO' : qp && (quickHover.triggered || quickFocus.triggered) ? 'CONFORME' : 'INCONCLUSIVO', events: quickEvents.slice(0, 20), transforms: quickTransform, activeEvents: quickActive.events.filter(e => e.p === 'transform').slice(0, 10), exception: quickSpatial ? null : 'D.10' };
 
   for (const [tab, id] of [['caixa', 'patrimonySparkline'], ['dash', 'dashFlowChart'], ['dashboard', 'dashMonthlyFlowChart']]) {
     await simActions.closePanels();
@@ -517,7 +521,7 @@ try {
     report.items[`chartjs:${id}`] = r;
   }
   const chartStatuses = Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:')).map(([, v]) => v.status);
-  report.items.chartjs = { status: chartStatuses.includes('ACHADO') ? 'ACHADO' : chartStatuses.every(s => s === 'INCONCLUSIVO') ? 'INCONCLUSIVO' : 'BLOCKED', instances: Object.fromEntries(Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:'))) };
+  report.items.chartjs = { status: chartStatuses.includes('ACHADO') ? 'ACHADO' : chartStatuses.length && chartStatuses.every(s => s === 'CONFORME') ? 'CONFORME' : chartStatuses.every(s => s === 'INCONCLUSIVO') ? 'INCONCLUSIVO' : 'BLOCKED', instances: Object.fromEntries(Object.entries(report.items).filter(([k]) => k.startsWith('chartjs:'))) };
 
   const matrixMode = process.env.RM_MATRIX;
   if (['core', 'palettes', 'all'].includes(matrixMode)) {
@@ -643,7 +647,7 @@ try {
     await sleep(300);
     await evaluate("document.getElementById('btnThemeToggle')?.click()");
     const themeToggleEvents = themeToggle.events.filter(e => ['background-color', 'color', 'opacity', 'transform'].includes(e.p));
-    report.items.themeToggle = { status: themeToggleEvents.length ? 'ACHADO' : 'INCONCLUSIVO', events: themeToggleEvents.slice(0, 20) };
+    report.items.themeToggle = { status: themeToggleEvents.length ? 'ACHADO' : themeToggle.triggered ? 'CONFORME' : 'INCONCLUSIVO', events: themeToggleEvents.slice(0, 20) };
     report.matrix.themeToggle = {
       triggered: themeToggle.triggered,
       events: themeToggleEvents.slice(0, 20),
