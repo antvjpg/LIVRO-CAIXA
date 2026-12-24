@@ -831,12 +831,12 @@
   #userBar{
     
     font-size:var(--font-size-label);
-    color:var(--ink-soft);
+    color:var(--header-foreground);
     display:flex;
     align-items:center;
     gap:10px;
   }
-  #userBar button{padding:6px 10px;font-size:var(--font-size-caption);}
+  #userBar button{color:var(--header-foreground);padding:6px 10px;font-size:var(--font-size-caption);}
   .sync-dot{
     width:8px;height:8px;border-radius:50%;
     background:var(--success);
