@@ -34,6 +34,8 @@ const runtime = namespace({
   axeRunner: './runtime/axe-runner.cjs',
   artifactStore: './runtime/artifact-store.cjs',
   themeMatrix: './runtime/theme-matrix.cjs',
+  gradientTextContrast: './runtime/gradient-text-contrast.cjs',
+  nameVisibleMatch: './runtime/name-visible-match.cjs',
 });
 
 const perf = Object.freeze({

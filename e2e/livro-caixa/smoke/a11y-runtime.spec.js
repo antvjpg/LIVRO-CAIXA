@@ -25,6 +25,8 @@ const { renderA11yHtmlReport } = code.a11y.core.renderHtmlReport;
 const { collectScreenReaderAudit } = code.a11y.screenReader.audit;
 const { buildCoverageMatrix } = code.a11y.core.coverageMatrix;
 const { THEMES, CONTRAST_RULE_TAGS, THEME_SCAN_VIEWPORT, applyTheme, captureTheme, restoreTheme, summarizeThemeScans } = code.a11y.runtime.themeMatrix;
+const { collectGradientTextCandidates, evaluateGradientEntries, summarizeGradient } = code.a11y.runtime.gradientTextContrast;
+const { collectNameCandidates, evaluateNameEntries, summarizeNames } = code.a11y.runtime.nameVisibleMatch;
 
 /* Rotas públicas do menu lateral/bottom-nav (app.openTab). */
 const ABAS = ['inicio', 'contas', 'dashboard', 'pockets', 'cards', 'invest', 'goals', 'receivables', 'menu'];
@@ -218,6 +220,35 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     };
   };
 
+  /* Medidas estendidas: o que o axe devolve como incompleto — contraste de
+     texto sobre gradiente e nome acessível × texto visível. Os coletores
+     rodam no navegador; a avaliação fica no Node (módulos da API A11Y).
+     Achados são evidência da auditoria, não falhas de execução; erro de
+     coleta é registrado em collectionErrors, sem derrubar a varredura. */
+  const entradasGradiente = new Map();
+  const entradasNome = new Map();
+  const errosMedidas = [];
+  const coletarMedidas = async (onde, { gradiente = true, nomes = false } = {}) => {
+    if (gradiente) {
+      try {
+        for (const item of await page.evaluate(collectGradientTextCandidates, {})) {
+          entradasGradiente.set([item.selector, item.fg, item.backgroundImage].join('|'), item);
+        }
+      } catch (error) {
+        errosMedidas.push({ onde, kind: 'gradient', error: String(error && error.name || 'Error') });
+      }
+    }
+    if (nomes) {
+      try {
+        for (const item of await page.evaluate(collectNameCandidates, {})) {
+          entradasNome.set([item.selector, item.accessibleName, item.visibleText].join('|'), item);
+        }
+      } catch (error) {
+        errosMedidas.push({ onde, kind: 'name', error: String(error && error.name || 'Error') });
+      }
+    }
+  };
+
   /* Matriz responsiva autenticada: nove abas em 320px (mobile estreito),
      768px (tablet) e 1280px (desktop). */
   for (const width of VIEWPORTS) {
@@ -235,6 +266,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
       if (overflow.hasHorizontalOverflow) overflowResponsivo.push({ aba, width, ...overflow });
       cobertura[`${aba}@${width}`] = await inspectUiCoverage(page, aba);
       if (width === 1280) screenReader[aba] = await collectScreenReaderAudit(page);
+      if (width === 1280) await coletarMedidas(`${aba}@${width}`, { nomes: true });
       if (aba === 'inicio' && width === 320) {
         await simCtx.keyboard.tab();
         const focus = await simCtx.keyboard.inspectFocus();
@@ -264,6 +296,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
       const key = `tema:${tema.key}:${aba}@${THEME_SCAN_VIEWPORT}`;
       registrarScan(key, request, resultado, findings);
       temasA11y.push({ theme: tema.key, tab: aba, counts: resumos[key]?.counts || null });
+      if (aba === 'inicio') await coletarMedidas(`tema:${tema.key}:inicio`);
     }
   }
   await restoreTheme(page, temaOriginal);
@@ -383,6 +416,24 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
+  const resultadosGradiente = evaluateGradientEntries([...entradasGradiente.values()]);
+  const resultadosNome = evaluateNameEntries([...entradasNome.values()]);
+  const resumoGradiente = summarizeGradient(resultadosGradiente);
+  const resumoNome = summarizeNames(resultadosNome);
+  const medidasEstendidas = {
+    schema: 'code-a11y-extended-measures/1.0',
+    note: 'Resolve os incompletos do axe sobre gradiente (color-contrast) e nome×texto visível (label-content-name-mismatch). Achados são evidência da auditoria, não falhas de execução.',
+    gradientText: { summary: resumoGradiente, results: resultadosGradiente },
+    nameVisible: { summary: resumoNome, results: resultadosNome },
+    collectionErrors: errosMedidas,
+  };
+  const medidasJson = JSON.stringify(medidasEstendidas, null, 2);
+  console.log('[B7][MEDIDAS_ESTENDIDAS] ' + JSON.stringify({
+    gradientText: { total: resumoGradiente.total, conforme: resumoGradiente.conforme, achado: resumoGradiente.achado, inconclusivo: resumoGradiente.inconclusivo, minRatio: resumoGradiente.minRatio },
+    nameVisible: { total: resumoNome.total, conforme: resumoNome.conforme, achado: resumoNome.achado, inconclusivo: resumoNome.inconclusivo },
+    collectionErrors: errosMedidas.length,
+  }));
+
   const relatorioHtml = renderA11yHtmlReport({ summaries: resumos, diagnostics: diagnosticos, overflow: overflowResponsivo, coverage: cobertura, keyboard: teclado, reducedMotion, manualChecks, screenReader: { scope: screenReaderScope, tabs: screenReader } });
   const relatorioResumo = JSON.stringify(resumos, null, 2);
   const relatorioDiagnostico = JSON.stringify({ schema: 'code-a11y-findings/1.0', note: 'Violações são achados da auditoria, não falhas de execução. Seletores e dados de contraste são evidências técnicas; conteúdo HTML/textual dos nós não é coletado.', scans: diagnosticos }, null, 2);
@@ -412,6 +463,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
     fs.writeFile(path.join(artifactDir, 'matriz-cobertura-a11y.json'), matrizCobertura, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'screen-reader-audit.json'), screenReaderJson, 'utf8'),
     fs.writeFile(path.join(artifactDir, 'matriz-temas-a11y.json'), matrizTemasJson, 'utf8'),
+    fs.writeFile(path.join(artifactDir, 'medidas-estendidas-a11y.json'), medidasJson, 'utf8'),
   ]);
   await testInfo.attach('relatorio-a11y.html', { body: relatorioHtml, contentType: 'text/html' });
   await testInfo.attach('axe-autenticado.json', { body: relatorioResumo, contentType: 'application/json' });
@@ -420,6 +472,7 @@ test('B7: auditoria A11Y autenticada', async ({ page }, testInfo) => {
   await testInfo.attach('matriz-cobertura-a11y.json', { body: matrizCobertura, contentType: 'application/json' });
   await testInfo.attach('screen-reader-audit.json', { body: screenReaderJson, contentType: 'application/json' });
   await testInfo.attach('matriz-temas-a11y.json', { body: matrizTemasJson, contentType: 'application/json' });
+  await testInfo.attach('medidas-estendidas-a11y.json', { body: medidasJson, contentType: 'application/json' });
   expect(falhasOperacionais, `falhas operacionais: ${JSON.stringify(falhasOperacionais)}`).toEqual([]);
   const achados = Object.entries(resumos).flatMap(([estado, resumo]) =>
     (resumo.violations || []).map((v) => ({ estado, ...v })));

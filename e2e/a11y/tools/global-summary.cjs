@@ -75,6 +75,26 @@ if (confront) {
   lines.push('');
 }
 
+const medidas = files.find((f) => path.basename(f) === 'medidas-estendidas-a11y.json');
+if (medidas) {
+  const data = readJson(medidas);
+  lines.push('## Medidas estendidas (incompletos do axe)', '');
+  if (data && data.gradientText && data.nameVisible) {
+    const g = data.gradientText.summary || {};
+    const n = data.nameVisible.summary || {};
+    const num = (v) => (v === undefined || v === null ? '—' : v);
+    lines.push('| Medida | Total | Conforme | Achado | Inconclusivo | Pior razão |', '|---|---:|---:|---:|---:|---:|');
+    lines.push(`| Contraste de texto sobre gradiente | ${num(g.total)} | ${num(g.conforme)} | ${num(g.achado)} | ${num(g.inconclusivo)} | ${num(g.minRatio)} |`);
+    lines.push(`| Nome acessível × texto visível | ${num(n.total)} | ${num(n.conforme)} | ${num(n.achado)} | ${num(n.inconclusivo)} | — |`);
+    lines.push('');
+    for (const f of (g.findings || [])) lines.push(`- ACHADO gradiente: \`${String(f.selector || '').replace(/\|/g, '\\|')}\` razão=${f.ratio} fg=${f.fg}`);
+    for (const f of (n.findings || [])) lines.push(`- ACHADO nome: \`${String(f.selector || '').replace(/\|/g, '\\|')}\` nome="${String(f.accessibleName || '').replace(/\|/g, '\\|')}" visível="${String(f.visibleText || '').replace(/\|/g, '\\|')}"`);
+    lines.push('');
+  } else {
+    lines.push('`medidas-estendidas-a11y.json` presente, mas ilegível.', '');
+  }
+}
+
 for (const name of ['runtime.json', 'all.json']) {
   const file = files.find((f) => path.basename(f) === name);
   if (!file) continue;
