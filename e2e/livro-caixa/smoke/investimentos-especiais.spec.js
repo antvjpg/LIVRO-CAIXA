@@ -15,7 +15,7 @@ const qa = require('../../helpers/qa-account');
 
 // SIM module import - reduz duplicação de interações
 const sim = require('../../sim/api.cjs');
-const { createLivroCaixaAdapter } = require('../../e2e/adapters/livro-caixa-sim.cjs');
+const { createLivroCaixaAdapter } = require('../adapters/livro-caixa-sim.cjs');
 const investSim = require('../../livro-caixa/simulations/invest.sim.cjs');
 
 test.describe('Investimentos — cenários não convencionais (com SIM)', () => {
