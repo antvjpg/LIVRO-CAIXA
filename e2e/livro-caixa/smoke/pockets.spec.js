@@ -15,7 +15,7 @@ const qa = require('../../helpers/qa-account');
 
 // SIM module import - reduz duplicação de interações
 const sim = require('../../sim/api.cjs');
-const { createLivroCaixaAdapter } = require('../adapters/livro-caixa-sim.cjs');
+const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs');
 const pocketsSim = require('../../livro-caixa/simulations/pockets.sim.cjs');
 
 test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
