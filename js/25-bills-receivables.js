@@ -512,7 +512,14 @@ VALOR: ${fmt(bill.amount)}
     document.getElementById('billCalendar').innerHTML=html;
     const agendaTitle=document.getElementById('billAgendaTitle'), agendaHint=document.getElementById('billAgendaHint'), showAll=document.getElementById('btnBillShowAll');
     if(agendaTitle) agendaTitle.textContent=billSelectedDate?'Compromissos do dia':'Agenda de vencimentos';
-    if(agendaHint) agendaHint.textContent=billSelectedDate?new Date(billSelectedDate+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}):'Compromissos do mês em ordem de vencimento.';
+    if(billSelectedDate){
+      const dayBills=rows.filter(row=>row.dueDate===billSelectedDate);
+      const dayInvoices=invoiceRows.filter(row=>row.dueDate===billSelectedDate);
+      const dayPaid=dayBills.filter(row=>row.settled).length+dayInvoices.filter(invoiceSettled).length;
+      const dayCount=dayBills.length+dayInvoices.length;
+      const dayLabel=new Date(billSelectedDate+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+      if(agendaHint) agendaHint.textContent=dayCount ? dayLabel+' · '+dayCount+' compromisso(s) · '+dayPaid+' pago(s) · '+(dayCount-dayPaid)+' em aberto' : dayLabel+' · Nenhum compromisso registrado.';
+    }else if(agendaHint) agendaHint.textContent='Compromissos do mês em ordem de vencimento.';
     if(showAll) showAll.hidden=!billSelectedDate;
 
     const renderBillItem = (row) => {
@@ -646,28 +653,34 @@ VALOR: ${fmt(bill.amount)}
       ...billRows.map(row => ({ date: row.dueDate, html: renderBillItem(row) })),
       ...invoiceList.map(row => ({ date: row.dueDate, html: renderInvoiceItem(row) }))
     ].sort((a,b) => a.date.localeCompare(b.date)).map(item => item.html).join('');
-    let listHtml = '';
-    if (statusFilter === 'pago') {
-      listHtml = renderChronological(paidBillRows, paidInvoiceRows)
-        || '<div class="empty">Nenhuma conta paga neste período com o filtro atual.</div>';
-    } else {
-      const main = renderChronological(openBillRows, openInvoiceRows);
-      const hasPaid = paidBillRows.length || paidInvoiceRows.length;
-      listHtml = main || (hasPaid && !statusFilter ? '' : (statusFilter
-        ? '<div class="empty">Nenhum item neste filtro.</div>'
-        : '<div class="empty">Nenhum compromisso neste mês com o filtro atual.</div>'));
-      if (statusFilter === '' && hasPaid) {
-        const paidInner = renderChronological(paidBillRows, paidInvoiceRows);
-        listHtml += `<details class="bills-paid-accordion"><summary>Pagas (${paidBillRows.length + paidInvoiceRows.length})</summary><div class="bills-paid-body">${paidInner}</div></details>`;
+    const allPeriodCount=rows.length+invoiceRows.length;
+    const filteredPeriodCount=openBillRows.length+paidBillRows.length+openInvoiceRows.length+paidInvoiceRows.length;
+    const hasPaid=paidBillRows.length+paidInvoiceRows.length>0;
+    let listHtml='';
+    if(statusFilter==='pago'){
+      listHtml=renderChronological(paidBillRows,paidInvoiceRows);
+    }else{
+      listHtml=renderChronological(openBillRows,openInvoiceRows);
+      if(statusFilter===''&&hasPaid){
+        const paidInner=renderChronological(paidBillRows,paidInvoiceRows);
+        listHtml+='<details class="bills-paid-accordion"><summary>Pagas ('+(paidBillRows.length+paidInvoiceRows.length)+')</summary><div class="bills-paid-body">'+paidInner+'</div></details>';
       }
     }
-    const listEl = document.getElementById('billList');
+    const listEl=document.getElementById('billList');
     if(listEl){
       listEl.innerHTML=listHtml;
       listEl.querySelectorAll('[data-due-date]').forEach(item=>{if(billSelectedDate&&item.dataset.dueDate!==billSelectedDate)item.hidden=true;});
       const accordion=listEl.querySelector('.bills-paid-accordion');
       if(accordion&&billSelectedDate&&!accordion.querySelector('[data-due-date]:not([hidden])'))accordion.hidden=true;
-      if(!listEl.querySelector('[data-due-date]:not([hidden])'))listEl.innerHTML=`<div class="empty">${billSelectedDate?'Nenhum compromisso neste dia com os filtros atuais.':'Nenhum compromisso neste mês com os filtros atuais.'}</div>`;
+      if(!listEl.querySelector('[data-due-date]:not([hidden])')){
+        const dayTotal=billSelectedDate?(rows.filter(row=>row.dueDate===billSelectedDate).length+invoiceRows.filter(row=>row.dueDate===billSelectedDate).length):allPeriodCount;
+        let emptyMessage;
+        if(dayTotal===0) emptyMessage=billSelectedDate?'Nenhum compromisso registrado neste dia.':'Nenhum compromisso cadastrado neste mês.';
+        else if(statusFilter&&filteredPeriodCount===0) emptyMessage='Nenhum compromisso corresponde ao filtro de estado atual.';
+        else if(billSelectedDate) emptyMessage='Não há compromissos deste dia com os filtros atuais.';
+        else emptyMessage='Nenhum compromisso corresponde aos filtros atuais.';
+        listEl.innerHTML='<div class="empty">'+emptyMessage+'</div>';
+      }
     }
   }
   function selectBillCalendarDay(date){billSelectedDate=billSelectedDate===date?'':date;renderBills();}

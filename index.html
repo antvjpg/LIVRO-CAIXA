@@ -358,12 +358,13 @@
     <div class="toolbar bills-toolbar-v19-16">
       <div class="bills-toolbar-actions">
         <button type="button" id="btnBillsToday"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i>Mês atual</button>
-        <button type="button" id="btnExportBillsPdf"><i class="fi fi-rr-file-pdf" aria-hidden="true"></i>Exportar PDF</button>
-        <button type="button" id="btnExportBillsXlsx"><i class="fi fi-rr-file-excel" aria-hidden="true"></i>Exportar Excel</button>
-      </div>
-      <div class="bills-toolbar-titular">
-        <label class="calendar-filter-control" for="billTitularFilter"><span>Titular</span><select id="billTitularFilter"><option value="">Todos</option></select></label>
-        <label class="calendar-filter-control" for="billsStatusFilter"><span>Estado</span><select id="billsStatusFilter"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="atrasado">Atrasadas</option><option value="pago">Pagas</option></select></label>
+        <details class="bills-export-menu">
+          <summary><i class="fi fi-rr-download" aria-hidden="true"></i> Exportar</summary>
+          <div class="bills-export-options">
+            <button type="button" id="btnExportBillsPdf"><i class="fi fi-rr-file-pdf" aria-hidden="true"></i> PDF</button>
+            <button type="button" id="btnExportBillsXlsx"><i class="fi fi-rr-file-excel" aria-hidden="true"></i> Excel</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="card" style="padding:16px; margin-bottom:16px;">
@@ -378,6 +379,10 @@
       <div class="bills-agenda-heading">
         <div><strong id="billAgendaTitle">Agenda de vencimentos</strong><div class="hint" id="billAgendaHint">Compromissos do mês em ordem de vencimento.</div></div>
         <button type="button" id="btnBillShowAll" class="bill-agenda-clear" hidden>Ver todos</button>
+      </div>
+      <div class="bills-agenda-controls">
+        <label class="calendar-filter-control" for="billTitularFilter"><span>Titular</span><select id="billTitularFilter"><option value="">Todos</option></select></label>
+        <label class="calendar-filter-control" for="billsStatusFilter"><span>Estado</span><select id="billsStatusFilter"><option value="">Todos</option><option value="pendente">Pendentes</option><option value="atrasado">Atrasadas</option><option value="pago">Pagas</option></select></label>
       </div>
       <div id="billList"></div>
     </section>

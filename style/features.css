@@ -8883,3 +8883,23 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 #viewBills .bills-summary-grid small{display:block;margin-top:3px;color:var(--ink-soft);font-size:var(--font-size-micro);}
 #viewBills .bill-list-item[hidden]{display:none!important;}
 @media(max-width:520px){#viewBills .bills-summary-grid{gap:6px;}#viewBills .bills-summary-grid .balance-card{padding:9px 8px;}#viewBills .bills-summary-grid .amount{font-size:var(--font-size-body);}#viewBills .bill-day{min-height:48px;padding:4px;}}
+
+/* Calendário — refinamento de filtros, exportação e estados vazios */
+#viewBills .bills-toolbar-v19-16{align-items:center;justify-content:flex-start;margin-bottom:10px;}
+#viewBills .bills-export-menu{position:relative;}
+#viewBills .bills-export-menu>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-small);font-weight:var(--font-weight-semibold);cursor:pointer;list-style:none;}
+#viewBills .bills-export-menu>summary::-webkit-details-marker{display:none;}
+#viewBills .bills-export-menu[open]>summary{border-color:var(--accent);color:var(--accent);}
+#viewBills .bills-export-options{position:absolute;z-index:5;top:calc(100% + 5px);left:0;display:grid;min-width:142px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+#viewBills .bills-export-options button{display:flex;align-items:center;gap:8px;padding:9px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:var(--font-size-small);text-align:left;cursor:pointer;}
+#viewBills .bills-export-options button:hover{background:var(--accent-subtle);}
+#viewBills .bills-agenda-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line);}
+#viewBills .bills-agenda-controls .calendar-filter-control{min-width:145px;max-width:220px;}
+#viewBills .bills-agenda-controls .calendar-filter-control select{width:100%;}
+#viewBills .bills-agenda-heading .hint{text-transform:none;}
+@media(max-width:520px){
+  #viewBills .bills-agenda-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #viewBills .bills-agenda-controls .calendar-filter-control{min-width:0;max-width:none;}
+  #viewBills .bills-agenda-heading{align-items:flex-start;}
+  #viewBills .bills-agenda-heading .hint{line-height:1.4;}
+}
