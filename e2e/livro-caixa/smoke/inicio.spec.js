@@ -49,8 +49,13 @@ test.describe('Início — navegação e renderização', () => {
 
     await expect(page.locator('#viewInicio')).toHaveClass(/active/);
     await expect(page.locator('main > .inicio-header h2')).toHaveText('Início');
-    /* O seletor de tema vive no painel #panelThemePicker (aberto pelo botão de tema). */
-    await page.locator('#btnThemeToggle').click();
+
+    /* O seletor de tema vive no painel #panelThemePicker (UI real: Perfil > Preferências > Aparência). */
+    await app.openTab(page, 'menu');
+    await page.locator('#viewMenu button[data-profile-section="preferences"]').click();
+    await expect(page.locator('#profile-section-preferences')).toBeVisible();
+    await page.locator('#btnAparencia').click();
+    await expect(page.locator('#panelThemePicker')).toHaveClass(/open/);
     await expect(page.locator('#panelThemePicker .light-theme-option')).toHaveCount(5);
     await expect(page.locator('#panelThemePicker .dark-theme-option')).toHaveCount(5);
 
@@ -77,7 +82,10 @@ test.describe('Início — navegação e renderização', () => {
       await page.locator(`#panelThemePicker .light-theme-option[data-theme="${temaInicial.claro}"]`).click();
     }
     await page.keyboard.press('Escape');
+    await expect(page.locator('#panelThemePicker')).not.toHaveClass(/open/);
 
+    await app.openTab(page, 'inicio');
+    await expect(page.locator('#viewInicio')).toHaveClass(/active/);
     await expect(page.locator('#viewInicio .inicio-footer button')).toHaveCount(0);
     await expect(page.locator('#viewInicio .advanced-dashboard-card .balance-symbol i')).toHaveClass(/fi-rr-financial-health/);
 

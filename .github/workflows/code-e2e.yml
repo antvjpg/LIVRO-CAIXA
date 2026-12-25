@@ -147,17 +147,28 @@ jobs:
             echo "flags=--config playwright.config.cjs" >> "$GITHUB_OUTPUT"
           fi
 
-      # ── Fase 2 — Testes (setup QA + suítes; teardown interno do run-code) ──
-      # Setup de infraestrutura QA (criação/autenticação efêmera) roda dentro do
-      # Playwright (global-setup + projeto "setup") no mesmo processo, mantendo as
-      # credenciais efêmeras apenas em memória. Os testes reutilizam o storageState.
-      - name: "Fase 2 — Testes: setup QA + suítes E2E (identidade efêmera)"
+      # ── Fase 2 — Testes (separada em 2 etapas, mesmo job/processo lógico) ──
+      # 2a cria/autentica a conta QA efêmera (setup Playwright). 2b roda as suítes
+      # reutilizando o storageState gerado. O handoff de credencial fica em
+      # e2e/.state/ (0600, gitignored) e é descartado pelo teardown na 2b.
+      - name: "Fase 2a — Conta QA: criar/autenticar sessão efêmera"
+        id: testes-setup
+        env:
+          CODE_E2E_MODE: ${{ steps.playwright-flags.outputs.mode }}
+        run: |
+          node e2e/scripts/run-code.cjs \
+            --code-phase=setup \
+            -- --project=setup --config playwright.config.cjs
+
+      - name: "Fase 2b — Testes: suítes E2E (sem recriar conta)"
         id: testes
         env:
           CODE_E2E_MODE: ${{ steps.playwright-flags.outputs.mode }}
         run: |
           if [ "$CODE_E2E_MODE" = "LAST-FAILED" ]; then
             node e2e/scripts/run-code.cjs \
+              --code-phase=tests \
+              -- --no-deps \
               --code-report \
               --code-report-strict \
               --code-report-on-failure \
@@ -166,6 +177,8 @@ jobs:
               --last-failed-file=e2e/.artifacts/last-run.json
           else
             node e2e/scripts/run-code.cjs \
+              --code-phase=tests \
+              -- --no-deps \
               --code-report \
               --code-report-strict \
               --code-report-on-failure \
@@ -174,8 +187,8 @@ jobs:
 
       # ── Fase 3 — Limpeza e evidências (sempre) ─────────────────────────────
       # A limpeza real (Firestore + Auth da conta efêmera) é feita pelo
-      # globalTeardown do Playwright dentro da Fase 2. Esta fase confirma e
-      # publica evidências mesmo em falha/cancelamento.
+      # globalTeardown do Playwright dentro da Fase 2b (testes). Esta fase
+      # confirma e publica evidências mesmo em falha/cancelamento.
       - name: "Fase 3 — Limpeza: confirmação da run efêmera"
         if: always()
         run: |
@@ -200,7 +213,8 @@ jobs:
             echo "## C.O.D.E. — fases da run"
             echo ""
             echo "- Fase 1 (infra): preparação do runner/cache/modo."
-            echo "- Fase 2 (testes): setup QA efêmero + suítes + teardown interno (Playwright)."
+            echo "- Fase 2a (conta QA): criação/autenticação da sessão efêmera (Playwright setup)."
+            echo "- Fase 2b (testes): suítes E2E reutilizando storageState + teardown interno (Playwright)."
             echo "- Fase 3 (limpeza/evidências): confirmação de cleanup + publicação do relatório sanitizado."
             echo ""
             echo "Publicado: somente o relatório sanitizado (e2e/reports/results.json e e2e/reports/CODE-relatorio-*.md), retido por 14 dias."

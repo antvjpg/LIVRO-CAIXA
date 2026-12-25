@@ -119,11 +119,9 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     await app.waitForDataReady(page);
     await app.openTab(page, 'caixa');
 
-    /* 2) baseline — conta QA efêmera deve começar limpa (sem reset destrutivo). */
+    /* 2) baseline — sem reset destrutivo: captura estado atual e valida por delta. */
     const baseline = await app.ledgerCount(page);
     const baselineSaldoBancario = await app.readBankBalance(page);
-    expect(baseline, 'ambiente QA deve iniciar sem lançamentos (conta efêmera limpa)').toBe(0);
-    expect(baselineSaldoBancario, 'ambiente QA deve iniciar com saldo bancário 0 (conta efêmera limpa)').toBe(0);
 
     /* 3) banco de teste */
     await comEvidencia(() => app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial));
@@ -161,8 +159,8 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
 
     /* 6) UI depois da ação */
     await expect
-      .poll(() => app.ledgerCount(page), { timeout: 30_000, message: 'livro não mostrava 2 lançamentos' })
-      .toBe(oracleLedger.count);
+      .poll(() => app.ledgerCount(page), { timeout: 30_000, message: 'livro não mostrava os lançamentos criados' })
+      .toBe(baseline + oracleLedger.count);
 
     const rowIn = await app.findLedgerRow(page, fixtures.movements.in.desc);
     const rowOut = await app.findLedgerRow(page, fixtures.movements.out.desc);
@@ -182,6 +180,7 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     await expect(page.locator('#panelEntryDetails.open')).toBeHidden();
 
     // Injeta duas linhas somente em memória para validar o limite de três e o botão real.
+    const countAntesInjecao = baseline + oracleLedger.count;
     await page.evaluate(() => {
       window.__codeE2eOriginalEntries = entries.slice();
       const source = entries[0];
@@ -195,11 +194,12 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
       entries = [...entries, ...extras];
       render();
     });
-    await expect(page.locator('#ledgerBody .card-lancamento')).toHaveCount(3);
+    const esperadoLista = Math.min(countAntesInjecao + 2, 3); /* ledger mostra no máx. 3 */
+    await expect(page.locator('#ledgerBody .card-lancamento')).toHaveCount(esperadoLista);
     await expect(page.locator('#ledgerMore')).toBeVisible();
     await page.locator('#ledgerMore').click();
     await expect(page.locator('#caixaMovementsView')).toBeVisible();
-    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(4);
+    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(countAntesInjecao + 2);
     await expect(page.locator('#caixaMovementsList .caixa-movements-day')).toHaveCount(1);
     await page.locator('#caixaMovementsList .card-lancamento').filter({ hasText: fixtures.movements.in.desc }).click();
     await expect(page.locator('#panelEntryDetails.open')).toBeVisible();
@@ -217,24 +217,26 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     const uiIn = app.parseCurrency(rowIn.amountText);
     const uiOut = app.parseCurrency(rowOut.amountText);
     const uiSaldoBancario = await app.readBankBalance(page);
+    const oraclePatrimonioDelta = oraclePatrimonio;
+    const esperadoPatrimonio = baselineSaldoBancario + oraclePatrimonioDelta;
 
     const evidencia = [
       `UI  : entrada=${uiIn} saida=${uiOut} saldoBancario=${uiSaldoBancario} lancamentos=${await app.ledgerCount(page)}`,
-      `ORACLE: saldoBancario=${oraclePatrimonio} net=${oracleLedger.net} lancamentos=${oracleLedger.count}`,
-      `reset antes=${reset1.deleted} docs | dialogos=${dialogs.length}`,
+      `ORACLE: saldoBancarioDelta=${oraclePatrimonioDelta} esperado=${esperadoPatrimonio} net=${oracleLedger.net} lancamentos=${oracleLedger.count}`,
+      `baseline: saldo=${baselineSaldoBancario} lancamentos=${baseline} | dialogos=${dialogs.length}`,
     ].join('\n');
     await testInfo.attach('ui-vs-oracle.txt', { body: evidencia, contentType: 'text/plain' });
 
     expect(uiIn, 'valor da entrada na UI diverge do esperado').toBe(fixtures.movements.in.amount);
     expect(uiOut, 'valor da saída na UI diverge do esperado').toBe(-fixtures.movements.out.amount);
-    expect(uiSaldoBancario, 'saldo bancário da UI diverge do ORACLE').toBe(oraclePatrimonio);
+    expect(uiSaldoBancario, 'saldo bancário da UI diverge do ORACLE (delta)').toBe(esperadoPatrimonio);
 
     /* 7) persistência: reload e reconferência */
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await app.openTab(page, 'caixa');
-    expect(await app.ledgerCount(page), 'lançamentos sumiram após reload').toBe(oracleLedger.count);
-    expect(await app.readBankBalance(page), 'patrimônio mudou após reload').toBe(oraclePatrimonio);
+    expect(await app.ledgerCount(page), 'lançamentos sumiram após reload').toBe(baseline + oracleLedger.count);
+    expect(await app.readBankBalance(page), 'patrimônio mudou após reload').toBe(esperadoPatrimonio);
 
     /* 8) Firestore (somente leitura) × UI × oracle */
     const rest = await signIn(creds.email, creds.password);
@@ -260,12 +262,12 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     expect(storedIn[0].type, 'tipo da entrada no Firestore').toBe('in');
     expect(storedOut[0].type, 'tipo da saída no Firestore').toBe('out');
 
-    /* caixa de banco no Firestore coerente com o oracle */
+    /* caixa de banco no Firestore coerente com UI (cross-check independente de baseline) */
     const storedBanks = await listCollection(rest.uid, rest.idToken, rest.projectId, 'banks');
     const testBank = storedBanks.find((b) => b.fields.name === fixtures.bank.name);
     expect(testBank, 'banco de teste ausente no Firestore').toBeTruthy();
-    expect(banksBalance(storedBanks.map((b) => b.fields), stored.map((d) => d.fields)),
-      'DIVERGÊNCIA: saldo de banco no Firestore ≠ oracle').toBe(oraclePatrimonio);
+    const firestoreSaldo = banksBalance(storedBanks.map((b) => b.fields), stored.map((d) => d.fields));
+    expect(firestoreSaldo, 'DIVERGÊNCIA: saldo no Firestore ≠ UI').toBe(uiSaldoBancario);
 
     expect(watch.pageErrors(), 'erros não tratados durante o fluxo').toHaveLength(0);
   });

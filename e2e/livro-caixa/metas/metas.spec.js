@@ -381,6 +381,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
       /* conta + lançamentos: 0 + 1000 − 250 = 750 */
       await app.openTab(page, 'caixa');
+      const baselineLedger = await app.ledgerCount(page);
       await app.ensureBankExists(page, bankName, fixtures.bank.initial);
       await app.addEntry(page, {
         type: fixtures.movements.in.type,
@@ -394,7 +395,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
         amount: fixtures.movements.out.amount,
         bank: bankName,
       });
-      expect(await app.ledgerCount(page), 'lançamentos da conta').toBe(2);
+      expect(await app.ledgerCount(page), 'lançamentos da conta').toBe(baselineLedger + 2);
 
       await openGoals(page);
       await openGoalForm(page);

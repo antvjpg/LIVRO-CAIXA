@@ -30,6 +30,7 @@ function parseArgs(argv) {
     strict: false,
     onFailure: false,
     lockOnly: false,
+    phase: 'full',
     playArgs: [],
     tail: null,
   };
@@ -38,6 +39,14 @@ function parseArgs(argv) {
     if (arg === '--') {
       opts.tail = argv.slice(i + 1);
       break;
+    }
+    if (arg.startsWith('--code-phase=')) {
+      const phase = arg.slice('--code-phase='.length);
+      if (!['full', 'setup', 'tests'].includes(phase)) {
+        throw new UsageError(`fase inválida: ${phase} (use full, setup ou tests)`);
+      }
+      opts.phase = phase;
+      continue;
     }
     if (arg.startsWith('--code-')) {
       if (arg === '--code-report') opts.report = true;
@@ -65,9 +74,9 @@ function parseArgs(argv) {
   return opts;
 }
 
-function printIdentity(identity) {
+function printIdentity(identity, phase) {
   console.log(
-    `[C.O.D.E.] execução runId=${identity.runId} tentativa=${identity.runAttempt} workflow=${identity.workflowId}`
+    `[C.O.D.E.] execução runId=${identity.runId} tentativa=${identity.runAttempt} workflow=${identity.workflowId} phase=${phase}`
   );
 }
 
@@ -100,11 +109,12 @@ function main(argv) {
     CODE_EXECUTION_RUN_ID: identity.runId,
     CODE_EXECUTION_RUN_ATTEMPT: String(identity.runAttempt),
     CODE_EXECUTION_WORKFLOW_ID: identity.workflowId,
+    CODE_PHASE: opts.phase,
   };
 
   try {
     handle = acquireLock(identity);
-    printIdentity(identity);
+    printIdentity(identity, opts.phase);
 
     if (opts.lockOnly) {
       runExit = exitFrom(
@@ -116,8 +126,10 @@ function main(argv) {
       );
     } else {
       runExit = exitFrom(runPlaywright(opts.playArgs, childEnv));
+      /* Fase setup cria conta; relatório só faz sentido após a fase de testes/full. */
+      const allowReport = opts.phase !== 'setup';
       const gate = opts.onFailure || runExit === 0;
-      if (gate && (opts.report || opts.strict)) {
+      if (allowReport && gate && (opts.report || opts.strict)) {
         const diagnostics = [];
         if (opts.strict) diagnostics.push([REPORT_REL, '--strict']);
         else if (opts.report) diagnostics.push([REPORT_REL]);

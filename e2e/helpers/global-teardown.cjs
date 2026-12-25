@@ -8,10 +8,37 @@
 'use strict';
 
 const path = require('path');
+const fs = require('fs');
 const { runCleanup } = require('./cleanup.cjs');
 const { config } = require('./env.cjs');
 const { applyRetention, checkRetentionLimits, listarArquivos, OPERATIONAL_STATE_FILES } = require('./retention.cjs');
 const { discardSessionFile } = require('./session-state.cjs');
+
+const SECRET_PATH = path.join(config.root, 'e2e', '.state', 'qa-secret.json');
+
+function discardSecretHandoff() {
+  try {
+    if (fs.existsSync(SECRET_PATH)) {
+      fs.unlinkSync(SECRET_PATH);
+      return fs.existsSync(SECRET_PATH) ? 'FALHA' : 'DESCARTADO';
+    }
+    return 'AUSENTE';
+  } catch {
+    return 'FALHA';
+  }
+}
+
+function storageStateTemSessao(statePath) {
+  try {
+    if (!fs.existsSync(statePath)) return false;
+    const st = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+    const cookies = Array.isArray(st.cookies) ? st.cookies.length : 0;
+    const origins = Array.isArray(st.origins) ? st.origins.length : 0;
+    return (cookies + origins) > 0;
+  } catch {
+    return false;
+  }
+}
 
 const RAIZES_COM_RETENCAO = ['e2e/.artifacts', 'e2e/reports'];
 
@@ -56,6 +83,38 @@ function registrarAviso(mensagem) {
 }
 
 module.exports = async () => {
+  const phase = String(process.env.CODE_PHASE || 'full').trim().toLowerCase();
+  if (phase === 'setup') {
+    /* Fase setup: conta/sessão devem sobreviver para a fase tests. Mas se o
+       setup falhou (storageState vazio), limpa a conta para não órfã. */
+    if (storageStateTemSessao(config.statePath)) {
+      console.log('[C.O.D.E.] teardown fase setup — sessão criada; cleanup diferido para fase tests/full.');
+      return;
+    }
+    console.warn('[C.O.D.E.] teardown fase setup — sessão ausente (setup falhou); executando cleanup da conta efêmera.');
+    try {
+      await runCleanup({ log: (m) => console.log(m) });
+    } catch (err) {
+      console.warn(`[C.O.D.E.] cleanup de setup falho não concluído: ${err.message}`);
+      registrarAviso(`teardown(setup): ${err.message}`);
+    }
+    try {
+      const seg = discardSecretHandoff();
+      console.log(`[C.O.D.E.] descarte do handoff QA (setup falho): ${seg}`);
+      if (seg === 'FALHA') registrarAviso('teardown(setup): qa-secret.json não foi descartado');
+    } catch (err) {
+      registrarAviso(`teardown(setup): descarte do handoff falhou: ${err.message}`);
+    }
+    try {
+      const estado = descartarSessao();
+      console.log(`[C.O.D.E.] descarte da sessão (setup falho): ${estado}`);
+      if (estado === 'FALHA') registrarAviso('teardown(setup): qa-session.json não foi descartado');
+    } catch (err) {
+      registrarAviso(`teardown(setup): descarte da sessão falhou: ${err.message}`);
+    }
+    return;
+  }
+
   try {
     await runCleanup({ log: (m) => console.log(m) });
   } catch (err) {
@@ -69,6 +128,14 @@ module.exports = async () => {
   } catch (err) {
     console.warn(`[C.O.D.E.] falha ao descartar a sessão do navegador: ${err.message}`);
     registrarAviso(`teardown: descarte da sessão falhou: ${err.message}`);
+  }
+  try {
+    const seg = discardSecretHandoff();
+    console.log(`[C.O.D.E.] descarte do handoff QA (qa-secret.json): ${seg}`);
+    if (seg === 'FALHA') registrarAviso('teardown: qa-secret.json não foi descartado');
+  } catch (err) {
+    console.warn(`[C.O.D.E.] falha ao descartar handoff QA: ${err.message}`);
+    registrarAviso(`teardown: descarte do handoff QA falhou: ${err.message}`);
   }
   const artefatos = teardownArtifacts();
   for (const r of artefatos.resultados) {

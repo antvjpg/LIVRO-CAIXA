@@ -43,8 +43,8 @@ async function criarCartao(page, limite) {
 }
 
 async function criarCompra(page, descricao, valor) {
-  /* Abre o painel de compra pelo botão real da UI (hero do cartão). */
-  const btnCompra = page.locator('#cardHero button', { hasText: /Compra/i }).first();
+  /* Abre o painel de compra pelo botão real da UI (card selecionado na grade). */
+  const btnCompra = page.locator('#cardsGrid .credit-card-box:not([hidden]) button', { hasText: /Compra/i }).first();
   await expect(btnCompra).toBeVisible({ timeout: 15_000 });
   await btnCompra.click();
   await expect(page.locator('#panelPurchase')).toBeVisible({ timeout: 15_000 });

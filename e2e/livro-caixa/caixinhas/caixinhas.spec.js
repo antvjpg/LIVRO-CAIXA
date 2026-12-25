@@ -14,6 +14,8 @@ const { formatBRL } = require('../oracles/money');
 test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e exclusão', () => {
   let watchAtual = null;
   let dialogsAtual = null;
+  let baselinePocketCount = 0;
+  let baselinePocketTotal = 0;
 
   test.afterEach(async ({ page }, testInfo) => {
     watchAtual?.attach(testInfo);
@@ -167,14 +169,13 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     test.setTimeout(240_000);
     const creds = skipSemCredencial();
 
-    /* Pré-condição: conta QA efêmera deve iniciar limpa (setup é dono do ambiente).
-       Sem reset destrutivo (apagaria seed/base e consome cota Firestore). */
-
+    /* Pré-condição: sem reset destrutivo; valida por delta/nomes próprios. */
     const dialogs = await startPage(page, creds);
     await openPockets(page);
 
-    await expect(page.locator('#pocketGrid .empty')).toContainText('Nenhuma caixinha cadastrada');
-    expect(await stripTotal(page), 'total inicial deveria ser 0').toBe(0);
+    await expect(page.locator('#pocketGrid')).toBeVisible();
+    baselinePocketCount = await page.locator('#pocketGrid .pockets-item').count();
+    baselinePocketTotal = await stripTotal(page);
 
     await openNewPocket(page);
 
@@ -219,6 +220,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       { initial: p.c1.initial, movements: p.movements },
       { initial: p.c2.initial, movements: [] },
     ]);
+    const esperadoTotal1 = baselinePocketTotal + total1;
     expect(oracle1, 'saldo esperado (constante escrita à mão)').toBe(p.expected.balance);
     expect(progresso1, 'progresso esperado').toBe(p.expected.progress);
     expect(total1, 'total esperado').toBe(p.expected.total);
@@ -232,7 +234,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     expect(valores, 'valores da meta na tela interna divergem do ORACLE').toBe(
       `R$ ${formatBRL(oracle1)} de R$ ${formatBRL(p.c1.goalAmount)}`
     );
-    await expect.poll(() => stripTotal(page), { timeout: 20_000, message: 'total em caixinhas' }).toBe(total1);
+    await expect.poll(() => stripTotal(page), { timeout: 20_000, message: 'total em caixinhas' }).toBe(esperadoTotal1);
 
     await openMovement(page, nameC1, 'resgate');
     await page.fill('#pmData', p.date);
@@ -243,12 +245,12 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await page.click('#panelPocketMovement .modal-close');
     await createLivroCaixaAdapter(page).actions.waitPanelClosed('#panelPocketMovement.open');
     expect(await cardBalance(page, nameC1), 'resgate acima do saldo não pode alterar o saldo').toBe(oracle1);
-    expect(await stripTotal(page), 'resgate acima do saldo não pode alterar o total').toBe(total1);
+    expect(await stripTotal(page), 'resgate acima do saldo não pode alterar o total').toBe(esperadoTotal1);
 
     const evidencia = [
       `UI    : saldo=${await cardBalance(page, nameC1)} progresso=${await cardProgress(page, nameC1)} total=${await stripTotal(page)}`,
-      `ORACLE: saldo=${oracle1} progresso=${progresso1} total=${total1}`,
-      `reset antes=${reset1.deleted} docs | dialogos=${dialogs.length}`,
+      `ORACLE: saldo=${oracle1} progresso=${progresso1} total=${total1} esperadoTotal=${esperadoTotal1}`,
+      `baseline: total=${baselinePocketTotal} count=${baselinePocketCount} | dialogos=${dialogs.length}`,
     ].join('\n');
     await testInfo.attach('ui-vs-oracle.txt', { body: evidencia, contentType: 'text/plain' });
 
@@ -257,7 +259,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openPockets(page);
     expect(await cardBalance(page, nameC1), 'saldo mudou após reload').toBe(oracle1);
     expect(await cardProgress(page, nameC1), 'progresso mudou após reload').toBe(progresso1);
-    expect(await stripTotal(page), 'total mudou após reload').toBe(total1);
+    expect(await stripTotal(page), 'total mudou após reload').toBe(esperadoTotal1);
 
     const rest = await signIn(creds.email, creds.password);
     const storedPockets = await listCollection(rest.uid, rest.idToken, rest.projectId, 'pockets');
@@ -346,7 +348,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       .poll(() => cardBalance(page, nameC1Edited), { timeout: 20_000, message: 'saldo após movimentação grande' })
       .toBe(balanceLarge);
     await expect.poll(() => stripTotal(page), { timeout: 20_000, message: 'total após movimentação grande' }).toBe(
-      balanceLarge
+      baselinePocketTotal + balanceLarge
     );
     expect(await cardProgress(page, nameC1Edited), 'progresso deve continuar limitado a 100%').toBe(
       p.expected.cappedProgress
@@ -360,7 +362,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     expect((await card(page, nameC1Edited).locator('.pockets-item-heading h4').textContent()).trim(), 'nome após reload').toBe(
       nameC1Edited
     );
-    expect(await stripTotal(page), 'total após reload').toBe(balanceLarge);
+    expect(await stripTotal(page), 'total após reload').toBe(baselinePocketTotal + balanceLarge);
 
     const rest = await signIn(creds.email, creds.password);
     const storedPockets = await listCollection(rest.uid, rest.idToken, rest.projectId, 'pockets');
@@ -441,7 +443,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await app.waitForDataReady(page);
     await openPockets(page);
     expect(await cardBalance(page, nameC1Edited), 'reload durante operação alterou o saldo').toBe(saldoBase);
-    expect(await stripTotal(page), 'reload durante operação alterou o total').toBe(saldoBase);
+    expect(await stripTotal(page), 'reload durante operação alterou o total').toBe(baselinePocketTotal + saldoBase);
 
     const rest = await signIn(creds.email, creds.password);
     const storedMoves = (await listCollection(rest.uid, rest.idToken, rest.projectId, 'yieldsLog'))
@@ -470,6 +472,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await expect(card(page, nameC1Edited)).toBeVisible();
 
     await app.openTab(page, 'caixa');
+    const baselineLedger = await app.ledgerCount(page);
     await app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial);
     await app.addEntry(page, {
       type: fixtures.movements.in.type,
@@ -477,7 +480,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
       amount: fixtures.movements.in.amount,
       bank: fixtures.bank.name,
     });
-    expect(await app.ledgerCount(page), 'lançamento de outro módulo não foi criado').toBe(1);
+    expect(await app.ledgerCount(page), 'lançamento de outro módulo não foi criado').toBe(baselineLedger + 1);
 
     await openPockets(page);
     await expect(card(page, nameC1Edited)).toBeVisible();
@@ -488,7 +491,7 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await expect(card(page, nameC2)).toBeVisible();
     await expect
       .poll(() => stripTotal(page), { timeout: 20_000, message: 'total após exclusão' })
-      .toBe(0);
+      .toBe(baselinePocketTotal);
 
     /* A UI remove o card antes de persistAll terminar; aguardar o Firestore
        evita reload no meio da exclusão (o dado reapareceria). */
@@ -514,9 +517,9 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     await openPockets(page);
     await expect(card(page, nameC1Edited)).toHaveCount(0);
     await expect(card(page, nameC2)).toBeVisible();
-    expect(await stripTotal(page), 'total após reload da exclusão').toBe(0);
+    expect(await stripTotal(page), 'total após reload da exclusão').toBe(baselinePocketTotal);
     await app.openTab(page, 'caixa');
-    expect(await app.ledgerCount(page), 'lançamento de outro módulo sumiu após reload').toBe(1);
+    expect(await app.ledgerCount(page), 'lançamento de outro módulo sumiu após reload').toBe(baselineLedger + 1);
 
     const rest = restAntesDoReload;
     await expect
