@@ -1743,16 +1743,6 @@
       </section>`;
   }
 
-  function dashSyncPeriodPill() {
-    const bar = document.getElementById('dashFilterBar');
-    if (!bar) return;
-    const pill = bar.querySelector('.dash-segmented-pill');
-    if (!pill) return;
-    const buttons = Array.from(bar.querySelectorAll('[data-dash-period]'));
-    const activeIndex = buttons.findIndex(button => button.dataset.dashPeriod === dashFilters.period);
-    pill.style.setProperty('--dash-pill-i', String(Math.max(0, activeIndex)));
-  }
-
   function dashSyncFilterUI(s) {
     const bar = document.getElementById('dashFilterBar');
     if (bar) {
@@ -1761,7 +1751,6 @@
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      dashSyncPeriodPill();
     }
 
     const select = document.getElementById('dashAccountFilter');

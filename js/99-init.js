@@ -819,8 +819,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const bar = document.getElementById('dashFilterBar');
     if (!bar) return;
 
-    dashSyncPeriodPill();
-
     bar.querySelectorAll('[data-dash-period]').forEach(button => {
       button.addEventListener('click', () => {
         const period = button.dataset.dashPeriod;

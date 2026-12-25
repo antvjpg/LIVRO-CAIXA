@@ -243,24 +243,21 @@
 
 
 
-  <!-- ABA 1: DASHBOARD (NOVA) -->
-  <!-- [VIEW] Dashboard de análise financeira -->
-  <!-- C6-VISAOGERAL-02 — único contexto de filtros para Visão Geral e Dashboard -->
+  <!-- DASHBOARD — filtros exclusivos da área de análises -->
   <div id="dashFilterShell" class="dash-filter-shell">
-    <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros da unidade Visão Geral e Dashboard">
-      <div class="dash-filter-field">
+    <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do Dashboard">
+      <div class="dash-filter-field dash-filter-period">
         <span class="dash-filter-label" id="dashPeriodLabel">Período</span>
         <div class="dash-segmented" role="group" aria-labelledby="dashPeriodLabel">
-          <span class="dash-segmented-pill" style="--dash-pill-i:0" aria-hidden="true"></span>
           <button type="button" data-dash-period="7d">7 dias</button>
           <button type="button" data-dash-period="30d">30 dias</button>
           <button type="button" data-dash-period="3m">3 meses</button>
           <button type="button" data-dash-period="6m">6 meses</button>
           <button type="button" data-dash-period="1y">1 ano</button>
-          <button type="button" data-dash-period="custom" id="dashCustomPeriodBtn" title="Período personalizado"><i class="fi fi-rr-calendar" aria-hidden="true"></i></button>
+          <button type="button" data-dash-period="custom" id="dashCustomPeriodBtn" title="Período personalizado" aria-label="Escolher período personalizado"><i class="fi fi-rr-calendar" aria-hidden="true"></i></button>
         </div>
       </div>
-      <div class="dash-filter-field">
+      <div class="dash-filter-field dash-filter-account">
         <label class="dash-filter-label" for="dashAccountFilter">Conta</label>
         <select id="dashAccountFilter" class="dash-select"></select>
       </div>
