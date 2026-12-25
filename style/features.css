@@ -8863,3 +8863,23 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   body[data-tab="goals"] #viewGoals .goal-card-v2 { padding: 10px; }
   body[data-tab="goals"] #viewGoals .goal-card-v2-badge { white-space: nowrap; }
 }
+
+/* Calendário — agenda integrada e seleção de dia */
+#viewBills .bills-agenda-card{padding:14px;margin-top:0;}
+#viewBills .bills-agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+#viewBills .bills-agenda-heading strong{font-size:var(--font-size-body);font-weight:var(--font-weight-bold);color:var(--ink);}
+#viewBills .bills-agenda-heading .hint{margin-top:3px;font-size:var(--font-size-caption);}
+#viewBills .bill-agenda-clear{flex:0 0 auto;min-height:32px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font:inherit;font-size:var(--font-size-caption);font-weight:var(--font-weight-bold);}
+#viewBills .bill-day{appearance:none;width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:right;cursor:pointer;border:1px solid var(--line);color:var(--ink);font:inherit;}
+#viewBills .bill-day.selected{border-color:var(--accent);background:var(--accent-subtle);box-shadow:inset 0 0 0 1px var(--accent);}
+#viewBills .bill-day:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#viewBills .bill-day-num{display:block;pointer-events:none;}
+#viewBills .bill-day .bill-event{pointer-events:none;}
+#viewBills #billList [data-due-date][hidden],#viewBills .bills-paid-accordion[hidden]{display:none!important;}
+#viewBills .bills-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#viewBills .bills-summary-grid .balance-card{min-width:0;padding:10px 12px;}
+#viewBills .bills-summary-grid .label{font-size:var(--font-size-caption);}
+#viewBills .bills-summary-grid .amount{font-size:var(--font-size-subtitle);font-variant-numeric:tabular-nums;}
+#viewBills .bills-summary-grid small{display:block;margin-top:3px;color:var(--ink-soft);font-size:var(--font-size-micro);}
+#viewBills .bill-list-item[hidden]{display:none!important;}
+@media(max-width:520px){#viewBills .bills-summary-grid{gap:6px;}#viewBills .bills-summary-grid .balance-card{padding:9px 8px;}#viewBills .bills-summary-grid .amount{font-size:var(--font-size-body);}#viewBills .bill-day{min-height:48px;padding:4px;}}

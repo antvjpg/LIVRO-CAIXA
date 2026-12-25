@@ -4,6 +4,7 @@
   let editingBillId;
 
   let billViewDate;
+  let billSelectedDate = '';
 
   function billMonthKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; }
   function billAppliesToMonth(bill, year, month){
@@ -487,24 +488,32 @@ VALOR: ${fmt(bill.amount)}
 
     const unsettled=rows.filter(row=>!row.settled);
     const settledCount=rows.filter(row=>row.settled).length + invoiceRows.filter(invoiceSettled).length;
-    const total=rows.reduce((sum,row)=>sum+Number(row.bill.amount||0),0) + invoiceRows.reduce((sum,row)=>sum+invoiceDisplayTotal(row),0);
-    const overdue=unsettled.filter(row=>row.status==='Atrasado').length + invoiceRows.filter(invoiceOverdue).length;
-    const pendingCount = unsettled.filter(row=>row.status==='Pendente').length + invoiceRows.filter(invoicePending).length;
-    document.getElementById('billsSummary').innerHTML=`<div class="bills-summary-grid"><div class="balance-card"><span class="label">Contas do mês</span><span class="amount">${fmt(total)}</span></div><div class="balance-card"><span class="label">Pagas</span><span class="amount">${settledCount}</span></div><div class="balance-card"><span class="label">Pendentes</span><span class="amount">${pendingCount}</span></div><div class="balance-card"><span class="label">Atrasadas</span><span class="amount">${overdue}</span></div><div class="balance-card"><span class="label">Faturas de cartão</span><span class="amount">${invoiceRows.length}</span></div></div>`;
+    const paidTotal=rows.filter(row=>row.settled).reduce((sum,row)=>sum+Number(row.bill.amount||0),0)+invoiceRows.filter(invoiceSettled).reduce((sum,row)=>sum+invoiceDisplayTotal(row),0);
+    const overdueRows=unsettled.filter(row=>row.status==='Atrasado'), overdueInvoices=invoiceRows.filter(invoiceOverdue);
+    const pendingRows=unsettled.filter(row=>row.status!=='Atrasado'), pendingInvoices=invoiceRows.filter(invoicePending);
+    const overdueTotal=overdueRows.reduce((sum,row)=>sum+Number(row.bill.amount||0),0)+overdueInvoices.reduce((sum,row)=>sum+invoiceDisplayTotal(row),0);
+    const pendingTotal=pendingRows.reduce((sum,row)=>sum+Number(row.bill.amount||0),0)+pendingInvoices.reduce((sum,row)=>sum+invoiceDisplayTotal(row),0);
+    const pendingCount=pendingRows.length+pendingInvoices.length, overdueCount=overdueRows.length+overdueInvoices.length;
+    document.getElementById('billsSummary').innerHTML=`<div class="bills-summary-grid">
+      <div class="balance-card"><span class="label">A vencer</span><span class="amount">${fmt(pendingTotal)}</span><small>${pendingCount} compromisso(s)</small></div>
+      <div class="balance-card"><span class="label">Vencido</span><span class="amount">${fmt(overdueTotal)}</span><small>${overdueCount} compromisso(s)</small></div>
+      <div class="balance-card"><span class="label">Pago</span><span class="amount">${fmt(paidTotal)}</span><small>${settledCount} compromisso(s)</small></div>
+    </div>`;
 
+    if (billSelectedDate && !billSelectedDate.startsWith(`${y}-${String(m+1).padStart(2,'0')}-`)) billSelectedDate='';
     const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), names=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']; let html=names.map(n=>`<div class="bill-weekday">${n}</div>`).join('');
-    for(let i=0;i<first;i++) html+=`<div class="bill-day muted"></div>`;
+    for(let i=0;i<first;i++) html+=`<div class="bill-day muted" aria-hidden="true"></div>`;
     const today=todayISO();
     for(let d=1;d<=days;d++){
       const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      /* Filtro único por data efetiva do vencimento (mesmo critério do painel do dia
-         e da lista). Antes, contas recorrentes usavam o dia nominal do início:
-         em meses curtos a conta vencia dia 28 mas o ponto sumia do calendário. */
-      const events=rows.filter(row=>row.dueDate===date);
-      const invEvents=invoiceRows.filter(row=>row.dueDate===date);
-      html+=`<div class="bill-day ${date===today?'today':''}" onclick="window.openBillDayPanel('${date}')"><div class="bill-day-num" role="button" tabindex="0" onclick="event.stopPropagation();window.openBillDayPanel('${date}')" aria-label="Ver compromissos de ${d}">${d}</div>${events.map(row=>`<div class="bill-event ${row.settled?'paid':''}" title="${escapeHTML(row.bill.name)}${row.installmentLabel?' · Parcela '+row.installmentLabel:''} · ${fmt(row.bill.amount)} · ${escapeHTML(row.status)}"></div>`).join('')}${invEvents.map(row=>`<div class="bill-event card-invoice ${invoiceSettled(row)?'paid':''}" title="Fatura ${escapeHTML(row.card.name)} · ${fmt(invoiceDisplayTotal(row))}"></div>`).join('')}</div>`;
+      const events=rows.filter(row=>row.dueDate===date), invEvents=invoiceRows.filter(row=>row.dueDate===date), count=events.length+invEvents.length;
+      html+=`<button type="button" class="bill-day ${date===today?'today':''} ${date===billSelectedDate?'selected':''}" data-date="${date}" aria-pressed="${date===billSelectedDate}" aria-label="${d} de ${billViewDate.toLocaleDateString('pt-BR',{month:'long'})}, ${count} compromisso(s)" onclick="selectBillCalendarDay('${date}')"><span class="bill-day-num">${d}</span>${events.map(row=>`<span class="bill-event ${row.settled?'paid':''}" title="${escapeHTML(row.bill.name)}${row.installmentLabel?' · Parcela '+row.installmentLabel:''} · ${fmt(row.bill.amount)} · ${escapeHTML(row.status)}"></span>`).join('')}${invEvents.map(row=>`<span class="bill-event card-invoice ${invoiceSettled(row)?'paid':''}" title="Fatura ${escapeHTML(row.card.name)} · ${fmt(invoiceDisplayTotal(row))}"></span>`).join('')}</button>`;
     }
     document.getElementById('billCalendar').innerHTML=html;
+    const agendaTitle=document.getElementById('billAgendaTitle'), agendaHint=document.getElementById('billAgendaHint'), showAll=document.getElementById('btnBillShowAll');
+    if(agendaTitle) agendaTitle.textContent=billSelectedDate?'Compromissos do dia':'Agenda de vencimentos';
+    if(agendaHint) agendaHint.textContent=billSelectedDate?new Date(billSelectedDate+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}):'Compromissos do mês em ordem de vencimento.';
+    if(showAll) showAll.hidden=!billSelectedDate;
 
     const renderBillItem = (row) => {
       const b = row.bill;
@@ -520,7 +529,7 @@ VALOR: ${fmt(bill.amount)}
         'Banco: ' + escapeHTML(row.bank),
         b.titular ? 'Titular: ' + escapeHTML(b.titular) : ''
       ].filter(Boolean).join(' · ');
-      return `<div class="bill-list-item commitment-card is-recurring">
+      return `<div class="bill-list-item commitment-card is-recurring" data-due-date="${row.dueDate}">
         <div class="commitment-card-head">
           <div class="commitment-card-main">
             <strong>${escapeHTML(b.name)}${row.installmentLabel ? ` · ${escapeHTML(row.installmentLabel)}` : ''}</strong>
@@ -595,7 +604,7 @@ VALOR: ${fmt(bill.amount)}
           'Cartão',
           b.titular ? ('Titular: ' + escapeHTML(b.titular)) : ''
         ].filter(Boolean).join(' · ');
-        return `<div class="bill-list-item commitment-card is-invoice" id="invoice-detail-${escapeHTML(row.card.id)}">
+        return `<div class="bill-list-item commitment-card is-invoice" data-due-date="${row.dueDate}" id="invoice-detail-${escapeHTML(row.card.id)}">
           <div class="commitment-card-head">
             <div class="commitment-card-main">
               <strong>Fatura ${escapeHTML(row.card.name)}</strong>
@@ -620,7 +629,7 @@ VALOR: ${fmt(bill.amount)}
           <div class="bill-actions commitment-actions">${actionPair(b)}</div>
         </div>`;
       }).join('');
-      return `<div class="bill-list-item commitment-card is-invoice" id="invoice-detail-${escapeHTML(row.card.id)}">
+      return `<div class="bill-list-item commitment-card is-invoice" data-due-date="${row.dueDate}" id="invoice-detail-${escapeHTML(row.card.id)}">
         <div class="commitment-card-head">
           <div class="commitment-card-main">
             <strong>Fatura ${escapeHTML(row.card.name)}</strong>
@@ -638,8 +647,8 @@ VALOR: ${fmt(bill.amount)}
       const paidItems = paidBillRows.map(renderBillItem).join('') + paidInvoiceRows.map(renderInvoiceItem).join('');
       listHtml = paidItems || '<div class="empty">Nenhuma conta paga neste período com o filtro atual.</div>';
     } else {
-      const main = openBillRows.slice().sort((a,b)=>billDueDayFromStart(a.bill)-billDueDayFromStart(b.bill)).map(renderBillItem).join('')
-        + openInvoiceRows.map(renderInvoiceItem).join('');
+      const main = openBillRows.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(renderBillItem).join('')
+        + openInvoiceRows.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(renderInvoiceItem).join('');
       listHtml = main || (statusFilter ? '<div class="empty">Nenhum item neste filtro.</div>' : '<div class="empty">Nenhuma conta pendente neste mês com o filtro atual.</div>');
       if (statusFilter === '' && (paidBillRows.length || paidInvoiceRows.length)) {
         const paidInner = paidBillRows.map(renderBillItem).join('') + paidInvoiceRows.map(renderInvoiceItem).join('');
@@ -647,9 +656,19 @@ VALOR: ${fmt(bill.amount)}
       }
     }
     const listEl = document.getElementById('billList');
-    if (listEl) listEl.innerHTML = listHtml;
+    if(listEl){
+      listEl.innerHTML=listHtml;
+      listEl.querySelectorAll('[data-due-date]').forEach(item=>{if(billSelectedDate&&item.dataset.dueDate!==billSelectedDate)item.hidden=true;});
+      const accordion=listEl.querySelector('.bills-paid-accordion');
+      if(accordion&&billSelectedDate&&!accordion.querySelector('[data-due-date]:not([hidden])'))accordion.hidden=true;
+      if(!listEl.querySelector('[data-due-date]:not([hidden])'))listEl.innerHTML=`<div class="empty">${billSelectedDate?'Nenhum compromisso neste dia com os filtros atuais.':'Nenhum compromisso neste mês com os filtros atuais.'}</div>`;
+    }
   }
-
+  function selectBillCalendarDay(date){billSelectedDate=billSelectedDate===date?'':date;renderBills();}
+  function showAllBillDays(){billSelectedDate='';renderBills();}
+  window.selectBillCalendarDay=selectBillCalendarDay;
+  window.showAllBillDays=showAllBillDays;
+  document.addEventListener('click',event=>{if(event.target.closest('#btnBillShowAll'))showAllBillDays();});
 
   function closeBillDayPanel() {
     document.getElementById('bill-day-panel-v19-16')?.remove();

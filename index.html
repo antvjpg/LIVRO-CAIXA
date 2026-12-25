@@ -374,12 +374,13 @@
       </div>
       <div id="billCalendar" class="bill-calendar"></div>
     </div>
-    <div class="card" style="padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <div><strong>Contas e faturas</strong><div class="hint">Compromissos futuros não alteram o saldo. Use “Lançar no Livro-Caixa” para registrar o pagamento.</div></div>
+    <section class="card bills-agenda-card">
+      <div class="bills-agenda-heading">
+        <div><strong id="billAgendaTitle">Agenda de vencimentos</strong><div class="hint" id="billAgendaHint">Compromissos do mês em ordem de vencimento.</div></div>
+        <button type="button" id="btnBillShowAll" class="bill-agenda-clear" hidden>Ver todos</button>
       </div>
       <div id="billList"></div>
-    </div>
+    </section>
   </div>
 
   <!-- P3.1 — Valores a Receber (módulo independente; não mexe em caixa/patrimônio) -->
