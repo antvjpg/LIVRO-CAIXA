@@ -320,10 +320,6 @@
       sourceType === 'bank' ? 'Conta' :
       sourceType === 'pocket' ? 'Caixinha' :
       sourceType === 'invest' ? 'Investimento' : 'Vínculo';
-    const sourceIcon =
-      sourceType === 'bank' ? '🏦' :
-      sourceType === 'pocket' ? '🐷' :
-      sourceType === 'invest' ? '📈' : '🔗';
     const statusLabel = goalStatusLabel(status);
     const statusClass = status === 'active' ? 'is-active' : (status === 'completed' ? 'is-done' : 'is-other');
 
@@ -362,7 +358,6 @@
         </div>
       </div>
       <div class="goal-card-v2-pocket">
-        <span class="goal-card-v2-pocket-ico" aria-hidden="true">${sourceIcon}</span>
         ${escapeHTML(sourceLabel)}: <strong>${linkedSource ? escapeHTML(linkedSource.name || linkedSource.asset || 'Vinculado') : (sourceId ? 'Vínculo removido' : 'Nenhum')}</strong>
       </div>
       <div class="goal-card-v2-values">
