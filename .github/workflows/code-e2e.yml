@@ -168,20 +168,20 @@ jobs:
           if [ "$CODE_E2E_MODE" = "LAST-FAILED" ]; then
             node e2e/scripts/run-code.cjs \
               --code-phase=tests \
-              -- --no-deps \
               --code-report \
               --code-report-strict \
               --code-report-on-failure \
+              -- --no-deps \
               --config playwright.config.cjs \
               --last-failed \
               --last-failed-file=e2e/.artifacts/last-run.json
           else
             node e2e/scripts/run-code.cjs \
               --code-phase=tests \
-              -- --no-deps \
               --code-report \
               --code-report-strict \
               --code-report-on-failure \
+              -- --no-deps \
               --config playwright.config.cjs
           fi
 
