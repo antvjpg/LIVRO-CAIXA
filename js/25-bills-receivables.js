@@ -642,16 +642,22 @@ VALOR: ${fmt(bill.amount)}
       </div>`;
     };
 
+    const renderChronological = (billRows, invoiceList) => [
+      ...billRows.map(row => ({ date: row.dueDate, html: renderBillItem(row) })),
+      ...invoiceList.map(row => ({ date: row.dueDate, html: renderInvoiceItem(row) }))
+    ].sort((a,b) => a.date.localeCompare(b.date)).map(item => item.html).join('');
     let listHtml = '';
     if (statusFilter === 'pago') {
-      const paidItems = paidBillRows.map(renderBillItem).join('') + paidInvoiceRows.map(renderInvoiceItem).join('');
-      listHtml = paidItems || '<div class="empty">Nenhuma conta paga neste período com o filtro atual.</div>';
+      listHtml = renderChronological(paidBillRows, paidInvoiceRows)
+        || '<div class="empty">Nenhuma conta paga neste período com o filtro atual.</div>';
     } else {
-      const main = openBillRows.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(renderBillItem).join('')
-        + openInvoiceRows.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).map(renderInvoiceItem).join('');
-      listHtml = main || (statusFilter ? '<div class="empty">Nenhum item neste filtro.</div>' : '<div class="empty">Nenhuma conta pendente neste mês com o filtro atual.</div>');
-      if (statusFilter === '' && (paidBillRows.length || paidInvoiceRows.length)) {
-        const paidInner = paidBillRows.map(renderBillItem).join('') + paidInvoiceRows.map(renderInvoiceItem).join('');
+      const main = renderChronological(openBillRows, openInvoiceRows);
+      const hasPaid = paidBillRows.length || paidInvoiceRows.length;
+      listHtml = main || (hasPaid && !statusFilter ? '' : (statusFilter
+        ? '<div class="empty">Nenhum item neste filtro.</div>'
+        : '<div class="empty">Nenhum compromisso neste mês com o filtro atual.</div>'));
+      if (statusFilter === '' && hasPaid) {
+        const paidInner = renderChronological(paidBillRows, paidInvoiceRows);
         listHtml += `<details class="bills-paid-accordion"><summary>Pagas (${paidBillRows.length + paidInvoiceRows.length})</summary><div class="bills-paid-body">${paidInner}</div></details>`;
       }
     }
