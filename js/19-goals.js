@@ -1,7 +1,167 @@
 /* LIVRO-CAIXA · js/19-goals.js — metas (app.js: 4294-4726). Separação por responsabilidade; conteúdo preservado. */
 
   let editingGoalId;
+  function initGoalsForm() {
+    editingGoalId = null;
+    window.editGoal = function(id) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+      editingGoalId = id;
+      document.getElementById('goalNome').value = goal.name || '';
+      const defaultIcon = typeof LC_ICON !== 'undefined' ? LC_ICON.resolveIcon(goal.icon || 'target') : (goal.icon || 'target');
+      document.getElementById('goalIcone').value = defaultIcon;
+      setMoneyInput('goalValorObjetivo', goal.targetAmount || 0);
+      refreshGoalCaixinhaOptions(goal.sourceId ? `${goal.sourceType}:${goal.sourceId}` : (goal.caixinhaId ? `pocket:${goal.caixinhaId}` : ''));
+      document.getElementById('goalCaixinha').value = goal.sourceId ? `${goal.sourceType}:${goal.sourceId}` : (goal.caixinhaId ? `pocket:${goal.caixinhaId}` : '');
+      document.getElementById('goalDataInicio').value = goal.startDate || todayISO();
+      setMoneyInput('goalValorAtual', goal.currentAmount || 0);
+      syncGoalLegacyAmountField();
+      document.getElementById('goalPrazo').value = goal.deadline || '';
+      document.getElementById('goalStatus').value = goal.status || 'active';
+      document.getElementById('goalObs').value = goal.desc || '';
+      document.getElementById('btnSaveGoal').textContent = 'ATUALIZAR META';
+      const titleEl = document.getElementById('goalFormTitle');
+      if (titleEl) titleEl.textContent = 'Editar Meta';
+      if (typeof openModal === 'function') openModal('panelGoalForm');
+      else document.getElementById('panelGoalForm')?.classList.add('open');
+    };
+    window.deleteGoal = function(id) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+      const linked = goal.caixinhaId ? ' A Caixinha continuará intacta.' : '';
+      if (!confirm(`Excluir a Meta "${goal.name}"? Isso não afeta nenhum saldo ou lançamento.${linked}`)) return;
+      const previousGoals = goals.map(item => ({ ...item }));
+      goals = goals.filter(g => g.id !== id);
+      if (editingGoalId === id) resetGoalForm();
+      renderGoalsList();
+      persistAll().catch(err => {
+        goals = previousGoals;
+        renderGoalsList();
+      });
+    };
+    const btnCancelGoalEdit = document.getElementById('btnCancelGoalEdit');
+    if (btnCancelGoalEdit) {
+      btnCancelGoalEdit.onclick = function() {
+        resetGoalForm();
+        if (typeof closeAllPanels === 'function') closeAllPanels();
+      };
+    }
+    const goalCaixinhaEl = document.getElementById('goalCaixinha');
+    if (goalCaixinhaEl) {
+      goalCaixinhaEl.addEventListener('change', syncGoalLegacyAmountField);
+    }
+    refreshGoalCaixinhaOptions('');
+    const goalDataInicioEl = document.getElementById('goalDataInicio');
+    if (goalDataInicioEl) goalDataInicioEl.value = todayISO();
+    syncGoalLegacyAmountField();
+  
+    const btnSaveGoalEl = document.getElementById('btnSaveGoal');
+    if (btnSaveGoalEl) {
+    btnSaveGoalEl.onclick = async () => {
+      const name = document.getElementById('goalNome').value.trim();
+      const targetAmount = readMoneyInput('goalValorObjetivo');
+      const legacyCurrent = Math.max(0, Number(readMoneyInput('goalValorAtual')) || 0);
+      if (!name) { alert('Informe o nome da meta.'); return; }
+      if (!(Number.isFinite(targetAmount) && targetAmount > 0)) { alert('Informe um valor objetivo válido.'); return; }
+      const sourceValue = document.getElementById('goalCaixinha').value || '';
+      const sourceParts = sourceValue.split(':');
+      const sourceType = ['bank', 'pocket', 'invest'].includes(sourceParts[0]) ? sourceParts[0] : null;
+      const sourceId = sourceType && sourceParts[1] ? sourceParts.slice(1).join(':') : null;
+      const caixinhaId = sourceType === 'pocket' ? sourceId : null;
+      const startDate = document.getElementById('goalDataInicio').value || todayISO();
+      const deadline = document.getElementById('goalPrazo').value || '';
+      const status = document.getElementById('goalStatus').value || 'active';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+        alert('Informe uma data de início válida.');
+        return;
+      }
+      if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+        alert('Informe um prazo válido.');
+        return;
+      }
+      if (deadline && deadline < startDate) {
+        alert('O prazo não pode ser anterior à data de início.');
+        return;
+      }
+  
+      const conflictingGoal = activeGoalForSource(
+        sourceType,
+        sourceId,
+        editingGoalId
+      );
+      if (conflictingGoal) {
+        const linked =
+          sourceType === 'bank' ? banks.find(item => item.id === sourceId) :
+          sourceType === 'pocket' ? pockets.find(item => item.id === sourceId) :
+          sourceType === 'invest' ? investments.find(item => item.id === sourceId) :
+          null;
+        const kind =
+          sourceType === 'bank' ? 'Conta' :
+          sourceType === 'pocket' ? 'Caixinha' : 'Investimento';
+        alert(`${kind} "${linked?.name || linked?.asset || 'selecionado'}" já está vinculada à Meta "${conflictingGoal.name}".`);
+        return;
+      }
+  
+      const existingGoal = editingGoalId ? goals.find(g => g.id === editingGoalId) : null;
+      const record = {
+        name,
+        icon: typeof LC_ICON !== 'undefined' ? LC_ICON.resolveIcon(document.getElementById('goalIcone').value.trim()) : (document.getElementById('goalIcone').value.trim() || 'target'),
+        targetAmount,
+        startDate,
+        deadline,
+        status,
+        desc: document.getElementById('goalObs').value.trim(),
+        sourceType,
+        sourceId,
+        caixinhaId,
+        caixinhaDetached: caixinhaId ? false : Boolean(existingGoal?.caixinhaDetached),
+        updatedAt: new Date().toISOString()
+      };
+  
+      if (!sourceType || !sourceId) record.currentAmount = legacyCurrent;
+  
+      // Uma única regra governa a transição automática nos dois sentidos.
+      normalizeGoalStatusFromProgress(record);
+      const btn = document.getElementById('btnSaveGoal');
+      const originalLabel = btn.textContent;
+      const previousGoals = goals.map(goal => ({ ...goal }));
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      if (editingGoalId) {
+        const idx = goals.findIndex(g => g.id === editingGoalId);
+        if (idx >= 0) {
+          const nextGoal = { ...goals[idx], ...record };
+          if (sourceType && sourceId) delete nextGoal.currentAmount;
+          goals[idx] = nextGoal;
+        }
+      } else {
+        goals.push({ id: 'goal' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: todayISO(), ...record });
+      }
+      renderGoalsList();
+      try {
+        await persistAll();
+        resetGoalForm();
+        if (typeof closeAllPanels === 'function') closeAllPanels();
+        try {
+          const st = document.getElementById('goalsStatus');
+          if (st) st.textContent = 'Meta salva.';
+        } catch (e) {}
+      } catch (err) {
+        goals = previousGoals;
+        renderGoalsList();
+        try {
+          const st = document.getElementById('goalsStatus');
+          if (st) st.textContent = 'Não foi possível salvar agora — tente novamente.';
+        } catch (e) {}
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalLabel || 'SALVAR META';
+      }
+    };
+    }
+  
+  }
 
+  window.initGoalsForm = initGoalsForm;
 
   function refreshGoalCaixinhaOptions(selectedId = '') {
     const select = document.getElementById('goalCaixinha');
@@ -55,7 +215,7 @@
       goal.id !== exceptId &&
       (goal.sourceType || (goal.caixinhaId ? 'pocket' : null)) === sourceType &&
       String(goal.sourceId || goal.caixinhaId || '') === String(sourceId) &&
-      (goal.status || 'active') === 'active'
+      ['active', 'completed'].includes(goal.status || 'active')
     ) || null;
   }
 
@@ -115,15 +275,20 @@
   }
 
   function normalizeGoalStatusFromProgress(goal) {
-    if (!goal || goal.status !== 'active' || !(goal.sourceId || goal.caixinhaId)) return false;
-    const current = goalCurrentAmount(goal);
+    if (!goal || !['active', 'completed'].includes(goal.status || 'active')) return false;
+    const sourceType = goal.sourceType || (goal.caixinhaId ? 'pocket' : null);
+    const sourceId = goal.sourceId || goal.caixinhaId || null;
+    // Metas sem fonte real continuam sendo planejamento manual; fontes removidas
+    // ou saldos indisponíveis não devem provocar transições presumidas.
+    if (!sourceType || !sourceId) return false;
+    const current = goalCurrentAmount({ ...goal, sourceType, sourceId });
     const target = Number(goal.targetAmount) || 0;
-    if (current != null && target > 0 && current >= target) {
-      goal.status = 'completed';
-      goal.updatedAt = new Date().toISOString();
-      return true;
-    }
-    return false;
+    if (current == null || !(target > 0)) return false;
+    const nextStatus = current >= target ? 'completed' : 'active';
+    if (goal.status === nextStatus) return false;
+    goal.status = nextStatus;
+    goal.updatedAt = new Date().toISOString();
+    return true;
   }
 
   function normalizeAllGoalStatuses() {
@@ -236,7 +401,10 @@
       persistAll().catch(err => console.error('meta', err));
     }
     const current = goals.find(g => g.id === editingGoalId);
-    refreshGoalCaixinhaOptions(current?.caixinhaId || document.getElementById('goalCaixinha')?.value || '');
+    const selectedSource = current?.sourceId
+      ? `${current.sourceType}:${current.sourceId}`
+      : (current?.caixinhaId ? `pocket:${current.caixinhaId}` : document.getElementById('goalCaixinha')?.value || '');
+    refreshGoalCaixinhaOptions(selectedSource);
     syncGoalLegacyAmountField();
   }
   function resetGoalForm() {
