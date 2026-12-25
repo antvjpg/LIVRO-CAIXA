@@ -12,7 +12,6 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
-const { resetQaAntesDaSuite } = require('../../helpers/qa-suite-reset.cjs');
 
 // SIM module import - reduz duplicação de interações
 const sim = require('../../sim/api.cjs');
@@ -20,7 +19,6 @@ const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs'
 const pocketsSim = require('../../livro-caixa/simulations/pockets.sim.cjs');
 
 test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
-  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -167,7 +165,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     });
 
     // Fechar painéis abertos
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
 
     expect(watch.pageErrors(), 'erros ao criar bolso').toHaveLength(0);
@@ -231,7 +229,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     });
 
     // Fechar painéis
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#pocketListView')).toBeVisible();
 
     expect(watch.pageErrors(), 'erros ao editar bolso').toHaveLength(0);
@@ -308,7 +306,7 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
     await expect(page.locator('#syncOverlay')).toBeHidden({ timeout: 30_000 });
 
     await app.openTab(page, 'pockets');
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#modalOverlay')).not.toHaveClass(/open/);
 
     // A tela atual possui uma única grade responsiva; não há alternância grade/lista.

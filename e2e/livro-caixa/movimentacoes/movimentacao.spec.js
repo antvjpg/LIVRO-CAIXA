@@ -1,11 +1,11 @@
 /* C.O.D.E. — FASE 4/5: primeira suíte financeira real + persistência.
    Fluxo (usuário real, pela interface):
-     reset ambiente QA → criar banco → entrada +1000 → saída −250
+     conta QA efêmera (setup) → criar banco → entrada +1000 → saída −250
        → valida UI (livro + patrimônio)
        → valida com ORACLE independente
        → reload → valida persistência na UI
        → compara com FIRESTORE (REST, somente-leitura) → classifica divergência
-   Depois: cleanup (reset) para estado inicial.
+   Limpeza: teardown global (não reset destrutivo dentro do teste).
    Qualquer divergência é FAIL com evidência; nada é corrigido automaticamente (§48). */
 'use strict';
 
@@ -78,18 +78,8 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
       test.skip(true, `BLOCKED: credenciais QA indisponíveis — ${require('../../helpers/env').guardReasonText() || 'sem credencial'}`);
     }
 
-    /* 1) ambiente determinístico: apaga só livrocaixa/{uid-qa}
-       (falha de ambiente → BLOCKED; não conta como regressão financeira) */
-    let reset1;
-    try {
-      reset1 = await qa.reset();
-    } catch (err) {
-      if (err.code === 'CODE_BLOCKED') {
-        test.skip(true, `BLOCKED: reset do ambiente QA — ${err.message}`);
-      }
-      throw err;
-    }
-    testInfo.annotations.push({ type: 'reset', description: `antes: ${reset1.deleted} doc(s)` });
+    /* 1) Pré-condição: conta QA efêmera deve iniciar limpa (setup é dono do ambiente).
+       Não fazemos reset destrutivo aqui (apagaria seed/base e consome cota Firestore). */
 
     const dialogs = app.attachDialogHandler(page);
     dialogsAtual = dialogs;
@@ -129,11 +119,11 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     await app.waitForDataReady(page);
     await app.openTab(page, 'caixa');
 
-    /* 2) baseline — reset precisa ter deixado tudo zerado */
+    /* 2) baseline — conta QA efêmera deve começar limpa (sem reset destrutivo). */
     const baseline = await app.ledgerCount(page);
     const baselineSaldoBancario = await app.readBankBalance(page);
-    expect(baseline, 'ambiente QA não estava limpo após reset').toBe(0);
-    expect(baselineSaldoBancario, 'saldo bancário baseline deveria ser 0').toBe(0);
+    expect(baseline, 'ambiente QA deve iniciar sem lançamentos (conta efêmera limpa)').toBe(0);
+    expect(baselineSaldoBancario, 'ambiente QA deve iniciar com saldo bancário 0 (conta efêmera limpa)').toBe(0);
 
     /* 3) banco de teste */
     await comEvidencia(() => app.ensureBankExists(page, fixtures.bank.name, fixtures.bank.initial));

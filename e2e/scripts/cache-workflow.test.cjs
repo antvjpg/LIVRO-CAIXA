@@ -29,15 +29,15 @@ test('restore e save usam namespace versionado e chave com SHA', () => {
 });
 
 test('decisão usa o script testável e não compara runId', () => {
-  const decisao = bloco('Decidir modo de execução', 'Preparar flags do Playwright');
+  const decisao = bloco('Fase 1 — Infra: decidir modo de execução', 'Fase 1 — Infra: preparar flags do Playwright');
   assert.match(decisao, /cache-decision\.cjs/);
   assert.doesNotMatch(decisao, /runId|run_id/);
 });
 
 test('pull request não restaura nem salva estado seletivo', () => {
-  const restore = bloco('Restaurar estado anterior do Playwright', 'Decidir modo de execução');
+  const restore = bloco('Fase 1 — Infra: restaurar estado anterior do Playwright', 'Fase 1 — Infra: decidir modo de execução');
   assert.match(restore, /if: github\.event_name != 'pull_request'/);
-  const save = bloco('Salvar estado atual no cache', 'uses: actions/cache/save');
+  const save = bloco('Fase 3 — Cache: salvar estado atual', 'uses: actions/cache/save');
   assert.match(save, /if: always\(\) && github\.event_name != 'pull_request'/);
 });
 

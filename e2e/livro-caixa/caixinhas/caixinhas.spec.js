@@ -57,7 +57,10 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
   async function openPockets(page) {
     await app.openTab(page, 'pockets');
     const detail = page.locator('#pocketDetailView');
-    if (await detail.isVisible()) await page.evaluate(() => window.closePocketDetail());
+    if (await detail.isVisible()) {
+      await page.locator('#pocketDetailView .pocket-back-button').click();
+      await expect(detail).toBeHidden({ timeout: 10_000 });
+    }
     await expect(page.locator('#pocketGrid')).toBeVisible();
   }
 
@@ -164,16 +167,8 @@ test.describe.serial('Caixinhas — criação, saldo, progresso, persistência e
     test.setTimeout(240_000);
     const creds = skipSemCredencial();
 
-    let reset1;
-    try {
-      reset1 = await qa.reset();
-    } catch (err) {
-      if (err.code === 'CODE_BLOCKED') {
-        test.skip(true, `BLOCKED: reset do ambiente QA — ${err.message}`);
-      }
-      throw err;
-    }
-    testInfo.annotations.push({ type: 'reset', description: `antes: ${reset1.deleted} doc(s)` });
+    /* Pré-condição: conta QA efêmera deve iniciar limpa (setup é dono do ambiente).
+       Sem reset destrutivo (apagaria seed/base e consome cota Firestore). */
 
     const dialogs = await startPage(page, creds);
     await openPockets(page);

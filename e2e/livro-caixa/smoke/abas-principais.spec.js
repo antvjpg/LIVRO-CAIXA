@@ -94,7 +94,7 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
 
         await page.locator('#panelEntryDetails .entry-details-edit').click();
         await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-        await page.evaluate(() => window.closeAllPanels?.());
+        await page.keyboard.press('Escape');
         await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
       }
 
@@ -108,12 +108,12 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
         if (await full.isVisible()) {
           await full.click();
           await expect(page.locator('#panelEntryDetails')).toHaveClass(/open/);
-          await page.evaluate(() => window.closeAllPanels?.());
+          await page.keyboard.press('Escape');
         }
 
         await page.locator('#caixaMovementsFilter').click();
         await expect(page.locator('#panelFiltros')).toHaveClass(/open/);
-        await page.evaluate(() => window.closeAllPanels?.());
+        await page.keyboard.press('Escape');
         await page.evaluate(() => window.closeCaixaMovements?.());
         await expect(page.locator('#caixaMovementsView')).toBeHidden();
       }

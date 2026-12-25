@@ -68,29 +68,35 @@ jobs:
       CODE_BASE_URL: http://127.0.0.1:8000
       CI: "true"
 
+    # Instrumentação em 1 job / 3 fases (modelo seguro: credenciais QA efêmeras
+    # vivem só em memória no mesmo processo/runner; não são transferidas entre jobs):
+    #   Fase 1 — Infra: prepara runner/cache/modo.
+    #   Fase 2 — Testes: run-code.cjs executa setup QA (Playwright project setup,
+    #            cria/autentica conta efêmera) + suítes + teardown/cleanup.
+    #   Fase 3 — Limpeza/evidências: sempre publica relatório e confirma limpeza.
     # Cache de persistência entre runs no MESMO commit/branch e com os mesmos deps.
-    # Implementado via steps actions/cache/restore e actions/cache/save.
     # Chave: branch + SHA + hash do package-lock.json + run ID/tentativa.
     # O restore usa o prefixo branch + SHA + hash; commit diferente nunca reutiliza
     # o estado seletivo e força a suíte completa. Pull requests não restauram nem
     # salvam esse estado.
     steps:
-      - name: Checkout
+      # ── Fase 1 — Infra (preparação do runner) ──────────────────────────────
+      - name: "Fase 1 — Infra: checkout"
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - name: Node
+      - name: "Fase 1 — Infra: Node"
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           cache: npm
 
-      - name: Dependências
+      - name: "Fase 1 — Infra: dependências"
         run: npm ci
 
-      - name: Chromium
+      - name: "Fase 1 — Infra: Chromium"
         run: npx playwright install --with-deps chromium
 
-      - name: Verificar modo de execução
+      - name: "Fase 1 — Infra: verificar modo de execução"
         id: modo
         run: |
           if [ "${{ github.event.inputs.mode }}" = "full" ]; then
@@ -107,7 +113,7 @@ jobs:
             echo "mode=full" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Restaurar estado anterior do Playwright
+      - name: "Fase 1 — Infra: restaurar estado anterior do Playwright"
         if: github.event_name != 'pull_request'
         id: playwright-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -119,7 +125,7 @@ jobs:
           restore-keys: |
             coded-e2e-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.ref }}-${{ github.sha }}-
 
-      - name: Decidir modo de execução
+      - name: "Fase 1 — Infra: decidir modo de execução"
         id: decisao
         env:
           CURRENT_REF: ${{ github.ref }}
@@ -127,7 +133,7 @@ jobs:
           LOCK_HASH: ${{ hashFiles('package-lock.json') }}
         run: node e2e/scripts/cache-decision.cjs
 
-      - name: Preparar flags do Playwright
+      - name: "Fase 1 — Infra: preparar flags do Playwright"
         id: playwright-flags
         env:
           CODE_E2E_MODE: ${{ steps.decisao.outputs.mode }}
@@ -141,7 +147,12 @@ jobs:
             echo "flags=--config playwright.config.cjs" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Suítes E2E (identidade efêmera gerada pelo global-setup)
+      # ── Fase 2 — Testes (setup QA + suítes; teardown interno do run-code) ──
+      # Setup de infraestrutura QA (criação/autenticação efêmera) roda dentro do
+      # Playwright (global-setup + projeto "setup") no mesmo processo, mantendo as
+      # credenciais efêmeras apenas em memória. Os testes reutilizam o storageState.
+      - name: "Fase 2 — Testes: setup QA + suítes E2E (identidade efêmera)"
+        id: testes
         env:
           CODE_E2E_MODE: ${{ steps.playwright-flags.outputs.mode }}
         run: |
@@ -161,29 +172,43 @@ jobs:
               --config playwright.config.cjs
           fi
 
-      - name: Confirmação de limpeza da run efêmera
+      # ── Fase 3 — Limpeza e evidências (sempre) ─────────────────────────────
+      # A limpeza real (Firestore + Auth da conta efêmera) é feita pelo
+      # globalTeardown do Playwright dentro da Fase 2. Esta fase confirma e
+      # publica evidências mesmo em falha/cancelamento.
+      - name: "Fase 3 — Limpeza: confirmação da run efêmera"
         if: always()
         run: |
+          status=0
           if [ -f e2e/.state/qa-identity.json ]; then
             node -e "const i=require('./e2e/.state/qa-identity.json');console.log('AVISO: identidade órfã da run '+(i.runId||'?')+' | criadoPorCode='+(i.createdByCode===true)) "
-            echo "::warning::identity-file-leftover (run abortada antes do teardown — conta Auth pode ter permanecido)"
+            echo "::error::identity-file-leftover (run abortada antes do teardown — conta Auth pode ter permanecido)"
+            status=1
           fi
           if [ -f e2e/.state/qa-summary.json ]; then
             node -e "const s=require('./e2e/.state/qa-summary.json');console.log('cleanup | created='+(s.createdByCode?'SIM':'NAO')+' | firestore='+s.firestoreCleanup+' | auth='+s.authCleanup+(s.severity?(' | '+s.severity):''))"
+            node -e "const s=require('./e2e/.state/qa-summary.json'); const bad=(v)=>v && v!=='OK' && v!=='SKIP' && v!=='N/A'; if(bad(s.firestoreCleanup)||bad(s.authCleanup)){console.error('CLEANUP_BLOCKED: firestore='+s.firestoreCleanup+' auth='+s.authCleanup); process.exit(2)}"
+            rc=$?
+            if [ $rc -ne 0 ]; then status=1; fi
           fi
+          exit $status
 
-      - name: Status de publicação das evidências
+      - name: "Fase 3 — Status de publicação das evidências"
         if: always()
         run: |
           {
-            echo "## C.O.D.E. — evidências"
+            echo "## C.O.D.E. — fases da run"
+            echo ""
+            echo "- Fase 1 (infra): preparação do runner/cache/modo."
+            echo "- Fase 2 (testes): setup QA efêmero + suítes + teardown interno (Playwright)."
+            echo "- Fase 3 (limpeza/evidências): confirmação de cleanup + publicação do relatório sanitizado."
             echo ""
             echo "Publicado: somente o relatório sanitizado (e2e/reports/results.json e e2e/reports/CODE-relatorio-*.md), retido por 14 dias."
             echo "Não publicado: bruto, sessão/identidade, forense, dependências e configuração local."
             echo "A sanitização fail-closed do gerador de relatório é pré-requisito; anexos recusados são removidos."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publicar relatório sanitizado
+      - name: "Fase 3 — Publicar relatório sanitizado"
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -194,7 +219,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Salvar estado atual no cache
+      - name: "Fase 3 — Cache: salvar estado atual"
         if: always() && github.event_name != 'pull_request'
         env:
           MODE: ${{ steps.playwright-flags.outputs.mode || 'UNKNOWN' }}
@@ -204,7 +229,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: node e2e/scripts/cache-meta.cjs
-      - name: Salvar cache
+      - name: "Fase 3 — Cache: salvar"
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always() && github.event_name != 'pull_request'
         with:

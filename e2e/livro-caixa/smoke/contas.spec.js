@@ -11,7 +11,7 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
-const { resetQaAntesDaSuite } = require('../../helpers/qa-suite-reset.cjs');
+
 const { fixtures } = require('../../fixtures/api.cjs').loadFixture('base');
 
 // SIM module import - reduz duplicação de interações
@@ -20,7 +20,6 @@ const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs'
 const caixaSim = require('../../livro-caixa/simulations/caixa.sim.cjs');
 
 test.describe('Contas — navegação e renderização (com SIM)', () => {
-  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -50,16 +49,20 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
   const garantirBancoDisponivel = async (page) => {
     const count = await page.locator('#fBanco option').count();
     if (count > 0) return;
-    // Conta QA nova pode não ter banco: cria um banco mínimo para viabilizar o lançamento.
-    await page.evaluate(() => { if (typeof closeAllPanels === 'function') closeAllPanels(); });
+    // Conta QA nova pode não ter banco: cria um banco mínimo pelo fluxo real de UI.
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
-    await page.evaluate(() => { if (typeof openModal === 'function') openModal('panelBanco'); });
+    await app.openTab(page, 'menu');
+    const btnBancos = page.locator('[data-drawer-action="banks"]').first();
+    await expect(btnBancos).toBeVisible();
+    await btnBancos.click();
     await expect(page.locator('#panelBanco')).toHaveClass(/open/);
     await page.fill('#bNome', `Banco E2E ${Date.now()}`);
     await page.click('#bSalvar');
     await expect(page.locator('#fBanco option')).not.toHaveCount(0, { timeout: 10_000 });
-    await page.evaluate(() => { if (typeof closeAllPanels === 'function') closeAllPanels(); });
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelBanco')).not.toHaveClass(/open/);
+    await app.openTab(page, 'caixa');
   };
 
   const criarLancamentoEntrada = async (page, descricao) => {
@@ -197,7 +200,7 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     });
 
     // Fechar painel
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
 
     expect(watch.pageErrors(), 'erros não tratados ao salvar lançamento').toHaveLength(0);
@@ -253,7 +256,7 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     }
 
     // Fecher todos os painéis
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelEntryDetails')).not.toHaveClass(/open/);
 
     await testInfo.attach('remocao-lancamento-contas.txt', {
@@ -272,7 +275,6 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
 });
 
 test.describe('Contas — filtros e visualização', () => {
-  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -302,7 +304,7 @@ test.describe('Contas — filtros e visualização', () => {
       await expect(page.locator('#caixaMovementsView')).toBeVisible();
       await page.locator('#caixaMovementsFilter').click();
       await expect(page.locator('#panelFiltros')).toHaveClass(/open/);
-      await page.evaluate(() => window.closeAllPanels?.());
+      await page.keyboard.press('Escape');
       await expect(page.locator('#panelFiltros')).not.toHaveClass(/open/);
       await page.evaluate(() => window.closeCaixaMovements?.());
       await expect(page.locator('#caixaMovementsView')).toBeHidden();

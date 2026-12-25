@@ -283,13 +283,13 @@ test.describe('Início — bloco de Orçamentos', () => {
     await expect(action).toHaveText(/Ver todos os orçamentos/);
     await action.click();
     await expect(page.locator('#panelOrcamento')).toHaveClass(/open/);
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelOrcamento')).not.toHaveClass(/open/);
 
     await action.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#panelOrcamento')).toHaveClass(/open/);
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
   });
 
   test('alternância com Visão Geral preserva o bloco e não duplica listeners', async ({ page }) => {
@@ -335,7 +335,7 @@ test.describe('Início — bloco de Orçamentos', () => {
 
     await page.locator('#inicioBudgets [data-open-budget]').click();
     expect(await page.evaluate(() => window.__budgetOpenCount)).toBe(1);
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
   });
 
   test('responsividade sem overflow nem sobreposição em quatro viewports', async ({ page }) => {

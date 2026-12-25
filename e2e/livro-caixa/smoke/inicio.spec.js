@@ -49,8 +49,8 @@ test.describe('Início — navegação e renderização', () => {
 
     await expect(page.locator('#viewInicio')).toHaveClass(/active/);
     await expect(page.locator('main > .inicio-header h2')).toHaveText('Início');
-    /* O seletor de tema vive no painel #panelThemePicker (não mais no header da Início). */
-    await page.evaluate(() => window.openModal('panelThemePicker'));
+    /* O seletor de tema vive no painel #panelThemePicker (aberto pelo botão de tema). */
+    await page.locator('#btnThemeToggle').click();
     await expect(page.locator('#panelThemePicker .light-theme-option')).toHaveCount(5);
     await expect(page.locator('#panelThemePicker .dark-theme-option')).toHaveCount(5);
 
@@ -76,7 +76,7 @@ test.describe('Início — navegação e renderização', () => {
     } else {
       await page.locator(`#panelThemePicker .light-theme-option[data-theme="${temaInicial.claro}"]`).click();
     }
-    await page.evaluate(() => window.closeAllPanels());
+    await page.keyboard.press('Escape');
 
     await expect(page.locator('#viewInicio .inicio-footer button')).toHaveCount(0);
     await expect(page.locator('#viewInicio .advanced-dashboard-card .balance-symbol i')).toHaveClass(/fi-rr-financial-health/);
@@ -461,7 +461,7 @@ test.describe('Início — navegação e renderização', () => {
     expect((await chartSnapshot()).inicio).toBe(false);
     await page.locator('#caixaBankBalance .bank-summary-card').click();
     await expect(page.locator('#panelBanco')).toHaveClass(/open/);
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
 
     await app.openTab(page, 'dashboard');
     await expect.poll(async () => (await chartSnapshot()).strip).toBe(false);
@@ -495,7 +495,7 @@ test.describe('Início — navegação e renderização', () => {
     await app.openTab(page, 'inicio');
     await page.locator('#balanceStrip > .bank-summary-card').click();
     await expect(page.locator('#panelBanco')).toHaveClass(/open/);
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
 
     await app.openTab(page, 'inicio');
     const investSymbol = page.locator('#balanceStrip > .invest-summary-card .balance-symbol');
@@ -614,7 +614,7 @@ test.describe('Início — navegação e renderização', () => {
       contentType: 'text/plain',
     });
 
-    await page.evaluate(() => window.closeAllPanels?.());
+    await page.keyboard.press('Escape');
     await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
     expect(await app.ledgerCount(page), 'nenhum lançamento deve ser salvo ao fechar o painel').toBe(ledgerAntes);
     expect(watch.pageErrors(), 'erros não tratados na página').toHaveLength(0);

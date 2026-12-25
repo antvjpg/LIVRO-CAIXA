@@ -380,16 +380,8 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     test.setTimeout(420_000);
     const creds = skipSemCredencial();
 
-    let reset1;
-    try {
-      reset1 = await qa.reset();
-    } catch (err) {
-      if (err.code === 'CODE_BLOCKED') {
-        test.skip(true, `BLOCKED: reset do ambiente QA — ${err.message}`);
-      }
-      throw err;
-    }
-    testInfo.annotations.push({ type: 'reset', description: `antes: ${reset1.deleted} doc(s)` });
+    /* Pré-condição: conta QA efêmera deve iniciar limpa (setup é dono do ambiente).
+       Sem reset destrutivo (apagaria seed/base e consome cota Firestore). */
 
     const dialogs = await startPage(page, creds);
     await openInvest(page);

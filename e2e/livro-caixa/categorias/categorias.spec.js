@@ -161,12 +161,16 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
   test('exclui categoria com confirmação', async ({ page }) => {
     await openCategoryModal(page);
 
-    /* garante que a categoria existe */
+    /* Teste autossuficiente: cria a própria categoria se não existir (sem depender de teste anterior). */
+    const nomeLocal = `${catName} ${Date.now()}`;
     const existe = await catRow(page, catNameEdited).isVisible().catch(() => false)
       || await catRow(page, catName).isVisible().catch(() => false);
-    const alvo = existe ? (await catRow(page, catNameEdited).isVisible().catch(() => false) ? catNameEdited : catName) : null;
+    let alvo = existe ? (await catRow(page, catNameEdited).isVisible().catch(() => false) ? catNameEdited : catName) : null;
     if (!alvo) {
-      test.skip(true, 'categoria não encontrada — teste anterior falhou');
+      await page.fill('#cNome', nomeLocal);
+      await simActions(page).clickGuarded('#cSalvar');
+      await expect(catRow(page, nomeLocal)).toBeVisible({ timeout: 10_000 });
+      alvo = nomeLocal;
     }
 
     const antes = await countCategories(page);

@@ -43,10 +43,10 @@ async function criarCartao(page, limite) {
 }
 
 async function criarCompra(page, descricao, valor) {
-  /* Abre o painel de compra pela função do app (sem depender de o box do
-     cartão estar visível: só o cartão selecionado no hero aparece na grade),
-     e então seleciona o cartão criado pelo nome no próprio select. */
-  await page.evaluate(() => window.openPurchaseModal());
+  /* Abre o painel de compra pelo botão real da UI (hero do cartão). */
+  const btnCompra = page.locator('#cardHero button', { hasText: /Compra/i }).first();
+  await expect(btnCompra).toBeVisible({ timeout: 15_000 });
+  await btnCompra.click();
   await expect(page.locator('#panelPurchase')).toBeVisible({ timeout: 15_000 });
   await page.selectOption('#purchaseCard', { label: NOME });
   await page.fill('#purchaseDesc', descricao);
