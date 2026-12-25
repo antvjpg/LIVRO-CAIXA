@@ -56,7 +56,7 @@ function fakePointerPage() {
 
 test('createPointerTouch expõe a mesma superfície de gestos e delega ao ponteiro', async () => {
   const page = fakePointerPage();
-  const api = createPointerTouch(createPointer(page));
+  const api = createPointerTouch(createPointer(page), page);
   for (const name of ['tap', 'doubleTap', 'longPress', 'swipe', 'drag', 'scroll', 'center']) {
     assert.equal(typeof api[name], 'function', name);
   }
@@ -64,8 +64,12 @@ test('createPointerTouch expõe a mesma superfície de gestos e delega ao pontei
   await api.doubleTap('#alvo');
   await api.swipe('#alvo', { dy: -240, steps: 2, durationMs: 0 });
   await api.scroll('#alvo', { dy: 300 });
+  // tap/doubleTap usam click/dblclick; swipe (fallback) usa wheel para rolagem confiável;
+  // scroll delega ao pointer.scroll (wheel).
   assert.deepEqual(page.calls.map((call) => call[0]),
-    ['click', 'dblclick', 'move', 'down', 'move', 'move', 'up', 'move', 'wheel']);
+    ['click', 'dblclick', 'move', 'wheel', 'move', 'wheel']);
+  // swipe dy=-240 (dedo sobe) => wheel deltaY positivo (conteúdo desce)
+  assert.deepEqual(page.calls[3].slice(1), [0, 240]);
   assert.deepEqual(page.calls.at(-1).slice(1), [0, 300]);
 });
 

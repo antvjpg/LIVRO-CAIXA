@@ -47,6 +47,21 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
   };
 
   // Garante um lançamento de entrada pelo fluxo real da UI (usado também como fixture).
+  const garantirBancoDisponivel = async (page) => {
+    const count = await page.locator('#fBanco option').count();
+    if (count > 0) return;
+    // Conta QA nova pode não ter banco: cria um banco mínimo para viabilizar o lançamento.
+    await page.evaluate(() => { if (typeof closeAllPanels === 'function') closeAllPanels(); });
+    await expect(page.locator('#panelNovo')).not.toHaveClass(/open/);
+    await page.evaluate(() => { if (typeof openModal === 'function') openModal('panelBanco'); });
+    await expect(page.locator('#panelBanco')).toHaveClass(/open/);
+    await page.fill('#bNome', `Banco E2E ${Date.now()}`);
+    await page.click('#bSalvar');
+    await expect(page.locator('#fBanco option')).not.toHaveCount(0, { timeout: 10_000 });
+    await page.evaluate(() => { if (typeof closeAllPanels === 'function') closeAllPanels(); });
+    await expect(page.locator('#panelBanco')).not.toHaveClass(/open/);
+  };
+
   const criarLancamentoEntrada = async (page, descricao) => {
     await expect(page.locator('#fabAdd')).toBeVisible();
     await page.locator('#fabAdd').click();
@@ -56,6 +71,11 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     const camposObrigatorios = ['#tglIn', '#tglOut', '#fData', '#fDesc', '#fBanco', '#fValor', '#fSalvar'];
     for (const selector of camposObrigatorios) {
       await expect(page.locator(selector), `campo ${selector}`).toBeVisible();
+    }
+    await garantirBancoDisponivel(page);
+    if (!(await page.locator('#panelNovo').evaluate((el) => el.classList.contains('open')))) {
+      await page.locator('#fabAdd').click();
+      await expect(page.locator('#panelNovo')).toHaveClass(/open/);
     }
     await expect(page.locator('#fBanco option')).not.toHaveCount(0);
 

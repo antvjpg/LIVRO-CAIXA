@@ -48,7 +48,7 @@ function createContext(options = {}) {
   const collisions = Object.keys(adapterActions).filter((name) => Object.hasOwn(coreActions, name));
   if (collisions.length) throw new Error(`createContext: adaptador "${adapter.name || 'sem nome'}" tenta sobrescrever ações do SIM: ${collisions.join(', ')}`);
   return {
-    page, touch: session ? createTouch(session, page) : createPointerTouch(pointer), pointer, keyboard: createKeyboard(page),
+    page, touch: session ? createTouch(session, page) : createPointerTouch(pointer, page), pointer, keyboard: createKeyboard(page),
     actions: Object.freeze({ ...coreActions, ...adapterActions }),
     core: Object.freeze({ actions: Object.freeze(coreActions) }),
     app: Object.freeze({ actions: Object.freeze({ ...adapterActions }) }),

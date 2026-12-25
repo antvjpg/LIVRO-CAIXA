@@ -120,8 +120,10 @@ function createTouch(session, page) {
 }
 
 /* Fallback de toque sobre o ponteiro para consumidores sem sessão CDP.
- * Preserva a superfície de gestos dos cenários sem exigir Input.dispatchTouchEvent. */
-function createPointerTouch(pointer) {
+ * Preserva a superfície de gestos dos cenários sem exigir Input.dispatchTouchEvent.
+ * swipe usa wheel (delta invertido: dedo sobe = conteúdo desce) por ser confiável
+ * para rolagem; o fallback de drag de mouse não gera scroll de forma consistente. */
+function createPointerTouch(pointer, page) {
   if (!pointer || typeof pointer !== 'object') throw new TypeError('createPointerTouch: pointer obrigatório');
   for (const name of ['center', 'click', 'doubleClick', 'longPress', 'swipe', 'drag', 'scroll']) {
     if (typeof pointer[name] !== 'function') throw new TypeError(`createPointerTouch: pointer deve oferecer ${name}()`);
@@ -140,7 +142,21 @@ function createPointerTouch(pointer) {
       return p;
     },
     longPress: (selector, durationMs) => pointer.longPress(selector, durationMs),
-    swipe: (selector, options) => pointer.swipe(selector, options),
+    swipe: async (selector, { dx = 0, dy = 0, steps = 8, durationMs = 250 } = {}) => {
+      if (!Number.isInteger(steps) || steps < 1) throw new TypeError('touch: steps deve ser inteiro positivo');
+      if (!Number.isFinite(durationMs) || durationMs < 0) throw new TypeError('touch: durationMs deve ser número não negativo');
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw new TypeError('pointer: dx e dy devem ser finitos');
+      const p = await pointer.center(selector);
+      const mouse = page && page.mouse;
+      if (mouse && typeof mouse.wheel === 'function') {
+        await mouse.move(p.x, p.y);
+        // touch dy negativo = dedo sobe = conteúdo desce = wheel deltaY positivo
+        await mouse.wheel(dx ? -dx : 0, dy ? -dy : 0);
+      } else {
+        await pointer.swipe(selector, { dx, dy, steps, durationMs });
+      }
+      return { from: p, dx, dy };
+    },
     drag: (origem, destino, options) => pointer.drag(origem, destino, options),
     scroll: (selector, options) => pointer.scroll(selector, options),
   };
