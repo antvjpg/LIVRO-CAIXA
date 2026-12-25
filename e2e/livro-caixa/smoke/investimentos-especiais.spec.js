@@ -29,14 +29,19 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
   // Setup SIM context once per test
   const setupSim = async (page) => {
     const step = async (name, fn) => {
-      try { await fn(); } catch (e) { test.info().annotations.push({ type: 'sim-step', description: `${name}: ${e.message}` }); };
+      try {
+        await fn();
+      } catch (e) {
+        test.info().annotations.push({ type: 'sim-step', description: `${name}: ${e.message}` });
+        throw e;
+      }
     };
-    const { actions, assertions, step: simStep } = sim.createContext({
+    const { actions, assertions, step: simStep, touch } = sim.createContext({
       page,
       step,
       adapter: createLivroCaixaAdapter(page),
     });
-    return { actions, assertions, step: simStep };
+    return { actions, assertions, step: simStep, touch };
   };
 
   test('abre formulário de novo investimento via SIM', async ({ page }, testInfo) => {
@@ -61,10 +66,10 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     await app.openTab(page, 'invest');
 
     // SIM: cenário de criação de investimento
-    const { actions, assertions, step: simStep } = await setupSim(page);
+    const { actions, assertions, step: simStep, touch } = await setupSim(page);
     await investSim.scenarios[0].run({
       page,
-      touch: null,
+      touch,
       actions,
       assertions,
       step: simStep,
@@ -121,10 +126,10 @@ test.describe('Investimentos — cenários não convencionais (com SIM)', () => 
     await app.openTab(page, 'invest');
 
     // SIM: cenário de deleção de investimento
-    const { actions, assertions, step: simStep } = await setupSim(page);
+    const { actions, assertions, step: simStep, touch } = await setupSim(page);
     await investSim.scenarios[0].run({
       page,
-      touch: null,
+      touch,
       actions,
       assertions,
       step: simStep,

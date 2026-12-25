@@ -37,3 +37,24 @@ test('longPress libera o ponteiro no caminho normal', async () => {
   await createPointer(page).longPress('#a', 0);
   assert.deepEqual(page.calls.map((call) => call[0]), ['move', 'down', 'up']);
 });
+
+test('swipe move o ponteiro até o delta e libera ao final', async () => {
+  const page = fakePage();
+  const result = await createPointer(page).swipe('#a', { dx: 10, dy: -20, steps: 2, durationMs: 0 });
+  assert.deepEqual(result, { from: { x: 10, y: 20 }, dx: 10, dy: -20 });
+  assert.deepEqual(page.calls.map((call) => call[0]), ['move', 'down', 'move', 'move', 'up']);
+  assert.deepEqual(page.calls.at(-3).slice(1), [15, 10]);
+  assert.deepEqual(page.calls.at(-2).slice(1), [20, 0]);
+});
+
+test('swipe libera o ponteiro após falha durante movimento', async () => {
+  const page = fakePage({ failMove: true });
+  await assert.rejects(createPointer(page).swipe('#a', { dy: -20, steps: 2, durationMs: 0 }), /move failed/);
+  assert.deepEqual(page.calls.map((call) => call[0]), ['move', 'down', 'move', 'up']);
+});
+
+test('swipe rejeita steps inválido antes de iniciar gesto', async () => {
+  const page = fakePage();
+  await assert.rejects(createPointer(page).swipe('#a', { steps: 0 }), /steps deve ser inteiro positivo/);
+  assert.equal(page.calls.length, 0);
+});

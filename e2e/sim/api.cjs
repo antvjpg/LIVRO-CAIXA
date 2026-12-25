@@ -1,5 +1,5 @@
 'use strict';
-const { createTouch } = require('./core/touch.cjs');
+const { createTouch, createPointerTouch } = require('./core/touch.cjs');
 const { createPointer } = require('./core/pointer.cjs');
 const { createKeyboard } = require('./core/keyboard.cjs');
 const { createActions } = require('./core/actions.cjs');
@@ -43,11 +43,12 @@ function createContext(options = {}) {
   if (!Array.isArray(consoleErrors)) throw new TypeError('createContext: consoleErrors deve ser um array');
   validateAdapter(adapter);
   const coreActions = createActions(page);
+  const pointer = createPointer(page);
   const adapterActions = adapter ? adapter.actions : {};
   const collisions = Object.keys(adapterActions).filter((name) => Object.hasOwn(coreActions, name));
   if (collisions.length) throw new Error(`createContext: adaptador "${adapter.name || 'sem nome'}" tenta sobrescrever ações do SIM: ${collisions.join(', ')}`);
   return {
-    page, touch: session ? createTouch(session, page) : null, pointer: createPointer(page), keyboard: createKeyboard(page),
+    page, touch: session ? createTouch(session, page) : createPointerTouch(pointer), pointer, keyboard: createKeyboard(page),
     actions: Object.freeze({ ...coreActions, ...adapterActions }),
     core: Object.freeze({ actions: Object.freeze(coreActions) }),
     app: Object.freeze({ actions: Object.freeze({ ...adapterActions }) }),

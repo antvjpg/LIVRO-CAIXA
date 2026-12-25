@@ -119,4 +119,31 @@ function createTouch(session, page) {
   return { tap, doubleTap, longPress, swipe, drag, scroll, center };
 }
 
-module.exports = { createTouch };
+/* Fallback de toque sobre o ponteiro para consumidores sem sessão CDP.
+ * Preserva a superfície de gestos dos cenários sem exigir Input.dispatchTouchEvent. */
+function createPointerTouch(pointer) {
+  if (!pointer || typeof pointer !== 'object') throw new TypeError('createPointerTouch: pointer obrigatório');
+  for (const name of ['center', 'click', 'doubleClick', 'longPress', 'swipe', 'drag', 'scroll']) {
+    if (typeof pointer[name] !== 'function') throw new TypeError(`createPointerTouch: pointer deve oferecer ${name}()`);
+  }
+
+  return {
+    center: (selector) => pointer.center(selector),
+    tap: async (selector) => {
+      const p = await pointer.center(selector);
+      await pointer.click(selector);
+      return p;
+    },
+    doubleTap: async (selector) => {
+      const p = await pointer.center(selector);
+      await pointer.doubleClick(selector);
+      return p;
+    },
+    longPress: (selector, durationMs) => pointer.longPress(selector, durationMs),
+    swipe: (selector, options) => pointer.swipe(selector, options),
+    drag: (origem, destino, options) => pointer.drag(origem, destino, options),
+    scroll: (selector, options) => pointer.scroll(selector, options),
+  };
+}
+
+module.exports = { createTouch, createPointerTouch };

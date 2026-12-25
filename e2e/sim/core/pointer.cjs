@@ -74,6 +74,22 @@ function createPointer(page) {
     return { from: a, to: b };
   }
 
+  async function swipe(selector, { dx = 0, dy = 0, steps = 8, durationMs = 250 } = {}) {
+    validateSteps(steps);
+    validateDuration(durationMs, 'durationMs');
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw new TypeError('pointer: dx e dy devem ser finitos');
+    const p = await center(selector);
+    const wait = durationMs / steps;
+    await page.mouse.move(p.x, p.y);
+    await releaseAfter(async () => {
+      for (let i = 1; i <= steps; i += 1) {
+        await page.mouse.move(p.x + (dx * i) / steps, p.y + (dy * i) / steps);
+        if (wait > 0) await sleep(wait);
+      }
+    });
+    return { from: p, dx, dy };
+  }
+
   async function scroll(selector, { dy = 300 } = {}) {
     if (!Number.isFinite(dy)) throw new TypeError('pointer: dy deve ser finito');
     const p = await center(selector);
@@ -82,7 +98,7 @@ function createPointer(page) {
     return p;
   }
 
-  return { click, doubleClick, hover, longPress, drag, scroll, center };
+  return { click, doubleClick, hover, longPress, drag, swipe, scroll, center };
 }
 
 module.exports = { createPointer };

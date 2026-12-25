@@ -1,7 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createTouch } = require('./touch.cjs');
+const { createTouch, createPointerTouch } = require('./touch.cjs');
+const { createPointer } = require('./pointer.cjs');
 
 function fakeTouch({ failMove = false } = {}) {
   const calls = [];
@@ -34,4 +35,41 @@ test('tap encerra o toque', async () => {
   const { api, calls } = fakeTouch();
   await api.tap('#alvo');
   assert.deepEqual(calls, ['touchStart', 'touchEnd']);
+});
+
+function fakePointerPage() {
+  const calls = [];
+  return {
+    calls,
+    evaluate: async (_fn, arg) => typeof arg === 'string' ? { x: 10, y: 20 } : true,
+    mouse: {
+      move: async (...args) => calls.push(['move', ...args]),
+      down: async () => calls.push(['down']),
+      up: async () => calls.push(['up']),
+      wheel: async (...args) => calls.push(['wheel', ...args]),
+    },
+    click: async (sel) => calls.push(['click', sel]),
+    dblclick: async (sel) => calls.push(['dblclick', sel]),
+    hover: async (sel) => calls.push(['hover', sel]),
+  };
+}
+
+test('createPointerTouch expõe a mesma superfície de gestos e delega ao ponteiro', async () => {
+  const page = fakePointerPage();
+  const api = createPointerTouch(createPointer(page));
+  for (const name of ['tap', 'doubleTap', 'longPress', 'swipe', 'drag', 'scroll', 'center']) {
+    assert.equal(typeof api[name], 'function', name);
+  }
+  assert.deepEqual(await api.tap('#alvo'), { x: 10, y: 20 });
+  await api.doubleTap('#alvo');
+  await api.swipe('#alvo', { dy: -240, steps: 2, durationMs: 0 });
+  await api.scroll('#alvo', { dy: 300 });
+  assert.deepEqual(page.calls.map((call) => call[0]),
+    ['click', 'dblclick', 'move', 'down', 'move', 'move', 'up', 'move', 'wheel']);
+  assert.deepEqual(page.calls.at(-1).slice(1), [0, 300]);
+});
+
+test('createPointerTouch valida o ponteiro', () => {
+  assert.throws(() => createPointerTouch(null), /pointer obrigatório/);
+  assert.throws(() => createPointerTouch({}), /pointer deve oferecer center/);
 });

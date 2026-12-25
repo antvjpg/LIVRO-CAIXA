@@ -50,3 +50,12 @@ test('createContext valida contrato do adaptador',()=>{
  assert.throws(()=>api.createContext({page,step:async()=>{},adapter:{}}),/adapter deve oferecer actions/);
  assert.throws(()=>api.createContext({page,step:async()=>{},adapter:{actions:{invalid:true}}}),/ação inválida/);
 });
+test('createContext fornece touch funcional sem sessão CDP e touch CDP com sessão',()=>{
+ const page={mouse:{},keyboard:{},evaluate:async()=>({x:1,y:2}),click:async()=>{}};
+ const semSessao=api.createContext({page,step:async()=>{}});
+ for(const name of ['tap','doubleTap','longPress','swipe','drag','scroll','center']) assert.equal(typeof semSessao.touch[name],'function',name);
+ const session={send:async()=>{}};
+ const comSessao=api.createContext({page,session,step:async()=>{}});
+ assert.notEqual(comSessao.touch,semSessao.touch);
+ assert.equal(typeof comSessao.touch.tap,'function');
+});
