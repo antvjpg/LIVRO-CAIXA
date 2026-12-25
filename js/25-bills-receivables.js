@@ -549,13 +549,8 @@ VALOR: ${fmt(bill.amount)}
           <button type="button" class="bill-action-btn primary-outline" onclick="launchBill('${b.id}','${key}',null,this)" ${row.launched ? 'disabled' : ''}>${row.launched ? 'Já lançada' : 'Lançar'}</button>
           ${payBtn}
           <button type="button" class="bill-action-btn" onclick="openBillShare('${b.id}')">Compartilhar</button>
-          <div class="bill-more-wrap">
-            <button type="button" class="bill-action-btn bill-more-button" aria-label="Mais opções" aria-expanded="false" onclick="toggleBillMenu('${b.id}')">•••</button>
-            <div class="bill-more-menu" id="bill-more-${b.id}" hidden>
-              <button type="button" onclick="editBill('${b.id}');closeBillMenus()">Editar</button>
-              <button type="button" onclick="deleteBill('${b.id}');closeBillMenus()">Excluir</button>
-            </div>
-          </div>
+          <button type="button" class="bill-action-btn" onclick="editBill('${b.id}')">Editar</button>
+          <button type="button" class="bill-action-btn bill-action-danger" onclick="deleteBill('${b.id}')">Excluir</button>
         </div>
       </div>`;
     };
