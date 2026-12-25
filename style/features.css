@@ -8905,10 +8905,12 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 }
 
 
-/* Calendário — ações completas nos cards de contas, sem esconder operações essenciais. */
+/* Calendário — duas ações principais; demais operações no menu contextual. */
+#billList .commitment-card-head{position:relative;align-items:flex-start;gap:8px;}
+#billList .bill-card-status-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
 #billList .commitment-actions{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:6px;
   margin-top:10px;
 }
@@ -8920,14 +8922,30 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   line-height:1.2;
   font-size:var(--font-size-caption);
 }
-#billList .commitment-actions .bill-action-danger{
-  color:var(--danger);
-  border-color:color-mix(in srgb,var(--danger) 35%,var(--line));
-  background:transparent;
+#billList .bill-more-wrap{position:relative;flex:0 0 auto;}
+#billList .bill-more-button{
+  min-width:30px;width:30px;height:30px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;font-size:var(--font-size-small);
 }
-#billList .commitment-actions .bill-action-danger:hover{
-  background:color-mix(in srgb,var(--danger) 8%,var(--surface));
+#billList .bill-more-menu{
+  position:absolute;right:0;top:calc(100% + 5px);bottom:auto;
+  z-index:40;min-width:132px;padding:5px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.14);
 }
+#billList .bill-more-menu[hidden]{display:none;}
+#billList .bill-more-menu button{
+  display:block;width:100%;min-width:0;min-height:34px;
+  padding:7px 10px;border:0;border-radius:7px;
+  background:transparent;color:var(--ink);text-align:left;
+  font-size:var(--font-size-caption);
+}
+#billList .bill-more-menu button:hover,
+#billList .bill-more-menu button:focus-visible{background:var(--surface-raised);}
+#billList .bill-more-menu .bill-action-danger{color:var(--danger);}
 @media(max-width:520px){
+  #billList .commitment-card-head{gap:5px;}
+  #billList .bill-card-status-actions{gap:3px;}
   #billList .commitment-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
