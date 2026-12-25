@@ -919,3 +919,32 @@ test('signIn: cota persistente termina em erro explícito, nunca em loop', async
     stub.restore();
   }
 });
+
+/* ==== Cota do Firestore (HTTP 429) é BLOCKED de infraestrutura ====
+   A classificação do relatório e do cache seletivo depende do prefixo
+   "BLOCKED:" e de code=CODE_BLOCKED, não de um FAIL em cascata. */
+test('Firestore 429 em listCollection e deleteDoc vira CODE_BLOCKED (não FAIL)', async () => {
+  const cliente = require('../../helpers/firestore-client.cjs');
+  const delays = cliente.QUOTA_RETRY_DELAYS_MS.slice();
+  cliente.QUOTA_RETRY_DELAYS_MS.splice(0, cliente.QUOTA_RETRY_DELAYS_MS.length, 0, 0);
+  const quotaRes = () => ({
+    ok: false,
+    status: 429,
+    text: async () => JSON.stringify({ error: { message: 'QUOTA_EXCEEDED : Firestore quota exceeded' } }),
+    json: async () => ({ error: { message: 'QUOTA_EXCEEDED : Firestore quota exceeded' } }),
+  });
+  const stub = stubFetch(() => quotaRes());
+  try {
+    await assert.rejects(
+      () => rest.listCollection(UID, 'token', 'proj', 'entries'),
+      (e) => e.code === 'CODE_BLOCKED' && /^BLOCKED:/.test(e.message) && /QUOTA_EXCEEDED/.test(e.reason)
+    );
+    await assert.rejects(
+      () => rest.deleteDoc(UID, 'token', 'proj', `livrocaixa/${UID}/entries/abc`),
+      (e) => e.code === 'CODE_BLOCKED' && /^BLOCKED:/.test(e.message) && /QUOTA_EXCEEDED/.test(e.reason)
+    );
+  } finally {
+    stub.restore();
+    cliente.QUOTA_RETRY_DELAYS_MS.splice(0, cliente.QUOTA_RETRY_DELAYS_MS.length, ...delays);
+  }
+});

@@ -56,6 +56,23 @@ function isTransientNetworkError(err) {
   return TRANSIENT_NETWORK_CODES.has(err.code);
 }
 
+/* Cota do Firestore esgotada é condição de infraestrutura, não divergência do
+   aplicativo: sinaliza BLOCKED (code=CODE_BLOCKED) para o classificador do
+   relatório e para o cache seletivo, evitando cascata de FAIL/429. */
+function isQuotaResponse(res, codigo = '') {
+  return res.status === 429 || /(?:quota[_ ]?exceeded|insufficient quota)/i.test(String(codigo));
+}
+
+function quotaBlockedError(acao, res, codigo = '') {
+  const motivo = codigo || `HTTP ${res.status}`;
+  const err = new Error(
+    `BLOCKED: cota do Firestore esgotada ao ${acao} (${motivo}) — infraestrutura, reexecutar após normalizar a cota`
+  );
+  err.code = 'CODE_BLOCKED';
+  err.reason = motivo;
+  return err;
+}
+
 async function fetchCollectionPage(url, init = {}) {
   const { headers, ...rest } = init;
   const requestInit = {
@@ -113,6 +130,7 @@ async function listCollection(uid, idToken, projectId, collection) {
     if (!res.ok) {
       const corpo = await res.text().catch(() => '');
       const codigo = (() => { try { return JSON.parse(corpo)?.error?.message || ''; } catch { return ''; } })();
+      if (isQuotaResponse(res, codigo)) throw quotaBlockedError(`listar ${collection}`, res, codigo);
       throw new Error(
         `Falha ao listar ${collection}: HTTP ${res.status}${codigo ? ` (${codigo})` : ''}` +
         ` — trilha=${trilha.join('|') || 'vazia'}`
@@ -172,7 +190,12 @@ async function deleteDoc(uid, idToken, projectId, docPath) {
     headers: { Authorization: `Bearer ${idToken}` },
   });
   if (res.status === 404) return false;
-  if (!res.ok) throw new Error(`Falha ao excluir ${docPath}: HTTP ${res.status}`);
+  if (!res.ok) {
+    const corpo = await res.text().catch(() => '');
+    const codigo = (() => { try { return JSON.parse(corpo)?.error?.message || ''; } catch { return ''; } })();
+    if (isQuotaResponse(res, codigo)) throw quotaBlockedError(`excluir ${docPath}`, res, codigo);
+    throw new Error(`Falha ao excluir ${docPath}: HTTP ${res.status}`);
+  }
   return true;
 }
 
@@ -205,6 +228,8 @@ module.exports = {
   TRANSIENT_NETWORK_CODES,
   COLLECTION_RE,
   readFirebaseWebConfig,
+  isQuotaResponse,
+  quotaBlockedError,
   fetchWithQuotaRetry,
   isTransientNetworkError,
   fetchCollectionPage,

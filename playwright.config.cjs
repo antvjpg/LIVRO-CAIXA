@@ -25,7 +25,11 @@ module.exports = defineConfig({
      entre suítes (mesma conta temporária compartilhada pela run). */
   fullyParallel: false,
   workers: 1,
-  retries: isCI ? 1 : 0,
+  /* CI retrya 1x para absorver instabilidade do runner; local não retrya.
+     CODE_RETRIES permite alinhar CI e execução local sem alterar o arquivo. */
+  retries: process.env.CODE_RETRIES !== undefined
+    ? Number(process.env.CODE_RETRIES)
+    : (isCI ? 1 : 0),
   forbidOnly: isCI,
   globalSetup: require.resolve('./e2e/helpers/global-setup.cjs'),
   /* "finally" da run: Firestore + Auth da conta efêmera, sempre. */

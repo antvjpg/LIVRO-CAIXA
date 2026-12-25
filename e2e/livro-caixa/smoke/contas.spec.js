@@ -11,6 +11,7 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
+const { resetQaAntesDaSuite } = require('../../helpers/qa-suite-reset.cjs');
 const { fixtures } = require('../../fixtures/api.cjs').loadFixture('base');
 
 // SIM module import - reduz duplicação de interações
@@ -19,6 +20,7 @@ const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs'
 const caixaSim = require('../../livro-caixa/simulations/caixa.sim.cjs');
 
 test.describe('Contas — navegação e renderização (com SIM)', () => {
+  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -42,6 +44,32 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
       adapter: createLivroCaixaAdapter(page),
     });
     return { actions, assertions, step: simStep, touch };
+  };
+
+  // Garante um lançamento de entrada pelo fluxo real da UI (usado também como fixture).
+  const criarLancamentoEntrada = async (page, descricao) => {
+    await expect(page.locator('#fabAdd')).toBeVisible();
+    await page.locator('#fabAdd').click();
+    await expect(page.locator('#panelNovo')).toHaveClass(/open/);
+    await expect(page.locator('#panelNovoTitle')).toContainText('Novo lançamento');
+
+    const camposObrigatorios = ['#tglIn', '#tglOut', '#fData', '#fDesc', '#fBanco', '#fValor', '#fSalvar'];
+    for (const selector of camposObrigatorios) {
+      await expect(page.locator(selector), `campo ${selector}`).toBeVisible();
+    }
+    await expect(page.locator('#fBanco option')).not.toHaveCount(0);
+
+    await page.locator('#tglIn').click();
+    const bancoDisponivel = await page.locator('#fBanco option').evaluateAll(
+      options => options.find(option => option.value)?.value || ''
+    );
+    expect(bancoDisponivel, 'deve existir banco selecionável na conta QA').toBeTruthy();
+    await page.fill('#fData', new Date().toISOString().slice(0, 10));
+    await page.fill('#fDesc', descricao);
+    await page.selectOption('#fBanco', bancoDisponivel);
+    await page.fill('#fValor', '100,00');
+    await page.click('#fSalvar');
+    await expect(page.locator('#panelNovo')).not.toHaveClass(/open/, 'painel deve fechar após salvar');
   };
 
   test('abre a sessão QA e valida a aba Contas via SIM', async ({ page }, testInfo) => {
@@ -124,33 +152,9 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     // Verificar ledger antes do lançamento
     const ledgerAntes = await app.ledgerCount(page);
 
-    // Abrir painel de novo lançamento
-    await expect(page.locator('#fabAdd')).toBeVisible();
-    await page.locator('#fabAdd').click();
-    await expect(page.locator('#panelNovo')).toHaveClass(/open/);
-    await expect(page.locator('#panelNovoTitle')).toContainText('Novo lançamento');
-
-    // Preencher campos do lançamento
-    const camposObrigatorios = ['#tglIn', '#tglOut', '#fData', '#fDesc', '#fBanco', '#fValor', '#fSalvar'];
-    for (const selector of camposObrigatorios) {
-      await expect(page.locator(selector), `campo ${selector}`).toBeVisible();
-    }
-    await expect(page.locator('#fBanco option')).not.toHaveCount(0);
-
-    // Selecionar tipo de lançamento (entrada)
-    await page.locator('#tglIn').click();
-    const dataHoje = new Date().toISOString().slice(0, 10);
+    // Criar lançamento de entrada pelo fluxo real da UI
     const descricaoTeste = `Teste E2E Contas ${Date.now()}`;
-    const bancoDisponivel = await page.locator('#fBanco option').evaluateAll(options => options.find(option => option.value)?.value || '');
-    expect(bancoDisponivel, 'deve existir banco selecionável na conta QA').toBeTruthy();
-    await page.fill('#fData', dataHoje);
-    await page.fill('#fDesc', descricaoTeste);
-    await page.selectOption('#fBanco', bancoDisponivel);
-    await page.fill('#fValor', '100,00');
-
-    // Salvar lançamento
-    await page.click('#fSalvar');
-    await expect(page.locator('#panelNovo')).not.toHaveClass(/open/, 'painel deve fechar após salvar');
+    await criarLancamentoEntrada(page, descricaoTeste);
 
     // Verificar que o ledger incrementou
     const ledgerDepois = await app.ledgerCount(page);
@@ -202,10 +206,12 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
 
     // Verificar ledger tem itens para remover
     const ledgerItens = page.locator('#ledgerBody .movement-detail-trigger').first();
-    const temLancamentos = await ledgerItens.isVisible({ timeout: 3_000 });
+    let temLancamentos = await ledgerItens.isVisible({ timeout: 3_000 });
 
+    // Sem lançamentos prévios, cria a fixture pelo fluxo real em vez de pular o teste.
     if (!temLancamentos) {
-      test.skip(true, 'Nenhum lançamento para remover — teste pulado');
+      await criarLancamentoEntrada(page, `Fixture E2E Contas ${Date.now()}`);
+      temLancamentos = true;
     }
 
     // Clicar no primeiro detalhe para abrir painel de edição
@@ -246,6 +252,7 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
 });
 
 test.describe('Contas — filtros e visualização', () => {
+  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {

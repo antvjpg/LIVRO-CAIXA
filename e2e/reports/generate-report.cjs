@@ -141,9 +141,7 @@ const execEndIso = execStartIso
   : null;
 
 
-function annotationsOf(test, result) {
-  return [...(test.annotations || []), ...(result?.annotations || [])];
-}
+const { classifyTest, skipAnnotation } = require('./classify-results.cjs');
 
 /* Motivo de falha: primeira linha do erro + última linha (resumo), sem ANSI. */
 function errorReason(message) {
@@ -167,53 +165,11 @@ function errorReasonFull(message) {
   return lines.join(' | ').slice(0, 4000);
 }
 
-/* Motivo de skip: anotação "skip" com descrição quando existir. */
-function skipAnnotation(test, result) {
-  return annotationsOf(test, result).find((x) => x.type === 'skip');
-}
-
-function skipReason(test, result) {
-  const a = skipAnnotation(test, result);
-  if (a) return a.description || '';
-  return '';
-}
-
 function walk(suite, titles, out) {
   const chain = suite.title ? [...titles, suite.title] : titles;
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
-      const results = t.results || [];
-      const failedResult = results.find((r) => r?.status === 'failed' || r?.status === 'timedOut');
-      const passedResult = results.find((r) => r?.status === 'passed');
-      const result = failedResult || results[results.length - 1] || null;
-      const statuses = results.map((r) => r?.status);
-      const status = t.status || result?.status || 'unknown';
-      const skipped = status === 'skipped' || statuses.includes('skipped');
-      const hadFailure = statuses.some((s) => s === 'failed' || s === 'timedOut');
-      const hadPass = statuses.includes('passed');
-      const failureMessage = failedResult?.error?.message || '';
-      const blockedFailure = hadFailure && /(?:^|\n)\s*(?:Error:\s*)?BLOCKED:/m.test(failureMessage);
-      let cls;
-      let reason = '';
-      if (blockedFailure) {
-        cls = 'BLOCKED';
-        reason = errorReason(failureMessage);
-      } else if (status === 'flaky' || (hadFailure && hadPass)) cls = 'FLAKY';
-      else if (status === 'expected' || status === 'passed') cls = hadFailure ? 'FAIL' : 'PASS';
-      else if (status === 'unexpected' || status === 'failed' || status === 'timedOut') cls = 'FAIL';
-      else if (skipped) {
-        /* Sem anotação de skip registrada => o teste não rodou por falha de
-           ambiente/execução (ex.: Playwright abortado). Tratar como BLOCKED,
-           nunca como pulo benigno. */
-        const ann = skipAnnotation(t, result);
-        reason = ann ? ann.description || '' : '';
-        if (!ann) {
-          cls = 'BLOCKED';
-          reason = 'pulado sem motivo registrado — falha de ambiente/execução (tratar como bloqueio)';
-        } else {
-          cls = reason.startsWith('BLOCKED') ? 'BLOCKED' : 'SKIPPED';
-        }
-      } else cls = 'FAIL';
+      const { cls, reason, result } = classifyTest(t, { formatErrorReason: errorReason });
 
       const attachments = (result?.attachments || []).map((a) => {
         const corpo =

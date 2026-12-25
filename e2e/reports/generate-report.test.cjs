@@ -33,10 +33,9 @@ function prepararArvore(bodyBase64) {
   for (const nome of ['shared.cjs', 'classification.cjs']) {
     fs.copyFileSync(path.join(E2E, 'a11y', 'core', nome), path.join(base, 'a11y', 'core', nome));
   }
-  fs.copyFileSync(
-    path.join(E2E, 'reports', 'generate-report.cjs'),
-    path.join(base, 'reports', 'generate-report.cjs')
-  );
+  for (const nome of ['generate-report.cjs', 'classify-results.cjs']) {
+    fs.copyFileSync(path.join(E2E, 'reports', nome), path.join(base, 'reports', nome));
+  }
   const results = {
     suites: [{
       specs: [{

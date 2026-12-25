@@ -12,6 +12,7 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
+const { resetQaAntesDaSuite } = require('../../helpers/qa-suite-reset.cjs');
 
 // SIM module import - reduz duplicação de interações
 const sim = require('../../sim/api.cjs');
@@ -19,6 +20,7 @@ const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs'
 const pocketsSim = require('../../livro-caixa/simulations/pockets.sim.cjs');
 
 test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
+  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {
@@ -42,6 +44,21 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
       adapter: createLivroCaixaAdapter(page),
     });
     return { actions, assertions, step: simStep, touch };
+  };
+
+  // Garante uma caixinha pelo fluxo real da UI (usada também como fixture).
+  const criarPocket = async (page, nome) => {
+    const createBtn = page.locator('#fabAdd');
+    const temCriar = await createBtn.isVisible({ timeout: 3_000 });
+    expect(temCriar, 'FAB de criação deve estar disponível em Caixinhas').toBe(true);
+    await createBtn.click();
+    await expect(page.locator('#panelPocket')).toHaveClass(/open/);
+    await expect(page.locator('#panelPocketTitle')).toContainText('Nova Caixinha');
+    await page.fill('#pNome', nome);
+    await page.fill('#pMetaValor', '1000,00');
+    await page.locator('#pSalvar').click();
+    await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
+    return { temCriar };
   };
 
   test('abre a sessão QA e valida a aba Pockets (Caixinhas) via SIM', async ({ page }, testInfo) => {
@@ -131,18 +148,8 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     // Criar pela ação global real da aba Caixinhas.
     const pocketsBefore = await page.locator('#pocketGrid .pockets-item').count();
-    const createBtn = page.locator('#fabAdd');
-    const temCriar = await createBtn.isVisible({ timeout: 3_000 });
-    expect(temCriar, 'FAB de criação deve estar disponível em Caixinhas').toBe(true);
-    await createBtn.click();
-    await expect(page.locator('#panelPocket')).toHaveClass(/open/);
-    await expect(page.locator('#panelPocketTitle')).toContainText('Nova Caixinha');
-
     const nomeTeste = `Caixinha E2E ${Date.now()}`;
-    await page.fill('#pNome', nomeTeste);
-    await page.fill('#pMetaValor', '1000,00');
-    await page.locator('#pSalvar').click();
-    await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
+    const { temCriar } = await criarPocket(page, nomeTeste);
 
     // Preserva caixinhas preexistentes e comprova a inclusão de exatamente uma.
     await expect(page.locator('#pocketGrid .pockets-item')).toHaveCount(pocketsBefore + 1);
@@ -187,32 +194,31 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     await app.openTab(page, 'pockets');
 
-    // Verificar se há bolos para editar
+    // Sem caixinha prévia, cria a fixture pelo fluxo real em vez de pular o teste.
     const primeiroPocket = page.locator('#pocketListView .pockets-item').first();
-    const pocketVisible = await primeiroPocket.isVisible({ timeout: 3_000 });
-
-    if (pocketVisible) {
-      // Clicar no bolso para detalhes
-      await primeiroPocket.click();
-      await expect(page.locator('#pocketDetailView')).toBeVisible();
-
-      // Editar pelo formulário compartilhado real da caixinha.
-      const editBtn = page.locator('#pocketDetailView button[aria-label="Editar caixinha"]');
-      await expect(editBtn).toBeVisible();
-      await editBtn.click();
-      await expect(page.locator('#panelPocket')).toHaveClass(/open/);
-      await expect(page.locator('#panelPocketTitle')).toContainText('Editar Caixinha');
-      const nomeEditado = `Caixinha Editada ${Date.now()}`;
-      await page.fill('#pNome', nomeEditado);
-      await page.locator('#pSalvar').click();
-      await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
-      await expect(page.locator('#pocketDetailView .pocket-detail-heading h3')).toHaveText(nomeEditado);
-
-      await page.locator('#pocketDetailView .pocket-back-button').click();
-      await expect(page.locator('#pocketListView')).toBeVisible();
-    } else {
-      test.skip(true, 'Nenhum bolso listado para editar — teste pulado');
+    if (!(await primeiroPocket.isVisible({ timeout: 3_000 }))) {
+      await criarPocket(page, `Fixture Edição ${Date.now()}`);
     }
+    await expect(primeiroPocket).toBeVisible();
+
+    // Clicar no bolso para detalhes
+    await primeiroPocket.click();
+    await expect(page.locator('#pocketDetailView')).toBeVisible();
+
+    // Editar pelo formulário compartilhado real da caixinha.
+    const editBtn = page.locator('#pocketDetailView button[aria-label="Editar caixinha"]');
+    await expect(editBtn).toBeVisible();
+    await editBtn.click();
+    await expect(page.locator('#panelPocket')).toHaveClass(/open/);
+    await expect(page.locator('#panelPocketTitle')).toContainText('Editar Caixinha');
+    const nomeEditado = `Caixinha Editada ${Date.now()}`;
+    await page.fill('#pNome', nomeEditado);
+    await page.locator('#pSalvar').click();
+    await expect(page.locator('#panelPocket')).not.toHaveClass(/open/);
+    await expect(page.locator('#pocketDetailView .pocket-detail-heading h3')).toHaveText(nomeEditado);
+
+    await page.locator('#pocketDetailView .pocket-back-button').click();
+    await expect(page.locator('#pocketListView')).toBeVisible();
 
     await testInfo.attach('edicao-pocket.txt', {
       body: [
@@ -254,8 +260,12 @@ test.describe('Caixinhas — fluxos de bolso (com SIM)', () => {
 
     // Excluir uma caixinha existente pelo controle real do detalhe.
     const cards = page.locator('#pocketGrid .pockets-item');
-    const countBefore = await cards.count();
-    if (countBefore === 0) test.skip(true, 'Nenhuma caixinha disponível para exclusão');
+    let countBefore = await cards.count();
+    if (countBefore === 0) {
+      await criarPocket(page, `Fixture Exclusão ${Date.now()}`);
+      await expect(cards).toHaveCount(1);
+      countBefore = 1;
+    }
 
     await cards.first().click();
     await expect(page.locator('#pocketDetailView')).toBeVisible();

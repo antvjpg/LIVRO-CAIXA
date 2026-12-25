@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { countClassifications } = require('../reports/classify-results.cjs');
 
 const SCHEMA = 'coded-e2e/last-run-meta/3.0';
 
@@ -20,13 +21,17 @@ function lerJson(file) {
   }
 }
 
+/* Usa o MESMO classificador do relatório: um FAIL causado por BLOCKED: ou
+   skipped sem anotação não pode virar failed reutilizável pelo cache. */
 function resumirPlaywright(resultados) {
   const stats = resultados && resultados.stats;
   if (!stats) return null;
+  const classes = countClassifications(resultados);
   return {
-    failed: Number(stats.unexpected || 0),
-    flaky: Number(stats.flaky || 0),
-    skipped: Number(stats.skipped || 0),
+    failed: Math.max(Number(stats.unexpected || 0), classes.FAIL),
+    blocked: classes.BLOCKED,
+    flaky: Math.max(Number(stats.flaky || 0), classes.FLAKY),
+    skipped: Math.max(Number(stats.skipped || 0), classes.SKIPPED),
   };
 }
 
@@ -68,7 +73,7 @@ function montarMeta(env = process.env) {
     runAttempt: Number(env.RUN_ATTEMPT || 0),
     timestamp: new Date().toISOString(),
     failed: contagens ? contagens.failed : null,
-    blocked: contagens ? (qa && qa.severity === 'BLOCKED' ? 1 : 0) : 1,
+    blocked: contagens ? (contagens.blocked || (qa && qa.severity === 'BLOCKED' ? 1 : 0)) : 1,
     flaky: contagens ? contagens.flaky : 1,
     skipped: contagens ? contagens.skipped : 1,
     complete,

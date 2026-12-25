@@ -12,6 +12,7 @@ const app = require('../../api.cjs').helpers.app;
 const { watchPage } = require('../../helpers/console-watch');
 const { resolveCredentials } = require('../../helpers/env');
 const qa = require('../../helpers/qa-account');
+const { resetQaAntesDaSuite } = require('../../helpers/qa-suite-reset.cjs');
 
 // SIM module import - reduz duplicação de interações
 const sim = require('../../sim/api.cjs');
@@ -19,6 +20,7 @@ const { createLivroCaixaAdapter } = require('../../adapters/livro-caixa-sim.cjs'
 const investSim = require('../../livro-caixa/simulations/invest.sim.cjs');
 
 test.describe('Investimentos — cenários não convencionais (com SIM)', () => {
+  resetQaAntesDaSuite();
   let watchAtual = null;
 
   test.afterEach(async ({ page }, testInfo) => {

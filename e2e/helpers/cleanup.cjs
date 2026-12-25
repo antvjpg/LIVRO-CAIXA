@@ -115,7 +115,7 @@ async function runCleanup({ log = () => {} } = {}) {
       summary.deletedDocs = r.deleted;
       log(`[C.O.D.E.] cleanup Firestore: ${r.deleted} documento(s)`);
     } catch (err) {
-      summary.firestoreCleanup = 'FAIL';
+      summary.firestoreCleanup = err.code === 'CODE_BLOCKED' ? 'BLOCKED' : 'FAIL';
       summary.severity = summary.severity || 'BLOCKED';
       summary.notes.push(`Firestore: ${err.message}`);
     }
