@@ -3285,35 +3285,42 @@ function hasBiometric() {
     // uma chamada assíncrona separada. Esta funcao apenas confirma o suporte basico da API.
     return true;
   }
+  async function webauthnIdToken() {
+    if (!currentUser || typeof currentUser.getIdToken !== 'function') {
+      throw new Error('Sessão inválida. Faça login novamente.');
+    }
+    return currentUser.getIdToken();
+  }
+
   async function registerBiometric() {
     if (!currentUser) throw new Error('Faça login antes de ativar a biometria.');
     if (!hasLocalPin()) throw new Error('Ative um PIN local antes de vincular a biometria.');
     if (!supportsWebAuthn()) throw new Error('Este aparelho/navegador não oferece biometria via WebAuthn.');
+    const client = window.LivroCaixaWebAuthn;
+    if (!client || typeof client.register !== 'function' || !client.isConfigured()) {
+      throw new Error('Validação biométrica no servidor não está configurada neste ambiente.');
+    }
     const sessionUid = currentUser.uid;
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const userId = new TextEncoder().encode(String(sessionUid || 'user').slice(0, 64));
-    const cred = await navigator.credentials.create({
-      publicKey: {
-        challenge,
-        rp: { name: 'Livro-Caixa', id: location.hostname },
-        user: { id: userId, name: currentUser.email || 'usuario', displayName: currentUser.displayName || 'Livro-Caixa' },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
-        timeout: 60000,
-        attestation: 'none'
-      }
-    });
-    if (!cred) throw new Error('Registro biométrico cancelado.');
+    const idToken = await webauthnIdToken();
+    const result = await client.register({ idToken });
     if (!currentUser?.uid || currentUser.uid !== sessionUid) throw new Error('A sessão foi encerrada ou alterada durante o registro biométrico.');
-    const credentialId = bufferToBase64Url(cred.rawId);
+    const credentialId = result && result.credentialId;
+    if (!credentialId) throw new Error('O servidor não confirmou o cadastro biométrico.');
     try {
-      localStorage.setItem(biometricKey(), JSON.stringify({ credentialId, createdAt: new Date().toISOString(), uid: sessionUid }));
+      localStorage.setItem(biometricKey(), JSON.stringify({ credentialId, createdAt: new Date().toISOString(), uid: sessionUid, serverValidated: true }));
     } catch (err) {
-      throw new Error('Não foi possível salvar o vínculo biométrico: ' + err.message);
+      throw new Error('Biometria cadastrada no servidor, mas não foi possível salvar o vínculo local: ' + err.message);
     }
     return true;
   }
-  function removeBiometric() {
+
+  async function removeBiometric() {
+    const rec = getBiometricRecord();
+    const client = window.LivroCaixaWebAuthn;
+    if (rec && rec.credentialId && client && typeof client.removeCredential === 'function' && client.isConfigured() && currentUser) {
+      const idToken = await webauthnIdToken();
+      await client.removeCredential({ idToken, credentialId: rec.credentialId });
+    }
     localStorage.removeItem(biometricKey());
   }
   function sanitizePinInput(value) {
@@ -3349,23 +3356,13 @@ function hasBiometric() {
     if (!currentUser?.uid) return false;
     const sessionUid = currentUser.uid;
     if (!hasBiometric() || !supportsWebAuthn()) return false;
-    const rec = getBiometricRecord();
-    // NOTE: This function does NOT perform cryptographic verification of the WebAuthn assertion.
-    // The assertion returned by navigator.credentials.get() is not validated for signature,
-    // challenge, rpIdHash, or public key matching. This is a convenience local flow, not a
-    // cryptographically secure authentication boundary. Strong authentication requires server-side
-    // validation of the assertion's signature, challenge, and rpIdHash.
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge,
-        rpId: location.hostname,
-        allowCredentials: [{ type: 'public-key', id: base64UrlToBuffer(rec.credentialId) }],
-        userVerification: 'required',
-        timeout: 60000
-      }
-    });
-    if (!assertion) return false;
+    const client = window.LivroCaixaWebAuthn;
+    if (!client || typeof client.authenticate !== 'function' || !client.isConfigured()) {
+      throw new Error('Validação biométrica no servidor não está configurada neste ambiente.');
+    }
+    const idToken = await webauthnIdToken();
+    const result = await client.authenticate({ idToken });
+    if (!result || result.ok !== true) return false;
     if (!currentUser?.uid || currentUser.uid !== sessionUid) return false;
     pinUnlocked = true;
     hidePinOverlay();

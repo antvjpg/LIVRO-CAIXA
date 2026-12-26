@@ -862,9 +862,16 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
           const btnUnlink = document.createElement('button');
           btnUnlink.textContent = 'Desvincular biometria';
           btnUnlink.className = 'btn-primary small';
-          btnUnlink.addEventListener('click', () => {
-            removeBiometric();
-            updateProtectionLocalUI();
+          btnUnlink.addEventListener('click', async () => {
+            try {
+              await removeBiometric();
+              updateProtectionLocalUI();
+              const status = document.getElementById('pinSettingsStatus');
+              if (status) status.textContent = 'Biometria desvinculada deste dispositivo.';
+            } catch (err) {
+              const status = document.getElementById('pinSettingsStatus');
+              if (status) status.textContent = (err && err.message) ? err.message : 'Não foi possível desvincular a biometria.';
+            }
           });
           bioStatusEl.appendChild(btnUnlink);
         }
