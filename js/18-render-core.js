@@ -3186,7 +3186,7 @@ let biometricAuthInProgress = false;
       if (typeof record.hash !== 'string' || record.hash.length !== 64) return { exists: true, valid: false, error: 'hash_missing_or_invalid', record };
       return { exists: true, valid: true, error: null, record };
     } catch (err) {
-      return { exists: false, valid: false, error: 'parse_error', record: null };
+      return { exists: true, valid: false, error: 'parse_error', record: null };
     }
   }
   async function hashLocalPin(pin) { const bytes = new TextEncoder().encode(String(pin)); const digest = await crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join(''); }
