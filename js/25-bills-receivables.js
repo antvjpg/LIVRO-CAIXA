@@ -514,7 +514,7 @@ VALOR: ${fmt(bill.amount)}
       const visibleIndicators=indicators.slice(0,2).map(item=>`<span class="bill-event ${item.className}" title="${item.title}"></span>`).join('');
       const hiddenCount=Math.max(0,count-2);
       const indicatorMarkup=count?`<span class="bill-day-indicators" aria-hidden="true">${visibleIndicators}${hiddenCount?`<span class="bill-event-overflow">+${hiddenCount}</span>`:''}</span>`:'';
-      html+=`<button type="button" class="bill-day ${date===today?'today':''} ${date===billSelectedDate?'selected':''}" data-date="${date}" aria-pressed="${date===billSelectedDate}" aria-label="${d} de ${billViewDate.toLocaleDateString('pt-BR',{month:'long'})}, ${count} compromisso(s)" onclick="selectBillCalendarDay('${date}')"><span class="bill-day-num">${d}</span>${indicatorMarkup}</button>`;
+      html+=`<button type="button" class="bill-day ${date===today?'today':''} ${date===billSelectedDate?'selected':''}" data-date="${date}" aria-pressed="${date===billSelectedDate}" aria-label="${d} de ${billViewDate.toLocaleDateString('pt-BR',{month:'long'})}, ${count} compromisso(s)" onclick="openBillDayPanel('${date}')"><span class="bill-day-num">${d}</span>${indicatorMarkup}</button>`;
     }
     document.getElementById('billCalendar').innerHTML=html;
     const agendaTitle=document.getElementById('billAgendaTitle'), agendaHint=document.getElementById('billAgendaHint'), showAll=document.getElementById('btnBillShowAll');
@@ -696,6 +696,8 @@ VALOR: ${fmt(bill.amount)}
   function showAllBillDays(){billSelectedDate='';renderBills();}
   window.selectBillCalendarDay=selectBillCalendarDay;
   window.showAllBillDays=showAllBillDays;
+  window.openBillDayPanel=openBillDayPanel;
+  window.closeBillDayPanel=closeBillDayPanel;
   document.addEventListener('click',event=>{if(event.target.closest('#btnBillShowAll'))showAllBillDays();});
 
   function closeBillDayPanel() {
