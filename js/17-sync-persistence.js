@@ -166,6 +166,10 @@
       renderBalances();
       refreshFinancialIndicators();
       const daCache = Object.values(colecaoStats).filter(c => c.fromCache).length;
+      if (daCache === 0) {
+        window.profileLastSyncAt = new Date().toISOString();
+        if (typeof renderProfile === 'function') renderProfile();
+      }
       window.logEvent('INFO', 'Firebase', 'Coleções carregadas', 'Dados da nuvem sincronizados com sucesso.', { colecoes: COLLECTIONS.length, daCache, coletaMs: colecaoStats }, window.operationDuration(operacao));
     } catch (err) {
       realtimeUnsubscribers.forEach(unsub => unsub());
@@ -241,7 +245,7 @@ document.body.classList.remove('is-data-loading');
     const commit = lcPersistChain.then(() => commitDiff());
     lcPersistChain = commit.catch(() => {});
     return commit
-      .then(() => { setSyncDot(false); })
+      .then(() => { window.profileLastSyncAt = new Date().toISOString(); setSyncDot(false); if (typeof renderProfile === 'function') renderProfile(); })
       .catch(err => { setSyncDot(false); throw err; })
       .finally(() => {
         pendingSaveCount = Math.max(0, pendingSaveCount - 1);

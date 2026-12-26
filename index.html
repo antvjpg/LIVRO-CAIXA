@@ -35,9 +35,9 @@
   <link rel="stylesheet" href="./style/base.css?v=20-34">
   <link rel="stylesheet" href="./style/components.css?v=20-43">
   <link rel="stylesheet" href="./style/layout.css?v=20-71">
-  <link rel="stylesheet" href="./style/features.css?v=20-122">
+  <link rel="stylesheet" href="./style/features.css?v=20-124">
   <link rel="stylesheet" href="./style/period-selector.css?v=5">
-  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-37">
+  <link rel="stylesheet" href="./style/dashboard-chat.css?v=20-38">
 <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
     <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
 </head>
@@ -120,6 +120,7 @@
     <div id="pinUnlockError" class="auth-error" aria-live="polite"></div>
     <button type="button" class="primary" id="btnPinUnlock" style="width:100%;margin-top:12px;">Desbloquear com PIN</button>
     <button type="button" id="btnBiometricUnlock" style="width:100%;margin-top:8px;" hidden>Usar biometria</button>
+    <button type="button" id="btnResetLocalProtection" style="width:100%;margin-top:8px;" hidden>Redefinir proteção local</button>
     <button type="button" id="btnPinLogout" style="width:100%;margin-top:8px;">Sair da conta</button>
   </section>
 </div>
@@ -390,31 +391,35 @@
 
   <!-- P3.1 — Valores a Receber (módulo independente; não mexe em caixa/patrimônio) -->
   <!-- [VIEW] Valores a Receber -->
-  <div id="viewReceivables" class="tab-content">
-    <div class="cards-toolbar">
-      <div>
-        <h2 class="section-title-large" style="margin:0 0 4px;">Valores a Receber</h2>
-        <p class="hint">Módulo independente: marcar como recebido <strong>não</strong> cria lançamento no Livro-Caixa, nem altera caixinhas, investimentos ou patrimônio.</p>
+  <div id="viewReceivables" class="tab-content receivables-workspace">
+    <header class="receivables-header">
+      <div class="receivables-heading">
+        <h2 class="section-title-large">Valores a receber</h2>
+        <p class="hint">Acompanhe os valores pendentes, vencidos e já recebidos.</p>
       </div>
-      <button type="button" id="btnNewReceivable" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i> Novo valor a receber</button>
-    </div>
-    <div class="balance-strip section-balance-strip" id="receivablesSummary"></div>
-    <div class="toolbar">
-      <label class="calendar-filter-control" for="receivableStatusFilter"><span>Status</span>
-        <select id="receivableStatusFilter" aria-label="Filtrar por status">
-          <option value="">Todos os status</option>
-          <option value="pendente">Pendentes</option>
-          <option value="recebido">Recebidos</option>
-          <option value="cancelado">Cancelados</option>
-        </select>
+      <button type="button" id="btnNewReceivable" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i><span>Novo valor</span></button>
+    </header>
+    <section id="receivablesSummary" class="receivables-summary" aria-label="Resumo dos recebíveis"></section>
+    <section class="receivables-tools" aria-label="Busca e filtros de recebíveis">
+      <label class="receivables-search" for="receivableSearch">
+        <i class="fi fi-rr-search" aria-hidden="true"></i>
+        <input id="receivableSearch" type="search" placeholder="Buscar pessoa ou descrição" autocomplete="off">
       </label>
-    </div>
-    <div class="card" style="padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <div><strong>Registros</strong><div class="hint">Cada linha mostra o valor, o status e as ações disponíveis — marcar recebido, cancelar ou editar.</div></div>
+      <div class="receivables-filter-row" role="group" aria-label="Filtrar recebíveis por status">
+        <button type="button" class="receivables-filter is-active" data-recv-filter="all" aria-pressed="true">Todos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="pendente" aria-pressed="false">Pendentes</button>
+        <button type="button" class="receivables-filter" data-recv-filter="overdue" aria-pressed="false">Vencidos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="recebido" aria-pressed="false">Recebidos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="cancelado" aria-pressed="false">Cancelados</button>
       </div>
-      <div id="receivablesList" class="receivables-list"></div>
-    </div>
+    </section>
+    <section class="receivables-records" aria-labelledby="receivablesRecordsTitle">
+      <div class="receivables-records-heading">
+        <h3 id="receivablesRecordsTitle">Registros</h3>
+        <span id="receivablesResultCount" class="receivables-result-count" aria-live="polite"></span>
+      </div>
+      <div id="receivablesList" class="receivables-list" aria-live="polite"></div>
+    </section>
   </div>
 
   <!-- [VIEW] Investimentos — carteira compacta e detalhe por ativo -->
@@ -601,43 +606,105 @@
     <section class="profile-shell" aria-label="Área de perfil">
       <div class="profile-heading profile-heading-integrated">
         <button type="button" class="profile-avatar" id="btnOpenAvatarGrid" aria-label="Foto de perfil" title="Foto de perfil"><i class="fi fi-rr-user" aria-hidden="true"></i></button>
-        <div><h2>Conta e configurações</h2><p id="profileEmail">Sua conta e preferências</p></div>
+        <div><h2>Conta</h2><p id="profileEmail">Sua conta</p></div>
         
       </div>
-      <div class="profile-group">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-user" aria-hidden="true"></i></span> Dados da conta</div>
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-profile">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-user" aria-hidden="true"></i></span> Perfil</div>
+        <div class="profile-list profile-grouped-list">
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-id-badge" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Nome de exibição</strong><span id="profileDisplayName">Não informado</span></span></div>
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-envelope" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>E-mail</strong><span id="profileAccountEmail">—</span></span></div>
+        </div>
+      </div>
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-access">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Segurança e acesso</div>
+        <div class="profile-list profile-grouped-list">
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-key" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Método de autenticação</strong><span id="profileAuthProvider">—</span></span></div>
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Conta criada em</strong><span id="profileCreatedAt">—</span></span></div>
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Último acesso</strong><span id="profileLastLogin">—</span></span></div>
+        </div>
+      </div>
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-data">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-cloud" aria-hidden="true"></i></span> Dados e sincronização</div>
+        <div class="profile-list profile-grouped-list">
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-wifi" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Conexão</strong><span id="profileNetworkStatus">Verificando conexão…</span></span></div>
+          <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-refresh" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Última sincronização</strong><span id="profileLastSync">Aguardando sincronização nesta sessão</span></span></div>
+        </div>
+        <section class="profile-backup-card" aria-labelledby="profileBackupTitle">
+          <div><h4 id="profileBackupTitle">Backup dos dados</h4><p>Exporte uma cópia dos seus dados ou restaure um backup existente.</p></div>
+          <div class="profile-backup-actions">
+            <button type="button" class="btn-pin secondary" id="btnExportBackup"><i class="fi fi-rr-cloud-upload-alt" aria-hidden="true"></i> Exportar backup</button>
+            <button type="button" class="btn-pin secondary" id="btnImportBackupTrigger"><i class="fi fi-rr-cloud-download-alt" aria-hidden="true"></i> Restaurar backup</button>
+          </div>
+          <input type="file" id="fileBackupImport" accept="application/json" hidden>
+        </section>
+      </div>
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-about">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-info" aria-hidden="true"></i></span> Sobre</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-file-code" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Versão do aplicativo</strong><span id="profileAppVersion">Livro-Caixa</span></span></div>
         </div>
       </div>
-
-      <div class="profile-group">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-settings" aria-hidden="true"></i></span> Configurações gerais</div>
-          <div class="profile-list profile-grouped-list">
-            <div class="profile-item grouped-item" id="btnAparencia" role="button" tabindex="0" aria-haspopup="dialog"><span class="profile-item-icon"><i class="fi fi-rr-palette" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Aparência</strong><span>Tema e paleta do aplicativo — clique para escolher.</span></span><span class="profile-item-arrow" aria-hidden="true">›</span></div>
-            <div class="profile-item grouped-item" id="btnCategoria" role="button" tabindex="0"><span class="profile-item-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Categorias</strong><span>Gerenciar categorias de lançamentos — criar, editar e excluir.</span></span><span class="profile-item-arrow">›</span></div>
-            <div class="profile-item grouped-item">
-              <span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
-              <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Define quando começa seu mês financeiro (apenas para orçamentos).</span></span>
-              <input type="number" id="inputFinancialCycleDay" aria-label="Dia do ciclo financeiro" min="1" max="28" inputmode="numeric">
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-settings">
+        <div class="preferences-layout">
+          <section class="preferences-group" aria-labelledby="preferencesAppearanceTitle">
+            <div class="profile-group-title preferences-group-title" id="preferencesAppearanceTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>Aparência</div>
+            <div class="profile-list profile-grouped-list preferences-list">
+              <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnAparencia" aria-haspopup="dialog">
+                <span class="profile-item-icon"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>
+                <span class="profile-item-copy"><strong>Tema</strong><span>Escolha o tema e a paleta de cores.</span></span>
+                <span class="profile-item-arrow" aria-hidden="true">›</span>
+              </button>
+              <label class="profile-item grouped-item preferences-item preferences-control" for="profileFont">
+                <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
+                <span class="profile-item-copy"><strong>Tipografia</strong><span>Escolha a fonte usada no aplicativo.</span></span>
+                <select id="profileFont" class="preferences-select" aria-label="Fonte do aplicativo">
+                  <option value="plus-jakarta">Plus Jakarta Sans</option><option value="inter">Inter</option><option value="roboto">Roboto</option><option value="open-sans">Open Sans</option><option value="space-grotesk">Space Grotesk</option><option value="manrope">Manrope</option><option value="outfit">Outfit</option><option value="sora">Sora</option>
+                </select>
+              </label>
             </div>
-            <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-bell" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Avisar faturas com antecedência</strong><span>Dias antes do vencimento</span></span><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência do aviso de faturas" min="0" max="30" step="1" value="3" style="width:56px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);"></div><div class="profile-item grouped-item">
-              <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
-              <span class="profile-item-copy"><strong>Fonte do app</strong><span>Escolha a tipografia usada nas telas.</span></span>
-              <select id="profileFont" aria-label="Fonte do app" style="width:120px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:var(--font-size-label);">
-                <option value="plus-jakarta">Plus Jakarta Sans</option>
-                <option value="inter">Inter</option>
-                <option value="roboto">Roboto</option>
-                <option value="open-sans">Open Sans</option>
-                <option value="space-grotesk">Space Grotesk</option>
-                <option value="manrope">Manrope</option>
-                <option value="outfit">Outfit</option>
-                <option value="sora">Sora</option>
-              </select>
+          </section>
+          <section class="preferences-group" aria-labelledby="preferencesOrganizationTitle">
+            <div class="profile-group-title preferences-group-title" id="preferencesOrganizationTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>Organização</div>
+            <div class="profile-list profile-grouped-list preferences-list">
+              <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnCategoria" aria-haspopup="dialog">
+                <span class="profile-item-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span>
+                <span class="profile-item-copy"><strong>Categorias</strong><span>Gerencie categorias de lançamentos.</span></span>
+                <span class="profile-item-arrow" aria-hidden="true">›</span>
+              </button>
+              <label class="profile-item grouped-item preferences-item preferences-control" for="inputFinancialCycleDay">
+                <span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
+                <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Início do ciclo financeiro dos orçamentos.</span></span>
+                <span class="preferences-input-wrap"><input type="number" id="inputFinancialCycleDay" aria-label="Dia de virada do mês" min="1" max="28" inputmode="numeric"><span>dia</span></span>
+              </label>
             </div>
-            <label class="feature-profile-toggle grouped-item"><input type="checkbox" id="featureReminders" checked><span class="feature-profile-toggle-copy"><strong><i class="fi fi-rr-bell" aria-hidden="true"></i> Avisos de contas</strong><small>Exibir avisos de contas pendentes e atrasadas na Visão Geral.</small></span><span class="feature-profile-switch" aria-hidden="true"></span></label>
-            <label class="feature-profile-toggle grouped-item"><input type="checkbox" id="featurePushNotifications"><span class="feature-profile-toggle-copy"><strong><i class="fi fi-rr-bell" aria-hidden="true"></i> Notificações push</strong><small>Alertas de contas, faturas, metas e recebíveis direto no dispositivo, mesmo com o app fechado. Requer chave VAPID e envio configurados no Firebase.</small></span><span class="feature-profile-switch" aria-hidden="true"></span></label>
-          </div>
+          </section>
+          <section class="preferences-group" aria-labelledby="preferencesRemindersTitle">
+            <div class="profile-group-title preferences-group-title" id="preferencesRemindersTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bell" aria-hidden="true"></i></span>Lembretes</div>
+            <div class="profile-list profile-grouped-list preferences-list">
+              <label class="profile-item grouped-item preferences-item preferences-control" for="featureReminderAdvanceDays">
+                <span class="profile-item-icon"><i class="fi fi-rr-calendar-clock" aria-hidden="true"></i></span>
+                <span class="profile-item-copy"><strong>Antecedência dos avisos</strong><span>Dias antes do vencimento de faturas.</span></span>
+                <span class="preferences-input-wrap"><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência dos avisos de faturas" min="0" max="30" step="1" value="3"><span>dias</span></span>
+              </label>
+              <label class="feature-profile-toggle grouped-item preferences-item preferences-toggle">
+                <input type="checkbox" id="featureReminders" checked>
+                <span class="feature-profile-toggle-copy"><strong>Avisos de contas</strong><small>Exibir contas pendentes e atrasadas na Visão Geral.</small></span>
+                <span class="feature-profile-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+          <section class="preferences-group" aria-labelledby="preferencesNotificationsTitle">
+            <div class="profile-group-title preferences-group-title" id="preferencesNotificationsTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-smartphone" aria-hidden="true"></i></span>Notificações</div>
+            <div class="profile-list profile-grouped-list preferences-list">
+              <label class="feature-profile-toggle grouped-item preferences-item preferences-toggle">
+                <input type="checkbox" id="featurePushNotifications">
+                <span class="feature-profile-toggle-copy"><strong>Notificações push</strong><small>Receba alertas no dispositivo, mesmo com o aplicativo fechado. Requer permissão e configuração push.</small></span>
+                <span class="feature-profile-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+        </div>
       </div>
 
       <div class="feature-profile-primary-actions" style="display:none;">
@@ -645,7 +712,7 @@
       </div>
 
 
-      <div class="profile-group">
+      <div class="profile-group" data-profile-section="reconciliation" data-profile-section-id="reconciliation">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span> Conciliação bancária</div>
         <div class="feature-profile-section">
           <div class="reconciliation-card">
@@ -681,7 +748,7 @@
 
       </div>
 
-      <div class="profile-group">
+      <div class="profile-group" data-profile-section="intelligence" data-profile-section-id="intelligence">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-sr-sparkles"></i></span> Análise assistida</div>
         <div class="feature-profile-section profile-plus-section">
           <div class="feature-profile-actions"><button type="button" id="btnRunAnomalyScan">Detectar anomalias</button><button type="button" id="btnGenerateMonthlyReview">Gerar revisão mensal</button><button type="button" id="btnOpenTechnicalDiagnostic">⚙ Abrir console técnico</button></div>
@@ -694,72 +761,55 @@
 
       </div>
 
-      <div class="profile-group"><div class="profile-group-title">Proteção local</div>
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security">
+        <div class="profile-group-title">Proteção local</div>
         <div class="feature-profile-section feature-profile-security">
-          <!-- BLOCO 1: Bloqueio do aplicativo -->
-          <div class="block-app-lock">
-            <h4>Bloqueio do aplicativo</h4>
-            <div class="block-pill" id="block-lock-pill">
-              <div class="circle" id="block-lock-circle"></div>
+          <section class="block-app-lock" aria-labelledby="local-access-title">
+            <div class="security-card-heading">
+              <h4 id="local-access-title">Acesso ao aplicativo</h4>
+              <span class="security-card-description">Defina quando o aplicativo deve solicitar desbloqueio.</span>
             </div>
-            <p>Exige PIN ou biometria ao abrir ou retornar ao aplicativo, conforme o intervalo de tolerância configurado.</p>
-            <div class="block-state" id="block-lock-state">
-              <!-- Estado dinâmico inserido pelo JS -->
+            <label class="block-lock-toggle" for="block-lock-on-open">
+              <input type="checkbox" id="block-lock-on-open">
+              <span>Solicitar desbloqueio ao abrir ou retornar</span>
+            </label>
+            <div class="block-auto-lock">
+              <label for="block-autolock-select">Intervalo de tolerância</label>
+              <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
+                <option value="0">Sem tolerância</option>
+                <option value="1">1 minuto</option>
+                <option value="5">5 minutos</option>
+                <option value="10">10 minutos</option>
+              </select>
+              <span class="block-state" id="block-autolock-status">Configure um PIN para ativar o bloqueio.</span>
             </div>
-          </div>
+            <p class="block-state" id="block-lock-state">Configure um PIN para ativar o bloqueio.</p>
+          </section>
 
-          <!-- BLOCO 2: PIN de segurança -->
-          <div class="block-pin-security">
-            <h4>PIN de segurança</h4>
-            <div class="block-pin-state" id="block-pin-status">
-              <!-- Estado dinâmico inserido pelo JS -->
+          <section class="block-methods" aria-labelledby="local-methods-title">
+            <div class="security-card-heading">
+              <h4 id="local-methods-title">Métodos de desbloqueio</h4>
+              <span class="security-card-description">Gerencie as formas de acesso neste dispositivo.</span>
             </div>
-            <div class="block-pin-actions" id="block-pin-buttons">
-              <!-- Ações dinâmicas inseridas pelo JS -->
-              <button class="btn-pin secondary" id="btnSaveLocalPin">Salvar PIN</button>
-              <button class="btn-pin secondary" id="btnClearLocalPin">Remover PIN</button>
+            <div class="security-method-row block-pin-security">
+              <div class="security-method-copy">
+                <strong id="local-pin-title">PIN de segurança</strong>
+                <span class="block-pin-state" id="block-pin-status"></span>
+              </div>
+              <div class="block-pin-actions" id="block-pin-buttons"></div>
             </div>
-          </div>
-
-          <!-- BLOCO 3: Biometria -->
-          <div class="block-biometria">
-            <h4>Desbloqueio biométrico</h4>
-            <div class="block-biometria-state" id="block-bio-status">
-              <!-- Estado dinâmico inserido pelo JS -->
+            <div class="security-method-row block-biometria">
+              <div class="security-method-copy">
+                <strong id="local-bio-title">Desbloqueio biométrico</strong>
+                <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
+              </div>
+              <div class="block-biometria-state" id="block-bio-status"></div>
             </div>
-          </div>
-
-          <!-- BLOCO 4: Bloqueio automático -->
-          <div class="block-auto-lock">
-            <h4>Bloqueio automático</h4>
-            <select class="block-select" id="block-autolock-select" aria-label="Intervalo do bloqueio automático">
-              <option value="">Selecione o intervalo</option>
-              <option value="0">Sem tolerância</option>
-              <option value="1">1 minuto</option>
-              <option value="5">5 minutos</option>
-              <option value="10">10 minutos</option>
-            </select>
-            <p>Defina o intervalo de tolerância antes de solicitar novamente o desbloqueio.</p>
-            <div class="block-state" id="block-autolock-status">
-              <!-- Estado dinâmico inserido pelo JS -->
-            </div>
-          </div>
+          </section>
 
           <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
-          <section class="profile-backup-card" aria-labelledby="profileBackupTitle">
-            <div>
-              <h4 id="profileBackupTitle">Dados e backup</h4>
-              <p>Exporte uma cópia dos seus dados ou restaure um backup existente.</p>
-            </div>
-            <div class="profile-backup-actions">
-              <button type="button" class="btn-pin secondary" id="btnExportBackup"><i class="fi fi-rr-cloud-upload-alt" aria-hidden="true"></i> Exportar backup</button>
-              <button type="button" class="btn-pin secondary" id="btnImportBackupTrigger"><i class="fi fi-rr-cloud-download-alt" aria-hidden="true"></i> Restaurar backup</button>
-            </div>
-            <input type="file" id="fileBackupImport" accept="application/json" hidden>
-          </section>
         </div>
 
-        <!-- AÇÃO SECUNDÁRIA: Bloquear agora -->
         <div class="block-lock-now" id="blockLockNow">
           <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
         </div>
@@ -1751,21 +1801,21 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
   <script src="./js/16-events-modals.js?v=20-27"></script>
   <script type="module" src="./js/domain/audit-trail.js?v=20-41"></script>
   <script defer src="./js/17-sync-persistence.js?v=20-26"></script>
-  <script type="module" src="./js/domain/pin-protection.js"></script>
-  <script defer src="./js/18-render-core.js?v=20-69"></script>
+  <script type="module" src="./js/domain/pin-protection.js?v=20-71"></script>
+  <script defer src="./js/18-render-core.js?v=20-71"></script>
   <script defer src="./js/19-goals.js?v=20-25"></script>
   <script defer src="./js/20-dashboard.js?v=20-26"></script>
   <script defer src="./js/21-ai-features.js?v=20-26"></script>
   <script defer src="./js/22-profile.js?v=20-27"></script>
   <script defer src="./js/24-automation-render.js?v=20-28"></script>
-  <script defer src="./js/25-bills-receivables.js?v=20-25"></script>
+  <script defer src="./js/25-bills-receivables.js?v=20-26"></script>
   <script defer src="./js/26-receipts.js?v=20-25"></script>
   <script defer src="./js/27-cards.js?v=20-25"></script>
   <script defer src="./js/29-invest-movements.js?v=20-26"></script>
   <script defer src="./js/30-transfer-receipts.js?v=20-25"></script>
   <script defer src="./js/31-import-export.js?v=20-26"></script>
   <script defer src="./js/32-auth-wiring.js?v=20-27"></script>
-  <script defer src="./js/99-init.js?v=20-44"></script>
+  <script defer src="./js/99-init.js?v=20-46"></script>
   <script src="./js/domain/simple-log.js?v=1"></script>
 
 <nav class="mobile-bottom-nav" aria-label="Navegação principal">

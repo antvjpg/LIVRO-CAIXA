@@ -114,7 +114,7 @@
     return ['pendente', 'recebido', 'cancelado'].includes(v) ? v : 'pendente';
   }
   function receivableTotalsOf(list) {
-    const totals = { pendingCount: 0, pendingTotal: 0, receivedTotal: 0 };
+    const totals = { pendingCount: 0, pendingTotal: 0, overdueCount: 0, overdueTotal: 0, receivedCount: 0, receivedTotal: 0 };
     if (!Array.isArray(list)) return totals;
     for (const item of list) {
       const status = normalizeReceivableStatus(item?.status);
@@ -122,7 +122,12 @@
       if (status === 'pendente') {
         totals.pendingCount += 1;
         totals.pendingTotal += value;
+        if (receivableStatusClass(item) === 'overdue') {
+          totals.overdueCount += 1;
+          totals.overdueTotal += value;
+        }
       } else if (status === 'recebido') {
+        totals.receivedCount += 1;
         totals.receivedTotal += value;
       }
     }
@@ -146,50 +151,117 @@
     document.getElementById('panelReceivableTitle').innerHTML = `${item ? 'Editar' : 'Novo'} valor a receber <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
     openModal('panelReceivable');
   }
+  let receivableActiveFilter = 'all';
+
+  function setReceivableFilter(filter) {
+    const allowed = ['all', 'pendente', 'overdue', 'recebido', 'cancelado'];
+    receivableActiveFilter = allowed.includes(filter) ? filter : 'all';
+    renderReceivables();
+  }
+  window.setReceivableFilter = setReceivableFilter;
+
   function renderReceivables() {
     const list = document.getElementById('receivablesList');
     const summary = document.getElementById('receivablesSummary');
-    if (!list || !summary) return;
-    const filter = document.getElementById('receivableStatusFilter')?.value || '';
-    if (!Array.isArray(receivables)) return;
-    const rows = receivables
-      .filter(r => !filter || normalizeReceivableStatus(r.status) === filter)
-      .slice()
-      .sort((a, b) => String(b.registeredAt || '').localeCompare(String(a.registeredAt || '')) || String(b.id || '').localeCompare(String(a.id || '')));
+    if (!list || !summary || !Array.isArray(receivables)) return;
+
+    const search = String(document.getElementById('receivableSearch')?.value || '').trim().toLocaleLowerCase('pt-BR');
+    const today = todayISO();
+    const isOverdue = item => normalizeReceivableStatus(item?.status) === 'pendente' && !!item?.expectedAt && String(item.expectedAt) < today;
+    const matchesFilter = item => {
+      const status = normalizeReceivableStatus(item.status);
+      if (receivableActiveFilter === 'overdue') return isOverdue(item);
+      return receivableActiveFilter === 'all' || status === receivableActiveFilter;
+    };
+    const rows = receivables.filter(item => {
+      if (!matchesFilter(item)) return false;
+      if (!search) return true;
+      return [item.person, item.desc, item.notes].some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(search));
+    }).slice().sort((a, b) => {
+      const statusA = normalizeReceivableStatus(a.status), statusB = normalizeReceivableStatus(b.status);
+      const groupA = isOverdue(a) ? 0 : statusA === 'pendente' ? 1 : statusA === 'recebido' ? 2 : 3;
+      const groupB = isOverdue(b) ? 0 : statusB === 'pendente' ? 1 : statusB === 'recebido' ? 2 : 3;
+      if (groupA !== groupB) return groupA - groupB;
+      if (groupA <= 1) {
+        const dateA = String(a.expectedAt || '9999-12-31');
+        const dateB = String(b.expectedAt || '9999-12-31');
+        return dateA.localeCompare(dateB) || String(a.registeredAt || '').localeCompare(String(b.registeredAt || ''));
+      }
+      const dateA = String(a.receivedAt || a.updatedAt || a.registeredAt || '');
+      const dateB = String(b.receivedAt || b.updatedAt || b.registeredAt || '');
+      return dateB.localeCompare(dateA);
+    });
+
     const totals = receivableTotalsOf(receivables);
     summary.innerHTML = `
-      <div class="balance-card"><span class="label">Pendentes</span><span class="amount">${totals.pendingCount}</span></div>
-      <div class="balance-card"><span class="label">A receber</span><span class="amount">${fmt(totals.pendingTotal)}</span></div>
-      <div class="balance-card"><span class="label">Já recebidos</span><span class="amount">${fmt(totals.receivedTotal)}</span></div>
-      <div class="balance-card"><span class="label">Registros</span><span class="amount">${receivables.length}</span></div>`;
+      <article class="receivables-metric">
+        <span class="receivables-metric-label">A receber</span>
+        <strong class="receivables-metric-value">${fmt(totals.pendingTotal)}</strong>
+        <small>${totals.pendingCount} ${totals.pendingCount === 1 ? 'registro pendente' : 'registros pendentes'}</small>
+      </article>
+      <article class="receivables-metric is-overdue">
+        <span class="receivables-metric-label">Vencidos</span>
+        <strong class="receivables-metric-value">${fmt(totals.overdueTotal)}</strong>
+        <small>${totals.overdueCount} ${totals.overdueCount === 1 ? 'registro vencido' : 'registros vencidos'}</small>
+      </article>
+      <article class="receivables-metric is-received">
+        <span class="receivables-metric-label">Recebidos</span>
+        <strong class="receivables-metric-value">${fmt(totals.receivedTotal)}</strong>
+        <small>${totals.receivedCount} ${totals.receivedCount === 1 ? 'registro recebido' : 'registros recebidos'}</small>
+      </article>`;
+
+    document.querySelectorAll('#viewReceivables [data-recv-filter]').forEach(button => {
+      const active = button.dataset.recvFilter === receivableActiveFilter;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const resultCount = document.getElementById('receivablesResultCount');
+    if (resultCount) resultCount.textContent = `${rows.length} ${rows.length === 1 ? 'registro' : 'registros'}`;
+
     if (!rows.length) {
-      list.innerHTML = `<div class="empty">Nenhum valor a receber${filter ? ' neste filtro' : ''}. Use “+ Novo valor a receber”.</div>`;
+      const hasFilter = receivableActiveFilter !== 'all' || !!search;
+      list.innerHTML = `<div class="receivables-empty"><strong>${hasFilter ? 'Nenhum resultado encontrado' : 'Nenhum valor a receber'}</strong><span>${hasFilter ? 'Tente alterar a busca ou o filtro selecionado.' : 'Cadastre um recebível para acompanhar os valores previstos.'}</span></div>`;
       return;
     }
-    list.innerHTML = rows.map(r => {
-      const st = normalizeReceivableStatus(r.status);
-      const stClass = receivableStatusClass(r);
-      const expected = r.expectedAt ? escapeHTML(String(r.expectedAt).split('-').reverse().join('/')) : '—';
-      const registered = r.registeredAt ? escapeHTML(String(r.registeredAt).split('-').reverse().join('/')) : '—';
-      const safeId = escapeHTML(String(r.id || ''));
-      const actions = st === 'pendente'
-        ? `<button type="button" data-recv-action="received" data-recv-id="${safeId}">Marcar recebido</button>
-           <button type="button" data-recv-action="cancel" data-recv-id="${safeId}">Cancelar</button>`
-        : `<button type="button" data-recv-action="reopen" data-recv-id="${safeId}">Reabrir</button>`;
-      return `<div class="bill-list-item receivable-item">
-        <div>
-          <strong>${escapeHTML(r.person || 'Sem pessoa')} · ${escapeHTML(r.desc || 'Sem descrição')}</strong>
-          <div class="hint">Registro: ${registered} · Previsto: ${expected}${r.notes ? ' · ' + escapeHTML(r.notes) : ''}</div>
+
+    list.innerHTML = rows.map(item => {
+      const status = normalizeReceivableStatus(item.status);
+      const overdue = isOverdue(item);
+      const statusLabel = overdue ? 'Vencido' : RECV_STATUS_LABEL[status];
+      const expected = item.expectedAt ? escapeHTML(String(item.expectedAt).split('-').reverse().join('/')) : 'Sem vencimento';
+      const registered = item.registeredAt ? escapeHTML(String(item.registeredAt).split('-').reverse().join('/')) : '—';
+      const received = item.receivedAt ? escapeHTML(String(item.receivedAt).split('-').reverse().join('/')) : '';
+      const safeId = escapeHTML(String(item.id || ''));
+      const mainAction = status === 'pendente'
+        ? '<button type="button" class="receivable-primary-action" data-recv-action="received" data-recv-id="' + safeId + '">Marcar recebido</button>'
+        : '';
+      const secondaryActions = status === 'pendente'
+        ? '<button type="button" data-recv-action="edit" data-recv-id="' + safeId + '">Editar</button><button type="button" class="is-danger" data-recv-action="cancel" data-recv-id="' + safeId + '">Cancelar</button>'
+        : '<button type="button" data-recv-action="edit" data-recv-id="' + safeId + '">Editar</button><button type="button" data-recv-action="reopen" data-recv-id="' + safeId + '">Reabrir</button>';
+      const meta = status === 'recebido' ? 'Recebido em ' + (received || registered) : 'Vencimento: ' + expected;
+      return `<article class="receivable-item${overdue ? ' is-overdue' : ''}">
+        <div class="receivable-item-main">
+          <div class="receivable-item-copy">
+            <strong class="receivable-person">${escapeHTML(item.person || 'Sem pessoa')}</strong>
+            <span class="receivable-description">${escapeHTML(item.desc || 'Sem descrição')}</span>
+          </div>
+          <div class="receivable-item-value">
+            <strong>${fmt(item.amount)}</strong>
+            <span class="bill-status recv-${status}${overdue ? ' overdue' : ''}">${statusLabel}</span>
+          </div>
         </div>
-        <div style="text-align:right;">
-          <div class="js-money" style="font-weight:700;">${fmt(r.amount)}</div>
-          <span class="bill-status recv-${st} ${stClass}">${RECV_STATUS_LABEL[st]}</span>
+        <div class="receivable-item-footer">
+          <span class="receivable-due">${meta}</span>
+          <div class="receivable-item-actions">
+            ${mainAction}
+            <details class="receivable-more">
+              <summary aria-label="Mais ações para ${escapeHTML(item.person || 'recebível')}" title="Mais ações"><i class="fi fi-rr-menu-dots" aria-hidden="true"></i></summary>
+              <div class="receivable-more-menu">${secondaryActions}</div>
+            </details>
+          </div>
         </div>
-        <div class="bill-actions">
-          ${actions}
-          <button type="button" data-recv-action="edit" data-recv-id="${safeId}">Editar</button>
-        </div>
-      </div>`;
+        ${item.notes ? '<p class="receivable-note">' + escapeHTML(item.notes) + '</p>' : ''}
+      </article>`;
     }).join('');
   }
   async function saveReceivableRecord() {
