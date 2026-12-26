@@ -38,17 +38,17 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);
   letter-spacing:var(--letter-spacing-none);text-transform:none;color:var(--ink-soft);
 }
-#dashFilterShell .dash-segmented{display:flex;align-items:center;gap:3px;min-width:0;padding:0;border:0;border-radius:0;background:transparent;}
+#dashFilterShell .dash-segmented{display:flex;align-items:center;gap:3px;min-width:0;padding:3px;border:1px solid var(--line);border-radius:var(--radius-pill);background:transparent;}
 #dashFilterShell .dash-segmented button{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
   min-width:44px;min-height:34px;padding:6px 10px;border:1px solid transparent;
-  border-radius:var(--radius-sm);background:transparent;color:var(--ink-soft);
+  border-radius:var(--radius-pill);background:transparent;color:var(--ink-soft);
   font-family:var(--font-family-ui);font-size:var(--font-size-small);
   font-weight:var(--font-weight-medium);white-space:nowrap;cursor:pointer;
   transition:background-color .15s ease,color .15s ease,border-color .15s ease;
 }
 #dashFilterShell .dash-segmented button:hover{background:var(--hover-soft);color:var(--ink);}
-#dashFilterShell .dash-segmented button.is-active{border-color:var(--line);background:var(--surface);color:var(--ink);font-weight:var(--font-weight-bold);}
+#dashFilterShell .dash-segmented button.is-active{border-color:transparent;background:var(--surface);color:var(--ink);font-weight:var(--font-weight-bold);}
 #dashFilterShell .dash-segmented button#dashCustomPeriodBtn{width:36px;min-width:36px;padding:6px;}
 #dashFilterShell .dash-segmented button#dashCustomPeriodBtn .fi{font-size:var(--font-size-body);line-height:var(--line-height-none);}
 #dashFilterShell .dash-select{
