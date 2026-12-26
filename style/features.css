@@ -8890,3 +8890,28 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   #viewBills #billCalendar .bill-event{height:3px;min-height:3px;}
   #viewBills #billCalendar .bill-event-overflow{font-size:8px;}
 }
+
+
+/* Preferências: grupos compactos e controles alinhados, sem cards por configuração. */
+#profile-section-preferences-settings .preferences-layout{display:grid;gap:18px;}
+#profile-section-preferences-settings .preferences-group{min-width:0;}
+#profile-section-preferences-settings .preferences-group-title{margin:0 4px 6px;color:var(--ink-soft);font-size:var(--font-size-caption);font-weight:var(--font-weight-bold);letter-spacing:var(--letter-spacing-uppercase);text-transform:uppercase;}
+#profile-section-preferences-settings .preferences-list{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line);}
+#profile-section-preferences-settings .preferences-item{display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:58px;margin:0;padding:9px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;box-sizing:border-box;color:var(--ink);text-align:left;}
+#profile-section-preferences-settings .preferences-item:last-child{border-bottom:0;}
+#profile-section-preferences-settings button.preferences-item{appearance:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#profile-section-preferences-settings button.preferences-item:focus-visible,#profile-section-preferences-settings .preferences-select:focus-visible,#profile-section-preferences-settings .preferences-input-wrap input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#profile-section-preferences-settings .preferences-item .profile-item-icon{flex:0 0 34px;width:34px;height:34px;min-width:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:0;}
+#profile-section-preferences-settings .preferences-item .profile-item-icon i{font-size:var(--font-size-title);}
+#profile-section-preferences-settings .preferences-item .profile-item-copy{flex:1;min-width:0;}
+#profile-section-preferences-settings .preferences-item .profile-item-copy strong,#profile-section-preferences-settings .preferences-toggle .feature-profile-toggle-copy strong{display:block;margin:0;color:var(--ink);font-size:var(--font-size-body);font-weight:var(--font-weight-semibold);line-height:var(--line-height-copy);}
+#profile-section-preferences-settings .preferences-item .profile-item-copy span,#profile-section-preferences-settings .preferences-toggle .feature-profile-toggle-copy small{display:block;margin:3px 0 0;color:var(--ink-soft);font-size:var(--font-size-caption);line-height:var(--line-height-copy);}
+#profile-section-preferences-settings .preferences-item .profile-item-arrow{margin-left:auto;}
+#profile-section-preferences-settings .preferences-select{flex:0 0 auto;width:auto;max-width:142px;min-width:112px;height:38px;padding:6px 24px 6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-caption);}
+#profile-section-preferences-settings .preferences-input-wrap{display:flex;flex:0 0 auto;align-items:center;gap:5px;color:var(--ink-soft);font-size:var(--font-size-caption);}
+#profile-section-preferences-settings .preferences-input-wrap input{width:52px;min-width:52px;height:38px;margin:0;padding:6px 4px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);text-align:center;font:inherit;font-size:var(--font-size-body);box-sizing:border-box;}
+#profile-section-preferences-settings .preferences-toggle{min-height:62px;padding:9px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;}
+#profile-section-preferences-settings .preferences-toggle .feature-profile-toggle-copy{flex:1;min-width:0;}
+#profile-section-preferences-settings .preferences-toggle .feature-profile-switch{flex:0 0 44px;}
+#profile-section-preferences-settings .preferences-toggle input{left:0;top:0;width:0;height:0;}
+@media(max-width:380px){#profile-section-preferences-settings .preferences-item{gap:8px;padding-left:2px;padding-right:2px;}#profile-section-preferences-settings .preferences-select{max-width:124px;min-width:100px;}#profile-section-preferences-settings .preferences-item .profile-item-icon{flex-basis:30px;width:30px;height:30px;min-width:30px;}}
