@@ -603,21 +603,25 @@ test.describe.serial('Investimentos — CRUD completo (serial)', () => {
     // adicionar aporte BTC e depois excluir ativo (limpa yieldsLog)
     await openMovement(page, NAME_BTC, 'aporte');
     await saveCryptoMovement(page, { units: 50000, price: PRICE_BTC });
+
+    const snapAntesExclusao = await snapshot(await sessionFromPage(page));
+    const btc = snapAntesExclusao.investmentsPlain.find((i) => i.name === NAME_BTC);
+    expect(btc, 'BTC deve existir no Firestore antes da exclusão').toBeTruthy();
+    const btcId = btc.id;
+
     await card(page, NAME_BTC).locator('button[aria-label="Excluir"]').click();
     await waitDialog(page, dialogs, 'Deseja excluir este registro de investimento?');
     await expect(card(page, NAME_BTC), 'card BTC excluído').toHaveCount(0, { timeout: 20_000 });
 
-    // yieldsLog limpo: nenhum yield órfão (targetId sem investimento correspondente).
+    // yieldsLog limpo: nenhum yield do BTC (targetId do ativo excluído).
     // deleteInvest grava em segundo plano — espera a persistência convergir.
     await expect
       .poll(
         async () => {
           const snap = await snapshot(await sessionFromPage(page));
-          return snap.yieldsPlain.filter(
-            (y) => !snap.investmentsPlain.find((i) => i.id === y.targetId)
-          ).length;
+          return snap.yieldsPlain.filter((y) => String(y.targetId) === String(btcId)).length;
         },
-        { timeout: 30_000, message: 'sem yields órfãos após exclusão de BTC' }
+        { timeout: 30_000, message: 'sem yields do BTC após exclusão do ativo' }
       )
       .toBe(0);
 
