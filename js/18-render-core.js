@@ -3501,6 +3501,11 @@ function hasBiometric() {
     const verification = await window.PinProtection.verifyPinRecord(pin, r.record);
     if (!currentUser?.uid || currentUser.uid !== sessionUid) return false;
     if (!verification.valid) return false;
+    // Evita desbloqueio/migração com uma cópia antiga se o PIN foi alterado
+    // enquanto o PBKDF2 estava sendo calculado.
+    const latest = getLocalPinRecord();
+    if (!latest.valid || latest.format !== r.format
+        || JSON.stringify(latest.record) !== JSON.stringify(r.record)) return false;
     if (verification.needsRehash && verification.upgradedRecord) {
       try {
         localStorage.setItem(localPinKey(), JSON.stringify({
