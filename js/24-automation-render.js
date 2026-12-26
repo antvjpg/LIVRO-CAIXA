@@ -76,6 +76,8 @@
     renderInvestments();
     renderPocketBalances();
     renderPockets();
+    if (typeof renderGoalsList === 'function') renderGoalsList();
+    if (typeof renderBills === 'function') renderBills();
     renderCards();
     if (typeof renderReceivables === 'function') renderReceivables();
     renderPeriodSummaries();

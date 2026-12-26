@@ -161,7 +161,6 @@
 
       populateFilterControls(true);
       render();
-      renderBills();
       if (currentTab === 'profile') renderProfile();
       firstLoadDone = true;
       renderBalances();
