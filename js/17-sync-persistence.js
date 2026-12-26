@@ -163,6 +163,8 @@
       render();
       if (currentTab === 'profile') renderProfile();
       firstLoadDone = true;
+      window.profileLastSyncAt = new Date().toISOString();
+      if (typeof renderProfile === 'function') renderProfile();
       renderBalances();
       refreshFinancialIndicators();
       const daCache = Object.values(colecaoStats).filter(c => c.fromCache).length;
@@ -241,7 +243,7 @@ document.body.classList.remove('is-data-loading');
     const commit = lcPersistChain.then(() => commitDiff());
     lcPersistChain = commit.catch(() => {});
     return commit
-      .then(() => { setSyncDot(false); })
+      .then(() => { window.profileLastSyncAt = new Date().toISOString(); setSyncDot(false); if (typeof renderProfile === 'function') renderProfile(); })
       .catch(err => { setSyncDot(false); throw err; })
       .finally(() => {
         pendingSaveCount = Math.max(0, pendingSaveCount - 1);

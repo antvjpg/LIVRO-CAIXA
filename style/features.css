@@ -8423,19 +8423,19 @@ body.invest-wallet-open #viewInvest{min-height:100dvh;padding:env(safe-area-inse
 #viewContas .caixa-analysis-section>h3{margin:0 0 10px;font-size:var(--font-size-subtitle);font-weight:var(--font-weight-bold);color:var(--ink);}
 #viewContas #categorySummary{margin:0 0 12px;}
 #viewContas #cashflowMiniSummary{margin:0;}
-#profile-section-security .profile-backup-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
-#profile-section-security .profile-backup-card h4{margin:0 0 4px;font-size:var(--font-size-body);color:var(--ink);}
-#profile-section-security .profile-backup-card p{margin:0;font-size:var(--font-size-label);line-height:var(--line-height-body);color:var(--ink-soft);}
-#profile-section-security .profile-backup-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
-#profile-section-security .profile-backup-actions .btn-pin{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);}
+#profile-section-account-data .profile-backup-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+#profile-section-account-data .profile-backup-card h4{margin:0 0 4px;font-size:var(--font-size-body);color:var(--ink);}
+#profile-section-account-data .profile-backup-card p{margin:0;font-size:var(--font-size-label);line-height:var(--line-height-body);color:var(--ink-soft);}
+#profile-section-account-data .profile-backup-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
+#profile-section-account-data .profile-backup-actions .btn-pin{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);color:var(--ink);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);}
 @media(max-width:680px){
   #viewContas .caixa-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
   #viewContas .caixa-quick-actions .quick-action{justify-content:flex-start;min-height:54px;padding:7px 8px;}
   #viewContas .period-summary{gap:6px;}
   #viewContas .period-summary-card{padding:9px 8px;}
   #viewContas .ledger-scroll-area{padding:2px 12px 4px;}
-  #profile-section-security .profile-backup-card{align-items:stretch;flex-direction:column;}
-  #profile-section-security .profile-backup-actions{display:grid;grid-template-columns:1fr 1fr;}
+  #profile-section-account-data .profile-backup-card{align-items:stretch;flex-direction:column;}
+  #profile-section-account-data .profile-backup-actions{display:grid;grid-template-columns:1fr 1fr;}
 }
 @media(max-width:360px){
   #viewContas .period-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}

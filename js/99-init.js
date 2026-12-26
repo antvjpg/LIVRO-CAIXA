@@ -1445,10 +1445,14 @@ if (lockOpenCircle) {
     const heading = profileShell.querySelector('.profile-heading');
     if (heading) heading.insertAdjacentElement('beforebegin', profileBack);
     profileGroups.forEach((group, index) => {
-      const section = profileSections[index];
-      if (!section) return;
-      group.dataset.profileSection = section.key;
-      group.id = 'profile-section-' + section.key;
+      const sectionKey = group.dataset.profileSection;
+      if (!profileSections.some(section => section.key === sectionKey)) {
+        group.hidden = true;
+        return;
+      }
+      group.id = group.dataset.profileSectionId
+        ? 'profile-section-' + group.dataset.profileSectionId
+        : 'profile-section-' + sectionKey + '-' + index;
       group.hidden = true;
     });
   }
