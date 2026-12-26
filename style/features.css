@@ -1386,52 +1386,27 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   }
 }
 
-/* V19-16 — posicionamento definitivo da toolbar */
-
-#viewBills #btnBillsToday{
-  grid-column:1;
-  grid-row:2;
-}
-
-#viewBills #btnExportBillsPdf{
-  grid-column:2;
-  grid-row:2;
-}
-
-#viewBills #btnExportBillsXlsx{
-  grid-column:3;
-  grid-row:2;
-}
-
-#viewBills .calendar-filter-control{
-  grid-column:1/-1;
-  grid-row:3;
-}
-
-/* V19-16 — toolbar Contas: estrutura dedicada */
+/* V19-16 — toolbar Calendário (estrutura real: ações + menu exportar) */
 #viewBills .bills-toolbar-v19-16{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
+  display:block;
+  width:100%;
   margin-bottom:10px;
 }
 
-#viewBills .bills-toolbar-main,
-#viewBills .bills-toolbar-actions,
-#viewBills .bills-toolbar-titular{
+#viewBills .bills-toolbar-v19-16 > .bills-toolbar-actions{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
   width:100%;
-}
-
-#viewBills .bills-toolbar-actions{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px;
+  margin:0;
 }
 
-#viewBills .bills-toolbar-actions button{
+#viewBills .bills-toolbar-actions > button{
   min-width:0;
   min-height:38px;
-  padding:8px 7px;
+  padding:8px 12px;
   border:1px solid var(--action-border);
   border-radius:999px;
   background:transparent;
@@ -1439,65 +1414,6 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   font-size:var(--font-size-caption);
   font-weight:var(--font-weight-extrabold);
   white-space:nowrap;
-}
-
-#viewBills .bills-toolbar-titular .calendar-filter-control{
-  width:100%;
-  min-height:42px;
-  margin:0;
-}
-
-/* V19-16 — correção final da toolbar Contas */
-#viewBills .bills-toolbar-v19-16{
-  display:block;
-  width:100%;
-  margin-bottom:10px;
-}
-
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-main{
-  display:block;
-  width:100%;
-  margin:0 0 8px;
-}
-
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-actions{
-  display:flex;
-  flex-direction:row;
-  flex-wrap:nowrap;
-  width:100%;
-  gap:8px;
-  margin:0 0 8px;
-}
-
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-actions button{
-  display:block;
-  flex:1 1 0;
-  width:0;
-  min-width:0;
-  max-width:none;
-  margin:0;
-}
-
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-titular{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  width:100%;
-  margin:0;
-}
-
-#viewBills .bills-toolbar-v19-16 .calendar-filter-control{
-  display:flex;
-  width:100%;
-  margin:0;
-  box-sizing:border-box;
-}
-
-/* V19-16 — Nova Conta / Fatura */
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-main{
-  display:block;
-  width:100%;
-  flex:none;
 }
 
 /* V19-16 — número do dia abre o painel de compromissos */
@@ -6690,6 +6606,7 @@ body:not(.dark-mode) .goals-panel-v2 {
   font-weight:var(--font-weight-extrabold);
   color: var(--ink, #edf4ee);
   letter-spacing: var(--letter-spacing-tight);
+  overflow-wrap:anywhere;
 }
 .goals-v2-intro {
   margin: 6px 0 0;
@@ -6697,6 +6614,7 @@ body:not(.dark-mode) .goals-panel-v2 {
   line-height:var(--line-height-copy);
   color: color-mix(in srgb, var(--ink) 62%, transparent);
   max-width: 34ch;
+  overflow-wrap:anywhere;
 }
 
 .goals-v2-section-head {
@@ -6743,6 +6661,8 @@ body:not(.dark-mode) .goal-card-v2 {
   font-weight:var(--font-weight-extrabold);
   letter-spacing: var(--letter-spacing-subtle);
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap:anywhere;
 }
 .goal-card-v2-badge {
   font-size:var(--font-size-label);
@@ -6764,17 +6684,26 @@ body:not(.dark-mode) .goal-card-v2 {
   font-size:var(--font-size-small);
   color: color-mix(in srgb, var(--ink) 70%, transparent);
   margin-bottom: 8px;
+  overflow-wrap:anywhere;
 }
 .goal-card-v2-pocket strong {
   color: var(--accent, #2ecc71);
   font-weight:var(--font-weight-bold);
+  overflow-wrap:anywhere;
 }
 .goal-card-v2-values {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
   margin-bottom: 8px;
   font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.goal-card-v2-current,
+.goal-card-v2-target {
+  min-width: 0;
+  overflow-wrap:anywhere;
 }
 .goal-card-v2-current {
   font-size: var(--font-size-subtitle);
@@ -6822,11 +6751,15 @@ body:not(.dark-mode) .goal-card-v2 {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 .goal-card-v2-pace {
   font-size:var(--font-size-small);
   font-weight:var(--font-weight-semibold);
   color: var(--accent, #2ecc71);
+  min-width: 0;
+  overflow-wrap:anywhere;
+  flex: 1 1 140px;
 }
 .goal-card-v2-actions {
   display: flex;
@@ -8890,7 +8823,7 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 #viewBills .bills-export-menu>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-small);font-weight:var(--font-weight-semibold);cursor:pointer;list-style:none;}
 #viewBills .bills-export-menu>summary::-webkit-details-marker{display:none;}
 #viewBills .bills-export-menu[open]>summary{border-color:var(--accent);color:var(--accent);}
-#viewBills .bills-export-options{position:absolute;z-index:5;top:calc(100% + 5px);left:0;display:grid;min-width:142px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+#viewBills .bills-export-options{position:absolute;z-index:5;top:calc(100% + 5px);right:0;left:auto;display:grid;min-width:142px;max-width:min(180px,calc(100vw - 32px));padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);}
 #viewBills .bills-export-options button{display:flex;align-items:center;gap:8px;padding:9px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:var(--font-size-small);text-align:left;cursor:pointer;}
 #viewBills .bills-export-options button:hover{background:var(--accent-subtle);}
 #viewBills .bills-agenda-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line);}

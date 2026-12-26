@@ -273,18 +273,19 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
      Por isso ele é serial de propósito e não deve ser executado isolado.
      Casos independentes ficam fora deste bloco, ao final do arquivo. */
   test.describe.serial('fluxo encadeado (a ordem é o objeto)', () => {
+    let baselineGoals = 0;
+    let baselineLedger = 0;
+
     test('criação com validações, progresso 0%/parcial, prazo, reload e Firestore', async ({ page }, testInfo) => {
       test.setTimeout(240_000);
       const creds = skipSemCredencial();
 
-      /* Pré-condição: conta QA efêmera deve iniciar limpa (setup é dono do ambiente).
-         Sem reset destrutivo (apagaria seed/base e consome cota Firestore). */
+      /* Pré-condição: baseline relativo (conta efêmera pode conter resíduo de run anterior). */
       chainStarted = true;
 
       const dialogs = await startPage(page, creds);
       await openGoals(page);
-      await expect(page.locator('#goalsList .hint')).toContainText('Nenhuma meta cadastrada ainda.');
-      expect(await countGoals(page), 'estado inicial deveria estar vazio').toBe(0);
+      baselineGoals = await countGoals(page);
 
       /* validações do formulário (alerts) */
       await openGoalForm(page);
@@ -330,7 +331,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       expect(s2.meta, 'prazo exibido em DD/MM/YYYY').toContain(`Prazo ${fmtDate(prazo2)}`);
       expect(s1.meta, 'meta sem prazo não pode exibir linha de prazo').not.toContain('Prazo');
 
-      await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total de metas' }).toBe(2);
+      await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total de metas' }).toBe(baselineGoals + 2);
 
       /* reload */
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -345,7 +346,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       /* Firestore × UI × ORACLE */
       const rest = await signIn(creds.email, creds.password);
       const stored = await storedGoals(rest);
-      expect(stored, 'goals no Firestore').toHaveLength(2);
+      expect(stored, 'goals no Firestore').toHaveLength(baselineGoals + 2);
       const doc1 = stored.find((d) => d.name === g.m1.name);
       const doc2 = stored.find((d) => d.name === g.m2.name);
       expect(doc1, 'm1 ausente no Firestore').toBeTruthy();
@@ -377,11 +378,12 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       const creds = skipSemCredencial();
       const dialogs = await startPage(page, creds);
       await openGoals(page);
-      expect(await countGoals(page), 'metas da etapa anterior').toBe(2);
+      await expect(card(page, g.m1.name), 'meta m1 da etapa anterior').toBeVisible({ timeout: 20_000 });
+      await expect(card(page, g.m2.name), 'meta m2 da etapa anterior').toBeVisible({ timeout: 20_000 });
 
       /* conta + lançamentos: 0 + 1000 − 250 = 750 */
       await app.openTab(page, 'caixa');
-      const baselineLedger = await app.ledgerCount(page);
+      baselineLedger = await app.ledgerCount(page);
       await app.ensureBankExists(page, bankName, fixtures.bank.initial);
       await app.addEntry(page, {
         type: fixtures.movements.in.type,
@@ -422,7 +424,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await clickSaveGoal(page);
       await waitDialog(dialogs, `Conta "${bankName}" já está vinculada à Meta "${g.m3.name}".`);
       await expect(page.locator('#panelGoalForm.open')).toBeVisible();
-      expect(await countGoals(page), 'meta duplicada não pode ser criada').toBe(3);
+      expect(await countGoals(page), 'meta duplicada não pode ser criada').toBe(baselineGoals + 3);
       await page.click('#btnCancelGoalEdit');
       await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
 
@@ -489,7 +491,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
         meta: expectedMeta({ remaining: e.m5.remaining }),
       });
       expect(s5.source, 'fonte Investimento no card').toContain(investName);
-      expect(await countGoals(page), 'total de metas').toBe(5);
+      expect(await countGoals(page), 'total de metas').toBe(baselineGoals + 5);
 
       const rest = await signIn(creds.email, creds.password);
       const goals = await storedGoals(rest);
@@ -527,7 +529,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       /* aporte de 250 na conta → 1000/1000 */
       await app.openTab(page, 'caixa');
       await app.addEntry(page, { type: 'in', desc: g.topUp.desc, amount: g.topUp.amount, bank: bankName });
-      expect(await app.ledgerCount(page), 'lançamentos após o aporte').toBe(3);
+      expect(await app.ledgerCount(page), 'lançamentos após o aporte').toBe(baselineLedger + 3);
 
       await openGoals(page);
       await expect
@@ -634,7 +636,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await fillMoney(page, '#goalValorObjetivo', 999999);
       await page.click('#btnCancelGoalEdit');
       await sim(page).actions.waitPanelClosed('#panelGoalForm.open', 30_000);
-      await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total após cancelar' }).toBe(5);
+      await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total após cancelar' }).toBe(baselineGoals + 5);
       const still = await expectGoal(page, nameM1Edited, e.m1Edited, { badge: 'Pausada' });
       expect(
         (await card(page, nameM1Edited).locator('.goal-card-v2-title strong').textContent()).trim(),
@@ -659,14 +661,14 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       const creds = skipSemCredencial();
       const dialogs = await startPage(page, creds);
       await openGoals(page);
-      expect(await countGoals(page), 'metas antes da exclusão').toBe(5);
+      expect(await countGoals(page), 'metas antes da exclusão').toBe(baselineGoals + 5);
       await expect(card(page, g.m4.name)).toBeVisible();
 
       await card(page, g.m4.name).locator('button[aria-label="Excluir meta"]').click();
       await waitDialog(dialogs, `Excluir a Meta "${g.m4.name}"? Isso não afeta nenhum saldo ou lançamento.`);
       expect(dialogs.at(-1).message, 'aviso de que a caixinha fica intacta').toContain('A Caixinha continuará intacta.');
       await expect(card(page, g.m4.name)).toHaveCount(0, { timeout: 20_000 });
-      expect(await countGoals(page), 'metas após a exclusão').toBe(4);
+      expect(await countGoals(page), 'metas após a exclusão').toBe(baselineGoals + 4);
 
       /* Caixinha intacta */
       await app.openTab(page, 'pockets');
@@ -676,12 +678,12 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
       /* conta e lançamentos intactos */
       await app.openTab(page, 'caixa');
-      expect(await app.ledgerCount(page), 'lançamentos intactos').toBe(3);
+      expect(await app.ledgerCount(page), 'lançamentos intactos').toBe(baselineLedger + 3);
 
       await page.reload({ waitUntil: 'domcontentloaded' });
       await app.waitForDataReady(page);
       await openGoals(page);
-      expect(await countGoals(page), 'metas após reload').toBe(4);
+      expect(await countGoals(page), 'metas após reload').toBe(baselineGoals + 4);
       await expect(card(page, g.m4.name)).toHaveCount(0);
       for (const nome of [nameM1Edited, g.m2.name, g.m3.name, g.m5.name]) {
         await expect(card(page, nome), `${nome} deveria continuar na lista`).toBeVisible();
@@ -689,7 +691,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await app.openTab(page, 'pockets');
       expect(await pocketBalance(page, pocketName), 'saldo da caixinha após reload').toBe(e.pocketBalanceAfterAporte);
       await app.openTab(page, 'caixa');
-      expect(await app.ledgerCount(page), 'lançamentos após reload').toBe(3);
+      expect(await app.ledgerCount(page), 'lançamentos após reload').toBe(baselineLedger + 3);
 
       const rest = await signIn(creds.email, creds.password);
       const goals = await storedGoals(rest);
@@ -730,7 +732,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await startPage(page, creds);
       await openGoals(page);
 
-      expect(await countGoals(page), 'conta A deveria ter 4 metas').toBe(4);
+      expect(await countGoals(page), 'conta A deveria ter 4 metas').toBe(baselineGoals + 4);
 
       const creds2 = { ...creds, email: creds.email.replace('@', '+2@') };
       const sessao2 = await qa.ensureSecondaryAccount(page, creds2);
