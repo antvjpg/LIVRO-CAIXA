@@ -372,5 +372,18 @@ service cloud.firestore {
           ];
       }
     }
+
+    // ============================================================
+    // WEBAUTHN (credenciais/challenges) — SOMENTE SERVIDOR (Worker/Admin)
+    // Cliente não lê/escreve; evita vazamento e adulteração.
+    // ============================================================
+
+    match /webauthn_challenges/{userId}/items/{challengeId} {
+      allow read, write: if false;
+    }
+
+    match /webauthn_credentials/{userId}/items/{credentialId} {
+      allow read, write: if false;
+    }
   }
 }

@@ -14,10 +14,12 @@
 import { json, corsHeaders } from "./shared/http.js";
 import { handleFinancial } from "./financial/gateway.js";
 import { runPushDispatch } from "./push/sender.js";
+import { handleWebAuthn } from "./webauthn/routes.js";
 
 /* Rate limit em memória como fallback quando KV não disponível */
 const RATE_LIMIT_WINDOW_MS = 60000;
 const DEFAULT_FINANCIAL_RATE_LIMIT = 20;
+const DEFAULT_WEBAUTHN_RATE_LIMIT = 30;
 const MAX_RATE_BUCKETS = 500;
 const rateBuckets = new Map();
 
@@ -79,6 +81,22 @@ async function handleFetch(request, env) {
 
   if (url.pathname === "/health") {
     return json({ ok: true }, 200, cors || {});
+  }
+
+  /* WebAuthn: autenticação forte (biometria) validada no servidor.
+     Exige Origin allowlist + Firebase ID token + rate limit por IP. */
+  if (url.pathname === "/webauthn" || url.pathname.startsWith("/webauthn/")) {
+    if (!cors) return json({ error: "Origem não autorizada.", code: "origin_blocked" }, 403, null);
+    const rateKey = request.headers.get("cf-connecting-ip") || origin || "unknown";
+    const limited = await isRateLimited(rateKey, env, {
+      limitEnvVar: "WEBAUTHN_RATE_LIMIT_PER_MINUTE",
+      defaultLimit: DEFAULT_WEBAUTHN_RATE_LIMIT,
+      prefix: "webauthn:"
+    });
+    if (limited) {
+      return json({ error: "Muitas tentativas. Aguarde um pouco.", code: "webauthn_rate_limited" }, 429, cors);
+    }
+    return handleWebAuthn(request, env, cors);
   }
 
   /* Rotas financeiras: dado público, sem autenticação, mas com a mesma

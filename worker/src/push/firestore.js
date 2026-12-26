@@ -92,3 +92,37 @@ export async function deleteDocument(project, token, path) {
     throw new Error(`firestore DELETE ${response.status}`);
   }
 }
+
+export async function getDocument(project, token, path) {
+  const response = await fetch(`${BASE(project)}/${path}`, { headers: authHeaders(token) });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`firestore GET ${response.status}`);
+  return response.json();
+}
+
+export async function patchDocument(project, token, path, fields, updateMaskPaths = []) {
+  const mask = updateMaskPaths.length
+    ? `?${updateMaskPaths.map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`).join("&")}`
+    : "";
+  const url = `${BASE(project)}/${path}${mask}`;
+  return getJson(url, token, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields })
+  });
+}
+
+export async function createDocument(project, token, collectionPath, documentId, fields) {
+  const url = `${BASE(project)}/${collectionPath}?documentId=${encodeURIComponent(documentId)}`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ fields })
+  });
+  if (!response.ok) {
+    const err = new Error(`firestore CREATE ${response.status}`);
+    err.status = response.status;
+    throw err;
+  }
+  return response.json();
+}
