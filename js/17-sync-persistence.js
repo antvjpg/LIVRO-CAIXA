@@ -163,11 +163,13 @@
       render();
       if (currentTab === 'profile') renderProfile();
       firstLoadDone = true;
-      window.profileLastSyncAt = new Date().toISOString();
-      if (typeof renderProfile === 'function') renderProfile();
       renderBalances();
       refreshFinancialIndicators();
       const daCache = Object.values(colecaoStats).filter(c => c.fromCache).length;
+      if (daCache === 0) {
+        window.profileLastSyncAt = new Date().toISOString();
+        if (typeof renderProfile === 'function') renderProfile();
+      }
       window.logEvent('INFO', 'Firebase', 'Coleções carregadas', 'Dados da nuvem sincronizados com sucesso.', { colecoes: COLLECTIONS.length, daCache, coletaMs: colecaoStats }, window.operationDuration(operacao));
     } catch (err) {
       realtimeUnsubscribers.forEach(unsub => unsub());
