@@ -8865,6 +8865,13 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   #billList .commitment-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
+
+/* Calendário — metadados das contas ocupam a largura integral do card. */
+#billList .commitment-card-head{display:flex;flex-wrap:wrap;align-items:flex-start;min-width:0;}
+#billList .commitment-card-main{flex:1 1 100%;width:100%;min-width:0;max-width:100%;}
+#billList .commitment-card-main .hint{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.45;}
+#billList .bill-card-status-actions{flex:0 0 100%;width:100%;max-width:100%;margin-left:0;justify-content:flex-end;}
+
 /* Calendário mensal — indicadores limitados e grade resiliente em telas estreitas. */
 #viewBills #billCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,0.8vw,5px);width:100%;min-width:0;}
 #viewBills #billCalendar .bill-weekday,#viewBills #billCalendar .bill-day{min-width:0;box-sizing:border-box;}
