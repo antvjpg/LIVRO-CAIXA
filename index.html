@@ -369,9 +369,9 @@
     </div>
     <div class="card" style="padding:16px; margin-bottom:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-        <button type="button" id="btnBillPrev">‹</button>
-        <strong id="billMonthLabel" style="font-size:var(--font-size-title);text-transform:capitalize;"></strong>
-        <button type="button" id="btnBillNext">›</button>
+        <button type="button" id="btnBillPrev" aria-label="Mês anterior" title="Mês anterior">‹</button>
+        <strong id="billMonthLabel" aria-live="polite" aria-atomic="true" style="font-size:var(--font-size-title);text-transform:capitalize;"></strong>
+        <button type="button" id="btnBillNext" aria-label="Próximo mês" title="Próximo mês">›</button>
       </div>
       <div id="billCalendar" class="bill-calendar"></div>
     </div>

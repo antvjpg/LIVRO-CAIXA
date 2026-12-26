@@ -2050,8 +2050,8 @@ window.deletePocket = function(id) {
     }
   };
 
-  document.getElementById('btnBillPrev').onclick = () => { billViewDate.setMonth(billViewDate.getMonth()-1); renderBills(); };
-  document.getElementById('btnBillNext').onclick = () => { billViewDate.setMonth(billViewDate.getMonth()+1); renderBills(); };
+  document.getElementById('btnBillPrev').onclick = () => { billViewDate.setDate(1); billViewDate.setMonth(billViewDate.getMonth()-1); renderBills(); };
+  document.getElementById('btnBillNext').onclick = () => { billViewDate.setDate(1); billViewDate.setMonth(billViewDate.getMonth()+1); renderBills(); };
   document.getElementById('btnBillsToday').onclick = () => { billViewDate = new Date(); renderBills(); };
   editingBillId = null;
   billViewDate = new Date();

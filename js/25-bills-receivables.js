@@ -507,7 +507,14 @@ VALOR: ${fmt(bill.amount)}
     for(let d=1;d<=days;d++){
       const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const events=rows.filter(row=>row.dueDate===date), invEvents=invoiceRows.filter(row=>row.dueDate===date), count=events.length+invEvents.length;
-      html+=`<button type="button" class="bill-day ${date===today?'today':''} ${date===billSelectedDate?'selected':''}" data-date="${date}" aria-pressed="${date===billSelectedDate}" aria-label="${d} de ${billViewDate.toLocaleDateString('pt-BR',{month:'long'})}, ${count} compromisso(s)" onclick="selectBillCalendarDay('${date}')"><span class="bill-day-num">${d}</span>${events.map(row=>`<span class="bill-event ${row.settled?'paid':''}" title="${escapeHTML(row.bill.name)}${row.installmentLabel?' · Parcela '+row.installmentLabel:''} · ${fmt(row.bill.amount)} · ${escapeHTML(row.status)}"></span>`).join('')}${invEvents.map(row=>`<span class="bill-event card-invoice ${invoiceSettled(row)?'paid':''}" title="Fatura ${escapeHTML(row.card.name)} · ${fmt(invoiceDisplayTotal(row))}"></span>`).join('')}</button>`;
+      const indicators=[
+        ...events.map(row=>({className:row.settled?'paid':'',title:`${escapeHTML(row.bill.name)}${row.installmentLabel?' · Parcela '+row.installmentLabel:''} · ${fmt(row.bill.amount)} · ${escapeHTML(row.status)}`})),
+        ...invEvents.map(row=>({className:`card-invoice ${invoiceSettled(row)?'paid':''}`,title:`Fatura ${escapeHTML(row.card.name)} · ${fmt(invoiceDisplayTotal(row))}`}))
+      ];
+      const visibleIndicators=indicators.slice(0,2).map(item=>`<span class="bill-event ${item.className}" title="${item.title}"></span>`).join('');
+      const hiddenCount=Math.max(0,count-2);
+      const indicatorMarkup=count?`<span class="bill-day-indicators" aria-hidden="true">${visibleIndicators}${hiddenCount?`<span class="bill-event-overflow">+${hiddenCount}</span>`:''}</span>`:'';
+      html+=`<button type="button" class="bill-day ${date===today?'today':''} ${date===billSelectedDate?'selected':''}" data-date="${date}" aria-pressed="${date===billSelectedDate}" aria-label="${d} de ${billViewDate.toLocaleDateString('pt-BR',{month:'long'})}, ${count} compromisso(s)" onclick="selectBillCalendarDay('${date}')"><span class="bill-day-num">${d}</span>${indicatorMarkup}</button>`;
     }
     document.getElementById('billCalendar').innerHTML=html;
     const agendaTitle=document.getElementById('billAgendaTitle'), agendaHint=document.getElementById('billAgendaHint'), showAll=document.getElementById('btnBillShowAll');

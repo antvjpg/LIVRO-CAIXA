@@ -8864,3 +8864,22 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   #billList .bill-card-status-actions{gap:3px;}
   #billList .commitment-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* Calendário mensal — indicadores limitados e grade resiliente em telas estreitas. */
+#viewBills #billCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,0.8vw,5px);width:100%;min-width:0;}
+#viewBills #billCalendar .bill-weekday,#viewBills #billCalendar .bill-day{min-width:0;box-sizing:border-box;}
+#viewBills #billCalendar .bill-day{min-height:54px;padding:5px 3px;overflow:hidden;}
+#viewBills #billCalendar .bill-day-num{line-height:1.25;}
+#viewBills #billCalendar .bill-day-indicators{display:flex;align-items:center;gap:2px;width:100%;min-width:0;margin-top:4px;}
+#viewBills #billCalendar .bill-event{display:block;flex:1 1 0;width:auto;min-width:0;height:4px;min-height:4px;margin:0;padding:0;text-indent:-9999px;}
+#viewBills #billCalendar .bill-event-overflow{flex:0 0 auto;max-width:100%;color:var(--ink-soft);font-size:9px;font-weight:var(--font-weight-bold);line-height:1.2;white-space:nowrap;}
+#viewBills #btnBillPrev,#viewBills #btnBillNext{flex:0 0 36px;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+@media(max-width:520px){
+  #viewBills #billCalendar{gap:2px;}
+  #viewBills #billCalendar .bill-day{min-height:50px;padding:4px 2px;border-radius:7px;}
+  #viewBills #billCalendar .bill-weekday{padding:3px 0;font-size:var(--font-size-micro);letter-spacing:0;}
+  #viewBills #billCalendar .bill-day-num{font-size:var(--font-size-micro);}
+  #viewBills #billCalendar .bill-day-indicators{gap:1px;margin-top:3px;}
+  #viewBills #billCalendar .bill-event{height:3px;min-height:3px;}
+  #viewBills #billCalendar .bill-event-overflow{font-size:8px;}
+}
