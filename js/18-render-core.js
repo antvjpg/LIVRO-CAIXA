@@ -3168,7 +3168,12 @@ let biometricAuthInProgress = false;
 
   function localPinKey() { return `livrocaixa-local-pin-${currentUser?.uid || 'anonymous'}`; }
   function getLocalPinRecord() {
-    const raw = localStorage.getItem(localPinKey());
+    let raw;
+    try {
+      raw = localStorage.getItem(localPinKey());
+    } catch (err) {
+      return { exists: true, valid: false, error: 'storage_unavailable', record: null };
+    }
     if (window.PinProtection && typeof window.PinProtection.classifyPinRecord === 'function') {
       return window.PinProtection.classifyPinRecord(raw);
     }
@@ -3186,7 +3191,45 @@ let biometricAuthInProgress = false;
   }
   async function hashLocalPin(pin) { const bytes = new TextEncoder().encode(String(pin)); const digest = await crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join(''); }
   function validLocalPin(pin) { return /^\d{4,8}$/.test(String(pin || '')); }
-  async function saveLocalPin(pin) { if (!validLocalPin(pin)) throw new Error('O PIN deve ter entre 4 e 8 dígitos.'); const sessionUid = currentUser?.uid; if (!sessionUid) throw new Error('Faça login antes de ativar a biometria.'); try { const existing = JSON.parse(localStorage.getItem(localPinKey()) || '{}'); if (existing && existing.hash) { throw new Error('Já existe um PIN cadastrado neste dispositivo.'); } const hash = await hashLocalPin(pin); if (!currentUser?.uid || currentUser.uid !== sessionUid) throw new Error('A conta foi alterada durante a operação. Tente novamente.'); localStorage.setItem(localPinKey(), JSON.stringify({ hash, createdAt: new Date().toISOString(), uid: sessionUid })); pinUnlocked = true; markPinActivity(); } catch (err) { throw new Error('Não foi possível salvar o PIN: ' + err.message); } }
+  async function saveLocalPin(pin) {
+    if (!validLocalPin(pin)) throw new Error('O PIN deve ter entre 4 e 8 dígitos.');
+    const sessionUid = currentUser?.uid;
+    if (!sessionUid) throw new Error('Faça login antes de configurar o PIN.');
+    try {
+      const existing = JSON.parse(localStorage.getItem(localPinKey()) || 'null');
+      if (existing && typeof existing.hash === 'string' && existing.hash.length === 64) {
+        throw new Error('Já existe um PIN cadastrado neste dispositivo. Use Alterar PIN.');
+      }
+      const hash = await hashLocalPin(pin);
+      if (!currentUser?.uid || currentUser.uid !== sessionUid) throw new Error('A conta foi alterada durante a operação. Tente novamente.');
+      localStorage.setItem(localPinKey(), JSON.stringify({ hash, createdAt: new Date().toISOString(), uid: sessionUid }));
+      pinUnlocked = true;
+      markPinActivity();
+    } catch (err) {
+      throw new Error('Não foi possível salvar o PIN: ' + err.message);
+    }
+  }
+  async function changeLocalPin(pin) {
+    if (!validLocalPin(pin)) throw new Error('O PIN deve ter entre 4 e 8 dígitos.');
+    const sessionUid = currentUser?.uid;
+    if (!sessionUid) throw new Error('Faça login antes de alterar o PIN.');
+    const existing = getLocalPinRecord();
+    if (!existing.exists || !existing.valid) throw new Error('Não foi possível confirmar o PIN atual. Redefina a proteção local.');
+    const hash = await hashLocalPin(pin);
+    if (!currentUser?.uid || currentUser.uid !== sessionUid) throw new Error('A conta foi alterada durante a operação. Tente novamente.');
+    try {
+      localStorage.setItem(localPinKey(), JSON.stringify({
+        ...existing.record,
+        hash,
+        uid: sessionUid,
+        updatedAt: new Date().toISOString()
+      }));
+      pinUnlocked = true;
+      markPinActivity();
+    } catch (err) {
+      throw new Error('Não foi possível alterar o PIN: ' + err.message);
+    }
+  }
   function removeLocalPin() { localStorage.removeItem(localPinKey()); removeBiometric(); pinUnlocked = true; hidePinOverlay(); clearPinActivity(); }
   function hasLocalPin() { const r = getLocalPinRecord(); return r.exists && r.valid; }
   function biometricKey() { return `livrocaixa-webauthn-${currentUser?.uid || 'anonymous'}`; }
@@ -3231,8 +3274,9 @@ function hasBiometric() {
     if (!currentUser) throw new Error('Faça login antes de ativar a biometria.');
     if (!hasLocalPin()) throw new Error('Ative um PIN local antes de vincular a biometria.');
     if (!supportsWebAuthn()) throw new Error('Este aparelho/navegador não oferece biometria via WebAuthn.');
+    const sessionUid = currentUser.uid;
     const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const userId = new TextEncoder().encode(String(currentUser.uid || 'user').slice(0, 64));
+    const userId = new TextEncoder().encode(String(sessionUid || 'user').slice(0, 64));
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge,
@@ -3245,9 +3289,13 @@ function hasBiometric() {
       }
     });
     if (!cred) throw new Error('Registro biométrico cancelado.');
-    if (!currentUser?.uid) throw new Error('A sessão foi encerrada durante o registro biométrico.');
+    if (!currentUser?.uid || currentUser.uid !== sessionUid) throw new Error('A sessão foi encerrada ou alterada durante o registro biométrico.');
     const credentialId = bufferToBase64Url(cred.rawId);
-    localStorage.setItem(biometricKey(), JSON.stringify({ credentialId, createdAt, uid: currentUser.uid }));
+    try {
+      localStorage.setItem(biometricKey(), JSON.stringify({ credentialId, createdAt: new Date().toISOString(), uid: sessionUid }));
+    } catch (err) {
+      throw new Error('Não foi possível salvar o vínculo biométrico: ' + err.message);
+    }
     return true;
   }
   function removeBiometric() {
@@ -3377,7 +3425,7 @@ function hasBiometric() {
   }
 
   function showPinOverlay() {
-    if (!currentUser || !hasLocalPin() || pinUnlocked || biometricAuthInProgress) return;
+    if (!currentUser || pinUnlocked || biometricAuthInProgress) return;
     biometricAuthInProgress = true;
     const overlay = document.getElementById('pinOverlay');
     // Guardar o elemento com foco antes de mostrar o modal
@@ -3391,15 +3439,46 @@ function hasBiometric() {
     document.body.classList.add('is-pin-locked');
     setRestOfAppInert(true);
     document.addEventListener('keydown', trapPinFocus, true);
+    const pinRecord = getLocalPinRecord();
+    const pinInput = document.getElementById('pinUnlockInput');
+    const unlockBtn = document.getElementById('btnPinUnlock');
+    const resetBtn = document.getElementById('btnResetLocalProtection');
+    const pinError = document.getElementById('pinUnlockError');
+    const invalidRecord = pinRecord.exists && !pinRecord.valid;
+    if (pinInput) pinInput.hidden = invalidRecord;
+    if (unlockBtn) unlockBtn.hidden = invalidRecord;
+    if (resetBtn) resetBtn.hidden = !invalidRecord;
+    if (pinError && invalidRecord) pinError.textContent = 'O registro de proteção local está corrompido ou indisponível. Redefina a proteção para continuar; sua conta continuará protegida pelo login.';
     const bioBtn = document.getElementById('btnBiometricUnlock');
-    if (bioBtn) bioBtn.hidden = !(hasBiometric() && supportsWebAuthn());
+    if (bioBtn) bioBtn.hidden = invalidRecord || !(hasBiometric() && supportsWebAuthn());
+    if (invalidRecord) {
+      resetBtn?.focus();
+      biometricAuthInProgress = false;
+      return;
+    }
     if (hasBiometric() && supportsWebAuthn()) {
       setTimeout(tryBiometricUnlockOnShow, 50);
       return;
     }
     setTimeout(() => { document.getElementById('pinUnlockInput')?.focus(); biometricAuthInProgress = false; }, 0);
   }
-  function hidePinOverlay() { markPinActivity(); biometricAuthInProgress = false; const overlay = document.getElementById('pinOverlay'); overlay?.classList.add('hidden'); overlay?.setAttribute('aria-hidden', 'true'); document.body.classList.remove('is-pin-locked'); setRestOfAppInert(false); document.removeEventListener('keydown', trapPinFocus, true); restorePinFocus(); }
+  function hidePinOverlay() {
+    markPinActivity();
+    biometricAuthInProgress = false;
+    const overlay = document.getElementById('pinOverlay');
+    overlay?.classList.add('hidden');
+    overlay?.setAttribute('aria-hidden', 'true');
+    const pinInput = document.getElementById('pinUnlockInput');
+    const unlockBtn = document.getElementById('btnPinUnlock');
+    const resetBtn = document.getElementById('btnResetLocalProtection');
+    if (pinInput) pinInput.hidden = false;
+    if (unlockBtn) unlockBtn.hidden = false;
+    if (resetBtn) resetBtn.hidden = true;
+    document.body.classList.remove('is-pin-locked');
+    setRestOfAppInert(false);
+    document.removeEventListener('keydown', trapPinFocus, true);
+    restorePinFocus();
+  }
   async function unlockWithLocalPin(pin) { const sessionUid = currentUser?.uid; const r = getLocalPinRecord(); if (!r.exists || !r.valid) return false; const valid = (await hashLocalPin(pin)) === r.record.hash; if (!currentUser?.uid || currentUser.uid !== sessionUid) return false; if (!valid) return false; pinUnlocked = true; markPinActivity(); hidePinOverlay(); return true; }
   function pinGraceMs() { const m = Number(featureSettings.lockGraceMinutes); return Number.isFinite(m) && m > 0 ? Math.round(m) * 60000 : 0; }
   function markPinActivity() { if (currentUser?.uid) lastPinActivity[currentUser.uid] = Date.now(); else lastPinActivity = {} }
@@ -3428,8 +3507,9 @@ function checkLocalPinLock() {
 
     // Caso 2: Registro de PIN existe, mas está corrompido ou inválido (hash ausente/errado)
     if (!result.valid) {
-        // Registro corrompido: NÃO desbloquear o app.
-        // O app permanece bloqueado; o usuário deve reconfigurar o PIN.
+        // Registro corrompido/indisponível: manter o app bloqueado e oferecer
+        // recuperação explícita da proteção local após autenticação da conta.
+        lockPinNow();
         return;
     }
 

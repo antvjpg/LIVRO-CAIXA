@@ -14,9 +14,9 @@ test('classifyPinRecord: raw null = ausência confirmada (não erro)', () => {
   assert.equal(r.error, 'no_record');
 });
 
-test('classifyPinRecord: JSON malformado = parse_error', () => {
+test('classifyPinRecord: JSON malformado = registro existente inválido', () => {
   const r = PP.classifyPinRecord('{invalid json');
-  assert.equal(r.exists, false);
+  assert.equal(r.exists, true);
   assert.equal(r.valid, false);
   assert.equal(r.error, 'parse_error');
 });
@@ -59,6 +59,14 @@ test('evaluateLock: sem registro e lockOnOpen=false → desbloqueado', () => {
   const r = PP.evaluateLock({ recordResult: PP.classifyPinRecord(null), lockOnOpen: false, graceMs: 0, lastPinActivity: 0, now: Date.now() });
   assert.equal(r.locked, false);
   assert.equal(r.pinUnlocked, true);
+});
+
+test('evaluateLock: JSON malformado permanece bloqueado mesmo com lockOnOpen=false', () => {
+  const invalid = PP.classifyPinRecord('{invalid json');
+  const r = PP.evaluateLock({ recordResult: invalid, lockOnOpen: false, graceMs: 0, lastPinActivity: 0, now: Date.now() });
+  assert.equal(r.locked, true);
+  assert.equal(r.pinUnlocked, false);
+  assert.equal(r.reason, 'invalid_record');
 });
 
 test('evaluateLock: registro inválido → fail-closed (bloqueado)', () => {

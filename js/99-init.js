@@ -732,7 +732,6 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   });
 
   let pendingReconciliation = null;
-  document.getElementById('btnSaveLocalPin')?.addEventListener('click', async () => { const status = document.getElementById('pinSettingsStatus'); const pin = prompt('Digite um PIN de 4 a 8 dígitos numéricos'); if (pin) { const validPin = pin.replace(/\D/g, '').slice(0, 8); if (/^\d{4,8}$/.test(validPin)) { const opId = `pin_save_${Date.now()}`; trackOperation(opId); try { await saveLocalPin(validPin); finishOperation(opId); status.textContent = 'PIN ativado. Você pode vincular a biometria neste aparelho.'; } catch (err) { finishOperation(opId); status.textContent = err.message; } } else { status.textContent = 'PIN deve ter entre 4 e 8 dígitos numéricos.'; } } else { status.textContent = 'Operação cancelada.'; } });
   document.getElementById('btnBiometricUnlock')?.addEventListener('click', async () => {
     const error = document.getElementById('pinUnlockError');
     const opId = `bio_unlock_${Date.now()}`;
@@ -746,7 +745,6 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     }
     finishOperation(opId);
   });
-  document.getElementById('btnClearLocalPin')?.addEventListener('click', () => { removeLocalPin(); const status = document.getElementById('pinSettingsStatus'); if (status) status.textContent = 'PIN removido deste dispositivo.'; });
   document.getElementById('btnLockNow')?.addEventListener('click', () => { if (!hasLocalPin()) { const status = document.getElementById('pinSettingsStatus'); if (status) status.textContent = 'Ative um PIN antes de bloquear o aplicativo.'; return; } pinUnlocked = false; clearPinActivity(); closeAllPanels(); showPinOverlay(); });
 
   // Autosave para PIN (debounce 1s ao sair do campo)
@@ -760,28 +758,18 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     const hasBio = hasBiometric();
     const supportsWa = supportsWebAuthn();
 
-// Bloco: Bloqueio do aplicativo
-const blockLockOpenState = document.getElementById('block-lock-state');
-    if (blockLockOpenState) {
-      blockLockOpenState.innerHTML = '';
-      if (lockOnOpen) {
-        const text = document.createTextNode('Desbloquear ao abrir');
-        blockLockOpenState.appendChild(text);
-      } else {
-        const text = document.createTextNode('Bloqueio desativado - abertura direta permitida');
-        blockLockOpenState.appendChild(text);
-      }
+// Bloco: Bloqueio do aplicativo — controle real, acessível e único.
+    const lockOnInput = document.getElementById('block-lock-on-open');
+    if (lockOnInput) {
+      lockOnInput.checked = lockOnOpen;
+      lockOnInput.disabled = !hasPin;
     }
-
-// Atualiza a esfera da pill do bloqueio ao abrir para ficar na mesma linha do título
-const lockOpenCircle = document.getElementById('block-lock-circle');
-if (lockOpenCircle) {
-  if (lockOnOpen) {
-    lockOpenCircle.classList.add('right');
-  } else {
-    lockOpenCircle.classList.remove('right');
-  }
-}
+    const blockLockOpenState = document.getElementById('block-lock-state');
+    if (blockLockOpenState) {
+      blockLockOpenState.textContent = hasPin
+        ? (lockOnOpen ? 'Proteção ativa ao abrir e retornar.' : 'Proteção desativada; abertura direta permitida.')
+        : 'Configure um PIN para ativar o bloqueio.';
+    }
 
 // Bloco: PIN de segurança
     const pinStatusEl = document.getElementById('block-pin-status');
@@ -801,12 +789,13 @@ if (lockOpenCircle) {
         btnChange.textContent = 'Alterar PIN';
         btnChange.addEventListener('click', () => {
           const newPin = prompt('Digite um novo PIN de 4 a 8 dígitos');
-          if (newPin && newPin.length >= 4 && newPin.length <= 8 && /^\d+$/.test(newPin)) {
-            saveLocalPin(newPin).then(() => {
+          if (newPin && /^\d{4,8}$/.test(newPin)) {
+            changeLocalPin(newPin).then(() => {
               updateProtectionLocalUI();
               const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = 'PIN alterado com sucesso.';
             }).catch(err => {
+              const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = err.message;
             });
           } else {
@@ -853,39 +842,7 @@ if (lockOpenCircle) {
           }
         });
         pinActionsEl.appendChild(btnSetPin);
-        // Input field for PIN (shown when no PIN is configured)
-        const pinInputContainer = document.createElement('div');
-        pinInputContainer.className = 'block-pin-input';
-        pinInputContainer.style.marginTop = '8px';
-        const pinLabel = document.createElement('label');
-        pinLabel.for = 'block-pin-input';
-        pinLabel.textContent = 'Novo PIN';
-        const pinInput = document.createElement('input');
-        pinInput.type = 'password';
-        pinInput.id = 'block-pin-input';
-        pinInput.placeholder = '4 a 8 dígitos';
-        pinInput.maxlength = '8';
-        const pinBtn = document.createElement('button');
-        pinBtn.className = 'btn-pin secondary';
-        pinBtn.textContent = 'Confirmar';
-        pinBtn.addEventListener('click', () => {
-          const enteredPin = document.getElementById('block-pin-input').value;
-          if (enteredPin && enteredPin.length >= 4 && enteredPin.length <= 8 && /^\d+$/.test(enteredPin)) {
-            saveLocalPin(enteredPin).then(() => {
-              updateProtectionLocalUI();
-              const status = document.getElementById('pinSettingsStatus');
-              if (status) status.textContent = 'PIN ativado. Você pode vincular a biometria neste aparelho.';
-            }).catch(err => {
-              if (status) status.textContent = err.message;
-            });
-          } else {
-            alert('PIN deve ter 4 a 8 dígitos numéricos.');
-          }
-        });
-        pinInputContainer.appendChild(pinLabel);
-        pinInputContainer.appendChild(pinInput);
-        pinInputContainer.appendChild(pinBtn);
-        pinActionsEl.appendChild(pinInputContainer);
+
       }
     }
 
@@ -966,24 +923,6 @@ if (lockOpenCircle) {
       autoLockSelect.innerHTML = '<option value="">Selecione o intervalo</option>';
       autoLockStatus.innerHTML = '';
 
-      // Toggle para ativar/desativar bloqueio automático
-      const lockOnInput = document.createElement('input');
-      lockOnInput.type = 'checkbox';
-      lockOnInput.checked = lockOnOpen;
-      lockOnInput.disabled = !hasPin;
-      lockOnInput.addEventListener('change', () => {
-        featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: lockOnInput.checked });
-        persistFeatureSettings();
-        persistProfileSettings().catch(err => console.error(err));
-        render();
-        updateProtectionLocalUI();
-      });
-      autoLockContainer.appendChild(lockOnInput);
-      const lockOnLabel = document.createElement('span');
-      lockOnLabel.style.marginLeft = '8px';
-      lockOnLabel.textContent = 'Solicitar desbloqueio ao abrir';
-      autoLockContainer.appendChild(lockOnLabel);
-
       const graceOptions = ['0', '1', '5', '10'];
       graceOptions.forEach(val => {
         const opt = document.createElement('option');
@@ -1019,6 +958,39 @@ if (lockOpenCircle) {
       }
     }
   }
+
+  // Controle de bloqueio ao abrir (checkbox presente no HTML).
+  document.getElementById('block-lock-on-open')?.addEventListener('change', event => {
+    if (!hasLocalPin()) {
+      event.target.checked = false;
+      const status = document.getElementById('pinSettingsStatus');
+      if (status) status.textContent = 'Configure um PIN antes de ativar o bloqueio.';
+      return;
+    }
+    featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: event.target.checked });
+    persistFeatureSettings();
+    persistProfileSettings().catch(err => console.error(err));
+    render();
+    updateProtectionLocalUI();
+  });
+
+  // Recuperação explícita: remove somente dados locais corrompidos após login válido.
+  document.getElementById('btnResetLocalProtection')?.addEventListener('click', () => {
+    const status = document.getElementById('pinUnlockError');
+    if (!confirm('O registro local está inválido. Redefinir removerá o PIN e a biometria deste aparelho. A proteção da conta pelo login continuará ativa. Deseja continuar?')) return;
+    try {
+      removeLocalPin();
+      featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: false, lockGraceMinutes: 0 });
+      persistFeatureSettings();
+      persistProfileSettings().catch(err => console.error(err));
+      pinUnlocked = true;
+      hidePinOverlay();
+      updateProtectionLocalUI();
+      if (status) status.textContent = '';
+    } catch (err) {
+      if (status) status.textContent = 'Não foi possível redefinir a proteção local: ' + err.message;
+    }
+  });
 
   // Executar na inicialização
   const APP_VERSION_LABEL = 'Livro-Caixa V.20-02 (opencode)';

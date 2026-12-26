@@ -8,7 +8,7 @@
 export function classifyPinRecord(raw) {
   if (raw === null) return { exists: false, valid: false, error: 'no_record', record: null };
   let record;
-  try { record = JSON.parse(raw); } catch (err) { return { exists: false, valid: false, error: 'parse_error', record: null }; }
+  try { record = JSON.parse(raw); } catch (err) { return { exists: true, valid: false, error: 'parse_error', record: null }; }
   if (record === null) return { exists: true, valid: false, error: 'json_null', record: null };
   if (typeof record !== 'object') return { exists: true, valid: false, error: 'json_type_invalid', record: null };
   const hash = record.hash;
