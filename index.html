@@ -113,16 +113,16 @@
       </div>
 
 <div id="pinOverlay" class="pin-overlay hidden" aria-hidden="true">
-  <section class="pin-box" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-    <div class="pin-lock-icon"><i class="fi fi-rr-lock" aria-hidden="true"></i></div>
+  <section class="pin-box" role="dialog" aria-modal="true" aria-labelledby="pinTitle" aria-describedby="pinHint">
+    <div class="pin-lock-icon" aria-hidden="true"><i class="fi fi-rr-lock" aria-hidden="true"></i></div>
     <h2 id="pinTitle">Aplicativo bloqueado</h2>
-    <p class="hint">Use a digital (abre automaticamente) ou digite o PIN local para continuar. Isso não substitui o login da conta.</p>
+    <p class="hint" id="pinHint">Use a digital (abre automaticamente) ou digite o PIN local para continuar. Isso não substitui o login da conta.</p>
     <input type="password" id="pinUnlockInput" inputmode="numeric" enterkeyhint="go" autocomplete="one-time-code" maxlength="8" placeholder="PIN de 4 a 8 dígitos" aria-label="PIN local">
-    <div id="pinUnlockError" class="auth-error" aria-live="polite"></div>
-    <button type="button" class="primary" id="btnPinUnlock" style="width:100%;margin-top:12px;">Desbloquear com PIN</button>
-    <button type="button" id="btnBiometricUnlock" style="width:100%;margin-top:8px;" hidden>Usar biometria</button>
-    <button type="button" id="btnResetLocalProtection" style="width:100%;margin-top:8px;" hidden>Redefinir proteção local</button>
-    <button type="button" id="btnPinLogout" style="width:100%;margin-top:8px;">Sair da conta</button>
+    <div id="pinUnlockError" class="auth-error" role="status" aria-live="polite"></div>
+    <button type="button" class="primary pin-overlay-btn" id="btnPinUnlock">Desbloquear com PIN</button>
+    <button type="button" class="pin-overlay-btn" id="btnBiometricUnlock" hidden>Usar biometria</button>
+    <button type="button" class="pin-overlay-btn" id="btnResetLocalProtection" hidden>Redefinir proteção local</button>
+    <button type="button" class="pin-overlay-btn" id="btnPinLogout">Sair da conta</button>
   </section>
 </div>
 
@@ -762,55 +762,54 @@
 
       </div>
 
-      <div class="profile-group" data-profile-section="security" data-profile-section-id="security">
-        <div class="profile-group-title">Proteção local</div>
-        <div class="feature-profile-section feature-profile-security">
-          <section class="block-app-lock" aria-labelledby="local-access-title">
-            <div class="security-card-heading">
-              <h4 id="local-access-title">Acesso ao aplicativo</h4>
-              <span class="security-card-description">Defina quando o aplicativo deve solicitar desbloqueio.</span>
-            </div>
-            <label class="block-lock-toggle" for="block-lock-on-open">
-              <input type="checkbox" id="block-lock-on-open">
-              <span>Solicitar desbloqueio ao abrir ou retornar</span>
-            </label>
-            <div class="block-auto-lock">
-              <label for="block-autolock-select">Intervalo de tolerância</label>
-              <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
-                <option value="0">Sem tolerância</option>
-                <option value="1">1 minuto</option>
-                <option value="5">5 minutos</option>
-                <option value="10">10 minutos</option>
-              </select>
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-access">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Acesso ao aplicativo</div>
+        <div class="profile-list profile-grouped-list">
+          <label class="profile-item grouped-item block-lock-toggle" for="block-lock-on-open">
+            <span class="profile-item-icon"><i class="fi fi-rr-lock" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong>Solicitar desbloqueio</strong>
+              <span>Pedir PIN/biometria ao abrir ou retornar.</span>
+            </span>
+            <input type="checkbox" id="block-lock-on-open">
+          </label>
+          <div class="profile-item grouped-item block-auto-lock">
+            <span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <label for="block-autolock-select"><strong>Intervalo de tolerância</strong></label>
               <span class="block-state" id="block-autolock-status">Configure um PIN para ativar o bloqueio.</span>
-            </div>
-            <p class="block-state" id="block-lock-state">Configure um PIN para ativar o bloqueio.</p>
-          </section>
-
-          <section class="block-methods" aria-labelledby="local-methods-title">
-            <div class="security-card-heading">
-              <h4 id="local-methods-title">Métodos de desbloqueio</h4>
-              <span class="security-card-description">Gerencie as formas de acesso neste dispositivo.</span>
-            </div>
-            <div class="security-method-row block-pin-security">
-              <div class="security-method-copy">
-                <strong id="local-pin-title">PIN de segurança</strong>
-                <span class="block-pin-state" id="block-pin-status"></span>
-              </div>
-              <div class="block-pin-actions" id="block-pin-buttons"></div>
-            </div>
-            <div class="security-method-row block-biometria">
-              <div class="security-method-copy">
-                <strong id="local-bio-title">Desbloqueio biométrico</strong>
-                <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
-              </div>
-              <div class="block-biometria-state" id="block-bio-status"></div>
-            </div>
-          </section>
-
-          <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
+            </span>
+            <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
+              <option value="0">Sem tolerância</option>
+              <option value="1">1 minuto</option>
+              <option value="5">5 minutos</option>
+              <option value="10">10 minutos</option>
+            </select>
+          </div>
         </div>
+      </div>
 
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-methods">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span> Métodos de desbloqueio</div>
+        <div class="profile-list profile-grouped-list">
+          <div class="profile-item grouped-item block-pin-security">
+            <span class="profile-item-icon"><i class="fi fi-rr-password" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong id="local-pin-title">PIN de segurança</strong>
+              <span class="block-pin-state" id="block-pin-status"></span>
+            </span>
+            <div class="block-pin-actions" id="block-pin-buttons"></div>
+          </div>
+          <div class="profile-item grouped-item block-biometria">
+            <span class="profile-item-icon"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong id="local-bio-title">Desbloqueio biométrico</strong>
+              <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
+            </span>
+            <div class="block-biometria-state" id="block-bio-status"></div>
+          </div>
+        </div>
+        <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
         <div class="block-lock-now" id="blockLockNow">
           <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
         </div>
@@ -1735,6 +1734,20 @@
 
       <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-live="polite" tabindex="0">
         <p class="placeholder">Funcionalidade de IA em reformulação. O modal abre e fecha normalmente.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="panelPinSetup" data-no-autofocus>
+      <h3 id="pinSetupTitle">Configurar PIN <button type="button" class="modal-close" data-pin-setup-close aria-label="Fechar">×</button></h3>
+      <div class="pin-setup-modal">
+        <p class="hint" id="pinSetupHint">Crie um PIN local de 4 a 8 dígitos para proteger o acesso neste dispositivo.</p>
+        <label class="pin-setup-label" for="pinSetupInput">PIN</label>
+        <input type="password" id="pinSetupInput" class="pin-setup-input" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="4 a 8 dígitos" aria-describedby="pinSetupHint pinSetupError">
+        <div id="pinSetupError" class="auth-error" role="status" aria-live="polite"></div>
+        <div class="pin-setup-actions">
+          <button type="button" class="btn-pin secondary" id="pinSetupCancel">Cancelar</button>
+          <button type="button" class="btn-pin primary" id="pinSetupSave">Salvar PIN</button>
+        </div>
       </div>
     </div>
 

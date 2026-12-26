@@ -734,24 +734,122 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   let pendingReconciliation = null;
   document.getElementById('btnBiometricUnlock')?.addEventListener('click', async () => {
     const error = document.getElementById('pinUnlockError');
+    const btn = document.getElementById('btnBiometricUnlock');
     const opId = `bio_unlock_${Date.now()}`;
     trackOperation(opId);
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
     try {
       const ok = await unlockWithBiometric();
       if (!ok) { if (error) error.textContent = 'Biometria não concluída. Ative em Perfil → Proteção local ou use o PIN.'; return; }
       if (error) error.textContent = '';
     } catch (err) {
       if (error) error.textContent = 'Biometria cancelada ou falhou. Use o PIN.';
+    } finally {
+      if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+      finishOperation(opId);
     }
-    finishOperation(opId);
   });
   document.getElementById('btnLockNow')?.addEventListener('click', () => { if (!hasLocalPin()) { const status = document.getElementById('pinSettingsStatus'); if (status) status.textContent = 'Ative um PIN antes de bloquear o aplicativo.'; return; } pinUnlocked = false; clearPinActivity(); closeAllPanels(); showPinOverlay(); });
 
   // Autosave para PIN (debounce 1s ao sair do campo)
 
 
+  let pendingEnableLockOnOpen = false;
+  let pinSetupMode = 'create'; // 'create' | 'change'
+
+  function openPinSetupModal(mode = 'create') {
+    pinSetupMode = mode === 'change' ? 'change' : 'create';
+    const title = document.getElementById('pinSetupTitle');
+    const hint = document.getElementById('pinSetupHint');
+    const input = document.getElementById('pinSetupInput');
+    const error = document.getElementById('pinSetupError');
+    const saveBtn = document.getElementById('pinSetupSave');
+    const isChange = pinSetupMode === 'change';
+    if (title) title.childNodes[0].textContent = (isChange ? 'Alterar PIN ' : 'Configurar PIN ');
+    if (hint) hint.textContent = isChange
+      ? 'Digite um novo PIN local de 4 a 8 dígitos.'
+      : 'Crie um PIN local de 4 a 8 dígitos para proteger o acesso neste dispositivo.';
+    if (saveBtn) { saveBtn.textContent = isChange ? 'Salvar novo PIN' : 'Salvar PIN'; saveBtn.disabled = false; saveBtn.removeAttribute('aria-busy'); }
+    if (input) { input.value = ''; }
+    if (error) error.textContent = '';
+    if (typeof openModal === 'function') openModal('panelPinSetup');
+    setTimeout(() => { try { input?.focus(); } catch {} }, 60);
+  }
+
+  function closePinSetupModal() {
+    const error = document.getElementById('pinSetupError');
+    const input = document.getElementById('pinSetupInput');
+    if (error) error.textContent = '';
+    if (input) input.value = '';
+    if (typeof window.closeAllPanels === 'function') window.closeAllPanels();
+    else if (typeof closeAllPanels === 'function') closeAllPanels();
+  }
+
+  // Wiring modal PIN setup
+  document.getElementById('pinSetupCancel')?.addEventListener('click', () => {
+    pendingEnableLockOnOpen = false;
+    closePinSetupModal();
+    updateProtectionLocalUI();
+  });
+  document.querySelector('[data-pin-setup-close]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    pendingEnableLockOnOpen = false;
+    closePinSetupModal();
+    updateProtectionLocalUI();
+  });
+  // Se fechar clicando no backdrop/Escape, não deixar pendência de "ativar ao abrir" armada.
+  document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
+    if (e.target !== e.currentTarget) return;
+    const pinPanel = document.getElementById('panelPinSetup');
+    if (pinPanel && pinPanel.classList.contains('open')) pendingEnableLockOnOpen = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const pinPanel = document.getElementById('panelPinSetup');
+    if (pinPanel && pinPanel.classList.contains('open')) pendingEnableLockOnOpen = false;
+  });
+  document.getElementById('pinSetupSave')?.addEventListener('click', async () => {
+    const input = document.getElementById('pinSetupInput');
+    const error = document.getElementById('pinSetupError');
+    const saveBtn = document.getElementById('pinSetupSave');
+    const pin = String(input?.value || '').trim();
+    if (!/^\d{4,8}$/.test(pin)) {
+      if (error) error.textContent = 'PIN deve ter 4 a 8 dígitos numéricos.';
+      input?.focus();
+      return;
+    }
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.setAttribute('aria-busy', 'true'); }
+    if (error) error.textContent = '';
+    try {
+      if (pinSetupMode === 'change') {
+        await changeLocalPin(pin);
+      } else {
+        await saveLocalPin(pin);
+      }
+      const enableLock = pendingEnableLockOnOpen;
+      if (enableLock) {
+        pendingEnableLockOnOpen = false;
+        featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: true });
+        persistFeatureSettings();
+        persistProfileSettings().catch(err => console.error(err));
+        render();
+      }
+      closePinSetupModal();
+      updateProtectionLocalUI();
+      const status = document.getElementById('pinSettingsStatus');
+      if (status) status.textContent = pinSetupMode === 'change'
+        ? 'PIN alterado com sucesso.'
+        : (enableLock ? 'PIN ativado e bloqueio ao abrir/retornar ligado.' : 'PIN ativado. Você pode vincular a biometria neste aparelho.');
+    } catch (err) {
+      if (error) error.textContent = err.message || 'Não foi possível salvar o PIN.';
+    } finally {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.removeAttribute('aria-busy'); }
+    }
+  });
+
   // === Atualização dinâmica da interface de Proteção Local ===
-  function updateProtectionLocalUI() {
+  function updateProtectionLocalUI(opts = {}) {
+    const focusPinSetup = !!opts.focusPinSetup;
     const lockOnOpen = featureSettings.lockOnOpen === true;
     const lockGrace = featureSettings.lockGraceMinutes || 0;
     const hasPin = hasLocalPin();
@@ -761,14 +859,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
 // Bloco: Bloqueio do aplicativo — controle real, acessível e único.
     const lockOnInput = document.getElementById('block-lock-on-open');
     if (lockOnInput) {
-      lockOnInput.checked = lockOnOpen;
-      lockOnInput.disabled = !hasPin;
-    }
-    const blockLockOpenState = document.getElementById('block-lock-state');
-    if (blockLockOpenState) {
-      blockLockOpenState.textContent = hasPin
-        ? (lockOnOpen ? 'Proteção ativa ao abrir e retornar.' : 'Proteção desativada; abertura direta permitida.')
-        : 'Configure um PIN para ativar o bloqueio.';
+      lockOnInput.checked = hasPin && lockOnOpen;
+      lockOnInput.disabled = false;
     }
 
 // Bloco: PIN de segurança
@@ -787,32 +879,22 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
         const btnChange = document.createElement('button');
         btnChange.className = 'btn-pin primary';
         btnChange.textContent = 'Alterar PIN';
-        btnChange.addEventListener('click', () => {
-          const newPin = prompt('Digite um novo PIN de 4 a 8 dígitos');
-          if (newPin && /^\d{4,8}$/.test(newPin)) {
-            changeLocalPin(newPin).then(() => {
-              updateProtectionLocalUI();
-              const status = document.getElementById('pinSettingsStatus');
-              if (status) status.textContent = 'PIN alterado com sucesso.';
-            }).catch(err => {
-              const status = document.getElementById('pinSettingsStatus');
-              if (status) status.textContent = err.message;
-            });
-          } else {
-            alert('PIN deve ter 4 a 8 dígitos numéricos.');
-          }
-        });
+        btnChange.addEventListener('click', () => openPinSetupModal('change'));
         pinActionsEl.appendChild(btnChange);
 
         const btnRemove = document.createElement('button');
         btnRemove.className = 'btn-pin secondary';
         btnRemove.textContent = 'Remover PIN';
         btnRemove.addEventListener('click', () => {
-          if (confirm('Remover o PIN também desvincula a biometria deste dispositivo. Tem certeza?')) {
+          if (!confirm('Remover o PIN também desvincula a biometria deste dispositivo. Deseja continuar?')) return;
+          try {
             removeLocalPin();
             updateProtectionLocalUI();
             const status = document.getElementById('pinSettingsStatus');
             if (status) status.textContent = 'PIN removido deste dispositivo.';
+          } catch (err) {
+            const status = document.getElementById('pinSettingsStatus');
+            if (status) status.textContent = (err && err.message) ? err.message : 'Não foi possível remover o PIN.';
           }
         });
         pinActionsEl.appendChild(btnRemove);
@@ -827,23 +909,11 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
         const btnSetPin = document.createElement('button');
         btnSetPin.className = 'btn-pin primary';
         btnSetPin.textContent = 'Configurar PIN';
-        btnSetPin.addEventListener('click', () => {
-          const pin = prompt('Crie um PIN de 4 a 8 dígitos para proteger o acesso neste dispositivo');
-          if (pin && pin.length >= 4 && pin.length <= 8 && /^\d+$/.test(pin)) {
-            saveLocalPin(pin).then(() => {
-              updateProtectionLocalUI();
-              const status = document.getElementById('pinSettingsStatus');
-              if (status) status.textContent = 'PIN ativado. Você pode vincular a biometria neste aparelho.';
-            }).catch(err => {
-              const status = document.getElementById('pinSettingsStatus');
-              if (status) status.textContent = err.message;
-            });
-          } else {
-            alert('PIN deve ter 4 a 8 dígitos numéricos.');
-          }
-        });
+        btnSetPin.addEventListener('click', () => openPinSetupModal('create'));
         pinActionsEl.appendChild(btnSetPin);
-
+        if (focusPinSetup) {
+          openPinSetupModal('create');
+        }
       }
     }
 
@@ -863,6 +933,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
           btnUnlink.textContent = 'Desvincular biometria';
           btnUnlink.className = 'btn-primary small';
           btnUnlink.addEventListener('click', async () => {
+            btnUnlink.disabled = true;
+            btnUnlink.setAttribute('aria-busy', 'true');
             try {
               await removeBiometric();
               updateProtectionLocalUI();
@@ -871,14 +943,16 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
             } catch (err) {
               const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = (err && err.message) ? err.message : 'Não foi possível desvincular a biometria.';
+            } finally {
+              btnUnlink.disabled = false;
+              btnUnlink.removeAttribute('aria-busy');
             }
           });
           bioStatusEl.appendChild(btnUnlink);
         }
         // Informar que PIN continua disponível
         const pinNote = document.createElement('div');
-        pinNote.style.fontSize = '12px';
-        pinNote.style.color = 'var(--ink-soft)';
+        pinNote.className = 'block-bio-note';
         pinNote.textContent = 'PIN continua disponível como alternativa';
         bioStatusEl.appendChild(pinNote);
       } else if (hasPin && !supportsWa) {
@@ -895,15 +969,30 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
           const btnLink = document.createElement('button');
           btnLink.textContent = 'Vincular biometria';
           btnLink.className = 'btn-primary small';
-          btnLink.addEventListener('click', () => {
-            registerBiometric().then(() => {
+          btnLink.addEventListener('click', async () => {
+            btnLink.disabled = true;
+            btnLink.setAttribute('aria-busy', 'true');
+            try {
+              await registerBiometric();
               updateProtectionLocalUI();
-            }).catch(err => {
+            } catch (err) {
               const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = err.message || 'Não foi possível vincular a biometria.';
-            });
+            } finally {
+              btnLink.disabled = false;
+              btnLink.removeAttribute('aria-busy');
+            }
           });
           bioStatusEl.appendChild(btnLink);
+          // J4: confirmar disponibilidade real da plataforma (async, sem bloquear render)
+          if (window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable) {
+            window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then((available) => {
+              if (available === false && bioStatusEl && !hasBiometric()) {
+                bioStatusEl.innerHTML = '';
+                bioStatusEl.appendChild(document.createTextNode('Indisponível neste aparelho. O desbloqueio por PIN continua disponível.'));
+              }
+            }).catch(() => {});
+          }
         }
       }
     } else {
@@ -960,12 +1049,15 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
 
   // Controle de bloqueio ao abrir (checkbox presente no HTML).
   document.getElementById('block-lock-on-open')?.addEventListener('change', event => {
-    if (!hasLocalPin()) {
+    if (event.target.checked && !hasLocalPin()) {
       event.target.checked = false;
+      pendingEnableLockOnOpen = true;
+      updateProtectionLocalUI({ focusPinSetup: true });
       const status = document.getElementById('pinSettingsStatus');
-      if (status) status.textContent = 'Configure um PIN antes de ativar o bloqueio.';
+      if (status) status.textContent = 'Crie um PIN para ativar o bloqueio ao abrir ou retornar.';
       return;
     }
+    pendingEnableLockOnOpen = false;
     featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: event.target.checked });
     persistFeatureSettings();
     persistProfileSettings().catch(err => console.error(err));
@@ -974,9 +1066,22 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   });
 
   // Recuperação explícita: remove somente dados locais corrompidos após login válido.
-  document.getElementById('btnResetLocalProtection')?.addEventListener('click', () => {
+  const resetLocalBtn = document.getElementById('btnResetLocalProtection');
+  let resetLocalArmed = false;
+  let resetLocalTimer = null;
+  resetLocalBtn?.addEventListener('click', () => {
     const status = document.getElementById('pinUnlockError');
-    if (!confirm('O registro local está inválido. Redefinir removerá o PIN e a biometria deste aparelho. A proteção da conta pelo login continuará ativa. Deseja continuar?')) return;
+    if (!resetLocalArmed) {
+      resetLocalArmed = true;
+      if (resetLocalBtn) resetLocalBtn.textContent = 'Confirmar redefinição local';
+      if (status) status.textContent = 'Isso removerá o PIN e a biometria deste aparelho. O login da conta continua ativo. Toque novamente para confirmar.';
+      clearTimeout(resetLocalTimer);
+      resetLocalTimer = setTimeout(() => { resetLocalArmed = false; if (resetLocalBtn) resetLocalBtn.textContent = 'Redefinir proteção local'; }, 6000);
+      return;
+    }
+    clearTimeout(resetLocalTimer);
+    resetLocalArmed = false;
+    if (resetLocalBtn) resetLocalBtn.textContent = 'Redefinir proteção local';
     try {
       removeLocalPin();
       featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: false, lockGraceMinutes: 0 });
@@ -992,6 +1097,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   });
 
   // Executar na inicialização
+  updateProtectionLocalUI();
   const APP_VERSION_LABEL = 'Livro-Caixa V.20-02 (opencode)';
 
   document.getElementById('profileAppVersion') && (document.getElementById('profileAppVersion').textContent = APP_VERSION_LABEL);
