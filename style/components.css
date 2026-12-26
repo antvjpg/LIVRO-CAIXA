@@ -146,6 +146,7 @@
   }
   .modal-close{
     background:none;border:none;font-size:var(--font-size-title);cursor:pointer;padding:4px 8px;
+    display:inline-flex;align-items:center;justify-content:center;line-height:1;
   }
   .modal-close:hover{background:var(--ink);color:var(--paper);}
 

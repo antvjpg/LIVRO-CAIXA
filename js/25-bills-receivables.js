@@ -545,11 +545,7 @@ VALOR: ${fmt(bill.amount)}
       ].filter(Boolean).join(' · ');
       return `<div class="bill-list-item commitment-card is-recurring" data-due-date="${row.dueDate}">
         <div class="commitment-card-head">
-          <div class="commitment-card-main">
-            <strong>${escapeHTML(b.name)}${row.installmentLabel ? ` · ${escapeHTML(row.installmentLabel)}` : ''}</strong>
-            <div class="bill-list-item-amount">${fmt(b.amount)}</div>
-            <div class="hint">${meta}</div>
-          </div>
+          <strong class="commitment-card-title">${escapeHTML(b.name)}${row.installmentLabel ? ` · ${escapeHTML(row.installmentLabel)}` : ''}</strong>
           <div class="bill-card-status-actions">
             <span class="bill-status ${statusClass}">${statusLabel}</span>
             <div class="bill-more-wrap">
@@ -560,6 +556,10 @@ VALOR: ${fmt(bill.amount)}
                 <button type="button" class="bill-action-danger" onclick="deleteBill('${b.id}');closeBillMenus()">Excluir</button>
               </div>
             </div>
+          </div>
+          <div class="bill-list-item-amount">${fmt(b.amount)}</div>
+          <div class="commitment-card-main">
+            <div class="hint">${meta}</div>
           </div>
         </div>
         <div class="bill-actions commitment-actions">
@@ -622,13 +622,13 @@ VALOR: ${fmt(bill.amount)}
         ].filter(Boolean).join(' · ');
         return `<div class="bill-list-item commitment-card is-invoice" data-due-date="${row.dueDate}" id="invoice-detail-${escapeHTML(row.card.id)}">
           <div class="commitment-card-head">
+            <strong class="commitment-card-title">Fatura ${escapeHTML(row.card.name)}</strong>
+            <div class="bill-card-status-actions"><span class="bill-status ${statusClass}">${statusLabel}</span>${carriedBadge}</div>
+            <div class="bill-list-item-amount">${fmt(displayTotal)}</div>
             <div class="commitment-card-main">
-              <strong>Fatura ${escapeHTML(row.card.name)}</strong>
-              <div class="bill-list-item-amount">${fmt(displayTotal)}</div>
               ${carryLine}
               <div class="hint">${meta}</div>
             </div>
-            <span class="bill-status ${statusClass}">${statusLabel}</span>${carriedBadge}
           </div>
           <div class="bill-actions commitment-actions">${actionPair(b)}</div>
         </div>`;
@@ -647,12 +647,12 @@ VALOR: ${fmt(bill.amount)}
       }).join('');
       return `<div class="bill-list-item commitment-card is-invoice" data-due-date="${row.dueDate}" id="invoice-detail-${escapeHTML(row.card.id)}">
         <div class="commitment-card-head">
+          <strong class="commitment-card-title">Fatura ${escapeHTML(row.card.name)}</strong>
+          <div class="bill-card-status-actions"><span class="bill-status ${statusClass}">${statusLabel}</span>${carriedBadge}</div>
+          <div class="bill-list-item-amount">${fmt(displayTotal)}</div>
           <div class="commitment-card-main">
-            <strong>Fatura ${escapeHTML(row.card.name)}</strong>
-            <div class="bill-list-item-amount">${fmt(displayTotal)}</div>
             <div class="hint">Venc. ${dueLabel} · Cartão · ${titulars.length} titulares</div>
           </div>
-          <span class="bill-status ${statusClass}">${statusLabel}</span>${carriedBadge}
         </div>
         <div class="commitment-subblocks">${blocks}</div>
       </div>`;

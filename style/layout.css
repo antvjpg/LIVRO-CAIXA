@@ -162,7 +162,7 @@
     .panel.open { display:block; animation:mobile-panel-enter .22s cubic-bezier(.23,1,.32,1) both; }
     #panelDiagnostico.panel.open { display:flex; flex-direction:column; }
     .panel h3 { margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid var(--line); color:var(--ink); font-size:var(--font-size-title-large); letter-spacing:var(--letter-spacing-compact); }
-    .modal-close { width:34px; height:34px; padding:0; border:1px solid var(--line); border-radius:10px; background:var(--accent-subtle); color:var(--accent); font-size:var(--font-size-title-large); line-height:var(--line-height-none); }
+    .modal-close { width:34px; height:34px; padding:1px 0 0; border:1px solid var(--line); border-radius:10px; background:var(--accent-subtle); color:var(--accent); font-size:var(--font-size-title-large); line-height:var(--line-height-none); }
     .modal-close:hover { background:var(--accent); color:var(--surface); }
     .panel .form-grid { grid-template-columns:1fr; gap:10px; }
     .panel label { margin-bottom:5px; color:var(--ink-soft); font-size:var(--font-size-micro); letter-spacing:var(--letter-spacing-wider); }

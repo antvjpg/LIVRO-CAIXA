@@ -8818,10 +8818,6 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 
 
 /* Calendário — duas ações principais; demais operações no menu contextual. */
-#billList .commitment-card-head{position:relative;align-items:flex-start;gap:8px;flex-wrap:wrap;}
-#billList .commitment-card-main{min-width:0;flex:1 1 160px;overflow-wrap:anywhere;}
-#billList .commitment-card-main strong,#billList .commitment-card-main .hint{overflow-wrap:anywhere;word-break:break-word;}
-#billList .bill-card-status-actions{display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;margin-left:auto;}
 #billList .commitment-actions{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -8866,11 +8862,14 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 }
 
 
-/* Calendário — metadados das contas ocupam a largura integral do card. */
-#billList .commitment-card-head{display:flex;flex-wrap:wrap;align-items:flex-start;min-width:0;}
-#billList .commitment-card-main{flex:1 1 100%;width:100%;min-width:0;max-width:100%;}
-#billList .commitment-card-main .hint{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.45;}
-#billList .bill-card-status-actions{flex:0 0 100%;width:100%;max-width:100%;margin-left:0;justify-content:flex-end;}
+/* Calendário — topo: título + badge/menu; abaixo: valor; abaixo: dados da conta. */
+#billList .commitment-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;}
+#billList .commitment-card-title{order:1;flex:1 1 0;min-width:0;margin:0;text-align:left;overflow-wrap:anywhere;word-break:break-word;}
+#billList .bill-card-status-actions{order:2;display:flex;align-items:center;gap:4px;flex:0 0 auto;min-width:0;max-width:100%;margin-left:auto;flex-wrap:nowrap;}
+#billList .bill-card-status-actions .bill-status-badge{min-width:0;max-width:100%;white-space:nowrap;}
+#billList .commitment-card-head > .bill-list-item-amount{order:3;flex:0 0 100%;width:100%;min-width:0;margin:0;text-align:left;overflow-wrap:anywhere;word-break:break-word;}
+#billList .commitment-card-main{order:4;flex:0 0 100%;width:100%;min-width:0;max-width:100%;text-align:left;}
+#billList .commitment-card-main .hint{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.45;text-align:left;}
 
 /* Calendário mensal — indicadores limitados e grade resiliente em telas estreitas. */
 #viewBills #billCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,0.8vw,5px);width:100%;min-width:0;}
