@@ -8916,11 +8916,26 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 #profile-section-preferences-settings .preferences-toggle input{left:0;top:0;width:0;height:0;}
 @media(max-width:380px){#profile-section-preferences-settings .preferences-item{gap:8px;padding-left:2px;padding-right:2px;}#profile-section-preferences-settings .preferences-select{max-width:124px;min-width:100px;}#profile-section-preferences-settings .preferences-item .profile-item-icon{flex-basis:30px;width:30px;height:30px;min-width:30px;}}
 
-/* Preferências: cada grupo segue o padrão de card usado nas demais áreas do Menu. */
-#profile-section-preferences-settings .preferences-layout{gap:16px;}
-#profile-section-preferences-settings .preferences-group-title{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-left:2px;color:var(--ink-soft);font-size:var(--font-size-label);font-weight:var(--font-weight-extrabold);letter-spacing:var(--letter-spacing-wide);text-transform:uppercase;}
+/* Preferências: mesma estrutura de grupos e cards da subaba Conta. */
+#profile-section-preferences-settings .preferences-layout{display:grid;gap:0;}
+#profile-section-preferences-settings .preferences-group{min-width:0;}
+#profile-section-preferences-settings .preferences-group-title{display:flex;align-items:center;gap:8px;margin:16px 0 10px;padding:0;color:var(--ink-soft);font-size:var(--font-size-small);font-weight:var(--font-weight-extrabold);letter-spacing:var(--letter-spacing-wide);text-transform:uppercase;}
 #profile-section-preferences-settings .preferences-list{display:flex;flex-direction:column;min-width:0;gap:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;}
-#profile-section-preferences-settings .preferences-item{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;}
-#profile-section-preferences-settings .preferences-item:last-child{border-bottom:0;}
-#profile-section-preferences-settings .preferences-toggle{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;}
-#profile-section-preferences-settings .preferences-toggle:last-child{border-bottom:0;}
+#profile-section-preferences-settings .preferences-list .preferences-item{min-height:56px;padding:14px 16px;border:1px solid transparent;border-radius:0;background:transparent;box-shadow:none;box-sizing:border-box;}
+#profile-section-preferences-settings .preferences-list .preferences-item .profile-item-icon{flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;background:transparent;border:0;border-radius:0;}
+#profile-section-preferences-settings .preferences-list .preferences-item .profile-item-icon i{font-size:var(--font-size-title-large);}
+#profile-section-preferences-settings .preferences-list .preferences-item .profile-item-copy strong,
+#profile-section-preferences-settings .preferences-list .preferences-toggle .feature-profile-toggle-copy strong{font-size:var(--font-size-body);font-weight:var(--font-weight-bold);line-height:var(--line-height-copy);}
+#profile-section-preferences-settings .preferences-list .preferences-item .profile-item-copy span,
+#profile-section-preferences-settings .preferences-list .preferences-toggle .feature-profile-toggle-copy small{font-size:var(--font-size-caption);line-height:var(--line-height-copy);}
+#profile-section-preferences-settings .preferences-list .preferences-toggle{min-height:56px;padding:14px 16px;border:1px solid transparent;border-radius:0;background:transparent;box-shadow:none;}
+#profile-section-preferences-settings .preferences-list .preferences-item + .preferences-item,
+#profile-section-preferences-settings .preferences-list .preferences-item + .preferences-toggle,
+#profile-section-preferences-settings .preferences-list .preferences-toggle + .preferences-item,
+#profile-section-preferences-settings .preferences-list .preferences-toggle + .preferences-toggle{border-top-color:var(--line);}
+#profile-section-preferences-settings .preferences-list .preferences-select{max-width:142px;}
+#profile-section-preferences-settings .preferences-list .preferences-input-wrap input{flex:0 0 56px;width:56px;min-width:56px;max-width:64px;height:40px;padding:8px 6px;border-radius:10px;background:var(--paper);font-size:var(--font-size-body);}
+@media(max-width:380px){
+  #profile-section-preferences-settings .preferences-list .preferences-item{gap:12px;padding-left:12px;padding-right:12px;}
+  #profile-section-preferences-settings .preferences-list .preferences-item .profile-item-icon{flex-basis:36px;width:36px;height:36px;min-width:36px;max-width:36px;}
+}
