@@ -692,7 +692,7 @@ VALOR: ${fmt(bill.amount)}
   document.addEventListener('click',event=>{if(event.target.closest('#btnBillShowAll'))showAllBillDays();});
 
   function closeBillDayPanel() {
-    document.getElementById('bill-day-panel-v19-16')?.remove();
+    document.getElementById('bill-day-panel')?.remove();
   }
 
   function openBillDayPanel(date) {
@@ -769,7 +769,7 @@ VALOR: ${fmt(bill.amount)}
     const items = billItems + invoiceItems;
 
     const overlay = document.createElement('div');
-    overlay.id = 'bill-day-panel-v19-16';
+    overlay.id = 'bill-day-panel';
     overlay.className = 'modal-overlay open';
 
     overlay.innerHTML = `

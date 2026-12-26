@@ -355,7 +355,7 @@
   <!-- [VIEW] Contas & Calendário -->
   <div id="viewBills" class="tab-content">
     <div class="balance-strip section-balance-strip" id="billsSummary"></div>
-    <div class="toolbar bills-toolbar-v19-16">
+    <div class="toolbar bills-toolbar">
       <div class="bills-toolbar-actions">
         <button type="button" id="btnBillsToday"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i>Mês atual</button>
         <details class="bills-export-menu">
@@ -699,11 +699,11 @@
           <!-- BLOCO 1: Bloqueio do aplicativo -->
           <div class="block-app-lock">
             <h4>Bloqueio do aplicativo</h4>
-            <div class="block-pill" id="block1-pill">
-              <div class="circle" id="block1-circle"></div>
+            <div class="block-pill" id="block-lock-pill">
+              <div class="circle" id="block-lock-circle"></div>
             </div>
             <p>Exige PIN ou biometria ao abrir ou retornar ao aplicativo, conforme o intervalo de tolerância configurado.</p>
-            <div class="block-state" id="block1-state">
+            <div class="block-state" id="block-lock-state">
               <!-- Estado dinâmico inserido pelo JS -->
             </div>
           </div>
@@ -711,10 +711,10 @@
           <!-- BLOCO 2: PIN de segurança -->
           <div class="block-pin-security">
             <h4>PIN de segurança</h4>
-            <div class="block-pin-state" id="block2-pin-state">
+            <div class="block-pin-state" id="block-pin-status">
               <!-- Estado dinâmico inserido pelo JS -->
             </div>
-            <div class="block-pin-actions" id="block2-pin-actions">
+            <div class="block-pin-actions" id="block-pin-buttons">
               <!-- Ações dinâmicas inseridas pelo JS -->
               <button class="btn-pin secondary" id="btnSaveLocalPin">Salvar PIN</button>
               <button class="btn-pin secondary" id="btnClearLocalPin">Remover PIN</button>
@@ -724,7 +724,7 @@
           <!-- BLOCO 3: Biometria -->
           <div class="block-biometria">
             <h4>Desbloqueio biométrico</h4>
-            <div class="block-biometria-state" id="block3-state">
+            <div class="block-biometria-state" id="block-bio-status">
               <!-- Estado dinâmico inserido pelo JS -->
             </div>
           </div>
@@ -732,7 +732,7 @@
           <!-- BLOCO 4: Bloqueio automático -->
           <div class="block-auto-lock">
             <h4>Bloqueio automático</h4>
-            <select class="block-select" id="block4-select" aria-label="Intervalo do bloqueio automático">
+            <select class="block-select" id="block-autolock-select" aria-label="Intervalo do bloqueio automático">
               <option value="">Selecione o intervalo</option>
               <option value="0">Sem tolerância</option>
               <option value="1">1 minuto</option>
@@ -740,7 +740,7 @@
               <option value="10">10 minutos</option>
             </select>
             <p>Defina o intervalo de tolerância antes de solicitar novamente o desbloqueio.</p>
-            <div class="block-state" id="block4-state">
+            <div class="block-state" id="block-autolock-status">
               <!-- Estado dinâmico inserido pelo JS -->
             </div>
           </div>

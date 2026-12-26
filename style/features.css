@@ -1044,7 +1044,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   body.dark-mode .filter-choice-option.is-selected{background:var(--accent-subtle);border-color:var(--accent);}
 
 /* =========================================================
-   V19-16 — Contas & Calendário — ajustes visuais 1–16
+   Contas & Calendário — ajustes visuais
    ========================================================= */
 
 #viewBills .balance-strip.section-balance-strip{
@@ -1342,7 +1342,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   background:var(--surface-raised);
 }
 
-/* V19-16 — toolbar Contas: ações na mesma linha */
+/* Toolbar Contas: ações na mesma linha */
 #viewBills #btnBillsToday{
   grid-column:1;
 }
@@ -1359,7 +1359,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   grid-column:1/-1;
 }
 
-/* V19-16 — ações dos cards sem rolagem horizontal */
+/* Ações dos cards sem rolagem horizontal */
 #viewBills .bill-actions{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -1386,14 +1386,14 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   }
 }
 
-/* V19-16 — toolbar Calendário (estrutura real: ações + menu exportar) */
-#viewBills .bills-toolbar-v19-16{
+/* Toolbar Calendário (estrutura real: ações + menu exportar) */
+#viewBills .bills-toolbar{
   display:block;
   width:100%;
   margin-bottom:10px;
 }
 
-#viewBills .bills-toolbar-v19-16 > .bills-toolbar-actions{
+#viewBills .bills-toolbar > .bills-toolbar-actions{
   display:flex;
   flex-direction:row;
   flex-wrap:wrap;
@@ -1416,7 +1416,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   white-space:nowrap;
 }
 
-/* V19-16 — número do dia abre o painel de compromissos */
+/* Número do dia abre o painel de compromissos */
 #viewBills .bill-day-num{
   display:block;
   width:auto;
@@ -1433,7 +1433,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   cursor:pointer;
 }
 
-/* V19-16 — destaque do valor das contas */
+/* Destaque do valor das contas */
 #viewBills .bill-list-item-amount{
   margin-top:4px;
   font-size:var(--font-size-subtitle);
@@ -1441,8 +1441,8 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   color:var(--ink);
 }
 
-/* V19-16 — janela flutuante básica do dia */
-#bill-day-panel-v19-16{
+/* Janela flutuante básica do dia */
+#bill-day-panel{
   position:fixed;
   inset:0;
   z-index:9999;
@@ -1452,13 +1452,13 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   padding:20px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-backdrop{
+#bill-day-panel .bill-day-panel-backdrop{
   position:absolute;
   inset:0;
   background:rgba(0,0,0,.38);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-card{
+#bill-day-panel .bill-day-panel-card{
   position:relative;
   z-index:1;
   width:min(100%,420px);
@@ -1472,7 +1472,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   box-shadow:0 20px 60px rgba(0,0,0,.22);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-header{
+#bill-day-panel .bill-day-panel-header{
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
@@ -1480,7 +1480,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   margin-bottom:14px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-kicker{
+#bill-day-panel .bill-day-panel-kicker{
   display:block;
   margin-bottom:3px;
   font-size:var(--font-size-caption);
@@ -1490,12 +1490,12 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   color:var(--ink-soft);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-header h3{
+#bill-day-panel .bill-day-panel-header h3{
   margin:0;
   font-size:var(--font-size-title);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-close{
+#bill-day-panel .bill-day-panel-close{
   width:32px;
   height:32px;
   flex:0 0 32px;
@@ -1508,13 +1508,13 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   cursor:pointer;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-body{
+#bill-day-panel .bill-day-panel-body{
   display:flex;
   flex-direction:column;
   gap:8px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item{
+#bill-day-panel .bill-day-panel-item{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -1525,19 +1525,19 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   background:var(--surface);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item strong{
+#bill-day-panel .bill-day-panel-item strong{
   display:block;
   font-size:var(--font-size-small);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item span{
+#bill-day-panel .bill-day-panel-item span{
   display:block;
   margin-top:3px;
   font-size:var(--font-size-caption);
   color:var(--ink-soft);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-type{
+#bill-day-panel .bill-day-panel-type{
   flex:0 0 auto;
   padding:5px 8px;
   border-radius:999px;
@@ -1547,15 +1547,15 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   color:var(--ink);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-empty{
+#bill-day-panel .bill-day-panel-empty{
   padding:20px 10px;
   text-align:center;
   font-size:var(--font-size-small);
   color:var(--ink-soft);
 }
 
-/* V19-16 — janela flutuante básica do dia */
-#bill-day-panel-v19-16{
+/* Janela flutuante básica do dia */
+#bill-day-panel{
   position:fixed;
   inset:0;
   z-index:9999;
@@ -1565,13 +1565,13 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   padding:20px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-backdrop{
+#bill-day-panel .bill-day-panel-backdrop{
   position:absolute;
   inset:0;
   background:rgba(0,0,0,.38);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-card{
+#bill-day-panel .bill-day-panel-card{
   position:relative;
   z-index:1;
   width:min(100%,420px);
@@ -1585,7 +1585,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   box-shadow:0 20px 60px rgba(0,0,0,.22);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-header{
+#bill-day-panel .bill-day-panel-header{
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
@@ -1593,7 +1593,7 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   margin-bottom:14px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-kicker{
+#bill-day-panel .bill-day-panel-kicker{
   display:block;
   margin-bottom:3px;
   font-size:var(--font-size-caption);
@@ -1603,12 +1603,12 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   color:var(--ink-soft);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-header h3{
+#bill-day-panel .bill-day-panel-header h3{
   margin:0;
   font-size:var(--font-size-title);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-close{
+#bill-day-panel .bill-day-panel-close{
   width:32px;
   height:32px;
   flex:0 0 32px;
@@ -1621,13 +1621,13 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   cursor:pointer;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-body{
+#bill-day-panel .bill-day-panel-body{
   display:flex;
   flex-direction:column;
   gap:8px;
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item{
+#bill-day-panel .bill-day-panel-item{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -1638,12 +1638,12 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   background:var(--surface);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item strong{
+#bill-day-panel .bill-day-panel-item strong{
   display:block;
   font-size:var(--font-size-small);
 }
 
-#bill-day-panel-v19-16 .bill-day-panel-item span{
+#bill-day-panel .bill-day-panel-item span{
   display:block;
   margin-top:3px;
   font-size:var(--font-size-caption);
@@ -1651,14 +1651,14 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
 }
 
 
-#bill-day-panel-v19-16 .bill-day-panel-empty{
+#bill-day-panel .bill-day-panel-empty{
   padding:20px 10px;
   text-align:center;
   font-size:var(--font-size-small);
   color:var(--ink-soft);
 }
 
-/* V19-16 — BLOCO AUTORITATIVO DO CALENDÁRIO */
+/* BLOCO AUTORITATIVO DO CALENDÁRIO */
 #viewBills .bill-calendar{
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
@@ -3877,7 +3877,7 @@ body.dark-mode{
 }
 
 @media (min-width:720px){
-  #viewBills .bills-toolbar-v19-16{
+  #viewBills .bills-toolbar{
     display:grid;
     grid-template-columns:1.2fr 1fr auto;
     gap:10px;
@@ -8797,7 +8797,7 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
 @media(max-width:520px){#viewBills .bills-summary-grid{gap:6px;}#viewBills .bills-summary-grid .balance-card{padding:9px 8px;}#viewBills .bills-summary-grid .amount{font-size:var(--font-size-body);}#viewBills .bill-day{min-height:48px;padding:4px;}}
 
 /* Calendário — refinamento de filtros, exportação e estados vazios */
-#viewBills .bills-toolbar-v19-16{align-items:center;justify-content:flex-start;margin-bottom:10px;}
+#viewBills .bills-toolbar{align-items:center;justify-content:flex-start;margin-bottom:10px;}
 #viewBills .bills-export-menu{position:relative;}
 #viewBills .bills-export-menu>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-small);font-weight:var(--font-weight-semibold);cursor:pointer;list-style:none;}
 #viewBills .bills-export-menu>summary::-webkit-details-marker{display:none;}

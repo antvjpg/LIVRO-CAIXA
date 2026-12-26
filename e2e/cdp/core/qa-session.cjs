@@ -84,7 +84,7 @@ function preencher(client, creds) {
 }
 
 async function alternarModo(client) {
-  await evaluate(client, `document.querySelector('#authToggleLink, #authToggleLink2')?.click()`);
+  await evaluate(client, `document.querySelector('#authToggleLink, #authToggleLinkAlt')?.click()`);
   return esperar(
     client,
     `(() => {

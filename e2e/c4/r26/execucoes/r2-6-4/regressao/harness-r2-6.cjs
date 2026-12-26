@@ -142,7 +142,7 @@ const KEY_SELECTORS = [
   '.goal-card-v2-badge',
   '.goal-card-v2-pace',
   '.feature-profile-switch',
-  '#block1-circle.circle',
+  '#block-lock-circle.circle',
   '.primary',
   '.fab-add',
   '.dash-segmented-pill',

@@ -236,11 +236,11 @@ try {
     resultado = await submitAuth();
     if (resultado.loggedIn) how = 'login';
     if (!resultado.loggedIn) {
-      if (estado.title !== 'Criar conta') await evaluate("document.querySelector('#authToggleLink, #authToggleLink2')?.click()");
+      if (estado.title !== 'Criar conta') await evaluate("document.querySelector('#authToggleLink, #authToggleLinkAlt')?.click()");
       resultado = await submitAuth();
       if (resultado.loggedIn) how = 'signup';
       if (!resultado.loggedIn && String(resultado.error).includes('Já existe')) {
-        await evaluate("document.querySelector('#authToggleLink, #authToggleLink2')?.click()");
+        await evaluate("document.querySelector('#authToggleLink, #authToggleLinkAlt')?.click()");
         resultado = await submitAuth();
         if (resultado.loggedIn) how = 'login-apos-colisao';
       }

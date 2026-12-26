@@ -26,7 +26,7 @@ function credentials() {
 }
 
 async function toggleMode(page) {
-  await page.locator('#authToggleLink, #authToggleLink2').first().click();
+  await page.locator('#authToggleLink, #authToggleLinkAlt').first().click();
   await page.waitForFunction(() => {
     const t = document.getElementById('authTitle');
     return t && (t.textContent === 'Criar conta' || t.textContent === 'Bem Vindo de volta');

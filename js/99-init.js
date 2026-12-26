@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalOverlay')?.classList.contains('open') ||
     document.querySelector('.panel.open') ||
     document.getElementById('emojiFloatOverlay')?.classList.contains('open') ||
-    document.getElementById('bill-day-panel-v19-16')
+    document.getElementById('bill-day-panel')
   );
   const subpaginaVisivel = (id) => {
     const el = document.getElementById(id);
@@ -760,42 +760,42 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     const hasBio = hasBiometric();
     const supportsWa = supportsWebAuthn();
 
-// BLOCO 1: Bloqueio do aplicativo
-const block1State = document.getElementById('block1-state');
-    if (block1State) {
-      block1State.innerHTML = '';
+// Bloco: Bloqueio do aplicativo
+const blockLockOpenState = document.getElementById('block-lock-state');
+    if (blockLockOpenState) {
+      blockLockOpenState.innerHTML = '';
       if (lockOnOpen) {
         const text = document.createTextNode('Desbloquear ao abrir');
-        block1State.appendChild(text);
+        blockLockOpenState.appendChild(text);
       } else {
         const text = document.createTextNode('Bloqueio desativado - abertura direta permitida');
-        block1State.appendChild(text);
+        blockLockOpenState.appendChild(text);
       }
     }
 
-// Atualiza a esfera da pill do Block 1 para ficar na mesma linha do título
-const circle1 = document.getElementById('block1-circle');
-if (circle1) {
+// Atualiza a esfera da pill do bloqueio ao abrir para ficar na mesma linha do título
+const lockOpenCircle = document.getElementById('block-lock-circle');
+if (lockOpenCircle) {
   if (lockOnOpen) {
-    circle1.classList.add('right');
+    lockOpenCircle.classList.add('right');
   } else {
-    circle1.classList.remove('right');
+    lockOpenCircle.classList.remove('right');
   }
 }
 
-// BLOCO 2: PIN de segurança
-    const block2PinState = document.getElementById('block2-pin-state');
-    const block2PinActions = document.getElementById('block2-pin-actions');
-    if (block2PinState) block2PinState.innerHTML = '';
-    if (block2PinActions) block2PinActions.innerHTML = '';
+// Bloco: PIN de segurança
+    const pinStatusEl = document.getElementById('block-pin-status');
+    const pinActionsEl = document.getElementById('block-pin-buttons');
+    if (pinStatusEl) pinStatusEl.innerHTML = '';
+    if (pinActionsEl) pinActionsEl.innerHTML = '';
 
     if (hasPin) {
       // PIN configurado - Estado B
-      if (block2PinState) {
+      if (pinStatusEl) {
         const text = document.createTextNode('PIN configurado');
-        block2PinState.appendChild(text);
+        pinStatusEl.appendChild(text);
       }
-      if (block2PinActions) {
+      if (pinActionsEl) {
         const btnChange = document.createElement('button');
         btnChange.className = 'btn-pin primary';
         btnChange.textContent = 'Alterar PIN';
@@ -813,7 +813,7 @@ if (circle1) {
             alert('PIN deve ter 4 a 8 dígitos numéricos.');
           }
         });
-        block2PinActions.appendChild(btnChange);
+        pinActionsEl.appendChild(btnChange);
 
         const btnRemove = document.createElement('button');
         btnRemove.className = 'btn-pin secondary';
@@ -826,15 +826,15 @@ if (circle1) {
             if (status) status.textContent = 'PIN removido deste dispositivo.';
           }
         });
-        block2PinActions.appendChild(btnRemove);
+        pinActionsEl.appendChild(btnRemove);
       }
     } else {
       // Sem PIN - Estado A
-      if (block2PinState) {
+      if (pinStatusEl) {
         const text = document.createTextNode('Configure um PIN antes de vincular a biometria.');
-        block2PinState.appendChild(text);
+        pinStatusEl.appendChild(text);
       }
-      if (block2PinActions) {
+      if (pinActionsEl) {
         const btnSetPin = document.createElement('button');
         btnSetPin.className = 'btn-pin primary';
         btnSetPin.textContent = 'Configurar PIN';
@@ -852,24 +852,24 @@ if (circle1) {
             alert('PIN deve ter 4 a 8 dígitos numéricos.');
           }
         });
-        block2PinActions.appendChild(btnSetPin);
+        pinActionsEl.appendChild(btnSetPin);
         // Input field for PIN (shown when no PIN is configured)
         const pinInputContainer = document.createElement('div');
         pinInputContainer.className = 'block-pin-input';
         pinInputContainer.style.marginTop = '8px';
         const pinLabel = document.createElement('label');
-        pinLabel.for = 'block2-pin-input';
+        pinLabel.for = 'block-pin-input';
         pinLabel.textContent = 'Novo PIN';
         const pinInput = document.createElement('input');
         pinInput.type = 'password';
-        pinInput.id = 'block2-pin-input';
+        pinInput.id = 'block-pin-input';
         pinInput.placeholder = '4 a 8 dígitos';
         pinInput.maxlength = '8';
         const pinBtn = document.createElement('button');
         pinBtn.className = 'btn-pin secondary';
         pinBtn.textContent = 'Confirmar';
         pinBtn.addEventListener('click', () => {
-          const enteredPin = document.getElementById('block2-pin-input').value;
+          const enteredPin = document.getElementById('block-pin-input').value;
           if (enteredPin && enteredPin.length >= 4 && enteredPin.length <= 8 && /^\d+$/.test(enteredPin)) {
             saveLocalPin(enteredPin).then(() => {
               updateProtectionLocalUI();
@@ -885,22 +885,22 @@ if (circle1) {
         pinInputContainer.appendChild(pinLabel);
         pinInputContainer.appendChild(pinInput);
         pinInputContainer.appendChild(pinBtn);
-        block2PinActions.appendChild(pinInputContainer);
+        pinActionsEl.appendChild(pinInputContainer);
       }
     }
 
-    // BLOCO 3: Biometria
-    const block3State = document.getElementById('block3-state');
-    if (block3State) block3State.innerHTML = '';
+    // Bloco: Biometria
+    const bioStatusEl = document.getElementById('block-bio-status');
+    if (bioStatusEl) bioStatusEl.innerHTML = '';
 
     if (hasPin) {
       // PIN configurado
       if (supportsWa && hasBio) {
         // Estado C - Biometria vinculada
-        if (block3State) {
+        if (bioStatusEl) {
           const indicator = document.createElement('span');
           indicator.textContent = 'Vinculada';
-          block3State.appendChild(indicator);
+          bioStatusEl.appendChild(indicator);
           const btnUnlink = document.createElement('button');
           btnUnlink.textContent = 'Desvincular biometria';
           btnUnlink.className = 'btn-primary small';
@@ -908,25 +908,25 @@ if (circle1) {
             removeBiometric();
             updateProtectionLocalUI();
           });
-          block3State.appendChild(btnUnlink);
+          bioStatusEl.appendChild(btnUnlink);
         }
         // Informar que PIN continua disponível
         const pinNote = document.createElement('div');
         pinNote.style.fontSize = '12px';
         pinNote.style.color = 'var(--ink-soft)';
         pinNote.textContent = 'PIN continua disponível como alternativa';
-        block3State.appendChild(pinNote);
+        bioStatusEl.appendChild(pinNote);
       } else if (hasPin && !supportsWa) {
         // Sem suporte WebAuthn
-        if (block3State) {
+        if (bioStatusEl) {
           const text = document.createTextNode('Indisponível neste aparelho. O desbloqueio por PIN continua disponível.');
-          block3State.appendChild(text);
+          bioStatusEl.appendChild(text);
         }
       } else {
         // PIN configurado, biometria não vinculada
-        if (block3State) {
+        if (bioStatusEl) {
           const text = document.createTextNode('Não vinculada');
-          block3State.appendChild(text);
+          bioStatusEl.appendChild(text);
           const btnLink = document.createElement('button');
           btnLink.textContent = 'Vincular biometria';
           btnLink.className = 'btn-primary small';
@@ -938,33 +938,33 @@ if (circle1) {
               if (status) status.textContent = err.message || 'Não foi possível vincular a biometria.';
             });
           });
-          block3State.appendChild(btnLink);
+          bioStatusEl.appendChild(btnLink);
         }
       }
     } else {
       // Sem PIN - Estado A
-      if (block3State) {
+      if (bioStatusEl) {
         const text = document.createTextNode('Configure um PIN antes de vincular a biometria.');
-        block3State.appendChild(text);
+        bioStatusEl.appendChild(text);
       }
     }
 
-    // BLOCO 4: Bloqueio automático
-    // Bloco 4: Bloqueio automático. O HTML atual não possui #block4-lock-on;
+    // Bloco: Bloqueio automático
+    // Bloco: Bloqueio automático. O HTML atual não possui #block-autolock-lockon;
     // cria um contêiner dinâmico dentro de .block-auto-lock se necessário.
-    let block4LockOn = document.getElementById('block4-lock-on');
-    const block4Select = document.getElementById('block4-select');
-    const block4State = document.getElementById('block4-state');
-    const autoLockWrapper = block4Select?.parentElement;
-    if (!block4LockOn && autoLockWrapper) {
-      block4LockOn = document.createElement('div');
-      block4LockOn.id = 'block4-lock-on';
-      autoLockWrapper.insertBefore(block4LockOn, block4Select);
+    let autoLockContainer = document.getElementById('block-autolock-lockon');
+    const autoLockSelect = document.getElementById('block-autolock-select');
+    const autoLockStatus = document.getElementById('block-autolock-status');
+    const autoLockWrapper = autoLockSelect?.parentElement;
+    if (!autoLockContainer && autoLockWrapper) {
+      autoLockContainer = document.createElement('div');
+      autoLockContainer.id = 'block-autolock-lockon';
+      autoLockWrapper.insertBefore(autoLockContainer, autoLockSelect);
     }
-    if (block4LockOn && block4Select && block4State) {
-      block4LockOn.innerHTML = '';
-      block4Select.innerHTML = '<option value="">Selecione o intervalo</option>';
-      block4State.innerHTML = '';
+    if (autoLockContainer && autoLockSelect && autoLockStatus) {
+      autoLockContainer.innerHTML = '';
+      autoLockSelect.innerHTML = '<option value="">Selecione o intervalo</option>';
+      autoLockStatus.innerHTML = '';
 
       // Toggle para ativar/desativar bloqueio automático
       const lockOnInput = document.createElement('input');
@@ -978,11 +978,11 @@ if (circle1) {
         render();
         updateProtectionLocalUI();
       });
-      block4LockOn.appendChild(lockOnInput);
+      autoLockContainer.appendChild(lockOnInput);
       const lockOnLabel = document.createElement('span');
       lockOnLabel.style.marginLeft = '8px';
       lockOnLabel.textContent = 'Solicitar desbloqueio ao abrir';
-      block4LockOn.appendChild(lockOnLabel);
+      autoLockContainer.appendChild(lockOnLabel);
 
       const graceOptions = ['0', '1', '5', '10'];
       graceOptions.forEach(val => {
@@ -990,12 +990,12 @@ if (circle1) {
         opt.value = val;
         if (val === String(lockGrace)) opt.selected = true;
         opt.textContent = val === '0' ? 'Sem tolerância' : val + ' minuto' + (val > 1 ? 's' : '');
-        block4Select.appendChild(opt);
+        autoLockSelect.appendChild(opt);
       });
 
       // Atualizar lockGraceMinutes quando o usuário mudar o seleção
-      block4Select.addEventListener('change', () => {
-        const selectedVal = block4Select.value;
+      autoLockSelect.addEventListener('change', () => {
+        const selectedVal = autoLockSelect.value;
         featureSettings = normalizeFeatureSettings({
           ...featureSettings,
           lockGraceMinutes: selectedVal === '' ? 0 : parseInt(selectedVal, 10),
@@ -1008,14 +1008,14 @@ if (circle1) {
 
       if (lockOnOpen) {
         if (lockGrace > 0) {
-          block4State.innerHTML = 'Intervalo de tolerância configurado para ' + lockGrace + ' min';
+          autoLockStatus.innerHTML = 'Intervalo de tolerância configurado para ' + lockGrace + ' min';
         } else {
-          block4State.innerHTML = 'Sem tolerância (bloqueio na abertura)';
+          autoLockStatus.innerHTML = 'Sem tolerância (bloqueio na abertura)';
         }
-        block4Select.disabled = false;
+        autoLockSelect.disabled = false;
       } else {
-        block4State.innerHTML = 'Bloqueio automático desativado';
-        block4Select.disabled = true;
+        autoLockStatus.innerHTML = 'Bloqueio automático desativado';
+        autoLockSelect.disabled = true;
       }
     }
   }
@@ -1996,7 +1996,7 @@ window.deletePocket = function(id) {
     /* Limpa o estado do painel de lançamento de conta; sem isso, cancelar o
        showConfirm interno de launchBill deixava pendingBillLaunch stale. */
     pendingBillLaunch = null;
-    /* Painel "compromissos do dia" é um .modal-overlay dinâmico (#bill-day-panel-v19-16).
+    /* Painel "compromissos do dia" é um .modal-overlay dinâmico (#bill-day-panel).
        Sem removê-lo aqui, um Escape (handler global em keydown) escondia só o
        .panel.open interno e mantinha o overlay escuro preso na tela — deadlock
        com botão × inacessível, exigindo reload. closeBillDayPanel remove o overlay. */
@@ -3724,10 +3724,10 @@ document.getElementById('tSalvar').onclick = async () => {
         if (authPassInput) authPassInput.setAttribute('autocomplete', isSignupMode ? 'new-password' : 'current-password');
         if (authToggleWrap) {
           authToggleWrap.innerHTML = isSignupMode
-            ? 'Já tem conta? <a id="authToggleLink2">Entrar</a>'
-            : 'Não tem conta? <a id="authToggleLink2">Criar conta</a>';
-          const link2 = document.getElementById('authToggleLink2');
-          if (link2) link2.onclick = authToggleLink.onclick;
+            ? 'Já tem conta? <a id="authToggleLinkAlt">Entrar</a>'
+            : 'Não tem conta? <a id="authToggleLinkAlt">Criar conta</a>';
+          const authToggleLinkAltEl = document.getElementById('authToggleLinkAlt');
+          if (authToggleLinkAltEl) authToggleLinkAltEl.onclick = authToggleLink.onclick;
         }
         setAuthError('');
       };
