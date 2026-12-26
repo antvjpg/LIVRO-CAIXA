@@ -835,6 +835,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
               const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = 'PIN ativado. Você pode vincular a biometria neste aparelho.';
             }).catch(err => {
+              const status = document.getElementById('pinSettingsStatus');
               if (status) status.textContent = err.message;
             });
           } else {
@@ -906,55 +907,46 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
       }
     }
 
-    // Bloco: Bloqueio automático
-    // Bloco: Bloqueio automático. O HTML atual não possui #block-autolock-lockon;
-    // cria um contêiner dinâmico dentro de .block-auto-lock se necessário.
-    let autoLockContainer = document.getElementById('block-autolock-lockon');
+    // Intervalo de tolerância: opções estáticas, estado derivado e listener único.
     const autoLockSelect = document.getElementById('block-autolock-select');
     const autoLockStatus = document.getElementById('block-autolock-status');
-    const autoLockWrapper = autoLockSelect?.parentElement;
-    if (!autoLockContainer && autoLockWrapper) {
-      autoLockContainer = document.createElement('div');
-      autoLockContainer.id = 'block-autolock-lockon';
-      autoLockWrapper.insertBefore(autoLockContainer, autoLockSelect);
-    }
-    if (autoLockContainer && autoLockSelect && autoLockStatus) {
-      autoLockContainer.innerHTML = '';
-      autoLockSelect.innerHTML = '<option value="">Selecione o intervalo</option>';
-      autoLockStatus.innerHTML = '';
-
-      const graceOptions = ['0', '1', '5', '10'];
-      graceOptions.forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val;
-        if (val === String(lockGrace)) opt.selected = true;
-        opt.textContent = val === '0' ? 'Sem tolerância' : val + ' minuto' + (val > 1 ? 's' : '');
-        autoLockSelect.appendChild(opt);
-      });
-
-      // Atualizar lockGraceMinutes quando o usuário mudar o seleção
-      autoLockSelect.addEventListener('change', () => {
-        const selectedVal = autoLockSelect.value;
-        featureSettings = normalizeFeatureSettings({
-          ...featureSettings,
-          lockGraceMinutes: selectedVal === '' ? 0 : parseInt(selectedVal, 10),
+    if (autoLockSelect) {
+      if (!autoLockSelect.dataset.optionsReady) {
+        autoLockSelect.innerHTML = '';
+        [['0', 'Sem tolerância'], ['1', '1 minuto'], ['5', '5 minutos'], ['10', '10 minutos']].forEach(([value, label]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = label;
+          autoLockSelect.appendChild(option);
         });
-        persistFeatureSettings();
-        persistProfileSettings().catch(err => console.error(err));
-        render();
-        updateProtectionLocalUI();
-      });
-
-      if (lockOnOpen) {
-        if (lockGrace > 0) {
-          autoLockStatus.innerHTML = 'Intervalo de tolerância configurado para ' + lockGrace + ' min';
-        } else {
-          autoLockStatus.innerHTML = 'Sem tolerância (bloqueio na abertura)';
-        }
-        autoLockSelect.disabled = false;
-      } else {
-        autoLockStatus.innerHTML = 'Bloqueio automático desativado';
-        autoLockSelect.disabled = true;
+        autoLockSelect.dataset.optionsReady = 'true';
+      }
+      autoLockSelect.value = String(lockGrace);
+      autoLockSelect.disabled = !hasPin || !lockOnOpen;
+      if (autoLockStatus) {
+        autoLockStatus.textContent = !hasPin
+          ? 'Configure um PIN para ativar o bloqueio.'
+          : !lockOnOpen
+            ? 'Ative a solicitação de desbloqueio para configurar o intervalo.'
+            : lockGrace > 0
+              ? 'Novo desbloqueio após ' + lockGrace + ' minuto' + (lockGrace > 1 ? 's' : '') + ' de inatividade.'
+              : 'O aplicativo será bloqueado sempre que for aberto ou retomado.';
+      }
+      if (!autoLockSelect.dataset.changeBound) {
+        autoLockSelect.addEventListener('change', () => {
+          if (!hasLocalPin() || featureSettings.lockOnOpen !== true) {
+            updateProtectionLocalUI();
+            return;
+          }
+          featureSettings = normalizeFeatureSettings({
+            ...featureSettings,
+            lockGraceMinutes: Number.parseInt(autoLockSelect.value, 10) || 0
+          });
+          persistFeatureSettings();
+          persistProfileSettings().catch(err => console.error(err));
+          updateProtectionLocalUI();
+        });
+        autoLockSelect.dataset.changeBound = 'true';
       }
     }
   }

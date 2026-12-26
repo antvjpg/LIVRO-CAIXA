@@ -761,60 +761,51 @@
 
       </div>
 
-      <div class="profile-group" data-profile-section="security" data-profile-section-id="security"><div class="profile-group-title">Proteção local</div>
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security">
+        <div class="profile-group-title">Proteção local</div>
         <div class="feature-profile-section feature-profile-security">
-          <!-- BLOCO 1: Bloqueio do aplicativo -->
-          <div class="block-app-lock">
-            <h4>Bloqueio do aplicativo</h4>
+          <section class="block-app-lock" aria-labelledby="local-access-title">
+            <div class="security-card-heading">
+              <h4 id="local-access-title">Acesso ao aplicativo</h4>
+              <span class="security-card-description">Defina quando o aplicativo deve solicitar desbloqueio.</span>
+            </div>
             <label class="block-lock-toggle" for="block-lock-on-open">
               <input type="checkbox" id="block-lock-on-open">
-              <span>Solicitar desbloqueio ao abrir</span>
+              <span>Solicitar desbloqueio ao abrir ou retornar</span>
             </label>
-            <p>Exige PIN ou biometria ao abrir ou retornar ao aplicativo, conforme o intervalo de tolerância configurado.</p>
-            <div class="block-state" id="block-lock-state">
-              <!-- Estado dinâmico inserido pelo JS -->
+            <div class="block-auto-lock">
+              <label for="block-autolock-select">Intervalo de tolerância</label>
+              <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
+                <option value="0">Sem tolerância</option>
+                <option value="1">1 minuto</option>
+                <option value="5">5 minutos</option>
+                <option value="10">10 minutos</option>
+              </select>
+              <span class="block-state" id="block-autolock-status">Configure um PIN para ativar o bloqueio.</span>
             </div>
-          </div>
+            <p class="block-state" id="block-lock-state">Configure um PIN para ativar o bloqueio.</p>
+          </section>
 
-          <!-- BLOCO 2: PIN de segurança -->
-          <div class="block-pin-security">
-            <h4>PIN de segurança</h4>
-            <div class="block-pin-state" id="block-pin-status">
-              <!-- Estado dinâmico inserido pelo JS -->
+          <section class="block-pin-security" aria-labelledby="local-pin-title">
+            <div class="security-card-heading">
+              <h4 id="local-pin-title">PIN de segurança</h4>
+              <span class="security-card-description">Código local de 4 a 8 dígitos.</span>
             </div>
-            <div class="block-pin-actions" id="block-pin-buttons">
-              <!-- Ações inseridas conforme o estado do PIN pelo JavaScript. -->
-            </div>
-          </div>
+            <div class="block-pin-state" id="block-pin-status"></div>
+            <div class="block-pin-actions" id="block-pin-buttons"></div>
+          </section>
 
-          <!-- BLOCO 3: Biometria -->
-          <div class="block-biometria">
-            <h4>Desbloqueio biométrico</h4>
-            <div class="block-biometria-state" id="block-bio-status">
-              <!-- Estado dinâmico inserido pelo JS -->
+          <section class="block-biometria" aria-labelledby="local-bio-title">
+            <div class="security-card-heading">
+              <h4 id="local-bio-title">Desbloqueio biométrico</h4>
+              <span class="security-card-description">Use a autenticação disponível neste aparelho.</span>
             </div>
-          </div>
-
-          <!-- BLOCO 4: Bloqueio automático -->
-          <div class="block-auto-lock">
-            <h4>Bloqueio automático</h4>
-            <select class="block-select" id="block-autolock-select" aria-label="Intervalo do bloqueio automático">
-              <option value="">Selecione o intervalo</option>
-              <option value="0">Sem tolerância</option>
-              <option value="1">1 minuto</option>
-              <option value="5">5 minutos</option>
-              <option value="10">10 minutos</option>
-            </select>
-            <p>Defina o intervalo de tolerância antes de solicitar novamente o desbloqueio.</p>
-            <div class="block-state" id="block-autolock-status">
-              <!-- Estado dinâmico inserido pelo JS -->
-            </div>
-          </div>
+            <div class="block-biometria-state" id="block-bio-status"></div>
+          </section>
 
           <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
         </div>
 
-        <!-- AÇÃO SECUNDÁRIA: Bloquear agora -->
         <div class="block-lock-now" id="blockLockNow">
           <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
         </div>
