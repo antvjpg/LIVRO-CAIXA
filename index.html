@@ -390,31 +390,35 @@
 
   <!-- P3.1 — Valores a Receber (módulo independente; não mexe em caixa/patrimônio) -->
   <!-- [VIEW] Valores a Receber -->
-  <div id="viewReceivables" class="tab-content">
-    <div class="cards-toolbar">
-      <div>
-        <h2 class="section-title-large" style="margin:0 0 4px;">Valores a Receber</h2>
-        <p class="hint">Módulo independente: marcar como recebido <strong>não</strong> cria lançamento no Livro-Caixa, nem altera caixinhas, investimentos ou patrimônio.</p>
+  <div id="viewReceivables" class="tab-content receivables-workspace">
+    <header class="receivables-header">
+      <div class="receivables-heading">
+        <h2 class="section-title-large">Valores a receber</h2>
+        <p class="hint">Acompanhe os valores pendentes, vencidos e já recebidos.</p>
       </div>
-      <button type="button" id="btnNewReceivable" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i> Novo valor a receber</button>
-    </div>
-    <div class="balance-strip section-balance-strip" id="receivablesSummary"></div>
-    <div class="toolbar">
-      <label class="calendar-filter-control" for="receivableStatusFilter"><span>Status</span>
-        <select id="receivableStatusFilter" aria-label="Filtrar por status">
-          <option value="">Todos os status</option>
-          <option value="pendente">Pendentes</option>
-          <option value="recebido">Recebidos</option>
-          <option value="cancelado">Cancelados</option>
-        </select>
+      <button type="button" id="btnNewReceivable" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i><span>Novo valor</span></button>
+    </header>
+    <section id="receivablesSummary" class="receivables-summary" aria-label="Resumo dos recebíveis"></section>
+    <section class="receivables-tools" aria-label="Busca e filtros de recebíveis">
+      <label class="receivables-search" for="receivableSearch">
+        <i class="fi fi-rr-search" aria-hidden="true"></i>
+        <input id="receivableSearch" type="search" placeholder="Buscar pessoa ou descrição" autocomplete="off">
       </label>
-    </div>
-    <div class="card" style="padding:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <div><strong>Registros</strong><div class="hint">Cada linha mostra o valor, o status e as ações disponíveis — marcar recebido, cancelar ou editar.</div></div>
+      <div class="receivables-filter-row" role="group" aria-label="Filtrar recebíveis por status">
+        <button type="button" class="receivables-filter is-active" data-recv-filter="all" aria-pressed="true">Todos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="pendente" aria-pressed="false">Pendentes</button>
+        <button type="button" class="receivables-filter" data-recv-filter="overdue" aria-pressed="false">Vencidos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="recebido" aria-pressed="false">Recebidos</button>
+        <button type="button" class="receivables-filter" data-recv-filter="cancelado" aria-pressed="false">Cancelados</button>
       </div>
-      <div id="receivablesList" class="receivables-list"></div>
-    </div>
+    </section>
+    <section class="receivables-records" aria-labelledby="receivablesRecordsTitle">
+      <div class="receivables-records-heading">
+        <h3 id="receivablesRecordsTitle">Registros</h3>
+        <span id="receivablesResultCount" class="receivables-result-count" aria-live="polite"></span>
+      </div>
+      <div id="receivablesList" class="receivables-list" aria-live="polite"></div>
+    </section>
   </div>
 
   <!-- [VIEW] Investimentos — carteira compacta e detalhe por ativo -->

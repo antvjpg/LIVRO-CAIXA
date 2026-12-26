@@ -68,6 +68,12 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
       await expect(row).toBeVisible({ timeout: 30_000 });
       await expect(row).toContainText(formatBRL(amount));
 
+      await page.fill('#receivableSearch', desc);
+      await expect(row).toBeVisible();
+      await page.locator('[data-recv-filter="pendente"]').click();
+      await expect(row).toBeVisible();
+      await page.fill('#receivableSearch', '');
+
       rest = await signIn(creds.email, creds.password);
       const docs = await listCollection(rest.uid, rest.idToken, rest.projectId, 'receivables');
       const saved = docs.find((d) => d.fields.desc === desc);
@@ -89,6 +95,8 @@ test.describe.serial('Valores a receber — criação, reload e status', () => {
         .locator('[data-recv-action="received"]').click();
       await expect(page.locator('#receivablesList .receivable-item', { hasText: desc }))
         .toContainText('Recebido', { timeout: 30_000 });
+      await page.locator('[data-recv-filter="recebido"]').click();
+      await expect(page.locator('#receivablesList .receivable-item', { hasText: desc })).toBeVisible();
 
       /* O texto "Recebido" vem do snapshot otimista do onSnapshot (hasPendingWrites)
          antes do ack do commit. Sondar o Firestore até o status DURÁVEL virar

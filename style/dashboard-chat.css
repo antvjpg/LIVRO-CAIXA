@@ -1157,3 +1157,78 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
     margin-top:15px;
   }
 }
+
+
+/* Valores a receber — hierarquia compacta, foco em vencimento e leitura rápida. */
+#viewReceivables.receivables-workspace{min-width:0;}
+#viewReceivables .receivables-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;}
+#viewReceivables .receivables-heading{min-width:0;}
+#viewReceivables .receivables-heading .section-title-large{margin:0 0 4px;font-size:var(--font-size-title-large);line-height:1.2;}
+#viewReceivables .receivables-heading .hint{margin:0;}
+#viewReceivables #btnNewReceivable{flex:0 0 auto;min-height:40px;padding:9px 13px;white-space:nowrap;}
+#viewReceivables .receivables-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 16px;}
+#viewReceivables .receivables-metric{display:flex;flex-direction:column;min-width:0;gap:4px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);}
+#viewReceivables .receivables-metric-label{color:var(--ink-soft);font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);}
+#viewReceivables .receivables-metric-value{overflow-wrap:anywhere;color:var(--ink);font-size:var(--font-size-subtitle);font-weight:var(--font-weight-extrabold);font-variant-numeric:tabular-nums;line-height:1.25;}
+#viewReceivables .receivables-metric small{color:var(--ink-soft);font-size:var(--font-size-micro);line-height:1.35;}
+#viewReceivables .receivables-metric.is-overdue .receivables-metric-value{color:var(--danger);}
+#viewReceivables .receivables-metric.is-received .receivables-metric-value{color:var(--accent);}
+#viewReceivables .receivables-tools{display:grid;gap:10px;margin:0 0 17px;}
+#viewReceivables .receivables-search{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink-soft);}
+#viewReceivables .receivables-search i{font-size:var(--font-size-body);}
+#viewReceivables .receivables-search input{flex:1;min-width:0;height:40px;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:var(--font-size-small);}
+#viewReceivables .receivables-search input::placeholder{color:var(--ink-soft);}
+#viewReceivables .receivables-filter-row{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:thin;}
+#viewReceivables .receivables-filter{flex:0 0 auto;min-height:34px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink-soft);font:inherit;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);white-space:nowrap;}
+#viewReceivables .receivables-filter.is-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);}
+#viewReceivables .receivables-records{min-width:0;}
+#viewReceivables .receivables-records-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 9px;}
+#viewReceivables .receivables-records-heading h3{margin:0;color:var(--ink);font-size:var(--font-size-body);font-weight:var(--font-weight-bold);}
+#viewReceivables .receivables-result-count{color:var(--ink-soft);font-size:var(--font-size-caption);font-variant-numeric:tabular-nums;}
+#viewReceivables .receivables-list{display:grid;gap:8px;min-width:0;}
+#viewReceivables .receivable-item{display:grid;gap:10px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);}
+#viewReceivables .receivable-item.is-overdue{border-left:3px solid var(--danger);padding-left:12px;}
+#viewReceivables .receivable-item-main{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;}
+#viewReceivables .receivable-item-copy{display:grid;gap:3px;min-width:0;}
+#viewReceivables .receivable-person{overflow-wrap:anywhere;color:var(--ink);font-size:var(--font-size-body);font-weight:var(--font-weight-bold);line-height:var(--line-height-copy);}
+#viewReceivables .receivable-description{overflow-wrap:anywhere;color:var(--ink-soft);font-size:var(--font-size-caption);line-height:var(--line-height-copy);}
+#viewReceivables .receivable-item-value{display:grid;justify-items:end;gap:5px;flex:0 0 auto;max-width:48%;text-align:right;}
+#viewReceivables .receivable-item-value>strong{overflow-wrap:anywhere;color:var(--ink);font-size:var(--font-size-body);font-weight:var(--font-weight-extrabold);font-variant-numeric:tabular-nums;}
+#viewReceivables .bill-status{display:inline-flex;align-items:center;padding:4px 7px;border-radius:7px;font-size:var(--font-size-micro);font-weight:var(--font-weight-bold);white-space:nowrap;}
+#viewReceivables .receivable-item-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding-top:9px;border-top:1px solid var(--line);}
+#viewReceivables .receivable-due{min-width:0;color:var(--ink-soft);font-size:var(--font-size-caption);line-height:1.35;overflow-wrap:anywhere;}
+#viewReceivables .receivable-item-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+#viewReceivables .receivable-primary-action{min-height:34px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);white-space:nowrap;}
+#viewReceivables .receivable-more{position:relative;}
+#viewReceivables .receivable-more>summary{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-soft);cursor:pointer;list-style:none;}
+#viewReceivables .receivable-more>summary::-webkit-details-marker{display:none;}
+#viewReceivables .receivable-more-menu{position:absolute;z-index:30;right:0;top:calc(100% + 5px);display:grid;min-width:126px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.14);}
+#viewReceivables .receivable-more-menu button{min-height:34px;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:var(--font-size-caption);text-align:left;}
+#viewReceivables .receivable-more-menu button:hover,#viewReceivables .receivable-more-menu button:focus-visible{background:var(--surface-raised);}
+#viewReceivables .receivable-more-menu button.is-danger{color:var(--danger);}
+#viewReceivables .receivable-note{margin:0;padding-top:7px;border-top:1px dashed var(--line);color:var(--ink-soft);font-size:var(--font-size-caption);line-height:var(--line-height-copy);}
+#viewReceivables .receivables-empty{display:grid;gap:5px;padding:24px 16px;border:1px dashed var(--line);border-radius:12px;text-align:center;}
+#viewReceivables .receivables-empty strong{color:var(--ink);font-size:var(--font-size-small);}
+#viewReceivables .receivables-empty span{color:var(--ink-soft);font-size:var(--font-size-caption);}
+@media(max-width:520px){
+ #viewReceivables .receivables-header{align-items:flex-start;gap:8px;}
+ #viewReceivables .receivables-heading .section-title-large{font-size:var(--font-size-title);}
+ #viewReceivables #btnNewReceivable{min-height:36px;padding:8px 10px;font-size:var(--font-size-caption);}
+ #viewReceivables .receivables-summary{gap:6px;}
+ #viewReceivables .receivables-metric{gap:3px;padding:9px 8px;border-radius:10px;}
+ #viewReceivables .receivables-metric-value{font-size:var(--font-size-body);}
+ #viewReceivables .receivables-metric small{font-size:10px;}
+ #viewReceivables .receivable-item{padding:11px 10px;}
+ #viewReceivables .receivable-item.is-overdue{padding-left:8px;}
+ #viewReceivables .receivable-item-main{gap:7px;}
+ #viewReceivables .receivable-item-value{max-width:44%;}
+ #viewReceivables .receivable-item-footer{align-items:flex-start;}
+ #viewReceivables .receivable-due{padding-top:7px;}
+ #viewReceivables .receivable-primary-action{padding:7px 8px;font-size:11px;}
+}
+@media(max-width:360px){
+ #viewReceivables .receivables-metric{padding:8px 6px;}
+ #viewReceivables .receivables-metric-value{font-size:var(--font-size-small);}
+ #viewReceivables .receivable-item-footer{flex-wrap:wrap;}
+ #viewReceivables .receivable-item-actions{margin-left:auto;}
+}

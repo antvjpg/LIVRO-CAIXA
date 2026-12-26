@@ -2073,7 +2073,11 @@ window.deletePocket = function(id) {
   };
   window.reopenReceivable = id => setReceivableStatus(id, 'pendente');
   document.getElementById('recvSalvar')?.addEventListener('click', () => saveReceivableRecord());
-  document.getElementById('receivableStatusFilter')?.addEventListener('change', () => renderReceivables());
+  document.getElementById('receivableSearch')?.addEventListener('input', () => renderReceivables());
+  document.getElementById('viewReceivables')?.addEventListener('click', event => {
+    const filter = event.target?.closest?.('[data-recv-filter]');
+    if (filter) window.setReceivableFilter?.(filter.dataset.recvFilter);
+  });
   document.getElementById('receivablesList')?.addEventListener('click', event => {
     const btn = event.target?.closest?.('[data-recv-action]');
     if (!btn) return;
