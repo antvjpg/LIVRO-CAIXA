@@ -786,21 +786,25 @@
             <p class="block-state" id="block-lock-state">Configure um PIN para ativar o bloqueio.</p>
           </section>
 
-          <section class="block-pin-security" aria-labelledby="local-pin-title">
+          <section class="block-methods" aria-labelledby="local-methods-title">
             <div class="security-card-heading">
-              <h4 id="local-pin-title">PIN de segurança</h4>
-              <span class="security-card-description">Código local de 4 a 8 dígitos.</span>
+              <h4 id="local-methods-title">Métodos de desbloqueio</h4>
+              <span class="security-card-description">Gerencie as formas de acesso neste dispositivo.</span>
             </div>
-            <div class="block-pin-state" id="block-pin-status"></div>
-            <div class="block-pin-actions" id="block-pin-buttons"></div>
-          </section>
-
-          <section class="block-biometria" aria-labelledby="local-bio-title">
-            <div class="security-card-heading">
-              <h4 id="local-bio-title">Desbloqueio biométrico</h4>
-              <span class="security-card-description">Use a autenticação disponível neste aparelho.</span>
+            <div class="security-method-row block-pin-security">
+              <div class="security-method-copy">
+                <strong id="local-pin-title">PIN de segurança</strong>
+                <span class="block-pin-state" id="block-pin-status"></span>
+              </div>
+              <div class="block-pin-actions" id="block-pin-buttons"></div>
             </div>
-            <div class="block-biometria-state" id="block-bio-status"></div>
+            <div class="security-method-row block-biometria">
+              <div class="security-method-copy">
+                <strong id="local-bio-title">Desbloqueio biométrico</strong>
+                <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
+              </div>
+              <div class="block-biometria-state" id="block-bio-status"></div>
+            </div>
           </section>
 
           <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
