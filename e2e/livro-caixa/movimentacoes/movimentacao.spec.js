@@ -198,14 +198,14 @@ test.describe.serial('Movimentações — criação, saldo e persistência', () 
     await expect(page.locator('#ledgerBody .card-lancamento')).toHaveCount(esperadoLista);
     await expect(page.locator('#ledgerMore')).toBeVisible();
     await page.locator('#ledgerMore').click();
-    await expect(page.locator('#caixaMovementsView')).toBeVisible();
-    await expect(page.locator('#caixaMovementsList .card-lancamento')).toHaveCount(countAntesInjecao + 2);
-    await expect(page.locator('#caixaMovementsList .caixa-movements-day')).toHaveCount(1);
-    await page.locator('#caixaMovementsList .card-lancamento').filter({ hasText: fixtures.movements.in.desc }).click();
+    await expect(page.locator('#contasMovementsView')).toBeVisible();
+    await expect(page.locator('#contasMovementsList .card-lancamento')).toHaveCount(countAntesInjecao + 2);
+    await expect(page.locator('#contasMovementsList .contas-movements-day')).toHaveCount(1);
+    await page.locator('#contasMovementsList .card-lancamento').filter({ hasText: fixtures.movements.in.desc }).click();
     await expect(page.locator('#panelEntryDetails.open')).toBeVisible();
     await page.locator('#panelEntryDetails .modal-close').click();
-    await page.locator('#caixaMovementsView .caixa-movements-back').click();
-    await expect(page.locator('#caixaMovementsView')).toBeHidden();
+    await page.locator('#contasMovementsView .contas-movements-back').click();
+    await expect(page.locator('#contasMovementsView')).toBeHidden();
     await page.evaluate(() => {
       if (window.__codeE2eOriginalEntries) {
         entries = window.__codeE2eOriginalEntries;

@@ -45,7 +45,7 @@ resulta em 5,70 sobre `#f7f5ef`.
 
 ## 4. Já corrigido nesta branch (mantido)
 
-- `#caixaPeriodSummary`: `role="group"` (aria-label permitido).
+- `#contasPeriodSummary`: `role="group"` (aria-label permitido).
 - `#investPeriodSummary`: `role="group"`.
 - `span[aria-controls="patrimonySparkBox"]`: `aria-controls` só quando a caixa existe.
 - `.invest-summary-card`: sem botão aninhado; card vira `group`, toggle com teclado.

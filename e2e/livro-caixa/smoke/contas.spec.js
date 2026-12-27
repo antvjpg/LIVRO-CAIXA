@@ -127,8 +127,8 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     // Validações adicionais após SIM setup
     await expect(page.locator('#viewContas')).toHaveClass(/active/);
     await expect(page.locator('body')).toHaveAttribute('data-tab', 'contas');
-    await expect(page.locator('#caixaBankBalance .bank-summary-card')).toBeVisible();
-    await expect(page.locator('#caixaBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
+    await expect(page.locator('#contasBankBalance .bank-summary-card')).toBeVisible();
+    await expect(page.locator('#contasBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
     await expect(page.locator('#balanceStrip > .balance-card')).toHaveCount(0);
 
     await expect(page.locator('#ledgerBody')).toBeVisible();
@@ -184,7 +184,7 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     await expect(ledgerDepois).toBeGreaterThan(ledgerAntes, 'ledger deve ter um novo registro');
 
     // Verificar no summary do balance strip
-    await expect(page.locator('#caixaBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
+    await expect(page.locator('#contasBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
 
     await testInfo.attach('lancamento-contas.txt', {
       body: [
@@ -301,13 +301,13 @@ test.describe('Contas — filtros e visualização', () => {
     const ledgerMore = page.locator('#ledgerMore');
     if (await ledgerMore.isVisible()) {
       await ledgerMore.click();
-      await expect(page.locator('#caixaMovementsView')).toBeVisible();
-      await page.locator('#caixaMovementsFilter').click();
+      await expect(page.locator('#contasMovementsView')).toBeVisible();
+      await page.locator('#contasMovementsFilter').click();
       await expect(page.locator('#panelFiltros')).toHaveClass(/open/);
       await page.keyboard.press('Escape');
       await expect(page.locator('#panelFiltros')).not.toHaveClass(/open/);
-      await page.evaluate(() => window.closeCaixaMovements?.());
-      await expect(page.locator('#caixaMovementsView')).toBeHidden();
+      await page.evaluate(() => window.closeContasMovements?.());
+      await expect(page.locator('#contasMovementsView')).toBeHidden();
     }
 
     expect(watch.pageErrors(), 'erros ao filtrar ledger').toHaveLength(0);
@@ -328,7 +328,7 @@ test.describe('Contas — filtros e visualização', () => {
     await app.openTab(page, 'caixa');
 
     // Balance strip deve ter cards de banco (não legacy)
-    const bankCards = page.locator('#caixaBankBalance > .bank-summary-card');
+    const bankCards = page.locator('#contasBankBalance > .bank-summary-card');
     const cardCount = await bankCards.count();
     await expect(cardCount).toBeGreaterThanOrEqual(1, 'deve ter pelo menos 1 card de banco');
 

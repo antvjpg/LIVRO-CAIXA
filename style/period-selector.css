@@ -106,7 +106,7 @@
 }
 
 /* O seletor ocupa a mesma linha do título da área, sem criar uma faixa própria. */
-.caixa-page-heading,
+.contas-page-heading,
 #viewInvest .invest-workspace-header,
 #viewPockets .pockets-heading{
   display:flex;
@@ -115,29 +115,29 @@
   gap:12px;
   flex-wrap:nowrap;
 }
-.caixa-page-heading{
+.contas-page-heading{
   margin:0 0 16px;
 }
-.caixa-page-heading-copy,
+.contas-page-heading-copy,
 #viewInvest .invest-workspace-heading,
 #viewPockets .pockets-heading-copy{
   flex:1 1 auto;
   min-width:0;
 }
-.caixa-page-heading-copy h2{
+.contas-page-heading-copy h2{
   margin:0 0 4px;
   color:var(--ink);
   font-size:var(--font-size-title-large);
   line-height:var(--line-height-copy);
   font-weight:var(--font-weight-extrabold);
 }
-.caixa-page-heading-copy .hint{margin:0;font-size:var(--font-size-small);}
+.contas-page-heading-copy .hint{margin:0;font-size:var(--font-size-small);}
 #viewInvest .invest-workspace-heading h2{margin:0;}
 #viewInvest .invest-workspace-heading .hint{margin:4px 0 0;}
 #viewPockets .pockets-heading{margin-bottom:16px;}
 #universalPeriodBar .period-selector-current{white-space:nowrap;}
 @media(max-width:380px){
-  .caixa-page-heading,
+  .contas-page-heading,
   #viewInvest .invest-workspace-header,
   #viewPockets .pockets-heading{gap:6px;}
   .period-selector-current{gap:5px;padding-inline:5px;}
@@ -145,25 +145,20 @@
 
 
 /* Cabeçalhos: seletor na linha do título; subtítulo mantém a largura integral. */
-main > .caixa-page-heading{display:none;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid var(--line);}
-body[data-tab="contas"] main > .caixa-page-heading{display:block;}
-.caixa-page-heading-copy,
+#contasPeriodHost{margin:0 0 12px;min-width:0;width:100%;}
 #viewPockets .pockets-heading-copy,
 #viewInvest .invest-workspace-heading{display:block;flex:1 1 auto;min-width:0;width:100%;}
-.caixa-page-heading-title-row,
 #viewPockets .pockets-heading-title-row,
 #viewInvest .invest-workspace-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;}
-.caixa-page-heading-title-row h2,
 #viewPockets .pockets-heading-title-row h2,
 #viewInvest .invest-workspace-title-row h2{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;}
-.caixa-page-heading-copy > .hint,
 #viewPockets .pockets-heading-copy > .hint,
 #viewInvest .invest-workspace-heading > .hint{display:block;width:100%;max-width:none;margin:4px 0 0;white-space:normal;}
 #viewPockets .pockets-heading,
 #viewInvest .invest-workspace-header{display:block;min-width:0;}
 #universalPeriodBar.period-selector{flex:0 0 auto;width:auto;margin:0 0 0 auto;}
 @media(max-width:380px){
-  .caixa-page-heading-title-row,
+  #contasPeriodHost .contas-page-heading-title-row,
   #viewPockets .pockets-heading-title-row,
   #viewInvest .invest-workspace-title-row{gap:6px;}
   .period-selector-current{gap:5px;padding-inline:5px;}

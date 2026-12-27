@@ -473,7 +473,7 @@ function getTypographyTokenFamily() {
 
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
-    const caixaBalance = document.getElementById('caixaBankBalance');
+    const contasBalance = document.getElementById('contasBankBalance');
     if (!strip) return;
     const tab = document.body.dataset.tab;
     if (tab !== 'inicio' && tab !== 'contas') return;
@@ -526,10 +526,10 @@ function getTypographyTokenFamily() {
     </div>
     <div class="invest-breakdown-box${investBreakdownVisible ? '' : ' is-collapsed'}" id="investBreakdownBox" aria-hidden="${!investBreakdownVisible}"></div>`;
     strip.innerHTML = tab === 'inicio' ? html : '';
-    if (tab === 'contas' && caixaBalance) {
-      caixaBalance.innerHTML = `<div class="balance-card bank-summary-card caixa-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos"><div class="balance-card-head"><span class="label">Saldo em bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div>`;
-      markValueRefresh(caixaBalance);
-    } else if (caixaBalance) caixaBalance.innerHTML = '';
+    if (tab === 'contas' && contasBalance) {
+      contasBalance.innerHTML = `<div class="balance-card bank-summary-card contas-bank-balance-card" role="button" tabindex="0" title="Ver saldos dos bancos"><div class="balance-card-head"><span class="label">Saldo em bancos</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span></div><span class="amount ${balancesReady && bankTotal < 0 ? 'neg' : ''}">${bankLabel}</span></div>`;
+      markValueRefresh(contasBalance);
+    } else if (contasBalance) contasBalance.innerHTML = '';
     markValueRefresh(strip);
     // C6-INICIO-04 — a Início sempre abre com a evolução visível; a preferência
     // salva continua valendo para o gráfico da faixa do Livro-Caixa.
@@ -547,7 +547,7 @@ function getTypographyTokenFamily() {
         togglePatrimonySparkline('strip');
       }
     });
-    const bankSummaryCard = (tab === 'contas' ? caixaBalance : strip).querySelector('.bank-summary-card');
+    const bankSummaryCard = (tab === 'contas' ? contasBalance : strip).querySelector('.bank-summary-card');
     const openBankPanel = () => openBankManagementPanel();
 
     // Atualiza card de Patrimônio Total da view Início
@@ -2585,17 +2585,17 @@ function renderCategoryManageList() {
       `;
   }
 
-  window.openCaixaMovementsFilters = function() {
+  window.openContasMovementsFilters = function() {
     if (typeof closeFilterChoice === 'function') closeFilterChoice();
     openModal('panelFiltros');
   };
 
-  function renderCaixaMovements() {
-    const lista = document.getElementById('caixaMovementsList');
+  function renderContasMovements() {
+    const lista = document.getElementById('contasMovementsList');
     if (!lista) return;
     const doPeriodo = getFilteredEntries()
       .sort((a, b) => b.date.localeCompare(a.date) || String(b.id || '').localeCompare(String(a.id || '')));
-    const count = document.getElementById('caixaMovementsCount');
+    const count = document.getElementById('contasMovementsCount');
     if (count) count.textContent = doPeriodo.length + (doPeriodo.length === 1 ? ' lançamento' : ' lançamentos');
     const grupos = new Map();
     for (const e of doPeriodo) {
@@ -2605,25 +2605,25 @@ function renderCategoryManageList() {
     lista.innerHTML = doPeriodo.length
       ? [...grupos.entries()].map(([data, itens]) => {
           const titulo = String(data).split('-').reverse().join('/');
-          return '<section class="caixa-movements-day"><h4 class="caixa-movements-day-title">' + escapeHTML(titulo) + '</h4><div class="caixa-movements-day-list">' + itens.map(movementSummaryRowHTML).join('') + '</div></section>';
+          return '<section class="contas-movements-day"><h4 class="contas-movements-day-title">' + escapeHTML(titulo) + '</h4><div class="contas-movements-day-list">' + itens.map(movementSummaryRowHTML).join('') + '</div></section>';
         }).join('')
       : '<div class="empty">Nenhuma movimentação no período selecionado.</div>';
   }
 
-  window.openCaixaMovements = function() {
-    document.body.classList.add('caixa-movements-open');
-    const view = document.getElementById('caixaMovementsView');
+  window.openContasMovements = function() {
+    document.body.classList.add('contas-movements-open');
+    const view = document.getElementById('contasMovementsView');
     if (view) view.hidden = false;
-    placePeriodSelector('#caixaMovementsPeriodHost');
-    renderCaixaMovements();
-    document.querySelector('#caixaMovementsView .pocket-back-button')?.focus();
+    placePeriodSelector('#contasMovementsPeriodHost');
+    renderContasMovements();
+    document.querySelector('#contasMovementsView .pocket-back-button')?.focus();
   };
 
-  window.closeCaixaMovements = function() {
-    document.body.classList.remove('caixa-movements-open');
-    const view = document.getElementById('caixaMovementsView');
+  window.closeContasMovements = function() {
+    document.body.classList.remove('contas-movements-open');
+    const view = document.getElementById('contasMovementsView');
     if (view) view.hidden = true;
-    placePeriodSelector('main > .caixa-page-heading .caixa-page-heading-title-row');
+    placePeriodSelector('#contasPeriodHost .contas-page-heading-title-row');
     document.getElementById('ledgerMore')?.focus();
   };
 

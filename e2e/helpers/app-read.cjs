@@ -27,7 +27,7 @@ async function readPatrimonio(page) {
 async function readBankBalance(page) {
   const tab = await page.locator('body').getAttribute('data-tab');
   const selector = tab === 'contas'
-    ? '#caixaBankBalance .bank-summary-card .amount'
+    ? '#contasBankBalance .bank-summary-card .amount'
     : '#balanceStrip > .bank-summary-card .amount';
   return parseCurrency(await page.textContent(selector));
 }

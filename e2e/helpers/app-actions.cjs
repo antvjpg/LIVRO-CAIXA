@@ -9,7 +9,7 @@ async function ensureBankExists(page, bankName, initial = 0) {
   /* O cartão de bancos fica na faixa da Início ou no slot dedicado de Contas. */
   const activeTab = await page.locator('body').getAttribute('data-tab');
   const bankCard = activeTab === 'contas'
-    ? '#caixaBankBalance .bank-summary-card'
+    ? '#contasBankBalance .bank-summary-card'
     : '#balanceStrip .bank-summary-card';
   await page.locator(bankCard).click();
   await page.waitForSelector('#panelBanco.open', { timeout: 10_000 });

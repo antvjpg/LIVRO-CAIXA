@@ -84,7 +84,7 @@
     renderNotifications();
   }
 
-  function refreshFilteredViews() { renderCategorySummary(); renderLedger(); if (typeof renderCaixaMovements === 'function' && !document.getElementById('caixaMovementsView')?.hidden) renderCaixaMovements(); }
+  function refreshFilteredViews() { renderCategorySummary(); renderLedger(); if (typeof renderContasMovements === 'function' && !document.getElementById('contasMovementsView')?.hidden) renderContasMovements(); }
 
   let yieldTarget;
  // legado: usado pelos registros antigos de rendimento

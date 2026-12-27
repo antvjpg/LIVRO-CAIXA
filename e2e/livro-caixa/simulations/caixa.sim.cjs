@@ -12,7 +12,7 @@ module.exports = defineModule({
       await step('abrir Contas', async () => {
         await actions.openTab('caixa');
         if (await actions.activeTab() !== 'viewContas') throw new Error('viewContas esperado');
-        for (const selector of ['#caixaBankBalance .balance-card', '#caixaPeriodSummary', '#ledgerBody']) {
+        for (const selector of ['#contasBankBalance .balance-card', '#contasPeriodSummary', '#ledgerBody']) {
           await assertions.visible(selector);
         }
       });
@@ -38,19 +38,19 @@ module.exports = defineModule({
       if (await page.locator('#ledgerMore').isVisible()) {
         await step('lista completa e filtros', async () => {
           await touch.tap('#ledgerMore');
-          await assertions.visible('#caixaMovementsView:not([hidden])');
-          await assertions.visible('#caixaMovementsList');
+          await assertions.visible('#contasMovementsView:not([hidden])');
+          await assertions.visible('#contasMovementsList');
 
-          if (await page.locator('#caixaMovementsList .movement-detail-trigger').first().isVisible()) {
-            await touch.tap('#caixaMovementsList .movement-detail-trigger');
+          if (await page.locator('#contasMovementsList .movement-detail-trigger').first().isVisible()) {
+            await touch.tap('#contasMovementsList .movement-detail-trigger');
             await assertions.visible('#panelEntryDetails.open');
             await actions.closePanels();
           }
 
-          await touch.tap('#caixaMovementsFilter');
+          await touch.tap('#contasMovementsFilter');
           await assertions.visible('#panelFiltros.open');
           await actions.closePanels();
-          await page.evaluate(() => window.closeCaixaMovements?.());
+          await page.evaluate(() => window.closeContasMovements?.());
         });
       }
 

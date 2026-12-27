@@ -453,21 +453,21 @@ test.describe('Início — navegação e renderização', () => {
     await app.openTab(page, 'caixa');
     await expect(page.locator('#viewContas')).toHaveClass(/active/);
     await expect(page.locator('body')).toHaveAttribute('data-tab', 'contas');
-    const caixaBalance = await page.evaluate(() => ({
+    const contasBalance = await page.evaluate(() => ({
       legacyCards: document.querySelectorAll('#balanceStrip > .balance-card').length,
-      bankCards: document.querySelectorAll('#caixaBankBalance > .bank-summary-card').length,
-      hasPatrimonyCard: !!document.querySelector('#caixaBankBalance > .balance-card.total'),
-      bankLabel: (document.querySelector('#caixaBankBalance .bank-summary-card .label')?.textContent || '').trim(),
+      bankCards: document.querySelectorAll('#contasBankBalance > .bank-summary-card').length,
+      hasPatrimonyCard: !!document.querySelector('#contasBankBalance > .balance-card.total'),
+      bankLabel: (document.querySelector('#contasBankBalance .bank-summary-card .label')?.textContent || '').trim(),
     }));
-    expect(caixaBalance.legacyCards).toBe(0);
-    expect(caixaBalance.bankCards).toBe(1);
-    expect(caixaBalance.hasPatrimonyCard).toBe(false);
-    expect(caixaBalance.bankLabel).toBe('Saldo em bancos');
-    await expect(page.locator('#caixaBankBalance .bank-summary-card')).toBeVisible();
+    expect(contasBalance.legacyCards).toBe(0);
+    expect(contasBalance.bankCards).toBe(1);
+    expect(contasBalance.hasPatrimonyCard).toBe(false);
+    expect(contasBalance.bankLabel).toBe('Saldo em bancos');
+    await expect(page.locator('#contasBankBalance .bank-summary-card')).toBeVisible();
     await expect.poll(async () => (await chartSnapshot()).strip).toBe(false);
     expect((await chartSnapshot()).stripType).toBeNull();
     expect((await chartSnapshot()).inicio).toBe(false);
-    await page.locator('#caixaBankBalance .bank-summary-card').click();
+    await page.locator('#contasBankBalance .bank-summary-card').click();
     await expect(page.locator('#panelBanco')).toHaveClass(/open/);
     await page.keyboard.press('Escape');
 

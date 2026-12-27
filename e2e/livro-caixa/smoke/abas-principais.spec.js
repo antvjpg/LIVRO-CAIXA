@@ -74,9 +74,9 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
       await expect(page.locator('#viewContas')).toHaveClass(/active/);
       await expect(page.locator('body')).toHaveAttribute('data-tab', 'contas');
       await expect(page.locator('#balanceStrip > .balance-card')).toHaveCount(0);
-      await expect(page.locator('#caixaBankBalance .bank-summary-card')).toBeVisible();
-      await expect(page.locator('#caixaBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
-      for (const selector of ['#caixaPeriodSummary', '#ledgerBody']) {
+      await expect(page.locator('#contasBankBalance .bank-summary-card')).toBeVisible();
+      await expect(page.locator('#contasBankBalance .bank-summary-card .label')).toHaveText('Saldo em bancos');
+      for (const selector of ['#contasPeriodSummary', '#ledgerBody']) {
         await expect(page.locator(selector)).toBeVisible();
       }
 
@@ -100,22 +100,22 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
 
       if (await page.locator('#ledgerMore').isVisible()) {
         await page.locator('#ledgerMore').click();
-        for (const selector of ['#caixaMovementsView', '#caixaMovementsList', '#caixaMovementsFilter']) {
+        for (const selector of ['#contasMovementsView', '#contasMovementsList', '#contasMovementsFilter']) {
           await expect(page.locator(selector)).toBeVisible();
         }
 
-        const full = page.locator('#caixaMovementsList .movement-detail-trigger').first();
+        const full = page.locator('#contasMovementsList .movement-detail-trigger').first();
         if (await full.isVisible()) {
           await full.click();
           await expect(page.locator('#panelEntryDetails')).toHaveClass(/open/);
           await page.keyboard.press('Escape');
         }
 
-        await page.locator('#caixaMovementsFilter').click();
+        await page.locator('#contasMovementsFilter').click();
         await expect(page.locator('#panelFiltros')).toHaveClass(/open/);
         await page.keyboard.press('Escape');
-        await page.evaluate(() => window.closeCaixaMovements?.());
-        await expect(page.locator('#caixaMovementsView')).toBeHidden();
+        await page.evaluate(() => window.closeContasMovements?.());
+        await expect(page.locator('#contasMovementsView')).toBeHidden();
       }
     });
 

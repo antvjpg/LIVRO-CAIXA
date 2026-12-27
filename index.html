@@ -186,23 +186,7 @@
 <main>
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
 
-  <header class="caixa-page-heading">
-    <div class="caixa-page-heading-copy">
-      <div class="caixa-page-heading-title-row"><h2>Livro-Caixa</h2><div class="period-selector" id="universalPeriodBar" role="group" aria-label="Período de visualização">
-        <div class="period-selector-picker">
-          <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
-            <span class="period-selector-calendar" aria-hidden="true"></span>
-            <span id="periodActiveLabelTop">—</span>
-            <span class="period-selector-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
-        </div>
-        <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
-        <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
-      </div></div>
-      <p class="hint">Acompanhe suas entradas, saídas e movimentações.</p>
-    </div>
-  </header>
+
 
   <div class="inicio-header">
     <h2>Início</h2>
@@ -245,49 +229,46 @@
 
 
 
-  <!-- DASHBOARD — filtros exclusivos da área de análises -->
-  <div id="dashFilterShell" class="dash-filter-shell">
-    <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do Dashboard">
-      <div class="dash-filter-field dash-filter-period">
-        <span class="dash-filter-label" id="dashPeriodLabel">Período</span>
-        <div class="dash-segmented" role="group" aria-labelledby="dashPeriodLabel">
-          <button type="button" data-dash-period="7d">7 dias</button>
-          <button type="button" data-dash-period="30d">30 dias</button>
-          <button type="button" data-dash-period="3m">3 meses</button>
-          <button type="button" data-dash-period="6m">6 meses</button>
-          <button type="button" data-dash-period="1y">1 ano</button>
-          <button type="button" data-dash-period="custom" id="dashCustomPeriodBtn" title="Período personalizado" aria-label="Escolher período personalizado"><i class="fi fi-rr-calendar" aria-hidden="true"></i></button>
+  <!-- DASHBOARD / ANÁLISES -->
+  <div id="viewDashboard" class="tab-content">
+    <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
+    <!-- filtros exclusivos da área de análises -->
+    <div id="dashFilterShell" class="dash-filter-shell">
+      <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do Dashboard">
+        <div class="dash-filter-field dash-filter-period">
+          <span class="dash-filter-label" id="dashPeriodLabel">Período</span>
+          <div class="dash-segmented" role="group" aria-labelledby="dashPeriodLabel">
+            <button type="button" data-dash-period="7d">7 dias</button>
+            <button type="button" data-dash-period="30d">30 dias</button>
+            <button type="button" data-dash-period="3m">3 meses</button>
+            <button type="button" data-dash-period="6m">6 meses</button>
+            <button type="button" data-dash-period="1y">1 ano</button>
+            <button type="button" data-dash-period="custom" id="dashCustomPeriodBtn" title="Período personalizado" aria-label="Escolher período personalizado"><i class="fi fi-rr-calendar" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="dash-filter-field dash-filter-account">
+          <label class="dash-filter-label" for="dashAccountFilter">Conta</label>
+          <select id="dashAccountFilter" class="dash-select"></select>
+        </div>
+        <div class="dash-filter-field dash-filter-compare">
+          <label class="dash-filter-check" for="dashCompare">
+            <input type="checkbox" id="dashCompare">
+            <span>Comparar com período anterior</span>
+          </label>
+          <span class="dash-filter-range" id="dashRangeLabel" aria-live="polite"></span>
         </div>
       </div>
-      <div class="dash-filter-field dash-filter-account">
-        <label class="dash-filter-label" for="dashAccountFilter">Conta</label>
-        <select id="dashAccountFilter" class="dash-select"></select>
-      </div>
-      <div class="dash-filter-field dash-filter-compare">
-        <label class="dash-filter-check" for="dashCompare">
-          <input type="checkbox" id="dashCompare">
-          <span>Comparar com período anterior</span>
-        </label>
-        <span class="dash-filter-range" id="dashRangeLabel" aria-live="polite"></span>
-      </div>
     </div>
-  </div>
-
-  <div id="viewDash" class="tab-content">
     <div id="dashContent" aria-live="polite"></div>
   </div>
 
-  <!-- ABA 1B: VISÃO GERAL -->
-  <!-- [VIEW] Dashboard / Visão geral -->
-  <div id="viewDashboard" class="tab-content">
-    <div id="advancedDashboard"></div>
-    <div id="dashboardNextPayment" class="dashboard-next-payment-card" aria-live="polite"></div>
-  </div>
+
 
   <!-- ABA 2: LIVRO CAIXA -->
     <!-- ABA: METAS -->
   <!-- [VIEW] Metas -->
   <div id="viewGoals" class="tab-content">
+    <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
     <div class="goals-page">
       <div class="goals-panel goals-panel-v2" id="panelGoals">
         <div class="goals-v2-header">
@@ -310,12 +291,32 @@
 
   <!-- [VIEW] Livro-Caixa -->
 <div id="viewContas" class="tab-content">
-    <div id="caixaBankBalance" class="caixa-bank-balance"></div>
-    <section class="caixa-period-overview" aria-label="Indicadores do período selecionado">
-      <div id="caixaPeriodSummary" class="period-summary" role="group" aria-label="Entradas, saídas e resultado do período"></div>
+    <div id="contasPeriodHost" class="contas-period-host">
+      <div class="contas-page-heading-copy">
+        <div class="contas-page-heading-title-row">
+          <h2>Livro-Caixa</h2>
+          <div class="period-selector" id="universalPeriodBar" role="group" aria-label="Período de visualização">
+            <div class="period-selector-picker">
+              <button type="button" class="period-selector-current" id="btnPeriodPicker" aria-label="Escolher mês" title="Escolher mês">
+                <span class="period-selector-calendar" aria-hidden="true"></span>
+                <span id="periodActiveLabelTop">—</span>
+                <span class="period-selector-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
+            </div>
+            <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
+            <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
+          </div>
+        </div>
+        <p class="hint">Acompanhe suas entradas, saídas e movimentações.</p>
+      </div>
+    </div>
+    <div id="contasBankBalance" class="contas-bank-balance"></div>
+    <section class="contas-period-overview" aria-label="Indicadores do período selecionado">
+      <div id="contasPeriodSummary" class="period-summary" role="group" aria-label="Entradas, saídas e resultado do período"></div>
     </section>
 
-    <div class="toolbar caixa-quick-actions" role="group" aria-label="Ações rápidas">
+    <div class="toolbar contas-quick-actions" role="group" aria-label="Ações rápidas">
       <button class="quick-action" id="btnTransferencia"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-money-bill-transfer" aria-hidden="true"></i></span><span>Transferir</span></button>
       <button class="quick-action" id="btnPasteTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-paste" aria-hidden="true"></i></span><span>Colar texto</span></button>
       <button class="quick-action" id="btnImportTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-file-import" aria-hidden="true"></i></span><span>Importar PDF/DOCX</span></button>
@@ -332,30 +333,31 @@
       <div class="ledger-scroll-area">
         <div id="ledgerBody"></div>
       </div>
-      <button type="button" class="ledger-more" id="ledgerMore" onclick="openCaixaMovements()" hidden>TODAS AS MOVIMENTAÇÕES <span class="ledger-more-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="ledger-more" id="ledgerMore" onclick="openContasMovements()" hidden>TODAS AS MOVIMENTAÇÕES <span class="ledger-more-chevron" aria-hidden="true"></span></button>
     </div>
 
-    <section class="caixa-analysis-section" aria-labelledby="caixaAnalysisTitle">
-      <h3 id="caixaAnalysisTitle">Análises</h3>
+    <section class="contas-analysis-section" aria-labelledby="contasAnalysisTitle">
+      <h3 id="contasAnalysisTitle">Análises</h3>
       <div id="categorySummary"></div>
     </section>
-    <section id="caixaMovementsView" class="caixa-movements-view" aria-live="polite" hidden>
-      <button type="button" class="pocket-back-button caixa-movements-back" onclick="closeCaixaMovements()"><span aria-hidden="true">‹</span> Livro-Caixa</button>
-      <div class="caixa-movements-heading">
+    <section id="contasMovementsView" class="contas-movements-view" aria-live="polite" hidden>
+      <button type="button" class="pocket-back-button contas-movements-back" onclick="closeContasMovements()"><span aria-hidden="true">‹</span> Livro-Caixa</button>
+      <div class="contas-movements-heading">
         <h3>Movimentações</h3>
-        <div id="caixaMovementsPeriodHost" class="caixa-movements-period-host"></div>
+        <div id="contasMovementsPeriodHost" class="contas-movements-period-host"></div>
       </div>
-      <div class="caixa-movements-filter-row">
-        <button type="button" class="caixa-movements-filter-pill" id="caixaMovementsFilter" onclick="openCaixaMovementsFilters()"><i class="fi fi-rr-filter" aria-hidden="true"></i> Filtros</button>
+      <div class="contas-movements-filter-row">
+        <button type="button" class="contas-movements-filter-pill" id="contasMovementsFilter" onclick="openContasMovementsFilters()"><i class="fi fi-rr-filter" aria-hidden="true"></i> Filtros</button>
       </div>
-      <p class="caixa-movements-period"><span id="caixaMovementsCount" class="caixa-movements-count"></span></p>
-      <div id="caixaMovementsList" class="caixa-movements-list"></div>
+      <p class="contas-movements-period"><span id="contasMovementsCount" class="contas-movements-count"></span></p>
+      <div id="contasMovementsList" class="contas-movements-list"></div>
     </section>
   </div>
 
   <!-- ÁREA INTEGRADA: CONTAS RECORRENTES E CALENDÁRIO -->
   <!-- [VIEW] Contas & Calendário -->
   <div id="viewBills" class="tab-content">
+    <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
     <div class="balance-strip section-balance-strip" id="billsSummary"></div>
     <div class="toolbar bills-toolbar">
       <div class="bills-toolbar-actions">
@@ -393,6 +395,7 @@
   <!-- P3.1 — Valores a Receber (módulo independente; não mexe em caixa/patrimônio) -->
   <!-- [VIEW] Valores a Receber -->
   <div id="viewReceivables" class="tab-content receivables-workspace">
+    <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
     <header class="receivables-header">
       <div class="receivables-heading">
         <h2 class="section-title-large">Valores a receber</h2>
@@ -502,6 +505,7 @@
 
   <!-- [VIEW] Cartões -->
   <div id="viewCards" class="tab-content">
+    <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
     <div class="cards-toolbar">
       <div>
         <h2 class="section-title-large" style="margin:0 0 4px;">Cartões</h2>
@@ -520,12 +524,6 @@
         <div class="inicio-card advanced-dashboard-card">
           <div class="balance-card-head"><span class="label">Saúde Financeira</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-financial-health" aria-hidden="true"></i></span></div>
           <div class="advanced-dashboard"></div>
-        </div>
-
-        <!-- Próximos compromissos -->
-        <div class="inicio-card dashboard-next-payment-card">
-          <div class="balance-card-head"><span class="label">Próximo Pagamento</span><span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span></div>
-          <div class="next-pay-inner"></div>
         </div>
 
         <!-- Orçamentos -->
@@ -646,65 +644,61 @@
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-file-code" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Versão do aplicativo</strong><span id="profileAppVersion">Livro-Caixa</span></span></div>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-settings">
-        <div class="preferences-layout">
-          <section class="preferences-group" aria-labelledby="preferencesAppearanceTitle">
-            <div class="profile-group-title preferences-group-title" id="preferencesAppearanceTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>Aparência</div>
-            <div class="profile-list profile-grouped-list preferences-list">
-              <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnAparencia" aria-haspopup="dialog">
-                <span class="profile-item-icon"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>
-                <span class="profile-item-copy"><strong>Tema</strong><span>Escolha o tema e a paleta de cores.</span></span>
-                <span class="profile-item-arrow" aria-hidden="true">›</span>
-              </button>
-              <label class="profile-item grouped-item preferences-item preferences-control" for="profileFont">
-                <span class="profile-item-icon"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
-                <span class="profile-item-copy"><strong>Tipografia</strong><span>Escolha a fonte usada no aplicativo.</span></span>
-                <select id="profileFont" class="preferences-select" aria-label="Fonte do aplicativo">
-                  <option value="plus-jakarta">Plus Jakarta Sans</option><option value="inter">Inter</option><option value="roboto">Roboto</option><option value="open-sans">Open Sans</option><option value="space-grotesk">Space Grotesk</option><option value="manrope">Manrope</option><option value="outfit">Outfit</option><option value="sora">Sora</option>
-                </select>
-              </label>
-            </div>
-          </section>
-          <section class="preferences-group" aria-labelledby="preferencesOrganizationTitle">
-            <div class="profile-group-title preferences-group-title" id="preferencesOrganizationTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>Organização</div>
-            <div class="profile-list profile-grouped-list preferences-list">
-              <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnCategoria" aria-haspopup="dialog">
-                <span class="profile-item-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span>
-                <span class="profile-item-copy"><strong>Categorias</strong><span>Gerencie categorias de lançamentos.</span></span>
-                <span class="profile-item-arrow" aria-hidden="true">›</span>
-              </button>
-              <label class="profile-item grouped-item preferences-item preferences-control" for="inputFinancialCycleDay">
-                <span class="profile-item-icon"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
-                <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Início do ciclo financeiro dos orçamentos.</span></span>
-                <span class="preferences-input-wrap"><input type="number" id="inputFinancialCycleDay" aria-label="Dia de virada do mês" min="1" max="28" inputmode="numeric"><span>dia</span></span>
-              </label>
-            </div>
-          </section>
-          <section class="preferences-group" aria-labelledby="preferencesRemindersTitle">
-            <div class="profile-group-title preferences-group-title" id="preferencesRemindersTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bell" aria-hidden="true"></i></span>Lembretes</div>
-            <div class="profile-list profile-grouped-list preferences-list">
-              <label class="profile-item grouped-item preferences-item preferences-control" for="featureReminderAdvanceDays">
-                <span class="profile-item-icon"><i class="fi fi-rr-calendar-clock" aria-hidden="true"></i></span>
-                <span class="profile-item-copy"><strong>Antecedência dos avisos</strong><span>Dias antes do vencimento de faturas.</span></span>
-                <span class="preferences-input-wrap"><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência dos avisos de faturas" min="0" max="30" step="1" value="3"><span>dias</span></span>
-              </label>
-              <label class="feature-profile-toggle grouped-item preferences-item preferences-toggle">
-                <input type="checkbox" id="featureReminders" checked>
-                <span class="feature-profile-toggle-copy"><strong>Avisos de contas</strong><small>Exibir contas pendentes e atrasadas na Visão Geral.</small></span>
-                <span class="feature-profile-switch" aria-hidden="true"></span>
-              </label>
-            </div>
-          </section>
-          <section class="preferences-group" aria-labelledby="preferencesNotificationsTitle">
-            <div class="profile-group-title preferences-group-title" id="preferencesNotificationsTitle"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-smartphone" aria-hidden="true"></i></span>Notificações</div>
-            <div class="profile-list profile-grouped-list preferences-list">
-              <label class="feature-profile-toggle grouped-item preferences-item preferences-toggle">
-                <input type="checkbox" id="featurePushNotifications">
-                <span class="feature-profile-toggle-copy"><strong>Notificações push</strong><small>Receba alertas no dispositivo, mesmo com o aplicativo fechado. Requer permissão e configuração push.</small></span>
-                <span class="feature-profile-switch" aria-hidden="true"></span>
-              </label>
-            </div>
-          </section>
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-appearance">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>Aparência</div>
+        <div class="profile-list profile-grouped-list preferences-list">
+          <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnAparencia" aria-haspopup="dialog">
+            <span class="profile-item-icon" aria-hidden="true"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>
+            <span class="profile-item-copy"><strong>Tema</strong><span>Escolha o tema e a paleta de cores.</span></span>
+            <span class="profile-item-arrow" aria-hidden="true">›</span>
+          </button>
+          <label class="profile-item grouped-item preferences-item preferences-control" for="profileFont">
+            <span class="profile-item-icon" aria-hidden="true"><i class="fi fi-rr-text-size" aria-hidden="true"></i></span>
+            <span class="profile-item-copy"><strong>Tipografia</strong><span>Escolha a fonte usada no aplicativo.</span></span>
+            <select id="profileFont" class="preferences-select" aria-label="Fonte do aplicativo">
+              <option value="plus-jakarta">Plus Jakarta Sans</option><option value="inter">Inter</option><option value="roboto">Roboto</option><option value="open-sans">Open Sans</option><option value="space-grotesk">Space Grotesk</option><option value="manrope">Manrope</option><option value="outfit">Outfit</option><option value="sora">Sora</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-organization">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>Organização</div>
+        <div class="profile-list profile-grouped-list preferences-list">
+          <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnCategoria" aria-haspopup="dialog">
+            <span class="profile-item-icon" aria-hidden="true"><i class="fi fi-rr-tags" aria-hidden="true"></i></span>
+            <span class="profile-item-copy"><strong>Categorias</strong><span>Gerencie categorias de lançamentos.</span></span>
+            <span class="profile-item-arrow" aria-hidden="true">›</span>
+          </button>
+          <label class="profile-item grouped-item preferences-item preferences-control" for="inputFinancialCycleDay">
+            <span class="profile-item-icon" aria-hidden="true"><i class="fi fi-rr-calendar" aria-hidden="true"></i></span>
+            <span class="profile-item-copy"><strong>Dia de virada do mês</strong><span>Início do ciclo financeiro dos orçamentos.</span></span>
+            <span class="preferences-input-wrap"><input type="number" id="inputFinancialCycleDay" aria-label="Dia de virada do mês" min="1" max="28" inputmode="numeric"><span>dia</span></span>
+          </label>
+        </div>
+      </div>
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-reminders">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bell" aria-hidden="true"></i></span>Lembretes</div>
+        <div class="profile-list profile-grouped-list preferences-list">
+          <label class="profile-item grouped-item preferences-item preferences-control" for="featureReminderAdvanceDays">
+            <span class="profile-item-icon" aria-hidden="true"><i class="fi fi-rr-calendar-clock" aria-hidden="true"></i></span>
+            <span class="profile-item-copy"><strong>Antecedência dos avisos</strong><span>Dias antes do vencimento de faturas.</span></span>
+            <span class="preferences-input-wrap"><input type="number" id="featureReminderAdvanceDays" aria-label="Dias de antecedência dos avisos de faturas" min="0" max="30" step="1" value="3"><span>dias</span></span>
+          </label>
+          <label class="profile-item feature-profile-toggle grouped-item preferences-item preferences-toggle">
+            <input type="checkbox" id="featureReminders" checked>
+            <span class="feature-profile-toggle-copy"><strong>Avisos de contas</strong><small>Exibir contas pendentes e atrasadas na Visão Geral.</small></span>
+            <span class="feature-profile-switch" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-notifications">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-smartphone" aria-hidden="true"></i></span>Notificações</div>
+        <div class="profile-list profile-grouped-list preferences-list">
+          <label class="profile-item feature-profile-toggle grouped-item preferences-item preferences-toggle">
+            <input type="checkbox" id="featurePushNotifications">
+            <span class="feature-profile-toggle-copy"><strong>Notificações push</strong><small>Receba alertas no dispositivo, mesmo com o aplicativo fechado. Requer permissão e configuração push.</small></span>
+            <span class="feature-profile-switch" aria-hidden="true"></span>
+          </label>
         </div>
       </div>
 

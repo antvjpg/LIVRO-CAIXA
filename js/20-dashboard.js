@@ -224,38 +224,6 @@
     const incomeCats = categoryTypeTotals('in', overviewScope);
     const incomeCatSectionHTML = buildIncomeCatSectionHTML(overviewSummary.period.text, incomeCats);
 
-    (function updateNextPaymentCard(){
-      const host = document.getElementById('dashboardNextPayment');
-      const inicioInner = document.querySelector('#viewInicio .next-pay-inner');
-      if (!host && !inicioInner) return;
-      const today = todayISO().slice(0, 10);
-      const list = (typeof pendingBills !== 'undefined' && Array.isArray(pendingBills) ? pendingBills : [])
-        .filter(bill => {
-          try {
-            if (typeof billPaidForMonth === 'function' && billPaidForMonth(bill, month)) return false;
-            if (typeof billGeneratedForMonth === 'function' && billGeneratedForMonth(bill, month)) return false;
-            const st = typeof billStatus === 'function' ? billStatus(bill, month) : '';
-            if (st === 'Pago — não lançado' || st === 'Lançado' || st === 'Atrasado') return false;
-          } catch (e) {}
-          const due = String(billDueDateForMonth(bill, year, monthIndex) || '').slice(0, 10);
-          // hoje ou futuro apenas
-          return due && due >= today;
-        })
-        .sort((a,b) => String(billDueDateForMonth(a, year, monthIndex)).localeCompare(String(billDueDateForMonth(b, year, monthIndex))));
-      const next = list[0];
-      const emptyClass = next ? '' : ' empty';
-      const kickerHTML = '<span class="next-pay-kicker">Próximo pagamento</span>';
-      let bodyHTML;
-      if (!next) {
-        bodyHTML = '<strong>Nenhum pagamento pendente</strong>';
-      } else {
-        const due = String(billDueDateForMonth(next, year, monthIndex)).slice(0, 10);
-        const dueFmt = due.split('-').reverse().join('/');
-        bodyHTML = '<div class="next-pay-row"><strong>' + escapeHTML(next.name || 'Conta') + '</strong><b>' + fmt(next.amount) + '</b></div><span class="hint">Vence em ' + dueFmt + '</span>';
-      }
-      if (host) host.innerHTML = '<div class="next-pay-inner' + emptyClass + '">' + kickerHTML + bodyHTML + '</div>';
-      if (inicioInner) inicioInner.outerHTML = '<div class="next-pay-inner' + emptyClass + '">' + bodyHTML + '</div>';
-    })();
 
     const commitments = upcomingBills.map(bill => { const dueDate = billDueDateForMonth(bill, year, monthIndex); const status = billStatus(bill, month); const tone = status === 'Atrasado' ? 'overdue' : ''; return `<div class="dashboard-commitment-row ${tone}"><div><strong>${escapeHTML(bill.name || 'Conta recorrente')}</strong><span>${status} · ${dueDate.split('-').reverse().join('/')}</span></div><b>${fmt(bill.amount)}</b></div>`; }).join('');
     const alerts = [];

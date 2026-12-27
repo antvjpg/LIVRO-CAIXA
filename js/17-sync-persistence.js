@@ -186,6 +186,10 @@
             if (savedTab && TAB_NAMES.includes(savedTab) && savedTab !== currentTab && typeof window.switchTab === 'function') {
               window.switchTab(savedTab);
             }
+            const savedProfile = (typeof getLastProfileSection === 'function') ? getLastProfileSection() : sessionStorage.getItem('livrocaixa_last_profile_section');
+            if ((document.body.dataset.tab || currentTab) === 'menu' && savedProfile && typeof window.openMenuProfile === 'function') {
+              window.openMenuProfile(savedProfile);
+            }
           } catch (e) {}
         }
         if (syncOverlay) syncOverlay.classList.add('hidden');
@@ -520,7 +524,7 @@ document.body.classList.remove('is-data-loading');
   function setViewPeriod(mode, month = currentMonthYM(), rerender = true) {
     viewPeriod = { mode: mode === 'all' ? 'all' : 'month', month: String(month || currentMonthYM()).slice(0,7) };
     saveViewPeriod(); updatePeriodUI();
-    if (rerender) { renderCategorySummary(); renderLedger(); renderInvestments(); renderPocketBalances(); renderPockets(); renderPeriodSummaries(); if (typeof renderCaixaMovements === 'function' && !document.getElementById('caixaMovementsView')?.hidden) renderCaixaMovements(); }
+    if (rerender) { renderCategorySummary(); renderLedger(); renderInvestments(); renderPocketBalances(); renderPockets(); renderPeriodSummaries(); if (typeof renderContasMovements === 'function' && !document.getElementById('contasMovementsView')?.hidden) renderContasMovements(); }
   }
   function shiftViewPeriod(delta) {
     if (viewPeriod.mode === 'all') return;
@@ -538,8 +542,8 @@ document.body.classList.remove('is-data-loading');
     const income = entryItems.filter(e => e.type === 'in').reduce((s,e)=>s+Number(e.amount||0),0);
     const expense = entryItems.filter(e => e.type === 'out').reduce((s,e)=>s+Number(e.amount||0),0);
     const net = income - expense;
-    const caixa = document.getElementById('caixaPeriodSummary');
-    if (caixa) caixa.innerHTML = periodSummaryHTML([
+    const contasSummary = document.getElementById('contasPeriodSummary');
+    if (contasSummary) contasSummary.innerHTML = periodSummaryHTML([
       {label:'Entradas', value:fmt(income), tone:'positive'},
       {label:'Saídas', value:fmt(expense), tone:'negative'},
       {label:'Resultado', value:fmt(net), tone:net >= 0 ? 'positive' : 'negative'}
