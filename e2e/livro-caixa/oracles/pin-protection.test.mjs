@@ -49,10 +49,10 @@ test('classifyPinRecord: hash de 64 chars = válido', () => {
   assert.equal(r.record.hash, ADMIN_HASH);
 });
 
-test('evaluateLock: sem registro e lockOnOpen=true → bloqueado', () => {
+test('evaluateLock: sem registro e lockOnOpen=true → sem bloqueio (não há PIN para exigir)', () => {
   const r = PP.evaluateLock({ recordResult: PP.classifyPinRecord(null), lockOnOpen: true, graceMs: 0, lastPinActivity: 0, now: Date.now() });
-  assert.equal(r.locked, true);
-  assert.equal(r.pinUnlocked, false);
+  assert.equal(r.locked, false);
+  assert.equal(r.pinUnlocked, true);
   assert.equal(r.reason, 'no_record');
 });
 

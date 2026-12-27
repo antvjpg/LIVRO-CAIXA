@@ -23,6 +23,7 @@ const SPLIT = [
   "components.css",
   "layout.css",
   "features.css",
+  "period-selector.css",
   "dashboard-chat.css"
 ];
 const EXPECTED_ORDER = ["./style/themes.css", ...SPLIT.map((f) => `./style/${f}`)];

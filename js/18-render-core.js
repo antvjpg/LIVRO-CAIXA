@@ -3245,7 +3245,16 @@ let biometricAuthInProgress = false;
       throw new Error('Não foi possível alterar o PIN: ' + err.message);
     }
   }
-  function removeLocalPin() { localStorage.removeItem(localPinKey()); removeBiometric(); pinUnlocked = true; hidePinOverlay(); clearPinActivity(); }
+  async function removeLocalPin() {
+    localStorage.removeItem(localPinKey());
+    try {
+      await removeBiometric();
+    } finally {
+      pinUnlocked = true;
+      hidePinOverlay();
+      clearPinActivity();
+    }
+  }
   function hasLocalPin() { const r = getLocalPinRecord(); return r.exists && r.valid; }
   function biometricKey() { return `livrocaixa-webauthn-${currentUser?.uid || 'anonymous'}`; }
 function getBiometricRecord() {
@@ -3317,11 +3326,17 @@ function hasBiometric() {
   async function removeBiometric() {
     const rec = getBiometricRecord();
     const client = window.LivroCaixaWebAuthn;
+    let serverError = null;
     if (rec && rec.credentialId && client && typeof client.removeCredential === 'function' && client.isConfigured() && currentUser) {
-      const idToken = await webauthnIdToken();
-      await client.removeCredential({ idToken, credentialId: rec.credentialId });
+      try {
+        const idToken = await webauthnIdToken();
+        await client.removeCredential({ idToken, credentialId: rec.credentialId });
+      } catch (err) {
+        serverError = err;
+      }
     }
     localStorage.removeItem(biometricKey());
+    if (serverError) throw serverError;
   }
   function sanitizePinInput(value) {
     return String(value || '').replace(/\D/g, '').slice(0, 8);
@@ -3538,12 +3553,10 @@ function checkLocalPinLock() {
 
     // Caso 1: Nenhum registro de PIN existe (PIN não configurado)
     if (!result.exists) {
-        // Apenas desbloqueia se lockOnOpen permitir; caso contrário, mantém bloqueado
-        if (featureSettings.lockOnOpen === false) {
-            pinUnlocked = true;
-            clearPinActivity();
-        }
-        // Se lockOnOpen está true, o app permanece bloqueado até o usuário configurar um PIN
+        // Sem PIN cadastrado não há bloqueio efetivo.
+        pinUnlocked = true;
+        hidePinOverlay();
+        clearPinActivity();
         return;
     }
 

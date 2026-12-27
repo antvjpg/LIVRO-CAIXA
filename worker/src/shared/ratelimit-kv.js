@@ -22,6 +22,7 @@ export async function isRateLimitedKV(key, env, options = {}) {
   const limitEnvVar = options.limitEnvVar || "FINANCIAL_RATE_LIMIT_PER_MINUTE";
   const defaultLimit = options.defaultLimit || DEFAULT_FINANCIAL_RATE_LIMIT;
   const prefix = options.prefix || "";
+  const failClosedOnError = options.failClosedOnError === true;
 
   const configured = Number(env[limitEnvVar]);
   const limit = Number.isFinite(configured) && configured > 0 ? configured : defaultLimit;
@@ -39,10 +40,8 @@ export async function isRateLimitedKV(key, env, options = {}) {
     await env.RATE_LIMIT_KV.put(rlKey, String(count + 1), { expirationTtl: 120 });
     return false;
   } catch {
-    /* KV indisponível: rate limit falha ABERTO para não derrubar a rota
-       com 500 (uma exceção aqui hoje estouraria como página de erro do
-       runtime). O abuso ainda é contido pela franquia diária do plano
-       Free do Workers. */
-    return false;
+    /* KV indisponível: por padrão falha ABERTO para não derrubar rotas
+       públicas não sensíveis. Rotas sensíveis podem optar por fail-closed. */
+    return failClosedOnError;
   }
 }

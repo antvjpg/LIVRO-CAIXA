@@ -317,10 +317,10 @@
     </section>
 
     <div class="toolbar contas-quick-actions" role="group" aria-label="Ações rápidas">
-      <button class="quick-action" id="btnTransferencia"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-money-bill-transfer" aria-hidden="true"></i></span><span>Transferir</span></button>
-      <button class="quick-action" id="btnPasteTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-paste" aria-hidden="true"></i></span><span>Colar texto</span></button>
-      <button class="quick-action" id="btnImportTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-file-import" aria-hidden="true"></i></span><span>Importar PDF/DOCX</span></button>
-      <button class="quick-action" id="btnExport"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-file-export" aria-hidden="true"></i></span><span>Exportar extrato</span></button>
+      <button type="button" class="quick-action" id="btnTransferencia"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-money-bill-transfer" aria-hidden="true"></i></span><span>Transferir</span></button>
+      <button type="button" class="quick-action" id="btnPasteTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-paste" aria-hidden="true"></i></span><span>Colar texto</span></button>
+      <button type="button" class="quick-action" id="btnImportTrigger"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-file-import" aria-hidden="true"></i></span><span>Importar PDF/DOCX</span></button>
+      <button type="button" class="quick-action" id="btnExport"><span class="quick-action-icon" aria-hidden="true"><i class="fi fi-rr-file-export" aria-hidden="true"></i></span><span>Exportar extrato</span></button>
       <input type="file" id="fileImport" accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     </div>
 
@@ -867,7 +867,7 @@
           ></div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="fSalvar" style="width:100%">Salvar</button>
+          <button type="button" class="primary" id="fSalvar" style="width:100%">Salvar</button>
         </div>
       </div>
       <div class="filter-choice-sheet" id="catPickerSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Escolher categoria">
@@ -892,7 +892,7 @@
           <input type="text" id="bSaldo" data-money="true" placeholder="R$ 0,00">
         </div>
         <div>
-          <button class="primary" id="bSalvar" style="width:100%">Adicionar</button>
+          <button type="button" class="primary" id="bSalvar" style="width:100%">Adicionar</button>
         </div>
       </div>
       <div class="bank-list-area" style="margin-top:16px;">
@@ -927,7 +927,7 @@
         </div>
       </div>
       <div class="category-modal-footer">
-        <button class="primary" id="cSalvar" style="width:100%">Adicionar</button>
+        <button type="button" class="primary" id="cSalvar" style="width:100%">Adicionar</button>
       </div>
     </div>
 
@@ -1115,7 +1115,7 @@
           ></div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="tSalvar" style="width:100%">Transferir</button>
+          <button type="button" class="primary" id="tSalvar" style="width:100%">Transferir</button>
         </div>
       </div>
     </div>
@@ -1238,7 +1238,7 @@
     <input id="billObs" type="text" placeholder="Ex: cobrança mensal automática">
   </div>
 
-  <button class="primary bill-save-cta" id="billSalvar">Salvar Conta / Fatura</button>
+  <button type="button" class="primary bill-save-cta" id="billSalvar">Salvar Conta / Fatura</button>
 </div>
 <div class="panel" id="panelBillLaunch">
       <h3>Lançar no Livro-Caixa <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
@@ -1259,7 +1259,7 @@
         <div><label for="recvDataPrevista">Data prevista (opcional)</label><input id="recvDataPrevista" type="date"></div>
         <div><label for="recvStatus">Status</label><select id="recvStatus"><option value="pendente">Pendente</option><option value="recebido">Recebido</option><option value="cancelado">Cancelado</option></select></div>
         <div style="grid-column:1/-1"><label for="recvObs">Observação (opcional)</label><input id="recvObs" type="text" placeholder="Detalhes opcionais"></div>
-        <div style="grid-column:1/-1"><button class="primary" id="recvSalvar" style="width:100%">Salvar</button></div>
+        <div style="grid-column:1/-1"><button type="button" class="primary" id="recvSalvar" style="width:100%">Salvar</button></div>
       </div>
     </div>
 
@@ -1337,7 +1337,7 @@
         <input id="cardObs" type="text" placeholder="Ex: cartão adicional, uso pessoal">
       </div>
 
-      <button class="primary card-save-cta" id="cardSalvar">Salvar Cartão</button>
+      <button type="button" class="primary card-save-cta" id="cardSalvar">Salvar Cartão</button>
     </div>
 
     <div class="panel" id="panelPurchase">
@@ -1355,7 +1355,7 @@
         <div id="purchaseInitialInstallmentField" style="display:none"><label for="purchaseInitialInstallment">Parcela inicial</label><input id="purchaseInitialInstallment" type="number" min="1" max="360" step="1" value="1"><span class="hint">Refere-se à fatura calculada a partir da data da compra — não à fatura do mês atual. Ex: se a data da compra cai na fatura de julho, "2" significa que julho já é a parcela 2/N.</span></div>
         <div style="grid-column:1/-1"><label for="purchaseObs">Observação (opcional)</label><input id="purchaseObs" type="text" placeholder="Ex: compra para uso pessoal"></div>
         <div id="purchaseInstallmentHint" class="purchase-installment-hint" style="grid-column:1/-1;display:none">A compra parcelada será armazenada como um único registro. As ocorrências das parcelas serão calculadas futuramente pelo motor de faturas da Fase C.</div>
-        <div style="grid-column:1/-1"><button class="primary" id="purchaseSalvar" style="width:100%">Salvar Compra</button></div>
+        <div style="grid-column:1/-1"><button type="button" class="primary" id="purchaseSalvar" style="width:100%">Salvar Compra</button></div>
       </div>
     </div>
 
@@ -1442,7 +1442,7 @@
         </div>
 
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="iSalvar" style="width:100%">Salvar Ativo</button>
+          <button type="button" class="primary" id="iSalvar" style="width:100%">Salvar Ativo</button>
         </div>
       </div>
     </div>
@@ -1477,7 +1477,7 @@
           <div class="hint">Saldo inicial + movimentações registradas nesta caixinha.</div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="pSalvar" style="width:100%">Salvar Caixinha</button>
+          <button type="button" class="primary" id="pSalvar" style="width:100%">Salvar Caixinha</button>
         </div>
       </div>
     </div>
@@ -1503,7 +1503,7 @@
           <input type="text" id="pmDesc" placeholder="Ex: Aporte mensal / Rendimento do período / Resgate">
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="pmSalvar" style="width:100%">Registrar Aporte</button>
+          <button type="button" class="primary" id="pmSalvar" style="width:100%">Registrar Aporte</button>
           <button type="button" class="btn-expand-movement" aria-label="Expandir painel de movimentação" title="Expandir"><i class="fi fi-rr-expand" aria-hidden="true"></i> Expandir</button>
         </div>
       </div>
@@ -1542,7 +1542,7 @@
           <input type="text" id="imDesc" placeholder="Ex: Rendimento mensal Binance Earn / Aporte mensal">
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="imSalvar" style="width:100%">Registrar Lançamento</button>
+          <button type="button" class="primary" id="imSalvar" style="width:100%">Registrar Lançamento</button>
           <button type="button" class="btn-expand-movement" aria-label="Expandir painel de movimentação" title="Expandir"><i class="fi fi-rr-expand" aria-hidden="true"></i> Expandir</button>
         </div>
       </div>
@@ -1564,7 +1564,7 @@
           <div id="crPreview" class="hint" aria-live="polite">Informe o saldo da corretora para ver a prévia do ajuste.</div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="crConfirmar" style="width:100%">Aplicar ajuste</button>
+          <button type="button" class="primary" id="crConfirmar" style="width:100%">Aplicar ajuste</button>
         </div>
       </div>
     </div>
@@ -1581,7 +1581,7 @@
           <div id="pxPreview" class="hint" aria-live="polite">Informe o saldo da instituição para ver a prévia do ajuste.</div>
         </div>
         <div style="grid-column: 1 / -1; margin-top: 8px;">
-          <button class="primary" id="pxConfirmar" style="width:100%">Aplicar ajuste</button>
+          <button type="button" class="primary" id="pxConfirmar" style="width:100%">Aplicar ajuste</button>
         </div>
       </div>
     </div>
@@ -1591,9 +1591,9 @@
       <p id="exportPreviewCaption" style="font-size:var(--font-size-body); opacity:0.8; margin-top:8px;">Confira a prévia respeitando os filtros atuais antes de escolher o formato.</p>
       <div id="exportPreview" class="export-preview" aria-live="polite"></div>
       <div class="toolbar" style="margin-top:14px;">
-        <button class="primary" id="btnExportFormatPdf"><i class="fi fi-rr-file-pdf" aria-hidden="true"></i>PDF</button>
-        <button class="primary" id="btnExportFormatXlsx"><i class="fi fi-rr-file-excel" aria-hidden="true"></i>Excel (.xlsx)</button>
-        <button class="primary" id="btnExportFormatDocx" style="grid-column:1/-1;"><i class="fi fi-rr-file-word" aria-hidden="true"></i>Word (.docx)</button>
+        <button type="button" class="primary" id="btnExportFormatPdf"><i class="fi fi-rr-file-pdf" aria-hidden="true"></i>PDF</button>
+        <button type="button" class="primary" id="btnExportFormatXlsx"><i class="fi fi-rr-file-excel" aria-hidden="true"></i>Excel (.xlsx)</button>
+        <button type="button" class="primary" id="btnExportFormatDocx" style="grid-column:1/-1;"><i class="fi fi-rr-file-word" aria-hidden="true"></i>Word (.docx)</button>
       </div>
     </div>
 
@@ -1621,8 +1621,8 @@
       <p id="pasteStatus" class="hint" aria-live="polite">Categoria e observação são opcionais. Linhas inválidas serão destacadas antes da importação e não serão salvas silenciosamente.</p>
       <button type="button" id="btnReadClipboard" class="emoji-native-toggle" style="margin-top:10px;">⌘ Ler área de transferência</button>
       <div style="display:flex; gap:10px; margin-top:12px;">
-        <button class="primary" id="btnProcessPaste" style="flex:1;">Gerar Prévia</button>
-        <button id="btnCancelPaste" style="flex:1;">Cancelar</button>
+        <button type="button" class="primary" id="btnProcessPaste" style="flex:1;">Gerar Prévia</button>
+        <button type="button" id="btnCancelPaste" style="flex:1;">Cancelar</button>
       </div>
     </div>
 
@@ -1636,8 +1636,8 @@
       </div>
       <div class="hint">Possíveis duplicidades são mantidas visíveis para revisão, mas não entram na confirmação. Edite ou remova as linhas que não forem lançamentos reais.</div>
       <div style="display:flex; gap:10px; margin-top:14px;">
-        <button class="primary" id="importConfirm" style="flex:1;">Confirmar Lançamentos</button>
-        <button id="importCancel" style="flex:1;">Cancelar</button>
+        <button type="button" class="primary" id="importConfirm" style="flex:1;">Confirmar Lançamentos</button>
+        <button type="button" id="importCancel" style="flex:1;">Cancelar</button>
       </div>
     </div>
 

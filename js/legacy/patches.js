@@ -18,29 +18,31 @@
 
   window.switchTab = function(tab) {
     if (tab === 'goals') {
-      document.body.dataset.tab = 'goals';
+      // Usa o fluxo original para manter invariantes (histórico/scroll/pocket/period selector/render base).
+      var result = runOriginalSwitchTab(tab, this, arguments);
 
+      // Preserva layout especial de Metas acessada pelo Menu (Menu + Metas ativos).
       document.querySelectorAll('.tab-content').forEach(function(view) {
         view.classList.remove('active');
       });
-
       document.querySelectorAll('.nav-tab').forEach(function(button) {
         button.classList.remove('active');
       });
 
+      var menuView = document.getElementById('viewMenu');
       var goalsView = document.getElementById('viewGoals');
       var goalsButton = document.getElementById('tabBtnGoals');
-
       var goalsOverlay = document.getElementById('modalOverlay');
       if (goalsOverlay) goalsOverlay.classList.remove('open');
-
       document.querySelectorAll('.panel.open').forEach(function(panel) {
         panel.classList.remove('open');
       });
 
+      if (menuView) menuView.classList.add('active');
       if (goalsView) goalsView.classList.add('active');
       if (goalsButton) goalsButton.classList.add('active');
 
+      try { document.body.dataset.tab = 'goals'; } catch (e) {}
       if (typeof currentTab !== 'undefined') currentTab = 'goals';
       if (typeof persistLastTab === 'function') persistLastTab('goals');
 
@@ -57,7 +59,7 @@
         try { initMoneyMasks(); } catch (e) {}
       }
 
-      return;
+      return result;
     }
 
     // Saindo de Metas

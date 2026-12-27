@@ -28,15 +28,23 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.date is string
       && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
       && request.resource.data.desc is string
+      && request.resource.data.desc.size() > 0
+      && request.resource.data.desc.size() <= 300
       && request.resource.data.amount is number
       && request.resource.data.amount > 0
       && (
         request.resource.data.type == 'in'
         || request.resource.data.type == 'out'
-      );
+      )
+      && (!request.resource.data.keys().hasAny(['bankId']) || (request.resource.data.bankId is string && request.resource.data.bankId.size() <= 120))
+      && (!request.resource.data.keys().hasAny(['categoryId']) || (request.resource.data.categoryId is string && request.resource.data.categoryId.size() <= 120))
+      && (!request.resource.data.keys().hasAny(['recurrenceId']) || (request.resource.data.recurrenceId is string && request.resource.data.recurrenceId.size() <= 120))
+      && (!request.resource.data.keys().hasAny(['notes']) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 500))
+      && (!request.resource.data.keys().hasAny(['paid']) || request.resource.data.paid is bool);
     }
 
 
@@ -53,11 +61,13 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.categoryId is string
+      && request.resource.data.categoryId.size() <= 120
       && request.resource.data.month is string
       && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
       && request.resource.data.amount is number
-      && request.resource.data.amount > 0;
+      && request.resource.data.amount >= 0;
     }
 
 
@@ -81,19 +91,26 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
 
       && request.resource.data.name is string
+      && request.resource.data.name.size() > 0
+      && request.resource.data.name.size() <= 120
 
       && request.resource.data.icon is string
+      && request.resource.data.icon.size() <= 40
 
       && request.resource.data.targetAmount is number
       && request.resource.data.targetAmount > 0
 
       && request.resource.data.startDate is string
+      && request.resource.data.startDate.size() <= 20
 
       && request.resource.data.deadline is string
+      && request.resource.data.deadline.size() <= 20
 
       && request.resource.data.desc is string
+      && request.resource.data.desc.size() <= 300
 
       && (
         request.resource.data.caixinhaId == null
@@ -108,7 +125,9 @@ service cloud.firestore {
       )
 
       && request.resource.data.createdAt is string
+      && request.resource.data.createdAt.size() <= 40
       && request.resource.data.updatedAt is string
+      && request.resource.data.updatedAt.size() <= 40
 
       // Compatibilidade com metas legadas.
       // currentAmount NÃO é mais obrigatório na V.19-19.
@@ -118,7 +137,8 @@ service cloud.firestore {
           request.resource.data.currentAmount is number
           && request.resource.data.currentAmount >= 0
         )
-      );
+      )
+      && (!request.resource.data.keys().hasAny(['caixinhaDetached']) || request.resource.data.caixinhaDetached is bool);
     }
 
 
@@ -135,13 +155,19 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.name is string
-      && request.resource.data.closingDay is number
+      && request.resource.data.name.size() > 0
+      && request.resource.data.name.size() <= 120
+      && request.resource.data.closingDay is int
       && request.resource.data.closingDay >= 1
       && request.resource.data.closingDay <= 31
-      && request.resource.data.dueDay is number
+      && request.resource.data.dueDay is int
       && request.resource.data.dueDay >= 1
-      && request.resource.data.dueDay <= 31;
+      && request.resource.data.dueDay <= 31
+      && (!request.resource.data.keys().hasAny(['limit']) || (request.resource.data.limit is number && request.resource.data.limit >= 0))
+      && (!request.resource.data.keys().hasAny(['brand']) || (request.resource.data.brand is string && request.resource.data.brand.size() <= 60))
+      && (!request.resource.data.keys().hasAny(['color']) || (request.resource.data.color is string && request.resource.data.color.size() <= 40));
     }
 
 
@@ -159,12 +185,21 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.cardId is string
+      && request.resource.data.cardId.size() <= 120
       && request.resource.data.description is string
+      && request.resource.data.description.size() > 0
+      && request.resource.data.description.size() <= 300
       && request.resource.data.totalValue is number
       && request.resource.data.totalValue > 0
       && request.resource.data.date is string
-      && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && (!request.resource.data.keys().hasAny(['paymentType']) || (request.resource.data.paymentType == 'avista' || request.resource.data.paymentType == 'parcelado'))
+      && (!request.resource.data.keys().hasAny(['installments']) || (request.resource.data.installments is int && request.resource.data.installments >= 1 && request.resource.data.installments <= 360))
+      && (!request.resource.data.keys().hasAny(['owner']) || (request.resource.data.owner is string && request.resource.data.owner.size() <= 120))
+      && (!request.resource.data.keys().hasAny(['status']) || (request.resource.data.status is string && request.resource.data.status.size() <= 30))
+      && (!request.resource.data.keys().hasAny(['notes']) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 500));
     }
 
 
@@ -182,11 +217,20 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.cardId is string
+      && request.resource.data.cardId.size() <= 120
       && request.resource.data.closingPeriodKey is string
+      && request.resource.data.closingPeriodKey.matches('^[0-9]{4}-[0-9]{2}$')
+      && request.resource.data.closingPeriodKey.size() <= 20
       && request.resource.data.titular is string
+      && request.resource.data.titular.size() > 0
+      && request.resource.data.titular.size() <= 120
       && request.resource.data.amount is number
-      && request.resource.data.amount >= 0;
+      && request.resource.data.amount >= 0
+      && (!request.resource.data.keys().hasAny(['paidAt']) || request.resource.data.paidAt == '' || (request.resource.data.paidAt is string && request.resource.data.paidAt.size() <= 40))
+      && (!request.resource.data.keys().hasAny(['createdAt']) || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40))
+      && (!request.resource.data.keys().hasAny(['updatedAt']) || (request.resource.data.updatedAt is string && request.resource.data.updatedAt.size() <= 40));
     }
 
 
@@ -205,16 +249,25 @@ service cloud.firestore {
       ])
       && request.resource.data.id is string
       && request.resource.data.id == docId
+      && request.resource.data.id.size() <= 120
       && request.resource.data.person is string
+      && request.resource.data.person.size() > 0
+      && request.resource.data.person.size() <= 120
       && request.resource.data.desc is string
+      && request.resource.data.desc.size() > 0
+      && request.resource.data.desc.size() <= 300
       && request.resource.data.amount is number
       && request.resource.data.amount > 0
       && request.resource.data.registeredAt is string
+      && request.resource.data.registeredAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
       && (
         request.resource.data.status == 'pendente'
         || request.resource.data.status == 'recebido'
         || request.resource.data.status == 'cancelado'
-      );
+      )
+      && (!request.resource.data.keys().hasAny(['expectedAt']) || request.resource.data.expectedAt == '' || (request.resource.data.expectedAt is string && request.resource.data.expectedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+      && (!request.resource.data.keys().hasAny(['notes']) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 500))
+      && (!request.resource.data.keys().hasAny(['receivedAt']) || request.resource.data.receivedAt == '' || (request.resource.data.receivedAt is string && request.resource.data.receivedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
     }
 
 
@@ -224,8 +277,11 @@ service cloud.firestore {
 
     match /livrocaixa/{userId} {
 
-      // Compatibilidade com versões antigas da aplicação.
-      allow read, write: if isOwner(userId);
+      // App atual não grava no documento pai (usa subcoleções). Escrita bloqueada
+      // para evitar payload arbitrário/legado; leitura mantida por compatibilidade.
+      allow read: if isOwner(userId);
+      allow create, update: if false;
+      allow delete: if isOwner(userId);
 
 
       // ==========================================================
@@ -334,42 +390,122 @@ service cloud.firestore {
         allow read: if isOwner(userId);
 
         allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['token','createdAt','updatedAt'])
           && request.resource.data.token is string
           && request.resource.data.token.size() > 0
-          && request.resource.data.token.size() <= 4096;
+          && request.resource.data.token.size() <= 4096
+          && (!request.resource.data.keys().hasAny(['createdAt']) || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 30))
+          && (!request.resource.data.keys().hasAny(['updatedAt']) || (request.resource.data.updatedAt is string && request.resource.data.updatedAt.size() <= 40));
 
         allow delete: if isOwner(userId);
       }
 
 
       // ==========================================================
-      // COLEÇÕES RESTANTES DA APLICAÇÃO
+      // COLEÇÕES RESTANTES DA APLICAÇÃO (validação mínima compatível)
       // ==========================================================
       //
-      // banks
-      // categories
-      // investments
-      // pockets
-      // yieldsLog
-      // recurringBills
-      // diagnostics
-      //
-      // diagnostics = LOG do sistema.
+      // banks/categories/investments/pockets/yieldsLog/recurringBills/auditLog:
+      // exigem doc id consistente. diagnostics mantém compatibilidade sem schema
+      // rígido (formato legado/variável), mas ainda isolado por UID.
       //
 
-      match /{collection}/{docId} {
+      match /banks/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && (!request.resource.data.keys().hasAny(['icon']) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 60))
+          && (!request.resource.data.keys().hasAny(['color']) || (request.resource.data.color is string && request.resource.data.color.size() <= 40));
+        allow delete: if isOwner(userId);
+      }
 
-        allow read, write: if isOwner(userId)
-          && collection in [
-            'banks',
-            'categories',
-            'investments',
-            'pockets',
-            'yieldsLog',
-            'recurringBills',
-            'diagnostics',
-            'auditLog'
-          ];
+      match /categories/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && (!request.resource.data.keys().hasAny(['icon']) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 60))
+          && (!request.resource.data.keys().hasAny(['color']) || (request.resource.data.color is string && request.resource.data.color.size() <= 40));
+        allow delete: if isOwner(userId);
+      }
+
+      match /investments/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && (!request.resource.data.keys().hasAny(['value']) || (request.resource.data.value is number && request.resource.data.value >= 0))
+          && (!request.resource.data.keys().hasAny(['type']) || (request.resource.data.type is string && request.resource.data.type.size() <= 60))
+          && (!request.resource.data.keys().hasAny(['createdAt']) || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40));
+        allow delete: if isOwner(userId);
+      }
+
+      match /pockets/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && (!request.resource.data.keys().hasAny(['initial']) || (request.resource.data.initial is number && request.resource.data.initial >= 0))
+          && (!request.resource.data.keys().hasAny(['current']) || (request.resource.data.current is number))
+          && (!request.resource.data.keys().hasAny(['createdAt']) || (request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40));
+        allow delete: if isOwner(userId);
+      }
+
+      match /yieldsLog/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && (!request.resource.data.keys().hasAny(['amount']) || (request.resource.data.amount is number))
+          && (!request.resource.data.keys().hasAny(['date']) || (request.resource.data.date is string && request.resource.data.date.size() <= 20))
+          && (!request.resource.data.keys().hasAny(['targetType']) || (request.resource.data.targetType is string && request.resource.data.targetType.size() <= 40));
+        allow delete: if isOwner(userId);
+      }
+
+      match /recurringBills/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120
+          && (!request.resource.data.keys().hasAny(['amount']) || (request.resource.data.amount is number && request.resource.data.amount >= 0))
+          && (!request.resource.data.keys().hasAny(['dueDay']) || (request.resource.data.dueDay is int && request.resource.data.dueDay >= 1 && request.resource.data.dueDay <= 31))
+          && (!request.resource.data.keys().hasAny(['desc']) || (request.resource.data.desc is string && request.resource.data.desc.size() <= 300));
+        allow delete: if isOwner(userId);
+      }
+
+      match /auditLog/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.id is string
+          && request.resource.data.id == docId
+          && request.resource.data.id.size() <= 120;
+        allow delete: if isOwner(userId);
+      }
+
+      match /diagnostics/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().size() <= 40;
+        allow delete: if isOwner(userId);
       }
     }
 

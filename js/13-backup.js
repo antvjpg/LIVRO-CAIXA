@@ -43,7 +43,7 @@
   }
 
   function sanitizeBackupData(data) {
-    const dropped = { banks: 0, categories: 0, entries: 0, investments: 0, pockets: 0, recurringBills: 0, receivables: 0, budgets: 0, cards: 0, purchases: 0 };
+    const dropped = { banks: 0, categories: 0, entries: 0, investments: 0, pockets: 0, yieldsLog: 0, recurringBills: 0, receivables: 0, budgets: 0, goals: 0, invoiceLaunches: 0, cards: 0, purchases: 0 };
     const banks = data.banks.filter(b => {
       const ok = b && typeof b === 'object' && typeof b.id === 'string' && b.id && typeof b.name === 'string' && b.name.trim();
       if (!ok) dropped.banks++;
@@ -75,7 +75,16 @@
       if (!ok) dropped.pockets++;
       return ok;
     });
-    const yieldsLog = Array.isArray(data.yieldsLog) ? data.yieldsLog.filter(y => y && typeof y === 'object' && typeof y.id === 'string' && y.id) : [];
+    const yieldsLog = (Array.isArray(data.yieldsLog) ? data.yieldsLog : []).filter(y => {
+      const ok = y && typeof y === 'object' && typeof y.id === 'string' && y.id;
+      if (!ok) dropped.yieldsLog++;
+      return ok;
+    });
+    const recurringBills = (Array.isArray(data.recurringBills) ? data.recurringBills : []).filter(b => {
+      const ok = b && typeof b === 'object' && typeof b.id === 'string' && b.id;
+      if (!ok) dropped.recurringBills++;
+      return ok;
+    });
     const receivables = (Array.isArray(data.receivables) ? data.receivables : []).filter(r => {
       const amount = Number(r?.amount);
       const registeredAt = String(r?.registeredAt || '').slice(0, 10);
@@ -101,6 +110,16 @@
       if (!ok) dropped.budgets++;
       return ok;
     }).map(b => ({ ...b, amount: Number(b.amount) }));
+    const goals = (Array.isArray(data.goals) ? data.goals : []).filter(g => {
+      const ok = g && typeof g === 'object' && typeof g.id === 'string' && g.id;
+      if (!ok) dropped.goals++;
+      return ok;
+    });
+    const invoiceLaunches = (Array.isArray(data.invoiceLaunches) ? data.invoiceLaunches : []).filter(item => {
+      const ok = item && typeof item === 'object' && typeof item.id === 'string' && item.id;
+      if (!ok) dropped.invoiceLaunches++;
+      return ok;
+    });
     const cards = (Array.isArray(data.cards) ? data.cards : []).filter(c => {
       const ok = c && typeof c === 'object' && typeof c.id === 'string' && c.id && typeof c.name === 'string' && c.name.trim()
         && Number.isInteger(Number(c.closingDay)) && Number(c.closingDay) >= 1 && Number(c.closingDay) <= 31
@@ -117,7 +136,7 @@
       if (!ok) dropped.purchases++;
       return ok;
     });
-      return { data: { banks, categories, entries, investments, pockets, yieldsLog, recurringBills, receivables, budgets, goals: data.goals || [], invoiceLaunches: Array.isArray(data.invoiceLaunches) ? data.invoiceLaunches : [], cards, purchases, featureSettings: data.featureSettings || null }, dropped };
+      return { data: { banks, categories, entries, investments, pockets, yieldsLog, recurringBills, receivables, budgets, goals, invoiceLaunches, cards, purchases, featureSettings: data.featureSettings || null }, dropped };
   }
 
   /* Cria o payload completo de backup: todas as coleções do Firebase +

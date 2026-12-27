@@ -904,16 +904,21 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
         const btnRemove = document.createElement('button');
         btnRemove.className = 'btn-pin secondary';
         btnRemove.textContent = 'Remover PIN';
-        btnRemove.addEventListener('click', () => {
+        btnRemove.addEventListener('click', async () => {
           if (!confirm('Remover o PIN também desvincula a biometria deste dispositivo. Deseja continuar?')) return;
+          const status = document.getElementById('pinSettingsStatus');
+          btnRemove.disabled = true;
+          btnRemove.setAttribute('aria-busy', 'true');
           try {
-            removeLocalPin();
+            await removeLocalPin();
             updateProtectionLocalUI();
-            const status = document.getElementById('pinSettingsStatus');
             if (status) status.textContent = 'PIN removido deste dispositivo.';
           } catch (err) {
-            const status = document.getElementById('pinSettingsStatus');
-            if (status) status.textContent = (err && err.message) ? err.message : 'Não foi possível remover o PIN.';
+            updateProtectionLocalUI();
+            if (status) status.textContent = (err && err.message) ? ('PIN removido localmente, mas houve falha ao desvincular biometria no servidor: ' + err.message) : 'PIN removido localmente, mas houve falha ao desvincular biometria no servidor.';
+          } finally {
+            btnRemove.disabled = false;
+            btnRemove.removeAttribute('aria-busy');
           }
         });
         pinActionsEl.appendChild(btnRemove);
@@ -1088,7 +1093,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   const resetLocalBtn = document.getElementById('btnResetLocalProtection');
   let resetLocalArmed = false;
   let resetLocalTimer = null;
-  resetLocalBtn?.addEventListener('click', () => {
+  resetLocalBtn?.addEventListener('click', async () => {
     const status = document.getElementById('pinUnlockError');
     if (!resetLocalArmed) {
       resetLocalArmed = true;
@@ -1101,17 +1106,25 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     clearTimeout(resetLocalTimer);
     resetLocalArmed = false;
     if (resetLocalBtn) resetLocalBtn.textContent = 'Redefinir proteção local';
+    resetLocalBtn.disabled = true;
+    resetLocalBtn.setAttribute('aria-busy', 'true');
+    let serverBioError = null;
     try {
-      removeLocalPin();
+      await removeLocalPin();
+    } catch (err) {
+      serverBioError = err;
+    }
+    try {
       featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: false, lockGraceMinutes: 0 });
       persistFeatureSettings();
       persistProfileSettings().catch(err => console.error(err));
       pinUnlocked = true;
       hidePinOverlay();
       updateProtectionLocalUI();
-      if (status) status.textContent = '';
-    } catch (err) {
-      if (status) status.textContent = 'Não foi possível redefinir a proteção local: ' + err.message;
+      if (status) status.textContent = serverBioError ? ('Proteção local removida neste aparelho, mas houve falha ao desvincular biometria no servidor: ' + (serverBioError.message || serverBioError)) : '';
+    } finally {
+      resetLocalBtn.disabled = false;
+      resetLocalBtn.removeAttribute('aria-busy');
     }
   });
 

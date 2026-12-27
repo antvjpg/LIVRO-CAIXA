@@ -134,7 +134,8 @@ export function classifyPinRecord(raw) {
 export function evaluateLock(params) {
   const { recordResult, lockOnOpen, graceMs, lastPinActivity, now } = params;
   if (!recordResult.exists) {
-    return { locked: lockOnOpen !== false, reason: 'no_record', pinUnlocked: lockOnOpen === false };
+    // Sem PIN cadastrado não há o que bloquear; o app permanece acessível.
+    return { locked: false, reason: 'no_record', pinUnlocked: true };
   }
   if (!recordResult.valid) {
     return { locked: true, reason: 'invalid_record', pinUnlocked: false };

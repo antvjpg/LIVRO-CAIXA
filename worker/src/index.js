@@ -91,7 +91,8 @@ async function handleFetch(request, env) {
     const limited = await isRateLimited(rateKey, env, {
       limitEnvVar: "WEBAUTHN_RATE_LIMIT_PER_MINUTE",
       defaultLimit: DEFAULT_WEBAUTHN_RATE_LIMIT,
-      prefix: "webauthn:"
+      prefix: "webauthn:",
+      failClosedOnError: true
     });
     if (limited) {
       return json({ error: "Muitas tentativas. Aguarde um pouco.", code: "webauthn_rate_limited" }, 429, cors);
