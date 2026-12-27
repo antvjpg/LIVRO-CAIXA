@@ -2,11 +2,12 @@
 
 Status: proposta — nenhum código alterado.
 Data: 2026-12-08.
+> **Recorte histórico (atualizado em 27/12/2026):** plano datado; itens marcados “Implementado” refletem execução registrada na época. O adapter A11Y citado como “consumidor futuro bloqueado” passou a existir no código (`e2e/a11y/adapters/axe-adapter.cjs`); validar estado/runtime atual antes de reutilizar este plano.
 Base: inspeção de `e2e/livro-caixa/visual/` registrada em
 `docs/auditorias/extracao-helpers-visual-a11y.md` e
 `docs/auditorias/reaproveitamento-visual-a11y.md`.
-Escolha: lado **visual**, por ser onde há evidência verificada no código atual;
-o adapter A11Y é consumidor futuro e continua bloqueado por decisões e runtime.
+Escolha: lado **visual**, por ser onde há evidência verificada no código da época;
+o adapter A11Y era consumidor futuro no momento do plano.
 
 ## 0. Status de execução
 

@@ -74,10 +74,3 @@ O relatório da AUD-D descreve quatro estados (`PASS/FAIL/BLOCKED/INSUFFICIENT`)
 Esta tabela é uma referência histórica e não deve ser reutilizada como verificação de checksums do HEAD posterior. A correção da API central e a execução dos testes de contrato são verificações distintas da comparação histórica dos 130 hashes.
 
 Na revisão posterior, a contenção de caminhos foi endurecida com comparação por `path.relative()`, incluindo proteção contra diretórios irmãos com prefixo semelhante e travessia em `file()`. Os testes de contrato correspondentes são executados pelo job GitLab `c4-r26` antes da suíte com Chromium. Isso não recalcula nem substitui os hashes históricos registrados neste anexo.
-
-
-## 6. Atualização de conformidade após a reorganização
-
-Esta tabela é uma referência histórica e não deve ser reutilizada como verificação de checksums do HEAD posterior. A correção da API central e a execução dos testes de contrato são verificações distintas da comparação histórica dos 130 hashes.
-
-Na revisão posterior, a contenção de caminhos foi endurecida com comparação por `path.relative()`, incluindo proteção contra diretórios irmãos com prefixo semelhante e travessia em `file()`. Os testes de contrato correspondentes são executados pelo job GitLab `c4-r26` antes da suíte com Chromium. Isso não recalcula nem substitui os hashes históricos registrados neste anexo.

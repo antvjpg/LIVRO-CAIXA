@@ -2,10 +2,8 @@
 
 [![C.O.D.E. E2E](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/code-e2e.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/code-e2e.yml)
 [![C.O.D.E. A11Y](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/a11y.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/a11y.yml)
-[![C.O.D.E. GitLab](https://gitlab.com/antvjpg/LIVRO-CAIXA/badges/main/pipeline.svg)](https://gitlab.com/antvjpg/LIVRO-CAIXA/-/pipelines)
-[![C.4 — R2.6.5](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml)
+[![C.4 — R2.6](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/c4-r26.yml)
 [![Worker](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/worker.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/worker.yml)
-[![GitHub Pages](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/pages.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/pages.yml)
 [![Firestore rules](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/firestore.yml/badge.svg)](https://github.com/antvjpg/LIVRO-CAIXA/actions/workflows/firestore.yml)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)](LICENSE)
 
@@ -54,7 +52,7 @@ O Livro-Caixa é uma aplicação financeira pessoal em forma de SPA/PWA, constru
 | Gateway financeiro | Cloudflare Worker [`livro-caixa-ai`](worker/) — endpoint `/financial` (BCB SGS + Tesouro Nacional, rate limit próprio) |
 | Push | FCM via Worker (`worker/src/push/`) |
 | PWA | Service Worker (`sw.js`, `CACHE_NAME=livro-caixa-shell-v20-175`) + `manifest.webmanifest` |
-| Deploy | GitHub Pages + Cloudflare Workers (CI automático) |
+| Deploy | GitHub Pages (modo legacy) + Cloudflare Workers (CI do Worker) |
 
 ## Arquitetura
 
@@ -88,7 +86,7 @@ js/32-auth-wiring.js      wiring do login/logout
 js/99-init.js             dispatcher de DOMContentLoaded
 js/domain/                módulos de domínio isolados (ver abaixo)
 js/legacy/patches.js      remendos de compatibilidade
-js/data/emoji-catalog.js  catálogo de emojis
+js/data/                  catálogos de dados (emoji-catalog.js, tabler-icon-catalog.js)
 ```
 
 Módulos de domínio (`js/domain/`): `card-engine-v3-combined.js` (motor de cartões), `financial-client.js` (cliente do gateway `/financial`), `pin-protection.js` (decisão de bloqueio), `secure-storage.js` (storage seguro), `security-utils.js`, `simple-log.js` (logs sanitizados), `audit-trail.js` (trilha de auditoria), `webauthn-client.js` (biometria/WebAuthn) e `icon-system.js` (sistema de ícones).
@@ -116,7 +114,7 @@ index.html            SPA única (HTML puro)
 manifest.webmanifest  PWA
 sw.js                 Service Worker (shell precache, network-first)
 js/                   módulos 00-bootstrap … 32-auth-wiring + 99-init
-style/                temas, base, layout, componentes, features, dashboard/chat
+style/                temas, base, layout, componentes, features, period-selector, dashboard/chat
 worker/               Cloudflare Worker (gateway financeiro + push)
 e2e/                  infraestrutura de QA C.O.D.E. (ver e2e/README.md)
   e2e/helpers/        identidade QA, Firestore REST, sanitize, console watch
@@ -124,7 +122,7 @@ e2e/                  infraestrutura de QA C.O.D.E. (ver e2e/README.md)
   e2e/oracles/        modelos de referência independentes + testes unitários
   e2e/reports/        relatório C.O.D.E. (generate-report.cjs, history.jsonl)
   e2e/visual/         auditoria visual dos modais (harness local)
-.github/workflows/    CI: code-e2e, c4-r26 (R2.6.5), worker, pages, firestore, eol-check, model-failed-alert
+.github/workflows/    CI: a11y, c4-r26, code-e2e, eol-check, firestore, model-failed-alert, retention, worker
 docs/                 auditorias e relatórios (vários históricos — ver Documentação)
 .opencode/skills/     skills de auditoria, performance e estilo (ponytail)
 ```

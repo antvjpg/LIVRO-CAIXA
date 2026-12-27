@@ -1,10 +1,12 @@
 # E2E Test Structure Analysis — LIVRO-CAIXA
 
+> Snapshot de análise (documento sem data original; revisão factual pontual em 2026-12-27). Contagens de testes abaixo são do registro original e não foram reexecutadas nesta revisão.
+
 ## Executive Summary
 
-- **Playwright E2E tests** cannot execute on Android/Termux (unsupported platform)
-- **Node unit tests** all pass: A11Y 413/413, Helpers 97/97, CDP 120/120, Oráculos 161/161, Segurança 95/95
-- This analysis is based on **static code review**, not runtime execution
+- **Playwright E2E tests**: execução Playwright/Chromium gerenciado não é suportada no Termux/Android (`Unsupported platform: android` no shim). Validação local no Termux usa o caminho CDP/Chromium do sistema documentado em `docs/padroes/GUIA-EXECUCAO-CODE-LOCAL-TERMUX.md` e `e2e/README.md`.
+- **Node unit tests** (registro original, não revalidado aqui): A11Y 413/413, Helpers 97/97, CDP 120/120, Oráculos 161/161, Segurança 95/95.
+- This analysis is based on **static code review**, not runtime execution.
 
 ---
 

@@ -116,7 +116,7 @@ processos filhos (o wrapper nunca escreve em `GITHUB_ENV`).
   malformados, flag `--code-*` desconhecida, modo B malformado) · `127`
   execução indisponível (ex.: `npx` ausente) · demais valores = código do
   Playwright, do comando ou do diagnóstico.
-- **Testes:** `e2e/livro-caixa/security/run-code-wrapper.test.mjs` (37 casos) roda junto em
+- **Testes:** `e2e/livro-caixa/security/run-code-wrapper.test.mjs` (42 casos) roda junto em
   `npm run code:security`.
 
 ## 3. Identidade QA efêmera (autonomia do ambiente)

@@ -1,21 +1,17 @@
 # Origens das Skills vendorizadas
 
-**Data do snapshot:** 2026-12-08
+**Data do snapshot:** 2026-12-08 (inventário conferido contra a árvore atual em 2026-12-27)
 **Destino:** `.opencode/skills/`
 
 As Skills abaixo foram copiadas integralmente do ambiente global do OpenCode (`~/.agents/skills/`) para este repositório, preservando seus diretórios e arquivos originais. Elas são carregadas pelo mecanismo nativo de Skills do OpenCode; nada foi instalado em `node_modules`.
 
-## Skills globais vendorizadas
+## Skills globais vendorizadas (presentes neste repositório)
 
 | Skill local | Repositório oficial | Caminho no upstream | Licença |
 |---|---|---|---|
 | `deploy-to-vercel` | https://github.com/vercel-labs/agent-skills | `skills/deploy-to-vercel` | MIT |
 | `vercel-cli-with-tokens` | https://github.com/vercel-labs/agent-skills | `skills/vercel-cli-with-tokens` | MIT |
-| `vercel-composition-patterns` | https://github.com/vercel-labs/agent-skills | `skills/composition-patterns` | MIT |
 | `vercel-optimize` | https://github.com/vercel-labs/agent-skills | `skills/vercel-optimize` | MIT |
-| `vercel-react-best-practices` | https://github.com/vercel-labs/agent-skills | `skills/react-best-practices` | MIT |
-| `vercel-react-native-skills` | https://github.com/vercel-labs/agent-skills | `skills/react-native-skills` | MIT |
-| `vercel-react-view-transitions` | https://github.com/vercel-labs/agent-skills | `skills/react-view-transitions` | MIT |
 | `web-design-guidelines` | https://github.com/vercel-labs/agent-skills | `skills/web-design-guidelines` | MIT |
 | `writing-guidelines` | https://github.com/vercel-labs/agent-skills | `skills/writing-guidelines` | MIT |
 | `reverse-engineer-anything` | https://github.com/morluto/rea | `.agents/skills/reverse-engineer-anything` | MIT |
