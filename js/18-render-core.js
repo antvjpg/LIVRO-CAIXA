@@ -2077,8 +2077,10 @@ function renderCategoryManageList() {
 
   function placePeriodSelector(selector) {
     const bar = document.getElementById('universalPeriodBar');
+    if (!bar) return;
     const target = selector ? document.querySelector(selector) : null;
-    if (bar && target && bar.parentElement !== target) target.appendChild(bar);
+    if (target && bar.parentElement !== target) target.appendChild(bar);
+    bar.classList.toggle('section-hidden', !target);
   }
 
   window.openPocketMovements = function(id) {

@@ -407,16 +407,22 @@ document.addEventListener('DOMContentLoaded', () => {
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
   const tabScrollPositions = {};
   function syncPeriodSelectorPlacement(tabName) {
-    const selector = document.getElementById('universalPeriodBar');
-    if (!selector) return;
     const targetByTab = {
+      inicio: '#inicioPeriodHost .inicio-page-heading-title-row',
       contas: '#contasPeriodHost .contas-page-heading-title-row',
       pockets: '#viewPockets .pockets-heading-title-row',
       invest: '#viewInvest .invest-workspace-title-row'
     };
-    const target = targetByTab[tabName] ? document.querySelector(targetByTab[tabName]) : null;
-    if (target && selector.parentElement !== target) target.appendChild(selector);
-    selector.classList.toggle('section-hidden', !target);
+    const selector = targetByTab[tabName] || null;
+    if (typeof placePeriodSelector === 'function') {
+      placePeriodSelector(selector);
+      return;
+    }
+    const bar = document.getElementById('universalPeriodBar');
+    if (!bar) return;
+    const target = selector ? document.querySelector(selector) : null;
+    if (target && bar.parentElement !== target) target.appendChild(bar);
+    bar.classList.toggle('section-hidden', !target);
   }
   window.tabHistory = window.tabHistory || [];
   window.switchTabOriginal = function(tabName, opts = {}) {
@@ -497,6 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
      classes .active das views e a pílula da barra inferior sejam atualizadas.
      Executado aqui (depois de switchTabOriginal e window.switchTab definidos)
      para que o patch de metas e o switch original estejam disponíveis. */
+  let bootTab = currentTab || 'inicio';
   try {
     let savedTab = sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
     if (savedTab === 'profile') {
@@ -508,12 +515,18 @@ document.addEventListener('DOMContentLoaded', () => {
       sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'contas');
     }
     if (savedTab && TAB_NAMES.includes(savedTab) && typeof window.switchTab === 'function') {
+      bootTab = savedTab;
       currentTab = savedTab;
       lastTabRestored = true;
       document.body.dataset.tab = savedTab;
       window.switchTab(savedTab);
+    } else {
+      document.body.dataset.tab = bootTab;
     }
   } catch (e) {}
+  /* Posicionamento inicial do seletor de período: o HTML o coloca no host de Contas,
+     mas a aba ativa pode ser outra (padrão: Início). Sincroniza sempre no boot. */
+  syncPeriodSelectorPlacement(bootTab);
   COLLECTIONS = ['banks', 'categories', 'entries', 'investments', 'pockets', 'yieldsLog', 'recurringBills', 'receivables', 'budgets', 'goals', 'cards', 'purchases', 'invoiceLaunches'];
   lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
   realtimeUnsubscribers = [];

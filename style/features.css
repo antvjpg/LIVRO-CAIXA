@@ -4685,21 +4685,6 @@ main > .inicio-patrimony-evolution .patrimony-spark-box canvas{
 #viewInicio .inicio-health-metric strong.negative {
   color: var(--danger);
 }
-  padding:10px 0 0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-}
-  display:block;
-  color:var(--ink);
-  font-size:var(--font-size-label);
-  margin-bottom:6px;
-}
-  font-size:var(--font-size-subtitle);
-}
-  display:block;
-  margin-top:4px;
-}
 @media(max-width:680px){
   header.app-header .header-search-bar{
     display:none;
@@ -8930,6 +8915,10 @@ body[data-tab="goals"] #viewGoals .goal-card-v2-btn {
   border:0;
   border-radius:0;
   background:transparent;
+}
+#viewProfile .profile-group[data-profile-section="security"] .block-auto-lock .profile-item-copy{
+  flex:1 1 0;
+  min-width:0;
 }
 .profile-group[data-profile-section="security"] .block-auto-lock .profile-item-copy label{
   color:inherit;
