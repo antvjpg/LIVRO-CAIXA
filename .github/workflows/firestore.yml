@@ -2,7 +2,7 @@ name: Deploy Firestore Rules
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/app-layout-redesign]
     paths:
       - "firestore.rules"
       - "firebase.json"
@@ -27,8 +27,8 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
-      - name: Deploy Firestore Rules (apenas em main)
-        if: github.ref == 'refs/heads/main'
+      - name: Deploy Firestore Rules
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/app-layout-redesign'
         run: firebase deploy --only firestore:rules --project livro-caixa-54357
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
