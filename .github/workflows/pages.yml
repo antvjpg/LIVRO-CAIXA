@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Gate: sintaxe JS
+      - name: Gate sintaxe JS
         run: node e2e/scripts/syntax-check.cjs
 
       - name: Setup Pages
