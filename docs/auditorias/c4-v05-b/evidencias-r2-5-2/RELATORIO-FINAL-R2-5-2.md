@@ -1,5 +1,7 @@
 # RELATÓRIO FINAL — C.4-V05-B-R2.5.2
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Correção da integridade de execução, visibilidade ancestral e consistência das evidências.
 
 Data: 2026-11-14  

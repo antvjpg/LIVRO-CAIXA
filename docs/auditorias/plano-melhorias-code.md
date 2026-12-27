@@ -23,7 +23,7 @@
 | Sempre regravar `last-run-meta.json` no final da run | Hoje o metadado restaurado pode permanecer com dados da run anterior. |
 | Registrar de verdade `blocked`, `flaky`, `skipped`, `complete` e estado de cleanup no metadado | Hoje esses campos não são preenchidos no save, então as guardas tendem a lê-los como zero. |
 | Restringir `worker.yml` a deploy de produção somente em `main` ou environment com aprovação | `workflow_dispatch` pode fazer deploy de produção a partir de qualquer branch. |
-| Restringir `pages.yml` a `main` ou ambiente protegido e não publicar `path: '.'` | O workflow manual pode publicar uma branch, e o artefato atual inclui o repositório inteiro, não só os assets do app. |
+| (Histórico/não aplicável no estado atual) Restringir `pages.yml` a `main` ou ambiente protegido e não publicar `path: '.'` | Workflow `pages.yml` foi removido posteriormente (estado observado em 27/12/2026; publicar `path: '.'` era risco). Confirmar configuração atual de publicação antes de criar workflow novo. |
 | Fixar versões de ferramentas nos workflows | `npm install -g firebase-tools` e `npx wrangler@4` não são pinados; há risco de supply chain e mudança inesperada. |
 
 ## P1 — testes e desempenho
@@ -70,8 +70,8 @@
 ## O que não fazer agora
 
 - Não reutilizar `last-failed` entre commits diferentes.
-- Não remover o projeto `lia` sem verificar histórico e consumidores.
-- Não publicar o repositório inteiro no GitHub Pages.
+- Não remover o projeto `lia` sem verificar histórico e consumidores. **Atualização factual (27/12/2026):** a LIA/IA foi removida do produto em nov/2026; confirmar se o projeto/config Playwright ainda existe antes de agir.
+- Não publicar o repositório inteiro no GitHub Pages. (Observação 27/12/2026: `pages.yml` removido; confirmar estado atual de publicação.)
 - Não apagar evidências históricas sem plano de arquivamento.
 
 ## Limitações

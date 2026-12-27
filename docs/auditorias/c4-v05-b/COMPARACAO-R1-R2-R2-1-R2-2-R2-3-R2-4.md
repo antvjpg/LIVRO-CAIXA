@@ -1,5 +1,7 @@
 # COMPARAÇÃO R1 × R2 × R2.1 × R2.2 × R2.3 × R2.4 — Auditoria de contraste de `--accent`
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 ## Sumário
 
 - [1. Visão geral](#1-visão-geral)

@@ -1,5 +1,7 @@
 # RELATÓRIO DE VALIDAÇÃO CONTROLADA — C.4-V05-B-R2.4
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Este documento apresenta o resultado da validação controlada das correções do harness R2.3. Não é um relatório de aprovação da auditoria completa.
 
 ---

@@ -19,7 +19,7 @@ Método: inspeção direta de código (nenhuma alteração no aplicativo foi fei
 | Indicadores | `js/domain/financial-client.js` (BCB SGS + Tesouro) — única porta de entrada do FE para `/financial` | `js/domain/financial-client.js:1-35` |
 | Cartões | Motor próprio: `js/domain/card-engine-v3-combined.js` (engine + adapter no mesmo arquivo) | `js/domain/` |
 | Build | **Não existe** — app estático servido direto (dev em `http://127.0.0.1:8000`) | `worker/wrangler.toml:10` (`ALLOW_ORIGINS` inclui `localhost:8000`) |
-| Publicação | GitHub Pages `https://antvjpg.github.io` + Worker (deploy automático) | `.github/workflows/worker.yml` |
+| Publicação | (estado em 27/09/2026) GitHub Pages `https://antvjpg.github.io` + Worker (deploy automático) | `.github/workflows/worker.yml` — **atualização factual (27/12/2026):** `pages.yml` foi removido; confirmar estado atual de publicação/deploy antes de assumir GitHub Pages ativo. |
 
 ## 2. Autenticação
 
@@ -67,7 +67,7 @@ Selectors estáveis encontrados (usados pelo C.O.D.E., todos existentes — nenh
 ## 5. Worker e testes existentes
 
 - Testes do Worker: `worker/test/*.test.mjs` (5 arquivos: `audit-trail`, `financial`, `financial-client`, `simple-log`, `style-layout`; `node:test`, **sem rede**, executados por CI).
-- CI: `.github/workflows/worker.yml` — roda `node --test worker/test/*.test.mjs` + dry-run do deploy; deploy real só em `main` com `environment: production`. Desde então também `code-e2e.yml` (C.O.D.E.), `pages.yml` (GitHub Pages), `eol-check.yml`, `firestore.yml` (regras do Firestore) e `model-failed-alert.yml`.
+- CI: `.github/workflows/worker.yml` — roda `node --test worker/test/*.test.mjs` + dry-run do deploy; deploy real só em `main` com `environment: production`. Desde então também `code-e2e.yml` (C.O.D.E.), `pages.yml` (GitHub Pages, **removido posteriormente; estado atual em 27/12/2026 sem `pages.yml` na branch de trabalho**), `eol-check.yml`, `firestore.yml` (regras do Firestore) e `model-failed-alert.yml`.
 - **Não existia** `package.json` nem testes frontend/Playwright na época. Hoje: `package.json` na raiz (scripts `code:*` + `@playwright/test` só como devDependency) e `worker/package.json` — ver `e2e/README.md` §2.
 
 ## 6. Ambiente (limitações verificadas)

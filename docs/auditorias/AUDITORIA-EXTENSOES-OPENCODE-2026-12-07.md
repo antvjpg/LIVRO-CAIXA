@@ -2,6 +2,8 @@
 
 # Relatório Final — Auditoria, Seleção e Instalação de Extensões do OpenCode
 
+> **Nota de escopo:** neste documento, “MCP” refere-se a servidores MCP de ferramentas OpenCode (ex.: GitHub/Notion/Vercel/Context7/Playwright). Não se refere ao MCP do produto LIVRO-CAIXA (removido em nov/2026; ver AGENTS.md).
+
 **Data:** 07/12/2026
 **Versão-base:** OpenCode `1.19.6-termux` · Node `v26.14.0` · npm `12.2.3` · git `2.56.1` · Termux/Android
 **Repositório:** `antvjpg/LIVRO-CAIXA` · branch `feat/code-accessibility`

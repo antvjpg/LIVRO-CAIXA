@@ -72,20 +72,21 @@ Uma exceção precisa de justificativa escrita e aprovação explícita.
 
 ### 2.1 Ordem de cascata
 
-A ordem de carregamento dos CSS no `index.html:34-39` é:
+A ordem de carregamento dos CSS no `index.html` (observada em 27/12/2026; conferir `index.html` antes de alterar) é:
 
 1. `style/themes.css`
 2. `style/base.css`
 3. `style/components.css`
 4. `style/layout.css`
 5. `style/features.css`
-6. `style/dashboard-chat.css`
+6. `style/period-selector.css`
+7. `style/dashboard-chat.css`
 
 Qualquer regra visual nova deve respeitar essa ordem. Não crie um arquivo CSS novo sem necessidade demonstrável.
 
 ### 2.2 Tokens estruturais
 
-Os tokens base estão em `style/themes.css:28-101`:
+Os tokens base estão em `style/themes.css` (e são consumidos em `style/*.css`). Não existem `style/tokens.css` nem `style/tokens-typography.css` no estado atual (27/12/2026). Snapshot de referência (`style/themes.css:28-101` no recorte original):
 
 | Função | Tokens | Valor-base observado |
 |---|---|---|
@@ -139,11 +140,13 @@ A escala existente é:
 
 Regra: use os tokens antes de valores literais. Valores literais pequenos já existentes em controles, ícones e dados financeiros podem ser preservados quando representam hierarquia específica (`DOCUMENTACAO_VARIAVEIS_CSS.md:90-95`).
 
+> Nota factual (27/12/2026): tokens/tipografia residem em `style/themes.css` e consumidores em `style/*.css`; não há `style/tokens.css`/`style/tokens-typography.css` no estado atual.
+
 ### 2.5 Iconografia
 
-O `index.html` carrega apenas Flaticon/Uicons (regular e solid) via CDN. O pacote Tabler Icons permanece em `vendor/tabler-icons/` e no precache do Service Worker, mas não é carregado pelo HTML.
+O `index.html` carrega Flaticon/Uicons (regular e solid) via CDN como biblioteca de ícones CSS. `js/data/tabler-icon-catalog.js` também é carregado no `index.html` atual (27/12/2026) — confirmar uso real/legado antes de ampliar ou remover.
 
-Regra: novas implementações usam Flaticon/Uicons (`fi fi-rr-*`/`fi fi-sr-*`); não introduzir uma segunda biblioteca de ícones.
+Regra: novas implementações usam Flaticon/Uicons (`fi fi-rr-*`/`fi fi-sr-*`); não introduzir uma segunda biblioteca de ícones sem justificativa explícita.
 
 ### 2.6 Baseline visual
 

@@ -1,5 +1,7 @@
 # ÍNDICE DE EVIDÊNCIAS — C.4-V05-B-R2.5.1
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Auditoria runtime somente leitura de consumidores do token CSS `--accent` em superfícies claras — validação controlada de integridade e rastreabilidade.  
 Nenhum arquivo de produção foi alterado nesta etapa.
 

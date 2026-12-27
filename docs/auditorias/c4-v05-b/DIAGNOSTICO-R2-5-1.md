@@ -1,5 +1,7 @@
 # DIAGNÓSTICO R2.5.1 — Problemas de integridade e rastreabilidade na R2.5
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Data: 2026-11-13  
 Base auditada: `docs/auditorias/c4-v05-b/evidencias-r2-5/` (harness R2.5)  
 Artefatos preservados: R1, R2, R2.1, R2.2, R2.3, R2.4, R2.5 intocados.

@@ -1,5 +1,7 @@
 # Especificação Visual — Baseline do APP LAYOUT REDESIGN
 
+> **Documento histórico de baseline (cdbcb88, 21/11/2026).** Não usar como estado visual atual; recapturar baseline quando houver mudança visual relevante (AGENTS.md §2/§45).
+
 **Classificação:** baseline visual e especificação **aprovada pelo usuário em 21/11/2026** (aceite registrado nesta sessão; não é auditoria independente humana). Não é aprovação de redesign nem relatório de regressão. Publicação: commit `9159039c5423ea534e1d93cf0a85349177f5cadc`.
 **Baseline:** branch `feat/app-layout-redesign` · HEAD `cdbcb88354e74a3f1956e868905e9b67bfbd31e4` · coleta em 21/11/2026 com Chromium 156 headless (CDP :9222), servidor estático local em `http://127.0.0.1:8000`.
 **Evidência:** `e2e/livro-caixa/visual/c3/coleta-cdbcb88/manifest.json`, 110 PNGs em `e2e/livro-caixa/visual/c3/coleta-cdbcb88/capturas/`, script `e2e/livro-caixa/visual/c3/captura-head.mjs`.

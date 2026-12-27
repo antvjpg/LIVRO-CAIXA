@@ -1,5 +1,7 @@
 # DIAGNÓSTICO R2.2 — Problemas encontrados no harness R2.2
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Data: 2026-11-13  
 Base auditada: `docs/auditorias/c4-v05-b/evidencias-r2-2/c4-v05-b-r2-2.cjs` (harness R2.2)  
 Artefatos preservados: R1, R2, R2.1 e R2.2 intocados.

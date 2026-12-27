@@ -75,16 +75,18 @@
 
 ## 6. Estado desta preparação
 
-A implementação técnica existe na branch `chore/repository-sync-infrastructure` (ver §7), mas a automação permanece desativada: nenhuma variável de ativação foi definida, nenhuma proteção foi alterada e nenhum commit foi aplicado a `main`. A sincronização não foi validada em produção.
+A implementação técnica foi preparada na branch `chore/repository-sync-infrastructure` (ver §7), mas a automação permanece desativada: nenhuma variável de ativação foi definida, nenhuma proteção foi alterada e nenhum commit foi aplicado a `main`. A sincronização não foi validada em produção.
+
+**Estado observado nesta branch (`feat/app-layout-redesign`, inspeção 27/12/2026):** `scripts/repo-sync/{allowlist.txt,sync.mjs,sync.test.mjs}` e `.gitlab-ci.yml` existem; `.github/workflows/repository-sync.yml` **não está presente** nesta branch. Não presumir automação ativa.
 
 ## 7. Implementação (Etapa B, automação desativada)
 
-Arquivos:
+Arquivos (referência da implementação preparada; confirmar presença por branch):
 
 - `scripts/repo-sync/sync.mjs` — sincronizador (Git puro, Node sem dependências extras).
 - `scripts/repo-sync/allowlist.txt` — branches elegíveis.
 - `scripts/repo-sync/sync.test.mjs` — testes com repositórios Git locais temporários (`node --test`).
-- `.github/workflows/repository-sync.yml` — GitHub → GitLab (Hub → Lab).
+- `.github/workflows/repository-sync.yml` — GitHub → GitLab (Hub → Lab) [presente na branch `chore/repository-sync-infrastructure`; ausente nesta branch em 27/12/2026].
 - `.gitlab-ci.yml` — GitLab → GitHub (Lab → Hub).
 
 Fluxos: cada provedor roda o mesmo script a partir do próprio checkout (`--source .`) e envia para o outro; o par cobre os dois sentidos.

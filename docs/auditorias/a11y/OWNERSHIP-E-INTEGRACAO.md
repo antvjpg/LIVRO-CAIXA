@@ -1,5 +1,7 @@
 # Ownership e integração — C.O.D.E. A11Y
 
+> **Nota de recorte (2026-12-09, estado observado):** verificar estrutura/ownership atual antes de assumir como vigente.
+
 ## Objetivo
 Registrar as fronteiras de responsabilidade existentes para finalizar o A11Y sem criar um segundo núcleo de simulação nem transferir ownership entre departamentos.
 

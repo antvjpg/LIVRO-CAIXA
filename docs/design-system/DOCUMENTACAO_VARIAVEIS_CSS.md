@@ -13,6 +13,13 @@ A referência é o CSS do repositório local. Se este documento e o código dive
 
 > **Classificação (reconciliação F1.5 em 20/11/2026; auditoria C.1 em 21/11/2026):** referência/especificação de tokens e temas — não é relatório de implementação nem evidência de aprovação de redesign. O inventário foi confrontado com o código e com uma auditoria runtime somente leitura no HEAD `95b92c6` (11/11 views, 78/78 nós, 15/15 breakpoints de largura, 10 temas — ver §8). A coleta técnica de consumidores de `--accent` existe no pacote C.4; o que permanece bloqueado é a **aprovação independente** dessa coleta, não sua execução.
 
+## Estado de atualização (conferência factual 27/12/2026)
+
+- Tokens canônicos residem em `style/themes.css` e são consumidos por `style/*.css`.
+- Ordem CSS carregada no `index.html` atual: `themes`, `base`, `components`, `layout`, `features`, `period-selector`, `dashboard-chat`.
+- Não existem `style/tokens.css` nem `style/tokens-typography.css` no estado atual.
+- Contadores/consumidores/inventários abaixo são referência histórica/auditada do recorte citado; revalidar antes de usar como fato operacional.
+
 ## Sumário
 
 - [1. Convenção de nomenclatura](#1-convenção-de-nomenclatura)

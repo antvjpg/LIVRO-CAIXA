@@ -1,5 +1,7 @@
 # Diagnóstico C.4-V05-B-R2.5.7
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 **Correção de colisão de identificadores entre execuções da coleta (F-04)**
 
 | Campo | Valor |

@@ -1,5 +1,7 @@
 # Inventário do ambiente de desenvolvimento
 
+> **Snapshot histórico (não revalidado):** coleta de 17/12/2026. O estado atual do repositório mudou após esta data (ex.: branch ativa `feat/app-layout-redesign` em 27/12/2026; workflows/arquivos podem ter mudado). Preservado como registro do ambiente observado; para estado corrente, conferir o código/workflows locais.
+
 **Data da coleta:** 17/12/2026  
 **Local:** Termux/Android, `aarch64`  
 **Repositório:** `/data/data/com.termux/files/home/LIVRO-CAIXA`  

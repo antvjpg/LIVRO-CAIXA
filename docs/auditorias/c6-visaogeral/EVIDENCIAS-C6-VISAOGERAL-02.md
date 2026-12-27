@@ -1,5 +1,7 @@
 # Evidências — C6-VISAOGERAL-02
 
+> **Nota histórica (2026-11-28/29, recorte C6 Visão Geral):** `Visão Geral`/`#viewDashboard`/`#viewDash` referem-se ao estado da época; confirmar nomenclatura/estrutura atual antes de reutilizar (AGENTS.md §2/§45).
+
 **Objeto:** provar, de forma reproduzível, o que foi implementado e testado na integração entre Visão Geral e Dashboard.
 **Implementação auditada:** `3462208b49c744defb47dfcc3f6b10fa15b31a54`.
 **Correções da primeira auditoria:** `3b408bdc3004c09d7ce4b50827149feb624cb12d`.

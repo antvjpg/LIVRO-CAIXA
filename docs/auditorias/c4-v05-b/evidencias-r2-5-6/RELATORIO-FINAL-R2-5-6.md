@@ -1,5 +1,7 @@
 # RELATÓRIO TÉCNICO DE AUDITORIA — C.4-V05-B-R2.5.6
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 **Correção do contrato de exceções CDP e integração do mecanismo rigoroso de visibilidade**
 
 > Este relatório segue `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` e as seções 53, 60 e 61 do `AGENTS.md`.

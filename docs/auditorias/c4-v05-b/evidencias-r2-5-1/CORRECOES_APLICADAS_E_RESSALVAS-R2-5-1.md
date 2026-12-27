@@ -1,5 +1,7 @@
 # CORREÇÕES APLICADAS E RESSALVAS — C.4-V05-B-R2.5.1
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Data: 2026-11-13  
 Base: artefatos R2.5.1 (`docs/auditorias/c4-v05-b/evidencias-r2-5-1/`)  
 Status: Todas as correções aplicadas e testadas  

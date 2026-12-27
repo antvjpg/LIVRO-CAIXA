@@ -1,5 +1,7 @@
 # Conferência — Direção Visual × Design System
 
+> **Artefato histórico (relatório de conferência):** conferência realizada em 29/11/2026 (HEAD `9390038...`). Não revalidado contra o estado atual. Para o estado real do código, conferir o repositório (AGENTS.md §2/§45).
+
 **Objeto:** verificar a compatibilidade entre `DIRECAO-VISUAL-PRINCIPIOS.md` e a documentação/código visuais existentes.
 **Data:** 2026-11-29.
 **HEAD usado na conferência:** `9390038d47537ae25f89c5c5d654fb5da5621abd`.
@@ -18,7 +20,7 @@ Nenhuma dessas divergências foi corrigida no código. A recomendação é trat�
 | ID | Grau | Divergência | Evidência | Interpretação | Ação recomendada |
 |---|---|---|---|---|---|
 | D-01 | Alta | A direção original citava apenas verde, oliva, creme e dourado como família cromática. O repositório possui dez temas com Lima, Terracota, Laranja e Bege. | `DOCUMENTACAO_VARIAVEIS_CSS.md:384-410`; `style/themes.css:133-249` | A lista original é uma família de identidade, não um inventário completo de temas. | Manter a redação atual: família de identidade + dez temas validados. |
-| D-02 | Resolvida | A direção previa Tabler Icons, mas a migração foi concluída para Flaticon/Uicons. | `index.html:40-41` (só Flaticon; Tabler em `vendor/` sem link) | Migração iconográfica concluída. | Atualizar a regra: usar Flaticon/Uicons e não introduzir segunda biblioteca. |
+| D-02 | Resolvida (no recorte de 29/11/2026) | A direção previa Tabler Icons; no recorte, a carga principal observada era Flaticon/Uicons. | `index.html:40-41` (Flaticon/Uicons carregados) | Conferir estado atual antes de ampliar: Flaticon/Uicons seguem carregados no HTML; `js/data/tabler-icon-catalog.js` também é carregado no `index.html` atual — confirmar uso real/legado antes de declarar migração 100% concluída. | Usar Flaticon/Uicons como biblioteca principal e não introduzir segunda biblioteca; confirmar/remover resíduo Tabler só com evidência de uso. |
 | D-03 | Alta | `ESPECIFICACAO-VISUAL.md` afirma aprovação pelo usuário em 21/11, mas registra ausência de aprovação por designer/revisor humano. | `ESPECIFICACAO-VISUAL.md:3,78,86` | Aceite do usuário ≠ auditoria independente humana. | Diferenciar explicitamente os dois conceitos no índice e na direção. |
 | D-04 | Alta | Baseline visual foi coletado em `cdbcb88`; o HEAD atual é `9390038`. | `ESPECIFICACAO-VISUAL.md:4`; `git rev-parse HEAD` | O baseline é anterior às mudanças C6-VISAOGERAL e à documentação geral. | Não usar o baseline como estado final; recapturar quando houver mudança visual relevante. |
 | D-05 | Média | Conceitos “background/surface/overlay” não correspondem exatamente aos nomes dos tokens. | `style/themes.css:41-101` | Mapa: background = `--paper`/`--paper-2`; surface = `--surface*`; overlay = `--overlay-color` + z-index. | Manter o mapa explícito na direção visual. |

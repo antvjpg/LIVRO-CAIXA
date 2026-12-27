@@ -1,5 +1,7 @@
 # RELATÓRIO TÉCNICO DE AUDITORIA — C.4-V05-B-R2.5.4
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 > Documento seguindo o modelo `docs/padroes/MODELO-RELATORIO-AUDITORIA.md` (Padrão B) e as regras de `AGENTS.md`, seções 53, 60 e 61.
 > Aprovação independente da R2.5.4 **não** é declarada neste documento. Ver seção 9.
 

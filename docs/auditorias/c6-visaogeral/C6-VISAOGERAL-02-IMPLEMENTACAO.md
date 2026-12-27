@@ -1,5 +1,7 @@
 # C6-VISAOGERAL-02 — IMPLEMENTAÇÃO DO CONTEXTO ÚNICO
 
+> **Nota histórica (2026-11-28/29, recorte C6 Visão Geral):** `Visão Geral`/`#viewDashboard`/`#viewDash` referem-se ao estado da época; confirmar nomenclatura/estrutura atual antes de reutilizar (AGENTS.md §2/§45).
+
 **Classificação:** relatório de implementação. Não é aprovação final da etapa.
 **Data da consolidação final:** 2026-11-29.
 **Branch:** `feat/app-layout-redesign`.

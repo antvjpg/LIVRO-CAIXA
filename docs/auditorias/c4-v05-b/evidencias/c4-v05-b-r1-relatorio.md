@@ -1,5 +1,7 @@
 # C.4-V05-B-R1 — Relatório consolidado (auditoria runtime somente leitura)
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 **Status:** concluído — inspeção somente leitura, sem alterar o repositório.
 **Ambiente:** Chromium headless + CDP porta 9222, app `http://127.0.0.1:8000/index.html`, viewports 390×844 (mobile) e 1440×900 (desktop), temas claros 1–5 + escuros como controle de regressão.
 **Limiares (sem arredondar):** texto normal 4,5:1; texto grande (≥24px ou ≥18,66px e ≥700) 3:1; componentes gráficos / indicadores funcionais e foco WCAG 1.4.11 3:1.

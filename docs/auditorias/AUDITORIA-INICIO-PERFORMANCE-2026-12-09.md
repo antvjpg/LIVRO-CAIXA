@@ -1,5 +1,7 @@
 # Auditoria Técnica Cruzada + Performance — Aba Início
 
+> **Nota histórica (estado observado no recorte original):** nomes/estrutura de abas/views citados (incl. referências a `Visão Geral`/`viewDashboard`/`dashboard`) podem não refletir o estado atual (`inicio`/`dashboard` em partes). Confirmar no código antes de reutilizar (AGENTS.md §2/§45).
+
 - **Data:** 09/12/2026 (`America/Sao_Paulo`)
 - **Repositório:** LIVRO-CAIXA
 - **Branch:** `feat/code-accessibility`

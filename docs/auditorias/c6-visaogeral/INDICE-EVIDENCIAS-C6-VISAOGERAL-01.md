@@ -1,5 +1,7 @@
 # Índice de evidências — C6-VISAOGERAL-01
 
+> **Nota histórica (2026-11-28/29, recorte C6 Visão Geral):** `Visão Geral`/`#viewDashboard`/`#viewDash` referem-se ao estado da época; confirmar nomenclatura/estrutura atual antes de reutilizar (AGENTS.md §2/§45).
+
 **Data do recorte:** 2026-11-28.
 **Objeto:** inventário funcional e fronteira de integração de `viewDashboard` + `viewDash`.
 **Commit do código examinado:** `8d1c788fccb275a81eccf02cbe293cf0e5aff8d9`.

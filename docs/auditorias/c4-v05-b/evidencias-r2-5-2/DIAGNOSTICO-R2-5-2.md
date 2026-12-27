@@ -1,5 +1,7 @@
 # DIAGNÓSTICO R2.5.2 — Problemas remanescentes da R2.5.1
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Data: 2026-11-14  
 Base auditada: `docs/auditorias/c4-v05-b/evidencias-r2-5-1/`  
 Commit-base: `44458926e80949d52b1644f445df995de7a17b49`  

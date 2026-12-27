@@ -1,5 +1,7 @@
 # C6-VISAOGERAL-01 — INVENTÁRIO FUNCIONAL E FRONTEIRA DE INTEGRAÇÃO
 
+> **Nota histórica (2026-11-28/29, recorte C6 Visão Geral):** `Visão Geral`/`#viewDashboard`/`#viewDash` referem-se ao estado da época; confirmar nomenclatura/estrutura atual antes de reutilizar (AGENTS.md §2/§45).
+
 > **Classificação:** inventário técnico e auditoria somente leitura. Não é redesign, não é aprovação independente e não autoriza implementação.
 > **Data do recorte:** 2026-11-28.
 

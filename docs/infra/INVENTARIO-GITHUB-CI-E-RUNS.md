@@ -17,9 +17,9 @@ Snapshot técnico do repositório `antvjpg/LIVRO-CAIXA`. A seção 1, a seção 
 >
 > Onde este snapshot divergir do estado atual, vale a atualização acima.
 
-## 0. Inventário corrente dos workflows (17/12/2026)
+## 0. Inventário corrente dos workflows (27/12/2026)
 
-Verificação direta dos nove arquivos versionados em `.github/workflows/` na branch `feat/code-accessibility`. Esta tabela é a referência para nomes e gatilhos atuais; as seções 1, 2 e 4 são snapshots históricos, não devem ser usadas para inferir os gatilhos atuais.
+Verificação direta dos oito arquivos versionados em `.github/workflows/` na branch `feat/app-layout-redesign` (revalidação factual da seção 0; seções 1, 2 e 4 permanecem snapshots históricos de 16/12/2026). Esta tabela é a referência para nomes e gatilhos atuais; as seções históricas não devem ser usadas para inferir os gatilhos atuais.
 
 | Workflow | Arquivo | Gatilhos atuais observados |
 |---|---|---|
@@ -29,12 +29,11 @@ Verificação direta dos nove arquivos versionados em `.github/workflows/` na br
 | eol-check | `eol-check.yml` | `schedule` mensal; `workflow_dispatch`. |
 | Deploy Firestore Rules | `firestore.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
 | model-failed-alert | `model-failed-alert.yml` | `schedule` horário; `workflow_dispatch`. |
-| Deploy to GitHub Pages | `pages.yml` | `push` em `main`; `workflow_dispatch`. |
 | Retenção A11Y (artifacts) | `retention.yml` | `push` em `main` com filtros de paths; `schedule` diário; `workflow_dispatch`. |
 | RM Audit | job `rm-audit` em `a11y.yml` | Herda `push` em `main` e `workflow_dispatch` do A11Y; matriz `runtime` e `all`. |
 | worker | `worker.yml` | `push` em `main` com filtros de paths; `workflow_dispatch`. Sem `pull_request`. |
 
-**Contagem corrente:** 9 workflows versionados. O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
+**Contagem corrente:** 8 arquivos de workflow versionados. `pages.yml` foi removido (GitHub Pages em modo legacy no estado observado; ver histórico de CI). O workflow interno `pages-build-deployment` é gerenciado pelo GitHub e não entra nessa contagem. Os workflows de sincronização citados no histórico não estão versionados neste checkout.
 
 **Política de gatilhos:** workflows manuais por padrão; exceções de `push` em branches além de `main` exigem autorização explícita e registro no próprio workflow e em `docs/contexto-ia/PROCESSOS.md`. No estado verificado, não há exceção de branch além de `main`.
 

@@ -1,5 +1,7 @@
 # DIAGNÓSTICO R2.5.3 — Correções funcionais de visibilidade ancestral, pseudoestado e travessia da raiz
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 Data: 2026-11-14  
 Base auditada: `docs/auditorias/c4-v05-b/evidencias-r2-5-2/`  
 Commit-base: `bef9f71edbe80c1515f8f3105f9592d56f2868e8`  

@@ -1,5 +1,7 @@
 # Plano de expansão dos testes E2E por aba
 
+> **Nota histórica (estado observado no recorte original):** nomes/estrutura de abas/views citados (incl. referências a `Visão Geral`/`viewDashboard`/`dashboard`) podem não refletir o estado atual (`inicio`/`dashboard` em partes). Confirmar no código antes de reutilizar (AGENTS.md §2/§45).
+
 Data: 2026-12-08. Atualização: 2026-12-09 (plano Notion da Caixa incorporado).
 Base original: `feat/code-accessibility`, HEAD `c6c85990`; revisão atual sobre `18b5fe32` + working tree de 09/12/2026.
 Método: views de `index.html` (`viewInicio`, `viewPockets`, `viewCaixa`,

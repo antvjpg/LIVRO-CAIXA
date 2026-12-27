@@ -1,5 +1,7 @@
 # METODOLOGIA-R2 — Auditoria runtime de consumidores de `--accent` (corrigida)
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 ## Sumário
 
 - [1. Identificação da execução](#1-identificação-da-execução)

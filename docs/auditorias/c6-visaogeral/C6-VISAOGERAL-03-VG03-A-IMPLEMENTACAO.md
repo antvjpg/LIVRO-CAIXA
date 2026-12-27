@@ -1,5 +1,7 @@
 # C6-VISAOGERAL-03 — VG03-A — Relatório de implementação
 
+> **Nota histórica (2026-11-28/29, recorte C6 Visão Geral):** `Visão Geral`/`#viewDashboard`/`#viewDash` referem-se ao estado da época; confirmar nomenclatura/estrutura atual antes de reutilizar (AGENTS.md §2/§45).
+
 **Identificação da tarefa e da versão-base**
 
 - Tarefa: `C6-VISAOGERAL-03 — VG03-A — Visão Geral: refinamento progressivo da composição`.

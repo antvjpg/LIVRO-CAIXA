@@ -1,5 +1,7 @@
 # Consolidação do harness C.4/R2.6 — propostas condicionais (O-3, O-5, O-6)
 
+> **Artefato histórico (imutável):** registro de rodada de auditoria/validação C4 v0.5.B; preservado para rastreabilidade. Não reescrever; correções posteriores devem constar em documentos novos.
+
 > Documento de decisão. Nenhuma dessas propostas foi executada: todas dependem de uma decisão explícita sobre aposentar revisões, mesclar extensões ou compartilhar fixtures. Base: auditoria de 20/12/2026, HEAD `a2eae76d` e reorganização em `cores/`, `execucoes/` e `evidencias/`.
 
 ## O-3 — Unificar A02/A02B e A03/A03B

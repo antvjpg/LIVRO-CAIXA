@@ -1,5 +1,7 @@
 # Auditoria dos consumidores E2E do SIM
 
+> **Nota histórica (snapshot 17/12/2026):** nomes de arquivos/specs/views refletem o snapshot auditado; confirmar existência/nomes atuais no código antes de reutilizar.
+
 **Data:** 17/12/2026  
 **Branch:** `feat/code-accessibility`  
 **Commit-base:** `8ad64df7`  
