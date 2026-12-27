@@ -1,5 +1,7 @@
 # R2 — Relatório da Quinta Retificação Técnica
 
+> **Atualização de estado (27/12/2026):** documento histórico da fase R2 (C.4). Não reescrito. Estado atual do repositório no momento desta atualização: branch `feat/app-layout-redesign`, HEAD `6fed21ea` (após correções de UI/proteção local/navegação e sincronização de docs). O conteúdo abaixo preserva o registro original da R2.
+
 ## Contexto e Objetivo
 
 **Fase**: R2 — quinta retificação técnica (eliminar falsos positivos, comprovação de cancelamento, evidências auditáveis)  

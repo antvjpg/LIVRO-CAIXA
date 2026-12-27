@@ -60,3 +60,13 @@ Heurística de sobreposição (complementar): coleta de elementos visíveis na s
 - Fluxo validado com evidência (screenshots+JSON): **OK** para navegação/retorno/refresh/estado da seção.
 - Sobreposição de informação real na seção Proteção local: **não confirmada**.
 - `modalOverlay` visível no estado padrão: **observação a confirmar** (fora do escopo da correção aplicada).
+
+## Atualização de estado (27/12/2026)
+Mudanças aplicadas após esta validação (commit `ff6892fc`, branch `feat/app-layout-redesign`):
+- Toggle “Solicitar desbloqueio ao abrir/retornar”: sem PIN configurado, abre o formulário de criação de PIN e só ativa após salvar; com PIN, liga/desliga normalmente.
+- Fluxo de PIN em UI inline/modal (configurar/alterar), sem `prompt/alert/confirm` no fluxo de criação/alteração; remoção de PIN usa confirmação padrão (`confirm()`) e reset local por 2 toques.
+- `updateProtectionLocalUI()` chamado na inicialização para sincronizar estado visual.
+- Restauração de aba/sub-aba do Perfil via `sessionStorage` após reload (`js/15-tabs-nav.js`, `js/17-sync-persistence.js`, `js/99-init.js`).
+- Correção CSS do card “Intervalo de tolerância” quando o toggle de proteção está ativo (`.profile-item-copy` com `flex:1 1 0; min-width:0` no bloco de segurança) — commit `6fed21ea`.
+
+Limitação remanescente conhecida (não revalidada nesta atualização): remover PIN local sem rede pode deixar credencial WebAuthn órfã no servidor (J3).

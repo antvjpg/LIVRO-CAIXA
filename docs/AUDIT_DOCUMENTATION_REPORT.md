@@ -1,5 +1,7 @@
 # Phase B — Consolidação da aba Início (LIVRO-CAIXA)
 
+> **Atualização de estado (27/12/2026):** documento histórico (Fase B/C.0–C.2, branch original `feat/app-navigation-redesign`). Não reescrito. Estado atual do repositório no momento desta atualização: branch `feat/app-layout-redesign`, HEAD `6fed21ea`. Mudanças recentes fora do escopo histórico deste documento incluem: correções de Proteção local (PIN/modal/toggle/reset), navegação por abas do Menu + restauração de sub-aba Perfil, rename `caixa*`→`contas*` (UI/JS/CSS/E2E/docs) e cabeçalho padrão com seletor de período na aba Início (ver `docs/protecao-local-validacao-fluxo.md` e commits `ff6892fc`, `6fed21ea`).
+
 ## Branch
 `feat/app-navigation-redesign`
 

@@ -53,7 +53,7 @@ O Livro-Caixa é uma aplicação financeira pessoal em forma de SPA/PWA, constru
 | Persistência | Cloud Firestore (sincronização + cache offline) |
 | Gateway financeiro | Cloudflare Worker [`livro-caixa-ai`](worker/) — endpoint `/financial` (BCB SGS + Tesouro Nacional, rate limit próprio) |
 | Push | FCM via Worker (`worker/src/push/`) |
-| PWA | Service Worker (`sw.js`, `CACHE_NAME=livro-caixa-shell-v20-58`) + `manifest.webmanifest` |
+| PWA | Service Worker (`sw.js`, `CACHE_NAME=livro-caixa-shell-v20-175`) + `manifest.webmanifest` |
 | Deploy | GitHub Pages + Cloudflare Workers (CI automático) |
 
 ## Arquitetura
@@ -91,7 +91,7 @@ js/legacy/patches.js      remendos de compatibilidade
 js/data/emoji-catalog.js  catálogo de emojis
 ```
 
-Módulos de domínio (`js/domain/`): `card-engine-v3-combined.js` (motor de cartões), `financial-client.js` (cliente do gateway `/financial`), `pin-protection.js` (decisão de bloqueio), `secure-storage.js` (storage seguro), `security-utils.js`, `simple-log.js` (logs sanitizados) e `audit-trail.js` (trilha de auditoria).
+Módulos de domínio (`js/domain/`): `card-engine-v3-combined.js` (motor de cartões), `financial-client.js` (cliente do gateway `/financial`), `pin-protection.js` (decisão de bloqueio), `secure-storage.js` (storage seguro), `security-utils.js`, `simple-log.js` (logs sanitizados), `audit-trail.js` (trilha de auditoria), `webauthn-client.js` (biometria/WebAuthn) e `icon-system.js` (sistema de ícones).
 
 ### Persistência
 
@@ -104,7 +104,7 @@ worker/src/index.js       roteador (OPTIONS /health /financial)
 worker/src/financial/     gateway BCB SGS + Tesouro Nacional
 worker/src/push/          dispatch de notificações (Firestore → FCM)
 worker/src/shared/        HTTP, validação, rate limit
-worker/test/              97 testes (node:test, sem rede)
+worker/test/              testes (node:test, sem rede)
 ```
 
 Endpoints: `OPTIONS *` (CORS por allowlist), `GET /health`, `GET /financial/` (com rate limit próprio). Sem rotas de IA/MCP (removidas em nov/2026).
@@ -154,7 +154,7 @@ npm run code:test      # suítes E2E completas (requer Chromium)
 ```
 
 - Roda no CI a cada push (workflow `C.O.D.E. E2E`) com identidade QA efêmera — **zero secrets**, conta criada e excluída por run; qualidade estrita: qualquer FAIL, BLOCKED ou FLAKY reprova a run (`--strict`).
-- Suítes: smoke/auth, movimentações, investimentos (agrupamento, CRUD serial, persistência no Firestore), metas, caixinhas, cartões, orçamento, categorias, integrações (cartão-fatura, movimentação-dashboard) e regras de segurança do Firestore — **18 arquivos `.spec.js`**.
+- Suítes: smoke/auth, movimentações, investimentos (agrupamento, CRUD serial, persistência no Firestore), metas, caixinhas, cartões, orçamento, categorias, integrações (cartão-fatura, movimentação-dashboard) e regras de segurança do Firestore — **26 arquivos `.spec.js`**.
 - Testes usam oráculos independentes (`e2e/oracles/`): os valores esperados são calculados por modelos de referência, não pela mesma função de produção — divergência entre UI, oráculo e Firestore é falha real.
 - Relatório C.O.D.E. (`e2e/reports/generate-report.cjs`): PASS/FAIL/BLOCKED/SKIPPED/FLAKY, resumo por suíte, top 10 lentos, evidências e histórico persistente entre runs.
 
