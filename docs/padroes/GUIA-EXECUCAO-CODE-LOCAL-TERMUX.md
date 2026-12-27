@@ -4,6 +4,7 @@
 **Data:** 2026-11-29.
 **Escopo:** como executar, interpretar e documentar a fatia local do C.O.D.E. no Termux/Android.
 **Branch usada nos exemplos:** `feat/app-layout-redesign`.
+**Conferência factual:** 2026-12-27 (caminhos/comandos principais conferidos contra o repositório; procedimento preservado).
 
 ## 1. O que este guia descreve
 

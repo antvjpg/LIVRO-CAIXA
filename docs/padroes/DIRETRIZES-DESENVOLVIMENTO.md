@@ -1,6 +1,6 @@
 # Diretrizes de Desenvolvimento do LIVRO-CAIXA
 
-> **Estado deste documento:** consolidado a partir da página Notion **"Diretrizes do Livro-Caixa"** (LIVRO-CAIXA — Central de Documentação e Desenvolvimento; Categoria "Arquitetura / Contrato"; Status "Vigente"), com **expansão prática** específica do repositório. As subseções marcadas como "Aplicação prática no LIVRO-CAIXA (expansão)" são dessa consolidação; o restante preserva o conteúdo da página. Página consultada em 2026-12-09 (última atualização da página Notion na mesma data); quando a página mudar, atualizar este arquivo no mesmo ciclo.
+> **Estado deste documento:** consolidado a partir da página Notion **"Diretrizes do Livro-Caixa"** (LIVRO-CAIXA — Central de Documentação e Desenvolvimento; Categoria "Arquitetura / Contrato"; Status "Vigente"), com **expansão prática** específica do repositório. As subseções marcadas como "Aplicação prática no LIVRO-CAIXA (expansão)" são dessa consolidação; o restante preserva o conteúdo da página. Página consultada em 2026-12-09 (última atualização da página Notion na mesma data); quando a página mudar, atualizar este arquivo no mesmo ciclo. Conferência factual de caminhos/estrutura contra o repositório: 2026-12-27 (sem alterar regras normativas).
 >
 > **Uso obrigatório:** consultar e aplicar este documento **sempre que algo for criado ou modificado** no LIVRO-CAIXA — código, testes, estilos, worker, configuração, dados, documentação ou Notion. É documentação indispensável para o desenvolvimento do app.
 >
@@ -160,7 +160,7 @@ Validar datas, valores, identificadores, vínculos, estados e limites tanto na c
 ## 3. Arquitetura e engenharia
 ### Aplicação prática no LIVRO-CAIXA (expansão)
 
-- Mapa do código atual (verificar antes de assumir): `index.html` (HTML puro), `js/00-bootstrap.js` … `js/32-auth-wiring.js`, `js/99-init.js` (dispatcher de `DOMContentLoaded`), `js/domain/*` (regras de domínio), `js/data/emoji-catalog.js`, `js/legacy/patches.js` (remendos), `style/*.css`, `worker/` (backend), Service Worker/PWA.
+- Mapa do código atual (verificar antes de assumir): `index.html` (HTML puro), `js/00-bootstrap.js` … `js/32-auth-wiring.js`, `js/99-init.js` (dispatcher de `DOMContentLoaded`), `js/domain/*` (regras de domínio), `js/data/emoji-catalog.js` e `js/data/tabler-icon-catalog.js` (catálogos), `js/legacy/patches.js` (remendos), `style/*.css`, `worker/` (backend), Service Worker/PWA.
 - Não criar camada, arquivo ou sistema paralelo se a estrutura existente comporta a mudança. Se houver patch em `js/legacy/patches.js`, entender a causa antes de remover.
 - Termux/Android: `node --check` e `node --test` funcionam; auditoria visual usa Chromium headless + CDP; Playwright só roda em CI/PC Linux.
 
