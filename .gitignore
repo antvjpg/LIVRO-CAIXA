@@ -41,3 +41,5 @@ first_script.js
 .remote-auth-tail.html
 
 *.heapsnapshot
+.vercel
+.env*
