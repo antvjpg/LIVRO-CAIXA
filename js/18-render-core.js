@@ -23,7 +23,7 @@ function getTypographyTokenFamily() {
   function setInicioEvolutionEmpty(show) {
     const empty = document.getElementById('inicioPatrimonyEvolutionEmpty');
     const box = document.getElementById('patrimonySparkBoxInicio');
-    const symbol = document.querySelector('main > .inicio-patrimony-evolution .balance-symbol');
+    const symbol = document.querySelector('#viewInicio .inicio-patrimony-evolution .balance-symbol');
     const expanded = !show && !!patrimonySparkVisible;
     if (empty) empty.hidden = !show;
     if (box) {
@@ -330,10 +330,10 @@ function getTypographyTokenFamily() {
       localStorage.setItem(PATRIMONY_SPARK_STORAGE_KEY, patrimonySparkVisible ? '1' : '0');
     } catch (error) { /* armazenamento indisponível: estado vale só para a sessão */ }
     const symbol = context === 'inicio'
-      ? document.querySelector('main > .inicio-patrimony-evolution .balance-symbol')
+      ? document.querySelector('#viewInicio .inicio-patrimony-evolution .balance-symbol')
       : document.querySelector('#balanceStrip .balance-card.total .balance-symbol');
     const box = context === 'inicio'
-      ? document.querySelector('main > .inicio-patrimony-evolution .patrimony-spark-box')
+      ? document.querySelector('#viewInicio .inicio-patrimony-evolution .patrimony-spark-box')
       : document.getElementById('patrimonySparkBox');
     const syncControl = (controlSymbol, controlBox) => {
       const isEmpty = !!controlBox?.classList.contains('is-empty');
@@ -351,10 +351,10 @@ function getTypographyTokenFamily() {
     // Sincroniza o outro contexto
     const otherContext = context === 'inicio' ? 'strip' : 'inicio';
     const otherSymbol = otherContext === 'inicio'
-      ? document.querySelector('main > .inicio-patrimony-evolution .balance-symbol')
+      ? document.querySelector('#viewInicio .inicio-patrimony-evolution .balance-symbol')
       : document.querySelector('#balanceStrip .balance-card.total .balance-symbol');
     const otherBox = otherContext === 'inicio'
-      ? document.querySelector('main > .inicio-patrimony-evolution .patrimony-spark-box')
+      ? document.querySelector('#viewInicio .inicio-patrimony-evolution .patrimony-spark-box')
       : document.getElementById('patrimonySparkBox');
     syncControl(otherSymbol, otherBox);
     const sparkReady = !!currentUser && !!firstLoadDone;
@@ -551,12 +551,12 @@ function getTypographyTokenFamily() {
     const openBankPanel = () => openBankManagementPanel();
 
     // Atualiza card de Patrimônio Total da view Início
-    const inicioBalanceCard = document.querySelector('main > .inicio-patrimonio .amount');
+    const inicioBalanceCard = document.querySelector('#viewInicio .inicio-patrimonio .amount');
     if (inicioBalanceCard) {
       inicioBalanceCard.textContent = totalLabel;
       inicioBalanceCard.className = `amount ${balancesReady && totalPatrimonio < 0 ? 'neg' : ''}`;
     }
-    const inicioDeltaSlot = document.querySelector('main > .inicio-patrimonio .inicio-patrimonio-delta-slot');
+    const inicioDeltaSlot = document.querySelector('#viewInicio .inicio-patrimonio .inicio-patrimonio-delta-slot');
     if (inicioDeltaSlot) inicioDeltaSlot.innerHTML = patrimonioDeltaHTMLValue;
     syncInicioPeriodUI();
     bankSummaryCard?.addEventListener('click', openBankPanel);
@@ -594,8 +594,8 @@ function getTypographyTokenFamily() {
     });
     // B.1.3.3 — estado visual do gráfico do Início sempre derivado de
     // patrimonySparkVisible (não apenas quando há preferência salva).
-    const inicioBox = document.querySelector('main > .inicio-patrimony-evolution .patrimony-spark-box');
-    const inicioSymbol = document.querySelector('main > .inicio-patrimony-evolution .balance-symbol');
+    const inicioBox = document.querySelector('#viewInicio .inicio-patrimony-evolution .patrimony-spark-box');
+    const inicioSymbol = document.querySelector('#viewInicio .inicio-patrimony-evolution .balance-symbol');
     const inicioEmpty = !!inicioBox?.classList.contains('is-empty');
     const inicioExpanded = !!patrimonySparkVisible && !inicioEmpty;
     if (inicioBox) {
@@ -607,10 +607,9 @@ function getTypographyTokenFamily() {
       inicioSymbol.setAttribute('aria-label', inicioExpanded ? 'Recolher gráfico do patrimônio' : 'Mostrar gráfico do patrimônio');
     }
 
-    // C6-INICIO-04 — listener na seção de evolução da Início: o host é estático
-    // e permanece fora da view para manter a nova hierarquia visual.
+    // C6-INICIO-04 — listener na seção de evolução da Início: host estático dentro da view Início.
     if (!window.__patrimonyInicioListenerSetup) {
-      const patrimonioHost = document.querySelector('main > .inicio-patrimony-evolution');
+      const patrimonioHost = document.querySelector('#viewInicio .inicio-patrimony-evolution');
       if (patrimonioHost) {
         const isSparkSymbol = (target) => target instanceof Element && !!target.closest('.balance-symbol');
         patrimonioHost.addEventListener('click', (event) => {
@@ -1927,7 +1926,7 @@ function renderCategoryManageList() {
     if (!container) return;
     const listView = document.getElementById('pocketListView');
     const detailView = document.getElementById('pocketDetailView');
-    const heading = document.getElementById('pocketsHeading');
+    const heading = document.getElementById('pocketsHeader');
     const overview = document.getElementById('pocketsOverview');
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
@@ -2095,7 +2094,7 @@ function renderCategoryManageList() {
     activePocketMovementsId = null;
     document.body.classList.remove('pocket-movements-open');
     renderPockets();
-    placePeriodSelector('#viewPockets .pockets-heading-title-row');
+    placePeriodSelector('#viewPockets .pockets-header-title-row');
     document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
   };
 
@@ -2114,7 +2113,7 @@ function renderCategoryManageList() {
     activePocketMovementsId=null;
     document.body.classList.remove('pocket-movements-open');
     renderPockets();
-    placePeriodSelector('#viewPockets .pockets-heading-title-row');
+    placePeriodSelector('#viewPockets .pockets-header-title-row');
     if (id) document.querySelector(`.pockets-item[data-item-id="${id}"]`)?.focus();
   };
 
@@ -2625,7 +2624,7 @@ function renderCategoryManageList() {
     document.body.classList.remove('contas-movements-open');
     const view = document.getElementById('contasMovementsView');
     if (view) view.hidden = true;
-    placePeriodSelector('#contasPeriodHost .contas-page-heading-title-row');
+    placePeriodSelector('#contasHeader .contas-header-title-row');
     document.getElementById('ledgerMore')?.focus();
   };
 

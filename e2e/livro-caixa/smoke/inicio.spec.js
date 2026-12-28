@@ -48,7 +48,7 @@ test.describe('Início — navegação e renderização', () => {
     await app.openTab(page, 'inicio');
 
     await expect(page.locator('#viewInicio')).toHaveClass(/active/);
-    await expect(page.locator('main > .inicio-header h2')).toHaveText('Início');
+    await expect(page.locator('#viewInicio .inicio-header h2')).toHaveText('Início');
 
     /* O seletor de tema vive no painel #panelThemePicker (UI real: Perfil > Preferências > Aparência). */
     await app.openTab(page, 'menu');
@@ -90,7 +90,7 @@ test.describe('Início — navegação e renderização', () => {
     await expect(page.locator('#viewInicio .advanced-dashboard-card .balance-symbol i')).toHaveClass(/fi-rr-financial-health/);
 
     const cards = [
-      { label: 'Patrimônio total', selector: 'main > .inicio-patrimonio' },
+      { label: 'Patrimônio total', selector: '#viewInicio .inicio-patrimonio' },
       { label: 'Saúde Financeira', selector: '#viewInicio .advanced-dashboard-card' },
       { label: 'Próximo Pagamento', selector: '#viewInicio .dashboard-next-payment-card' },
     ];
@@ -189,11 +189,11 @@ test.describe('Início — navegação e renderização', () => {
 
     const surfaceSnapshot = await page.evaluate(() => {
       const cs = (selector) => getComputedStyle(document.querySelector(selector));
-      const patrimonio = document.querySelector('main > .inicio-patrimonio');
+      const patrimonio = document.querySelector('#viewInicio .inicio-patrimonio');
       return {
         patrimonioIsCard: patrimonio?.classList.contains('balance-card') || false,
-        patrimonioBackground: cs('main > .inicio-patrimonio').backgroundImage,
-        patrimonioAmountSize: parseFloat(cs('main > .inicio-patrimonio .amount').fontSize),
+        patrimonioBackground: cs('#viewInicio .inicio-patrimonio').backgroundImage,
+        patrimonioAmountSize: parseFloat(cs('#viewInicio .inicio-patrimonio .amount').fontSize),
         pageBackground: cs('main').backgroundColor,
         bankBackground: cs('#balanceStrip > .bank-summary-card').backgroundColor,
         healthBackground: cs('#viewInicio .advanced-dashboard-card').backgroundColor,
@@ -243,17 +243,17 @@ test.describe('Início — navegação e renderização', () => {
         inicioType: chartType('patrimonySparklineInicio'),
         inicioPoints: chartPoints('patrimonySparklineInicio'),
         stripType: chartType('patrimonySparkline'),
-        evolutionVisible: !!document.querySelector('main > .inicio-patrimony-evolution')
-          && getComputedStyle(document.querySelector('main > .inicio-patrimony-evolution')).display !== 'none',
+        evolutionVisible: !!document.querySelector('#viewInicio .inicio-patrimony-evolution')
+          && getComputedStyle(document.querySelector('#viewInicio .inicio-patrimony-evolution')).display !== 'none',
         evolutionEmptyVisible: !!document.querySelector('#inicioPatrimonyEvolutionEmpty')
           && !document.querySelector('#inicioPatrimonyEvolutionEmpty').hidden,
         preference: localStorage.getItem('livro-caixa-patrimony-spark'),
-        ariaExpanded: document.querySelector('main > .inicio-patrimony-evolution .balance-symbol')?.getAttribute('aria-expanded') || null,
+        ariaExpanded: document.querySelector('#viewInicio .inicio-patrimony-evolution .balance-symbol')?.getAttribute('aria-expanded') || null,
       };
     });
     const ensureSparkVisible = async () => {
       if ((await chartSnapshot()).preference === '0') {
-        await page.locator('main > .inicio-patrimony-evolution .balance-symbol').click();
+        await page.locator('#viewInicio .inicio-patrimony-evolution .balance-symbol').click();
       }
     };
 
@@ -262,7 +262,7 @@ test.describe('Início — navegação e renderização', () => {
       labels: Array.from(document.querySelectorAll('#balanceStrip > .balance-card .label')).map((el) => (el.textContent || '').trim()),
       investLabelTitle: document.querySelector('#balanceStrip > .invest-summary-card .label')?.getAttribute('title') || null,
       hasTotalCard: !!document.querySelector('#balanceStrip > .balance-card.total'),
-      localTotal: (document.querySelector('main > .inicio-patrimonio .amount')?.textContent || '').trim(),
+      localTotal: (document.querySelector('#viewInicio .inicio-patrimonio .amount')?.textContent || '').trim(),
       expectedTotal: ['fmt', 'totalBankBalance', 'totalPocketBalance', 'totalInvestBalance'].every((name) => typeof window[name] === 'function')
         ? window.fmt(window.totalBankBalance() + window.totalPocketBalance() + window.totalInvestBalance())
         : null,
@@ -293,11 +293,11 @@ test.describe('Início — navegação e renderização', () => {
         }),
         iconBackgrounds: Array.from(document.querySelectorAll('#balanceStrip > .balance-card .balance-symbol'))
           .map((el) => getComputedStyle(el).backgroundColor),
-        deltaCount: document.querySelectorAll('main > .inicio-patrimonio .inicio-patrimonio-delta').length,
-        deltaText: (document.querySelector('main > .inicio-patrimonio .inicio-patrimonio-delta')?.textContent || '').trim(),
+        deltaCount: document.querySelectorAll('#viewInicio .inicio-patrimonio .inicio-patrimonio-delta').length,
+        deltaText: (document.querySelector('#viewInicio .inicio-patrimonio .inicio-patrimonio-delta')?.textContent || '').trim(),
         titleSizes: {
-          patrimonio: getComputedStyle(document.querySelector('main > .inicio-patrimonio .label')).fontSize,
-          evolucao: getComputedStyle(document.querySelector('main > .inicio-patrimony-evolution .inicio-patrimony-evolution-head .label')).fontSize,
+          patrimonio: getComputedStyle(document.querySelector('#viewInicio .inicio-patrimonio .label')).fontSize,
+          evolucao: getComputedStyle(document.querySelector('#viewInicio .inicio-patrimony-evolution .inicio-patrimony-evolution-head .label')).fontSize,
           saude: getComputedStyle(document.querySelector('#viewInicio .advanced-dashboard-card .label')).fontSize,
         },
         periodOptions: Array.from(document.querySelectorAll('#inicioPeriodSelect option')).map((el) => el.value),
@@ -333,12 +333,12 @@ test.describe('Início — navegação e renderização', () => {
         const r = el.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width };
       };
-      const header = rect('main > .inicio-header');
-      const patrimonio = rect('main > .inicio-patrimonio');
+      const header = rect('#viewInicio .inicio-header');
+      const patrimonio = rect('#viewInicio .inicio-patrimonio');
       const bank = rect('#balanceStrip > .bank-summary-card');
       const pocket = rect('#balanceStrip > .pocket-summary-card');
       const invest = rect('#balanceStrip > .invest-summary-card');
-      const evolution = rect('main > .inicio-patrimony-evolution');
+      const evolution = rect('#viewInicio .inicio-patrimony-evolution');
       return {
         headerBeforePatrimonio: !!header && !!patrimonio && header.bottom <= patrimonio.top + 1,
         patrimonioBeforeBank: !!patrimonio && !!bank && patrimonio.bottom <= bank.top + 1,
@@ -479,7 +479,7 @@ test.describe('Início — navegação e renderização', () => {
     await expect.poll(async () => (await chartSnapshot()).inicio).toBe(true);
     expect((await chartSnapshot()).strip).toBe(false);
 
-    const sparkSymbol = page.locator('main > .inicio-patrimony-evolution .balance-symbol');
+    const sparkSymbol = page.locator('#viewInicio .inicio-patrimony-evolution .balance-symbol');
     const preferenceBefore = (await chartSnapshot()).preference;
     const flipped = preferenceBefore === '0' ? '1' : '0';
     await sparkSymbol.click();
@@ -526,7 +526,7 @@ test.describe('Início — navegação e renderização', () => {
       };
     });
     const healthBefore = (await page.locator('#viewInicio .advanced-dashboard').innerText()).trim();
-    const patrimonioBefore = (await page.locator('main > .inicio-patrimonio').innerText()).trim();
+    const patrimonioBefore = (await page.locator('#viewInicio .inicio-patrimonio').innerText()).trim();
     const overviewBefore = await overviewSnapshot();
     expect(healthBefore.length).toBeGreaterThan(0);
     expect(patrimonioBefore.length).toBeGreaterThan(0);
@@ -538,11 +538,11 @@ test.describe('Início — navegação e renderização', () => {
     expect(overviewAfter.hasHealthCard).toBe(true);
     expect(overviewAfter.inicioMarkupCount).toBe(0);
     expect(overviewAfter.healthText).toBe(overviewBefore.healthText);
-    expect(await page.locator('main > .inicio-patrimonio').count()).toBe(1);
+    expect(await page.locator('#viewInicio .inicio-patrimonio').count()).toBe(1);
     expect(await page.locator('#viewInicio .advanced-dashboard').count()).toBe(1);
     expect(await page.locator('#viewInicio .inicio-health-content').count()).toBe(1);
     expect(await page.locator('#viewInicio .cashflow-mini-summary').count()).toBe(0);
-    expect((await page.locator('main > .inicio-patrimonio').innerText()).trim()).toBe(patrimonioBefore);
+    expect((await page.locator('#viewInicio .inicio-patrimonio').innerText()).trim()).toBe(patrimonioBefore);
     expect((await page.locator('#viewInicio .advanced-dashboard').innerText()).trim()).toBe(healthBefore);
 
     await testInfo.attach('diagnostico-inicio.txt', {

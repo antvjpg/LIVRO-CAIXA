@@ -188,47 +188,6 @@
 
 
 
-  <div class="inicio-header">
-    <h2>Início</h2>
-    <p class="hint">Resumo financeiro rápido</p>
-  </div>
-
-  <!-- C6-INICIO-04 — Patrimônio Total fora de card, direto na superfície da página -->
-  <section class="inicio-patrimonio" aria-labelledby="inicioPatrimonioLabel">
-    <span class="label" id="inicioPatrimonioLabel">Patrimônio total</span>
-    <div class="inicio-patrimonio-value">
-      <span class="amount"></span>
-      <span class="inicio-patrimonio-delta-slot" aria-live="polite"></span>
-    </div>
-  </section>
-
-  <div class="balance-strip" id="balanceStrip"></div>
-
-  <!-- C6-INICIO-04 — evolução patrimonial independente, abaixo dos saldos -->
-  <section class="inicio-patrimony-evolution" id="inicioPatrimonyEvolution" aria-labelledby="inicioPatrimonyEvolutionLabel">
-    <div class="inicio-patrimony-evolution-head">
-      <span class="inicio-patrimony-evolution-title">
-        <span class="balance-symbol" role="button" tabindex="0" aria-expanded="true" aria-controls="patrimonySparkBoxInicio" aria-label="Recolher gráfico do patrimônio"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span>
-        <span class="label" id="inicioPatrimonyEvolutionLabel">Evolução do patrimônio</span>
-      </span>
-      <div class="inicio-patrimony-period">
-        <select id="inicioPeriodSelect" aria-label="Período da evolução patrimonial">
-          <option value="3m">3 meses</option>
-          <option value="6m" selected>6 meses</option>
-          <option value="1y">1 ano</option>
-        </select>
-      </div>
-    </div>
-    <div class="patrimony-spark-box" id="patrimonySparkBoxInicio" aria-hidden="false">
-      <canvas id="patrimonySparklineInicio" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses" aria-describedby="inicioEvolutionData"></canvas>
-      <div id="inicioEvolutionData" class="card-visually-hidden"></div>
-      <span class="inicio-evolution-tooltip" id="inicioEvolutionTooltip" role="status" hidden></span>
-    </div>
-    <p class="inicio-patrimony-evolution-empty" id="inicioPatrimonyEvolutionEmpty" role="status" aria-live="polite" hidden>Sem histórico disponível para exibir a evolução.</p>
-  </section>
-
-
-
   <!-- DASHBOARD / ANÁLISES -->
   <div id="viewDashboard" class="tab-content">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
@@ -291,9 +250,9 @@
 
   <!-- [VIEW] Livro-Caixa -->
 <div id="viewContas" class="tab-content">
-    <div id="contasPeriodHost" class="contas-period-host">
-      <div class="contas-page-heading-copy">
-        <div class="contas-page-heading-title-row">
+    <div id="contasHeader" class="contas-header">
+      <div class="contas-header-copy">
+        <div class="contas-header-title-row">
           <h2>Livro-Caixa</h2>
           <div class="period-selector" id="universalPeriodBar" role="group" aria-label="Período de visualização">
             <div class="period-selector-picker">
@@ -429,9 +388,9 @@
   <!-- [VIEW] Investimentos — carteira compacta e detalhe por ativo -->
   <div id="viewInvest" class="tab-content invest-workspace">
     <div id="investMainView">
-      <header class="invest-workspace-header">
-        <div class="invest-workspace-heading">
-          <div class="invest-workspace-title-row"><h2>Investimentos</h2></div>
+      <header class="invest-header">
+        <div class="invest-header-copy">
+          <div class="invest-header-title-row"><h2>Investimentos</h2></div>
           <p class="hint">Acompanhe seus ativos e a evolução do patrimônio investido.</p>
         </div>
       </header>
@@ -478,9 +437,9 @@
   </div>
   <!-- [VIEW] Caixinhas — conteúdo delimitado pela view; header global permanece intacto -->
   <div id="viewPockets" class="tab-content pockets-view">
-    <section id="pocketsHeading" class="pockets-heading" aria-labelledby="pocketsTitle">
-      <div class="pockets-heading-copy">
-        <div class="pockets-heading-title-row"><h2 id="pocketsTitle">Caixinhas</h2></div>
+    <section id="pocketsHeader" class="pockets-header" aria-labelledby="pocketsTitle">
+      <div class="pockets-header-copy">
+        <div class="pockets-header-title-row"><h2 id="pocketsTitle">Caixinhas</h2></div>
         <p class="hint">Organize seu dinheiro por objetivos.</p>
       </div>
     </section>
@@ -519,12 +478,47 @@
   <!-- ABA: INÍCIO -->
     <!-- [VIEW] Início — Patrimônio, resumo e saúde financeira condensados -->
     <div id="viewInicio" class="tab-content active">
-      <div id="inicioPeriodHost" class="inicio-page-heading">
-        <div class="inicio-page-heading-copy">
-          <div class="inicio-page-heading-title-row"><h2>Início</h2></div>
-          <p class="hint">Resumo do seu patrimônio e da saúde financeira.</p>
+      <div class="inicio-header">
+        <div class="inicio-header-copy">
+          <div class="inicio-header-title-row"><h2>Início</h2></div>
+          <p class="hint">Resumo financeiro rápido</p>
         </div>
       </div>
+
+      <!-- C6-INICIO-04 — Patrimônio Total fora de card, direto na superfície da página -->
+      <section class="inicio-patrimonio" aria-labelledby="inicioPatrimonioLabel">
+        <span class="label" id="inicioPatrimonioLabel">Patrimônio total</span>
+        <div class="inicio-patrimonio-value">
+          <span class="amount"></span>
+          <span class="inicio-patrimonio-delta-slot" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <div class="balance-strip" id="balanceStrip"></div>
+
+      <!-- C6-INICIO-04 — evolução patrimonial independente, abaixo dos saldos -->
+      <section class="inicio-patrimony-evolution" id="inicioPatrimonyEvolution" aria-labelledby="inicioPatrimonyEvolutionLabel">
+        <div class="inicio-patrimony-evolution-head">
+          <span class="inicio-patrimony-evolution-title">
+            <span class="balance-symbol" role="button" tabindex="0" aria-expanded="true" aria-controls="patrimonySparkBoxInicio" aria-label="Recolher gráfico do patrimônio"><i class="fi fi-rr-wallet" aria-hidden="true"></i></span>
+            <span class="label" id="inicioPatrimonyEvolutionLabel">Evolução do patrimônio</span>
+          </span>
+          <div class="inicio-patrimony-period">
+            <select id="inicioPeriodSelect" aria-label="Período da evolução patrimonial">
+              <option value="3m">3 meses</option>
+              <option value="6m" selected>6 meses</option>
+              <option value="1y">1 ano</option>
+            </select>
+          </div>
+        </div>
+        <div class="patrimony-spark-box" id="patrimonySparkBoxInicio" aria-hidden="false">
+          <canvas id="patrimonySparklineInicio" role="img" aria-label="Evolução do patrimônio nos últimos 6 meses" aria-describedby="inicioEvolutionData"></canvas>
+          <div id="inicioEvolutionData" class="card-visually-hidden"></div>
+          <span class="inicio-evolution-tooltip" id="inicioEvolutionTooltip" role="status" hidden></span>
+        </div>
+        <p class="inicio-patrimony-evolution-empty" id="inicioPatrimonyEvolutionEmpty" role="status" aria-live="polite" hidden>Sem histórico disponível para exibir a evolução.</p>
+      </section>
+
       <div class="inicio-grid">
         <!-- Saúde financeira -->
         <div class="inicio-card advanced-dashboard-card">
@@ -542,8 +536,11 @@
 
   <div id="viewMenu" class="tab-content">
     <section id="menuMainContent" class="menu-page" aria-labelledby="menuPageTitle">
-      <header class="menu-page-header">
-        <div><h2 id="menuPageTitle">Menu</h2><p class="hint">Acesse as áreas e ferramentas do aplicativo.</p></div>
+      <header class="menu-header">
+        <div class="menu-header-copy">
+          <div class="menu-header-title-row"><h2 id="menuPageTitle">Menu</h2></div>
+          <p class="hint">Acesse as áreas e ferramentas do aplicativo.</p>
+        </div>
       </header>
       <label class="menu-search-field" for="menuSearchInput">
         <i class="fi fi-rr-search" aria-hidden="true"></i>

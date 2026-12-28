@@ -12,7 +12,7 @@ module.exports = defineModule({
       await step('abrir Caixinhas', async () => {
         await actions.openTab('pockets');
         if (await actions.activeTab() !== 'viewPockets') throw new Error('viewPockets esperado');
-        for (const selector of ['#pocketsHeading', '#pocketBalanceStrip', '#pocketListView', '#pocketGrid']) {
+        for (const selector of ['#pocketsHeader', '#pocketBalanceStrip', '#pocketListView', '#pocketGrid']) {
           await assertions.visible(selector);
         }
       });

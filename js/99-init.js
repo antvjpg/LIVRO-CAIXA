@@ -408,10 +408,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabScrollPositions = {};
   function syncPeriodSelectorPlacement(tabName) {
     const targetByTab = {
-      inicio: '#inicioPeriodHost .inicio-page-heading-title-row',
-      contas: '#contasPeriodHost .contas-page-heading-title-row',
-      pockets: '#viewPockets .pockets-heading-title-row',
-      invest: '#viewInvest .invest-workspace-title-row'
+      inicio: '#viewInicio .inicio-header .inicio-header-title-row',
+      contas: '#contasHeader .contas-header-title-row',
+      pockets: '#viewPockets .pockets-header-title-row',
+      invest: '#viewInvest .invest-header-title-row'
     };
     const selector = targetByTab[tabName] || null;
     if (typeof placePeriodSelector === 'function') {
@@ -461,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewGoals')?.classList.toggle('active', tabName === 'goals');
     document.getElementById('viewInicio')?.classList.toggle('active', tabName === 'inicio');
     document.getElementById('viewMenu')?.classList.toggle('active', tabName === 'menu');
-    document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'contas' && tabName !== 'inicio');
+    document.getElementById('balanceStrip')?.classList.toggle('section-hidden', tabName !== 'inicio');
     syncPeriodSelectorPlacement(tabName);
     if (tabName === 'bills') renderBills();
     if (tabName === 'cards') renderCards();

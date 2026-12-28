@@ -106,76 +106,76 @@
 }
 
 /* O seletor ocupa a mesma linha do título da área, sem criar uma faixa própria. */
-.contas-page-heading,
-.inicio-page-heading,
-#viewInvest .invest-workspace-header,
-#viewPockets .pockets-heading{
+.contas-header,
+.inicio-header,
+#viewInvest .invest-header,
+#viewPockets .pockets-header{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
   flex-wrap:nowrap;
 }
-.contas-page-heading,
-.inicio-page-heading{
+.contas-header,
+.inicio-header{
   display:block;
   margin:0 0 16px;
   padding:0 0 12px;
   border-bottom:1px solid var(--line);
 }
-.contas-page-heading-copy,
-.inicio-page-heading-copy,
-#viewInvest .invest-workspace-heading,
-#viewPockets .pockets-heading-copy{
+.contas-header-copy,
+.inicio-header-copy,
+#viewInvest .invest-header-copy,
+#viewPockets .pockets-header-copy{
   flex:1 1 auto;
   min-width:0;
 }
-.contas-page-heading-copy h2,
-.inicio-page-heading-copy h2{
+.contas-header-copy h2,
+.inicio-header-copy h2{
   margin:0;
   color:var(--ink);
   font-size:var(--font-size-title-large);
   line-height:var(--line-height-copy);
   font-weight:var(--font-weight-extrabold);
 }
-.contas-page-heading-copy .hint,
-.inicio-page-heading-copy .hint{margin:4px 0 0;font-size:var(--font-size-small);}
-#viewInvest .invest-workspace-heading h2{margin:0;}
-#viewInvest .invest-workspace-heading .hint{margin:4px 0 0;}
-#viewPockets .pockets-heading{margin-bottom:16px;}
+.contas-header-copy .hint,
+.inicio-header-copy .hint{margin:4px 0 0;font-size:var(--font-size-small);}
+#viewInvest .invest-header-copy h2{margin:0;}
+#viewInvest .invest-header-copy .hint{margin:4px 0 0;}
+#viewPockets .pockets-header{margin-bottom:16px;}
 #universalPeriodBar .period-selector-current{white-space:nowrap;}
 @media(max-width:380px){
-  .contas-page-heading,
-  #viewInvest .invest-workspace-header,
-  #viewPockets .pockets-heading{gap:6px;}
+  .contas-header,
+  #viewInvest .invest-header,
+  #viewPockets .pockets-header{gap:6px;}
   .period-selector-current{gap:5px;padding-inline:5px;}
 }
 
 
 /* Cabeçalhos: seletor na linha do título; subtítulo mantém a largura integral. */
-#contasPeriodHost,
-#inicioPeriodHost{margin:0 0 16px;min-width:0;width:100%;}
-#viewPockets .pockets-heading-copy,
-#viewInvest .invest-workspace-heading{display:block;flex:1 1 auto;min-width:0;width:100%;}
-#contasPeriodHost .contas-page-heading-title-row,
-#inicioPeriodHost .inicio-page-heading-title-row,
-#viewPockets .pockets-heading-title-row,
-#viewInvest .invest-workspace-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;}
-#contasPeriodHost .contas-page-heading-title-row h2,
-#inicioPeriodHost .inicio-page-heading-title-row h2,
-#viewPockets .pockets-heading-title-row h2,
-#viewInvest .invest-workspace-title-row h2{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;}
-#contasPeriodHost .contas-page-heading-copy > .hint,
-#inicioPeriodHost .inicio-page-heading-copy > .hint,
-#viewPockets .pockets-heading-copy > .hint,
-#viewInvest .invest-workspace-heading > .hint{display:block;width:100%;max-width:none;margin:4px 0 0;white-space:normal;}
-#viewPockets .pockets-heading,
-#viewInvest .invest-workspace-header{display:block;min-width:0;}
+#contasHeader,
+#viewInicio .inicio-header{margin:0 0 16px;min-width:0;width:100%;}
+#viewPockets .pockets-header-copy,
+#viewInvest .invest-header-copy{display:block;flex:1 1 auto;min-width:0;width:100%;}
+#contasHeader .contas-header-title-row,
+#viewInicio .inicio-header .inicio-header-title-row,
+#viewPockets .pockets-header-title-row,
+#viewInvest .invest-header-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;}
+#contasHeader .contas-header-title-row h2,
+#viewInicio .inicio-header .inicio-header-title-row h2,
+#viewPockets .pockets-header-title-row h2,
+#viewInvest .invest-header-title-row h2{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;}
+#contasHeader .contas-header-copy > .hint,
+#viewInicio .inicio-header .inicio-header-copy > .hint,
+#viewPockets .pockets-header-copy > .hint,
+#viewInvest .invest-header-copy > .hint{display:block;width:100%;max-width:none;margin:4px 0 0;white-space:normal;}
+#viewPockets .pockets-header,
+#viewInvest .invest-header{display:block;min-width:0;}
 #universalPeriodBar.period-selector{flex:0 0 auto;width:auto;margin:0 0 0 auto;}
 @media(max-width:380px){
-  #contasPeriodHost .contas-page-heading-title-row,
-  #inicioPeriodHost .inicio-page-heading-title-row,
-  #viewPockets .pockets-heading-title-row,
-  #viewInvest .invest-workspace-title-row{gap:6px;}
+  #contasHeader .contas-header-title-row,
+  #viewInicio .inicio-header .inicio-header-title-row,
+  #viewPockets .pockets-header-title-row,
+  #viewInvest .invest-header-title-row{gap:6px;}
   .period-selector-current{gap:5px;padding-inline:5px;}
 }
