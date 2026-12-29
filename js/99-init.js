@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
   const menuLogView = document.getElementById('panelLOG');
-  const menuLabsView = document.getElementById('panelFeatureProfile');
+  const menuLabsView = document.getElementById('panelLabs');
   const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
   const menuProfileHeading = profileView?.querySelector('.profile-heading');
   const menuLogBack = menuLogView?.querySelector('[data-log-back]');
@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     }
     const menuVoltar = document.querySelector('#viewProfile:not([hidden]) .menu-profile-back')
-      || document.querySelector('#panelFeatureProfile:not([hidden]) [data-labs-back]')
+      || document.querySelector('#panelLabs:not([hidden]) [data-labs-back]')
       || document.querySelector('#panelLOG:not([hidden]) [data-log-back]');
     if (menuVoltar) {
       menuVoltar.click();
@@ -1311,10 +1311,10 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
 
     try {
       await persistProfileSettings();
-      const status = document.getElementById('profileSettingsStatus') || document.getElementById('featureProfileStatus');
+      const status = document.getElementById('profileSettingsStatus') || document.getElementById('labsStatus');
       if (status) status.textContent = 'Meses de projeção salvos automaticamente.';
     } catch (err) {
-      const status = document.getElementById('profileSettingsStatus') || document.getElementById('featureProfileStatus');
+      const status = document.getElementById('profileSettingsStatus') || document.getElementById('labsStatus');
       if (status) status.textContent = 'Projeção salva localmente; sincronização remota falhou.';
       logSyncError('meses de projeção', err);
     }

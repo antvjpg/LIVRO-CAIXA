@@ -54,7 +54,7 @@ Ações e mapeamentos verificados (`js/99-init.js:1607-1628`, `js/legacy/patches
 | `goals` | patch dedicated `switchTab('goals')` | `#viewGoals` | `nav.dataset.active` removido (ver §7) |
 | `investments` | alias de `invest` | `#viewInvest` | — |
 | `profile` | `switchTab('profile')` + scroll topo | `#viewProfile` | — |
-| `lab` | `openFeatureProfile()` | mantém view anterior | abre `#panelFeatureProfile` |
+| `lab` | `openFeatureProfile()` | mantém view anterior | abre `#panelLabs` |
 | `novoLog` | `openModal('panelLOG')` | mantém view anterior | abre `#panelLOG` |
 
 Regra transversal: **todo** clique em ação do Drawer chama `closeDrawer()` ao final; `Escape` e clique no overlay também fecham. Ações de painel não alteram a view ativa.

@@ -20,12 +20,19 @@
   function compoundFutureValue(principal, payment, monthlyRate, months) {
     let balance = Math.max(0, principal);
     const paymentValue = Math.max(0, payment);
+    const totalMonths = Math.max(0, Number(months) || 0);
+    const wholeMonths = Math.floor(totalMonths);
+    const fraction = totalMonths - wholeMonths;
     const points = [balance];
-    for (let month = 1; month <= months; month++) {
+    for (let month = 1; month <= wholeMonths; month++) {
       balance = balance * (1 + monthlyRate) + paymentValue;
       points.push(balance);
     }
-    const invested = Math.max(0, principal) + paymentValue * months;
+    if (fraction > 0.000001) {
+      balance = balance * Math.pow(1 + monthlyRate, fraction) + paymentValue * fraction;
+      points.push(balance);
+    }
+    const invested = Math.max(0, principal) + paymentValue * totalMonths;
     return { final: balance, invested, interest: balance - invested, points };
   }
   function compoundTaxRates(days) {
@@ -78,7 +85,14 @@
     if (!box || !canvas) return;
     if (typeof Chart === 'undefined') { box.hidden = true; return; }
     box.hidden = false;
-    const labels = scenario.points.map((_, index) => index === 0 ? 'Início' : String(index));
+    const totalMonths = Math.max(0, Number(months) || 0);
+    const wholeMonths = Math.floor(totalMonths);
+    const hasFraction = (totalMonths - wholeMonths) > 0.000001;
+    const labels = scenario.points.map((_, index) => {
+      if (index === 0) return 'Início';
+      if (hasFraction && index === scenario.points.length - 1) return `${Math.round(totalMonths * 30)}d`;
+      return String(index);
+    });
     const bodyStyle = getComputedStyle(document.body);
     const textColor = bodyStyle.getPropertyValue('--ink-soft').trim() || '#55635B';
     const gridColor = bodyStyle.getPropertyValue('--line').trim() || '#D8D2C1';
@@ -209,7 +223,7 @@
       ? Math.min(18000, Math.max(1, Math.round(termValue)))
       : Math.min(18000, Math.max(1, Math.round(termValue) * 30));
     const months = unitDays
-      ? Math.max(1, Math.ceil(days / 30))
+      ? days / 30
       : Math.min(600, Math.max(1, Math.round(termValue)));
     const scenarioRatePct = parseCompoundRate(document.getElementById('ciRate')?.value);
     const scenarioPeriod = document.getElementById('ciRatePeriod')?.value || 'm';
@@ -224,13 +238,15 @@
     const benchmarkDefs = [];
     if (document.getElementById('ciBenchCdi')?.checked) benchmarkDefs.push({ name: 'CDI', ratePct: compoundBenchmarkRatePct('cdi') });
     if (document.getElementById('ciBenchSelic')?.checked) benchmarkDefs.push({ name: 'Selic', ratePct: compoundBenchmarkRatePct('selic') });
-    if (document.getElementById('ciBenchPoupanca')?.checked) benchmarkDefs.push({ name: 'Poupança', ratePct: compoundBenchmarkRatePct('poupanca') });
+    if (document.getElementById('ciBenchPoupanca')?.checked) benchmarkDefs.push({ name: 'Poupança', ratePct: compoundBenchmarkRatePct('poupanca'), taxExempt: true });
     if (document.getElementById('ciBenchCustom')?.checked) benchmarkDefs.push({ name: 'Personalizado', ratePct: parseCompoundRate(document.getElementById('ciBenchmarkRate')?.value) });
-    const benchmarks = benchmarkDefs.map((def) => ({
-      name: def.name,
-      ratePct: def.ratePct,
-      result: compoundApplyTaxes(compoundFutureValue(initial, monthly, def.ratePct / 100, months), days)
-    }));
+    const benchmarks = benchmarkDefs.map((def) => {
+      const raw = compoundFutureValue(initial, monthly, def.ratePct / 100, months);
+      const result = def.taxExempt
+        ? { ...raw, irPct: 0, iofPct: 0, taxDays: Math.max(1, Math.round(Number(days) || 1)), taxIr: 0, taxIof: 0, taxTotal: 0, netInterest: Math.max(0, raw.interest), netFinal: raw.final }
+        : compoundApplyTaxes(raw, days);
+      return { name: def.name, ratePct: def.ratePct, result };
+    });
 
     const results = document.getElementById('ciResults');
     if (results) {
@@ -285,12 +301,3 @@
 
     renderCompoundCalcChart(months, scenario, benchmarks);
 }
-
-  function parsePtNumberValue(raw) {
-    const text = String(raw || '').trim();
-    if (!text) return 0;
-    if (text.includes(',') && text.includes('.')) return Number(text.replace(/\./g, '').replace(',', '.')) || 0;
-    if (text.includes(',')) return Number(text.replace(',', '.')) || 0;
-    if (/^\d{1,3}(?:\.\d{3})+$/.test(text)) return Number(text.replace(/\./g, '')) || 0;
-    return Number(text) || 0;
-  }

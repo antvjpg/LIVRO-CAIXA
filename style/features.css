@@ -1,13 +1,13 @@
 /* LIVRO-CAIXA · features.css — Labs, conciliação, cartões, export, contas/calendário, modais, bills, perfil, metas, investimentos e diagnóstico, com as séries versionadas na ordem original (styles.css: 1677-8539). Cascata: themes → base → components → layout → features → dashboard-chat. */
   /* V18-12 — redesign visual do painel Recursos completos (Labs). Apenas apresentação; IDs e lógica existentes preservados. */
-  .feature-profile-panel{max-width:680px;padding:0;max-height:90vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 24px 70px var(--shadow-color);}
-  .feature-profile-panel.open{display:block;}
-  .feature-profile-header{display:flex;justify-content:space-between;gap:18px;padding:24px 26px 20px;background:linear-gradient(135deg,var(--surface),var(--paper));border-bottom:1px solid var(--line);}
-  .feature-profile-title-wrap{min-width:0;}
-  .feature-profile-kicker{display:block;font-size:var(--font-size-micro);font-weight:var(--font-weight-extrabold);letter-spacing:var(--letter-spacing-kicker);color:var(--accent);margin-bottom:6px;}
-  .feature-profile-panel .feature-profile-header h3{margin:0;font-size:var(--font-size-display);line-height:var(--line-height-tight);display:flex;align-items:center;gap:8px;}
-  .feature-profile-status-dot{width:7px;height:7px;border-radius:50%;background:var(--warning);box-shadow:0 0 0 4px color-mix(in srgb,var(--warning) 12%,transparent);}
-  .feature-profile-intro{margin:7px 0 0;max-width:560px;color:var(--ink-soft);font-size:var(--font-size-small);line-height:var(--line-height-body);}
+  .feature-profile-panel,.labs-panel{max-width:680px;padding:0;max-height:90vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 24px 70px var(--shadow-color);}
+  .feature-profile-panel.open,.labs-panel.open{display:block;}
+  .feature-profile-header,.labs-header{display:flex;justify-content:space-between;gap:18px;padding:24px 26px 20px;background:linear-gradient(135deg,var(--surface),var(--paper));border-bottom:1px solid var(--line);}
+  .feature-profile-title-wrap,.labs-title-wrap{min-width:0;}
+  .feature-profile-kicker,.labs-kicker{display:block;font-size:var(--font-size-micro);font-weight:var(--font-weight-extrabold);letter-spacing:var(--letter-spacing-kicker);color:var(--accent);margin-bottom:6px;}
+  .feature-profile-panel .feature-profile-header h3,.labs-panel .labs-header h3{margin:0;font-size:var(--font-size-display);line-height:var(--line-height-tight);display:flex;align-items:center;gap:8px;}
+  .feature-profile-status-dot,.labs-status-dot{width:7px;height:7px;border-radius:50%;background:var(--warning);box-shadow:0 0 0 4px color-mix(in srgb,var(--warning) 12%,transparent);}
+  .feature-profile-intro,.labs-intro{margin:7px 0 0;max-width:560px;color:var(--ink-soft);font-size:var(--font-size-small);line-height:var(--line-height-body);}
   .feature-profile-close{flex:0 0 auto;align-self:flex-start;border-radius:9px;font-size:var(--font-size-title-large);line-height:var(--line-height-none);}
   /* ===== Conciliação Bancária - Redesenhada ===== */
 .reconciliation-card {
@@ -363,7 +363,7 @@
   .feature-profile-primary-actions button{min-height:42px;}
   .feature-profile-primary-actions .primary{flex:1.25;}
   .feature-profile-primary-actions button:not(.primary){flex:1;}
-  .feature-profile-feedback{min-height:0;margin:8px 26px 0;color:var(--ink-soft);font-size:var(--font-size-caption);line-height:var(--line-height-comfortable);}
+  .feature-profile-feedback,.labs-feedback{min-height:0;margin:8px 26px 0;color:var(--ink-soft);font-size:var(--font-size-caption);line-height:var(--line-height-comfortable);}
   .feature-profile-section .feature-profile-feedback{margin:9px 0 0;}
   .compound-calc{margin:18px 26px 0;}
   .compound-calc-head{display:flex;flex-direction:column;gap:3px;margin-bottom:13px;}
@@ -406,12 +406,12 @@
   .feature-profile-security{margin-bottom:26px;}
   /* Proteção local: estilos legados removidos (fonte única: bloco [data-profile-section="security"] abaixo). */
   @media(max-width:600px){
-    .feature-profile-panel{max-width:100%;max-height:92vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:15px;}
-    .feature-profile-header{padding:20px 17px 16px;}
-    .feature-profile-panel .feature-profile-header h3{font-size:var(--font-size-title-large);}
+    .feature-profile-panel,.labs-panel{max-width:100%;max-height:92vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:15px;}
+    .feature-profile-header,.labs-header{padding:20px 17px 16px;}
+    .feature-profile-panel .feature-profile-header h3,.labs-panel .labs-header h3{font-size:var(--font-size-title-large);}
     .feature-profile-section{margin:14px 17px 0;padding:13px;}
     .feature-profile-primary-actions{margin:14px 17px 0;flex-direction:column;}
-    .feature-profile-feedback{margin-left:17px;margin-right:17px;}
+    .feature-profile-feedback,.labs-feedback{margin-left:17px;margin-right:17px;}
     .compound-calc{margin:14px 17px 0;}
     .compound-calc-results{grid-template-columns:1fr;}
     .compound-calc-chart{height:175px;}
@@ -943,8 +943,8 @@ body.dark-mode .calendar-filter-control{background:var(--surface-raised);border-
   
   
   
-  .feature-profile-panel,.feature-profile-section,.feature-profile-toggle,.bill-share-panel,.bill-share-message,.calendar-filter-control{background:var(--surface);border-color:var(--line);color:var(--ink);}
-  .feature-profile-header{background:linear-gradient(135deg,var(--surface-raised),var(--surface));}.feature-profile-section{background:var(--paper-2);}.feature-profile-toggle{background:var(--paper);}
+  .feature-profile-panel,.labs-panel,.feature-profile-section,.feature-profile-toggle,.bill-share-panel,.bill-share-message,.calendar-filter-control{background:var(--surface);border-color:var(--line);color:var(--ink);}
+  .feature-profile-header,.labs-header{background:linear-gradient(135deg,var(--surface-raised),var(--surface));}.feature-profile-section{background:var(--paper-2);}.feature-profile-toggle{background:var(--paper);}
   .feature-profile-toggle-copy strong,.feature-profile-panel .feature-profile-section h4,.bill-share-head h3{color:var(--ink);}.feature-profile-toggle-copy small,.feature-profile-section-desc,.feature-profile-section-tag{color:var(--ink-soft);}
   .feature-profile-switch{background:var(--line)}.feature-profile-switch:after{background:var(--surface-raised);}
   /* No tema escuro o thumb precisa ser claro: --surface-raised sobre --line
@@ -7745,8 +7745,8 @@ body.menu-account-open .fab-add{display:none;}
 /* Proteção local: organização compacta, consistente e responsiva. */
 
 /* LABS como tela interna do Menu — remover a apresentação herdada de modal. */
-#panelFeatureProfile.menu-labs-view[hidden]{display:none;}
-#panelFeatureProfile.menu-labs-view:not([hidden]){
+#panelLabs.menu-labs-view[hidden]{display:none;}
+#panelLabs.menu-labs-view:not([hidden]){
   display:block;
   width:100%;
   max-width:none;
@@ -7761,10 +7761,10 @@ body.menu-account-open .fab-add{display:none;}
   color:var(--ink);
   box-sizing:border-box;
 }
-#panelFeatureProfile.menu-labs-view .menu-profile-back{
+#panelLabs.menu-labs-view .menu-profile-back{
   margin:0 0 12px;
 }
-#panelFeatureProfile.menu-labs-view .feature-profile-header{
+#panelLabs.menu-labs-view .labs-header{
   display:block;
   margin:0;
   padding:8px 0 14px;
@@ -7772,27 +7772,27 @@ body.menu-account-open .fab-add{display:none;}
   border-bottom:1px solid var(--line);
   background:transparent;
 }
-#panelFeatureProfile.menu-labs-view .feature-profile-header h3{
+#panelLabs.menu-labs-view .labs-header h3{
   font-size:var(--font-size-title-large);
   line-height:var(--line-height-copy);
 }
-#panelFeatureProfile.menu-labs-view .feature-profile-intro{
+#panelLabs.menu-labs-view .labs-intro{
   max-width:680px;
 }
-#panelFeatureProfile.menu-labs-view .feature-profile-feedback{
+#panelLabs.menu-labs-view .labs-feedback{
   margin:10px 0 0;
 }
-#panelFeatureProfile.menu-labs-view .compound-calc{
+#panelLabs.menu-labs-view .compound-calc{
   margin:14px 0 0;
 }
 @media(max-width:680px){
-  #panelFeatureProfile.menu-labs-view:not([hidden]){
+  #panelLabs.menu-labs-view:not([hidden]){
     padding-bottom:calc(24px + env(safe-area-inset-bottom));
   }
-  #panelFeatureProfile.menu-labs-view .feature-profile-header{
+  #panelLabs.menu-labs-view .labs-header{
     padding:6px 0 12px;
   }
-  #panelFeatureProfile.menu-labs-view .compound-calc{
+  #panelLabs.menu-labs-view .compound-calc{
     margin-top:12px;
   }
 }

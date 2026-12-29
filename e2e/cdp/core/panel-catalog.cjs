@@ -8,7 +8,7 @@
  */
 
 const PANELS = [
-  'panelNovo', 'panelBanco', 'panelCategoria', 'panelFiltros', 'panelFeatureProfile',
+  'panelNovo', 'panelBanco', 'panelCategoria', 'panelFiltros', 'panelLabs',
   'panelDiagnostico', 'panelTransferencia', 'panelBill', 'panelBillLaunch', 'panelReceivable',
   'panelBillShare', 'panelCard', 'panelPurchase', 'panelInvest', 'panelPocket',
   'panelPocketMovement', 'panelInvestMovement', 'panelCryptoReconcile', 'panelExportFormat',
@@ -28,7 +28,7 @@ const OPENERS = {
   panelCard: 'openCardModal',
   panelCustomPeriod: 'openCustomPeriodModal',
   panelDiagnostico: 'openDiagnostics',
-  panelFeatureProfile: 'openFeatureProfile',
+  panelLabs: 'openFeatureProfile',
   panelGoalForm: 'openNewGoalModal',
   panelInvest: 'openNewInvestModal',
   panelNovo: 'openNewEntryModal',

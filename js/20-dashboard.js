@@ -1820,7 +1820,7 @@
     renderFeatureProfile();
     const menu = document.getElementById('viewMenu');
     const main = document.getElementById('menuMainContent');
-    const labs = document.getElementById('panelFeatureProfile');
+    const labs = document.getElementById('panelLabs');
     const profile = document.getElementById('viewProfile');
     const log = document.getElementById('panelLOG');
     if (!menu || !main || !labs) return;
