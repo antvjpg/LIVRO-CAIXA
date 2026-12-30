@@ -11,22 +11,57 @@ document.addEventListener('DOMContentLoaded', () => {
       try { const r = ev?.reason; simpleLog?.error?.('app.promise', 'Promise rejeitada sem tratamento.', r, { tipo: r?.name || typeof r }); } catch {}
     });
   }
-  /* A antiga tela Perfil passa a ser uma área interna do Menu. */
-  const profileView = document.getElementById('viewProfile');
+  /* As áreas internas do Menu são páginas próprias, abrigadas em menuProfileHost. */
+  const profileViewIds = ['viewAccount', 'viewPreferences', 'viewSecurity', 'viewReconciliation', 'viewIntelligence'];
+  const profileViews = profileViewIds.map(id => document.getElementById(id)).filter(Boolean);
+  const profileViewBySection = {
+    account: document.getElementById('viewAccount'),
+    preferences: document.getElementById('viewPreferences'),
+    security: document.getElementById('viewSecurity'),
+    reconciliation: document.getElementById('viewReconciliation'),
+    intelligence: document.getElementById('viewIntelligence'),
+  };
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
-  const menuLogView = document.getElementById('panelLog');
-  const menuLabsView = document.getElementById('panelLabs');
+  const menuLogView = document.getElementById('viewLog');
+  const menuLabsView = document.getElementById('viewLabs');
   const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
-  const menuProfileHeading = profileView?.querySelector('.profile-heading');
-  const managementPanels = ['panelBanco', 'panelCategoria', 'panelOrcamento'].map(id => document.getElementById(id)).filter(Boolean);
+  const managementPanels = ['viewBank', 'viewCategory', 'viewBudget'].map(id => document.getElementById(id)).filter(Boolean);
+  const LAST_MANAGEMENT_PAGE_KEY = 'livrocaixa_last_management_page';
+  /* Único dono da visibilidade das subviews internas do Menu (uma por vez). */
+  const menuSubviews = [...profileViews, menuLogView, menuLabsView, ...managementPanels].filter(Boolean);
+  let activeMenuSubview = null;
+  function setMenuSubview(target = null, opts = {}) {
+    menuSubviews.forEach(view => { view.hidden = view !== target; });
+    if (menuMainContent) menuMainContent.hidden = !!target;
+    document.body.classList.toggle('menu-account-open', !!target && opts.kind !== 'management');
+    document.body.classList.toggle('menu-management-open', !!target && opts.kind === 'management');
+    activeMenuSubview = target || null;
+    /* No máximo uma chave persistida por vez: a view aberta é a única lembrada. */
+    if (typeof persistLastProfileSection === 'function') persistLastProfileSection('');
+    try { sessionStorage.removeItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {}
+    if (opts.persist === 'profile' && typeof persistLastProfileSection === 'function') persistLastProfileSection(opts.section || '');
+    else if (opts.persist === 'management' && opts.id) {
+      try { sessionStorage.setItem(LAST_MANAGEMENT_PAGE_KEY, opts.id); } catch (e) {}
+    }
+    if (opts.scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeMenuSubview() {
+    activeProfileEntry?.setAttribute('aria-expanded', 'false');
+    activeProfileEntry = null;
+    setMenuSubview(null, { scroll: true });
+  }
+  window.setMenuSubview = setMenuSubview;
+  let activeProfileEntry = null;
   let managementReturnToEntry = false;
-  function closeManagementPage() {
-    managementPanels.forEach(panel => { panel.hidden = true; panel.classList.remove('management-page-panel'); });
-    if (menuMainContent) menuMainContent.hidden = false;
-    document.body.classList.remove('menu-management-open');
+  function closeManagementPage(opts = {}) {
     managementReturnToEntry = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (activeMenuSubview && managementPanels.includes(activeMenuSubview)) {
+      let kept = null;
+      if (opts.keepPersisted) { try { kept = sessionStorage.getItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {} }
+      closeMenuSubview();
+      if (kept) { try { sessionStorage.setItem(LAST_MANAGEMENT_PAGE_KEY, kept); } catch (e) {} }
+    } else if (!opts.keepPersisted) { try { sessionStorage.removeItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {} }
   }
   function openManagementPage(id, options = {}) {
     const panel = document.getElementById(id);
@@ -35,26 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
        os valores digitados permanecem no DOM para restaurar o formulário. */
     if (options.returnToEntry && typeof window.closeAllPanels === 'function') window.closeAllPanels();
     if ((document.body.dataset.tab || currentTab) !== 'menu') window.switchTab('menu');
-    if (profileView) profileView.hidden = true;
-    if (menuLogView) menuLogView.hidden = true;
-    if (menuLabsView) menuLabsView.hidden = true;
-    if (menuMainContent) menuMainContent.hidden = true;
-    managementPanels.forEach(item => { item.hidden = item !== panel; item.classList.toggle('management-page-panel', item === panel); });
+    setMenuSubview(panel, { kind: 'management', persist: 'management', id, scroll: true });
     if (!panel.dataset.managementBackReady) {
       const back = document.createElement('button');
       back.type = 'button'; back.className = 'menu-profile-back management-page-back';
       back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
-      back.addEventListener('click', closeManagementPage);
-      panel.querySelector('h3')?.insertAdjacentElement('beforebegin', back);
+      back.addEventListener('click', () => closeManagementPage());
+      const anchor = panel.querySelector('.management-page-header') || panel.querySelector('h3');
+      anchor?.insertAdjacentElement('beforebegin', back);
       panel.dataset.managementBackReady = 'true';
     }
-    panel.hidden = false;
     managementReturnToEntry = !!options.returnToEntry;
-    document.body.classList.add('menu-management-open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   managementPanels.forEach(panel => {
-    panel.classList.remove('panel', 'open'); panel.hidden = true;
+    panel.hidden = true;
     profileHost?.appendChild(panel);
     panel.querySelector('.modal-close')?.remove();
   });
@@ -63,15 +92,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuLogBack = menuLogView?.querySelector('[data-log-back]');
   if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
   if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
-  let activeProfileEntry = null;
-  if (profileView && profileHost) {
-    profileHost.appendChild(profileView);
-    profileView.classList.remove('tab-content', 'active');
-    profileView.classList.add('menu-profile-subview');
-    profileView.setAttribute('role', 'region');
-    profileView.setAttribute('aria-label', 'Conta e configurações');
-    profileView.hidden = true;
-  }
+  profileViews.forEach(view => {
+    if (!profileHost) return;
+    profileHost.appendChild(view);
+    view.setAttribute('role', 'region');
+    view.hidden = true;
+  });
 
   /* Rede de segurança: registrada NO INÍCIO do handler para que qualquer erro
      posterior em inicialização não impeça o registro. Se a sessão não resolver
@@ -390,9 +416,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const managementVoltar = document.querySelector('#menuProfileHost .management-page-panel:not([hidden]) .management-page-back');
     if (managementVoltar) { managementVoltar.click(); return true; }
-    const menuVoltar = document.querySelector('#viewProfile:not([hidden]) .menu-profile-back')
-      || document.querySelector('#panelLabs:not([hidden]) [data-labs-back]')
-      || document.querySelector('#panelLog:not([hidden]) [data-log-back]');
+    const menuVoltar = document.querySelector('.menu-profile-subview:not([hidden]) .menu-profile-back')
+      || document.querySelector('#viewLabs:not([hidden]) [data-labs-back]')
+      || document.querySelector('#viewLog:not([hidden]) [data-log-back]');
     if (menuVoltar) {
       menuVoltar.click();
       return true;
@@ -481,8 +507,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.switchTabOriginal = function(tabName, opts = {}) {
     if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    const menuOverlayOpen = (profileView && !profileView.hidden) || (menuLabsView && !menuLabsView.hidden) || (menuLogView && !menuLogView.hidden) || managementPanels.some(panel => !panel.hidden);
-    if (menuOverlayOpen) { closeMenuProfile(false); closeManagementPage(); }
+    const menuOverlayOpen = !!activeMenuSubview || menuSubviews.some(view => !view.hidden);
+    if (menuOverlayOpen) closeMenuProfile(false);
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
     if (!sameTab && previousTab && !opts.fromBack && !opts.skipHistory) {
@@ -1210,7 +1236,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
 
 
   // Acessibilidade: elementos com role=button precisam responder a Enter/Espaço.
-  document.querySelectorAll('#viewProfile .profile-item[role="button"]').forEach(item => {
+  document.querySelectorAll('.menu-profile-subview .profile-item[role="button"]').forEach(item => {
     item.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
@@ -1285,7 +1311,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     { id: 'avatar-geometry-25', nome: 'Robô Rindo', arquivo: 'assets/avatars/avatar-geometry-25.svg' }
   ];
   const avatarGrid = document.getElementById('avatarGrid');
-  const avatarHeading = document.querySelector('#viewProfile .profile-avatar');
+  const avatarHeading = document.querySelector('#viewAccount .profile-avatar');
   const avatarLocalUrl = (arquivo) => `./${arquivo}`;
   function isLocalAvatar(id) {
     return id.startsWith('avatar-geometry-');
@@ -1448,6 +1474,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     }
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser) refreshStaleInvestmentQuotes(); });
+  document.getElementById('btnNewBudget')?.addEventListener('click', () => { if (typeof window.openBudgetForm === 'function') window.openBudgetForm(); });
+  document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
   document.getElementById('btnRunReconciliation')?.addEventListener('click', () => {
     const bankId = document.getElementById('reconcileBank')?.value;
     const reported = readMoneyInput('reconcileReported');
@@ -1610,71 +1638,35 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     if (action === 'budget') openBudgetModal();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
-  /* Telas internas do Menu: cada categoria abre sua própria página. */
-  const profileShell = profileView ? profileView.querySelector('.profile-shell') : null;
-  const profileGroups = profileShell ? Array.from(profileShell.querySelectorAll(':scope > .profile-group')) : [];
-  const profileSections = [
-    { key: 'account', label: 'Conta' },
-    { key: 'preferences', label: 'Preferências' },
-    { key: 'reconciliation', label: 'Conciliação' },
-    { key: 'intelligence', label: 'Análise assistida' },
-    { key: 'security', label: 'Segurança' }
-  ];
-  const profileBack = document.createElement('button');
-  profileBack.type = 'button';
-  profileBack.className = 'menu-profile-back';
-  profileBack.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
-  if (profileShell) {
-    const heading = profileShell.querySelector('.profile-heading');
-    if (heading) heading.insertAdjacentElement('beforebegin', profileBack);
-    profileGroups.forEach((group, index) => {
-      const sectionKey = group.dataset.profileSection;
-      if (!profileSections.some(section => section.key === sectionKey)) {
-        group.hidden = true;
-        return;
-      }
-      group.id = group.dataset.profileSectionId
-        ? 'profile-section-' + group.dataset.profileSectionId
-        : 'profile-section-' + sectionKey + '-' + index;
-      group.hidden = true;
-    });
-  }
+  /* Telas internas do Menu: cada entrada abre sua própria página view*. */
+  const profileBacks = new Map();
+  profileViews.forEach(view => {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'menu-profile-back';
+    back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
+    back.addEventListener('click', () => closeMenuProfile(true));
+    const heading = view.querySelector('.profile-heading');
+    if (heading) heading.insertAdjacentElement('beforebegin', back);
+    profileBacks.set(view, back);
+  });
   function openMenuProfile(section = 'account', entry = null) {
-    if (!profileView || !menuMainContent) return;
-    const selected = profileSections.some(item => item.key === section) ? section : 'account';
+    if (!menuMainContent) return;
+    const selected = profileViewBySection[section] ? section : 'account';
+    const target = profileViewBySection[selected];
     window.switchTab('menu');
-    menuMainContent.hidden = true;
-    profileView.hidden = false;
-    if (menuLogView) menuLogView.hidden = true;
-    if (menuLabsView) menuLabsView.hidden = true;
-    if (menuProfileHeading) menuProfileHeading.hidden = selected !== 'account';
-    document.body.classList.add('menu-account-open');
+    setMenuSubview(target, { kind: 'profile', persist: 'profile', section: selected, scroll: true });
     activeProfileEntry = entry;
     activeProfileEntry?.setAttribute('aria-expanded', 'true');
-    profileGroups.forEach(group => { group.hidden = group.dataset.profileSection !== selected; });
-    const heading = profileShell?.querySelector('.profile-heading h2');
-    if (heading) heading.textContent = profileSections.find(item => item.key === selected)?.label || 'Conta';
-    if (typeof persistLastProfileSection === 'function') persistLastProfileSection(selected);
     if (typeof renderProfile === 'function') renderProfile();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    profileBack.focus({ preventScroll: true });
+    profileBacks.get(target)?.focus({ preventScroll: true });
   }
   function closeMenuProfile(restoreFocus = false) {
-    if (!profileView || !menuMainContent) return;
-    profileView.hidden = true;
-    if (menuLogView) menuLogView.hidden = true;
-    if (menuLabsView) menuLabsView.hidden = true;
-    menuMainContent.hidden = false;
-    document.body.classList.remove('menu-account-open');
-    activeProfileEntry?.setAttribute('aria-expanded', 'false');
-    const heading = profileShell?.querySelector('.profile-heading h2');
-    if (heading) heading.textContent = 'Conta e configurações';
-    if (typeof persistLastProfileSection === 'function') persistLastProfileSection('');
-    if (restoreFocus) activeProfileEntry?.focus({ preventScroll: true });
-    activeProfileEntry = null;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!menuMainContent) return;
+    const focused = activeProfileEntry;
+    closeMenuSubview();
+    if (restoreFocus) focused?.focus({ preventScroll: true });
   }
-  profileBack.addEventListener('click', () => closeMenuProfile(true));
   window.openMenuProfile = openMenuProfile;
   window.closeMenuProfile = closeMenuProfile;
   // Restaura sub-aba do Perfil após reload (sessão).
@@ -1684,29 +1676,21 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
       openMenuProfile(savedProfile);
     }
   } catch (e) {}
+  // Restaura página interna de gestão (bancos/orçamentos/categorias) após reload.
+  try {
+    const savedMgmt = sessionStorage.getItem(LAST_MANAGEMENT_PAGE_KEY);
+    if (savedMgmt && (document.body.dataset.tab || currentTab) === 'menu') {
+      openManagementPage(savedMgmt);
+    }
+  } catch (e) {}
   function openMenuLog() {
     if (!menuLogView || !menuMainContent) return;
     window.switchTab('menu');
-    menuMainContent.hidden = true;
-    profileView.hidden = true;
-    if (menuLabsView) menuLabsView.hidden = true;
-    menuLogView.hidden = false;
-    document.body.classList.add('menu-account-open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setMenuSubview(menuLogView, { kind: 'profile', scroll: true });
     menuLogBack?.focus({ preventScroll: true });
   }
-  menuLabsBack?.addEventListener('click', () => {
-    menuLabsView.hidden = true;
-    menuMainContent.hidden = false;
-    document.body.classList.remove('menu-account-open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  menuLogBack?.addEventListener('click', () => {
-    menuLogView.hidden = true;
-    menuMainContent.hidden = false;
-    document.body.classList.remove('menu-account-open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  menuLabsBack?.addEventListener('click', () => closeMenuSubview());
+  menuLogBack?.addEventListener('click', () => closeMenuSubview());
   const menuSearchInput = document.getElementById('menuSearchInput');
   const filterMenuPage = () => {
     if (!menuSearchInput) return;
@@ -2158,10 +2142,11 @@ window.deletePocket = function(id) {
     editingBankId = bank.id;
     document.getElementById('bNome').value = bank.name;
     setMoneyInput('bSaldo', bank.initial || 0);
-    document.getElementById('panelBancoTitle').textContent = 'Editar Banco';
+    const title = document.getElementById('panelBancoFormTitle');
+    if (title) title.innerHTML = 'Editar banco <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    
     document.getElementById('bSalvar').textContent = 'Atualizar';
-    if (typeof window.openManagementPage === 'function') window.openManagementPage('panelBanco');
-    else openModal('panelBanco');
+    openModal('panelBancoForm');
   };
 
   window.editInvest = function(id) {
@@ -2624,16 +2609,27 @@ VALOR: ${fmt(pseudoBill.amount)}
   };
 
 
-  document.getElementById('btnCategoria').onclick = () => {
-    returnToEntryAfterCategory = false;
+  function openCategoryForm(options = {}) {
+    returnToEntryAfterCategory = !!options.returnToEntry;
     editingCategoryId = null;
     categoryIconTouched = false;
     categoryIconSuggested = null;
     document.getElementById('cNome').value = '';
-    document.getElementById('cIcon').value = 'package';
-    document.getElementById('cSalvar').textContent = 'Adicionar';
-    openManagementPage('panelCategoria');
+    setCategoryDraftIcon('package');
+    const title = document.getElementById('panelCategoriaFormTitle');
+    const actionLabel = options.returnToEntry ? 'Adicionar categoria' : 'Adicionar';
+    if (title) title.innerHTML = 'Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('cSalvar').textContent = actionLabel;
+    openModal('panelCategoriaForm');
+  }
+  window.openCategoryForm = openCategoryForm;
+
+  document.getElementById('btnCategoria').onclick = () => {
+    returnToEntryAfterCategory = false;
+    editingCategoryId = null;
+    openManagementPage('viewCategory');
   };
+  document.getElementById('btnNewCategory').onclick = () => openCategoryForm();
 
   document.getElementById('btnTransferencia').onclick = () => {
     if (banks.length + pockets.length + investments.length < 2) {
@@ -2646,15 +2642,7 @@ VALOR: ${fmt(pseudoBill.amount)}
 
   document.getElementById('btnPasteTrigger').onclick = () => openModal('panelPaste');
 
-  document.getElementById('btnQuickCat').onclick = () => {
-    returnToEntryAfterCategory = true;
-    editingCategoryId = null;
-    categoryIconTouched = false;
-    categoryIconSuggested = null;
-    document.getElementById('cNome').value = '';
-    document.getElementById('cIcon').value = 'package';
-    document.getElementById('cSalvar').textContent = 'Adicionar categoria';
-    openManagementPage('panelCategoria', { returnToEntry: true });  };
+  document.getElementById('btnQuickCat').onclick = () => openCategoryForm({ returnToEntry: true });
 
   document.getElementById('tglIn').onclick = () => {
     currentType = 'in';
@@ -3300,8 +3288,11 @@ VALOR: ${fmt(pseudoBill.amount)}
       simpleLog?.info?.(isEdit ? 'bank.update' : 'bank.create', isEdit ? 'Banco atualizado.' : 'Banco criado.');
       document.getElementById('bNome').value = '';
       setMoneyInput('bSaldo', 0);
-      document.getElementById('panelBancoTitle').textContent = 'Gerenciar Bancos';
+      const title = document.getElementById('panelBancoFormTitle');
+      if (title) title.innerHTML = 'Novo banco <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+      
       document.getElementById('bSalvar').textContent = 'Adicionar';
+      closeAllPanels();
       renderBankManageList();
     } catch (err) {
       console.error(err);
@@ -3335,12 +3326,17 @@ VALOR: ${fmt(pseudoBill.amount)}
       populateFilterControls();
       document.getElementById('cNome').value = '';
       setCategoryDraftIcon('package');
+      const title = document.getElementById('panelCategoriaFormTitle');
+      if (title) title.innerHTML = 'Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+      document.getElementById('cSalvar').textContent = 'Adicionar';
       render();
       if (returnToEntryAfterCategory || managementReturnToEntry) {
         returnToEntryAfterCategory = false;
         closeManagementPage();
         document.getElementById('fCategoria').value = savedCategoryId;
         openModal('panelNovo');
+      } else {
+        closeAllPanels();
       }
     } catch (err) {
       simpleLog?.error?.(isEdit ? 'category.update' : 'category.create', 'Falha ao salvar categoria.', err);
@@ -3356,8 +3352,10 @@ VALOR: ${fmt(pseudoBill.amount)}
     categoryIconSuggested = null;
     document.getElementById('cNome').value = cat.name;
     setCategoryDraftIcon(categoryIcon(cat));
+    const title = document.getElementById('panelCategoriaFormTitle');
+    if (title) title.innerHTML = 'Editar categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
     document.getElementById('cSalvar').textContent = 'Salvar Alteração';
-    openManagementPage('panelCategoria');
+    openModal('panelCategoriaForm');
   };
 
   // ===== Feature 3 — Subcategorias dentro de uma categoria principal =====

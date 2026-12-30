@@ -911,20 +911,24 @@
     setTimeout(() => document.getElementById('iNome')?.focus(), 80);
   }
 
-  /* Abre o painel de bancos em modo "novo" (zera o formulário antes).
-     Ponto de entrada desde a saída do botão "Banco" da toolbar: chamado pelo
-     card "Bancos" da faixa de saldos (sempre renderizado, inclusive sem bancos).
-     A ramificação `action === 'banks'` do drawer também aponta para cá, mas hoje
-     nenhum item do drawer emite essa ação — mantida por compatibilidade. */
+  /* Abre a página interna de bancos (listagem). */
   function openBankManagementPanel() {
+    if (typeof window.openManagementPage === 'function') window.openManagementPage('viewBank');
+    else openModal('viewBank');
+  }
+
+  /* Abre o modal para criar novo banco. */
+  function openBankForm() {
     editingBankId = null;
     document.getElementById('bNome').value = '';
     setMoneyInput('bSaldo', 0);
-    document.getElementById('panelBancoTitle').textContent = 'Gerenciar Bancos';
+    const title = document.getElementById('panelBancoFormTitle');
+    if (title) title.innerHTML = 'Novo banco <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
     document.getElementById('bSalvar').textContent = 'Adicionar';
-    if (typeof window.openManagementPage === 'function') window.openManagementPage('panelBanco');
-    else openModal('panelBanco');
+    openModal('panelBancoForm');
   }
+  window.openBankForm = openBankForm;
+  document.getElementById('btnNovoBanco')?.addEventListener('click', openBankForm);
 
   /* V.20-01 — o corpo do salvamento foi extraído para função nomeada,
      com comportamento IDÊNTICO ao handler anterior, para que a revisão de

@@ -921,23 +921,39 @@ function getTypographyTokenFamily() {
 
   function renderBankManageList() {
     const container = document.getElementById('bankManageList');
+    if (!container) return;
     const total = totalBankBalance();
+    const totalEl = document.getElementById('bankTotalValue');
+    const metaEl = document.getElementById('bankTotalMeta');
+    if (totalEl) totalEl.textContent = fmt(total);
+    if (metaEl) {
+      const n = banks.length;
+      metaEl.textContent = n === 1 ? '1 banco' : `${n} bancos`;
+    }
     const sortedBanks = [...banks].sort((a, b) => {
       const diff = bankBalance(b.id) - bankBalance(a.id);
       return diff !== 0 ? diff : String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
     });
-    container.innerHTML = sortedBanks.map(b => {
+    container.innerHTML = sortedBanks.length ? sortedBanks.map(b => {
       const balance = bankBalance(b.id);
       const share = percentOfTotal(balance, total);
+      const shareLabel = share == null ? 'Sem participação no total' : share.toFixed(1).replace('.', ',') + '% do total';
+      const initial = (String(b.name || '?').trim().charAt(0) || '?').toUpperCase();
+      const shareWidth = share == null ? 0 : Math.max(0, Math.min(100, share));
       return `<div class="bank-list-item">
-        <div class="manage-item-copy"><strong>${escapeHTML(b.name)}</strong><span>Saldo atual</span><span class="bank-share-line">${share == null ? '—' : share.toFixed(1).replace('.', ',') + '% do total'}</span></div>
+        <div class="bank-list-avatar" aria-hidden="true">${escapeHTML(initial)}</div>
+        <div class="manage-item-copy">
+          <strong>${escapeHTML(b.name)}</strong>
+          <span class="bank-share-line">${shareLabel}</span>
+          <div class="bank-share-bar" aria-hidden="true"><span style="width:${shareWidth}%"></span></div>
+        </div>
         <strong class="manage-item-value">${fmt(balance)}</strong>
         <div class="manage-item-actions">
           <button type="button" class="action-btn icon-button edit" onclick="editBank('${b.id}')" aria-label="Editar banco" title="Editar banco"></button>
           <button type="button" class="action-btn icon-button delete" onclick="deleteBank('${b.id}')" aria-label="Excluir banco" title="Excluir banco"></button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') : `<div class="bank-empty-state">Nenhuma conta bancária cadastrada ainda. Use “+ Nova conta bancária” para começar.</div>`;
   }
 
   let CATEGORY_PALETTE;
@@ -1266,23 +1282,50 @@ function getTypographyTokenFamily() {
 
 function renderCategoryManageList() {
     const container = document.getElementById('catManageList');
-    container.innerHTML = categories.map(c => {
+    if (!container) return;
+    const summary = document.getElementById('categorySummaryCard');
+    const cats = Array.isArray(categories) ? categories : [];
+    const subCount = cats.reduce((acc, c) => acc + (Array.isArray(c.subcategories) ? c.subcategories.filter(s => s && s.id).length : 0), 0);
+    if (summary) {
+      summary.innerHTML = `
+        <div class="budget-summary-hero-main">
+          <span class="label">Categorias</span>
+          <strong>${cats.length}</strong>
+          <small>${cats.length === 1 ? '1 categoria cadastrada' : `${cats.length} categorias cadastradas`}</small>
+        </div>
+        <div class="budget-summary-hero-meta">
+          <span>Subcategorias</span>
+          <b>${subCount}</b>
+          <small>${subCount ? 'Organização detalhada ativa' : 'Nenhuma subcategoria criada'}</small>
+        </div>`;
+    }
+    if (!cats.length) {
+      container.innerHTML = '<div class="bank-empty-state"><strong>Nenhuma categoria cadastrada</strong><span>Crie uma categoria para organizar seus lançamentos.</span></div>';
+      return;
+    }
+    container.innerHTML = cats.map(c => {
       const subs = Array.isArray(c.subcategories) ? c.subcategories.filter(s => s && s.id) : [];
       const subList = subs.map(s => {
         const subId = s.id || Date.now() + '';
         return `<span class="sub-cat-label" onclick="editSubcategory('${c.id}', '${subId}')" style="cursor:pointer;user-select:none;">${escapeHTML(s.name || '')}<span class="sub-del" title="Excluir" onclick="event.stopPropagation(); removeSubcategory('${c.id}', '${subId}')">×</span></span>`;
       }).join(' ');
+      const subMeta = subs.length ? `${subs.length} subcategoria(s)` : 'Sem subcategorias';
       return `
-      <div class="cat-list-item">
-        <span class="category-dot" style="background:${categoryColor(c)}">${categoryIconHTML(c)}</span>
-        <strong class="cat-name">${escapeHTML(c.name)}</strong>
-        <div class="cat-actions">
-          <button type="button" class="action-btn icon-button tiny add" onclick="openSubcategoryPopover('${c.id}')" aria-label="Adicionar subcategoria" title="Adicionar subcategoria"><i class="fi fi-rr-plus" aria-hidden="true"></i></button>
-          <button type="button" class="action-btn icon-button tiny edit" onclick="editCategory('${c.id}')" aria-label="Editar categoria" title="Editar categoria"></button>
-          <button type="button" class="action-btn icon-button tiny delete danger" onclick="deleteCategory('${c.id}')" aria-label="Excluir categoria" title="Excluir categoria"></button>
+      <div class="category-manage-card">
+        <div class="cat-list-item">
+          <span class="category-dot" style="background:${categoryColor(c)}">${categoryIconHTML(c)}</span>
+          <div class="manage-item-copy">
+            <strong class="cat-name">${escapeHTML(c.name)}</strong>
+            <span>${subMeta}</span>
+          </div>
+          <div class="cat-actions">
+            <button type="button" class="action-btn icon-button tiny add" onclick="openSubcategoryPopover('${c.id}')" aria-label="Adicionar subcategoria" title="Adicionar subcategoria"><i class="fi fi-rr-plus" aria-hidden="true"></i></button>
+            <button type="button" class="action-btn icon-button tiny edit" onclick="editCategory('${c.id}')" aria-label="Editar categoria" title="Editar categoria"></button>
+            <button type="button" class="action-btn icon-button tiny delete danger" onclick="deleteCategory('${c.id}')" aria-label="Excluir categoria" title="Excluir categoria"></button>
+          </div>
         </div>
+        <div class="sub-cats-line">${subList || '<span class="sub-cats-empty">Nenhuma subcategoria</span>'}</div>
       </div>
-      <div class="sub-cats-line">${subList}</div>
       `;
 }).join('');
   }

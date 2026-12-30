@@ -87,7 +87,7 @@ async function openTab(page, tab /* 'inicio' | 'dashboard' | 'caixa' | ... | 'pr
     await page.evaluate(() => window.switchTab('menu'));
     await page.waitForFunction(() => document.getElementById('viewMenu')?.classList.contains('active') === true, null, { timeout: 10_000 });
     await page.locator('#viewMenu button[data-profile-section="account"]').click();
-    await page.waitForFunction(() => { const view = document.getElementById('viewProfile'); return !!view && !view.hidden; }, null, { timeout: 10_000 });
+    await page.waitForFunction(() => !!document.querySelector('.menu-profile-subview:not([hidden])'), null, { timeout: 10_000 });
     return;
   }
   await page.evaluate((t) => window.switchTab(t), tab);

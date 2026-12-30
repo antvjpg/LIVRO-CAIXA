@@ -12,27 +12,27 @@ async function ensureBankExists(page, bankName, initial = 0) {
     ? '#contasBankBalance .bank-summary-card'
     : '#balanceStrip .bank-summary-card';
   await page.locator(bankCard).click();
-  await page.waitForSelector('#panelBanco.open', { timeout: 10_000 });
+  await page.waitForSelector('#viewBank.open', { timeout: 10_000 });
   await page.fill('#bNome', bankName);
   /* máscara de dinheiro: dígitos = centavos (readMoneyInput /100) */
   await page.fill('#bSaldo', String(Math.round(initial * 100)));
   await esperaTravaAntiDuplo(page, '#bSalvar');
   await page.click('#bSalvar');
-  await page.waitForSelector('#panelBanco.open', { state: 'detached', timeout: 15_000 }).catch(async () => {
-    await page.waitForFunction(() => !document.querySelector('#panelBanco.open'), null, { timeout: 15_000 });
+  await page.waitForSelector('#viewBank.open', { state: 'detached', timeout: 15_000 }).catch(async () => {
+    await page.waitForFunction(() => !document.querySelector('#viewBank.open'), null, { timeout: 15_000 });
   });
 }
 
 async function openNewEntry(page, bankName) {
   await page.click('#fabAdd');
-  const bankPanel = await page.isVisible('#panelBanco.open').catch(() => false);
+  const bankPanel = await page.isVisible('#viewBank.open').catch(() => false);
   if (bankPanel) {
     /* app exige ≥1 banco (index.html:10446) — cria e reabre */
     await page.fill('#bNome', bankName);
     await page.fill('#bSaldo', '0');
     await esperaTravaAntiDuplo(page, '#bSalvar');
     await page.click('#bSalvar');
-    await page.waitForFunction(() => !document.querySelector('#panelBanco.open'), null, { timeout: 15_000 });
+    await page.waitForFunction(() => !document.querySelector('#viewBank.open'), null, { timeout: 15_000 });
     await page.click('#fabAdd');
   }
   await page.waitForSelector('#panelNovo.open', { timeout: 10_000 });

@@ -25,11 +25,11 @@ const VIEWPORT = Object.freeze({ width: 390, height: 844 });
 const TAB_FALLBACK = ['inicio', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'menu', 'dashboard', 'dash'];
 /* Subpáginas do Menu: cada card troca a subview exibida. */
 const MENU_STATES = [
-  ['account', '[data-profile-section="account"]', '#viewProfile .menu-profile-back'],
-  ['preferences', '[data-profile-section="preferences"]', '#viewProfile .menu-profile-back'],
-  ['security', '[data-profile-section="security"]', '#viewProfile .menu-profile-back'],
-  ['reconciliation', '[data-profile-section="reconciliation"]', '#viewProfile .menu-profile-back'],
-  ['intelligence', '[data-profile-section="intelligence"]', '#viewProfile .menu-profile-back'],
+  ['account', '[data-profile-section="account"]', '.menu-profile-subview:not([hidden]) .menu-profile-back'],
+  ['preferences', '[data-profile-section="preferences"]', '.menu-profile-subview:not([hidden]) .menu-profile-back'],
+  ['security', '[data-profile-section="security"]', '.menu-profile-subview:not([hidden]) .menu-profile-back'],
+  ['reconciliation', '[data-profile-section="reconciliation"]', '.menu-profile-subview:not([hidden]) .menu-profile-back'],
+  ['intelligence', '[data-profile-section="intelligence"]', '.menu-profile-subview:not([hidden]) .menu-profile-back'],
   ['lab', '[data-drawer-action="lab"]', '[data-labs-back]'],
   ['log', '[data-drawer-action="novoLog"]', '[data-log-back]'],
 ];

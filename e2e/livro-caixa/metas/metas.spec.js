@@ -52,10 +52,10 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
   const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const card = (page, name) =>
-    page.locator('#goalsList .goal-card-v2', {
+    page.locator('#goalsList .goal-card', {
       has: page.locator('strong', { hasText: new RegExp(`^${esc(name)}$`) }),
     });
-  const countGoals = (page) => page.locator('#goalsList .goal-card-v2').count();
+  const countGoals = (page) => page.locator('#goalsList .goal-card').count();
 
   function skipSemCredencial() {
     const creds = resolveCredentials();
@@ -176,12 +176,12 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
     await expect(c).toBeVisible();
     const norm = (t) => String(t || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
     return {
-      current: app.parseCurrency(await c.locator('.goal-card-v2-current').textContent()),
-      target: app.parseCurrency(await c.locator('.goal-card-v2-target').textContent()),
-      percent: (await c.locator('.goal-card-v2-track').getAttribute('aria-valuenow')) || '',
-      badge: norm(await c.locator('.goal-card-v2-badge').textContent()),
-      meta: norm(await c.locator('.goal-card-v2-meta').textContent()),
-      source: norm(await c.locator('.goal-card-v2-pocket').textContent()),
+      current: app.parseCurrency(await c.locator('.goal-card-current').textContent()),
+      target: app.parseCurrency(await c.locator('.goal-card-target').textContent()),
+      percent: (await c.locator('.goal-card-track').getAttribute('aria-valuenow')) || '',
+      badge: norm(await c.locator('.goal-card-badge').textContent()),
+      meta: norm(await c.locator('.goal-card-meta').textContent()),
+      source: norm(await c.locator('.goal-card-pocket').textContent()),
     };
   }
 
@@ -639,7 +639,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await expect.poll(() => countGoals(page), { timeout: 20_000, message: 'total após cancelar' }).toBe(baselineGoals + 5);
       const still = await expectGoal(page, nameM1Edited, e.m1Edited, { badge: 'Pausada' });
       expect(
-        (await card(page, nameM1Edited).locator('.goal-card-v2-title strong').textContent()).trim(),
+        (await card(page, nameM1Edited).locator('.goal-card-title strong').textContent()).trim(),
         'nome fantasma'
       ).toBe(nameM1Edited);
 
@@ -874,14 +874,14 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
 
     /* goal created with the selected icon */
     await expect(card(page, goalName)).toBeVisible({ timeout: 10_000 });
-    await expect(card(page, goalName).locator('.goal-card-v2-icon i.fi-rr-chart-line-up')).toHaveCount(1);
+    await expect(card(page, goalName).locator('.goal-card-icon i.fi-rr-chart-line-up')).toHaveCount(1);
 
     /* reload: goal must survive with the same icon */
     await page.reload({ waitUntil: 'domcontentloaded' });
     await app.waitForDataReady(page);
     await openGoals(page);
     await expect(card(page, goalName)).toBeVisible({ timeout: 10_000 });
-    await expect(card(page, goalName).locator('.goal-card-v2-icon i.fi-rr-chart-line-up')).toHaveCount(1);
+    await expect(card(page, goalName).locator('.goal-card-icon i.fi-rr-chart-line-up')).toHaveCount(1);
 
     /* persisted value in memory is the Tabler ID */
     const persisted = await page.evaluate((name) => {
@@ -916,7 +916,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await expect(card(page, legacyName)).toBeVisible({ timeout: 10_000 });
 
       /* visual representation resolves the legacy emoji to the Tabler class */
-      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.fi-rr-bullseye')).toHaveCount(1);
+      await expect(card(page, legacyName).locator('.goal-card-icon i.fi-rr-bullseye')).toHaveCount(1);
 
       /* resolver maps the legacy value correctly */
       const resolved = await page.evaluate(() => LC_ICON.resolveIcon('🎯'));
@@ -985,7 +985,7 @@ test.describe('Metas — criação, fontes, progresso, persistência e exclusão
       await app.waitForDataReady(page);
       await openGoals(page);
       await expect(card(page, legacyName)).toBeVisible({ timeout: 20_000 });
-      await expect(card(page, legacyName).locator('.goal-card-v2-icon i.fi-rr-bullseye')).toHaveCount(1);
+      await expect(card(page, legacyName).locator('.goal-card-icon i.fi-rr-bullseye')).toHaveCount(1);
 
       /* Em memória, normalizeGoals converteu para o ID Tabler */
       const memIcon = await page.evaluate((n) => {

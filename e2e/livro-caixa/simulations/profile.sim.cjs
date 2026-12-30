@@ -12,7 +12,7 @@ module.exports = defineModule({
       await step('abrir Conta pelo Menu', async () => {
         await actions.openTab('profile');
         if (await actions.activeTab() !== 'viewMenu') throw new Error('viewMenu esperado');
-        await assertions.visible('#viewProfile:not([hidden])');
+        await assertions.visible('#viewAccount:not([hidden])');
         await assertions.visible('#profile-section-account:not([hidden])');
       });
 
@@ -24,7 +24,7 @@ module.exports = defineModule({
       });
 
       await step('abrir Preferências', async () => {
-        await touch.tap('#viewProfile .menu-profile-back');
+        await touch.tap('.menu-profile-subview:not([hidden]) .menu-profile-back');
         await assertions.visible('#menuMainContent');
         await touch.tap('#viewMenu button[data-profile-section="preferences"]');
         await assertions.visible('#profile-section-preferences:not([hidden])');
@@ -39,13 +39,13 @@ module.exports = defineModule({
 
       await step('abrir e fechar Categorias', async () => {
         await touch.tap('#btnCategoria');
-        await assertions.visible('#panelCategoria.open');
-        await touch.tap('#panelCategoria .modal-close');
+        await assertions.visible('#viewCategory');
+        await touch.tap('#viewCategory .management-page-back');
         await actions.closePanels();
       });
 
       await step('retornar ao Menu', async () => {
-        await touch.tap('#viewProfile .menu-profile-back');
+        await touch.tap('.menu-profile-subview:not([hidden]) .menu-profile-back');
         await assertions.visible('#menuMainContent');
       });
 

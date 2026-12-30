@@ -76,7 +76,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
 
     // O cenário SIM pode terminar em uma subpágina do perfil; voltar explicitamente
     // à raiz do Menu antes de interagir com o campo de busca.
-    const profileBack = page.locator('#viewProfile .menu-profile-back');
+    const profileBack = page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back');
     if (await profileBack.isVisible()) await profileBack.click();
     await expect(page.locator('#menuMainContent')).toBeVisible();
     await expect(page.locator('#menuSearchInput')).toBeVisible();
@@ -160,13 +160,14 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
 
       if (entradaVisible) {
         await entry.click();
-        await expect(page.locator('#viewProfile')).toBeVisible({ timeout: 5_000 });
-        await expect(page.locator('#viewProfile')).toHaveAttribute('role', 'region');
+        const subview = page.locator('.menu-profile-subview:not([hidden])');
+        await expect(subview).toBeVisible({ timeout: 5_000 });
+        await expect(subview).toHaveAttribute('role', 'region');
 
         // Verificar a seção específica aberta (a raiz do Menu fica oculta nesta etapa).
-        const grupoSelecionado = page.locator(`#viewProfile .profile-group[data-profile-section="${secao}"]`);
-        await expect(grupoSelecionado).toBeVisible();
-        const grupoCount = await page.locator('#viewProfile .profile-group:visible').count();
+        const grupoSelecionado = subview.locator(`.profile-group[data-profile-section="${secao}"]`);
+        await expect(grupoSelecionado.first()).toBeVisible();
+        const grupoCount = await subview.locator('.profile-group:visible').count();
 
         await testInfo.attach(`menu-secao-${secao}.txt`, {
           body: [
@@ -177,18 +178,18 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
         });
 
         // A navegação interna tem retorno próprio; closeAllPanels não fecha esta subpágina.
-        await page.locator('#viewProfile .menu-profile-back').click();
+        await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').click();
         await expect(page.locator('#menuMainContent')).toBeVisible({ timeout: 3_000 });
-        await expect(page.locator('#viewProfile')).toBeHidden({ timeout: 3_000 });
+        await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0, { timeout: 3_000 });
       }
     }
 
     // Garantir retorno à raiz do Menu caso alguma seção permaneça aberta.
-    if (await page.locator('#viewProfile .menu-profile-back').isVisible()) {
-      await page.locator('#viewProfile .menu-profile-back').click();
+    if (await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').isVisible()) {
+      await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').click();
     }
     await expect(page.locator('#menuMainContent')).toBeVisible({ timeout: 3_000 });
-    await expect(page.locator('#viewProfile')).toBeHidden({ timeout: 3_000 });
+    await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0, { timeout: 3_000 });
 
     expect(watch.pageErrors(), 'erros ao navegar deep-link no menu').toHaveLength(0);
   });
@@ -223,7 +224,7 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
     await page.reload();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#menuMainContent')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('#viewProfile')).toBeHidden({ timeout: 5_000 });
+    await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0, { timeout: 5_000 });
 
     // Verificar se a aba foi persistida
     const persistedTab = await page.evaluate(() => sessionStorage.getItem('livrocaixa_last_tab'));
@@ -302,19 +303,19 @@ test.describe('Menu — cenários não convencionais (com SIM)', () => {
         });
 
         // Retornar à raiz do Menu e verificar que o FAB volta a aparecer.
-        await page.locator('#viewProfile .menu-profile-back').click();
+        await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').click();
         await expect(page.locator('#menuMainContent')).toBeVisible({ timeout: 3_000 });
-        await expect(page.locator('#viewProfile')).toBeHidden({ timeout: 3_000 });
+        await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0, { timeout: 3_000 });
         await expect(page.locator('#fabAdd')).toBeVisible();
       }
     }
 
     // Garantir estado final na raiz do Menu.
-    if (await page.locator('#viewProfile .menu-profile-back').isVisible()) {
-      await page.locator('#viewProfile .menu-profile-back').click();
+    if (await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').isVisible()) {
+      await page.locator('.menu-profile-subview:not([hidden]) .menu-profile-back').click();
     }
     await expect(page.locator('#menuMainContent')).toBeVisible({ timeout: 3_000 });
-    await expect(page.locator('#viewProfile')).toBeHidden({ timeout: 3_000 });
+    await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0, { timeout: 3_000 });
 
     expect(watch.pageErrors(), 'erros ao validar FAB por seção').toHaveLength(0);
   });

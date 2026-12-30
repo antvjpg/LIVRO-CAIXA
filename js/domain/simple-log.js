@@ -183,7 +183,7 @@
     return Math.max(0, Math.round(performance.now() - operacao.startedAt));
   }
 
-  /* Integra com os botões do modal LOG (panelLog). */
+  /* Integra com os botões do modal LOG (viewLog). */
   var btnCopiar = document.getElementById('btnCopiarLog');
   var btnLimpar = document.getElementById('btnLimparLog');
   if (btnCopiar) {

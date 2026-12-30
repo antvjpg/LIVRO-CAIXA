@@ -89,7 +89,7 @@ const PANELS = [
   'panelReceivable',
   'panelInvest',
   'panelPocket',
-  'panelBanco',
+  'viewBank',
   'panelCategoria',
   'panelOrcamento',
   'panelLOG',

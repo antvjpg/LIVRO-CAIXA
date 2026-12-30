@@ -201,7 +201,7 @@
     <div id="dashFilterShell" class="dash-filter-shell">
       <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do Dashboard">
         <div class="dash-filter-field dash-filter-period">
-          <span class="dash-filter-label" id="dashPeriodLabel">Período</span>
+          <span class="dash-filter-label sr-only" id="dashPeriodLabel">Período</span>
           <div class="dash-segmented" role="group" aria-labelledby="dashPeriodLabel">
             <button type="button" data-dash-period="7d">7 dias</button>
             <button type="button" data-dash-period="30d">30 dias</button>
@@ -212,7 +212,7 @@
           </div>
         </div>
         <div class="dash-filter-field dash-filter-account">
-          <label class="dash-filter-label" for="dashAccountFilter">Conta</label>
+          <label class="dash-filter-label sr-only" for="dashAccountFilter">Conta</label>
           <select id="dashAccountFilter" class="dash-select"></select>
         </div>
         <div class="dash-filter-field dash-filter-compare">
@@ -612,8 +612,8 @@
     <div id="menuProfileHost"></div>
   </div>
 
-    <div id="viewProfile" class="tab-content">
-    <section class="profile-shell" aria-label="Área de perfil">
+    <div class="menu-profile-subview" id="viewAccount" hidden aria-label="Conta">
+    <section class="profile-shell">
       <div class="profile-heading profile-heading-integrated">
         <button type="button" class="profile-avatar" id="btnOpenAvatarGrid" aria-label="Foto de perfil" title="Foto de perfil"><i class="fi fi-rr-user" aria-hidden="true"></i></button>
         <div class="profile-heading-copy">
@@ -623,14 +623,14 @@
         </div>
         
       </div>
-      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-profile">
+      <div class="profile-group" id="profile-section-account-profile" data-profile-section="account" data-profile-section-id="account-profile">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-user" aria-hidden="true"></i></span> Perfil</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-id-badge" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Nome de exibição</strong><span id="profileDisplayName">Não informado</span></span></div>
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-envelope" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>E-mail</strong><span id="profileAccountEmail">—</span></span></div>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-access">
+      <div class="profile-group" id="profile-section-account-access" data-profile-section="account" data-profile-section-id="account-access">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Segurança e acesso</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-key" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Método de autenticação</strong><span id="profileAuthProvider">—</span></span></div>
@@ -638,7 +638,7 @@
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Último acesso</strong><span id="profileLastLogin">—</span></span></div>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-data">
+      <div class="profile-group" id="profile-section-account-data" data-profile-section="account" data-profile-section-id="account-data">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-cloud" aria-hidden="true"></i></span> Dados e sincronização</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-wifi" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Conexão</strong><span id="profileNetworkStatus">Verificando conexão…</span></span></div>
@@ -653,13 +653,24 @@
           <input type="file" id="fileBackupImport" accept="application/json" hidden>
         </section>
       </div>
-      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-about">
+      <div class="profile-group" id="profile-section-account-about" data-profile-section="account" data-profile-section-id="account-about">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-info" aria-hidden="true"></i></span> Sobre</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-file-code" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Versão do aplicativo</strong><span id="profileAppVersion">Livro-Caixa</span></span></div>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-appearance">
+    </section>
+    </div>
+    <div class="menu-profile-subview" id="viewPreferences" hidden aria-label="Preferências">
+    <section class="profile-shell">
+      <div class="profile-heading profile-heading-integrated">
+        <div class="profile-heading-copy">
+          <span class="profile-kicker">PREFERÊNCIAS</span>
+          <h2>Preferências</h2>
+          <p>Aparência, organização, lembretes e notificações.</p>
+        </div>
+      </div>
+      <div class="profile-group" id="profile-section-preferences-appearance" data-profile-section="preferences" data-profile-section-id="preferences-appearance">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-palette" aria-hidden="true"></i></span>Aparência</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnAparencia" aria-haspopup="dialog">
@@ -676,7 +687,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-organization">
+      <div class="profile-group" id="profile-section-preferences-organization" data-profile-section="preferences" data-profile-section-id="preferences-organization">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>Organização</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnCategoria" aria-haspopup="dialog">
@@ -691,7 +702,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-reminders">
+      <div class="profile-group" id="profile-section-preferences-reminders" data-profile-section="preferences" data-profile-section-id="preferences-reminders">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bell" aria-hidden="true"></i></span>Lembretes</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <label class="profile-item grouped-item preferences-item preferences-control" for="featureReminderAdvanceDays">
@@ -706,7 +717,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-notifications">
+      <div class="profile-group" id="profile-section-preferences-notifications" data-profile-section="preferences" data-profile-section-id="preferences-notifications">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-smartphone" aria-hidden="true"></i></span>Notificações</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <label class="profile-item feature-profile-toggle grouped-item preferences-item preferences-toggle">
@@ -720,9 +731,81 @@
       <div class="feature-profile-primary-actions" style="display:none;">
         <div id="profileSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
       </div>
+    </section>
+    </div>
+    <div class="menu-profile-subview" id="viewSecurity" hidden aria-label="Segurança">
+    <section class="profile-shell">
+      <div class="profile-heading profile-heading-integrated">
+        <div class="profile-heading-copy">
+          <span class="profile-kicker">SEGURANÇA</span>
+          <h2>Proteção local</h2>
+          <p>PIN, biometria e bloqueio do aplicativo.</p>
+        </div>
+      </div>
+      <div class="profile-group" id="profile-section-security-access" data-profile-section="security" data-profile-section-id="security-access">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Acesso ao aplicativo</div>
+        <div class="profile-list profile-grouped-list">
+          <label class="profile-item grouped-item block-lock-toggle" for="block-lock-on-open">
+            <span class="profile-item-icon"><i class="fi fi-rr-lock" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong>Solicitar desbloqueio</strong>
+              <span>Pedir PIN/biometria ao abrir ou retornar.</span>
+            </span>
+            <input type="checkbox" id="block-lock-on-open">
+          </label>
+          <div class="profile-item grouped-item block-auto-lock">
+            <span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <label for="block-autolock-select"><strong>Intervalo de tolerância</strong></label>
+              <span class="block-state" id="block-autolock-status">Configure um PIN para ativar o bloqueio.</span>
+            </span>
+            <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
+              <option value="0">Sem tolerância</option>
+              <option value="1">1 minuto</option>
+              <option value="5">5 minutos</option>
+              <option value="10">10 minutos</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-
-      <div class="profile-group" data-profile-section="reconciliation" data-profile-section-id="reconciliation">
+      <div class="profile-group" id="profile-section-security-methods" data-profile-section="security" data-profile-section-id="security-methods">
+        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span> Métodos de desbloqueio</div>
+        <div class="profile-list profile-grouped-list">
+          <div class="profile-item grouped-item block-pin-security">
+            <span class="profile-item-icon"><i class="fi fi-rr-password" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong id="local-pin-title">PIN de segurança</strong>
+              <span class="block-pin-state" id="block-pin-status"></span>
+            </span>
+            <div class="block-pin-actions" id="block-pin-buttons"></div>
+          </div>
+          <div class="profile-item grouped-item block-biometria">
+            <span class="profile-item-icon"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span>
+            <span class="profile-item-copy">
+              <strong id="local-bio-title">Desbloqueio biométrico</strong>
+              <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
+            </span>
+            <div class="block-biometria-state" id="block-bio-status"></div>
+          </div>
+        </div>
+        <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
+        <div class="block-lock-now" id="blockLockNow">
+          <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
+        </div>
+      </div>
+    </section>
+    </div>
+    <div class="menu-profile-subview" id="viewReconciliation" hidden aria-label="Conciliação">
+    <section class="profile-shell">
+      <div class="profile-heading profile-heading-integrated">
+        <div class="profile-heading-copy">
+          <span class="profile-kicker">FERRAMENTAS</span>
+          <h2>Conciliação</h2>
+          <p>Compare os saldos bancários.</p>
+        </div>
+      </div>
+      <div class="profile-group" id="profile-section-reconciliation" data-profile-section="reconciliation" data-profile-section-id="reconciliation">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span> Conciliação bancária</div>
         <div class="feature-profile-section">
           <div class="reconciliation-card">
@@ -757,8 +840,18 @@
         </div>
 
       </div>
-
-      <div class="profile-group" data-profile-section="intelligence" data-profile-section-id="intelligence">
+    </section>
+    </div>
+    <div class="menu-profile-subview" id="viewIntelligence" hidden aria-label="Análise assistida">
+    <section class="profile-shell">
+      <div class="profile-heading profile-heading-integrated">
+        <div class="profile-heading-copy">
+          <span class="profile-kicker">ANÁLISE</span>
+          <h2>Análise assistida</h2>
+          <p>Detecte anomalias e revise suas finanças.</p>
+        </div>
+      </div>
+      <div class="profile-group" id="profile-section-intelligence" data-profile-section="intelligence" data-profile-section-id="intelligence">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-sr-sparkles"></i></span> Análise assistida</div>
         <div class="feature-profile-section profile-plus-section">
           <div class="feature-profile-actions"><button type="button" id="btnRunAnomalyScan">Detectar anomalias</button><button type="button" id="btnGenerateMonthlyReview">Gerar revisão mensal</button><button type="button" id="btnOpenTechnicalDiagnostic">⚙ Abrir console técnico</button></div>
@@ -770,61 +863,8 @@
         </div>
 
       </div>
-
-      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-access">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Acesso ao aplicativo</div>
-        <div class="profile-list profile-grouped-list">
-          <label class="profile-item grouped-item block-lock-toggle" for="block-lock-on-open">
-            <span class="profile-item-icon"><i class="fi fi-rr-lock" aria-hidden="true"></i></span>
-            <span class="profile-item-copy">
-              <strong>Solicitar desbloqueio</strong>
-              <span>Pedir PIN/biometria ao abrir ou retornar.</span>
-            </span>
-            <input type="checkbox" id="block-lock-on-open">
-          </label>
-          <div class="profile-item grouped-item block-auto-lock">
-            <span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span>
-            <span class="profile-item-copy">
-              <label for="block-autolock-select"><strong>Intervalo de tolerância</strong></label>
-              <span class="block-state" id="block-autolock-status">Configure um PIN para ativar o bloqueio.</span>
-            </span>
-            <select class="block-select" id="block-autolock-select" aria-describedby="block-autolock-status">
-              <option value="0">Sem tolerância</option>
-              <option value="1">1 minuto</option>
-              <option value="5">5 minutos</option>
-              <option value="10">10 minutos</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-methods">
-        <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span> Métodos de desbloqueio</div>
-        <div class="profile-list profile-grouped-list">
-          <div class="profile-item grouped-item block-pin-security">
-            <span class="profile-item-icon"><i class="fi fi-rr-password" aria-hidden="true"></i></span>
-            <span class="profile-item-copy">
-              <strong id="local-pin-title">PIN de segurança</strong>
-              <span class="block-pin-state" id="block-pin-status"></span>
-            </span>
-            <div class="block-pin-actions" id="block-pin-buttons"></div>
-          </div>
-          <div class="profile-item grouped-item block-biometria">
-            <span class="profile-item-icon"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span>
-            <span class="profile-item-copy">
-              <strong id="local-bio-title">Desbloqueio biométrico</strong>
-              <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
-            </span>
-            <div class="block-biometria-state" id="block-bio-status"></div>
-          </div>
-        </div>
-        <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
-        <div class="block-lock-now" id="blockLockNow">
-          <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
-        </div>
-      </div>
-</div>
-</div>
+    </section>
+    </div>
 </div>
   <button type="button" id="fabAdd" class="fab-add" title="Adicionar" aria-label="Adicionar"><i class="fi fi-rr-plus add-icon" aria-hidden="true"></i><i class="fi fi-rr-messages fab-chat-icon" aria-hidden="true"></i></button>
 
@@ -895,8 +935,28 @@
       </div>
     </div>
 
-    <div class="panel" id="panelBanco" data-no-autofocus>
-      <h3 id="panelBancoTitle">Gerenciar Bancos <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+    <div class="management-page-panel" id="viewBank" hidden>
+      <div class="management-page-header">
+        <span class="management-page-kicker">CONTA · BANCOS</span>
+        <h3>Gerenciar bancos</h3>
+        <p class="management-page-intro">Contas e saldos iniciais usados nos seus lançamentos.</p>
+      </div>
+      <div class="bank-summary-hero" id="bankTotalCard" aria-label="Saldo total dos bancos">
+        <span class="bank-summary-hero-label">Saldo total dos bancos</span>
+        <strong class="bank-summary-hero-value" id="bankTotalValue">—</strong>
+        <span class="bank-summary-hero-meta" id="bankTotalMeta">0 bancos</span>
+      </div>
+      <div class="management-page-actions">
+        <button type="button" class="secondary-action" id="btnNovoBanco">+ Nova conta bancária</button>
+      </div>
+      <div class="bank-list-area" style="margin-top:16px;">
+        <h4 class="management-page-section-title">Bancos cadastrados</h4>
+        <div id="bankManageList"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelBancoForm">
+      <h3 id="panelBancoFormTitle">Novo banco <button type="button" class="modal-close" onclick="closeAllPanels()">×</button></h3>
       <div class="form-grid">
         <div>
           <label for="bNome">Nome do banco</label>
@@ -906,52 +966,88 @@
           <label for="bSaldo">Saldo inicial (R$)</label>
           <input type="text" id="bSaldo" data-money="true" placeholder="R$ 0,00">
         </div>
-        <div>
-          <button type="button" class="primary" id="bSalvar" style="width:100%">Adicionar</button>
-        </div>
       </div>
-      <div class="bank-list-area" style="margin-top:16px;">
-        <label>Bancos Cadastrados:</label>
-        <div id="bankManageList"></div>
+      <div class="management-page-actions">
+        <button type="button" class="primary" id="bSalvar">Adicionar</button>
       </div>
     </div>
 
-    <div class="panel" id="panelCategoria" data-no-autofocus>
-      <h3>Gerenciar Categorias <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
-      <div class="category-modal-body">
-        <div class="form-grid">
-          <div>
-            <label for="cNome">Nome da nova categoria</label>
-            <input type="text" id="cNome" placeholder="Ex: Renda Extra">
-          </div>
-          <div>
-            <label for="btnEmojiCatalog">Ícone</label>
-            <input type="hidden" id="cIcon" value="package">
-            <div class="category-icon-picker">
-              <button type="button" class="emoji-trigger" id="btnEmojiCatalog" aria-haspopup="dialog">
-                <span class="emoji-trigger-preview" id="cEmojiPreview"></span>
-                <span class="emoji-trigger-copy"><strong id="cEmojiLabel">Outros</strong><span>Toque para escolher um ícone</span></span>
-                <span class="emoji-trigger-chevron" aria-hidden="true">⌄</span>
-              </button>
-            </div>
-          </div>
+    <div class="management-page-panel" id="viewCategory" hidden>
+      <div class="management-page-header">
+        <span class="management-page-kicker">ORGANIZAÇÃO · CATEGORIAS</span>
+        <h3>Gerenciar categorias</h3>
+        <p class="management-page-intro">Crie categorias e ícones para classificar entradas e saídas.</p>
+      </div>
+      <div class="management-page-body">
+        <div id="categorySummaryCard" class="budget-summary-hero" aria-live="polite"></div>
+        <div class="management-page-actions">
+          <button type="button" class="secondary-action" id="btnNewCategory">+ Nova categoria</button>
         </div>
         <div class="category-managed-section">
-          <label>Categorias Cadastradas:</label>
+          <h4 class="management-page-section-title">Categorias cadastradas</h4>
           <div id="catManageList"></div>
         </div>
       </div>
-      <div class="category-modal-footer">
-        <button type="button" class="primary" id="cSalvar" style="width:100%">Adicionar</button>
+    </div>
+
+    <div class="panel" id="panelCategoriaForm">
+      <h3 id="panelCategoriaFormTitle">Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button></h3>
+      <div class="form-grid">
+        <div>
+          <label for="cNome">Nome da categoria</label>
+          <input type="text" id="cNome" placeholder="Ex: Renda Extra">
+        </div>
+        <div>
+          <label for="btnEmojiCatalog">Ícone</label>
+          <input type="hidden" id="cIcon" value="package">
+          <div class="category-icon-picker">
+            <button type="button" class="emoji-trigger" id="btnEmojiCatalog" aria-haspopup="dialog">
+              <span class="emoji-trigger-preview" id="cEmojiPreview"></span>
+              <span class="emoji-trigger-copy"><strong id="cEmojiLabel">Outros</strong><span>Toque para escolher um ícone</span></span>
+              <span class="emoji-trigger-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="management-page-actions">
+        <button type="button" class="primary" id="cSalvar">Adicionar</button>
       </div>
     </div>
 
-    <div class="panel" id="panelOrcamento" data-no-autofocus>
-      <h3>Orçamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
-      <div class="category-modal-body">
-        <p class="hint">Defina limites de gastos por categoria para acompanhar o ciclo financeiro.</p>
-        <div id="featureBudgetRows" class="feature-budget-rows"></div>
+    <div class="management-page-panel" id="viewBudget" hidden>
+      <div class="management-page-header">
+        <span class="management-page-kicker">PLANEJAMENTO · ORÇAMENTO</span>
+        <h3>Orçamento</h3>
+        <p class="management-page-intro">Defina limites por categoria para acompanhar o ciclo financeiro. As alterações são salvas automaticamente.</p>
       </div>
+      <div class="management-page-body">
+        <div id="budgetSummaryCard" class="budget-summary-hero" aria-live="polite"></div>
+        <div class="management-page-actions">
+          <button type="button" class="secondary-action" id="btnNewBudget">+ Novo orçamento</button>
+        </div>
+        <div class="category-managed-section">
+          <h4 class="management-page-section-title">Orçamentos configurados</h4>
+          <div id="featureBudgetRows" class="feature-budget-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelBudgetForm">
+      <h3 id="panelBudgetFormTitle">Novo orçamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+      <div class="form-grid">
+        <div>
+          <label for="budgetNewCategory">Categoria</label>
+          <select id="budgetNewCategory"></select>
+        </div>
+        <div>
+          <label for="budgetNewAmount">Valor limite</label>
+          <input type="text" id="budgetNewAmount" data-money="true" placeholder="R$ 0,00">
+        </div>
+      </div>
+      <div class="management-page-actions">
+        <button type="button" class="primary" id="btnAddBudget">Salvar orçamento</button>
+      </div>
+      <div id="budgetCreateStatus" class="feature-profile-feedback" aria-live="polite"></div>
     </div>
 
     <div class="panel" id="panelAvatar" data-no-autofocus>
@@ -1005,7 +1101,7 @@
       </div>
     </div>
 
-    <section class="menu-labs-view labs-panel" id="panelLabs" data-no-autofocus hidden aria-label="Recursos experimentais">
+    <section class="menu-labs-view labs-panel" id="viewLabs" data-no-autofocus hidden aria-label="Recursos experimentais">
       <button type="button" class="menu-profile-back" data-labs-back><span aria-hidden="true">‹</span> Voltar ao Menu</button>
       <div class="labs-header">
         <div class="labs-title-wrap">
@@ -1079,7 +1175,7 @@
 
 
 
-    <section class="menu-log-view log-panel" id="panelLog" hidden aria-label="Registro técnico">
+    <section class="menu-log-view log-panel" id="viewLog" hidden aria-label="Registro técnico">
       <button type="button" class="menu-profile-back" data-log-back><span aria-hidden="true">‹</span> Voltar ao Menu</button>
       <div class="log-header">
         <div class="log-title-wrap">

@@ -229,7 +229,7 @@ test('metas: goalMarkup() real renderiza ícones Tabler para valores históricos
   for (const [goal, expectedClass, rawEmoji] of cases) {
     const html = sandbox.goalMarkup(clone(goal));
     // HTML produzido pela função real: span do ícone contém o <i> Tabler
-    const spanMatch = /<span class="goal-card-v2-icon" aria-hidden="true">(.*?)<\/span>/.exec(html);
+    const spanMatch = /<span class="goal-card-icon" aria-hidden="true">(.*?)<\/span>/.exec(html);
     assert.ok(spanMatch, `span do ícone presente para ${goal.id}`);
     assert.match(spanMatch[1], new RegExp(`<i class="${expectedClass.replace(/ /g, '\\s')}" aria-hidden="true"></i>`), `classe Tabler de ${goal.id}`);
     if (rawEmoji) {

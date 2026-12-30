@@ -179,7 +179,7 @@ async function applyThemeDirect(Runtime, theme) {
 
 async function navigateDirect(Runtime, tabName) {
   if (tabName === 'profile') {
-    var profileRes = await evalJS(Runtime, '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("menu"); document.querySelector("#viewMenu [data-drawer-action=profile]")?.click(); return document.getElementById("viewProfile") && !document.getElementById("viewProfile").hidden ? "conta-aberta" : "conta-nao-aberta"; })()');
+    var profileRes = await evalJS(Runtime, '(() => { if (typeof window.switchTab !== "function") return "switchTab-indisponivel"; window.switchTab("menu"); document.querySelector("#viewMenu [data-drawer-action=profile]")?.click(); return document.getElementById("viewAccount") && !document.getElementById("viewAccount").hidden ? "conta-aberta" : "conta-nao-aberta"; })()');
     await sleep(400);
     return profileRes;
   }
@@ -218,8 +218,8 @@ async function validateCapture(Runtime, viewport, theme, screenKey) {
   } else if (isProfileSubview) {
     var menuContentRaw = await checkOverlayHidden(Runtime, '#menuMainContent');
     checks.menu = menuContentRaw === 'oculto' ? 'oculto' : 'visivel';
-    checks.accountSubview = await checkOverlayHidden(Runtime, '#viewProfile');
-    checks.accountContent = await checkOverlayHidden(Runtime, '#viewProfile .profile-shell');
+    checks.accountSubview = await checkOverlayHidden(Runtime, '#viewAccount');
+    checks.accountContent = await checkOverlayHidden(Runtime, '#viewAccount .profile-shell');
   } else {
     checks.menu = (menuRaw === 'inativa' || menuRaw === 'view-nao-encontrada') ? 'oculto' : 'visivel';
   }

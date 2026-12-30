@@ -24,9 +24,9 @@
   gap:7px;
   min-height:30px;
   padding:3px 8px;
-  border:1px solid transparent;
+  border:1px solid var(--line);
   border-radius:8px;
-  background:transparent;
+  background:var(--surface);
   color:var(--ink-soft);
   font:inherit;
   font-size:var(--font-size-caption);
@@ -42,8 +42,8 @@
 }
 .period-selector-current:focus,
 .period-selector-current:focus-visible{
-  border-color:transparent;
-  background:transparent;
+  border-color:var(--line);
+  background:var(--surface-raised);
   box-shadow:none;
   color:var(--ink);
   outline:none;

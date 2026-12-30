@@ -418,22 +418,26 @@ test.describe('Início — navegação e renderização', () => {
     await expect(page.locator('#viewMenu [data-menu-item]:visible:not(.menu-logout-entry)')).toContainText('Cartões');
     await menuSearch.fill('');
     await expect(page.locator('#viewMenu [data-menu-item]:visible:not(.menu-logout-entry)')).toHaveCount(15);
-    const internalSections = ['account', 'preferences', 'security', 'reconciliation', 'intelligence'];
-    for (const key of internalSections) {
+    const internalSections = {
+      account: 'viewAccount', preferences: 'viewPreferences', security: 'viewSecurity',
+      reconciliation: 'viewReconciliation', intelligence: 'viewIntelligence',
+    };
+    for (const [key, viewId] of Object.entries(internalSections)) {
+      const view = page.locator('#' + viewId);
       const entry = page.locator('#viewMenu button[data-profile-section="' + key + '"]');
       await entry.click();
       await expect(page.locator('#viewMenu')).toHaveClass(/active/);
-      await expect(page.locator('#viewProfile')).toBeVisible();
-      await expect(page.locator('#viewProfile')).toHaveAttribute('role', 'region');
-      await expect(page.locator('#viewProfile .profile-shell')).toBeVisible();
+      await expect(view).toBeVisible();
+      await expect(view).toHaveAttribute('role', 'region');
+      await expect(view.locator('.profile-shell')).toBeVisible();
       await expect(page.locator('#menuMainContent')).toBeHidden();
-      await expect(page.locator('#viewProfile .profile-group:visible')).toHaveCount(1);
-      await expect(page.locator('#viewProfile .profile-group:visible')).toHaveAttribute('data-profile-section', key);
+      await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(1);
+      await expect(view.locator('.profile-group:visible').first()).toHaveAttribute('data-profile-section', key);
       await expect(entry).toHaveAttribute('aria-expanded', 'true');
       await expect(page.locator('#fabAdd')).toBeHidden();
-      await page.locator('#viewProfile .menu-profile-back').click();
+      await view.locator('.menu-profile-back').click();
       await expect(page.locator('#menuMainContent')).toBeVisible();
-      await expect(page.locator('#viewProfile')).toBeHidden();
+      await expect(view).toBeHidden();
       await expect(entry).toHaveAttribute('aria-expanded', 'false');
       await expect(entry).toBeFocused();
       await expect(page.locator('#fabAdd')).toBeVisible();
@@ -442,7 +446,7 @@ test.describe('Início — navegação e renderização', () => {
     await page.reload();
     await expect(page.locator('#viewMenu')).toHaveClass(/active/);
     await expect(page.locator('#menuMainContent')).toBeVisible();
-    await expect(page.locator('#viewProfile')).toBeHidden();
+    await expect(page.locator('.menu-profile-subview:visible')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem('livrocaixa_last_tab'))).toBe('menu');
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.locator('#btnOpenMenuPage')).toBeVisible();
@@ -468,7 +472,7 @@ test.describe('Início — navegação e renderização', () => {
     expect((await chartSnapshot()).stripType).toBeNull();
     expect((await chartSnapshot()).inicio).toBe(false);
     await page.locator('#contasBankBalance .bank-summary-card').click();
-    await expect(page.locator('#panelBanco')).toHaveClass(/open/);
+    await expect(page.locator('#viewBank')).toHaveClass(/open/);
     await page.keyboard.press('Escape');
 
     await app.openTab(page, 'dashboard');
@@ -502,7 +506,7 @@ test.describe('Início — navegação e renderização', () => {
     await expect(page.locator('body')).toHaveAttribute('data-tab', 'invest');
     await app.openTab(page, 'inicio');
     await page.locator('#balanceStrip > .bank-summary-card').click();
-    await expect(page.locator('#panelBanco')).toHaveClass(/open/);
+    await expect(page.locator('#viewBank')).toHaveClass(/open/);
     await page.keyboard.press('Escape');
 
     await app.openTab(page, 'inicio');

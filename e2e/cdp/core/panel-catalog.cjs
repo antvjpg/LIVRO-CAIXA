@@ -8,7 +8,7 @@
  */
 
 const PANELS = [
-  'panelNovo', 'panelBanco', 'panelCategoria', 'panelFiltros', 'panelLabs',
+  'panelNovo', 'viewBank', 'viewCategory', 'panelFiltros', 'viewLabs',
   'panelDiagnostico', 'panelTransferencia', 'panelBill', 'panelBillLaunch', 'panelReceivable',
   'panelBillShare', 'panelCard', 'panelPurchase', 'panelInvest', 'panelPocket',
   'panelPocketMovement', 'panelInvestMovement', 'panelCryptoReconcile', 'panelExportFormat',
@@ -23,12 +23,12 @@ const PANELS = [
    que o usuário nunca alcança. */
 const OPENERS = {
   panelAiChat: 'openAiChat',
-  panelBanco: 'openBankManagementPanel',
+  viewBank: 'openBankManagementPanel',
   panelBill: 'openBillModal',
   panelCard: 'openCardModal',
   panelCustomPeriod: 'openCustomPeriodModal',
   panelDiagnostico: 'openDiagnostics',
-  panelLabs: 'openFeatureProfile',
+  viewLabs: 'openFeatureProfile',
   panelGoalForm: 'openNewGoalModal',
   panelInvest: 'openNewInvestModal',
   panelNovo: 'openNewEntryModal',

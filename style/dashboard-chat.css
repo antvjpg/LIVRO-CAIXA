@@ -38,7 +38,7 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);
   letter-spacing:var(--letter-spacing-none);text-transform:none;color:var(--ink-soft);
 }
-#dashFilterShell .dash-segmented{display:flex;align-items:center;gap:3px;min-width:0;padding:3px;border:1px solid var(--line);border-radius:var(--radius-pill);background:transparent;}
+#dashFilterShell .dash-segmented{display:flex;align-items:center;gap:3px;min-width:0;padding:3px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);}
 #dashFilterShell .dash-segmented button{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
   min-width:44px;min-height:34px;padding:6px 10px;border:1px solid transparent;
@@ -53,7 +53,7 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
 #dashFilterShell .dash-segmented button#dashCustomPeriodBtn .fi{font-size:var(--font-size-body);line-height:var(--line-height-none);}
 #dashFilterShell .dash-select{
   width:100%;min-width:0;max-width:none;min-height:36px;padding:7px 10px;
-  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);
   color:var(--ink);font-family:var(--font-family-ui);font-size:var(--font-size-small);
   font-weight:var(--font-weight-medium);
 }
@@ -129,7 +129,8 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   padding:13px 14px;
   border:1px solid var(--line);
   border-radius:13px;
-  background:var(--paper);
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-sm);
 }
 #viewDashboard .dash-panel-head{
   display:flex;
@@ -175,7 +176,7 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   padding:11px 10px;
   border:1px solid var(--line);
   border-radius:var(--radius-sm);
-  background:var(--paper);
+  background:var(--surface);
 }
 #viewDashboard .dash-kpi small{
   font-size:var(--font-size-micro);
@@ -358,7 +359,7 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   align-items:center;
   gap:9px;
   padding:8px 10px;
-  background:var(--paper-2);
+  background:var(--surface-raised);
   border-radius:10px;
   border:1px solid var(--line);
 }
@@ -855,7 +856,7 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   .compound-calc-chart{height:250px;}
 }
 /* Fundo opaco por tema (vars --*-soft) para o status ser legível no claro
-   e no escuro; a regra com #viewProfile vence o `span` cinza da linha. */
+   e no escuro; a regra com .menu-profile-subview vence o `span` cinza da linha. */
 .budget-status{
   display:inline-flex;align-items:center;justify-content:center;
   padding:2px 8px;border-radius:999px;white-space:nowrap;
@@ -865,9 +866,9 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
 .budget-status.normal{background:var(--success-subtle);border-color:color-mix(in srgb,var(--success) 45%,transparent);}
 .budget-status.atencao{background:var(--warning-subtle);border-color:color-mix(in srgb,var(--warning) 60%,transparent);}
 .budget-status.excedido{background:var(--danger-subtle);border-color:color-mix(in srgb,var(--danger) 45%,transparent);}
-#viewProfile .feature-budget-row span.budget-status{font-weight:var(--font-weight-extrabold);color:var(--ink);}
-#viewProfile .feature-budget-row span.budget-status.normal{color:var(--success);}
-#viewProfile .feature-budget-row span.budget-status.excedido{color:var(--danger);}
+.menu-profile-subview .feature-budget-row span.budget-status{font-weight:var(--font-weight-extrabold);color:var(--ink);}
+.menu-profile-subview .feature-budget-row span.budget-status.normal{color:var(--success);}
+.menu-profile-subview .feature-budget-row span.budget-status.excedido{color:var(--danger);}
 #viewReceivables .receivables-list .bill-list-item{
   margin:0 0 10px;
   padding:14px;

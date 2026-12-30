@@ -252,7 +252,7 @@
   }
   /* Branding Orange — modo escuro */
   body.dark-mode[data-dark-theme="5"] {
-    --paper:#000000; --paper-2:#121212; --surface:#121212; --surface-raised:#1A1A1A; --surface-accent:#2A1208;
+    --paper:#000000; --paper-2:#141414; --surface:#1A1A1A; --surface-raised:#242424; --surface-accent:#2A1208;
     --ink:#F9F9F9; --ink-soft:#A7A7A7; --color-green:#E85002; --color-green-subtle:#2A1208; --line:#333333; --color-gold:#F16001; --gold-rgb:241,96,1; --color-gold-subtle:#2A1208;
     --color-red:#FF5A3A; --color-red-subtle:#3A1210;
     --accent:#E85002; --accent-rgb:232,80,2; --accent-to:#F16001; --accent-foreground:#121212; --on-solid:#121212; --accent-subtle:#4A1C08;
@@ -303,9 +303,9 @@
   body.dark-mode[data-dark-theme="1"] .dashboard-period,
   body.dark-mode[data-dark-theme="1"] .cashflow-mini-link{color:var(--color-gold);}
   body.dark-mode[data-dark-theme="1"] .profile-avatar,
-  body.dark-mode[data-dark-theme="1"] #viewProfile .profile-avatar,
+  body.dark-mode[data-dark-theme="1"] .menu-profile-subview .profile-avatar,
   body.dark-mode[data-dark-theme="1"] .profile-item:not(.is-danger) .profile-item-icon,
-  body.dark-mode[data-dark-theme="1"] #viewProfile .profile-item:not(.is-danger) .profile-item-icon{
+  body.dark-mode[data-dark-theme="1"] .menu-profile-subview .profile-item:not(.is-danger) .profile-item-icon{
     background:color-mix(in srgb,var(--color-gold) 14%,var(--surface));
     border-color:color-mix(in srgb,var(--color-gold) 26%,transparent);
     color:var(--color-gold);
@@ -317,16 +317,11 @@
   }
   body.dark-mode[data-dark-theme="1"] .budget-summary-track span:not(.over),
   body.dark-mode[data-dark-theme="1"] .pocket-goal-track span:not(.over){background:var(--color-gold);}
-  body.dark-mode[data-dark-theme="1"] #viewProfile .diagnostic-summary-icon{
-    background:color-mix(in srgb,var(--color-gold) 14%,var(--surface));
-    border-color:color-mix(in srgb,var(--color-gold) 26%,transparent);
-    color:var(--color-gold);
-  }
-  body.dark-mode[data-dark-theme="1"] #viewProfile .profile-roadmap{
+  body.dark-mode[data-dark-theme="1"] .menu-profile-subview .profile-roadmap{
     background:color-mix(in srgb,var(--color-gold) 10%,var(--surface));
     border-color:color-mix(in srgb,var(--color-gold) 22%,var(--line));
   }
-  body.dark-mode[data-dark-theme="1"] #viewProfile .profile-roadmap b{color:var(--color-gold);}
+  body.dark-mode[data-dark-theme="1"] .menu-profile-subview .profile-roadmap b{color:var(--color-gold);}
   body.dark-mode[data-dark-theme="1"] .dashboard-projection-card{
     background:color-mix(in srgb,var(--color-gold) 8%,var(--paper));
     border-color:color-mix(in srgb,var(--color-gold) 18%,var(--line));

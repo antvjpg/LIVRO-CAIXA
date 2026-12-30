@@ -282,14 +282,15 @@ test.describe('Início — bloco de Orçamentos', () => {
     const action = page.locator('#inicioBudgets [data-open-budget]');
     await expect(action).toHaveText(/Ver todos os orçamentos/);
     await action.click();
-    await expect(page.locator('#panelOrcamento')).toHaveClass(/open/);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#panelOrcamento')).not.toHaveClass(/open/);
+    await expect(page.locator('#viewBudget')).toBeVisible();
+    await page.locator('#viewBudget .management-page-back').click();
+    await expect(page.locator('#viewBudget')).toBeHidden();
 
     await action.focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#panelOrcamento')).toHaveClass(/open/);
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#viewBudget')).toBeVisible();
+    await page.locator('#viewBudget .management-page-back').click();
+    await expect(page.locator('#viewBudget')).toBeHidden();
   });
 
   test('alternância com Visão Geral preserva o bloco e não duplica listeners', async ({ page }) => {

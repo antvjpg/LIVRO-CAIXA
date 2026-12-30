@@ -152,18 +152,19 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
       await app.openTab(page, 'profile');
       await expect(page.locator('#viewMenu')).toHaveClass(/active/);
       await expect(page.locator('#viewMenu [data-menu-item]')).toHaveCount(16);
-      await expect(page.locator('#viewProfile')).toBeVisible();
-      await expect(page.locator('#profile-section-account')).toBeVisible();
+      await expect(page.locator('#viewAccount')).toBeVisible();
+      await expect(page.locator('#profile-section-account-profile')).toBeVisible();
 
       await page.locator('#btnOpenAvatarGrid').click();
       await expect(page.locator('#panelAvatar')).toHaveClass(/open/);
       await page.locator('#panelAvatar .modal-close').click();
       await expect(page.locator('#panelAvatar')).not.toHaveClass(/open/);
 
-      await page.locator('#viewProfile .menu-profile-back').click();
+      await page.locator('#viewAccount .menu-profile-back').click();
       await expect(page.locator('#menuMainContent')).toBeVisible();
       await page.locator('#viewMenu button[data-profile-section="preferences"]').click();
-      await expect(page.locator('#profile-section-preferences')).toBeVisible();
+      await expect(page.locator('#viewPreferences')).toBeVisible();
+      await expect(page.locator('#profile-section-preferences-appearance')).toBeVisible();
 
       await page.locator('#btnAparencia').click();
       await expect(page.locator('#panelThemePicker')).toHaveClass(/open/);
@@ -171,11 +172,11 @@ test.describe('Áreas principais — Início, Caixinhas, Contas, Investimentos e
       await expect(page.locator('#panelThemePicker')).not.toHaveClass(/open/);
 
       await page.locator('#btnCategoria').click();
-      await expect(page.locator('#panelCategoria')).toHaveClass(/open/);
-      await page.locator('#panelCategoria .modal-close').click();
-      await expect(page.locator('#panelCategoria')).not.toHaveClass(/open/);
+      await expect(page.locator('#viewCategory')).toBeVisible();
+      await page.locator('#viewCategory .management-page-back').click();
+      await expect(page.locator('#viewCategory')).toBeHidden();
 
-      await page.locator('#viewProfile .menu-profile-back').click();
+      await page.locator('#viewPreferences .menu-profile-back').click();
       await expect(page.locator('#menuMainContent')).toBeVisible();
     });
 

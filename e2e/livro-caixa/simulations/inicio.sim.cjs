@@ -27,9 +27,9 @@ module.exports = defineModule({
       if (await page.locator('#inicioBudgets [data-open-budget]').first().isVisible()) {
         await step('abrir e fechar orçamento', async () => {
           await touch.tap('#inicioBudgets [data-open-budget]');
-          await assertions.visible('#panelOrcamento.open');
-          await touch.tap('#panelOrcamento .modal-close');
-          await actions.closePanels();
+          await assertions.visible('#viewBudget');
+          await touch.tap('#viewBudget .management-page-back');
+          await assertions.hidden('#viewBudget');
         });
       }
 

@@ -66,7 +66,7 @@ async function main() {
   /* Verifica estrutura interna */
   const r3 = await evalJs(client, `
     (() => {
-      const modal = document.getElementById('panelCategoria');
+      const modal = document.getElementById('viewCategory');
       if (!modal || !modal.classList.contains('open')) return 'modal-not-open';
       const list = document.getElementById('catManageList');
       const rows = list ? list.querySelectorAll('.cat-list-item') : [];
