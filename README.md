@@ -67,23 +67,23 @@ js/11-financial-domain.js domínio financeiro (agrupamento, formatação)
 js/12-auth-session.js     sessão e estado de auth
 js/13-backup.js           backup e importação
 js/14-theme.js            temas claro/escuro
-js/15-tabs-nav.js         navegação (drawer, abas, mobile)
-js/16-events-modals.js    modais e eventos
-js/17-sync-persistence.js Firestore, listeners e sincronização
-js/18-render-core.js      renderização principal (investimentos, PIN)
+js/15-tabs-nav.js         persistência da última aba/sub-aba
+js/16-events-modals.js    helpers de sync/snapshot/reordenação (nome histórico)
+js/17-sync-persistence.js Firestore/sincronização + período e resumos
+js/18-render-core.js      renderização principal de views/componentes (+ PIN/biometria local)
 js/19-goals.js            metas e caixinhas
-js/20-dashboard.js        dashboard e indicadores
+js/20-dashboard.js        dashboard/indicadores + orçamento e Labs
 js/21-ai-features.js      análise interna (anomalias, juros compostos)
 js/22-profile.js          perfil, snapshot financeiro e diagnósticos
-js/24-automation-render.js automações e renderização assistida
+js/24-automation-render.js orquestrador de render + modais/movimentos auxiliares
 js/25-bills-receivables.js boletos e contas a receber
 js/26-receipts.js         recibos e comprovantes
 js/27-cards.js            cartões e faturas
 js/29-invest-movements.js movimentações de investimento
 js/30-transfer-receipts.js transferências
 js/31-import-export.js    importação/exportação de extratos
-js/32-auth-wiring.js      wiring do login/logout
-js/99-init.js             dispatcher de DOMContentLoaded
+js/32-auth-wiring.js      auth wiring + perfil/lifecycle de sessão
+js/99-init.js             bootstrap/controlador principal (DOM, handlers e fluxos)
 js/domain/                módulos de domínio isolados (ver abaixo)
 js/data/                  catálogos de dados (emoji-catalog.js, tabler-icon-catalog.js)
 ```
