@@ -68,15 +68,16 @@ test.describe.serial('Categorias — CRUD, subcategorias e persistência', () =>
   async function openCategoryModal(page) {
     await app.openTab(page, 'menu');
     await page.locator('#viewMenu button[data-profile-section="preferences"]').click();
-    await simActions(page).openPanel('#btnCategoria', '#panelCategoria.open');
+    await page.locator('#btnCategoria').click();
+    await expect(page.locator('#panelCategoria')).toBeVisible();
   }
 
   /* Fecha o modal se ainda estiver aberto */
   async function closeCategoryModal(page) {
-    const aberto = await page.isVisible('#panelCategoria.open').catch(() => false);
+    const aberto = await page.isVisible('#panelCategoria:not([hidden])').catch(() => false);
     if (aberto) {
-      await page.click('#panelCategoria .modal-close');
-      await simActions(page).waitPanelClosed('#panelCategoria.open', 5_000);
+      await page.click('#panelCategoria .management-page-back');
+      await expect(page.locator('#panelCategoria')).toBeHidden();
     }
   }
 

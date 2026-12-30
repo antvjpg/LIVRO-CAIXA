@@ -56,12 +56,12 @@ test.describe('Contas — navegação e renderização (com SIM)', () => {
     const btnBancos = page.locator('[data-drawer-action="banks"]').first();
     await expect(btnBancos).toBeVisible();
     await btnBancos.click();
-    await expect(page.locator('#panelBanco')).toHaveClass(/open/);
+    await expect(page.locator('#panelBanco')).toBeVisible();
     await page.fill('#bNome', `Banco E2E ${Date.now()}`);
     await page.click('#bSalvar');
     await expect(page.locator('#fBanco option')).not.toHaveCount(0, { timeout: 10_000 });
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#panelBanco')).not.toHaveClass(/open/);
+    await page.click('#panelBanco .management-page-back');
+    await expect(page.locator('#panelBanco')).toBeHidden();
     await app.openTab(page, 'caixa');
   };
 

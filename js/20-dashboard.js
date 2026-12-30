@@ -1834,7 +1834,7 @@
     labs.querySelector('[data-labs-back]')?.focus({ preventScroll: true });
   }
 
-  function openBudgetModal() { renderBudgetManagement(); openModal('panelOrcamento'); }
+  function openBudgetModal() { renderBudgetManagement(); if (typeof window.openManagementPage === 'function') window.openManagementPage('panelOrcamento'); else openModal('panelOrcamento'); }
 
   function openGoalsPanel() {
   if (typeof renderGoalsList === 'function') {

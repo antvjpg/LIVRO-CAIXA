@@ -920,9 +920,10 @@
     editingBankId = null;
     document.getElementById('bNome').value = '';
     setMoneyInput('bSaldo', 0);
-    document.getElementById('panelBancoTitle').innerHTML = 'Gerenciar Bancos <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('panelBancoTitle').textContent = 'Gerenciar Bancos';
     document.getElementById('bSalvar').textContent = 'Adicionar';
-    openModal('panelBanco');
+    if (typeof window.openManagementPage === 'function') window.openManagementPage('panelBanco');
+    else openModal('panelBanco');
   }
 
   /* V.20-01 — o corpo do salvamento foi extraído para função nomeada,

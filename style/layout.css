@@ -825,3 +825,30 @@ body.dark-mode .emoji-trigger,body.dark-mode .emoji-picker,body.dark-mode .emoji
 #viewMenu .menu-logout-entry{display:flex;width:100%;box-sizing:border-box;}
 #viewMenu .menu-logout-entry>span:nth-child(2){flex:1;min-width:0;}
 #viewMenu .menu-logout-entry .menu-entry-arrow{margin-left:auto;}
+
+/* Páginas internas de gestão — reaproveitam os formulários e renderizadores existentes. */
+#menuProfileHost .management-page-panel:not([hidden]){
+  display:block;width:100%;max-width:920px;margin:0 auto;padding:8px 0 32px;
+  box-sizing:border-box;background:transparent;border:0;border-radius:0;
+  box-shadow:none;color:var(--ink);max-height:none;overflow:visible;
+}
+#menuProfileHost .management-page-panel>h3{
+  display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;
+  padding:0 0 12px;border:0;border-bottom:1px solid var(--line);
+  color:var(--ink);font-size:var(--font-size-title-large);line-height:var(--line-height-copy);
+}
+#menuProfileHost .management-page-panel .menu-profile-back{margin:0 0 14px;}
+#menuProfileHost .management-page-panel .form-grid{max-width:680px;}
+#menuProfileHost .management-page-panel .bank-list-area,
+#menuProfileHost .management-page-panel .category-managed-section{margin-top:22px!important;}
+#menuProfileHost .management-page-panel .category-modal-body{max-height:none;overflow:visible;padding:0;}
+#menuProfileHost .management-page-panel .category-modal-footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+#menuProfileHost #panelOrcamento .feature-budget-rows{max-height:none;overflow:visible;gap:8px;}
+#menuProfileHost #panelOrcamento .category-modal-body{max-height:none;overflow:visible;}
+#menuProfileHost #panelCategoria #catManageList{max-height:none;overflow:visible;}
+body.menu-management-open .fab-add{display:none;}
+@media(max-width:680px){
+  #menuProfileHost .management-page-panel:not([hidden]){padding:4px 0 calc(24px + env(safe-area-inset-bottom));}
+  #menuProfileHost .management-page-panel .form-grid{grid-template-columns:minmax(0,1fr);}
+  #menuProfileHost #panelOrcamento .feature-budget-row .budget-row-line1{grid-template-columns:minmax(0,1fr) minmax(110px,45%);}
+}

@@ -19,6 +19,47 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuLabsView = document.getElementById('panelLabs');
   const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
   const menuProfileHeading = profileView?.querySelector('.profile-heading');
+  const managementPanels = ['panelBanco', 'panelCategoria', 'panelOrcamento'].map(id => document.getElementById(id)).filter(Boolean);
+  let managementReturnToEntry = false;
+  function closeManagementPage() {
+    managementPanels.forEach(panel => { panel.hidden = true; panel.classList.remove('management-page-panel'); });
+    if (menuMainContent) menuMainContent.hidden = false;
+    document.body.classList.remove('menu-management-open');
+    managementReturnToEntry = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function openManagementPage(id, options = {}) {
+    const panel = document.getElementById(id);
+    if (!panel || !profileHost) return;
+    /* No cadastro rápido, fecha apenas a camada visual do lançamento:
+       os valores digitados permanecem no DOM para restaurar o formulário. */
+    if (options.returnToEntry && typeof window.closeAllPanels === 'function') window.closeAllPanels();
+    if ((document.body.dataset.tab || currentTab) !== 'menu') window.switchTab('menu');
+    if (profileView) profileView.hidden = true;
+    if (menuLogView) menuLogView.hidden = true;
+    if (menuLabsView) menuLabsView.hidden = true;
+    if (menuMainContent) menuMainContent.hidden = true;
+    managementPanels.forEach(item => { item.hidden = item !== panel; item.classList.toggle('management-page-panel', item === panel); });
+    if (!panel.dataset.managementBackReady) {
+      const back = document.createElement('button');
+      back.type = 'button'; back.className = 'menu-profile-back management-page-back';
+      back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
+      back.addEventListener('click', closeManagementPage);
+      panel.querySelector('h3')?.insertAdjacentElement('beforebegin', back);
+      panel.dataset.managementBackReady = 'true';
+    }
+    panel.hidden = false;
+    managementReturnToEntry = !!options.returnToEntry;
+    document.body.classList.add('menu-management-open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  managementPanels.forEach(panel => {
+    panel.classList.remove('panel', 'open'); panel.hidden = true;
+    profileHost?.appendChild(panel);
+    panel.querySelector('.modal-close')?.remove();
+  });
+  window.openManagementPage = openManagementPage;
+  window.closeManagementPage = closeManagementPage;
   const menuLogBack = menuLogView?.querySelector('[data-log-back]');
   if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
   if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
@@ -347,6 +388,8 @@ document.addEventListener('DOMContentLoaded', () => {
       window.closeInvestWallet();
       return true;
     }
+    const managementVoltar = document.querySelector('#menuProfileHost .management-page-panel:not([hidden]) .management-page-back');
+    if (managementVoltar) { managementVoltar.click(); return true; }
     const menuVoltar = document.querySelector('#viewProfile:not([hidden]) .menu-profile-back')
       || document.querySelector('#panelLabs:not([hidden]) [data-labs-back]')
       || document.querySelector('#panelLog:not([hidden]) [data-log-back]');
@@ -438,8 +481,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.switchTabOriginal = function(tabName, opts = {}) {
     if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    const menuOverlayOpen = (profileView && !profileView.hidden) || (menuLabsView && !menuLabsView.hidden) || (menuLogView && !menuLogView.hidden);
-    if (menuOverlayOpen) closeMenuProfile(false);
+    const menuOverlayOpen = (profileView && !profileView.hidden) || (menuLabsView && !menuLabsView.hidden) || (menuLogView && !menuLogView.hidden) || managementPanels.some(panel => !panel.hidden);
+    if (menuOverlayOpen) { closeMenuProfile(false); closeManagementPage(); }
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
     if (!sameTab && previousTab && !opts.fromBack && !opts.skipHistory) {
@@ -2115,9 +2158,10 @@ window.deletePocket = function(id) {
     editingBankId = bank.id;
     document.getElementById('bNome').value = bank.name;
     setMoneyInput('bSaldo', bank.initial || 0);
-    document.getElementById('panelBancoTitle').innerHTML = 'Editar Banco <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('panelBancoTitle').textContent = 'Editar Banco';
     document.getElementById('bSalvar').textContent = 'Atualizar';
-    openModal('panelBanco');
+    if (typeof window.openManagementPage === 'function') window.openManagementPage('panelBanco');
+    else openModal('panelBanco');
   };
 
   window.editInvest = function(id) {
@@ -2588,7 +2632,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     document.getElementById('cNome').value = '';
     document.getElementById('cIcon').value = 'package';
     document.getElementById('cSalvar').textContent = 'Adicionar';
-    openModal('panelCategoria');
+    openManagementPage('panelCategoria');
   };
 
   document.getElementById('btnTransferencia').onclick = () => {
@@ -2610,7 +2654,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     document.getElementById('cNome').value = '';
     document.getElementById('cIcon').value = 'package';
     document.getElementById('cSalvar').textContent = 'Adicionar categoria';
-    openModal('panelCategoria');  };
+    openManagementPage('panelCategoria', { returnToEntry: true });  };
 
   document.getElementById('tglIn').onclick = () => {
     currentType = 'in';
@@ -3256,9 +3300,9 @@ VALOR: ${fmt(pseudoBill.amount)}
       simpleLog?.info?.(isEdit ? 'bank.update' : 'bank.create', isEdit ? 'Banco atualizado.' : 'Banco criado.');
       document.getElementById('bNome').value = '';
       setMoneyInput('bSaldo', 0);
-      document.getElementById('panelBancoTitle').innerHTML = 'Gerenciar Bancos <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+      document.getElementById('panelBancoTitle').textContent = 'Gerenciar Bancos';
       document.getElementById('bSalvar').textContent = 'Adicionar';
-      closeAllPanels();
+      renderBankManageList();
     } catch (err) {
       console.error(err);
       simpleLog?.error?.(isEdit ? 'bank.update' : 'bank.create', 'Falha ao salvar banco.', err);
@@ -3292,8 +3336,9 @@ VALOR: ${fmt(pseudoBill.amount)}
       document.getElementById('cNome').value = '';
       setCategoryDraftIcon('package');
       render();
-      if (returnToEntryAfterCategory) {
+      if (returnToEntryAfterCategory || managementReturnToEntry) {
         returnToEntryAfterCategory = false;
+        closeManagementPage();
         document.getElementById('fCategoria').value = savedCategoryId;
         openModal('panelNovo');
       }
@@ -3312,7 +3357,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     document.getElementById('cNome').value = cat.name;
     setCategoryDraftIcon(categoryIcon(cat));
     document.getElementById('cSalvar').textContent = 'Salvar Alteração';
-    openModal('panelCategoria');
+    openManagementPage('panelCategoria');
   };
 
   // ===== Feature 3 — Subcategorias dentro de uma categoria principal =====
