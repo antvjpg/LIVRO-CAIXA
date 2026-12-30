@@ -69,13 +69,11 @@
   function compoundPctLabel(pct) { return String(Number(Number(pct).toFixed(2))).replace('.', ','); }
   function compoundRateInputValue(pct) { return String(Number(Number(pct).toFixed(3))).replace('.', ','); }
   function compoundChartTypographyToken(name, fallback) {
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
+    return typeof getTypographyTokenSize === 'function' ? getTypographyTokenSize(name, fallback) : fallback;
   }
 
   function compoundChartFontFamily() {
-    return getComputedStyle(document.body).fontFamily || 'sans-serif';
+    return typeof getTypographyTokenFamily === 'function' ? getTypographyTokenFamily() : (getComputedStyle(document.body).fontFamily || 'sans-serif');
   }
 
   function renderCompoundCalcChart(months, scenario, benchmarks) {

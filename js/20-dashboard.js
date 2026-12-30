@@ -1,13 +1,11 @@
 /* LIVRO-CAIXA · js/20-dashboard.js — dashboard e indicadores (app.js: 4732-6319). Separação por responsabilidade; conteúdo preservado. */
 
   function dashChartTypographyToken(name, fallback) {
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
+    return typeof getTypographyTokenSize === 'function' ? getTypographyTokenSize(name, fallback) : fallback;
   }
 
   function dashChartFontFamily() {
-    return getComputedStyle(document.body).fontFamily || 'sans-serif';
+    return typeof getTypographyTokenFamily === 'function' ? getTypographyTokenFamily() : (getComputedStyle(document.body).fontFamily || 'sans-serif');
   }
 
   function dashChartTheme() {

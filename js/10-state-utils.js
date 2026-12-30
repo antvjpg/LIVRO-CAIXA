@@ -341,3 +341,10 @@ function normalizeReceiptValue(value) {
 
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
+
+  function markSingleActionButtons() {
+    ['fSalvar','bSalvar','cSalvar','tSalvar','iSalvar','pSalvar','pmSalvar','imSalvar','importConfirm','btnFetchPrice','imFetchPrice','btnUpdateAllPrices','btnExportBackup','billSalvar','cardSalvar','purchaseSalvar','btnOcrReviewConfirm'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.dataset.singleAction = '1';
+    });
+  }

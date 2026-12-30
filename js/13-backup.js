@@ -2,14 +2,6 @@
 
 
   /* [JS 07] BACKUP / IMPORTAÇÃO / EXPORTAÇÃO / DIAGNÓSTICOS */
-  function markSingleActionButtons() {
-    ['fSalvar','bSalvar','cSalvar','tSalvar','iSalvar','pSalvar','pmSalvar','imSalvar','importConfirm','btnFetchPrice','imFetchPrice','btnUpdateAllPrices','btnExportBackup','billSalvar','cardSalvar','purchaseSalvar','btnOcrReviewConfirm'].forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) btn.dataset.singleAction = '1';
-    });
-  }
-
-
   function isValidBackupPayload(payload) {
     if (!payload || typeof payload !== 'object') return false;
     const data = payload.data && typeof payload.data === 'object' ? payload.data : payload;
