@@ -97,6 +97,7 @@
   auth.onAuthStateChanged(user => {
     window.authResolved = true;
     loadGeneration++;
+    const hadUser = !!currentUser;
     currentUser = user;
     window.currentUser = currentUser;
 
@@ -111,9 +112,11 @@
         if (overlay) overlay.classList.add('hidden');
         renderUserBar();
         startSessionSecurity();
+        simpleLog?.info?.('auth.session', hadUser ? 'Sessão trocada de usuário.' : 'Sessão autenticada.', { duracaoMs: 0 });
         loadState().then(() => {
         }).catch(err => {
           console.warn('[INIT] Falha ao carregar dados após autenticação:', err);
+          simpleLog?.error?.('auth.session', 'Falha ao carregar dados após autenticação.', err);
         }).finally(() => {
           if (syncOverlay) syncOverlay.classList.add('hidden');
           window.initialisationComplete = true;
@@ -127,6 +130,7 @@
         pinUnlocked = false;
         hidePinOverlay();
         clearPinActivity();
+        if (hadUser) simpleLog?.info?.('auth.session', 'Sessão encerrada.');
         realtimeUnsubscribers.forEach(unsub => unsub());
         realtimeUnsubscribers = [];
         lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };

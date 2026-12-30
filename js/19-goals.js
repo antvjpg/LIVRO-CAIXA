@@ -125,6 +125,7 @@
       const btn = document.getElementById('btnSaveGoal');
       const originalLabel = btn.textContent;
       const previousGoals = goals.map(goal => ({ ...goal }));
+      const isEditGoal = !!editingGoalId;
       btn.disabled = true; btn.textContent = 'Salvando...';
       if (editingGoalId) {
         const idx = goals.findIndex(g => g.id === editingGoalId);
@@ -141,6 +142,7 @@
         await persistAll();
         resetGoalForm();
         if (typeof closeAllPanels === 'function') closeAllPanels();
+        simpleLog?.info?.(isEditGoal ? 'goal.update' : 'goal.create', isEditGoal ? 'Meta atualizada.' : 'Meta criada.');
         try {
           const st = document.getElementById('goalsStatus');
           if (st) st.textContent = 'Meta salva.';
@@ -148,6 +150,7 @@
       } catch (err) {
         goals = previousGoals;
         renderGoalsList();
+        simpleLog?.error?.('goal.save', 'Falha ao salvar meta.', err);
         try {
           const st = document.getElementById('goalsStatus');
           if (st) st.textContent = 'Não foi possível salvar agora — tente novamente.';
@@ -349,37 +352,37 @@
     const resolvedIcon = typeof LC_ICON !== 'undefined' ? LC_ICON.resolveIcon(goal.icon || 'target') : (goal.icon || 'target');
     const iconClass = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconClass(resolvedIcon) : 'fi fi-rr-star';
 
-    return `<article class="goal-card-v2" data-goal-id="${escapeHTML(goal.id)}">
-      <div class="goal-card-v2-top">
-        <div class="goal-card-v2-title">
-          <span class="goal-card-v2-icon" aria-hidden="true"><i class="${iconClass}" aria-hidden="true"></i></span>
+    return `<article class="goal-card" data-goal-id="${escapeHTML(goal.id)}">
+      <div class="goal-card-top">
+        <div class="goal-card-title">
+          <span class="goal-card-icon" aria-hidden="true"><i class="${iconClass}" aria-hidden="true"></i></span>
           <strong>${escapeHTML(goal.name || 'Meta')}</strong>
-          <span class="goal-card-v2-badge ${statusClass}">${escapeHTML(statusLabel)}</span>
+          <span class="goal-card-badge ${statusClass}">${escapeHTML(statusLabel)}</span>
         </div>
       </div>
-      <div class="goal-card-v2-pocket">
+      <div class="goal-card-pocket">
         ${escapeHTML(sourceLabel)}: <strong>${linkedSource ? escapeHTML(linkedSource.name || linkedSource.asset || 'Vinculado') : (sourceId ? 'Vínculo removido' : 'Nenhum')}</strong>
       </div>
-      <div class="goal-card-v2-values">
-        <span class="goal-card-v2-current">${currentTxt}</span>
-        <span class="goal-card-v2-of">de</span>
-        <span class="goal-card-v2-target">${targetTxt}</span>
+      <div class="goal-card-values">
+        <span class="goal-card-current">${currentTxt}</span>
+        <span class="goal-card-of">de</span>
+        <span class="goal-card-target">${targetTxt}</span>
       </div>
-      <div class="goal-card-v2-track" role="progressbar" aria-valuenow="${percent.toFixed(0)}" aria-valuemin="0" aria-valuemax="100">
+      <div class="goal-card-track" role="progressbar" aria-valuenow="${percent.toFixed(0)}" aria-valuemin="0" aria-valuemax="100">
         <span style="width:${percent.toFixed(2)}%"></span>
       </div>
-      <div class="goal-card-v2-meta">
+      <div class="goal-card-meta">
         <span>Faltam ${remainTxt}</span>
-        ${daysTxt ? `<span class="goal-card-v2-dot">·</span> <span>${escapeHTML(daysTxt)}</span>` : ''}
-        ${deadlineTxt ? `<span class="goal-card-v2-dot">·</span> <span>Prazo ${escapeHTML(deadlineTxt)}</span>` : ''}
+        ${daysTxt ? `<span class="goal-card-dot">·</span> <span>${escapeHTML(daysTxt)}</span>` : ''}
+        ${deadlineTxt ? `<span class="goal-card-dot">·</span> <span>Prazo ${escapeHTML(deadlineTxt)}</span>` : ''}
       </div>
-      <div class="goal-card-v2-footer">
-        <span class="goal-card-v2-pace">${monthPace ? '↗ ' + escapeHTML(monthPace) : ''}</span>
-        <div class="goal-card-v2-actions">
-          <button type="button" class="goal-card-v2-btn goal-edit-btn" onclick="editGoal(${escapeHTML(JSON.stringify(String(goal.id)))})" aria-label="Editar meta">
+      <div class="goal-card-footer">
+        <span class="goal-card-pace">${monthPace ? '↗ ' + escapeHTML(monthPace) : ''}</span>
+        <div class="goal-card-actions">
+          <button type="button" class="goal-card-btn goal-edit-btn" onclick="editGoal(${escapeHTML(JSON.stringify(String(goal.id)))})" aria-label="Editar meta">
             <i class="fi fi-rr-pencil" aria-hidden="true"></i>
           </button>
-          <button type="button" class="goal-card-v2-btn goal-delete-btn" onclick="deleteGoal(${escapeHTML(JSON.stringify(String(goal.id)))})" aria-label="Excluir meta">
+          <button type="button" class="goal-card-btn goal-delete-btn" onclick="deleteGoal(${escapeHTML(JSON.stringify(String(goal.id)))})" aria-label="Excluir meta">
             <i class="fi fi-rr-trash" aria-hidden="true"></i>
           </button>
         </div>

@@ -1,11 +1,21 @@
 /* LIVRO-CAIXA · js/99-init.js — dispatcher DOMContentLoaded: fiiação (listeners, handlers e chamadas) extraída de app.js (app.js: 457-15501). Separação por responsabilidade; conteúdo preservado. */
 /* [JS 10] INICIALIZAÇÃO / BOOTSTRAP */
 document.addEventListener('DOMContentLoaded', () => {
+  // Diagnóstico (Log): captura erros globais para o log local (sem dados sensíveis).
+  if (!window.__lcGlobalLogInstalled) {
+    window.__lcGlobalLogInstalled = true;
+    window.addEventListener('error', (ev) => {
+      try { simpleLog?.error?.('app.error', 'Erro global não tratado.', ev?.error || ev?.message || 'erro', { origem: ev?.filename ? String(ev.filename).split('/').pop() : undefined, linha: ev?.lineno || undefined }); } catch {}
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      try { const r = ev?.reason; simpleLog?.error?.('app.promise', 'Promise rejeitada sem tratamento.', r, { tipo: r?.name || typeof r }); } catch {}
+    });
+  }
   /* A antiga tela Perfil passa a ser uma área interna do Menu. */
   const profileView = document.getElementById('viewProfile');
   const profileHost = document.getElementById('menuProfileHost');
   const menuMainContent = document.getElementById('menuMainContent');
-  const menuLogView = document.getElementById('panelLOG');
+  const menuLogView = document.getElementById('panelLog');
   const menuLabsView = document.getElementById('panelLabs');
   const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
   const menuProfileHeading = profileView?.querySelector('.profile-heading');
@@ -339,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const menuVoltar = document.querySelector('#viewProfile:not([hidden]) .menu-profile-back')
       || document.querySelector('#panelLabs:not([hidden]) [data-labs-back]')
-      || document.querySelector('#panelLOG:not([hidden]) [data-log-back]');
+      || document.querySelector('#panelLog:not([hidden]) [data-log-back]');
     if (menuVoltar) {
       menuVoltar.click();
       return true;
@@ -428,7 +438,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.switchTabOriginal = function(tabName, opts = {}) {
     if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    if (profileView && !profileView.hidden) closeMenuProfile(false);
+    const menuOverlayOpen = (profileView && !profileView.hidden) || (menuLabsView && !menuLabsView.hidden) || (menuLogView && !menuLogView.hidden);
+    if (menuOverlayOpen) closeMenuProfile(false);
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
     if (!sameTab && previousTab && !opts.fromBack && !opts.skipHistory) {
@@ -467,6 +478,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabName === 'cards') renderCards();
     if (tabName === 'receivables') renderReceivables();
     if (tabName === 'invest') { renderInvestments(); refreshStaleInvestmentQuotes(); }
+    if (tabName === 'goals') {
+      document.getElementById('modalOverlay')?.classList.remove('open');
+      document.querySelectorAll('.panel.open').forEach(panel => panel.classList.remove('open'));
+      if (typeof renderGoalsList === 'function') { try { renderGoalsList(); } catch (e) { console.warn(e); } }
+      if (typeof initMoneyMasks === 'function') { try { initMoneyMasks(); } catch (e) {} }
+    }
     const inicioBudgetRows = tabName === 'inicio' && typeof dashBudgetRows === 'function' ? dashBudgetRows() : null;
     if (tabName === 'dashboard' || tabName === 'dash') {
       renderDashboardViews();
@@ -492,6 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const target = tabScrollPositions[tabName];
       requestAnimationFrame(() => window.scrollTo(0, target));
     }
+    if (typeof updateFabAriaLabel === 'function') updateFabAriaLabel(tabName);
   };
   // Base da navegação: BNI e onclick usam switchTab
   if (typeof window.switchTab !== 'function') {
@@ -1377,7 +1395,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     input.addEventListener('keydown', trigger);
     input.addEventListener('keyup', trigger);
   })();
-  document.getElementById('btnPinLogout')?.addEventListener('click', () => auth.signOut());
+  document.getElementById('btnPinLogout')?.addEventListener('click', () => { simpleLog?.info?.('auth.session', 'Logout solicitado (tela de PIN).'); auth.signOut(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { if (pinUnlocked && hasLocalPin()) markPinActivity(); persistPinActivity(); return; }
     if (currentUser && hasLocalPin() && featureSettings.lockOnOpen !== false) {
@@ -1535,7 +1553,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     if (action === 'cards') window.switchTab('cards');
     if (action === 'novoLog') openMenuLog();
     if (action === 'logout') {
-      if (confirm('Deseja realmente sair da sua conta? Seus dados continuam salvos na nuvem — só a sessão neste aparelho é encerrada.')) auth.signOut();
+      if (confirm('Deseja realmente sair da sua conta? Seus dados continuam salvos na nuvem — só a sessão neste aparelho é encerrada.')) { simpleLog?.info?.('auth.session', 'Logout solicitado (menu).'); auth.signOut(); }
     }
     if (action === 'lab') openFeatureProfile();
     if (action === 'reports') { window.switchTab('contas'); setTimeout(() => scrollTo('categorySummary'), 20); }
@@ -1628,6 +1646,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     window.switchTab('menu');
     menuMainContent.hidden = true;
     profileView.hidden = true;
+    if (menuLabsView) menuLabsView.hidden = true;
     menuLogView.hidden = false;
     document.body.classList.add('menu-account-open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2538,7 +2557,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     const record = normalizeCardRecord({ name, bankId: document.getElementById('cardBanco').value, titular: document.getElementById('cardTitular').value, closingDay, dueDay, limit: readMoneyInput('cardLimite'), active: document.getElementById('cardAtivo').value !== '0', obs: document.getElementById('cardObs').value }, editingCardId ? cards.find(c=>c.id===editingCardId) : { id:'card_' + Date.now() + '_' + Math.random().toString(36).slice(2,8) });
     const old = editingCardId ? cards.find(c=>c.id===editingCardId) : null;
     if (old) cards = cards.map(c => c.id === editingCardId ? record : c); else cards.push(record);
-    try { await persistAll(); renderCards(); closeAllPanels(); } catch (err) { if (old) cards = cards.map(c => c.id === editingCardId ? old : c); else cards = cards.filter(c => c.id !== record.id); console.error(err); renderCards(); alert('Não foi possível salvar o cartão.'); }
+    try { await persistAll(); renderCards(); closeAllPanels(); simpleLog?.info?.(old ? 'card.update' : 'card.create', old ? 'Cartão atualizado.' : 'Cartão criado.', { cartao: '***' }); } catch (err) { if (old) cards = cards.map(c => c.id === editingCardId ? old : c); else cards = cards.filter(c => c.id !== record.id); console.error(err); renderCards(); simpleLog?.error?.(old ? 'card.update' : 'card.create', 'Falha ao salvar cartão.', err); alert('Não foi possível salvar o cartão.'); }
   };
   document.getElementById('purchaseType').addEventListener('change', updatePurchaseInstallmentFields);
   document.getElementById('purchaseSalvar').onclick = async () => {
@@ -2557,8 +2576,8 @@ VALOR: ${fmt(pseudoBill.amount)}
     const record = normalizePurchaseRecord({ cardId, description, totalValue, date, titular: document.getElementById('purchaseTitular').value, categoryId: document.getElementById('purchaseCategory').value, paymentType, totalInstallments, installmentValue, initialInstallment: document.getElementById('purchaseInitialInstallment').value, obs: document.getElementById('purchaseObs').value }, editingPurchaseId ? purchases.find(p=>p.id===editingPurchaseId) : { id:'purchase_' + Date.now() + '_' + Math.random().toString(36).slice(2,8) });
     const old = editingPurchaseId ? purchases.find(p => p.id === editingPurchaseId) : null;
     if (old) purchases = purchases.map(p => p.id === editingPurchaseId ? record : p); else purchases.push(record);
-    try { await persistAll(); renderCards(); closeAllPanels(); } catch (err) { if (old) purchases = purchases.map(p => p.id === editingPurchaseId ? old : p); else purchases = purchases.filter(p => p.id !== record.id); console.error(err); renderCards(); alert('Não foi possível salvar a compra.'); }
-  };;
+    try { await persistAll(); renderCards(); closeAllPanels(); simpleLog?.info?.(old ? 'card.purchase.update' : 'card.purchase.create', old ? 'Compra no cartão atualizada.' : 'Compra no cartão registrada.', { cartao: '***', tipo: paymentType, parcelas: record.totalInstallments || 1 }); } catch (err) { if (old) purchases = purchases.map(p => p.id === editingPurchaseId ? old : p); else purchases = purchases.filter(p => p.id !== record.id); console.error(err); renderCards(); simpleLog?.error?.(old ? 'card.purchase.update' : 'card.purchase.create', 'Falha ao salvar compra no cartão.', err); alert('Não foi possível salvar a compra.'); }
+  };
 
 
   document.getElementById('btnCategoria').onclick = () => {
@@ -2664,11 +2683,14 @@ VALOR: ${fmt(pseudoBill.amount)}
     const btnSalvarInvest = document.getElementById('iSalvar');
     const originalLabel = btnSalvarInvest ? btnSalvarInvest.textContent : null;
     if (btnSalvarInvest) { btnSalvarInvest.disabled = true; btnSalvarInvest.textContent = 'Salvando...'; }
+    const isEdit = !!(targetItem && editingInvestId === null && originalLabel && originalLabel.toLowerCase().includes('atual'));
     try {
       await saveInvestments();
+      simpleLog?.info?.(originalLabel && originalLabel.toLowerCase().includes('atual') ? 'investment.update' : 'investment.create', originalLabel && originalLabel.toLowerCase().includes('atual') ? 'Investimento atualizado.' : 'Investimento salvo.', { tipo: type || undefined });
       closeAllPanels();
     } catch (err) {
       console.error(err);
+      simpleLog?.error?.('investment.save', 'Falha ao salvar investimento.', err, { tipo: type || undefined });
     } finally {
       if (btnSalvarInvest) { btnSalvarInvest.disabled = false; btnSalvarInvest.textContent = originalLabel; }
       render();
@@ -2692,9 +2714,12 @@ VALOR: ${fmt(pseudoBill.amount)}
       endDate=`${endDateObj.getFullYear()}-${String(endDateObj.getMonth()+1).padStart(2,'0')}-${String(endDateObj.getDate()).padStart(2,'0')}`;
     }
     const titular=document.getElementById('billTitular').value.trim(); const record={name,titular,amount,bank:document.getElementById('billBanco').value,category:document.getElementById('billCategoria').value,startDate,endDate,active:document.getElementById('billAtiva').value==='1',desc:document.getElementById('billObs').value.trim(),frequency:recurrenceType==='nao_recorrente'?'once':'monthly',recurrenceType,installment:isInstallment,installmentTotal,installmentStart};
-    if(editingBillId){ const idx=recurringBills.findIndex(b=>b.id===editingBillId); if(idx>=0) recurringBills[idx]={...recurringBills[idx],...record, paidMonths: Array.isArray(recurringBills[idx].paidMonths) ? recurringBills[idx].paidMonths : [], generatedMonths: Array.isArray(recurringBills[idx].generatedMonths) ? recurringBills[idx].generatedMonths : [] }; } else recurringBills.push({id:'bill'+Date.now()+Math.random().toString(36).slice(2,7),createdAt:todayISO(),generatedMonths:[],paidMonths:[],...record});
-    await persistAll(); editingBillId=null; closeAllPanels(); renderBills();
-  };;
+    const action = editingBillId ? 'bill.update' : 'bill.create';
+    try {
+      if(editingBillId){ const idx=recurringBills.findIndex(b=>b.id===editingBillId); if(idx>=0) recurringBills[idx]={...recurringBills[idx],...record, paidMonths: Array.isArray(recurringBills[idx].paidMonths) ? recurringBills[idx].paidMonths : [], generatedMonths: Array.isArray(recurringBills[idx].generatedMonths) ? recurringBills[idx].generatedMonths : [] }; } else recurringBills.push({id:'bill'+Date.now()+Math.random().toString(36).slice(2,7),createdAt:todayISO(),generatedMonths:[],paidMonths:[],...record});
+      await persistAll(); editingBillId=null; closeAllPanels(); renderBills(); simpleLog?.info?.(action, action === 'bill.update' ? 'Conta/fatura atualizada.' : 'Conta/fatura criada.', { recorrencia: recurrenceType, parcelado: isInstallment ? 'sim' : 'nao' });
+    } catch (err) { simpleLog?.error?.(action, 'Falha ao salvar conta/fatura.', err); alert('Não foi possível salvar a conta/fatura.'); }
+  };
 
   document.getElementById('pInicial').addEventListener('input', () => {
     const initial = readMoneyInput('pInicial');
@@ -2717,7 +2742,7 @@ VALOR: ${fmt(pseudoBill.amount)}
 
     if (!name) { alert('Informe o nome da caixinha.'); return; }
     if (!isFinite(initial) || initial < 0) { alert('Informe um saldo inicial válido.'); return; }
-
+    const isEdit = !!editingPocketId;
     if (editingPocketId) {
       const idx = pockets.findIndex(p => p.id === editingPocketId);
       if (idx !== -1) {
@@ -2733,8 +2758,10 @@ VALOR: ${fmt(pseudoBill.amount)}
     try {
       await persistAll();
       closeAllPanels();
+      simpleLog?.info?.(isEdit ? 'pocket.update' : 'pocket.create', isEdit ? 'Caixinha atualizada.' : 'Caixinha criada.');
     } catch (err) {
       console.error(err);
+      simpleLog?.error?.(isEdit ? 'pocket.update' : 'pocket.create', 'Falha ao salvar caixinha.', err);
     } finally {
       render();
     }
@@ -2832,10 +2859,12 @@ VALOR: ${fmt(pseudoBill.amount)}
     render();
     try {
       await persistAll();
+      simpleLog?.info?.('investment.movement', 'Movimento de investimento registrado.', { tipo: isCrypto ? 'cripto' : (item.type || 'investimento'), natureza: kind });
       investmentMovementTarget = null;
       closeAllPanels();
     } catch (err) {
       console.error(err);
+      simpleLog?.error?.('investment.movement', 'Falha ao salvar movimento de investimento.', err, { natureza: kind });
     } finally {
       render();
     }
@@ -3158,8 +3187,10 @@ VALOR: ${fmt(pseudoBill.amount)}
 
     try {
       await persistAll();
+      simpleLog?.info?.('pocket.movement', 'Movimento de caixinha registrado.', { natureza: kind });
     } catch (err) {
       console.error(err);
+      simpleLog?.error?.('pocket.movement', 'Falha ao salvar movimento de caixinha.', err, { natureza: kind });
     }
     pocketMovementTarget = null;
     closeAllPanels();
@@ -3206,7 +3237,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     const name = document.getElementById('bNome').value.trim();
     const saldo = readMoneyInput('bSaldo');
     if (!name) { alert('Dê um nome ao banco.'); return; }
-
+    const isEdit = !!editingBankId;
     if (editingBankId) {
       const idx = banks.findIndex(b => b.id === editingBankId);
       if (idx !== -1) {
@@ -3222,6 +3253,7 @@ VALOR: ${fmt(pseudoBill.amount)}
     render();
     try {
       await saveBanks();
+      simpleLog?.info?.(isEdit ? 'bank.update' : 'bank.create', isEdit ? 'Banco atualizado.' : 'Banco criado.');
       document.getElementById('bNome').value = '';
       setMoneyInput('bSaldo', 0);
       document.getElementById('panelBancoTitle').innerHTML = 'Gerenciar Bancos <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
@@ -3229,6 +3261,7 @@ VALOR: ${fmt(pseudoBill.amount)}
       closeAllPanels();
     } catch (err) {
       console.error(err);
+      simpleLog?.error?.(isEdit ? 'bank.update' : 'bank.create', 'Falha ao salvar banco.', err);
     } finally {
       render();
     }
@@ -3241,6 +3274,7 @@ VALOR: ${fmt(pseudoBill.amount)}
       : (document.getElementById('cIcon').value || 'package');
     if (!name) { alert('Dê um nome à categoria.'); return; }
     let savedCategoryId = editingCategoryId;
+    const isEdit = !!editingCategoryId;
     if (editingCategoryId) {
       const cat = categories.find(c => c.id === editingCategoryId);
       if (cat) { cat.name = name; cat.icon = icon; }
@@ -3251,15 +3285,21 @@ VALOR: ${fmt(pseudoBill.amount)}
       categories.push({ id: savedCategoryId, name, icon });
     }
     categories.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
-    await saveCategories();
-    populateFilterControls();
-    document.getElementById('cNome').value = '';
-    setCategoryDraftIcon('package');
-    render();
-    if (returnToEntryAfterCategory) {
-      returnToEntryAfterCategory = false;
-      document.getElementById('fCategoria').value = savedCategoryId;
-      openModal('panelNovo');
+    try {
+      await saveCategories();
+      simpleLog?.info?.(isEdit ? 'category.update' : 'category.create', isEdit ? 'Categoria atualizada.' : 'Categoria criada.');
+      populateFilterControls();
+      document.getElementById('cNome').value = '';
+      setCategoryDraftIcon('package');
+      render();
+      if (returnToEntryAfterCategory) {
+        returnToEntryAfterCategory = false;
+        document.getElementById('fCategoria').value = savedCategoryId;
+        openModal('panelNovo');
+      }
+    } catch (err) {
+      simpleLog?.error?.(isEdit ? 'category.update' : 'category.create', 'Falha ao salvar categoria.', err);
+      alert('Não foi possível salvar a categoria.');
     }
   };
 
@@ -3950,17 +3990,8 @@ document.getElementById('tSalvar').onclick = async () => {
     else openNewEntryModal();
   };
 
-  /* Atualiza aria-label do FAB quando a aba muda */
-  const origSwitchTab = window.switchTab;
-  if (typeof origSwitchTab === 'function') {
-    window.switchTab = function(...args) {
-      origSwitchTab.apply(this, args);
-      const tab = document.body.dataset.tab || currentTab;
-      updateFabAriaLabel(tab);
-    };
-  }
-  /* Inicial */
-  updateFabAriaLabel(document.body.dataset.tab || currentTab);
+  /* Inicial (mudanças de aba já atualizam via switchTabOriginal) */
+  if (typeof updateFabAriaLabel === 'function') updateFabAriaLabel(document.body.dataset.tab || currentTab);
 
   initMoneyMasks();
   markSingleActionButtons();

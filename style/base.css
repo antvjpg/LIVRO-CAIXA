@@ -68,7 +68,7 @@
     text-transform:uppercase;
     letter-spacing:var(--letter-spacing-uppercase);
   }
-  main{max-width:980px;margin:0 auto;padding:28px 24px 80px;}
+  .app-main{max-width:980px;margin:0 auto;padding:28px 24px 80px;}
   header.app-header{position:relative;overflow:hidden;}
   header.app-header .app-greeting{display:flex;flex-direction:column;gap:1px;margin:0;}
   header.app-header .app-greeting .app-greeting-greet{font-size:var(--font-size-label);font-weight:var(--font-weight-bold);letter-spacing:var(--letter-spacing-kicker);text-transform:uppercase;color:var(--header-foreground);}
@@ -182,6 +182,16 @@
   }
   .tab-content.active {
     display: block;
+    padding-top: 18px;
+  }
+  /* abas sem botão "Voltar ao Menu": mantêm topo original (14px) */
+  #viewInicio.active,
+  #viewContas.active,
+  #viewInvest.active,
+  #viewPockets.active,
+  #viewMenu.active,
+  #viewProfile.active {
+    padding-top: 14px;
   }
 
   /* P2.4.2 — faixa genérica auto-fit; a tela principal (#balanceStrip) força 3 colunas quando há espaço */

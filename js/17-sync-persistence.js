@@ -246,11 +246,23 @@ document.body.classList.remove('is-data-loading');
     clearTimeout(saveTimer);
     setSyncDot(true);
     pendingSaveCount++;
+    const startedAt = Date.now();
+    const opLabel = operation?.event || operation?.action || operation || 'persist';
     const commit = lcPersistChain.then(() => commitDiff());
     lcPersistChain = commit.catch(() => {});
     return commit
-      .then(() => { window.profileLastSyncAt = new Date().toISOString(); setSyncDot(false); if (typeof renderProfile === 'function') renderProfile(); })
-      .catch(err => { setSyncDot(false); throw err; })
+      .then(() => {
+        window.profileLastSyncAt = new Date().toISOString();
+        setSyncDot(false);
+        if (typeof renderProfile === 'function') renderProfile();
+        simpleLog?.info?.('sync.save', 'Persistência concluída.', { op: opLabel, duracaoMs: Date.now() - startedAt });
+      })
+      .catch(err => {
+        setSyncDot(false);
+        const failed = Array.isArray(err?.failedCollections) ? err.failedCollections.join(',') : undefined;
+        simpleLog?.error?.('sync.save', 'Falha ao persistir dados.', err, { op: opLabel, duracaoMs: Date.now() - startedAt, colecoes: failed });
+        throw err;
+      })
       .finally(() => {
         pendingSaveCount = Math.max(0, pendingSaveCount - 1);
         if (pendingSaveCount === 0) flushSnapshotBuffer();

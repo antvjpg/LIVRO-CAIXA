@@ -1822,7 +1822,7 @@
     const main = document.getElementById('menuMainContent');
     const labs = document.getElementById('panelLabs');
     const profile = document.getElementById('viewProfile');
-    const log = document.getElementById('panelLOG');
+    const log = document.getElementById('panelLog');
     if (!menu || !main || !labs) return;
     window.switchTab('menu');
     main.hidden = true;

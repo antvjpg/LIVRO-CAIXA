@@ -183,7 +183,7 @@
      Dashboard / Livro-Caixa / Contas / Caixinhas /
      Cartões / Recebíveis / Investimentos / Metas
      ========================================================= -->
-<main>
+<main class="app-main">
   <!-- Menu lateral é a única navegação agora (remover botões de abas do topo) -->
 
 
@@ -191,6 +191,12 @@
   <!-- DASHBOARD / ANÁLISES -->
   <div id="viewDashboard" class="tab-content">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
+    <header class="dashboard-header">
+      <div class="dashboard-header-copy">
+        <div class="dashboard-header-title-row"><h2>Dashboard</h2></div>
+        <p class="hint">Indicadores e análise financeira.</p>
+      </div>
+    </header>
     <!-- filtros exclusivos da área de análises -->
     <div id="dashFilterShell" class="dash-filter-shell">
       <div id="dashFilterBar" class="dash-filter-bar" role="group" aria-label="Filtros do Dashboard">
@@ -228,23 +234,19 @@
   <!-- [VIEW] Metas -->
   <div id="viewGoals" class="tab-content">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
-    <div class="goals-page">
-      <div class="goals-panel goals-panel-v2" id="panelGoals">
-        <div class="goals-v2-header">
-          <div class="goals-v2-title-wrap">
-            <span class="goals-v2-kicker">PLANEJAMENTO</span>
-            <h2 class="goals-v2-title">Metas financeiras</h2>
-            <p class="goals-v2-intro">Acompanhe objetivos vinculados aos saldos reais de Contas, Caixinhas e Investimentos.</p>
-          </div>
-        </div>
-
-        <div class="goals-v2-section">
-          <div class="goals-v2-section-head">
-            <h3>Suas metas</h3>
-          </div>
-          <div id="goalsList" class="goals-v2-list"></div>
-        </div>
+    <div class="goals-header">
+      <div class="goals-header-copy">
+        <span class="goals-kicker">PLANEJAMENTO</span>
+        <div class="goals-header-title-row"><h2 class="goals-title">Metas financeiras</h2></div>
+        <p class="goals-intro">Acompanhe objetivos vinculados aos saldos reais de Contas, Caixinhas e Investimentos.</p>
       </div>
+    </div>
+
+    <div class="goals-section">
+      <div class="goals-section-head">
+        <h3>Suas metas</h3>
+      </div>
+      <div id="goalsList" class="goals-list"></div>
     </div>
   </div>
 
@@ -317,6 +319,12 @@
   <!-- [VIEW] Contas & Calendário -->
   <div id="viewBills" class="tab-content">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
+    <header class="bills-header">
+      <div class="bills-header-copy">
+        <div class="bills-header-title-row"><h2>Contas e calendário</h2></div>
+        <p class="hint">Contas recorrentes, vencimentos e faturas.</p>
+      </div>
+    </header>
     <div class="balance-strip section-balance-strip" id="billsSummary"></div>
     <div class="toolbar bills-toolbar">
       <div class="bills-toolbar-actions">
@@ -356,8 +364,8 @@
   <div id="viewReceivables" class="tab-content receivables-workspace">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
     <header class="receivables-header">
-      <div class="receivables-heading">
-        <h2 class="section-title-large">Valores a receber</h2>
+      <div class="receivables-header-copy">
+        <div class="receivables-header-title-row"><h2>Valores a receber</h2></div>
         <p class="hint">Acompanhe os valores pendentes, vencidos e já recebidos.</p>
       </div>
       <button type="button" id="btnNewReceivable" class="primary"><i class="fi fi-rr-plus" aria-hidden="true"></i><span>Novo valor</span></button>
@@ -465,12 +473,12 @@
   <!-- [VIEW] Cartões -->
   <div id="viewCards" class="tab-content">
     <button type="button" class="menu-profile-back tab-back-btn" onclick="window.goBackTab && window.goBackTab()"><span aria-hidden="true">‹</span> Voltar ao Menu</button>
-    <div class="cards-toolbar">
-      <div>
-        <h2 class="section-title-large" style="margin:0 0 4px;">Cartões</h2>
+    <header class="cards-header">
+      <div class="cards-header-copy">
+        <div class="cards-header-title-row"><h2>Cartões</h2></div>
         <p class="hint">Faturas do ciclo aparecem aqui e no Calendário. “Marcar como pago” não lança no Livro-Caixa; “Lançar” registra a saída.</p>
       </div>
-    </div>
+    </header>
     <div id="cardHero" class="card-hero" hidden></div>
     <div id="cardsGrid" class="cards-grid"></div>
   </div>
@@ -608,7 +616,11 @@
     <section class="profile-shell" aria-label="Área de perfil">
       <div class="profile-heading profile-heading-integrated">
         <button type="button" class="profile-avatar" id="btnOpenAvatarGrid" aria-label="Foto de perfil" title="Foto de perfil"><i class="fi fi-rr-user" aria-hidden="true"></i></button>
-        <div><h2>Conta</h2><p id="profileEmail">Sua conta</p></div>
+        <div class="profile-heading-copy">
+          <span class="profile-kicker">CONTA</span>
+          <h2>Conta</h2>
+          <p id="profileEmail">Sua conta</p>
+        </div>
         
       </div>
       <div class="profile-group" data-profile-section="account" data-profile-section-id="account-profile">
@@ -1067,12 +1079,18 @@
 
 
 
-    <section class="menu-log-view" id="panelLOG" hidden aria-label="Registro técnico">
+    <section class="menu-log-view log-panel" id="panelLog" hidden aria-label="Registro técnico">
       <button type="button" class="menu-profile-back" data-log-back><span aria-hidden="true">‹</span> Voltar ao Menu</button>
-      <h2>Log</h2>
+      <div class="log-header">
+        <div class="log-title-wrap">
+          <span class="log-kicker">SISTEMA · DIAGNÓSTICO</span>
+          <h3>Log</h3>
+          <p class="log-intro">Registro técnico de eventos do app neste dispositivo.</p>
+        </div>
+      </div>
       <div class="log-card">
         <div class="log-scroll">
-          <div id="logConteudo" class="log-content">Sem eventos registrados.</div>
+          <div id="logContent" class="log-content">Sem eventos registrados.</div>
         </div>
       </div>
       <div class="log-actions">
@@ -1647,7 +1665,7 @@
     <div class="panel goals-form-sheet" id="panelGoalForm" role="dialog" aria-modal="true" aria-labelledby="goalFormTitle">
       <div class="goals-form-head">
         <div>
-          <span class="goals-v2-kicker">PLANEJAMENTO</span>
+          <span class="goals-kicker">PLANEJAMENTO</span>
           <h3 id="goalFormTitle">Nova Meta</h3>
         </div>
         <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button>
@@ -1873,7 +1891,6 @@ LIVRO-CAIXA — MAPA DE ORGANIZAÇÃO DO JAVASCRIPT
 </div>
 
 <script type="module" src="./src/diagnostic/login-diagnostic.js"></script>
-<script src="./js/legacy/patches.js?v=20-03"></script>
 
 
 

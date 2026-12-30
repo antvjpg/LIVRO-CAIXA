@@ -846,40 +846,15 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
 #viewInicio #advancedDashboard{
   margin:0;
 }
-  padding:18px 18px 20px;
-  border:1px solid var(--line);
-  border-radius:18px;
-  background:var(--surface);
-  box-shadow:var(--shadow-md);
-}
-  margin:0;
-}
-@media (max-width:680px){
-    padding:15px 13px 17px;
-    border-radius:var(--radius-lg);
-  }
-}
-
-/* [CSS · VISÃO GERAL] tipografia e botão das seções externas, no mesmo
-   padrão das seções internas do card (título 12px, valor em Plus Jakarta Sans,
-   dicas 10px, primary com raio ~12px como toolbar/painel). */
-  font-size:var(--font-size-small);
-}
-  
-  font-size:var(--font-size-small);
-  font-weight:var(--font-weight-extrabold);
-}
-  font-size:var(--font-size-label);
-}
 
 @media (min-width:1024px){
-  main{max-width:1120px;}
+  .app-main{max-width:1120px;}
   .panel{max-width:700px;}
   .feature-profile-panel{max-width:880px;}
   .compound-calc .form-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
   .compound-calc-chart{height:250px;}
 }
-   Fundo opaco por tema (vars --*-soft) para o status ser legível no claro
+/* Fundo opaco por tema (vars --*-soft) para o status ser legível no claro
    e no escuro; a regra com #viewProfile vence o `span` cinza da linha. */
 .budget-status{
   display:inline-flex;align-items:center;justify-content:center;
@@ -893,13 +868,6 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
 #viewProfile .feature-budget-row span.budget-status{font-weight:var(--font-weight-extrabold);color:var(--ink);}
 #viewProfile .feature-budget-row span.budget-status.normal{color:var(--success);}
 #viewProfile .feature-budget-row span.budget-status.excedido{color:var(--danger);}
-@media (min-width:1024px){
-  main{max-width:1120px;}
-  .panel{max-width:700px;}
-  .feature-profile-panel{max-width:880px;}
-  .compound-calc .form-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
-  .compound-calc-chart{height:250px;}
-}
 #viewReceivables .receivables-list .bill-list-item{
   margin:0 0 10px;
   padding:14px;
@@ -1003,29 +971,6 @@ body[data-tab="dash"] #dashFilterShell{display:block;}
   padding-left:0;
   padding-right:0;
 }
-  margin-top:0;
-  padding:0 18px 18px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-top:0;
-  border-radius:0 0 18px 18px;
-  box-shadow:var(--shadow-md);
-}
-  margin:0;
-  padding:12px 0 0;
-  border:0;
-  border-top:1px solid var(--line);
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  text-align:left;
-}
-@media (max-width:680px){
-    padding:0 13px 15px;
-    border-radius:0 0 15px 15px;
-  }
-}
-
 /* Reduced Motion — alvos observados na auditoria B7. Último stylesheet carregado:
    cobre todas as superfícies sem depender de especificidade por tema. */
 @media (prefers-reduced-motion: reduce){

@@ -160,8 +160,8 @@ Validar datas, valores, identificadores, vínculos, estados e limites tanto na c
 ## 3. Arquitetura e engenharia
 ### Aplicação prática no LIVRO-CAIXA (expansão)
 
-- Mapa do código atual (verificar antes de assumir): `index.html` (HTML puro), `js/00-bootstrap.js` … `js/32-auth-wiring.js`, `js/99-init.js` (dispatcher de `DOMContentLoaded`), `js/domain/*` (regras de domínio), `js/data/emoji-catalog.js` e `js/data/tabler-icon-catalog.js` (catálogos), `js/legacy/patches.js` (remendos), `style/*.css`, `worker/` (backend), Service Worker/PWA.
-- Não criar camada, arquivo ou sistema paralelo se a estrutura existente comporta a mudança. Se houver patch em `js/legacy/patches.js`, entender a causa antes de remover.
+- Mapa do código atual (verificar antes de assumir): `index.html` (HTML puro), `js/00-bootstrap.js` … `js/32-auth-wiring.js`, `js/99-init.js` (dispatcher de `DOMContentLoaded`), `js/domain/*` (regras de domínio), `js/data/emoji-catalog.js` e `js/data/tabler-icon-catalog.js` (catálogos), `style/*.css`, `worker/` (backend), Service Worker/PWA.
+- Não criar camada, arquivo ou sistema paralelo se a estrutura existente comporta a mudança.
 - Termux/Android: `node --check` e `node --test` funcionam; auditoria visual usa Chromium headless + CDP; Playwright só roda em CI/PC Linux.
 
 

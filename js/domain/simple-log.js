@@ -71,7 +71,7 @@
 
   /* Renderiza a lista de eventos na área de scroll do modal LOG. */
   function renderizar() {
-    const el = document.getElementById('logConteudo');
+    const el = document.getElementById('logContent');
     if (!el) return;
     const linhas = eventos.map(function(ev) {
       const hora = formatoHora(ev.timestamp);
@@ -183,7 +183,7 @@
     return Math.max(0, Math.round(performance.now() - operacao.startedAt));
   }
 
-  /* Integra com os botões do modal LOG (panelLOG). */
+  /* Integra com os botões do modal LOG (panelLog). */
   var btnCopiar = document.getElementById('btnCopiarLog');
   var btnLimpar = document.getElementById('btnLimparLog');
   if (btnCopiar) {

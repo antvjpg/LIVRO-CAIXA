@@ -34,6 +34,7 @@
   function lockSessionForInactivity() {
     stopSessionSecurity();
     if (!currentUser) return;
+    simpleLog?.info?.('auth.session', 'Sessão encerrada por inatividade (30 min).');
     setAuthError('Sessão encerrada por 30 minutos de inatividade. Entre novamente para continuar.');
     clearSessionMemory();
     auth.signOut();

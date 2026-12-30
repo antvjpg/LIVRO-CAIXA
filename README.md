@@ -51,7 +51,7 @@ O Livro-Caixa é uma aplicação financeira pessoal em forma de SPA/PWA, constru
 | Persistência | Cloud Firestore (sincronização + cache offline) |
 | Gateway financeiro | Cloudflare Worker [`livro-caixa-ai`](worker/) — endpoint `/financial` (BCB SGS + Tesouro Nacional, rate limit próprio) |
 | Push | FCM via Worker (`worker/src/push/`) |
-| PWA | Service Worker (`sw.js`, `CACHE_NAME=livro-caixa-shell-v20-175`) + `manifest.webmanifest` |
+| PWA | Service Worker (`sw.js`, `CACHE_NAME=livro-caixa-shell-v20-176`) + `manifest.webmanifest` |
 | Deploy | GitHub Pages (modo legacy) + Cloudflare Workers (CI do Worker) |
 
 ## Arquitetura
@@ -85,7 +85,6 @@ js/31-import-export.js    importação/exportação de extratos
 js/32-auth-wiring.js      wiring do login/logout
 js/99-init.js             dispatcher de DOMContentLoaded
 js/domain/                módulos de domínio isolados (ver abaixo)
-js/legacy/patches.js      remendos de compatibilidade
 js/data/                  catálogos de dados (emoji-catalog.js, tabler-icon-catalog.js)
 ```
 

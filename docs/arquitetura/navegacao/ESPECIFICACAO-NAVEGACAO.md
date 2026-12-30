@@ -40,7 +40,7 @@ Regras: exatamente cinco destinos; um único botão `is-active`; `nav.dataset.ac
 
 ## 4. Drawer
 
-Ações e mapeamentos verificados (`js/99-init.js:1607-1628`, `js/legacy/patches.js:89-99`):
+Ações e mapeamentos verificados (`js/99-init.js`):
 
 | Ação | Efeito | View resultante | Observação |
 |---|---|---|---|
@@ -55,19 +55,18 @@ Ações e mapeamentos verificados (`js/99-init.js:1607-1628`, `js/legacy/patches
 | `investments` | alias de `invest` | `#viewInvest` | — |
 | `profile` | `switchTab('profile')` + scroll topo | `#viewProfile` | — |
 | `lab` | `openFeatureProfile()` | mantém view anterior | abre `#panelLabs` |
-| `novoLog` | `openModal('panelLOG')` | mantém view anterior | abre `#panelLOG` |
+| `novoLog` | `openModal('panelLog')` | mantém view anterior | abre `#panelLog` |
 
 Regra transversal: **todo** clique em ação do Drawer chama `closeDrawer()` ao final; `Escape` e clique no overlay também fecham. Ações de painel não alteram a view ativa.
 
 ## 5. Dispatcher e camadas
 
-Não há dispatcher paralelo: há uma cadeia de embrulhos sobre a mesma função.
+Não há dispatcher paralelo nem monkey-patch de navegação: `window.switchTabOriginal` (em `js/99-init.js`) é o dispatcher central (`window.switchTab === window.switchTabOriginal`).
 
-1. **Base** — `window.switchTabOriginal` (`js/99-init.js:410-460`): atualiza `currentTab`, `body.dataset.tab`, classes `.active` das views, indicador da barra inferior, renderizações por aba e `balanceStrip`/`universalPeriodBar`.
-2. **Patch Metas** — `js/legacy/patches.js:19-87`: trata `goals` isoladamente e reforça a pílula da barra inferior; resolve `switchTabOriginal` em tempo de chamada.
-3. **FAB** — `js/32-auth-wiring.js:64-73`: chama a camada anterior e atualiza `aria-label` do botão flutuante.
+- `switchTabOriginal`: atualiza `currentTab`, `body.dataset.tab`, classes `.active` das views, indicador da barra inferior, renderizações por aba, `balanceStrip`/`universalPeriodBar`, tratamento de `goals` (fechar modal/panels + render/init de metas) e `aria-label` do FAB.
+- `window.persistLastTab` é exportado em `js/99-init.js` para uso pelo núcleo.
 
-`window.persistLastTab` é exportado em `js/99-init.js:368` para o patch externo de Metas. Referências a `#tabBtn*` na base são inofensivas (`?.`) porque esses IDs não existem no HTML atual.
+Nota histórica: o antigo `js/legacy/patches.js` (monkey-patch de Metas) foi removido; suporte de Metas foi incorporado ao núcleo.
 
 ## 6. Persistência e transições
 
@@ -81,7 +80,7 @@ Não há dispatcher paralelo: há uma cadeia de embrulhos sobre a mesma função
 ## 7. Divergências conhecidas (não corrigidas nesta especificação)
 
 1. **Indicador de `dash`:** `updateNavIndicator()` mapeia `dash → dashboard`, mas a barra inferior não tem mais `dashboard` desde D-01. Com o cálculo em px introduzido em `db5bdb9`, o indicador acompanha o botão ativo da BNI; o fallback visual permanece em `caixa` para abas secundárias.
-2. **Indicador de `goals`:** o patch remove `data-active` da barra inferior (`js/legacy/patches.js:50-51`); o indicador permanece no último botão ativo calculado.
+2. **Indicador de `goals`:** o patch legado que removia `data-active` foi removido; o indicador de `goals` segue o mapeamento atual de `updateNavIndicator` (confirmar no código atual).
 3. **Abas secundárias** (`cards`, `bills`, `receivables`, `dash`) usam `caixa` como fallback visual na barra inferior — comportamento atual, não bug funcional. Desde `0ce0085`, o botão ativo não cresce e os ícones são distribuídos com `justify-content:space-between`.
 4. **`dashboard`** permanece em `TAB_NAMES` sem entrada ativa no shell; é rota legada preservada.
 5. Não há roteamento por URL/hash nem histórico de deep-link identificado; a restauração depende apenas de `sessionStorage`.
@@ -126,12 +125,11 @@ As seções 1–9 permanecem como registro histórico. O comportamento atual é:
 - Gatilhos: botão `#btnOpenMenuPage` no header (`js/99-init.js:1638`) e botão `data-destination="menu"` da BNI. `openDrawer()` passou a executar `switchTab('menu')` (`js/18-render-core.js:1048-1052`).
 - Não há mais overlay/gaveta: `closeDrawer()` apenas remove classes residuais de trava (`nav-menu-open`, `nav-menu-locked`). `Escape` fecha notificações e busca universal, não o Menu (que é uma aba).
 
-### 10.4 Camadas de dispatcher
-- Base: `window.switchTabOriginal` (`js/99-init.js`).
+### 10.4 Dispatcher
+- Base única: `window.switchTabOriginal` (`js/99-init.js`) = `window.switchTab`.
 - A ação de Menu `profile` chama `openMenuProfile()`; ela alterna a subview da Conta, sem chamar `switchTab('profile')`.
 - Ao sair da subview para qualquer destino, `closeMenuProfile(false)` recolhe a Conta e restaura o Menu/estado do FAB.
-- Patch de Metas: `js/legacy/patches.js:19` (ainda embrulha `switchTab`).
-- FAB: embrulho que atualiza `aria-label` (`js/99-init.js`).
+- Metas e `aria-label` do FAB são tratados no próprio `switchTabOriginal` (sem monkey-patch legado).
 
 ### 10.5 Persistência
 - Chave: `sessionStorage['livrocaixa_last_tab']`; restauração síncrona no bootstrap.
