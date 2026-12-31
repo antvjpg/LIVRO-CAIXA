@@ -1,6 +1,6 @@
 
 
-/* LIVRO-CAIXA · js/18-render-core.js — renderização principal e views (app.js: 2416-4290). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/18-views.js — renderização principal e views (app.js: 2416-4290). Separação por responsabilidade; conteúdo preservado. */
 
 function getTypographyTokenSize(token, fallback) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
@@ -382,7 +382,7 @@ function getTypographyTokenFamily() {
     }
   }
 
-  // truncateText: definido canonicamente em js/10-state-utils.js
+  // truncateText: definido canonicamente em js/10-state.js
 
   function renderInvestBreakdown() {
     if (investBreakdownChartInstance) {
@@ -1402,7 +1402,7 @@ function renderCategoryManageList() {
     const movements = item ? fixedIncomeMovementTotal(item) : 0;
     setMoneyInput('iValorAtualSimples', Math.max(0, initial + movements));
   }
-  // crypto helpers (SATS_PER_BTC/isCryptoType/crypto*): definidos canonicamente em js/11-financial-domain.js
+  // crypto helpers (SATS_PER_BTC/isCryptoType/crypto*): definidos canonicamente em js/11-domain.js
 
   function formatMovementPeriod(y) {
     return (y.date || '').split('-').reverse().join('/');
@@ -2309,6 +2309,35 @@ function renderCategoryManageList() {
     wrap.style.setProperty('--pill-left', `${rect.left - wrapRect.left - padding}px`);
     wrap.style.setProperty('--pill-width', `${rect.width + padding * 2}px`);
     wrap.style.setProperty('--pill-height', `${rect.height + padding * 2}px`);
+  }
+
+  function periodSummaryHTML(items) {
+    return items.map(item => `<div class="period-summary-card"><small>${escapeHTML(item.label)}</small><strong class="${item.tone || ''}">${escapeHTML(item.value)}</strong></div>`).join('');
+  }
+  function renderPeriodSummaries() {
+    const entryItems = entries.filter(e => periodMatchesDate(e.date));
+    const income = entryItems.filter(e => e.type === 'in').reduce((s,e)=>s+Number(e.amount||0),0);
+    const expense = entryItems.filter(e => e.type === 'out').reduce((s,e)=>s+Number(e.amount||0),0);
+    const net = income - expense;
+    const contasSummary = document.getElementById('contasPeriodSummary');
+    if (contasSummary) contasSummary.innerHTML = periodSummaryHTML([
+      {label:'Entradas', value:fmt(income), tone:'positive'},
+      {label:'Saídas', value:fmt(expense), tone:'negative'},
+      {label:'Resultado', value:fmt(net), tone:net >= 0 ? 'positive' : 'negative'}
+    ]);
+
+    const investMoves = yieldsLog.filter(y => y.targetType === 'invest' && periodMatchesMovement(y));
+    const investAportes = investMoves.filter(y => (y.kind||'rendimento') === 'aporte').reduce((s,y)=>s+Math.abs(Number(y.amount||0)),0);
+    const investResgates = investMoves.filter(y => y.kind === 'resgate').reduce((s,y)=>s+Math.abs(Number(y.amount||0)),0);
+    const investYields = investMoves.filter(y => (y.kind||'rendimento') === 'rendimento').reduce((s,y)=>s+Number(y.amount||0),0);
+    const investSummary = document.getElementById('investPeriodSummary');
+    if (investSummary) investSummary.innerHTML = periodSummaryHTML([
+      {label:'Movimentações', value:String(investMoves.length)},
+      {label:'Aportes', value:fmt(investAportes), tone:'positive'},
+      {label:'Resgates', value:fmt(investResgates), tone:'negative'},
+      {label:'Rendimentos', value:fmt(investYields), tone:investYields >= 0 ? 'positive' : 'negative'}
+    ]);
+
   }
 
   function renderCategorySummary() {

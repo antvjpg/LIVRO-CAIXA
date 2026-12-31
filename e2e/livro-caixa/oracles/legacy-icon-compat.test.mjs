@@ -76,7 +76,7 @@ function createAppContext() {
     }
   );
   // NOTA: o estado do app (goals, categories, ...) é declarado com `let` em
-  // js/10-state-utils.js — bindings lexicais do contexto, que sombreiam
+  // js/10-state.js — bindings lexicais do contexto, que sombreiam
   // propriedades do sandbox. Por isso estado é lido/escrito via scripts no
   // contexto (state()/init), nunca via propriedades do sandbox.
   const sandbox = {
@@ -88,12 +88,12 @@ function createAppContext() {
   sandbox.globalThis = sandbox;
   const ctx = vm.createContext(sandbox);
   for (const f of [
-    'js/10-state-utils.js',
-    'js/11-financial-domain.js',
-    'js/16-sync-modal-helpers.js',
-    'js/17-sync-persistence.js',
+    'js/10-state.js',
+    'js/11-domain.js',
+    'js/16-sync-ui.js',
+    'js/17-sync.js',
     'js/19-goals.js',
-    'js/18-render-core.js',
+    'js/18-views.js',
   ]) {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     new vm.Script(code, { filename: f }).runInContext(ctx);
@@ -159,7 +159,7 @@ test('metas: load real (setStateArray → normalizeGoals → normalizeAllGoalSta
   const { sandbox, state } = createAppContext();
   const original = clone(GOAL_DOCS);
 
-  // Sequência exata do loadState() (js/17-sync-persistence.js:65,126,129)
+  // Sequência exata do loadState() (js/17-sync.js:65,126,129)
   sandbox.setStateArray('goals', clone(GOAL_DOCS));
   sandbox.normalizeGoals();
   sandbox.normalizeAllGoalStatuses();
@@ -274,7 +274,7 @@ test('categorias: render resolve emojis legados para classes Tabler', () => {
   sandbox.setStateArray('categories', clone(CAT_DOCS));
   const byId = new Map(state('categories').map((c) => [c.id, c]));
 
-  // categoryIconHTML é o renderizador real (js/18-render-core.js:993-998)
+  // categoryIconHTML é o renderizador real (js/18-views.js:993-998)
   assert.match(sandbox.categoryIconHTML(byId.get('c-heart')), /<i class="fi fi-rr-heart"/);
   assert.match(sandbox.categoryIconHTML(byId.get('c-chart')), /<i class="fi fi-rr-chart-line-up"/);
   assert.match(sandbox.categoryIconHTML(byId.get('c-new')), /<i class="fi fi-rr-shopping-cart"/);

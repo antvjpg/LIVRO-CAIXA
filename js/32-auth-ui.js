@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/32-auth-wiring.js — fiação de autenticação final (app.js: 15213-15394). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/32-auth-ui.js — fiação de autenticação final (app.js: 15213-15394). Separação por responsabilidade; conteúdo preservado. */
 
 
   function setAuthError(msg, success = false) {

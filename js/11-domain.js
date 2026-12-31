@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/11-financial-domain.js — domínio financeiro (app.js: 586-641). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/11-domain.js — domínio financeiro (app.js: 586-641). Separação por responsabilidade; conteúdo preservado. */
 
   /* [JS 04] DOMÍNIO FINANCEIRO / CÁLCULOS / NORMALIZAÇÕES */
   function getFinancialCycleStartDay() {

@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/30-transfer-receipts.js — transferência e comprovantes (app.js: 13523-14134). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/30-transfer.js — transferência e comprovantes (app.js: 13523-14134). Separação por responsabilidade; conteúdo preservado. */
 
 
   // P3.5.10 — Entrada de comprovante para transferência.

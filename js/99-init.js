@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   // Entrada extra para consumir a primeira ação de Voltar dentro do app
   try { history.pushState(appBackState, ''); } catch (_) {}
-  /* LAST_TAB_STORAGE_KEY/TAB_NAMES: fonte canônica em js/15-tabs-nav.js */
+  /* LAST_TAB_STORAGE_KEY/TAB_NAMES: fonte canônica em js/15-nav.js */
   PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
   currentTab = 'inicio';
@@ -621,7 +621,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   VIEW_PERIOD_KEY = 'livrocaixa_view_period_v18_08';
   viewPeriod = { mode: 'month', month: currentMonthYM() };
-  /* INVEST_TOTAL_*_KEY são `const` globais em js/18-render-core.js (mesmo valor).
+  /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor).
      Atribuí-los aqui lançava "TypeError: Assignment to constant variable" no
      DOMContentLoaded, abortando todo o restante da inicialização (inclusive o
      bindAuthHandlers do botão Google). Ler a chave já declarada basta. */
@@ -2281,7 +2281,7 @@ window.deletePocket = function(id) {
   window.openBillShare = openBillShare;
 
   /* billTitularFilter: NÃO adicionar outro listener 'change' aqui —
-     populateBillTitularFilter (js/25-bills-receivables.js) já atribui select.onchange
+     populateBillTitularFilter (js/25-bills.js) já atribui select.onchange
      com persistência em localStorage + renderBills; dois handlers = render duplo. */
   document.getElementById('billsStatusFilter')?.addEventListener('change', renderBills);
   document.getElementById('btnExportBillsPdf').addEventListener('click', exportBillsPdf);

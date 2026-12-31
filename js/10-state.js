@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/10-state-utils.js — estado global, utilitários e domínio básico (app.js: 482-584). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/10-state.js — estado global, utilitários e domínio básico (app.js: 482-584). Separação por responsabilidade; conteúdo preservado. */
 
   /* [JS 02] ESTADO GLOBAL / COLLECTIONS */
   let banks;

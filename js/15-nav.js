@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/15-tabs-nav.js — persistência de aba/sub-aba (estado de navegação). Conteúdo preservado; navegação real em 99-init.js. */
+/* LIVRO-CAIXA · js/15-nav.js — persistência de aba/sub-aba (estado de navegação). Conteúdo preservado; navegação real em 99-init.js. */
 
 
   // Persistência de aba/sub-aba (última tela)

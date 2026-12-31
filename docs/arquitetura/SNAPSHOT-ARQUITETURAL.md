@@ -18,7 +18,7 @@ O projeto historicamente possui:
 
 - uma aplicação SPA;
 - JavaScript vanilla;
-- HTML/CSS/JavaScript em arquivos separados (no momento desta documentação: `index.html` é HTML puro, sem JS inline — o JS vive em `js/00-bootstrap.js` … `js/32-auth-wiring.js` + `js/99-init.js`, com `js/domain/*` e `js/data/*` (catálogos); o CSS vive em `style/*.css`);
+- HTML/CSS/JavaScript em arquivos separados (no momento desta documentação: `index.html` é HTML puro, sem JS inline — o JS vive em `js/00-bootstrap.js` … `js/32-auth-ui.js` + `js/99-init.js`, com `js/domain/*` e `js/data/*` (catálogos); o CSS vive em `style/*.css`);
 - o antigo `app.js` **não existe mais**: foi dividido em `js/`. Referências a `app.js` em auditorias, READMEs e documentação antiga são **históricas** — localize o arquivo atual antes de confiar nelas;
 - Firebase;
 - Firestore;
@@ -35,7 +35,7 @@ O projeto historicamente possui:
 
 **Ordem de carga real (`index.html`)**
 - `<head>`: `js/domain/card-engine-v3-combined.js`, `js/domain/financial-client.js`, `js/domain/webauthn-client.js`.
-- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-modal-helpers.js`, `js/domain/audit-trail.js` (module), `js/17-sync-persistence.js` (defer), `js/domain/pin-protection.js` (module), `js/18-render-core.js` … `js/32-auth-wiring.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
+- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-ui.js`, `js/domain/audit-trail.js` (module), `js/17-sync.js` (defer), `js/domain/pin-protection.js` (module), `js/18-views.js` … `js/32-auth-ui.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
 
 **Módulos `js/` (papel nominal vs. responsabilidade observada)**
 

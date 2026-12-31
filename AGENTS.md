@@ -1652,7 +1652,7 @@ O que foi removido:
 
 O que foi **preservado**:
 - Modal `#panelAiChat` no `index.html` (estrutura visual apenas, sem funcionalidade de IA)
-- Funções financeiras independentes em `js/21-local-insights.js` (categorização, anomalias, revisão mensal, juros compostos)
+- Funções financeiras independentes em `js/21-insights.js` (categorização, anomalias, revisão mensal, juros compostos)
 - `buildFinancialSnapshot()` e `runDiagnostics()` em `js/22-profile.js`
 - Gateway financeiro `/financial` no Worker (BCB, Tesouro, rate limit próprio)
 - Todas as funcionalidades financeiras: contas, lançamentos, cartões, caixinhas, metas, investimentos, orçamentos, recebíveis, conciliação, notificações

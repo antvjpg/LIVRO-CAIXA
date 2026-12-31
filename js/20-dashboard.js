@@ -53,8 +53,8 @@
     };
   }
 
-  // balanceAtDate/pocketBalanceAtDate/investmentValueAtDate: definidos canonicamente em js/11-financial-domain.js
-  // dashboardMonthSeries: definido canonicamente em js/11-financial-domain.js
+  // balanceAtDate/pocketBalanceAtDate/investmentValueAtDate: definidos canonicamente em js/11-domain.js
+  // dashboardMonthSeries: definido canonicamente em js/11-domain.js
   /* formatMonthLabel canônica definida acima (mês por extenso); evita sobrescrita duplicada */
   function renderAdvancedDashboard({ budgetRows: precomputedBudgetRows = null } = {}) {
     const wrap = document.getElementById('advancedDashboard');
@@ -473,7 +473,7 @@
     return DASH_PERIODS[dashFilters.period] || DASH_PERIODS['30d'];
   }
 
-  // dashParseISO/dashToISO/dashShiftDays/dashShortDate/dashLongDate/dashFormatRange: definidos canonicamente em js/10-state-utils.js
+  // dashParseISO/dashToISO/dashShiftDays/dashShortDate/dashLongDate/dashFormatRange: definidos canonicamente em js/10-state.js
 
   /* Período atual e período anterior com a mesma duração efetiva. */
   function dashRange(previous) {

@@ -872,7 +872,7 @@ A auditoria deve considerar o desempenho como uma dimensão própria da qualidad
 
 Identificar o componente, fluxo ou funcionalidade envolvida:
 
-- Arquivos JS grandes ou com loops sobre lançamentos (`js/99-init.js`, `js/18-render-core.js`, `js/20-dashboard.js`, `js/domain/card-engine-v3-combined.js`, `js/27-cards.js`);
+- Arquivos JS grandes ou com loops sobre lançamentos (`js/99-init.js`, `js/18-views.js`, `js/20-dashboard.js`, `js/domain/card-engine-v3-combined.js`, `js/27-cards.js`);
 - Renderizações e atualizações do DOM;
 - Event listeners (duplicados, sem limpeza, em modais e tabs);
 - Consultas DOM repetidas em loops;
@@ -1352,7 +1352,7 @@ Endpoints a auditar (estado atual, ver `worker/src/index.js`):
 
 A LIA/IA conversacional, o OCR assistido e a integração MCP foram removidos em nov/2026. Auditar:
 
-- `js/21-local-insights.js` — análise interna: categorização, anomalias, revisão mensal, juros compostos (sem chamadas externas);
+- `js/21-insights.js` — análise interna: categorização, anomalias, revisão mensal, juros compostos (sem chamadas externas);
 - `js/22-profile.js` — `buildFinancialSnapshot()` e `runDiagnostics()` (payload local, não enviado a serviço de IA);
 - `js/domain/financial-client.js` — cliente do gateway (`GET /financial/`, BCB/Tesouro);
 - Proteção de dados financeiros: quais dados entram em payloads locais/externos, finalidade, validação, exposição;

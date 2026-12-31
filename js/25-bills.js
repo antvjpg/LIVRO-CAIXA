@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/25-bills-receivables.js — contas a pagar e a receber (app.js: 8926-9641). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/25-bills.js — contas a pagar e a receber (app.js: 8926-9641). Separação por responsabilidade; conteúdo preservado. */
 
 
   let editingBillId;

@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/29-invest-movements.js — investimentos e movimentos (app.js: 12813-13397). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/29-moves.js — investimentos e movimentos (app.js: 12813-13397). Separação por responsabilidade; conteúdo preservado. */
 
 
   function updateInvestmentMainValue() {

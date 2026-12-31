@@ -5,12 +5,12 @@
    para tripla conferência (oracle × UI × Firestore).
 
    Espelhado de:
-   - js/18-render-core.js: isCryptoType, isBitcoinType, cryptoValueFromUnits,
+   - js/18-views.js: isCryptoType, isBitcoinType, cryptoValueFromUnits,
      cryptoMovementTotal, cryptoInitialUnits, cryptoCurrentUnits,
      rentabilityHTML (apenas o cálculo);
-   - js/24-render-orchestrator.js: movementDelta, fixedIncomeMovementTotal,
+   - js/24-render.js: movementDelta, fixedIncomeMovementTotal,
      fixedIncomeInitialValue, fixedIncomeCurrentValue;
-   - js/17-sync-persistence.js: totalInvestBalance;
+   - js/17-sync.js: totalInvestBalance;
    - js/99-init.js: save (initialUnits, finalUnits, initialValue) e imSalvar.
 
    "yields" é a lista completa de movimentações (yieldsLog); o oráculo filtra

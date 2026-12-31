@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/16-sync-modal-helpers.js — helpers de snapshot/sync/reordenação e modais globais (conteúdo preservado). */
+/* LIVRO-CAIXA · js/16-sync-ui.js — helpers de snapshot/sync/reordenação e modais globais (conteúdo preservado). */
 
 
   function docRef() {

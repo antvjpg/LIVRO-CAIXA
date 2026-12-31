@@ -32,12 +32,12 @@ O Livro-Caixa é uma aplicação financeira pessoal em forma de SPA/PWA, constru
 ### Funcionalidades em detalhe
 
 - **Cartões** (`js/27-cards.js`, domínio em `js/domain/card-engine-v3-combined.js`): titulares, limites, fatura mensal com corte, parcelas e pagamento da fatura; oráculos de limite e fatura em `e2e/oracles/card.js` / `cartao-fatura.js`.
-- **Investimentos** (`js/29-invest-movements.js`, renderização em `js/18-render-core.js`): quatro tipos (renda fixa, cripto, mercado e outros), agrupamento por instituição (expansível/colapsável), rentabilidade positiva/negativa/zero, movimentações com/sem quantidade, histórico auditável anterior → posterior e deduplicação de documentos de rendimento; verificação tripla UI × oráculo (`e2e/oracles/investment.js`) × Firestore REST.
+- **Investimentos** (`js/29-moves.js`, renderização em `js/18-views.js`): quatro tipos (renda fixa, cripto, mercado e outros), agrupamento por instituição (expansível/colapsável), rentabilidade positiva/negativa/zero, movimentações com/sem quantidade, histórico auditável anterior → posterior e deduplicação de documentos de rendimento; verificação tripla UI × oráculo (`e2e/oracles/investment.js`) × Firestore REST.
 - **Metas e caixinhas** (`js/19-goals.js`): progresso derivado da fonte de verdade (aporte ou vínculo com caixinha/investimento), sem valores duplicados armazenados; vínculo entre caixinha e meta sem fundir os conceitos.
-- **Boletos e recebíveis** (`js/25-bills-receivables.js`, `js/26-receipts.js`): vencimentos, pagamentos, valores a receber e comprovantes.
-- **Transferências e recibos** (`js/30-transfer-receipts.js`), **backup e importação/exportação** (`js/13-backup.js`, `js/31-import-export.js`), **automação** (`js/24-render-orchestrator.js`) e **indicadores no perfil** (`js/21-local-insights.js`, `js/22-profile.js` — categorização, anomalias, revisão mensal e juros compostos, análise interna sem serviço de IA externo).
-- **Proteção local** (`js/domain/pin-protection.js`, `js/domain/secure-storage.js`, `js/32-auth-wiring.js`): PIN fail-closed (registro corrompido, ilegível ou com erro de storage nunca libera o app), isolamento por UID, grace period por conta, foco/inert/trap no modal e biometria WebAuthn como conveniência local; `evaluateLock()` decide o bloqueio apenas com autenticação e preferências resolvidos. Histórico completo em [Notion — Proteção local (plano por fases)](https://app.notion.com/p/410cf6c0c0bd8173a6c5db9e7b5a4b37).
-- **Sincronização** (`js/17-sync-persistence.js`): `commitDiff()` diferencial por coleção (set/delete), `persistNow()` com pendências rastreadas, buffer de snapshot para escritas concorrentes e listeners em tempo real.
+- **Boletos e recebíveis** (`js/25-bills.js`, `js/26-receipts.js`): vencimentos, pagamentos, valores a receber e comprovantes.
+- **Transferências e recibos** (`js/30-transfer.js`), **backup e importação/exportação** (`js/13-backup.js`, `js/31-io.js`), **automação** (`js/24-render.js`) e **indicadores no perfil** (`js/21-insights.js`, `js/22-profile.js` — categorização, anomalias, revisão mensal e juros compostos, análise interna sem serviço de IA externo).
+- **Proteção local** (`js/domain/pin-protection.js`, `js/domain/secure-storage.js`, `js/32-auth-ui.js`): PIN fail-closed (registro corrompido, ilegível ou com erro de storage nunca libera o app), isolamento por UID, grace period por conta, foco/inert/trap no modal e biometria WebAuthn como conveniência local; `evaluateLock()` decide o bloqueio apenas com autenticação e preferências resolvidos. Histórico completo em [Notion — Proteção local (plano por fases)](https://app.notion.com/p/410cf6c0c0bd8173a6c5db9e7b5a4b37).
+- **Sincronização** (`js/17-sync.js`): `commitDiff()` diferencial por coleção (set/delete), `persistNow()` com pendências rastreadas, buffer de snapshot para escritas concorrentes e listeners em tempo real.
 - **Logs e trilha de auditoria** (`js/domain/simple-log.js`, `js/domain/audit-trail.js`): logs operacionais sanitizados (sem segredos/dados financeiros) e trilha de auditoria separada da UI de diagnóstico.
 
 > Nota: o assistente conversacional LIA, o OCR assistido e a integração MCP foram removidos do projeto em novembro de 2026; o modal de chat no HTML é apenas estrutura visual sem funcionalidade.
@@ -62,27 +62,27 @@ O `index.html` é HTML puro e o JavaScript vive em módulos carregados em ordem:
 
 ```
 js/00-bootstrap.js        bootstrap e utilitários
-js/10-state-utils.js      estado e utilidades
-js/11-financial-domain.js domínio financeiro (agrupamento, formatação)
-js/12-auth-session.js     sessão e estado de auth
+js/10-state.js      estado e utilidades
+js/11-domain.js domínio financeiro (agrupamento, formatação)
+js/12-auth.js     sessão e estado de auth
 js/13-backup.js           backup e importação
 js/14-theme.js            temas claro/escuro
-js/15-tabs-nav.js         persistência da última aba/sub-aba
-js/16-sync-modal-helpers.js helpers de sync/snapshot/reordenação + modais
-js/17-sync-persistence.js Firestore/sincronização + período e resumos
-js/18-render-core.js      renderização principal de views/componentes (+ PIN/biometria local)
+js/15-nav.js         persistência da última aba/sub-aba
+js/16-sync-ui.js helpers de sync/snapshot/reordenação + modais
+js/17-sync.js Firestore/sincronização + período e resumos
+js/18-views.js      renderização principal de views/componentes (+ PIN/biometria local)
 js/19-goals.js            metas e caixinhas
 js/20-dashboard.js        dashboard/indicadores + orçamento e Labs
-js/21-local-insights.js   análises locais (anomalias, revisão mensal, juros compostos)
+js/21-insights.js   análises locais (anomalias, revisão mensal, juros compostos)
 js/22-profile.js          perfil, snapshot financeiro e diagnósticos
-js/24-render-orchestrator.js orquestrador de render + movimentos/renda fixa
-js/25-bills-receivables.js boletos e contas a receber
+js/24-render.js orquestrador de render + movimentos/renda fixa
+js/25-bills.js boletos e contas a receber
 js/26-receipts.js         recibos e comprovantes
 js/27-cards.js            cartões e faturas
-js/29-invest-movements.js movimentações de investimento
-js/30-transfer-receipts.js transferências
-js/31-import-export.js    importação/exportação de extratos
-js/32-auth-wiring.js      auth wiring + perfil/lifecycle de sessão
+js/29-moves.js movimentações de investimento
+js/30-transfer.js transferências
+js/31-io.js    importação/exportação de extratos
+js/32-auth-ui.js      auth wiring + perfil/lifecycle de sessão
 js/99-init.js             bootstrap/controlador principal (DOM, handlers e fluxos)
 js/domain/                módulos de domínio isolados (ver abaixo)
 js/data/                  catálogos de dados (emoji-catalog.js, tabler-icon-catalog.js)

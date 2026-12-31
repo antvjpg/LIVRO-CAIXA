@@ -27,7 +27,7 @@ Não use para substituir a skill de auditoria. Esta skill não faz diagnóstico 
 
 Pode permanecer documentado:
 
-- Arquitetura SPA/PWA do LIVRO-CAIXA: HTML puro (`index.html`) + módulos JS (`js/00-bootstrap.js` … `js/32-auth-wiring.js`, `js/99-init.js`) + CSS (`style/*.css`) + Service Worker (`sw.js`);
+- Arquitetura SPA/PWA do LIVRO-CAIXA: HTML puro (`index.html`) + módulos JS (`js/00-bootstrap.js` … `js/32-auth-ui.js`, `js/99-init.js`) + CSS (`style/*.css`) + Service Worker (`sw.js`);
 - Backend: Cloudflare Worker (`worker/`) + Firebase (Auth, Firestore, Messaging, App Check);
 - QA: C.O.D.E. (`e2e/`, `worker/test/`, `.github/workflows/`);
 - Módulos de domínio: `js/domain/` (card-engine, financial-client, pin-protection, secure-storage, security-utils, audit-trail, simple-log);
@@ -39,14 +39,14 @@ Pode permanecer documentado:
 São caminhos de investigação, não inventário definitivo. Sempre verificar se existem e se suas responsabilidades mudaram:
 
 - `js/99-init.js` — dispatcher de inicialização (`DOMContentLoaded`);
-- `js/18-render-core.js` — renderização núcleo;
+- `js/18-views.js` — renderização núcleo;
 - `js/20-dashboard.js` — dashboard principal;
 - `js/domain/card-engine-v3-combined.js` — motor de cartões (domínio);
 - `js/27-cards.js` — cartões / faturas;
-- `js/25-bills-receivables.js` — contas a receber;
-- `js/31-import-export.js` — import/export;
-- `js/21-local-insights.js` — análise financeira interna (categorização, anomalias, revisão mensal, juros compostos — sem serviço de IA externo; a LIA/IA e o OCR foram removidos em nov/2026);
-- `js/17-sync-persistence.js` — sincronização e persistência;
+- `js/25-bills.js` — contas a receber;
+- `js/31-io.js` — import/export;
+- `js/21-insights.js` — análise financeira interna (categorização, anomalias, revisão mensal, juros compostos — sem serviço de IA externo; a LIA/IA e o OCR foram removidos em nov/2026);
+- `js/17-sync.js` — sincronização e persistência;
 - `style/features.css` — CSS de funcionalidades (arquivo grande);
 - `style/layout.css` — CSS de layout;
 - `sw.js` — Service Worker;
@@ -62,7 +62,7 @@ São caminhos de investigação, não inventário definitivo. Sempre verificar s
 
 Nunca depender de valores fixos quando eles podem mudar. Descobrir no repositório durante a execução:
 
-- Quantidade de arquivos e linhas (ex: contagens de `js/99-init.js`, `js/18-render-core.js` são exemplos ilustrativos, não critérios de aprovação);
+- Quantidade de arquivos e linhas (ex: contagens de `js/99-init.js`, `js/18-views.js` são exemplos ilustrativos, não critérios de aprovação);
 - Versões de cache (`CACHE_NAME` em `sw.js`);
 - Nomes e quantidades de endpoints do Worker;
 - Quantidade de subcoleções do Firestore;

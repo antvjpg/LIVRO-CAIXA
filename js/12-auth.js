@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/12-auth-session.js — sessão e autenticação (app.js: 644-701). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/12-auth.js — sessão e autenticação (app.js: 644-701). Separação por responsabilidade; conteúdo preservado. */
 
 
   /* [JS 05] AUTENTICAÇÃO / SESSÃO */

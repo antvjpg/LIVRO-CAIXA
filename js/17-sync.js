@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/17-sync-persistence.js — carga, persistência e sincronização (app.js: 1685-2405). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/17-sync.js — carga, persistência e sincronização (app.js: 1685-2405). Separação por responsabilidade; conteúdo preservado. */
 
   let lcPersistChain = Promise.resolve();
 
@@ -348,13 +348,13 @@ document.body.classList.remove('is-data-loading');
   function saveEntries(operation = null) { return persistAll(operation); }
   function saveInvestments(operation = null) { return persistAll(operation); }
 
-  // bankBalance/totalBankBalance: definidos canonicamente em js/11-financial-domain.js
+  // bankBalance/totalBankBalance: definidos canonicamente em js/11-domain.js
 
-  // totalInvestBalance/pocketMovementTotal/pocketCurrentBalance/normalizePockets/totalPocketBalance: definidos canonicamente em js/11-financial-domain.js
+  // totalInvestBalance/pocketMovementTotal/pocketCurrentBalance/normalizePockets/totalPocketBalance: definidos canonicamente em js/11-domain.js
 
-  // normalizeGoals/goalCurrentAmount: definidos canonicamente em js/11-financial-domain.js
+  // normalizeGoals/goalCurrentAmount: definidos canonicamente em js/11-domain.js
 
-  // totalPocketBalance: definido canonicamente em js/11-financial-domain.js
+  // totalPocketBalance: definido canonicamente em js/11-domain.js
 
   let VIEW_PERIOD_KEY;
 
@@ -370,7 +370,7 @@ document.body.classList.remove('is-data-loading');
     } catch (err) { viewPeriod = { mode:'month', month:currentMonthYM() }; }
   }
   function saveViewPeriod() { try { localStorage.setItem(VIEW_PERIOD_KEY, JSON.stringify(viewPeriod)); } catch (err) {} }
-  // activePeriodRange/periodLabel/periodMatchesDate/periodMatchesMovement: definidos canonicamente em js/11-financial-domain.js
+  // activePeriodRange/periodLabel/periodMatchesDate/periodMatchesMovement: definidos canonicamente em js/11-domain.js
   function updatePeriodUI() {
     const label = periodLabel();
     const activeTop = document.getElementById('periodActiveLabelTop');
@@ -393,34 +393,7 @@ document.body.classList.remove('is-data-loading');
   }
   window.shiftViewPeriod = shiftViewPeriod;
   window.setViewPeriod = setViewPeriod;
-  function periodSummaryHTML(items) {
-    return items.map(item => `<div class="period-summary-card"><small>${escapeHTML(item.label)}</small><strong class="${item.tone || ''}">${escapeHTML(item.value)}</strong></div>`).join('');
-  }
-  function renderPeriodSummaries() {
-    const entryItems = entries.filter(e => periodMatchesDate(e.date));
-    const income = entryItems.filter(e => e.type === 'in').reduce((s,e)=>s+Number(e.amount||0),0);
-    const expense = entryItems.filter(e => e.type === 'out').reduce((s,e)=>s+Number(e.amount||0),0);
-    const net = income - expense;
-    const contasSummary = document.getElementById('contasPeriodSummary');
-    if (contasSummary) contasSummary.innerHTML = periodSummaryHTML([
-      {label:'Entradas', value:fmt(income), tone:'positive'},
-      {label:'Saídas', value:fmt(expense), tone:'negative'},
-      {label:'Resultado', value:fmt(net), tone:net >= 0 ? 'positive' : 'negative'}
-    ]);
+  // renderPeriodSummaries/periodSummaryHTML: definidos canonicamente em js/18-views.js
 
-    const investMoves = yieldsLog.filter(y => y.targetType === 'invest' && periodMatchesMovement(y));
-    const investAportes = investMoves.filter(y => (y.kind||'rendimento') === 'aporte').reduce((s,y)=>s+Math.abs(Number(y.amount||0)),0);
-    const investResgates = investMoves.filter(y => y.kind === 'resgate').reduce((s,y)=>s+Math.abs(Number(y.amount||0)),0);
-    const investYields = investMoves.filter(y => (y.kind||'rendimento') === 'rendimento').reduce((s,y)=>s+Number(y.amount||0),0);
-    const investSummary = document.getElementById('investPeriodSummary');
-    if (investSummary) investSummary.innerHTML = periodSummaryHTML([
-      {label:'Movimentações', value:String(investMoves.length)},
-      {label:'Aportes', value:fmt(investAportes), tone:'positive'},
-      {label:'Resgates', value:fmt(investResgates), tone:'negative'},
-      {label:'Rendimentos', value:fmt(investYields), tone:investYields >= 0 ? 'positive' : 'negative'}
-    ]);
-
-  }
-
-  // monthKeyOffset: definido canonicamente em js/10-state-utils.js
-  // netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/11-financial-domain.js
+  // monthKeyOffset: definido canonicamente em js/10-state.js
+  // netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/11-domain.js

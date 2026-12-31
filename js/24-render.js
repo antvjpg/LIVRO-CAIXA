@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/24-render-orchestrator.js — orquestrador de render e helpers de movimentos/renda fixa (conteúdo preservado). */
+/* LIVRO-CAIXA · js/24-render.js — orquestrador de render e helpers de movimentos/renda fixa (conteúdo preservado). */
 
 
   function render() {
@@ -172,5 +172,5 @@
     openModal('panelPocketMovement');
   }
 
-  // movementDelta/fixedIncome*/syncDerivedInvestmentValue: definidos canonicamente em js/11-financial-domain.js
+  // movementDelta/fixedIncome*/syncDerivedInvestmentValue: definidos canonicamente em js/11-domain.js
 

@@ -72,7 +72,7 @@ Nota histórica: o antigo `js/legacy/patches.js` (monkey-patch de Metas) foi rem
 
 - Chave: `sessionStorage['livrocaixa_last_tab']` (`LAST_TAB_STORAGE_KEY`, `js/99-init.js:358`).
 - `localStorage` é limpo no boot (`js/99-init.js:371`): a aba vale somente pela sessão, sobrevive a F5, some ao fechar o app.
-- `persistLastTab()` só grava se o valor pertence a `TAB_NAMES` (`js/15-tabs-nav.js:14-18`).
+- `persistLastTab()` só grava se o valor pertence a `TAB_NAMES` (`js/15-nav.js:14-18`).
 - Restauração síncrona no bootstrap (`js/99-init.js:472-476`) chama `switchTab(savedTab)`, evitando flash e garantindo classes/indicador.
 - Renderizações por aba: `bills`, `cards`, `receivables`, `invest`, `dashboard`/`inicio`, `caixa`/`inicio`, `dash` e `profile` (`js/99-init.js:437-445`); desde `f14955d`, `renderInicioBudgets()` também é chamado apenas para `inicio`.
 - Transição visual: `body.tab-changing` por 240 ms; `scrollTo({top:0, behavior:'smooth'})` nos caminhos principal e em `inicio`, `overview`, `dash`, `profile`.
@@ -122,7 +122,7 @@ As seções 1–9 permanecem como registro histórico. O comportamento atual é:
   - Ferramentas: LABS (`lab`), Novo LOG (`novoLog`)
 - A busca filtra por texto visível + `data-menu-keywords`, normalizando acentos, e mostra `#menuSearchEmpty` quando não há resultado (`js/99-init.js`).
 - A subview Conta possui sete sub-abas: Conta, Preferências, Automações, Orçamento, Conciliação, Assistência e integrações, Segurança. Apenas uma seção fica visível por vez; as abas usam `role=tablist/tab/tabpanel`, setas esquerda/direita e Home/End.
-- Gatilhos: botão `#btnOpenMenuPage` no header (`js/99-init.js:1638`) e botão `data-destination="menu"` da BNI. `openDrawer()` passou a executar `switchTab('menu')` (`js/18-render-core.js:1048-1052`).
+- Gatilhos: botão `#btnOpenMenuPage` no header (`js/99-init.js:1638`) e botão `data-destination="menu"` da BNI. `openDrawer()` passou a executar `switchTab('menu')` (`js/18-views.js:1048-1052`).
 - Não há mais overlay/gaveta: `closeDrawer()` apenas remove classes residuais de trava (`nav-menu-open`, `nav-menu-locked`). `Escape` fecha notificações e busca universal, não o Menu (que é uma aba).
 
 ### 10.4 Dispatcher
