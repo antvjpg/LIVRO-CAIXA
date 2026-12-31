@@ -240,6 +240,33 @@
     return pockets.reduce((sum, p) => sum + pocketCurrentBalance(p), 0);
   }
 
+  function dashboardMonthSeries(count = 6) {
+    const entriesByMonth = new Map();
+    const entriesByBank = new Map();
+    for (const entry of entries) {
+      const month = String(entry.date || '').slice(0, 7);
+      if (month) (entriesByMonth.get(month) || entriesByMonth.set(month, []).get(month)).push(entry);
+      if (entry.bank) (entriesByBank.get(entry.bank) || entriesByBank.set(entry.bank, []).get(entry.bank)).push(entry);
+    }
+    const yieldsByTarget = new Map();
+    for (const item of yieldsLog) {
+      const key = `${item.targetType}:${item.targetId}`;
+      (yieldsByTarget.get(key) || yieldsByTarget.set(key, []).get(key)).push(item);
+    }
+    return Array.from({ length: count }, (_, index) => {
+      const offset = index - count + 1;
+      const month = monthKeyOffset(offset);
+      const cutoff = monthEndDate(month);
+      const monthEntries = entriesByMonth.get(month) || [];
+      const income = monthEntries.filter(entry => entry.type === 'in' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const expense = monthEntries.filter(entry => entry.type === 'out' && String(entry.date || '').startsWith(month)).reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const banksAt = banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff, entriesByBank.get(bank.id) || []), 0);
+      const pocketsAt = pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff, yieldsByTarget.get(`pocket:${pocket.id}`) || []), 0);
+      const investmentsAt = investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff, yieldsByTarget.get(`invest:${inv.id}`) || []), 0);
+      return { month, label: new Date(`${month}-01T00:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), income, expense, net: income - expense, patrimony: banksAt + pocketsAt + investmentsAt };
+    });
+  }
+
   function normalizeGoals() {
     const validStatuses = new Set(['active', 'completed', 'paused', 'cancelled']);
 
