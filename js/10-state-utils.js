@@ -368,3 +368,38 @@ function normalizeReceiptValue(value) {
     base.setMonth(base.getMonth() + Number(offset || 0));
     return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
   }
+
+  function dashParseISO(value) {
+    const date = new Date(`${String(value || '').slice(0, 10)}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function dashToISO(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  function dashShiftDays(iso, days) {
+    const base = dashParseISO(iso);
+    if (!base) return iso;
+    base.setDate(base.getDate() + days);
+    return dashToISO(base);
+  }
+
+  function dashShortDate(iso) {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : '';
+  }
+
+  function dashLongDate(iso) {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '';
+  }
+
+  function dashFormatRange(range) {
+    if (!range || !range.start || !range.end) return '';
+    const yearStart = range.start.slice(0, 4);
+    const yearEnd = range.end.slice(0, 4);
+    return yearStart === yearEnd
+      ? `${dashShortDate(range.start)} a ${dashShortDate(range.end)}/${yearEnd}`
+      : `${dashShortDate(range.start)}/${yearStart} a ${dashShortDate(range.end)}/${yearEnd}`;
+  }
