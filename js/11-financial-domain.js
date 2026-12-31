@@ -80,6 +80,16 @@
     }));
   }
 
+  function bankBalance(bankId) {
+    const bank = banks.find(b => b.id === bankId);
+    const initial = bank ? (bank.initial || 0) : 0;
+    return entries.filter(e => e.bank === bankId).reduce((sum, e) => sum + (e.type === 'in' ? e.amount : -e.amount), initial);
+  }
+
+  function totalBankBalance() {
+    return banks.reduce((sum, b) => sum + bankBalance(b.id), 0);
+  }
+
   let BACKUP_SCHEMA_VERSION;
 
   let SESSION_IDLE_MS;

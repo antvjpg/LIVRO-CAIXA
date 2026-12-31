@@ -182,7 +182,7 @@
         if (!lastTabRestored) {
           lastTabRestored = true;
           try {
-            const savedTab = sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
+            const savedTab = (typeof getLastTab === 'function') ? getLastTab() : sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
             if (savedTab && TAB_NAMES.includes(savedTab) && savedTab !== currentTab && typeof window.switchTab === 'function') {
               window.switchTab(savedTab);
             }
@@ -348,16 +348,7 @@ document.body.classList.remove('is-data-loading');
   function saveEntries(operation = null) { return persistAll(operation); }
   function saveInvestments(operation = null) { return persistAll(operation); }
 
-
-  function bankBalance(bankId) {
-    const bank = banks.find(b => b.id === bankId);
-    const initial = bank ? (bank.initial || 0) : 0;
-    return entries.filter(e => e.bank === bankId).reduce((sum, e) => sum + (e.type === 'in' ? e.amount : -e.amount), initial);
-  }
-
-  function totalBankBalance() {
-    return banks.reduce((sum, b) => sum + bankBalance(b.id), 0);
-  }
+  // bankBalance/totalBankBalance: definidos canonicamente em js/11-financial-domain.js
 
   function totalInvestBalance() {
     return investments.reduce((sum, i) => {
@@ -575,12 +566,7 @@ document.body.classList.remove('is-data-loading');
 
   }
 
-  function monthKeyOffset(offset) {
-    const base = new Date();
-    base.setDate(1);
-    base.setMonth(base.getMonth() + offset);
-    return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
-  }
+  // monthKeyOffset: definido canonicamente em js/10-state-utils.js
 
   function netFlowForMonth(monthKey) {
     return entries.filter(entry => String(entry.date || '').startsWith(monthKey)).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);

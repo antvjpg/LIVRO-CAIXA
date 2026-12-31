@@ -8,7 +8,7 @@
    - js/18-render-core.js: isCryptoType, isBitcoinType, cryptoValueFromUnits,
      cryptoMovementTotal, cryptoInitialUnits, cryptoCurrentUnits,
      rentabilityHTML (apenas o cálculo);
-   - js/24-automation-render.js: movementDelta, fixedIncomeMovementTotal,
+   - js/24-render-orchestrator.js: movementDelta, fixedIncomeMovementTotal,
      fixedIncomeInitialValue, fixedIncomeCurrentValue;
    - js/17-sync-persistence.js: totalInvestBalance;
    - js/99-init.js: save (initialUnits, finalUnits, initialValue) e imSalvar.

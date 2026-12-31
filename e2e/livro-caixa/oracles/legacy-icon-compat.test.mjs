@@ -90,7 +90,7 @@ function createAppContext() {
   for (const f of [
     'js/10-state-utils.js',
     'js/11-financial-domain.js',
-    'js/16-events-modals.js',
+    'js/16-sync-modal-helpers.js',
     'js/17-sync-persistence.js',
     'js/19-goals.js',
     'js/18-render-core.js',

@@ -1,5 +1,111 @@
 /* LIVRO-CAIXA · js/22-profile.js — perfil e diagnóstico (app.js: 6884-7289). Separação por responsabilidade; conteúdo preservado. */
 
+  function renderUserBar() {
+    const bar = document.getElementById('userBar');
+    if (!currentUser) { bar.innerHTML = ''; renderProfile(); return; }
+    bar.innerHTML = `<span class="sync-dot" id="syncDot"></span> ${escapeHTML(currentUser.email)} <button type="button" id="btnLogout">Sair</button>`;
+    document.getElementById('btnLogout').onclick = () => auth.signOut();
+    renderProfile();
+  }
+
+  function renderProfile() {
+    const email = currentUser?.email || 'Sua conta';
+    const target = document.getElementById('profileEmail');
+    if (target) target.textContent = email;
+    const setProfileText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value || '—';
+    };
+    const formatAccountDate = value => {
+      if (!value) return 'Não disponível';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? 'Não disponível' : new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    };
+    const providerIds = [...new Set((currentUser?.providerData || []).map(provider => provider.providerId).filter(Boolean))];
+    const providerNames = providerIds.map(id => ({
+      'google.com': 'Google', password: 'E-mail e senha', 'facebook.com': 'Facebook',
+      'apple.com': 'Apple', 'github.com': 'GitHub', phone: 'Telefone'
+    }[id] || id));
+    setProfileText('profileDisplayName', currentUser?.displayName || 'Não informado');
+    setProfileText('profileAccountEmail', email);
+    setProfileText('profileAuthProvider', providerNames.length ? providerNames.join(', ') : 'Não identificado');
+    setProfileText('profileCreatedAt', formatAccountDate(currentUser?.metadata?.creationTime));
+    setProfileText('profileLastLogin', formatAccountDate(currentUser?.metadata?.lastSignInTime));
+    setProfileText('profileNetworkStatus', navigator.onLine ? 'Conectado à internet' : 'Sem conexão com a internet');
+    setProfileText('profileLastSync', window.profileLastSyncAt ? formatAccountDate(window.profileLastSyncAt) : 'Aguardando sincronização nesta sessão');
+    const hour = new Date().getHours();
+    const greeting = hour >= 6 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const greetEl = document.getElementById('headerGreeting');
+    if (greetEl) greetEl.textContent = greeting;
+    const greetNameEl = document.getElementById('headerGreetingName');
+    if (greetNameEl) greetNameEl.textContent = (currentUser?.displayName || currentUser?.email || '').trim() || '—';
+    const remindersChk = document.getElementById('featureReminders');
+    if (remindersChk) remindersChk.checked = featureSettings.reminders;
+    const remindersAdvance = document.getElementById('featureReminderAdvanceDays');
+    if (remindersAdvance) remindersAdvance.value = featureSettings.reminderAdvanceDays;
+    const cycleInput = document.getElementById('inputFinancialCycleDay');
+    if (cycleInput) cycleInput.value = getFinancialCycleStartDay();
+    renderFeatureProfile();
+  }
+
+  function renderReconciliationHistory() {
+    const historyKey = 'reconciliationHistory';
+    const list = document.getElementById('reconciliationHistoryList');
+    const historyDiv = document.getElementById('reconciliationHistory');
+    if (!list || !historyDiv) return;
+
+    try {
+      const stored = localStorage.getItem('reconciliationHistory');
+      const history = stored ? JSON.parse(stored) : [];
+
+      if (history.length === 0) {
+        historyDiv.hidden = true;
+        return;
+      }
+
+      historyDiv.hidden = false;
+      list.innerHTML = history.map(item => `
+        <div class="reconciliation-history-item">
+          <span class="history-date">${escapeHTML(item.date)}</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+            <span class="history-bank" style="font-weight:var(--font-weight-semibold);color:var(--ink);font-size:var(--font-size-small);">${escapeHTML(item.bankName)}</span>
+            <span class="history-diff ${item.difference > 0 ? 'positive' : (item.difference < 0 ? 'negative' : 'zero')}" style="font-weight:var(--font-weight-semibold);font-size:var(--font-size-label);color:${item.difference > 0 ? 'var(--color-red)' : (item.difference < 0 ? 'var(--color-green)' : 'var(--color-green)')};">
+              ${item.difference === 0 ? '✓ Conciliado' : (item.difference > 0 ? '+' : '') + fmt(Math.abs(item.difference))}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+    }
+  }
+
+  function addReconciliationToHistory(bankId, calculated, reported, difference, isMatch) {
+    const bank = banks.find(b => b.id === bankId);
+    if (!bank) return;
+
+    const historyKey = 'reconciliationHistory';
+    try {
+      const stored = localStorage.getItem(historyKey);
+      const history = stored ? JSON.parse(stored) : [];
+      const entry = {
+        bankId,
+        bankName: bank.name,
+        calculated,
+        reported,
+        difference,
+        isMatch,
+        timestamp: Date.now(),
+        date: todayISO()
+      };
+      history.unshift(entry);
+      if (history.length > 50) history.length = 50;
+      localStorage.setItem(historyKey, JSON.stringify(history));
+      renderReconciliationHistory();
+    } catch (err) {
+    }
+  }
+
+
   function syncProfileEmail() {
     const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
     const elProfileEmail = document.getElementById('profileEmail');

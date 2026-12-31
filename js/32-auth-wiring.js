@@ -1,54 +1,6 @@
 /* LIVRO-CAIXA · js/32-auth-wiring.js — fiação de autenticação final (app.js: 15213-15394). Separação por responsabilidade; conteúdo preservado. */
 
 
-  function renderUserBar() {
-    const bar = document.getElementById('userBar');
-    if (!currentUser) { bar.innerHTML = ''; renderProfile(); return; }
-    bar.innerHTML = `<span class="sync-dot" id="syncDot"></span> ${escapeHTML(currentUser.email)} <button type="button" id="btnLogout">Sair</button>`;
-    document.getElementById('btnLogout').onclick = () => auth.signOut();
-    renderProfile();
-  }
-
-  function renderProfile() {
-    const email = currentUser?.email || 'Sua conta';
-    const target = document.getElementById('profileEmail');
-    if (target) target.textContent = email;
-    const setProfileText = (id, value) => {
-      const element = document.getElementById(id);
-      if (element) element.textContent = value || '—';
-    };
-    const formatAccountDate = value => {
-      if (!value) return 'Não disponível';
-      const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? 'Não disponível' : new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
-    };
-    const providerIds = [...new Set((currentUser?.providerData || []).map(provider => provider.providerId).filter(Boolean))];
-    const providerNames = providerIds.map(id => ({
-      'google.com': 'Google', password: 'E-mail e senha', 'facebook.com': 'Facebook',
-      'apple.com': 'Apple', 'github.com': 'GitHub', phone: 'Telefone'
-    }[id] || id));
-    setProfileText('profileDisplayName', currentUser?.displayName || 'Não informado');
-    setProfileText('profileAccountEmail', email);
-    setProfileText('profileAuthProvider', providerNames.length ? providerNames.join(', ') : 'Não identificado');
-    setProfileText('profileCreatedAt', formatAccountDate(currentUser?.metadata?.creationTime));
-    setProfileText('profileLastLogin', formatAccountDate(currentUser?.metadata?.lastSignInTime));
-    setProfileText('profileNetworkStatus', navigator.onLine ? 'Conectado à internet' : 'Sem conexão com a internet');
-    setProfileText('profileLastSync', window.profileLastSyncAt ? formatAccountDate(window.profileLastSyncAt) : 'Aguardando sincronização nesta sessão');
-    const hour = new Date().getHours();
-    const greeting = hour >= 6 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
-    const greetEl = document.getElementById('headerGreeting');
-    if (greetEl) greetEl.textContent = greeting;
-    const greetNameEl = document.getElementById('headerGreetingName');
-    if (greetNameEl) greetNameEl.textContent = (currentUser?.displayName || currentUser?.email || '').trim() || '—';
-    const remindersChk = document.getElementById('featureReminders');
-    if (remindersChk) remindersChk.checked = featureSettings.reminders;
-    const remindersAdvance = document.getElementById('featureReminderAdvanceDays');
-    if (remindersAdvance) remindersAdvance.value = featureSettings.reminderAdvanceDays;
-    const cycleInput = document.getElementById('inputFinancialCycleDay');
-    if (cycleInput) cycleInput.value = getFinancialCycleStartDay();
-    renderFeatureProfile();
-  }
-
   function setAuthError(msg, success = false) {
     const el = document.getElementById('authError');
     if (el) {

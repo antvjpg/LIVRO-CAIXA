@@ -45,7 +45,7 @@ São caminhos de investigação, não inventário definitivo. Sempre verificar s
 - `js/27-cards.js` — cartões / faturas;
 - `js/25-bills-receivables.js` — contas a receber;
 - `js/31-import-export.js` — import/export;
-- `js/21-ai-features.js` — análise financeira interna (categorização, anomalias, revisão mensal, juros compostos — sem serviço de IA externo; a LIA/IA e o OCR foram removidos em nov/2026);
+- `js/21-local-insights.js` — análise financeira interna (categorização, anomalias, revisão mensal, juros compostos — sem serviço de IA externo; a LIA/IA e o OCR foram removidos em nov/2026);
 - `js/17-sync-persistence.js` — sincronização e persistência;
 - `style/features.css` — CSS de funcionalidades (arquivo grande);
 - `style/layout.css` — CSS de layout;

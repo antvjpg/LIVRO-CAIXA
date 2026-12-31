@@ -1352,7 +1352,7 @@ Endpoints a auditar (estado atual, ver `worker/src/index.js`):
 
 A LIA/IA conversacional, o OCR assistido e a integração MCP foram removidos em nov/2026. Auditar:
 
-- `js/21-ai-features.js` — análise interna: categorização, anomalias, revisão mensal, juros compostos (sem chamadas externas);
+- `js/21-local-insights.js` — análise interna: categorização, anomalias, revisão mensal, juros compostos (sem chamadas externas);
 - `js/22-profile.js` — `buildFinancialSnapshot()` e `runDiagnostics()` (payload local, não enviado a serviço de IA);
 - `js/domain/financial-client.js` — cliente do gateway (`GET /financial/`, BCB/Tesouro);
 - Proteção de dados financeiros: quais dados entram em payloads locais/externos, finalidade, validação, exposição;

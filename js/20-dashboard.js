@@ -53,7 +53,6 @@
     };
   }
 
-  function monthEndDate(month) { const [year, value] = month.split('-').map(Number); return `${month}-${String(new Date(year, value, 0).getDate()).padStart(2, '0')}`; }
   function balanceAtDate(bankId, cutoff, sourceEntries = entries) {
     const bank = banks.find(item => item.id === bankId);
     return Number(bank?.initial || 0) + sourceEntries.filter(entry => entry.bank === bankId && String(entry.date || '') <= cutoff).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);

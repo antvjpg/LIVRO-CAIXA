@@ -35,35 +35,35 @@ O projeto historicamente possui:
 
 **Ordem de carga real (`index.html`)**
 - `<head>`: `js/domain/card-engine-v3-combined.js`, `js/domain/financial-client.js`, `js/domain/webauthn-client.js`.
-- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-events-modals.js`, `js/domain/audit-trail.js` (module), `js/17-sync-persistence.js` (defer), `js/domain/pin-protection.js` (module), `js/18-render-core.js` … `js/32-auth-wiring.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
+- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-modal-helpers.js`, `js/domain/audit-trail.js` (module), `js/17-sync-persistence.js` (defer), `js/domain/pin-protection.js` (module), `js/18-render-core.js` … `js/32-auth-wiring.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
 
 **Módulos `js/` (papel nominal vs. responsabilidade observada)**
 
 | Módulo | Papel nominal (README/nome) | Responsabilidade observada (estado atual) | Observação |
 |---|---|---|---|
 | `00-bootstrap.js` | bootstrap/utilitários | bootstrap + utilitários globais | alinhado |
-| `10-state-utils.js` | estado/utilidades | estado global + utilitários + normalização de recibo + `markSingleActionButtons()` (bootstrap UI global) | mistura leve |
+| `10-state-utils.js` | estado/utilidades | estado global + utilitários + normalização de recibo + `markSingleActionButtons()` + `formatMonthLabel()` | mistura leve (mas mais coerente) |
 | `11-financial-domain.js` | domínio financeiro | ciclo financeiro/budget alerts (pequeno, coerente) | domínio real também está espalhado em 17/18/20/24 |
 | `12-auth-session.js` | sessão/auth | sessão/inatividade/lock | alinhado |
-| `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado (mais coerente após mover `markSingleActionButtons`) |
+| `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
 | `14-theme.js` | temas | temas claro/escuro | alinhado |
-| `15-tabs-nav.js` | navegação (drawer/abas/mobile) | apenas persistência de última tab/sub-aba Perfil | nome maior que o conteúdo; `switchTab` real está em `99-init.js` |
-| `16-events-modals.js` | eventos globais e modais | helpers de sync/reorder/snapshot (`formatMonthLabel`, refs Firestore, reorder drag, `currentStateSnapshot`) | **desalinhado** (nome não reflete conteúdo) |
+| `15-tabs-nav.js` | navegação (drawer/abas/mobile) | persistência de última tab/sub-aba Perfil (chave, migração, leitura/escrita) | nome maior que o conteúdo; `switchTab` real está em `99-init.js` (consumidores usam API) |
+| `16-sync-modal-helpers.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |
 | `17-sync-persistence.js` | Firestore/listeners/sincronização | sync/persistência + cálculos/normalização de domínio + período de visão + `renderPeriodSummaries`/insights | mistura de camadas |
 | `18-render-core.js` | renderização principal (investimentos, PIN) | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria | **god module** (render + controller + integração) |
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + gestão/CRUD de orçamento + Labs/feature profile + autosave de settings + filtros persistidos | mistura além de dashboard |
-| `21-ai-features.js` | análise interna (nome histórico “ai-features”) | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome histórico; responsabilidade cruza perfil/diagnóstico |
-| `22-profile.js` | perfil/snapshot/diagnósticos | snapshot financeiro + diagnóstico/console + sync email | `renderProfile/renderUserBar` estão em `32-auth-wiring.js` |
-| `24-automation-render.js` | automações/renderização assistida | orquestrador `render()` + histórico de conciliação (`localStorage`) + UI de movimentos investimento/caixinha + cálculos de renda fixa + `openModal/openCustomPeriodModal` | **desalinhado** (grab-bag) |
+| `21-local-insights.js` | análises locais | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome alinhado (ainda cruza DOM de perfil/diagnóstico) |
+| `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico de conciliação | mais coerente |
+| `24-render-orchestrator.js` | orquestração de render/movimentos | orquestrador `render()`/`refreshFilteredViews()` + UI de movimentos investimento/caixinha + cálculos de renda fixa | nome alinhado; ainda mistura render + movimentos (risco de mover maior) |
 | `25-bills-receivables.js` | boletos e contas a receber | boletos/recorrentes + recebíveis | alinhado (módulo denso) |
 | `26-receipts.js` | recibos/comprovantes | recibos/comprovantes | alinhado |
 | `27-cards.js` | cartões e faturas | cartões/faturas/compras/parcelas | alinhado (módulo denso) |
 | `29-invest-movements.js` | movimentações de investimento | movimentações/investimentos (inclui reconciliação/cotação) | alinhado |
 | `30-transfer-receipts.js` | transferências | leitura/aplicação de recibo de transferência | alinhado |
 | `31-import-export.js` | importação/exportação | importação/exportação (CSV/OFX/XLSX/PDF/JSON etc.) | alinhado (módulo denso) |
-| `32-auth-wiring.js` | wiring do login/logout | wiring auth + `renderUserBar/renderProfile` + lifecycle `onAuthStateChanged`/reset de sessão/estado | mistura wiring + UI perfil + lifecycle |
-| `99-init.js` | dispatcher de DOMContentLoaded | bootstrap + navegação/subviews Menu + 127 listeners/93 `window.*` + CRUD/handlers de domínio + persistência + fluxos PIN/auth/transferência/gestão | **god module/controlador monolítico** (não é só dispatcher) |
+| `32-auth-wiring.js` | wiring do login/logout | wiring auth + lifecycle `onAuthStateChanged`/reset de sessão/estado + handlers de login | mais coerente |
+| `99-init.js` | dispatcher de DOMContentLoaded | bootstrap + navegação/subviews Menu + listeners globais + CRUD/handlers de domínio + persistência + fluxos PIN/auth/transferência/gestão | **god module/controlador monolítico** (não é só dispatcher) |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.
 
@@ -74,8 +74,8 @@ O projeto historicamente possui:
 **Prioridade de organização (sem refatoração ampla)**
 
 - **Alta** (maior risco de regressão/acoplamento): `99-init.js` (controlador monolítico: navegação+CRUD+persistência+auth/PIN+listeners), `18-render-core.js` (render amplo + integração FCM/PIN/storage + controladores de UI), `20-dashboard.js` (dashboard + orçamento/CRUD/settings) e `17-sync-persistence.js` (sync + domínio + período + render). Tratar por fatias pequenas: extrair primeiro funções puras/duplicadas, sem mover blocos DOM+estado+persistência misturados de uma vez.
-- **Média** (desalinhamento claro, menor raio): `16-events-modals.js` (nome não corresponde ao conteúdo real), `24-automation-render.js` (grab-bag/orquestrador+modal+domínio), `32-auth-wiring.js` (wiring + UI de perfil + lifecycle), `15-tabs-nav.js` (nome maior que o papel real), `21-ai-features.js` (nome histórico/DOM cruzado), `13-backup.js`/`10-state-utils.js`/`22-profile.js` (misturas leves).
-- **Baixa** (higiene/clareza): alinhar descrições do `README.md` ao estado real; consolidar helpers puros duplicados (token tipográfico/formatadores) quando houver consumidor claro; revisar ordem/carga fragmentada de `js/domain/*` e `simple-log.js` só com prova de consumidores e smoke; renomeações/reordenação somente após validação (`npm run code:syntax`/`node --check`/smoke).
+- **Média** (estado após passes cirúrgicos): concluído no escopo de fronteira segura. Feito: `16-sync-modal-helpers.js` (renomeado de `16-events-modals.js`) consolidou refs Firestore/snapshot/reorder + `openModal/openCustomPeriodModal` e perdeu `formatMonthLabel`; `24-render-orchestrator.js` (renomeado de `24-automation-render.js`) perdeu modais/reconciliação e ficou com `render/refreshFilteredViews` + movimentos investimento/caixinha + renda fixa; `21-local-insights.js` (renomeado de `21-ai-features.js`) com header/dedupe factual; `32-auth-wiring.js` perdeu `renderUserBar/renderProfile`; `15-tabs-nav.js` centralizou chave/migração/leitura de última aba (`getLastTab/normalizeLastTab`); `13-backup.js` perdeu `markSingleActionButtons()`; `10-state-utils.js` recebeu utilitário de bootstrap + `formatMonthLabel`; `22-profile.js` recebeu UI de perfil + histórico de conciliação. Renomeações ativas propagadas em `index.html`, `sw.js` (CACHE_NAME bump), `e2e/scripts/syntax-check.cjs`, `worker/test/helpers/js.mjs`, oráculos/helpers E2E ativos, README/AGENTS/skills/snapshot; docs de auditoria/evidências históricas preservadas como registro. Pendente (cruza Alta): mover `render()`/blocos DOM+estado+persistência/ordem.
+- **Baixa** (higiene/clareza): manter `README.md`/snapshot alinhados ao estado real; consolidar helpers puros duplicados quando houver consumidor claro; revisar ordem/carga fragmentada de `js/domain/*` e `simple-log.js` só com prova de consumidores e smoke; renomeações/reordenação somente após validação (`npm run code:syntax`/`node --check`/smoke).
 
 ### Ambiente de desenvolvimento (Termux/Android)
 

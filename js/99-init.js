@@ -432,10 +432,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   // Entrada extra para consumir a primeira ação de Voltar dentro do app
   try { history.pushState(appBackState, ''); } catch (_) {}
-  LAST_TAB_STORAGE_KEY = 'livrocaixa_last_tab';
+  /* LAST_TAB_STORAGE_KEY/TAB_NAMES: fonte canônica em js/15-tabs-nav.js */
   PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
-  TAB_NAMES = ['dash', 'dashboard', 'contas', 'invest', 'pockets', 'cards', 'receivables', 'bills', 'goals', 'inicio', 'menu'];
   currentTab = 'inicio';
   lastTabRestored = false;
 
@@ -592,15 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
      para que o patch de metas e o switch original estejam disponíveis. */
   let bootTab = currentTab || 'inicio';
   try {
-    let savedTab = sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
-    if (savedTab === 'profile') {
-      savedTab = 'menu';
-      sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'menu');
-    }
-    if (savedTab === 'caixa') {
-      savedTab = 'contas';
-      sessionStorage.setItem(LAST_TAB_STORAGE_KEY, 'contas');
-    }
+    const savedTab = (typeof getLastTab === 'function') ? getLastTab() : normalizeLastTab(sessionStorage.getItem(LAST_TAB_STORAGE_KEY));
     if (savedTab && TAB_NAMES.includes(savedTab) && typeof window.switchTab === 'function') {
       bootTab = savedTab;
       currentTab = savedTab;

@@ -3,7 +3,7 @@
 /* C.O.D.E. CDP — abre um painel do app em uma Page do Playwright.
  *
  * Caminho preferido: função real do app (OPENERS). Fallback: replicar o
- * openModal por classe (js/24-automation-render.js), sempre marcado como
+ * openModal por classe (js/16-sync-modal-helpers.js), sempre marcado como
  * forçado no retorno para que o consumidor não confunda com estado alcançável
  * pelo usuário.
  */

@@ -348,3 +348,23 @@ function normalizeReceiptValue(value) {
       if (btn) btn.dataset.singleAction = '1';
     });
   }
+
+  function formatMonthLabel(ym) {
+    if (!ym) return 'Todos os Meses';
+    const [y, m] = ym.split('-');
+    const date = new Date(parseInt(y), parseInt(m) - 1, 1);
+    const monthName = date.toLocaleDateString('pt-BR', { month: 'long' });
+    return monthName.charAt(0).toUpperCase() + monthName.slice(1) + ' / ' + y;
+  }
+
+  function monthEndDate(month) {
+    const [year, value] = String(month || '').split('-').map(Number);
+    return `${month}-${String(new Date(year, value, 0).getDate()).padStart(2, '0')}`;
+  }
+
+  function monthKeyOffset(offset) {
+    const base = new Date();
+    base.setDate(1);
+    base.setMonth(base.getMonth() + Number(offset || 0));
+    return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
+  }

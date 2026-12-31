@@ -1,13 +1,5 @@
-/* LIVRO-CAIXA · js/16-events-modals.js — eventos globais e modais (app.js: 1099-1677). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/16-sync-modal-helpers.js — helpers de snapshot/sync/reordenação e modais globais (conteúdo preservado). */
 
-
-  function formatMonthLabel(ym) {
-    if (!ym) return 'Todos os Meses';
-    const [y, m] = ym.split('-');
-    const date = new Date(parseInt(y), parseInt(m) - 1, 1);
-    const monthName = date.toLocaleDateString('pt-BR', { month: 'long' });
-    return monthName.charAt(0).toUpperCase() + monthName.slice(1) + ' / ' + y;
-  }
 
   function docRef() {
     return db.collection('livrocaixa').doc(currentUser.uid);
@@ -585,6 +577,126 @@
       },
       { passive: true }
     );
+  }
+
+  function openModal(panelId) {
+    closeFilterChoice();
+    const overlay = document.getElementById('modalOverlay');
+    const panel = document.getElementById(panelId);
+    if (!panel) {
+      console.warn('[openModal] painel não encontrado:', panelId);
+      return;
+    }
+    /* Guarda o primeiro gatilho da cadeia de modais. Se um painel abrir outro,
+       a referência original é preservada para não devolver foco a um painel
+       que também será fechado. Só registra depois de confirmar que o destino
+       existe, evitando uma referência órfã em chamadas inválidas. */
+    if (!document.querySelector('.panel.open')) {
+      const active = document.activeElement;
+      if (active && active !== document.body && typeof active.focus === 'function') {
+        window.__a11yModalReturnFocus = active;
+      }
+    }
+    // Fecha TODOS os painéis antes de abrir um (evita modais lado a lado)
+    document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
+    if (!panel.classList.contains('open')) {
+      panel.classList.add('open');
+    }
+    if (!panel.hasAttribute('role')) panel.setAttribute('role', 'dialog');
+    if (!panel.hasAttribute('aria-modal')) panel.setAttribute('aria-modal', 'true');
+    if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+    /* Trap de Tab no diálogo ativo: impede que a navegação por teclado escape
+       para o conteúdo de fundo enquanto o painel modal está aberto. */
+    if (!window.__a11yModalTabTrapInstalled) {
+      window.__a11yModalTabTrapInstalled = true;
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        const activePanel = document.querySelector('.panel.open[aria-modal="true"]');
+        if (!activePanel) return;
+        const focusables = Array.from(activePanel.querySelectorAll(
+          'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => !element.matches(':disabled')
+          && element.getAttribute('aria-disabled') !== 'true'
+          && !element.closest('[hidden], [aria-hidden="true"], [inert]')
+          && getComputedStyle(element).visibility !== 'hidden'
+          && element.getClientRects().length > 0);
+        if (!focusables.length) {
+          event.preventDefault();
+          activePanel.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeElement = document.activeElement;
+        const focusIsOnPanel = activeElement === activePanel;
+        if (event.shiftKey && (activeElement === first || focusIsOnPanel || !activePanel.contains(activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (activeElement === last || focusIsOnPanel || !activePanel.contains(activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }, true);
+    }
+    if (!panel.hasAttribute('aria-labelledby') && !panel.hasAttribute('aria-label')) {
+      const titleEl = panel.querySelector('h3');
+      if (titleEl) {
+        const clone = titleEl.cloneNode(true);
+        clone.querySelectorAll('button').forEach((b) => b.remove());
+        const label = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+        if (label) panel.setAttribute('aria-label', label);
+      }
+    }
+    if (overlay) overlay.classList.add('open');
+    if (panelId === 'panelNovo' && typeof updateCategoryTriggerLabel === 'function') updateCategoryTriggerLabel();
+    setTimeout(() => {
+      if (!panel.classList.contains('open') || panel.contains(document.activeElement)) return;
+      /* data-no-autofocus: focar o <div tabindex=-1> do painel (não abre o
+         teclado no mobile). Usado nos painéis de gerenciamento (banco,
+         categoria) em que focar o input derruba o teclado automático. */
+      if (panel.hasAttribute('data-no-autofocus')) {
+        panel.focus();
+        return;
+      }
+      const target = panel.querySelector('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([readonly]), textarea, select:not([aria-hidden="true"])');
+      if (target && typeof target.focus === 'function') target.focus();
+      else panel.focus();
+    }, 80);
+  }
+
+  function openCustomPeriodModal() {
+    closeFilterChoice();
+    const overlay = document.getElementById('modalOverlay');
+    if (!overlay) return;
+    
+    const modalHtml = `
+      <div class="panel" id="panelCustomPeriod">
+        <h3>Período personalizado <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+        <div class="form-grid">
+          <div>
+            <label for="customPeriodStart">Início</label>
+            <input type="date" id="customPeriodStart" value="${dashFilters.customStart || ''}">
+          </div>
+          <div>
+            <label for="customPeriodEnd">Fim</label>
+            <input type="date" id="customPeriodEnd" value="${dashFilters.customEnd || ''}">
+          </div>
+          <div style="grid-column:1/-1; display:flex; gap:8px; margin-top:4px;">
+            <button type="button" onclick="closeAllPanels()" style="flex:1;">Cancelar</button>
+            <button type="button" class="primary" onclick="applyCustomPeriod()" style="flex:1;">Aplicar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Remove existing custom period modal if any
+    const existing = document.getElementById('panelCustomPeriod');
+    if (existing) existing.remove();
+    
+    // Insere DENTRO do overlay: os estilos .modal-overlay/.panel#modalOverlay
+    // centralizam o painel; fora dele ele renderiza sem posicionamento de modal.
+    overlay.insertAdjacentHTML('beforeend', modalHtml);
+    openModal('panelCustomPeriod');
   }
 
   function currentStateSnapshot() {
