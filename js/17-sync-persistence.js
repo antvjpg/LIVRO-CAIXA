@@ -370,25 +370,7 @@ document.body.classList.remove('is-data-loading');
     } catch (err) { viewPeriod = { mode:'month', month:currentMonthYM() }; }
   }
   function saveViewPeriod() { try { localStorage.setItem(VIEW_PERIOD_KEY, JSON.stringify(viewPeriod)); } catch (err) {} }
-  function activePeriodRange() {
-    if (viewPeriod.mode === 'all') return { start: null, end: null };
-    return { start: `${viewPeriod.month}-01`, end: monthEndDate(viewPeriod.month) };
-  }
-  function periodLabel() {
-    if (viewPeriod.mode === 'all') return 'Todos / Todo o histórico';
-    const [year, month] = viewPeriod.month.split('-').map(Number);
-    const name = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month:'long' });
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)}/${year}`;
-  }
-  function periodMatchesDate(date) {
-    if (viewPeriod.mode === 'all') return true;
-    const value = String(date || '');
-    const range = activePeriodRange();
-    return value >= range.start && value <= range.end;
-  }
-  function periodMatchesMovement(y) {
-    return periodMatchesDate(y?.date);
-  }
+  // activePeriodRange/periodLabel/periodMatchesDate/periodMatchesMovement: definidos canonicamente em js/11-financial-domain.js
   function updatePeriodUI() {
     const label = periodLabel();
     const activeTop = document.getElementById('periodActiveLabelTop');
