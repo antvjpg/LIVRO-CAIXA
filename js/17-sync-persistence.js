@@ -423,32 +423,4 @@ document.body.classList.remove('is-data-loading');
   }
 
   // monthKeyOffset: definido canonicamente em js/10-state-utils.js
-
-  function netFlowForMonth(monthKey) {
-    return entries.filter(entry => String(entry.date || '').startsWith(monthKey)).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);
-  }
-
-  function monthlyFlowInsight() {
-    const current = netFlowForMonth(monthKeyOffset(0));
-    const previous = netFlowForMonth(monthKeyOffset(-1));
-    if (current === 0 && previous === 0) return { kind:'neutral', value:'Sem comparativo mensal', detail:'Registre lançamentos em meses diferentes' };
-    if (previous === 0) return { kind: current >= 0 ? 'positive' : 'negative', value:fmt(current), detail:'Fluxo líquido no mês atual' };
-    const delta = ((current - previous) / Math.abs(previous)) * 100;
-    const arrow = delta >= 0 ? '↑' : '↓';
-    return { kind:delta >= 0 ? 'positive' : 'negative', value:`${arrow} ${Math.abs(delta).toFixed(1).replace('.', ',')}%`, detail:'em relação ao fluxo do mês anterior' };
-  }
-
-  function percentOfTotal(value, total) {
-    if (!Number.isFinite(total) || total <= 0) return null;
-    return Math.max(0, value / total * 100);
-  }
-
-  function financialIcon(kind) {
-    const icons = {
-      wallet: '<i class="fi fi-rr-wallet" aria-hidden="true"></i>',
-      bank: '<i class="fi fi-rr-building" aria-hidden="true"></i>',
-      box: '<i class="fi fi-rr-box" aria-hidden="true"></i>',
-      growth: '<i class="fi fi-rr-chart-line-up" aria-hidden="true"></i>'
-    };
-    return icons[kind] || icons.wallet;
-  }
+  // netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/11-financial-domain.js
