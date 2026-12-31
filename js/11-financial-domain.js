@@ -90,6 +90,57 @@
     return banks.reduce((sum, b) => sum + bankBalance(b.id), 0);
   }
 
+  let SATS_PER_BTC;
+
+  function isCryptoType(type) {
+    return type === 'Stablecoin' || type === 'Criptomoeda' || type === 'Bitcoin';
+  }
+  function isBitcoinType(type) {
+    return type === 'Bitcoin';
+  }
+  // 'units' de Bitcoin é sempre um inteiro de SATS. Nunca converter pra BTC fracionário
+  // pra evitar perda de precisão — a conversão só acontece na hora de calcular o valor em BRL.
+  function cryptoValueFromUnits(type, units, pricePerUnit) {
+    if (!isFinite(units) || !isFinite(pricePerUnit)) return 0;
+    if (isBitcoinType(type)) return (units / SATS_PER_BTC) * pricePerUnit;
+    return units * pricePerUnit;
+  }
+  function cryptoMovementTotal(item, excludeId = null) {
+    if (!item) return 0;
+    const total = yieldsLog
+      .filter(y => y.targetType === 'invest' && y.targetId === item.id && y.id !== excludeId && y.units != null)
+      .reduce((sum, y) => sum + (y.kind === 'resgate' ? -1 : 1) * (Number(y.units) || 0), 0);
+    return Number(total.toFixed(8));
+  }
+  function cryptoInitialUnits(item) {
+    if (Number.isFinite(Number(item?.initialUnits))) return Number(item.initialUnits);
+    return Number(item?.units || 0) - cryptoMovementTotal(item);
+  }
+  function cryptoCurrentUnits(item, excludeId = null) {
+    const current = Math.max(0, cryptoInitialUnits(item) + cryptoMovementTotal(item, excludeId));
+    return isBitcoinType(item?.type) ? Math.round(current) : Number(current.toFixed(8));
+  }
+  /* Movimentações legadas/importadas podem não ter 'units'. Elas já ficam de fora
+     do saldo (ver filtro de y.units em cryptoMovementTotal) — este contador serve
+     para o card avisar, em vez de deixar a divergência silenciosa. */
+  function cryptoMissingUnitsCount(item) {
+    if (!item) return 0;
+    return yieldsLog.filter(y => y.targetType === 'invest' && y.targetId === item.id && y.units == null).length;
+  }
+  function syncDerivedCryptoValue(item, priceOverride = null) {
+    if (!item || !isCryptoType(item.type)) return item;
+    item.units = cryptoCurrentUnits(item);
+    const price = priceOverride != null && Number(priceOverride) > 0 ? Number(priceOverride) : Number(item.price || 0);
+    if (price > 0) item.value = cryptoValueFromUnits(item.type, item.units, price);
+    return item;
+  }
+  function formatCryptoUnits(type, units, assetName = '') {
+    const n = Number(units) || 0;
+    if (isBitcoinType(type)) return `${Math.round(n).toLocaleString('pt-BR')} SATS`;
+    const label = String(assetName || '').trim().toUpperCase();
+    return `${n.toLocaleString('pt-BR', { maximumFractionDigits: 8 })}${label ? ` ${escapeHTML(label)}` : ''}`;
+  }
+
   let BACKUP_SCHEMA_VERSION;
 
   let SESSION_IDLE_MS;
