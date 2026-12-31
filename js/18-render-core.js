@@ -2026,7 +2026,7 @@ function renderCategoryManageList() {
       <button type="button" class="pocket-operation-button" onclick="openPocketReconcileModal('${pocket.id}')"><i class="fi fi-rr-refresh" aria-hidden="true"></i> Conciliar</button>
       </section>
     </div>
-    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><span>${moves.length} registro(s)</span></div><div class="pocket-detail-movement-list pocket-movement-preview-list">${history}</div></section>`;
+    <section class="pocket-detail-history"><div class="pocket-detail-section-head"><h4>Movimentações</h4><button type="button" class="pockets-detail-link" onclick="openPocketMovements('${pocket.id}')">${moves.length} registro(s) <span class="pockets-detail-chevron" aria-hidden="true"></span></button></div><div class="pocket-detail-movement-list pocket-movement-preview-list">${history}</div></section>`;
   }
 
   function pocketMovementDate(y) {
