@@ -403,3 +403,10 @@ function normalizeReceiptValue(value) {
       ? `${dashShortDate(range.start)} a ${dashShortDate(range.end)}/${yearEnd}`
       : `${dashShortDate(range.start)}/${yearStart} a ${dashShortDate(range.end)}/${yearEnd}`;
   }
+
+  function truncateText(text, maxLength = 28) {
+    if (!text) return '';
+    const escaped = escapeHTML(text);
+    if (escaped.length <= maxLength) return escaped;
+    return escaped.slice(0, maxLength - 1) + '…';
+  }

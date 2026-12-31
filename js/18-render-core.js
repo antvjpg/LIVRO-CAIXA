@@ -382,12 +382,7 @@ function getTypographyTokenFamily() {
     }
   }
 
-  function truncateText(text, maxLength = 28) {
-    if (!text) return '';
-    const escaped = escapeHTML(text);
-    if (escaped.length <= maxLength) return escaped;
-    return escaped.slice(0, maxLength - 1) + '…';
-  }
+  // truncateText: definido canonicamente em js/10-state-utils.js
 
   function renderInvestBreakdown() {
     if (investBreakdownChartInstance) {
