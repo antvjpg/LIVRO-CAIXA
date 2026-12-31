@@ -172,25 +172,5 @@
     openModal('panelPocketMovement');
   }
 
-  function movementDelta(y) {
-    const amount = Number(y.amount) || 0;
-    return (y.kind === 'resgate' ? -1 : 1) * amount;
-  }
-  function fixedIncomeMovementTotal(item) {
-    return yieldsLog
-      .filter(y => y.targetType === 'invest' && y.targetId === item.id)
-      .reduce((sum, y) => sum + movementDelta(y), 0);
-  }
-  function fixedIncomeInitialValue(item) {
-    if (Number.isFinite(Number(item.initialValue))) return Number(item.initialValue);
-    // Compatibilidade: registros antigos usavam item.value como saldo acumulado.
-    return Number(item.value || 0) - fixedIncomeMovementTotal(item);
-  }
-  function fixedIncomeCurrentValue(item) {
-    return Math.max(0, fixedIncomeInitialValue(item) + fixedIncomeMovementTotal(item));
-  }
-  function syncDerivedInvestmentValue(item) {
-    if (item && item.type === 'Renda Fixa') item.value = fixedIncomeCurrentValue(item);
-    return item;
-  }
+  // movementDelta/fixedIncome*/syncDerivedInvestmentValue: definidos canonicamente em js/11-financial-domain.js
 

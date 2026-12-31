@@ -53,24 +53,7 @@
     };
   }
 
-  function balanceAtDate(bankId, cutoff, sourceEntries = entries) {
-    const bank = banks.find(item => item.id === bankId);
-    return Number(bank?.initial || 0) + sourceEntries.filter(entry => entry.bank === bankId && String(entry.date || '') <= cutoff).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);
-  }
-  function pocketBalanceAtDate(pocket, cutoff, sourceYields = yieldsLog) {
-    const initial = Number(pocket?.initial ?? pocket?.value ?? 0) || 0;
-    return initial + sourceYields.filter(item => item.targetType === 'pocket' && item.targetId === pocket.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.amount || 0), 0);
-  }
-  function investmentValueAtDate(inv, cutoff, sourceYields = yieldsLog) {
-    if (inv.type === 'Renda Fixa') return Math.max(0, fixedIncomeInitialValue(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + movementDelta(item), 0));
-    if (isCryptoType(inv.type)) {
-      const units = cryptoInitialUnits(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.units || 0), 0);
-      const points = Array.isArray(inv.priceHistory) ? inv.priceHistory.filter(item => String(item.date || '') <= cutoff).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))) : [];
-      const price = Number(points.at(-1)?.price || inv.price || 0);
-      return Math.max(0, cryptoValueFromUnits(inv.type, units, price));
-    }
-    return Math.max(0, Number(inv.value ?? 0));
-  }
+  // balanceAtDate/pocketBalanceAtDate/investmentValueAtDate: definidos canonicamente em js/11-financial-domain.js
   function dashboardMonthSeries(count = 6) {
     const entriesByMonth = new Map();
     const entriesByBank = new Map();

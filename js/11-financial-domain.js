@@ -141,6 +141,179 @@
     return `${n.toLocaleString('pt-BR', { maximumFractionDigits: 8 })}${label ? ` ${escapeHTML(label)}` : ''}`;
   }
 
+  function movementDelta(y) {
+    const amount = Number(y.amount) || 0;
+    return (y.kind === 'resgate' ? -1 : 1) * amount;
+  }
+  function fixedIncomeMovementTotal(item) {
+    return yieldsLog
+      .filter(y => y.targetType === 'invest' && y.targetId === item.id)
+      .reduce((sum, y) => sum + movementDelta(y), 0);
+  }
+  function fixedIncomeInitialValue(item) {
+    if (Number.isFinite(Number(item.initialValue))) return Number(item.initialValue);
+    // Compatibilidade: registros antigos usavam item.value como saldo acumulado.
+    return Number(item.value || 0) - fixedIncomeMovementTotal(item);
+  }
+  function fixedIncomeCurrentValue(item) {
+    return Math.max(0, fixedIncomeInitialValue(item) + fixedIncomeMovementTotal(item));
+  }
+  function syncDerivedInvestmentValue(item) {
+    if (item && item.type === 'Renda Fixa') item.value = fixedIncomeCurrentValue(item);
+    return item;
+  }
+
+  function balanceAtDate(bankId, cutoff, sourceEntries = entries) {
+    const bank = banks.find(item => item.id === bankId);
+    return Number(bank?.initial || 0) + sourceEntries.filter(entry => entry.bank === bankId && String(entry.date || '') <= cutoff).reduce((sum, entry) => sum + (entry.type === 'in' ? Number(entry.amount || 0) : -Number(entry.amount || 0)), 0);
+  }
+  function pocketBalanceAtDate(pocket, cutoff, sourceYields = yieldsLog) {
+    const initial = Number(pocket?.initial ?? pocket?.value ?? 0) || 0;
+    return initial + sourceYields.filter(item => item.targetType === 'pocket' && item.targetId === pocket.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.amount || 0), 0);
+  }
+  function investmentValueAtDate(inv, cutoff, sourceYields = yieldsLog) {
+    if (inv.type === 'Renda Fixa') return Math.max(0, fixedIncomeInitialValue(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + movementDelta(item), 0));
+    if (isCryptoType(inv.type)) {
+      const units = cryptoInitialUnits(inv) + sourceYields.filter(item => item.targetType === 'invest' && item.targetId === inv.id && String(item.dateEnd || item.date || '') <= cutoff).reduce((sum, item) => sum + (item.kind === 'resgate' ? -1 : 1) * Number(item.units || 0), 0);
+      const points = Array.isArray(inv.priceHistory) ? inv.priceHistory.filter(item => String(item.date || '') <= cutoff).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))) : [];
+      const price = Number(points.at(-1)?.price || inv.price || 0);
+      return Math.max(0, cryptoValueFromUnits(inv.type, units, price));
+    }
+    return Math.max(0, Number(inv.value ?? 0));
+  }
+
+  function totalInvestBalance() {
+    return investments.reduce((sum, i) => {
+      if (i.type === 'Renda Fixa') return sum + fixedIncomeCurrentValue(i);
+      let v = Number(i.value);
+      if (!(v >= 0) || (v === 0 && isCryptoType(i.type) && cryptoCurrentUnits(i) > 0 && Number(i.price) > 0)) {
+        v = cryptoValueFromUnits(i.type, cryptoCurrentUnits(i), i.price || 0);
+      }
+      return sum + (Number(v) || 0);
+    }, 0);
+  }
+
+  function pocketMovementTotal(pocketId, excludeId = null) {
+    return yieldsLog
+      .filter(y => y.targetType === 'pocket' && y.targetId === pocketId && y.id !== excludeId)
+      .reduce((sum, y) => sum + (y.kind === 'resgate' ? -1 : 1) * (Number(y.amount) || 0), 0);
+  }
+
+  function pocketCurrentBalance(pocket) {
+    const initial = Number(pocket.initial ?? pocket.value ?? 0) || 0;
+    return initial + pocketMovementTotal(pocket.id);
+  }
+
+  function normalizePockets() {
+    pockets.forEach(p => {
+      if (p.initial == null) {
+        const currentStored = Number(p.value) || 0;
+        const movementTotal = pocketMovementTotal(p.id);
+        p.initial = currentStored - movementTotal;
+      }
+      if ('value' in p) delete p.value;
+    });
+  }
+
+  function totalPocketBalance() {
+    return pockets.reduce((sum, p) => sum + pocketCurrentBalance(p), 0);
+  }
+
+  function normalizeGoals() {
+    const validStatuses = new Set(['active', 'completed', 'paused', 'cancelled']);
+
+    goals.forEach(goal => {
+      if (!goal || typeof goal !== 'object') return;
+
+      if (!goal.id) {
+        goal.id = 'goal' + Date.now() + Math.random().toString(36).slice(2, 7);
+      }
+
+      if (goal.name == null) goal.name = '';
+      goal.name = String(goal.name).slice(0, 200);
+
+      if (goal.icon == null || !String(goal.icon).trim()) goal.icon = 'target';
+      else {
+        // Converte emojis legados via resolvedor central; preservar IDs Tabler válidos
+        const resolved = typeof LC_ICON !== 'undefined' ? LC_ICON.resolveIcon(String(goal.icon)) : String(goal.icon);
+        // Se o resolvedor retornou 'target' (ou fallback), mantém; senão, usa o valor resolvido
+        goal.icon = resolved === 'target' || !resolved ? 'target' : resolved;
+      }
+
+      if (goal.targetAmount == null) {
+        goal.targetAmount = 0;
+      } else {
+        const target = Number(goal.targetAmount);
+        goal.targetAmount = Number.isFinite(target) ? Math.max(0, target) : 0;
+      }
+
+      if (!goal.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(goal.startDate))) {
+        const created = String(goal.createdAt || '');
+        goal.startDate = /^\d{4}-\d{2}-\d{2}/.test(created)
+          ? created.slice(0, 10)
+          : todayISO();
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(goal, 'caixinhaId') || !goal.caixinhaId) {
+        goal.caixinhaId = null;
+      } else {
+        goal.caixinhaId = String(goal.caixinhaId);
+      }
+
+      if (!goal.sourceType) {
+        goal.sourceType = goal.caixinhaId ? 'pocket' : null;
+      }
+      if (!goal.sourceId) {
+        goal.sourceId = goal.caixinhaId || null;
+      }
+      if (goal.sourceType && !['bank', 'pocket', 'invest'].includes(goal.sourceType)) {
+        goal.sourceType = null;
+        goal.sourceId = null;
+      }
+      if (goal.sourceId != null) goal.sourceId = String(goal.sourceId);
+
+      if (!validStatuses.has(goal.status)) {
+        goal.status = 'active';
+      }
+
+      if (goal.deadline == null || !/^\d{4}-\d{2}-\d{2}$/.test(String(goal.deadline))) goal.deadline = '';
+      if (goal.desc == null) goal.desc = '';
+      else goal.desc = String(goal.desc).slice(0, 500);
+
+      if (!goal.createdAt) goal.createdAt = todayISO();
+      if (!goal.updatedAt) goal.updatedAt = goal.createdAt;
+    });
+  }
+
+  function goalCurrentAmount(goal) {
+    if (!goal) return null;
+
+    const sourceType = goal.sourceType || (goal.caixinhaId ? 'pocket' : null);
+    const sourceId = goal.sourceId || goal.caixinhaId || null;
+
+    if (sourceType === 'bank' && sourceId) {
+      const bank = banks.find(b => b.id === sourceId);
+      return bank ? bankBalance(sourceId) : null;
+    }
+
+    if (sourceType === 'pocket' && sourceId) {
+      const pocket = pockets.find(p => p.id === sourceId);
+      return pocket ? pocketCurrentBalance(pocket) : null;
+    }
+
+    if (sourceType === 'invest' && sourceId) {
+      const investment = investments.find(i => i.id === sourceId);
+      return investment ? investmentValueAtDate(investment, todayISO()) : null;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(goal, 'currentAmount')) {
+      const legacyCurrent = Number(goal.currentAmount);
+      return Number.isFinite(legacyCurrent) ? Math.max(0, legacyCurrent) : null;
+    }
+
+    return null;
+  }
+
   let BACKUP_SCHEMA_VERSION;
 
   let SESSION_IDLE_MS;
