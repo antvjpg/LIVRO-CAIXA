@@ -1281,49 +1281,8 @@ window.deletePocket = function(id) {
     }
   };
 
-  window.editPocket = function(id) {
-    const pocket = pockets.find(p => p.id === id);
-    if (!pocket) return;
-    editingPocketId = pocket.id;
-    document.getElementById('pNome').value = pocket.name;
-    document.getElementById('pObjetivo').value = pocket.goal || '';
-    setMoneyInput('pMetaValor', Number(pocket.goalAmount) || 0);
-    renderBankSelects();
-    document.getElementById('pBancoOrigem').value = pocket.sourceBankId || '';
-    setMoneyInput('pInicial', Number(pocket.initial ?? pocket.value ?? 0));
-    setMoneyInput('pAtual', pocketCurrentBalance(pocket));
-    document.getElementById('panelPocketTitle').innerHTML = 'Editar Caixinha <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
-    document.getElementById('pSalvar').textContent = 'Atualizar Caixinha';
-    openModal('panelPocket');
-  };
-  yieldTarget = null;
-  editingYieldId = null;
-  investmentMovementEditingId = null;
-  pocketMovementTarget = null;
-  pocketMovementEditingId = null;
-
-
-  window.openInvestmentMovementModal = function(kind, id) {
-    const item = investments.find(x => x.id === id);
-    if (!item) return;
-    investmentMovementTarget = { kind: ['aporte','resgate','rendimento'].includes(kind) ? kind : 'aporte', id };
-    investmentMovementEditingId = null;
-    setInvestmentMovementDefaults();
-    updateInvestmentMovementUI();
-    openModal('panelInvestMovement');
-    const focusFieldId = isCryptoType(item.type) ? 'imQuantidade' : 'imValor';
-    setTimeout(() => document.getElementById(focusFieldId)?.focus(), 80);
-  };
-
-  document.getElementById('imAporte').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'aporte'; updateInvestmentMovementUI(); } };
-  document.getElementById('imResgate').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'resgate'; updateInvestmentMovementUI(); } };
-  document.getElementById('imRendimento').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'rendimento'; updateInvestmentMovementUI(); } };
-
-  // openPocketMovementModal/wiring: extraído para js/29-moves.js
-
-    document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
-  document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
-  document.getElementById('imFetchPrice').onclick = fetchInvestmentMovementPrice;
+  // editPocket: movido para js/33-forms.js
+  // openInvestmentMovementModal + wiring mov: extraído para js/29-moves.js
 
   // editYield/deleteYield: extraídos para js/29-moves.js
 

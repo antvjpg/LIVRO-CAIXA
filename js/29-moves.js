@@ -687,3 +687,23 @@
   const btnUpdateAllPrices = document.getElementById('btnUpdateAllPrices');
   if (btnUpdateAllPrices) btnUpdateAllPrices.onclick = () => updateAllInvestmentPrices({ auto: false });
 
+
+  // ---- Movimento de investimento (modal/wiring) extraído de 99-init.js ----
+  window.openInvestmentMovementModal = function(kind, id) {
+    const item = investments.find(x => x.id === id);
+    if (!item) return;
+    investmentMovementTarget = { kind: ['aporte','resgate','rendimento'].includes(kind) ? kind : 'aporte', id };
+    investmentMovementEditingId = null;
+    setInvestmentMovementDefaults();
+    updateInvestmentMovementUI();
+    openModal('panelInvestMovement');
+    const focusFieldId = isCryptoType(item.type) ? 'imQuantidade' : 'imValor';
+    setTimeout(() => document.getElementById(focusFieldId)?.focus(), 80);
+  };
+  document.getElementById('imAporte').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'aporte'; updateInvestmentMovementUI(); } };
+  document.getElementById('imResgate').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'resgate'; updateInvestmentMovementUI(); } };
+  document.getElementById('imRendimento').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'rendimento'; updateInvestmentMovementUI(); } };
+  // openPocketMovementModal/wiring: extraído para js/29-moves.js
+    document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
+  document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
+  document.getElementById('imFetchPrice').onclick = fetchInvestmentMovementPrice;

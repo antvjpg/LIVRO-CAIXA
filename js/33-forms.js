@@ -583,3 +583,20 @@
     }
   };
 
+
+  // ---- Edição de caixinha (extraído de 99-init.js) ----
+  window.editPocket = function(id) {
+    const pocket = pockets.find(p => p.id === id);
+    if (!pocket) return;
+    editingPocketId = pocket.id;
+    document.getElementById('pNome').value = pocket.name;
+    document.getElementById('pObjetivo').value = pocket.goal || '';
+    setMoneyInput('pMetaValor', Number(pocket.goalAmount) || 0);
+    renderBankSelects();
+    document.getElementById('pBancoOrigem').value = pocket.sourceBankId || '';
+    setMoneyInput('pInicial', Number(pocket.initial ?? pocket.value ?? 0));
+    setMoneyInput('pAtual', pocketCurrentBalance(pocket));
+    document.getElementById('panelPocketTitle').innerHTML = 'Editar Caixinha <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('pSalvar').textContent = 'Atualizar Caixinha';
+    openModal('panelPocket');
+  };
