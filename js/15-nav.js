@@ -132,4 +132,78 @@
     });
   }
 
+  // ESC + navegação de Voltar (extraído de js/99-init.js)
+  function initBackNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
+          window.closePocketDetail();
+          return;
+        }
+        closeAllPanels();
+      }
+    });
+
+    /* Navegação interna do botão/gesto Voltar: fecha modais primeiro;
+       se não houver modal aberto, volta para a aba inicial "Caixa";
+       na raiz, deixa o sistema tratar a saída normalmente. */
+    const appBackState = { livrocaixa: true };
+    const hasOpenBackOverlay = () => Boolean(
+      document.getElementById('modalOverlay')?.classList.contains('open') ||
+      document.querySelector('.panel.open') ||
+      document.getElementById('emojiFloatOverlay')?.classList.contains('open') ||
+      document.getElementById('bill-day-panel')
+    );
+    const subpaginaVisivel = (id) => {
+      const el = document.getElementById(id);
+      return !!el && !el.hidden;
+    };
+    const goBackInsideApp = () => {
+      /* Ordem: modal/painel por cima, depois subpáginas da mais interna para a
+         mais externa, e por fim a aba principal. */
+      if (hasOpenBackOverlay()) {
+        try { closeAllPanels(); } catch (_) {}
+        return true;
+      }
+      if (subpaginaVisivel('contasMovementsView') && typeof window.closeContasMovements === 'function') {
+        window.closeContasMovements();
+        return true;
+      }
+      if (subpaginaVisivel('pocketMovementsView') && typeof window.closePocketMovements === 'function') {
+        window.closePocketMovements();
+        return true;
+      }
+      if (document.body.classList.contains('pocket-detail-open') && typeof window.closePocketDetail === 'function') {
+        window.closePocketDetail();
+        return true;
+      }
+      if (document.body.classList.contains('investment-detail-open') && typeof window.closeInvestmentDetail === 'function') {
+        window.closeInvestmentDetail();
+        return true;
+      }
+      if (document.body.classList.contains('invest-wallet-open') && typeof window.closeInvestWallet === 'function') {
+        window.closeInvestWallet();
+        return true;
+      }
+      const managementVoltar = document.querySelector('#menuProfileHost .management-page-panel:not([hidden]) .management-page-back');
+      if (managementVoltar) { managementVoltar.click(); return true; }
+      const menuVoltar = document.querySelector('.menu-profile-subview:not([hidden]) .menu-profile-back')
+        || document.querySelector('#viewLabs:not([hidden]) [data-labs-back]')
+        || document.querySelector('#viewLog:not([hidden]) [data-log-back]');
+      if (menuVoltar) {
+        menuVoltar.click();
+        return true;
+      }
+      if (goBackToPreviousTab()) return true;
+      return false;
+    };
+    window.addEventListener('popstate', () => {
+      if (!goBackInsideApp()) return; // na raiz: deixa o sistema fechar o app
+      try { history.pushState(appBackState, ''); } catch (_) {}
+    });
+    // Entrada extra para consumir a primeira ação de Voltar dentro do app
+    try { history.pushState(appBackState, ''); } catch (_) {}
+  }
+  window.initBackNav = initBackNav;
+
 
