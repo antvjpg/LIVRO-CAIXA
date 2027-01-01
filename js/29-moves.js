@@ -33,6 +33,8 @@
      com o saldo derivado das movimentações e grava UM lançamento de ajuste.
      Não altera cotação, priceHistory nem lastQuoteAt — preço é dado do ativo. */
   let cryptoReconcileTarget;
+  let reconcileOpenedState = null;
+  let reconcileTriggerElement = null;
 
   function reconcileCurrentValue(item) {
     if (item.type === 'Renda Fixa') return fixedIncomeCurrentValue(item);
@@ -510,3 +512,175 @@
       render();
     }
   };
+
+  window.openCryptoReconcileModal = function(id) {
+    const item = investments.find(x => x.id === id);
+    if (!item) return;
+    cryptoReconcileTarget = item.id;
+    reconcileOpenedState = {
+      value: Number(item.value || 0),
+      units: Number(item.units || 0),
+      hadUnits: Object.prototype.hasOwnProperty.call(item, 'units'),
+    };
+    reconcileTriggerElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const isBtc = isBitcoinType(item.type);
+    const isCrypto = isCryptoType(item.type);
+    document.getElementById('panelCryptoReconcileTitle').innerHTML = `Conciliar — ${escapeHTML(item.alias || item.name)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    const input = document.getElementById('crSaldoReal');
+    if (isCrypto) {
+      document.getElementById('panelCryptoReconcileHint').textContent =
+        `Informe a quantidade total que consta na corretora. A diferença em relação ao saldo atual (${formatCryptoUnits(item.type, cryptoCurrentUnits(item), item.name)}) vira um lançamento de ajuste.`;
+      document.getElementById('crSaldoRealLabel').textContent = isBtc ? 'Saldo na corretora (SAT)' : 'Saldo na corretora (quantidade)';
+      input.step = isBtc ? '1' : '0.00000001';
+      input.placeholder = 'Ex: 11.95432727';
+    } else {
+      document.getElementById('panelCryptoReconcileHint').textContent =
+        `Informe o saldo atual desta posição. A diferença em relação ao valor exibido (${fmt(reconcileCurrentValue(item))}) vira um lançamento de ajuste.`;
+      document.getElementById('crSaldoRealLabel').textContent = 'Saldo atual na instituição (R$)';
+      input.step = '0.01';
+      input.placeholder = 'Ex: 1234.56';
+    }
+    input.value = '';
+    updateCryptoReconcilePreview();
+    openModal('panelCryptoReconcile');
+    setTimeout(() => input.focus(), 80);
+  };
+  document.getElementById('crSaldoReal')?.addEventListener('input', updateCryptoReconcilePreview);
+  document.getElementById('crConfirmar').onclick = async () => {
+    const button = document.getElementById('crConfirmar');
+    const preview = document.getElementById('crPreview');
+    if (button.disabled) return;
+    const ctx = cryptoReconcileNumbers();
+    if (!ctx) return;
+    const { item, current, informed, diff } = ctx;
+    const isCrypto = isCryptoType(item.type);
+    const show = isCrypto ? (value) => formatCryptoUnits(item.type, value, item.name) : (value) => fmt(value);
+    const fail = (message) => {
+      if (preview) preview.textContent = message;
+      else alert(message);
+    };
+    if (informed == null) { fail(isCrypto ? 'Informe um saldo válido na corretora.' : 'Informe um saldo válido.'); return; }
+    if (diff === 0) { fail('O saldo informado já confere com o saldo atual.'); return; }
+    if (reconcileOpenedState && (
+      reconcileOpenedState.value !== Number(item.value || 0)
+      || reconcileOpenedState.units !== Number(item.units || 0)
+      || reconcileOpenedState.hadUnits !== Object.prototype.hasOwnProperty.call(item, 'units')
+    )) {
+      fail('Este ativo mudou desde a abertura do painel. Feche e abra a conciliação novamente.');
+      return;
+    }
+    if (isCrypto && !(Number(item.price) > 0)) {
+      fail('A cotação deste ativo é zero ou inválida. Atualize a cotação antes de conciliar.');
+      return;
+    }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    const ratio = current > 0 ? Math.abs(diff) / current : Infinity;
+    const stale = isCrypto && investmentQuoteIsStale(item);
+    const warning = [
+      stale ? 'A cotação está desatualizada; o valor do ajuste usa a última cotação salva.' : '',
+      ratio > 1 ? 'A diferença supera 100% do saldo atual.' : '',
+    ].filter(Boolean).join('\n');
+    const confirmed = window.confirm(
+      `Aplicar ajuste de conciliação?\n\nAtivo: ${item.alias || item.name}\n`
+      + `Saldo atual: ${show(current)}\nSaldo informado: ${show(informed)}\n`
+      + `Diferença: ${diff > 0 ? '+' : '−'}${show(Math.abs(diff))} → ${movementKindLabel(kind)}`
+      + (warning ? `\n\nAtenção: ${warning}` : '')
+    );
+    if (!confirmed) return;
+
+    const before = {
+      value: item.value,
+      units: item.units,
+      hadUnits: Object.prototype.hasOwnProperty.call(item, 'units'),
+      lastReconciliation: item.lastReconciliation,
+      hadLastReconciliation: Object.prototype.hasOwnProperty.call(item, 'lastReconciliation'),
+      length: yieldsLog.length,
+    };
+    const reconciliation = {
+      previous: current,
+      informed,
+      diff,
+      priceAt: isCrypto ? Number(item.price) || 0 : null,
+      at: new Date().toISOString(),
+    };
+    button.disabled = true;
+    try {
+      if (isCrypto) {
+        const units = Math.abs(diff);
+        const price = Number(item.price) || 0;
+        yieldsLog.push({
+          id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+          targetType: 'invest',
+          targetId: item.id,
+          kind,
+          date: todayISO(),
+          dateEnd: todayISO(),
+          units,
+          price,
+          amount: cryptoValueFromUnits(item.type, units, price),
+          desc: 'Ajuste de conciliação com a corretora',
+          isReconciliationAdjustment: true,
+          reconciliation
+        });
+        syncDerivedCryptoValue(item);
+      } else if (item.type === 'Renda Fixa') {
+        yieldsLog.push({
+          id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+          targetType: 'invest',
+          targetId: item.id,
+          kind,
+          date: todayISO(),
+          dateEnd: todayISO(),
+          units: null,
+          price: null,
+          amount: Math.abs(diff),
+          desc: 'Ajuste de conciliação',
+          isReconciliationAdjustment: true,
+          reconciliation
+        });
+        syncDerivedInvestmentValue(item);
+      } else {
+        const previousMovements = yieldsLog
+          .filter(y => y.targetType === 'invest' && y.targetId === item.id)
+          .reduce((sum, y) => sum + movementDelta(y), 0);
+        item.value = informed;
+        item.lastReconciliation = reconciliation;
+        if (Math.abs(previousMovements) >= 0.005) {
+          yieldsLog.push({
+            id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+            targetType: 'invest',
+            targetId: item.id,
+            kind: previousMovements > 0 ? 'resgate' : 'rendimento',
+            date: todayISO(),
+            dateEnd: todayISO(),
+            units: null,
+            price: null,
+            amount: Math.abs(previousMovements),
+            desc: 'Ajuste de conciliação',
+            isReconciliationAdjustment: true,
+            reconciliation
+          });
+        }
+      }
+      render();
+      await persistAll();
+    } catch (err) {
+      yieldsLog.length = before.length;
+      item.value = before.value;
+      if (before.hadUnits) item.units = before.units;
+      else delete item.units;
+      if (before.hadLastReconciliation) item.lastReconciliation = before.lastReconciliation;
+      else delete item.lastReconciliation;
+      render();
+      fail('Não foi possível salvar o ajuste; a alteração foi desfeita. Tente novamente.');
+      console.error(err);
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    cryptoReconcileTarget = null;
+    reconcileOpenedState = null;
+    closeAllPanels();
+    if (reconcileTriggerElement && reconcileTriggerElement.isConnected) reconcileTriggerElement.focus();
+  };
+

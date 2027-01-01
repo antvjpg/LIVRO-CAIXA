@@ -62,7 +62,7 @@ O projeto historicamente possui:
 | `25-bills.js` | contas, recebíveis e calendário de faturas | render/open/mark/launch/export + nav mês + salvar bill + wiring recebíveis/share (extraído de 99-init); estado local do módulo | extração parcial |
 | `26-receipts.js` | recibos/comprovantes | recibos/comprovantes + seleção/estado de arquivo (extraído de 99-init) | alinhado |
 | `27-cards.js` | cartões e faturas | cartões/faturas/compras/parcelas + recordInvoicePayment/share/handlers | alinhado (módulo denso) |
-| `29-moves.js` | movimentações de investimento/caixinha | movimentações (inclui salvar/editar/excluir) + reconciliação cripto/caixinha | extração parcial |
+| `29-moves.js` | movimentações de investimento/caixinha | movimentações (inclui salvar/editar/excluir) + reconciliação cripto/caixinha (modal+estado+handlers) | extração parcial |
 | `30-transfer.js` | transferências | leitura/aplicação de recibo de transferência | alinhado |
 | `31-io.js` | importação/exportação | importação/exportação (CSV/OFX/XLSX/PDF/JSON etc.) | alinhado (módulo denso) |
 | `32-auth-ui.js` | wiring do login/logout | wiring auth + lifecycle `onAuthStateChanged`/reset de sessão/estado + handlers de login | mais coerente |
