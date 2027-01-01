@@ -67,9 +67,54 @@
     state.managementReturnToEntry = !!options.returnToEntry;
   }
 
-  window.menuNav = { state, init: initMenuNav, setMenuSubview, closeMenuSubview, closeManagementPage, openManagementPage, LAST_MANAGEMENT_PAGE_KEY };
+  function openMenuProfile(section = 'account', entry = null) {
+    const r = refs();
+    if (!r.menuMainContent) return;
+    const map = r.profileViewBySection || {};
+    const selected = map[section] ? section : 'account';
+    const target = map[selected];
+    if (typeof window.switchTab === 'function') window.switchTab('menu');
+    setMenuSubview(target, { kind: 'profile', persist: 'profile', section: selected, scroll: true });
+    state.activeProfileEntry = entry || null;
+    state.activeProfileEntry?.setAttribute('aria-expanded', 'true');
+    if (typeof window.renderProfile === 'function') window.renderProfile();
+    (r.profileBacks?.get(target))?.focus({ preventScroll: true });
+  }
+  function closeMenuProfile(restoreFocus = false) {
+    const r = refs();
+    if (!r.menuMainContent) return;
+    const focused = state.activeProfileEntry;
+    closeMenuSubview();
+    if (restoreFocus) focused?.focus({ preventScroll: true });
+  }
+  function openMenuLog() {
+    const r = refs();
+    if (!r.menuLogView || !r.menuMainContent) return;
+    if (typeof window.switchTab === 'function') window.switchTab('menu');
+    setMenuSubview(r.menuLogView, { kind: 'profile', scroll: true });
+    r.menuLogBack?.focus({ preventScroll: true });
+  }
+  function restoreMenuState() {
+    try {
+      const savedProfile = (typeof getLastProfileSection === 'function') ? getLastProfileSection() : '';
+      if (savedProfile && (document.body.dataset.tab || (typeof currentTab !== 'undefined' ? currentTab : '')) === 'menu') {
+        openMenuProfile(savedProfile);
+      }
+    } catch (e) {}
+    try {
+      const savedMgmt = sessionStorage.getItem(LAST_MANAGEMENT_PAGE_KEY);
+      if (savedMgmt && (document.body.dataset.tab || (typeof currentTab !== 'undefined' ? currentTab : '')) === 'menu') {
+        openManagementPage(savedMgmt);
+      }
+    } catch (e) {}
+  }
+
+  window.menuNav = { state, init: initMenuNav, setMenuSubview, closeMenuSubview, closeManagementPage, openManagementPage, openMenuProfile, closeMenuProfile, openMenuLog, restoreMenuState, LAST_MANAGEMENT_PAGE_KEY };
   window.setMenuSubview = setMenuSubview;
   window.closeMenuSubview = closeMenuSubview;
   window.openManagementPage = openManagementPage;
   window.closeManagementPage = closeManagementPage;
+  window.openMenuProfile = openMenuProfile;
+  window.closeMenuProfile = closeMenuProfile;
+  window.openMenuLog = openMenuLog;
 })();
