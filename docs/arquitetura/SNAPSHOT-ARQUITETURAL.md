@@ -47,7 +47,7 @@ O projeto historicamente possui:
 | `11-domain.js` | domínio financeiro | ciclo financeiro/budget alerts (pequeno, coerente) | domínio real também está espalhado em 17/18/20/24 |
 | `12-auth.js` | sessão/auth + PIN UI | sessão/inatividade/lock + UI PIN/biometria/unlock/logout/activity/visibility (`initPinUI/openPinSetupModal/updateProtectionLocalUI`, fronteira explícita) | alinhado |
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
-| `14-theme.js` | temas | temas claro/escuro + `initThemeUI` (bind/aplicação) | alinhado |
+| `14-theme.js` | temas | temas claro/escuro + `initThemeUI` (bind/aplicação) + `initFontUI` (fonte salva) | alinhado |
 | `15-nav.js` | navegação/período | persistência tab/sub-aba + período (load/save/set/update/shift) + `goBackToPreviousTab/syncPeriodSelectorPlacement/bindPeriodPickerUI/initBackNav/initTabNav/initFabUI` (switchTabOriginal+boot+drawer+back+FAB) | |
 | `15-menu.js` | subviews menu/gestão | bootstrap DOM/back/search + estado+funções de subview do Menu/gestão/perfil (`initMenuProfileUI/setMenuSubview/open-close ManagementPage/open-close MenuProfile/openMenuLog/restoreMenuState`) | extraído de 99-init |
 | `16-sync-ui.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |

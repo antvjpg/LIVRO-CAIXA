@@ -45,10 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   // estado global/coleções/flags de edição: defaults canônicos em js/10-state.js
   // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
-  const FONT_STORAGE_KEY = 'livrocaixa_display_font';
-  const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];
-  const savedFont = localStorage.getItem(FONT_STORAGE_KEY);
-  if (savedFont && DISPLAY_FONTS.includes(savedFont)) document.body.dataset.font = savedFont;
+  if (typeof initFontUI === 'function') initFontUI();
 
 
   if (typeof initSingleActionGuard === 'function') initSingleActionGuard();
