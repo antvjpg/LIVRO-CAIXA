@@ -43,6 +43,87 @@
   }
   window.openBudgetForm = openBudgetForm;
 
+  function renderBudgetManagement() {
+    const rows = document.getElementById('featureBudgetRows');
+    if (!rows) return;
+    const budgetCycle = currentFinancialCycleKey();
+    const summary = document.getElementById('budgetSummaryCard');
+    const select = document.getElementById('budgetNewCategory');
+    const cats = Array.isArray(categories) ? [...categories] : [];
+    let totalBudgeted = 0;
+    let totalSpent = 0;
+    let limitedCount = 0;
+    let overCount = 0;
+    const configured = [];
+    cats.forEach(cat => {
+      const budget = budgetFor(cat.id);
+      const spent = budgetSpent(cat.id, budgetCycle);
+      const amount = budget && budget.amount > 0 ? Number(budget.amount) || 0 : 0;
+      if (amount > 0) {
+        limitedCount += 1;
+        totalBudgeted += amount;
+        totalSpent += spent;
+        if (spent > amount) overCount += 1;
+        configured.push({ cat, budget, spent, amount });
+      }
+    });
+    if (summary) {
+      summary.innerHTML = `
+        <div class="budget-summary-hero-main">
+          <span class="label">Orçamento do ciclo</span>
+          <strong>${fmt(totalBudgeted)}</strong>
+          <small>${limitedCount ? `${limitedCount} categoria(s) com limite` : 'Nenhum limite definido'}</small>
+        </div>
+        <div class="budget-summary-hero-meta">
+          <span>Gasto nas categorias com limite</span>
+          <b>${fmt(totalSpent)}</b>
+          <small class="${overCount ? 'negative' : ''}">${overCount ? `${overCount} acima do limite` : (limitedCount ? 'Dentro do planejado' : 'Defina limites por categoria')}</small>
+        </div>`;
+    }
+    if (select) {
+      const current = select.value;
+      const available = cats.filter(cat => !(budgetFor(cat.id)?.amount > 0));
+      select.innerHTML = `<option value="">Selecione uma categoria</option>` + available.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)}</option>`).join('');
+      if (available.some(cat => cat.id === current)) select.value = current;
+      select.disabled = !available.length;
+    }
+    if (!cats.length) {
+      rows.innerHTML = '<div class="bank-empty-state"><strong>Nenhuma categoria encontrada</strong><span>Crie categorias para definir limites de orçamento.</span></div>';
+      return;
+    }
+    if (!configured.length) {
+      rows.innerHTML = '<div class="bank-empty-state"><strong>Nenhum orçamento configurado</strong><span>Selecione uma categoria acima para criar o primeiro limite.</span></div>';
+      return;
+    }
+    rows.innerHTML = configured.map(({ cat, budget, spent, amount }) => {
+      const pct = amount > 0 ? (spent / amount * 100) : 0;
+      let statusLabel = 'Normal'; let statusClass = 'normal';
+      if (pct >= 100) { statusLabel = 'Excedido'; statusClass = 'excedido'; }
+      else if (pct >= 80) { statusLabel = 'Atenção'; statusClass = 'atencao'; }
+      const pctLabel = amount > 0 ? `${pct.toFixed(0)}%` : '—';
+      return `<div class="feature-budget-row">
+        <div class="budget-row-head">
+          <div class="budget-row-title-wrap">
+            <label class="budget-row-title" for="budget-${escapeHTML(cat.id)}">${escapeHTML(cat.name)}</label>
+            <span class="budget-row-sub">${fmt(spent)} gastos de ${fmt(amount)}</span>
+          </div>
+          <div class="budget-row-limit">
+            <span class="budget-row-limit-label">Limite</span>
+            <input type="text" data-budget-category="${escapeHTML(cat.id)}" id="budget-${escapeHTML(cat.id)}" data-money="true" placeholder="Sem limite" value="${MONEY_FORMATTER.format(amount)}">
+          </div>
+        </div>
+        <div class="budget-row-meta">
+          <span class="budget-status ${statusClass}">${statusLabel}</span>
+          <span class="budget-row-pct">${pctLabel} usado</span>
+        </div>
+        <div class="budget-row-track-wrap">
+          <div class="budget-row-track"><span class="${pct >= 100 ? 'over' : ''}" style="width:${Math.min(100,pct).toFixed(2)}%" data-real-percent="${pct.toFixed(2)}"></span></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+
   async function addBudgetLimit() {
     const catEl = document.getElementById('budgetNewCategory');
     const amountEl = document.getElementById('budgetNewAmount');
