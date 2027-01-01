@@ -51,6 +51,8 @@
 
   let editingCategoryId;
 
+  let returnToEntryAfterCategory = false;
+
   let editingInvestId;
 
   let editingPocketId;

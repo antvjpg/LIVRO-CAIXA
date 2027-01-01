@@ -50,3 +50,85 @@
       render();
     }
   };
+
+  // Categoria (extraído de 99-init.js; estado global em 10-state/18-views)
+
+  function openCategoryForm(options = {}) {
+    returnToEntryAfterCategory = !!options.returnToEntry;
+    editingCategoryId = null;
+    categoryIconTouched = false;
+    categoryIconSuggested = null;
+    document.getElementById('cNome').value = '';
+    setCategoryDraftIcon('package');
+    const title = document.getElementById('panelCategoriaFormTitle');
+    const actionLabel = options.returnToEntry ? 'Adicionar categoria' : 'Adicionar';
+    if (title) title.innerHTML = 'Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('cSalvar').textContent = actionLabel;
+    openModal('panelCategoriaForm');
+  }
+  window.openCategoryForm = openCategoryForm;
+
+  document.getElementById('btnCategoria').onclick = () => {
+    returnToEntryAfterCategory = false;
+    editingCategoryId = null;
+    openManagementPage('viewCategory');
+  };
+  document.getElementById('btnNewCategory').onclick = () => openCategoryForm();
+
+  document.getElementById('btnQuickCat').onclick = () => openCategoryForm({ returnToEntry: true });
+
+  document.getElementById('cSalvar').onclick = async () => {
+    const name = document.getElementById('cNome').value.trim();
+    const icon = typeof LC_ICON !== 'undefined'
+      ? LC_ICON.resolveIcon(document.getElementById('cIcon').value || 'package')
+      : (document.getElementById('cIcon').value || 'package');
+    if (!name) { alert('Dê um nome à categoria.'); return; }
+    let savedCategoryId = editingCategoryId;
+    const isEdit = !!editingCategoryId;
+    if (editingCategoryId) {
+      const cat = categories.find(c => c.id === editingCategoryId);
+      if (cat) { cat.name = name; cat.icon = icon; }
+      editingCategoryId = null;
+      document.getElementById('cSalvar').textContent = 'Adicionar';
+    } else {
+      savedCategoryId = 'c' + Date.now();
+      categories.push({ id: savedCategoryId, name, icon });
+    }
+    categories.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
+    try {
+      await saveCategories();
+      simpleLog?.info?.(isEdit ? 'category.update' : 'category.create', isEdit ? 'Categoria atualizada.' : 'Categoria criada.');
+      populateFilterControls();
+      document.getElementById('cNome').value = '';
+      setCategoryDraftIcon('package');
+      const title = document.getElementById('panelCategoriaFormTitle');
+      if (title) title.innerHTML = 'Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+      document.getElementById('cSalvar').textContent = 'Adicionar';
+      render();
+      if (returnToEntryAfterCategory || menuNavState.managementReturnToEntry) {
+        returnToEntryAfterCategory = false;
+        closeManagementPage();
+        document.getElementById('fCategoria').value = savedCategoryId;
+        openModal('panelNovo');
+      } else {
+        closeAllPanels();
+      }
+    } catch (err) {
+      simpleLog?.error?.(isEdit ? 'category.update' : 'category.create', 'Falha ao salvar categoria.', err);
+      alert('Não foi possível salvar a categoria.');
+    }
+  };
+
+  window.editCategory = function(id) {
+    const cat = categories.find(c => c.id === id);
+    if (!cat) return;
+    editingCategoryId = id;
+    categoryIconTouched = true;
+    categoryIconSuggested = null;
+    document.getElementById('cNome').value = cat.name;
+    setCategoryDraftIcon(categoryIcon(cat));
+    const title = document.getElementById('panelCategoriaFormTitle');
+    if (title) title.innerHTML = 'Editar categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
+    document.getElementById('cSalvar').textContent = 'Salvar Alteração';
+    openModal('panelCategoriaForm');
+  };
