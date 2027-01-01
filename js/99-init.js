@@ -1,25 +1,14 @@
-/* LIVRO-CAIXA · js/99-init.js — dispatcher DOMContentLoaded: fiiação (listeners, handlers e chamadas) extraída de app.js (app.js: 457-15501). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/99-init.js — orquestração do boot (DOMContentLoaded). */
 /* [JS 10] INICIALIZAÇÃO / BOOTSTRAP */
 document.addEventListener('DOMContentLoaded', () => {
-  // Diagnóstico (Log): captura erros globais (extraído para js/09-ops.js)
   if (typeof initErrorCapture === 'function') initErrorCapture();
-  /* Menu/profile bootstrap (refs + back buttons): extraído para js/15-menu.js */
   window.menuNav?.initMenuProfileUI?.();
-
-  // Guard de auth/loader: extraído para js/32-auth-ui.js (initAuthGuard)
   if (typeof initAuthGuard === 'function') initAuthGuard();
-
-  // PWA: extraído para js/14-theme.js (initPwa)
   if (typeof initPwa === 'function') initPwa();
 
-  // estado global/coleções/flags de edição: defaults canônicos em js/10-state.js
-  // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   if (typeof initFontUI === 'function') initFontUI();
   if (typeof initSingleActionGuard === 'function') initSingleActionGuard();
-  // Tema/UI de aparência: extraído para js/14-theme.js (initThemeUI)
   if (typeof initThemeUI === 'function') initThemeUI();
-
-  // ESC/back nav: extraído para js/15-nav.js (initBackNav)
   if (typeof initBackNav === 'function') initBackNav();
   if (typeof initPatrimonySparkPref === 'function') initPatrimonySparkPref();
   if (typeof initTabBoot === 'function') initTabBoot();
@@ -27,56 +16,33 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof initPeriodBarUI === 'function') initPeriodBarUI();
   else if (typeof bindPeriodPickerUI === 'function') bindPeriodPickerUI();
 
-  /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS — nav principal extraído para js/15-nav.js */
   if (typeof initTabNav === 'function') initTabNav();
-  // COLLECTIONS/lastSynced/realtimeUnsubscribers: defaults canônicos em js/16-sync-ui.js
-  // VIEW_PERIOD_KEY/viewPeriod: defaults canônicos em js/15-nav.js
-  /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor). */
-  // investTotalViewMode/CATEGORY_*/categoryColorMap/normalizeTextKey/EMOJI_CATALOG/emojiFloatPending: defaults canônicos em js/18-views.js
 
   initCategoryEmojiPicker();
   updateNavIndicator(currentTab);
-  // SATS_PER_BTC: default canônico em js/11-domain.js
-  // updateInvestFormLayout: movido para js/33-forms.js
-  // priceChartInstances/unitsWarningLogged/activeFilterChoice/filterChoiceSearchTerm/financialIndicators*: defaults canônicos em js/18-views.js
-
 
   if (typeof initViewsListeners === 'function') initViewsListeners();
 
+  // estado de PIN antes dos loads que podem consultar/travar UI
   pinUnlocked = false;
   lastPinActivity = {};
-  // activity/lock listeners movidos para js/12-auth.js (initPinUI)
   loadFeatureSettings();
   loadViewPeriod();
   setupPushForegroundHandler();
   initGoalsForm();
 
-  // Dashboard defaults/estado: definidos canonicamente em js/20-dashboard.js
   if (typeof initDashboardUI === 'function') initDashboardUI();
-  // feature autosave/budget buttons: extraídos para js/23-labs.js (initLabsUI)
   if (typeof initLabsUI === 'function') initLabsUI();
-  // insights/análise/juros compostos: extraído para js/21-insights.js (initInsightsUI)
   if (typeof initInsightsUI === 'function') initInsightsUI();
-
-  // PIN/proteção local: movido para js/12-auth.js (initPinUI/openPinSetupModal/updateProtectionLocalUI)
-  // reconciliação: estado movido para js/22-profile.js
   if (typeof initPinUI === 'function') initPinUI();
 
-
-  document.getElementById('profileAppVersion') && (document.getElementById('profileAppVersion').textContent = APP_VERSION_LABEL);
-
-
-  // Perfil/avatar/prefs/projeção/ciclo: extraído para js/22-profile.js (initProfilePrefsUI)
   if (typeof initProfilePrefsUI === 'function') initProfilePrefsUI();
   if (typeof initReconciliationUI === 'function') initReconciliationUI();
   if (typeof initSearchNotifUI === 'function') initSearchNotifUI();
   window.menuNav?.restoreMenuState?.();
   if (typeof initFilterUI === 'function') initFilterUI();
 
-  // Auth handlers: extraídos para js/32-auth-ui.js (initAuthHandlers)
   if (typeof initAuthHandlers === 'function') initAuthHandlers();
-
-  // FAB: extraído para js/15-nav.js (initFabUI)
   if (typeof initFabUI === 'function') initFabUI();
 
   initMoneyMasks();

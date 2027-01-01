@@ -114,6 +114,7 @@
   // ===== V.19 — Ciclo financeiro personalizado (aplicado por enquanto só ao Orçamento; gráficos/resumos
   // continuam usando mês de calendário — expandir gradualmente, essa mudança em tudo de uma vez é arriscada) =====
   let FINANCIAL_CYCLE_STORAGE_KEY = 'livrocaixa_financial_cycle_start_day';
+  const APP_VERSION_LABEL = 'Livro-Caixa V.20-02 (opencode)';
 
   // ===== Toast/Notification System =====
   let toastContainer = null;

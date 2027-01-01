@@ -557,6 +557,8 @@
   window.initReconciliationUI = initReconciliationUI;
 
   function initProfilePrefsUI() {
+    const versionEl = document.getElementById('profileAppVersion');
+    if (versionEl && typeof APP_VERSION_LABEL !== 'undefined') versionEl.textContent = APP_VERSION_LABEL;
     const FONT_STORAGE_KEY = 'livrocaixa_display_font';
 
     // Acessibilidade: elementos com role=button precisam responder a Enter/Espaço.
