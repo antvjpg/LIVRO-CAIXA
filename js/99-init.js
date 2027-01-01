@@ -1,16 +1,8 @@
 /* LIVRO-CAIXA · js/99-init.js — dispatcher DOMContentLoaded: fiiação (listeners, handlers e chamadas) extraída de app.js (app.js: 457-15501). Separação por responsabilidade; conteúdo preservado. */
 /* [JS 10] INICIALIZAÇÃO / BOOTSTRAP */
 document.addEventListener('DOMContentLoaded', () => {
-  // Diagnóstico (Log): captura erros globais para o log local (sem dados sensíveis).
-  if (!window.__lcGlobalLogInstalled) {
-    window.__lcGlobalLogInstalled = true;
-    window.addEventListener('error', (ev) => {
-      try { simpleLog?.error?.('app.error', 'Erro global não tratado.', ev?.error || ev?.message || 'erro', { origem: ev?.filename ? String(ev.filename).split('/').pop() : undefined, linha: ev?.lineno || undefined }); } catch {}
-    });
-    window.addEventListener('unhandledrejection', (ev) => {
-      try { const r = ev?.reason; simpleLog?.error?.('app.promise', 'Promise rejeitada sem tratamento.', r, { tipo: r?.name || typeof r }); } catch {}
-    });
-  }
+  // Diagnóstico (Log): captura erros globais (extraído para js/09-ops.js)
+  if (typeof initErrorCapture === 'function') initErrorCapture();
   /* Menu/profile bootstrap (refs + back buttons + restore): extraído para js/15-menu.js */
   const menuNavState = window.menuNav?.initMenuProfileUI?.() || (window.menuNav?.state || {});
 
