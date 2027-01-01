@@ -475,6 +475,11 @@ function getTypographyTokenFamily() {
     return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
   }
 
+  function dashDeltaHTML(delta) {
+    if (!delta) return '';
+    return `<span class="dash-delta ${delta.up ? 'up' : 'down'}">${escapeHTML(delta.text)}</span>`;
+  }
+
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
     const contasBalance = document.getElementById('contasBankBalance');

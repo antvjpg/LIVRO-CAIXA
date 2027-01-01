@@ -1082,11 +1082,6 @@
     };
   }
 
-  function dashDeltaHTML(delta) {
-    if (!delta) return '';
-    return `<span class="dash-delta ${delta.up ? 'up' : 'down'}">${escapeHTML(delta.text)}</span>`;
-  }
-
 
   function renderDashSummary(s) {
     const kpi = (label, value, cls, note, delta, isMain = false) => `
