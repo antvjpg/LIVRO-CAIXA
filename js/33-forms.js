@@ -600,3 +600,79 @@
     document.getElementById('pSalvar').textContent = 'Atualizar Caixinha';
     openModal('panelPocket');
   };
+
+  // ---- Subcategorias (extraído de 99-init.js) ----
+  window.addSubcategory = async function(catId, name) {
+    if (!name) {
+      const row = document.querySelector(`.cat-subs[data-cat="${catId}"]`);
+      const input = row ? row.querySelector('.cat-sub-input') : null;
+      name = input ? input.value.trim() : '';
+    }
+    name = String(name || '').trim();
+    if (!name) { showToast('Digite o nome da subcategoria.', 'error'); return; }
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const subs = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+    if (subs.some(s => String(s.name || '').toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'))) {
+      showToast('Esta subcategoria já existe nesta categoria.', 'error');
+      return;
+    }
+    subs.push({ id: 's' + Date.now() + Math.random().toString(36).slice(2, 7), name });
+    cat.subcategories = subs;
+    try {
+      await saveCategories();
+      render();
+      showToast('Subcategoria adicionada.', 'success');
+    } catch (err) {
+      showToast('Não foi possível salvar a subcategoria.', 'error');
+    }
+  };
+
+  window.removeSubcategory = async function(catId, subId) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat || !Array.isArray(cat.subcategories)) return;
+    const sub = cat.subcategories.find(s => s.id === subId);
+    const ok = await showConfirm(`Remover a subcategoria "${sub ? sub.name : ''}"? Os lançamentos dela continuam com a categoria principal.`);
+    if (!ok) return;
+    cat.subcategories = cat.subcategories.filter(s => s.id !== subId);
+    const hadRefs = entries.some(e => e.category === catId && e.subcategory === subId);
+    if (hadRefs) entries = entries.map(e => (e.category === catId && e.subcategory === subId) ? { ...e, subcategory: '' } : e);
+    try {
+      await Promise.all([saveCategories(), hadRefs ? saveEntries() : Promise.resolve()]);
+      render();
+      showToast('Subcategoria removida.', 'success');
+    } catch (err) {
+      showToast('Não foi possível remover a subcategoria.', 'error');
+    }
+  };
+
+  window.editSubcategory = async function(catId, subId) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat || !Array.isArray(cat.subcategories)) return;
+    const sub = cat.subcategories.find(s => s.id === subId);
+    if (!sub) return;
+    const newName = prompt('Nome da subcategoria:', sub.name);
+    if (!newName || newName.trim().length === 0) return;
+    const normalizedNew = newName.trim().toLocaleLowerCase('pt-BR');
+    const alreadyExists = cat.subcategories.some(s => s.id !== subId && String(s.name || '').toLocaleLowerCase('pt-BR') === normalizedNew);
+    if (alreadyExists) {
+      showToast('Já existe uma subcategoria com este nome.', 'error');
+      return;
+    }
+    sub.name = newName;
+    try {
+      await saveCategories();
+      render();
+      showToast('Subcategoria atualizada.', 'success');
+    } catch (err) {
+      showToast('Não foi possível atualizar a subcategoria.', 'error');
+    }
+  };
+
+  document.getElementById('catManageList').addEventListener('keydown', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('cat-sub-input') && (e.key === 'Enter' || e.key === 'Go' || e.key === 'Send')) {
+      e.preventDefault();
+      const row = e.target.closest('.cat-subs');
+      if (row) window.addSubcategory(row.dataset.cat);
+    }
+  });
