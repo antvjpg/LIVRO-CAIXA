@@ -112,7 +112,7 @@ Endpoints: `OPTIONS *` (CORS por allowlist), `GET /health`, `GET /financial/` (c
 index.html            SPA única (HTML puro)
 manifest.webmanifest  PWA
 sw.js                 Service Worker (shell precache, network-first)
-js/                   módulos 00-bootstrap … 32-auth-wiring + 99-init
+js/                   módulos curtos (00-bootstrap, 10-state … 23-labs … 32-auth-ui, 99-init)
 style/                temas, base, layout, componentes, features, period-selector, dashboard/chat
 worker/               Cloudflare Worker (gateway financeiro + push)
 e2e/                  infraestrutura de QA C.O.D.E. (ver e2e/README.md)

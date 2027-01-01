@@ -153,12 +153,12 @@ Não é injetada por JavaScript; o JavaScript apenas ativa `aria-pressed`/seleç
 
 | Propriedade | Finalidade | Onde é aplicada | Quem define/atualiza | Tempo de execução / injeção | Escopo |
 |---|---|---|---|---|---|
-| `--category-color` | Cor de categoria vinda dos dados | `.cat-row`, `.cat-bar`, `.card-category`, seletor/listas de categorias | Templates JS em `js/18-render-core.js`, `js/20-dashboard.js`; consumida em `style/layout.css` e `style/components.css` | Injetada em `style="--category-color:..."` durante o render | Escopo local do elemento renderizado |
+| `--category-color` | Cor de categoria vinda dos dados | `.cat-row`, `.cat-bar`, `.card-category`, seletor/listas de categorias | Templates JS em `js/18-views.js`, `js/20-dashboard.js`; consumida em `style/layout.css` e `style/components.css` | Injetada em `style="--category-color:..."` durante o render | Escopo local do elemento renderizado |
 | `--dash-pill-i` | Posição da pílula indicadora do filtro segmentado de período do Dashboard | `.dash-segmented-pill` | `index.html` (base) e `js/20-dashboard.js` (`setProperty`) | Atualizada em tempo de execução; traduzida em `translateX` no CSS | Local à pílula do filtro segmentado |
 | `--nav-indicator-x` | Posição do indicador da bottom nav | `.mobile-bottom-nav::before` | `js/00-bootstrap.js` (`updateNavIndicator`) com inicialização em CSS | Atualizada em tempo de execução; transformada em `translateX` | Local à bottom nav |
-| `--pill-left` | Posição horizontal da pílula do alternador de visualização | `.cat-view-toggle::before` | `js/18-render-core.js` (`updateCatViewPill`) | Medida em runtime (`getBoundingClientRect`) | Local ao alternador |
-| `--pill-width` | Largura da pílula do alternador | `.cat-view-toggle::before` | `js/18-render-core.js` | Medida em runtime | Local ao alternador |
-| `--pill-height` | Altura da pílula do alternador | `.cat-view-toggle::before` | `js/18-render-core.js` | Medida em runtime | Local ao alternador |
+| `--pill-left` | Posição horizontal da pílula do alternador de visualização | `.cat-view-toggle::before` | `js/18-views.js` (`updateCatViewPill`) | Medida em runtime (`getBoundingClientRect`) | Local ao alternador |
+| `--pill-width` | Largura da pílula do alternador | `.cat-view-toggle::before` | `js/18-views.js` | Medida em runtime | Local ao alternador |
+| `--pill-height` | Altura da pílula do alternador | `.cat-view-toggle::before` | `js/18-views.js` | Medida em runtime | Local ao alternador |
 | `--share` | Percentual preenchido das barras de distribuição patrimônio | `.dash-part-mini-bar::before` | `js/20-dashboard.js` (render do dashboard) | Injetada em `style="--share:..."` durante o render | Local ao elemento da barra |
 | `--pct` | Percentual preenchido das barras de meta | `.dash-goal-bar` | `js/20-dashboard.js` (render do dashboard) | Injetada em `style="--pct:..."` durante o render | Local ao elemento da barra |
 | `--bar-color` | Cor do preenchimento das barras | `.dash-part-mini-bar::before`, `.dash-goal-bar` | `js/20-dashboard.js`; consumida em `style/dashboard-chat.css` | Injetada em `style="--bar-color:..."`; aceita `var(--accent)` / `var(--color-green)` ou cor direta | Local ao elemento da barra |

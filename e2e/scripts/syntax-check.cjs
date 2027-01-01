@@ -50,6 +50,7 @@ const JS_FILES = [
   'js/20-dashboard.js',
   'js/21-insights.js',
   'js/22-profile.js',
+  'js/23-labs.js',
   'js/24-render.js',
   'js/25-bills.js',
   'js/26-receipts.js',
