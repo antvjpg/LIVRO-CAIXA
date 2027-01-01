@@ -427,7 +427,7 @@
 
   let dashFilters;
 
-  let dashCommitmentsExpanded;
+  let dashCommitmentsExpanded = false;
 
 
   function dashLoadFilters() {
@@ -1719,3 +1719,17 @@
     }).join('');
   }
 
+
+  function renderDashboardViews() {
+    renderAdvancedDashboard();
+    if (currentTab === 'dash') {
+      renderDashboardTab();
+    } else {
+      dashSyncFilterUI(buildDashboardSummary());
+    }
+  }
+
+  window.toggleDashCommitments = function() {
+    dashCommitmentsExpanded = !dashCommitmentsExpanded;
+    renderDashboardTab();
+  };

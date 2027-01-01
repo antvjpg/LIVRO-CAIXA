@@ -676,15 +676,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   dashLoadFilters();
 
-  function renderDashboardViews() {
-    renderAdvancedDashboard();
-    if (currentTab === 'dash') {
-      renderDashboardTab();
-    } else {
-      dashSyncFilterUI(buildDashboardSummary());
-    }
-  }
-
   window.LivroCaixaDashboard = {
     schemaVersion: DASH_SCHEMA_VERSION,
     buildSummary: buildDashboardSummary,
@@ -692,12 +683,6 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshAll: renderDashboardViews
   };
   dashFlowChartInstance = null;
-
-
-  window.toggleDashCommitments = function() {
-    dashCommitmentsExpanded = !dashCommitmentsExpanded;
-    renderDashboardTab();
-  };
 
   (function bindDashboardFilters() {
     const bar = document.getElementById('dashFilterBar');
