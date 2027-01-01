@@ -24,6 +24,7 @@ export const JS_FILES = [
   "19-goals.js",
   "20-filt.js",
   "20-chart.js",
+  "20-model.js",
   "20-dashboard.js",
   "21-insights.js",
   "22-profile.js",

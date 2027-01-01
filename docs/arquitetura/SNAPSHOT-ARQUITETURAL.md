@@ -56,7 +56,8 @@ O projeto historicamente possui:
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-filt.js` | filtros do dashboard | estado/constantes de filtro + load/save + período/range + `applyCustomPeriod` | extraído de 20-dashboard (cluster coeso) |
 | `20-chart.js` | charts dashboard (tema) | helpers de tipografia/tema/legenda para charts (`dashChart*`) | extraído de 20-dashboard (cluster coeso) |
-| `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + comparativos/score/projeção + render do dashboard + `initDashboardUI` (bind filtros) | ainda denso, mas sem bloco de labs/orçamento e sem filtros/range |
+| `20-model.js` | modelo do dashboard | cálculo/resumo (`buildDashboardSummary`, budget/card/flow/health/goals) | extraído de 20-dashboard (cluster coeso) |
+| `20-dashboard.js` | dashboard e indicadores | render avançado/cards/aba + `initDashboardUI` + orquestração (`renderDashboardViews/renderDashboardTab`) | ainda denso (render DOM + estado), sem filtros/chart/model/labs |
 | `21-insights.js` | análises locais | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome alinhado (ainda cruza DOM de perfil/diagnóstico) |
 | `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico/`initReconciliationUI` + `initProfilePrefsUI` (avatar/prefs/fonte/projeção/ciclo) | mais coerente |
 | `23-labs.js` | labs/orçamento/configurações | feature profile/labs, orçamento (modal/form/save/autosave), `openGoalsPanel` legado | UI+estado+persistência (coeso) |
