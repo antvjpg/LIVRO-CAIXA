@@ -79,4 +79,22 @@
   window.shiftViewPeriod = shiftViewPeriod;
   window.setViewPeriod = setViewPeriod;
 
+  const MENU_TABS = new Set(['dash', 'dashboard', 'goals', 'bills', 'cards', 'receivables']);
+  function goBackToPreviousTab() {
+    const activeTab = (document.body.dataset.tab || 'inicio');
+    if (activeTab === 'inicio') return false;
+    // Abas acessadas pelo Menu voltam ao Menu.
+    if (MENU_TABS.has(activeTab) && typeof window.switchTab === 'function') {
+      try { window.switchTab('menu', { fromBack: true }); return true; } catch (_) {}
+    }
+    const h = window.tabHistory || [];
+    while (h.length && (h[h.length - 1] === activeTab)) h.pop();
+    const prev = h.pop();
+    if (prev && prev !== activeTab && typeof window.switchTab === 'function') {
+      try { window.switchTab(prev, { fromBack: true }); return true; } catch (_) {}
+    }
+    try { window.switchTab('inicio'); return true; } catch (_) { return false; }
+  }
+  window.goBackTab = goBackToPreviousTab;
+
 
