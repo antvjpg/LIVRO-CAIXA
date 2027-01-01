@@ -43,7 +43,7 @@ O projeto historicamente possui:
 |---|---|---|---|
 | `00-bootstrap.js` | bootstrap/utilitários | bootstrap + utilitários globais | alinhado |
 | `09-ops.js` | operações/init | estado de operações pendentes + flags de inicialização (`trackOperation/finishOperation/invalidateUserOperations`) | pequeno, canônico |
-| `10-state.js` | estado/utilidades | estado global + utilitários + normalização de recibo + `markSingleActionButtons()` + `formatMonthLabel()` | mistura leve (mas mais coerente) |
+| `10-state.js` | estado/utilidades | estado global + utilitários (normalizeMoney/fmt/datas) + normalização de recibo + `markSingleActionButtons()` + `formatMonthLabel()` | mistura leve (mas mais coerente) |
 | `11-domain.js` | domínio financeiro | ciclo financeiro/budget alerts (pequeno, coerente) | domínio real também está espalhado em 17/18/20/24 |
 | `12-auth.js` | sessão/auth + PIN UI | sessão/inatividade/lock + UI PIN/biometria/unlock/logout/activity/visibility (`initPinUI/openPinSetupModal/updateProtectionLocalUI`, fronteira explícita) | alinhado |
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |

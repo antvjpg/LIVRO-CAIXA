@@ -105,19 +105,16 @@ function createAppContext() {
      goals = []; invoiceLaunches = []; cards = []; purchases = [];`,
     { filename: 'harness-init' }
   ).runInContext(ctx);
-  // fmt/normalizeMoney são atribuídos no init do app (js/99-init.js) e
-  // dependem das funções reais de dinheiro acima. Extrai o texto-fonte
-  // real dessas atribuições (sem recopiá-las) para exercitar goalMarkup()
-  // sem divergir da produção.
-  const initSrc99 = fs.readFileSync(path.join(ROOT, 'js/99-init.js'), 'utf8');
-  const normalizeMoneyMatch = /^\s*normalizeMoney = \(n\) => \{[\s\S]*?\};/m.exec(initSrc99);
-  const fmtMatch = /^\s*fmt = \(n\) => \{[\s\S]*?\};/m.exec(initSrc99);
-  const moneyFormatterMatch = /^\s*MONEY_FORMATTER = new Intl\.NumberFormat\([^\n]*\);/m.exec(initSrc99);
-  assert.ok(normalizeMoneyMatch && fmtMatch && moneyFormatterMatch, 'normalizeMoney/fmt/MONEY_FORMATTER não encontrados em js/99-init.js');
-  new vm.Script(`${normalizeMoneyMatch[0]}\n${moneyFormatterMatch[0]}\n${fmtMatch[0]}`, { filename: 'money-fmt (js/99-init.js)' }).runInContext(ctx);
+  // fmt/normalizeMoney/MONEY_FORMATTER são definidos canonicamente em js/10-state.js
+  // (já carregado acima). Apenas garante presença (fonte real, sem cópia).
+  const stateSrc = fs.readFileSync(path.join(ROOT, 'js/10-state.js'), 'utf8');
+  const normalizeMoneyMatch = /^\s*(?:let\s+)?normalizeMoney\s*=\s*\(n\)\s*=>\s*\{[\s\S]*?\};/m.exec(stateSrc);
+  const fmtMatch = /^\s*(?:let\s+)?fmt\s*=\s*\(n\)\s*=>\s*\{[\s\S]*?\};/m.exec(stateSrc);
+  const moneyFormatterMatch = /^\s*(?:let\s+)?MONEY_FORMATTER\s*=\s*new Intl\.NumberFormat\([^\n]*\);/m.exec(stateSrc);
+  assert.ok(normalizeMoneyMatch && fmtMatch && moneyFormatterMatch, 'normalizeMoney/fmt/MONEY_FORMATTER não encontrados em js/10-state.js');
   // CATEGORY_ICON_RULES é atribuído no init do app (js/99-init.js); extrai o
   // literal REAL do fonte para cobrir o fallback por nome no render.
-  const initSrc = initSrc99;
+  const initSrc = fs.readFileSync(path.join(ROOT, 'js/99-init.js'), 'utf8');
   const rulesMatch = /CATEGORY_ICON_RULES = (\[[\s\S]*?\]);/.exec(initSrc);
   assert.ok(rulesMatch, 'CATEGORY_ICON_RULES não encontrado em js/99-init.js');
   new vm.Script(`CATEGORY_ICON_RULES = ${rulesMatch[1]};`, { filename: 'category-rules' }).runInContext(ctx);

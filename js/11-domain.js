@@ -47,7 +47,7 @@
     return periodMatchesDate(y?.date);
   }
 
-  let BUDGET_ALERT_STORAGE_KEY;
+  let BUDGET_ALERT_STORAGE_KEY = 'livrocaixa_budget_alerts_shown';
 
   function getShownBudgetAlerts() {
     try { return JSON.parse(localStorage.getItem(BUDGET_ALERT_STORAGE_KEY) || '{}'); } catch (err) { return {}; }

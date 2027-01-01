@@ -65,16 +65,34 @@
 
 
   /* [JS 03] UTILITÁRIOS / FORMATAÇÃO / DOM */
-  let normalizeMoney;
+  let normalizeMoney = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return 0;
+    // evita -0,00 por resíduo de ponto flutuante; não mascara déficits reais
+    return Math.abs(v) < 0.005 ? 0 : v;
+  };
 
-  let fmt;
+  let fmt = (n) => {
+    const v = normalizeMoney(n);
+    return MONEY_FORMATTER.format(v);
+  };
 
   /* Valores abaixo de 1 centavo não podem passar por normalizeMoney (que zera
      |v| < 0,005) — senão 0,0049 sai como R$ 0,00. Mantém no mínimo 4 casas
      (acima de 1 centavo continua igual ao fmt) e até 8 para preservar precisão. */
-  let fmtPrecise;
+  let fmtPrecise = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v) || v === 0 || Math.abs(v) >= 0.01) return fmt(v);
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 8
+    }).format(v);
+  };
 
-  let MONEY_FORMATTER;
+  /* Formatação monetária única em BRL para entradas, relatórios e gráficos. */
+  let MONEY_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 
 
@@ -110,13 +128,17 @@
       input.addEventListener('focus', () => { if (!input.value) setMoneyInput(input, 0); });
     });
   }
-  let todayISO;
+  let todayISO = () => {
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
+  };
 
-  let currentMonthYM;
+  let currentMonthYM = () => todayISO().slice(0, 7);
 
   // ===== V.19 — Ciclo financeiro personalizado (aplicado por enquanto só ao Orçamento; gráficos/resumos
   // continuam usando mês de calendário — expandir gradualmente, essa mudança em tudo de uma vez é arriscada) =====
-  let FINANCIAL_CYCLE_STORAGE_KEY;
+  let FINANCIAL_CYCLE_STORAGE_KEY = 'livrocaixa_financial_cycle_start_day';
 
   // ===== Toast/Notification System =====
   let toastContainer = null;

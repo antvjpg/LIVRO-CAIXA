@@ -81,45 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
   } else if (typeof catChartBreakpoint.addListener === 'function') {
     catChartBreakpoint.addListener(() => { if (catChartInstances.out || catChartInstances.in) renderCategorySummary(); });
   }
-  normalizeMoney = (n) => {
-    const v = Number(n);
-    if (!Number.isFinite(v)) return 0;
-    // evita -0,00 por resíduo de ponto flutuante; não mascara déficits reais
-    return Math.abs(v) < 0.005 ? 0 : v;
-  };
-  fmt = (n) => {
-    const v = normalizeMoney(n);
-    return MONEY_FORMATTER.format(v);
-  };
-  fmtPrecise = (n) => {
-    const v = Number(n);
-    if (!Number.isFinite(v) || v === 0 || Math.abs(v) >= 0.01) return fmt(v);
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-      minimumFractionDigits: 4,
-      maximumFractionDigits: 8
-    }).format(v);
-  };
-  /* Formatação monetária única em BRL para entradas, relatórios e gráficos. */
-  MONEY_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   const FONT_STORAGE_KEY = 'livrocaixa_display_font';
   const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];
   const savedFont = localStorage.getItem(FONT_STORAGE_KEY);
   if (savedFont && DISPLAY_FONTS.includes(savedFont)) document.body.dataset.font = savedFont;
-  todayISO = () => {
-    const d = new Date();
-    const offset = d.getTimezoneOffset();
-    return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
-  };
-  currentMonthYM = () => todayISO().slice(0, 7);
-  FINANCIAL_CYCLE_STORAGE_KEY = 'livrocaixa_financial_cycle_start_day';
-  BUDGET_ALERT_STORAGE_KEY = 'livrocaixa_budget_alerts_shown';
-  BACKUP_SCHEMA_VERSION = 4;
-  SESSION_IDLE_MS = 30 * 60 * 1000;
-  sessionIdleTimer = null;
-  sessionLastActivity = Date.now();
-  sessionSecurityStarted = false;
 
 
   if (typeof initSingleActionGuard === 'function') initSingleActionGuard();

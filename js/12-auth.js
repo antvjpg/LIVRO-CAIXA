@@ -1,10 +1,10 @@
 /* LIVRO-CAIXA · js/12-auth.js — sessão e autenticação (app.js: 644-701). Separação por responsabilidade; conteúdo preservado. */
 
-  let SESSION_IDLE_MS;
+  let SESSION_IDLE_MS = 30 * 60 * 1000;
   // 30 minutos de inatividade
-  let sessionIdleTimer;
-  let sessionLastActivity;
-  let sessionSecurityStarted;
+  let sessionIdleTimer = null;
+  let sessionLastActivity = Date.now();
+  let sessionSecurityStarted = false;
 
 
   /* [JS 05] AUTENTICAÇÃO / SESSÃO */
