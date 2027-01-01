@@ -97,4 +97,23 @@
   }
   window.goBackTab = goBackToPreviousTab;
 
+  function syncPeriodSelectorPlacement(tabName) {
+    const targetByTab = {
+      inicio: '#viewInicio .inicio-header .inicio-header-title-row',
+      contas: '#contasHeader .contas-header-title-row',
+      pockets: '#viewPockets .pockets-header-title-row',
+      invest: '#viewInvest .invest-header-title-row'
+    };
+    const selector = targetByTab[tabName] || null;
+    if (typeof placePeriodSelector === 'function') {
+      placePeriodSelector(selector);
+      return;
+    }
+    const bar = document.getElementById('universalPeriodBar');
+    if (!bar) return;
+    const target = selector ? document.querySelector(selector) : null;
+    if (target && bar.parentElement !== target) target.appendChild(bar);
+    bar.classList.toggle('section-hidden', !target);
+  }
+
 
