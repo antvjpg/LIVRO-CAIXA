@@ -707,3 +707,69 @@
     document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imFetchPrice').onclick = fetchInvestmentMovementPrice;
+
+  // ---- Exclusões investimento/caixinha (extraído de 99-init.js) ----
+  window.deleteInvest = function(id) {
+    if (confirm('Deseja excluir este registro de investimento?')) {
+      const invest = investments.find(i => i.id === id);
+      const relatedYields = yieldsLog.filter(y => y.targetType === 'invest' && y.targetId === id).length;
+      investments = investments.filter(i => i.id !== id);
+      yieldsLog = yieldsLog.filter(y => !(y.targetType === 'invest' && y.targetId === id));
+      saveInvestments().then(() => {
+        console.log('Investimento excluído.');
+        window.logEvent('INFO', 'Investimentos', 'Excluir investimento', 'Investimento excluído.', { 
+          id: id, 
+          nome: invest?.name,
+          tipo: invest?.type,
+          instituicao: invest?.institution,
+          quantidade: invest?.quantity,
+          precoMedio: invest?.avgPrice,
+          rendimentosRemovidos: relatedYields
+        });
+      }).catch(err => console.error(err));
+      render();
+    }
+  };
+window.deletePocket = function(id) {
+    if (confirm('Deseja excluir esta caixinha e todo o histórico de movimentações dela?')) {
+      const yieldIdsToDelete = yieldsLog
+        .filter(y => y.targetType === 'pocket' && y.targetId === id)
+        .map(y => y.id);
+
+      pockets = pockets.filter(p => p.id !== id);
+      const affectedGoals = goals.filter(goal => goal.caixinhaId === id);
+      goals = goals.map(goal =>
+        goal.caixinhaId === id
+          ? { ...goal, caixinhaId: null, caixinhaDetached: true, updatedAt: new Date().toISOString() }
+          : goal
+      );
+
+      yieldsLog = yieldsLog.filter(y => !(y.targetType === 'pocket' && y.targetId === id));
+
+      if (yieldIdsToDelete.length > 0) {
+        const batch = db.batch();
+        const userDocRef = db.collection('livrocaixa').doc(currentUser.uid);
+        yieldIdsToDelete.forEach(yid => {
+          batch.delete(userDocRef.collection('yieldsLog').doc(yid));
+        });
+        batch.commit().catch(err => console.error(err));
+      }
+
+      if (affectedGoals.length) {
+        alert(`${affectedGoals.length} Meta(s) mantida(s). O vínculo com a Caixinha excluída foi removido; nenhum dinheiro foi transferido.`);
+      }
+      persistAll().then(() => {
+        console.log('Caixinha excluída.');
+        window.logEvent('INFO', 'Caixinhas', 'Excluir caixinha', 'Caixinha excluída.', { 
+          id: id, 
+          nome: pockets.find(p => p.id === id)?.name,
+          objetivo: pockets.find(p => p.id === id)?.goal,
+          saldo: pockets.find(p => p.id === id)?.balance,
+          rendimentosRemovidos: yieldIdsToDelete.length,
+          metasAfetadas: affectedGoals.length
+        });
+      }).catch(err => console.error(err));
+      render();
+    }
+  };
+
