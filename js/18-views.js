@@ -20,6 +20,11 @@ function getTypographyTokenFamily() {
 
   let PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
 
+  function initPatrimonySparkPref() {
+    patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
+  }
+  window.initPatrimonySparkPref = initPatrimonySparkPref;
+
   function setInicioEvolutionEmpty(show) {
     const empty = document.getElementById('inicioPatrimonyEvolutionEmpty');
     const box = document.getElementById('patrimonySparkBoxInicio');

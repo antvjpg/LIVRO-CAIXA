@@ -3,8 +3,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Diagnóstico (Log): captura erros globais (extraído para js/09-ops.js)
   if (typeof initErrorCapture === 'function') initErrorCapture();
-  /* Menu/profile bootstrap (refs + back buttons + restore): extraído para js/15-menu.js */
-  const menuNavState = window.menuNav?.initMenuProfileUI?.() || (window.menuNav?.state || {});
+  /* Menu/profile bootstrap (refs + back buttons): extraído para js/15-menu.js */
+  window.menuNav?.initMenuProfileUI?.();
 
   // Guard de auth/loader: extraído para js/32-auth-ui.js (initAuthGuard)
   if (typeof initAuthGuard === 'function') initAuthGuard();
@@ -12,31 +12,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // PWA: extraído para js/14-theme.js (initPwa)
   if (typeof initPwa === 'function') initPwa();
 
-
   // estado global/coleções/flags de edição: defaults canônicos em js/10-state.js
   // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   if (typeof initFontUI === 'function') initFontUI();
-
-
   if (typeof initSingleActionGuard === 'function') initSingleActionGuard();
   // Tema/UI de aparência: extraído para js/14-theme.js (initThemeUI)
   if (typeof initThemeUI === 'function') initThemeUI();
 
   // ESC/back nav: extraído para js/15-nav.js (initBackNav)
   if (typeof initBackNav === 'function') initBackNav();
-  /* LAST_TAB_STORAGE_KEY/TAB_NAMES: fonte canônica em js/15-nav.js */
-  // PATRIMONY_SPARK_STORAGE_KEY: default canônico em js/18-views.js
-  patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
-  currentTab = 'inicio';
-  lastTabRestored = false;
-
-  try { document.body.dataset.tab = currentTab; } catch (e) {}
-  /* sessionStorage (e não localStorage): a aba vale só durante a sessão —
-     sobrevive a F5/atualização, mas some ao fechar o app (volta no Livro-Caixa). */
-  try { localStorage.removeItem(LAST_TAB_STORAGE_KEY); } catch (e) {}
-  /* Exportado: o patch de Metas (scripts externos) roda FORA deste closure do
-     DOMContentLoaded e precisa salvar a aba 'goals' pelo guard typeof. */
-  window.persistLastTab = persistLastTab;
+  if (typeof initPatrimonySparkPref === 'function') initPatrimonySparkPref();
+  if (typeof initTabBoot === 'function') initTabBoot();
 
   if (typeof initPeriodBarUI === 'function') initPeriodBarUI();
   else if (typeof bindPeriodPickerUI === 'function') bindPeriodPickerUI();

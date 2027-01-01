@@ -246,6 +246,19 @@
   }
   window.initBackNav = initBackNav;
 
+  function initTabBoot() {
+    currentTab = 'inicio';
+    lastTabRestored = false;
+    try { document.body.dataset.tab = currentTab; } catch (e) {}
+    /* sessionStorage (e não localStorage): a aba vale só durante a sessão —
+       sobrevive a F5/atualização, mas some ao fechar o app (volta no Livro-Caixa). */
+    try { localStorage.removeItem(LAST_TAB_STORAGE_KEY); } catch (e) {}
+    /* Exportado: o patch de Metas (scripts externos) roda FORA deste closure do
+       DOMContentLoaded e precisa salvar a aba 'goals' pelo guard typeof. */
+    window.persistLastTab = persistLastTab;
+  }
+  window.initTabBoot = initTabBoot;
+
   function initTabNav() {
     /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
     window.tabScrollPositions = window.tabScrollPositions || {};
