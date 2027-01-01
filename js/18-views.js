@@ -3724,3 +3724,25 @@ function checkLocalPinLock() {
   document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeAllPanels();
   });
+
+  function initSingleActionGuard() {
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-single-action="1"]');
+      if (!btn) return;
+      const now = Date.now();
+      const lockedUntil = Number(btn.dataset.actionLockedUntil || 0);
+      if (now < lockedUntil) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      btn.dataset.actionLockedUntil = String(now + 1200);
+      btn.classList.add('single-action-locked');
+      setTimeout(() => {
+        if (Number(btn.dataset.actionLockedUntil || 0) <= Date.now()) {
+          btn.classList.remove('single-action-locked');
+        }
+      }, 1250);
+    }, true);
+  }
+  window.initSingleActionGuard = initSingleActionGuard;

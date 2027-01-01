@@ -132,6 +132,27 @@
     });
   }
 
+  function initPeriodBarUI() {
+    bindPeriodPickerUI();
+    document.getElementById('universalPeriodBar')?.addEventListener('click', (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('.period-controls')) return;
+      const bar = document.getElementById('universalPeriodBar');
+      const btn = document.getElementById('btnTogglePeriodBar');
+      if (!bar || !btn) return;
+      bar.classList.toggle('is-collapsed');
+      const collapsed = bar.classList.contains('is-collapsed');
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+    const src = document.getElementById('periodActiveLabel');
+    const top = document.getElementById('periodActiveLabelTop');
+    if (src && top) {
+      const mo = new MutationObserver(() => { top.textContent = src.textContent; });
+      mo.observe(src, { childList: true, characterData: true, subtree: true });
+      top.textContent = src.textContent;
+    }
+  }
+  window.initPeriodBarUI = initPeriodBarUI;
+
   // ESC + navegação de Voltar (extraído de js/99-init.js)
   function initBackNav() {
     document.addEventListener('keydown', (e) => {

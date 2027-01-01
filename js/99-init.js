@@ -122,25 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   sessionSecurityStarted = false;
 
 
-  // Proteção contra toques/cliques duplicados muito rápidos.
-  document.addEventListener('click', (event) => {
-    const btn = event.target.closest('button[data-single-action="1"]');
-    if (!btn) return;
-    const now = Date.now();
-    const lockedUntil = Number(btn.dataset.actionLockedUntil || 0);
-    if (now < lockedUntil) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-    btn.dataset.actionLockedUntil = String(now + 1200);
-    btn.classList.add('single-action-locked');
-    setTimeout(() => {
-      if (Number(btn.dataset.actionLockedUntil || 0) <= Date.now()) {
-        btn.classList.remove('single-action-locked');
-      }
-    }, 1250);
-  }, true);
+  if (typeof initSingleActionGuard === 'function') initSingleActionGuard();
   // Tema/UI de aparência: extraído para js/14-theme.js (initThemeUI)
   if (typeof initThemeUI === 'function') initThemeUI();
 
@@ -160,27 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
      DOMContentLoaded e precisa salvar a aba 'goals' pelo guard typeof. */
   window.persistLastTab = persistLastTab;
 
-  document.getElementById('universalPeriodBar')?.addEventListener('click', (event) => {
-    if (event.target && typeof event.target.closest === 'function' && event.target.closest('.period-controls')) return;
-    const bar = document.getElementById('universalPeriodBar');
-    const btn = document.getElementById('btnTogglePeriodBar');
-    if (!bar || !btn) return;
-    bar.classList.toggle('is-collapsed');
-    const collapsed = bar.classList.contains('is-collapsed');
-    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-  });
-  // sync top label with main period label when updated
-  (function syncPeriodTopLabel(){
-    const src = document.getElementById('periodActiveLabel');
-    const top = document.getElementById('periodActiveLabelTop');
-    if (!src || !top) return;
-    const mo = new MutationObserver(() => { top.textContent = src.textContent; });
-    mo.observe(src, { childList:true, characterData:true, subtree:true });
-    top.textContent = src.textContent;
-  })();
-
-  /* Period picker handlers (v18-12) */
-  if (typeof bindPeriodPickerUI === 'function') bindPeriodPickerUI();
+  if (typeof initPeriodBarUI === 'function') initPeriodBarUI();
+  else if (typeof bindPeriodPickerUI === 'function') bindPeriodPickerUI();
 
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS */
   const tabScrollPositions = {};
