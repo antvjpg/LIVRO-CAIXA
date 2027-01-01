@@ -43,37 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
-  banks = [];
-  categories = [];
-  entries = [];
-  investments = [];
-  pockets = [];
-  yieldsLog = [];
-  recurringBills = [];
-  receivables = [];
-  budgets = [];
-  goals = [];
-  invoiceLaunches = [];
-  cards = [];
-  purchases = [];
-  editingCardId = null;
-  editingPurchaseId = null;
-  pendingImport = [];
-  FEATURE_SETTINGS_KEY = 'livrocaixa-feature-settings';
-  featureSettings = { reminders: true, projectionMonths: 6, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
-  FCM_TOKEN_KEY = 'livrocaixa-fcm-token';
-  pushForegroundBound = false;
-  pendingImportSource = '';
-  currentType = 'in';
-  editingEntryId = null;
-
-// Atualizar interface de Proteção Local após featuresettings estar inicializado
-
-  editingInvestId = null;
-  editingPocketId = null;
-  investmentMovementTarget = null;
-  catChartInstances = { out: null, in: null };
-  catChartOutsideClickHandler = null;
+  // estado global/coleções/flags de edição: defaults canônicos em js/10-state.js
   // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   const FONT_STORAGE_KEY = 'livrocaixa_display_font';
   const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];

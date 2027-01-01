@@ -1,67 +1,42 @@
 /* LIVRO-CAIXA · js/10-state.js — estado global, utilitários e domínio básico (app.js: 482-584). Separação por responsabilidade; conteúdo preservado. */
 
   /* [JS 02] ESTADO GLOBAL / COLLECTIONS */
-  let banks;
+  let banks = [];
+  let categories = [];
+  let entries = [];
+  let investments = [];
+  let pockets = [];
+  let yieldsLog = [];
+  let recurringBills = [];
+  let receivables = [];
+  let budgets = [];
+  let goals = [];
+  let invoiceLaunches = [];
+  let cards = [];
+  let purchases = [];
 
-  let categories;
+  let editingCardId = null;
+  let editingPurchaseId = null;
+  let pendingImport = [];
 
-  let entries;
+  let FEATURE_SETTINGS_KEY = 'livrocaixa-feature-settings';
+  let featureSettings = { reminders: true, projectionMonths: 6, reminderAdvanceDays: 3, monthlySavingsGoal: 0, pushNotifications: false, lockOnOpen: true, lockGraceMinutes: 5 };
+  let FCM_TOKEN_KEY = 'livrocaixa-fcm-token';
+  let pushForegroundBound = false;
+  let pendingImportSource = '';
 
-  let investments;
-
-  let pockets;
-
-  let yieldsLog;
-
-  let recurringBills;
-
-  let receivables;
-
-  let budgets;
-
-  let goals;
-
-  let invoiceLaunches;
-
-  let cards;
-
-  let purchases;
-
-  let editingCardId;
-
-  let editingPurchaseId;
-
-  let pendingImport;
-
-  let FEATURE_SETTINGS_KEY;
-
-  let featureSettings;
-
-  let FCM_TOKEN_KEY;
-
-  let pushForegroundBound;
-
-  let pendingImportSource;
-
-  let currentType;
-
-  let editingEntryId;
+  let currentType = 'in';
+  let editingEntryId = null;
 
   let editingBankId;
-
   let editingCategoryId;
-
   let returnToEntryAfterCategory = false;
 
-  let editingInvestId;
-
-  let editingPocketId;
-
-  let investmentMovementTarget;
- // { kind: 'aporte'|'resgate'|'rendimento', id }
-  let catChartInstances;
-
-  let catChartOutsideClickHandler;
+  let editingInvestId = null;
+  let editingPocketId = null;
+  let investmentMovementTarget = null; // { kind: 'aporte'|'resgate'|'rendimento', id }
+  let catChartInstances = { out: null, in: null };
+  let catChartOutsideClickHandler = null;
 
 
   /* [JS 03] UTILITÁRIOS / FORMATAÇÃO / DOM */
