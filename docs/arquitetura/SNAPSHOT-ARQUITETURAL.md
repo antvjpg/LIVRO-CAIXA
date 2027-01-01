@@ -55,6 +55,7 @@ O projeto historicamente possui:
 | `18-views.js` | renderização principal/UI | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria + init UI (closeAllPanels/guard/search-notif/filtros/initPatrimonySparkPref) | **god module** (render + controller + integração) |
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-filt.js` | filtros do dashboard | estado/constantes de filtro + load/save + período/range + `applyCustomPeriod` | extraído de 20-dashboard (cluster coeso) |
+| `20-chart.js` | charts dashboard (tema) | helpers de tipografia/tema/legenda para charts (`dashChart*`) | extraído de 20-dashboard (cluster coeso) |
 | `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + comparativos/score/projeção + render do dashboard + `initDashboardUI` (bind filtros) | ainda denso, mas sem bloco de labs/orçamento e sem filtros/range |
 | `21-insights.js` | análises locais | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome alinhado (ainda cruza DOM de perfil/diagnóstico) |
 | `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico/`initReconciliationUI` + `initProfilePrefsUI` (avatar/prefs/fonte/projeção/ciclo) | mais coerente |

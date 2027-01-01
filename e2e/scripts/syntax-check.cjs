@@ -50,6 +50,7 @@ const JS_FILES = [
   'js/18-views.js',
   'js/19-goals.js',
   'js/20-filt.js',
+  'js/20-chart.js',
   'js/20-dashboard.js',
   'js/21-insights.js',
   'js/22-profile.js',
