@@ -1887,11 +1887,7 @@ window.deletePocket = function(id) {
   document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
   // wiring bills/share/export: extraído para js/25-bills.js
   // receipt reader state/handler: extraído para js/26-receipts.js
-  purchaseCalcMode = 'installment';
-
-  document.getElementById('purchaseInstallmentValue').addEventListener('input', () => { purchaseCalcMode = 'installment'; recalcTotalFromInstallment(); });
-  document.getElementById('purchaseValue').addEventListener('input', () => { if (document.getElementById('purchaseType')?.value === 'parcelado') { purchaseCalcMode = 'total'; recalcInstallmentFromTotal(); } });
-  document.getElementById('purchaseInstallments').addEventListener('input', recalcFromCount);
+  // purchaseCalcMode/listeners de compra: extraídos para js/27-cards.js
   window.recordInvoicePayment = async function(cardId, closingPeriodKey, titular, totalAmount, paymentAmount, btn=null) {
     if(btn){ btn.disabled=true; btn.textContent='Lançando...'; }
     try {

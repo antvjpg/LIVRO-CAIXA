@@ -93,8 +93,11 @@
     document.getElementById('purchaseSalvar').textContent = purchase ? 'Atualizar Compra' : 'Salvar Compra';
     openModal('panelPurchase');
   }
-  let purchaseCalcMode;
- // 'installment' = parcela dirige o total; 'total' = total dirige a parcela
+  let purchaseCalcMode = 'installment';
+  // 'installment' = parcela dirige o total; 'total' = total dirige a parcela
+  document.getElementById('purchaseInstallmentValue')?.addEventListener('input', () => { purchaseCalcMode = 'installment'; recalcTotalFromInstallment(); });
+  document.getElementById('purchaseValue')?.addEventListener('input', () => { if (document.getElementById('purchaseType')?.value === 'parcelado') { purchaseCalcMode = 'total'; recalcInstallmentFromTotal(); } });
+  document.getElementById('purchaseInstallments')?.addEventListener('input', recalcFromCount);
   function updatePurchaseInstallmentFields() {
     const parcelado = document.getElementById('purchaseType')?.value === 'parcelado';
     ['purchaseInstallmentsField','purchaseInstallmentValueField','purchaseInitialInstallmentField','purchaseInstallmentHint'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display=parcelado ? '' : 'none'; });
