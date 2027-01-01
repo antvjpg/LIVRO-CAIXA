@@ -79,3 +79,12 @@
     });
     scheduleSessionTimeout();
   }
+
+  function closePinSetupModal() {
+    const error = document.getElementById('pinSetupError');
+    const input = document.getElementById('pinSetupInput');
+    if (error) error.textContent = '';
+    if (input) input.value = '';
+    if (typeof window.closeAllPanels === 'function') window.closeAllPanels();
+    else if (typeof closeAllPanels === 'function') closeAllPanels();
+  }
