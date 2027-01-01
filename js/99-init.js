@@ -1825,23 +1825,7 @@ window.deletePocket = function(id) {
 
   // btnCategoria/btnNewCategory: extraído para js/33-forms.js
 
-  document.getElementById('btnTransferencia').onclick = () => {
-    if (banks.length + pockets.length + investments.length < 2) {
-      alert('Você precisa ter pelo menos dois destinos cadastrados para realizar transferências.');
-      return;
-    }
-    document.getElementById('tData').value = todayISO();
-    openModal('panelTransferencia');
-  };
-
-  document.getElementById('btnPasteTrigger').onclick = () => openModal('panelPaste');
-
-  // btnQuickCat: extraído para js/33-forms.js
-
-  // toggles/fSalvar: extraído para js/33-forms.js
-  document.getElementById('iUnidades').addEventListener('input', updateInvestmentMainValue);
-  document.getElementById('iCotacao').addEventListener('input', updateInvestmentMainValue);
-  document.getElementById('iValorSimples').addEventListener('input', updateFixedIncomeFormCurrent);
+  // btnTransferencia/btnPasteTrigger/iUnidades+iCotacao+iValorSimples: extraídos para js/33-forms.js
 
   // iSalvar: extraído para js/33-forms.js
 

@@ -312,6 +312,20 @@
     }
   };
 
+  // Wiring simples de modais/inputs (extraído de 99-init.js)
+  document.getElementById('btnTransferencia')?.addEventListener('click', () => {
+    if (banks.length + pockets.length + investments.length < 2) {
+      alert('Você precisa ter pelo menos dois destinos cadastrados para realizar transferências.');
+      return;
+    }
+    document.getElementById('tData').value = todayISO();
+    openModal('panelTransferencia');
+  });
+  document.getElementById('btnPasteTrigger')?.addEventListener('click', () => openModal('panelPaste'));
+  document.getElementById('iUnidades')?.addEventListener('input', updateInvestmentMainValue);
+  document.getElementById('iCotacao')?.addEventListener('input', updateInvestmentMainValue);
+  document.getElementById('iValorSimples')?.addEventListener('input', updateFixedIncomeFormCurrent);
+
   // Detalhes do lançamento: consulta, histórico e ações no mesmo bottom sheet.
   window.openEntryDetails = function(id) {
     const entry = entries.find(item => item && item.id === id);
