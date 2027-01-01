@@ -884,53 +884,6 @@
       || yieldsLog.some(item => String(item.dateEnd || item.date || '') <= start);
   }
 
-  /* ===== Score de saúde (0-100) e análises derivadas ===== */
-
-  function dashClampPct(value, target) {
-    if (!Number.isFinite(value) || !Number.isFinite(target) || target <= 0) return null;
-    return Math.max(0, Math.min(100, (value / target) * 100));
-  }
-
-  /* Nota final = média simples dos componentes disponíveis.
-     Componentes ausentes (sem entrada, sem patrimônio) são ignorados,
-     não pontuados como zero — dado incompleto não pune o usuário. */
-  function dashFinanceScore(parts) {
-    const valid = (parts || []).filter(value => Number.isFinite(value));
-    if (!valid.length) return null;
-    const score = Math.round(valid.reduce((sum, value) => sum + value, 0) / valid.length);
-    return {
-      value: score,
-      label: score >= 70 ? 'Saudável' : score >= 40 ? 'Regular' : 'Atenção',
-      tone: score >= 70 ? 'positive' : score >= 40 ? 'neutral' : 'warning',
-      components: valid.length
-    };
-  }
-
-  function dashScoreComponents(flow, fixedExpenses, committed, patrimony, patrimonyStart, overdueCount) {
-    const parts = [];
-    if (flow && flow.income > 0) {
-      // Poupança: 20% das entradas já é nota máxima.
-      parts.push(dashClampPct((flow.net / flow.income) * 100, 20));
-      if (Number.isFinite(fixedExpenses)) {
-        // Despesas fixas: 0% = nota máxima; 60%+ das entradas = zero.
-        parts.push(dashClampPct(60 - (fixedExpenses / flow.income) * 100, 60));
-      }
-    }
-    if (Number.isFinite(committed) && patrimony > 0) {
-      // Comprometimento (cartões+contas/30d): 0% = nota máxima; 50%+ = zero.
-      parts.push(dashClampPct(50 - (committed / patrimony) * 100, 50));
-    }
-    if (Number.isFinite(patrimonyStart) && patrimonyStart > 0 && patrimony > 0) {
-      // Evolução do patrimônio no período: -10% = zero; +10% = nota máxima.
-      const growth = ((patrimony - patrimonyStart) / patrimonyStart) * 100;
-      parts.push(dashClampPct(growth + 10, 20));
-    }
-    if (Number.isFinite(overdueCount) && (flow.income > 0 || patrimony > 0)) {
-      // Atrasados: nenhum vencido = nota máxima; cada vencido remove 30 pontos.
-      parts.push(Math.max(0, 100 - overdueCount * 30));
-    }
-    return parts;
-  }
 
   /* Estimativa do saldo de contas no fim do mês corrente: saldo atual +
      ritmo líquido médio já registrado no mês × dias restantes.

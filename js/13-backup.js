@@ -1,5 +1,7 @@
 /* LIVRO-CAIXA · js/13-backup.js — backup e restauração (app.js: 719-788). Separação por responsabilidade; conteúdo preservado. */
 
+  let BACKUP_SCHEMA_VERSION;
+
 
   /* [JS 07] BACKUP / IMPORTAÇÃO / EXPORTAÇÃO / DIAGNÓSTICOS */
   function isValidBackupPayload(payload) {

@@ -397,6 +397,43 @@
     return Math.max(0, value / total * 100);
   }
 
+  // Score de saúde financeira (puro; usado pelo dashboard)
+  function dashClampPct(value, target) {
+    if (!Number.isFinite(value) || !Number.isFinite(target) || target <= 0) return null;
+    return Math.max(0, Math.min(100, (value / target) * 100));
+  }
+  function dashFinanceScore(parts) {
+    const valid = (parts || []).filter(value => Number.isFinite(value));
+    if (!valid.length) return null;
+    const score = Math.round(valid.reduce((sum, value) => sum + value, 0) / valid.length);
+    return {
+      value: score,
+      label: score >= 70 ? 'Saudável' : score >= 40 ? 'Regular' : 'Atenção',
+      tone: score >= 70 ? 'positive' : score >= 40 ? 'neutral' : 'warning',
+      components: valid.length
+    };
+  }
+  function dashScoreComponents(flow, fixedExpenses, committed, patrimony, patrimonyStart, overdueCount) {
+    const parts = [];
+    if (flow && flow.income > 0) {
+      parts.push(dashClampPct((flow.net / flow.income) * 100, 20));
+      if (Number.isFinite(fixedExpenses)) {
+        parts.push(dashClampPct(60 - (fixedExpenses / flow.income) * 100, 60));
+      }
+    }
+    if (Number.isFinite(committed) && patrimony > 0) {
+      parts.push(dashClampPct(50 - (committed / patrimony) * 100, 50));
+    }
+    if (Number.isFinite(patrimonyStart) && patrimonyStart > 0 && patrimony > 0) {
+      const growth = ((patrimony - patrimonyStart) / patrimonyStart) * 100;
+      parts.push(dashClampPct(growth + 10, 20));
+    }
+    if (Number.isFinite(overdueCount) && (flow.income > 0 || patrimony > 0)) {
+      parts.push(Math.max(0, 100 - overdueCount * 30));
+    }
+    return parts;
+  }
+
   function financialIcon(kind) {
     const icons = {
       wallet: '<i class="fi fi-rr-wallet" aria-hidden="true"></i>',
@@ -407,12 +444,3 @@
     return icons[kind] || icons.wallet;
   }
 
-  let BACKUP_SCHEMA_VERSION;
-
-  let SESSION_IDLE_MS;
- // 30 minutos de inatividade
-  let sessionIdleTimer;
-
-  let sessionLastActivity;
-
-  let sessionSecurityStarted;
