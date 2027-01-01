@@ -56,6 +56,7 @@ const JS_FILES = [
   'js/40-inv.js',
   'js/41-cfg.js',
   'js/42-bal.js',
+  'js/43-led.js',
   'js/18-views.js',
   'js/19-goals.js',
   'js/20-filt.js',

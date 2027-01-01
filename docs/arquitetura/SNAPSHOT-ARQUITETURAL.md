@@ -80,7 +80,8 @@ O projeto historicamente possui:
 | `39-pockets.js` | caixinhas views | render saldo/lista/detalhe/movimentações de caixinhas (extraído de 18-views) | extração parcial |
 | `40-inv.js` | investimentos views | render detalhe/workspace/cards, rendimentos/rentabilidade e gráfico de preço (extraído de 18-views) | extração parcial |
 | `js/41-cfg.js` | 501 | Configurações, perfil cloud, push e indicadores financeiros (extraído de 18-views) |
-| `js/42-bal.js` | 666 | Patrimônio, sparkline, saldos e breakdown (extraído de 18-views) |
+| `js/42-bal.js` | 666 |
+| `js/43-led.js` | Filtros, ledger, resumo de categorias e orçamentos (extraído de 18-views) | Patrimônio, sparkline, saldos e breakdown (extraído de 18-views) |
 | `99-init.js` | boot/orquestração DOMContentLoaded | orquestra sequência de init (auth guard/erro/PWA/font/tema/nav/tab/views/pin/labs/insights/profile/filtros/FAB) com ordem preservada | reduzido a orquestrador fino (53 linhas); sem handlers de domínio inline |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.
