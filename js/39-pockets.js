@@ -209,15 +209,14 @@
     renderPockets();
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior});
+    document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
   };
-
   window.closePocketDetail = function() {
-    activePocketDetailId = null;
-    activePocketMovementsId = null;
-    document.body.classList.remove('pocket-detail-open');
+    const id = activePocketDetailId;
+    activePocketDetailId=null;
+    activePocketMovementsId=null;
     document.body.classList.remove('pocket-movements-open');
     renderPockets();
     placePeriodSelector('#viewPockets .pockets-header-title-row');
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    (document.getElementById('pocketsHeader') || document.getElementById('viewPockets'))?.scrollIntoView({block:'start',behavior});
+    if (id) document.querySelector(`.pockets-item[data-item-id="${id}"]`)?.focus();
   };

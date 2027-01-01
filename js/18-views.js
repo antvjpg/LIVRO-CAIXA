@@ -1158,41 +1158,6 @@ function getTypographyTokenFamily() {
     bar.classList.toggle('section-hidden', !target);
   }
 
-  window.openPocketMovements = function(id) {
-    if (!pockets.some(p => p.id === id)) return;
-    activePocketMovementsId = id;
-    renderPockets();
-    placePeriodSelector('#pocketMovementsPeriodHost');
-    document.querySelector('#pocketMovementsView .pocket-back-button')?.focus();
-  };
-
-  window.closePocketMovements = function() {
-    activePocketMovementsId = null;
-    document.body.classList.remove('pocket-movements-open');
-    renderPockets();
-    placePeriodSelector('#viewPockets .pockets-header-title-row');
-    document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
-  };
-
-  window.openPocketDetail = function(id) {
-    if (!pockets.some(p => p.id === id)) return;
-    activePocketDetailId=id;
-    activePocketMovementsId=null;
-    renderPockets();
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    document.getElementById('pocketDetailView')?.scrollIntoView({block:'start',behavior});
-    document.querySelector('#pocketDetailView .pocket-back-button')?.focus();
-  };
-  window.closePocketDetail = function() {
-    const id = activePocketDetailId;
-    activePocketDetailId=null;
-    activePocketMovementsId=null;
-    document.body.classList.remove('pocket-movements-open');
-    renderPockets();
-    placePeriodSelector('#viewPockets .pockets-header-title-row');
-    if (id) document.querySelector(`.pockets-item[data-item-id="${id}"]`)?.focus();
-  };
-
   function getSelectedFilterValues(id) {
     const select = document.getElementById(id);
     return select ? Array.from(select.selectedOptions).map(option => option.value).filter(Boolean) : [];
