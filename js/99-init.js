@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ESC/back nav: extraído para js/15-nav.js (initBackNav)
   if (typeof initBackNav === 'function') initBackNav();
   /* LAST_TAB_STORAGE_KEY/TAB_NAMES: fonte canônica em js/15-nav.js */
-  PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
+  // PATRIMONY_SPARK_STORAGE_KEY: default canônico em js/18-views.js
   patrimonySparkVisible = localStorage.getItem(PATRIMONY_SPARK_STORAGE_KEY) !== '0';
   currentTab = 'inicio';
   lastTabRestored = false;

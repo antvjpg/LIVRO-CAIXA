@@ -18,7 +18,7 @@ function getTypographyTokenFamily() {
   const patrimonySparklineInstances = { inicio: null, strip: null };
   let investBreakdownChartInstance;
 
-  let PATRIMONY_SPARK_STORAGE_KEY;
+  let PATRIMONY_SPARK_STORAGE_KEY = 'livro-caixa-patrimony-spark';
 
   function setInicioEvolutionEmpty(show) {
     const empty = document.getElementById('inicioPatrimonyEvolutionEmpty');
