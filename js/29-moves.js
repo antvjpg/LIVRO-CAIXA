@@ -115,10 +115,10 @@
     return priceData[coinId] && priceData[coinId].brl;
   }
 
-  let sleep;
+  let sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
 
-  let QUOTE_STALE_MS;
+  let QUOTE_STALE_MS = 6 * 60 * 60 * 1000;
  // 6h — saldo usa última cotação salva até então
   function investmentQuoteIsStale(inv) {
     if (!inv || !isCryptoType(inv.type) || cryptoCurrentUnits(inv) <= 0) return false;
@@ -683,4 +683,7 @@
     closeAllPanels();
     if (reconcileTriggerElement && reconcileTriggerElement.isConnected) reconcileTriggerElement.focus();
   };
+
+  const btnUpdateAllPrices = document.getElementById('btnUpdateAllPrices');
+  if (btnUpdateAllPrices) btnUpdateAllPrices.onclick = () => updateAllInvestmentPrices({ auto: false });
 

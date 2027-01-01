@@ -1841,11 +1841,7 @@ window.deletePocket = function(id) {
 
 
   // btnFetchPrice: extraído para js/33-forms.js
-  sleep = (ms) => new Promise(res => setTimeout(res, ms));
-  QUOTE_STALE_MS = 6 * 60 * 60 * 1000;
-
-  const btnUpdateAllPrices = document.getElementById('btnUpdateAllPrices');
-  if (btnUpdateAllPrices) btnUpdateAllPrices.onclick = () => updateAllInvestmentPrices({ auto: false });
+  // sleep/QUOTE_STALE_MS/btnUpdateAllPrices: extraídos para js/29-moves.js
 
   // bSalvar: extraído para js/33-forms.js
 
