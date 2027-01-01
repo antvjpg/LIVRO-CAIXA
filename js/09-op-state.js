@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/09-ops.js — estado de operações/init (extraído de 99-init.js). */
+/* LIVRO-CAIXA · js/09-op-state.js — estado de operações/init (extraído de 99-init.js). */
 var pendingOperations = {};
 window.pendingOperations = pendingOperations;
 window.initialisationComplete = false;

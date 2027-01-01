@@ -1,5 +1,5 @@
 /* LIVRO-CAIXA · js/20-dashboard.js — dashboard: render/orquestração (DOM).
- * Clusters extraídos: 20-filt.js (filtros/range), 20-chart.js (helpers chart),
+ * Clusters extraídos: 20-filters.js (filtros/range), 20-chart.js (helpers chart),
  * 20-model.js (cálculo/resumo). Este módulo: render + init/orquestração.
  */
 
@@ -369,14 +369,14 @@
      ===================================================================== */
 
   // DASH_FILTERS_KEY/DASH_PERIODS/dashFilters + dashLoadFilters/dashSaveFilters/applyCustomPeriod/dashPreset/dashRange: canônicos em js/20-dfilt.js
-  // dashCommitmentsExpanded: movido para js/20-dtab.js
+  // dashCommitmentsExpanded: movido para js/20-dash-tab.js
 
 
   /* Escopo de lançamentos do período já marcado como transferência ou não. */
 
   // Cálculo/modelo do dashboard: extraído para js/20-model.js
 
-  // render da aba Dashboard: extraído para js/20-dtab.js
+  // render da aba Dashboard: extraído para js/20-dash-tab.js
 
   // ---------------------------------------------------------------------------
   // Orquestração / API pública
@@ -391,7 +391,7 @@
     }
   }
 
-  // toggleDashCommitments: movido para js/20-dtab.js
+  // toggleDashCommitments: movido para js/20-dash-tab.js
 
   function initDashboardUI() {
     dashLoadFilters();

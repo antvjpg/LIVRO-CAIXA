@@ -1,8 +1,8 @@
-/* LIVRO-CAIXA · js/43-led.js — filtros, ledger, resumo de categorias e orçamentos (DOM + estado global). */
+/* LIVRO-CAIXA · js/43-ledger.js — filtros, ledger, resumo de categorias e orçamentos (DOM + estado global). */
 
 /* LIVRO-CAIXA · js/18-views.js — filtros, ledger, resumo de categorias e inits de UI. */
 
-  // Patrimônio/sparkline/saldos/breakdown: extraído para js/42-bal.js
+  // Patrimônio/sparkline/saldos/breakdown: extraído para js/42-balance.js
 
   function placePeriodSelector(selector) {
     const bar = document.getElementById('universalPeriodBar');
@@ -585,7 +585,7 @@
     body.innerHTML = html;
   }
 
-  // Config/perfil/FCM/indicadores: extraído para js/41-cfg.js
+  // Config/perfil/FCM/indicadores: extraído para js/41-config.js
   // PIN local/biometria/overlay: extraído para js/34-pin.js
 
   function budgetFor(categoryId, cycleKey = currentFinancialCycleKey()) {

@@ -1,6 +1,6 @@
 /* LIVRO-CAIXA · js/18-views.js — shell UI: closeAllPanels e inits de views/filtros/busca. */
 
-  // Filtros/ledger/resumo de categorias/orçamentos: extraído para js/43-led.js
+  // Filtros/ledger/resumo de categorias/orçamentos: extraído para js/43-ledger.js
 
   // closeAllPanels: canônico aqui (UI/modais). Deps globais/DOM: closeFilterChoice/closeCategoryPicker,
   // pendingBillLaunch (25-bills), returnToEntryAfterCategory (10-state), window.closeBillDayPanel.

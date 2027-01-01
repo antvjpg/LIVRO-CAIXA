@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/40-inv.js — investimentos: detalhe, workspace, rendimentos e gráficos (DOM + estado global). */
+/* LIVRO-CAIXA · js/40-invest.js — investimentos: detalhe, workspace, rendimentos e gráficos (DOM + estado global). */
 
   function updateFixedIncomeFormCurrent() {
     const currentInput = document.getElementById('iValorAtualSimples');

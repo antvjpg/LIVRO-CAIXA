@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/20-filt.js — filtros/período do dashboard (estado + range). */
+/* LIVRO-CAIXA · js/20-filters.js — filtros/período do dashboard (estado + range). */
 
   let DASH_FILTERS_KEY = 'livrocaixa_dashboard_filters_v1';
   let DASH_PERIODS = {

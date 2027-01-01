@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/41-cfg.js — configurações, perfil cloud, push e indicadores (DOM + estado global). */
+/* LIVRO-CAIXA · js/41-config.js — configurações, perfil cloud, push e indicadores (DOM + estado global). */
 
   function normalizeFeatureSettings(raw = {}) {
     const source = raw && typeof raw === 'object' ? raw : {};

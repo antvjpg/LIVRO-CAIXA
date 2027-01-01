@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/36-notif.js — notificações e gaveta (DOM + estado global). */
+/* LIVRO-CAIXA · js/36-notify.js — notificações e gaveta (DOM + estado global). */
 
   function renderNotifications() {
     const list = document.getElementById('notificationList');

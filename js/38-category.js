@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/38-cat.js — categorias, ícones e emoji picker (DOM + estado global). */
+/* LIVRO-CAIXA · js/38-category.js — categorias, ícones e emoji picker (DOM + estado global). */
 
   let CATEGORY_PALETTE = ['#93584B', '#386D54', '#B89034', '#426980', '#593553', '#AA825A', '#678974', '#AC5E88'];
 

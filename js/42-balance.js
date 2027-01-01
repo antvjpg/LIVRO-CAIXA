@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/42-bal.js — patrimônio, sparkline, saldos e breakdown (DOM + estado global). */
+/* LIVRO-CAIXA · js/42-balance.js — patrimônio, sparkline, saldos e breakdown (DOM + estado global). */
 
 /* LIVRO-CAIXA · js/18-views.js — renderização principal e views (app.js: 2416-4290). Separação por responsabilidade; conteúdo preservado. */
 
@@ -654,13 +654,13 @@ function getTypographyTokenFamily() {
 
   // getDashboardAlerts: movido para js/20-model.js (consumido por modelo e notificações)
 
-  /* Notificações/gaveta: extraídas para js/36-notif.js */
+  /* Notificações/gaveta: extraídas para js/36-notify.js */
 
   /* Busca universal: extraída para js/35-search.js */
 
   // Bancos: extraído para js/37-bank.js
 
 
-  // Categorias/emoji: extraído para js/38-cat.js
+  // Categorias/emoji: extraído para js/38-category.js
 
-  // Investimentos: extraído para js/40-inv.js
+  // Investimentos: extraído para js/40-invest.js

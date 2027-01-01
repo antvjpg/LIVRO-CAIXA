@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA — 20-dtab.js: render da aba Dashboard (seções/cards + sync UI) */
+/* LIVRO-CAIXA — 20-dash-tab.js: render da aba Dashboard (seções/cards + sync UI) */
 
   let dashCommitmentsExpanded = false;
 

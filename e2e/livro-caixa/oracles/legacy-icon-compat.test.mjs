@@ -93,7 +93,7 @@ function createAppContext() {
     'js/16-sync-ui.js',
     'js/17-sync.js',
     'js/19-goals.js',
-    'js/38-cat.js',
+    'js/38-category.js',
     'js/18-views.js',
   ]) {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -113,11 +113,11 @@ function createAppContext() {
   const fmtMatch = /^\s*(?:let\s+)?fmt\s*=\s*\(n\)\s*=>\s*\{[\s\S]*?\};/m.exec(stateSrc);
   const moneyFormatterMatch = /^\s*(?:let\s+)?MONEY_FORMATTER\s*=\s*new Intl\.NumberFormat\([^\n]*\);/m.exec(stateSrc);
   assert.ok(normalizeMoneyMatch && fmtMatch && moneyFormatterMatch, 'normalizeMoney/fmt/MONEY_FORMATTER não encontrados em js/10-state.js');
-  // CATEGORY_ICON_RULES é default canônico em js/38-cat.js (já carregado).
+  // CATEGORY_ICON_RULES é default canônico em js/38-category.js (já carregado).
   // Apenas garante presença na fonte real (sem reinjeção/cópia).
-  const catSrc = fs.readFileSync(path.join(ROOT, 'js/38-cat.js'), 'utf8');
+  const catSrc = fs.readFileSync(path.join(ROOT, 'js/38-category.js'), 'utf8');
   const rulesMatch = /let\s+CATEGORY_ICON_RULES\s*=\s*(\[[\s\S]*?\]);/.exec(catSrc);
-  assert.ok(rulesMatch, 'CATEGORY_ICON_RULES não encontrado em js/38-cat.js');
+  assert.ok(rulesMatch, 'CATEGORY_ICON_RULES não encontrado em js/38-category.js');
   const state = (name) => new vm.Script(name, { filename: 'state' }).runInContext(ctx);
   return { sandbox, ctx, state };
 }
