@@ -1800,23 +1800,7 @@ window.deletePocket = function(id) {
 
   // editYield/deleteYield: extraídos para js/29-moves.js
 
-  window.openNewEntryModal = function() {
-    editingEntryId = null;
-    currentType = 'in';
-    document.getElementById('fData').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('fDesc').value = '';
-    document.getElementById('fBanco').value = banks[0]?.id || '';
-    document.getElementById('fCategoria').value = '';
-    setMoneyInput('fValor', 0);
-    const tglIn = document.getElementById('tglIn');
-    const tglOut = document.getElementById('tglOut');
-    if (tglIn) { tglIn.classList.add('active-in'); tglIn.classList.remove('active-out'); }
-    if (tglOut) { tglOut.classList.remove('active-out'); tglOut.classList.remove('active-in'); }
-    document.getElementById('panelNovoTitle').innerHTML = 'Novo lançamento <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
-    document.getElementById('fSalvar').textContent = 'Adicionar';
-    if (typeof updateCategoryTriggerLabel === 'function') updateCategoryTriggerLabel();
-    openModal('panelNovo');
-  };
+  // openNewEntryModal: extraído para js/33-forms.js
 
   // Detalhes do lançamento: consulta, histórico e ações no mesmo bottom sheet.
   window.openEntryDetails = function(id) {
@@ -1922,25 +1906,7 @@ window.deletePocket = function(id) {
     openModal('panelEntryHistory');
   };
 
-  window.editEntry = function(id) {
-    const entry = entries.find(e => e.id === id);
-    if (!entry) return;
-    editingEntryId = entry.id;
-    document.getElementById('fData').value = entry.date;
-    document.getElementById('fDesc').value = entry.desc;
-    document.getElementById('fBanco').value = entry.bank;
-    const catSelEntry = document.getElementById('fCategoria');
-    const desiredCatValue = entry.subcategory && entry.category ? `${entry.category}::${entry.subcategory}` : entry.category;
-    catSelEntry.value = Array.from(catSelEntry.options).some(o => o.value === desiredCatValue) ? desiredCatValue : entry.category;
-    setMoneyInput('fValor', entry.amount);
-
-    if (entry.type === 'in') document.getElementById('tglIn').click();
-    else document.getElementById('tglOut').click();
-
-    document.getElementById('panelNovoTitle').innerHTML = 'Editar lançamento <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
-    document.getElementById('fSalvar').textContent = 'Atualizar';
-    openModal('panelNovo');
-  };
+  // editEntry: extraído para js/33-forms.js
 
   // editBank: extraído para js/33-forms.js
 
@@ -2421,17 +2387,7 @@ VALOR: ${fmt(pseudoBill.amount)}
 
   // btnQuickCat: extraído para js/33-forms.js
 
-  document.getElementById('tglIn').onclick = () => {
-    currentType = 'in';
-    document.getElementById('tglIn').classList.add('active-in');
-    document.getElementById('tglOut').classList.remove('active-out');
-  };
-  document.getElementById('tglOut').onclick = () => {
-    currentType = 'out';
-    document.getElementById('tglOut').classList.add('active-out');
-    document.getElementById('tglIn').classList.remove('active-in');
-  };
-  document.getElementById('fSalvar').onclick = saveMovementFromForm;
+  // toggles/fSalvar: extraído para js/33-forms.js
   document.getElementById('iUnidades').addEventListener('input', updateInvestmentMainValue);
   document.getElementById('iCotacao').addEventListener('input', updateInvestmentMainValue);
   document.getElementById('iValorSimples').addEventListener('input', updateFixedIncomeFormCurrent);
