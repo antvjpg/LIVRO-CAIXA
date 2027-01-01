@@ -100,9 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Dashboard defaults/estado: definidos canonicamente em js/20-dashboard.js
   if (typeof initDashboardUI === 'function') initDashboardUI();
-  featureSettingsAutosaveTimer = 0;
-  isSaving = false;
-  compoundCalcChartInstance = null;
   // feature autosave/budget buttons: extraídos para js/23-labs.js (initLabsUI)
   if (typeof initLabsUI === 'function') initLabsUI();
   // insights/análise/juros compostos: extraído para js/21-insights.js (initInsightsUI)
@@ -118,79 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Perfil/avatar/prefs/projeção/ciclo: extraído para js/22-profile.js (initProfilePrefsUI)
   if (typeof initProfilePrefsUI === 'function') initProfilePrefsUI();
-
-  // PIN unlock/logout/visibility: extraído para js/12-auth.js (initPinUI)
-  // budget buttons: extraídos para js/23-labs.js (initLabsUI)
-  // reconciliação: extraído para js/22-profile.js (initReconciliationUI)
   if (typeof initReconciliationUI === 'function') initReconciliationUI();
   if (typeof initSearchNotifUI === 'function') initSearchNotifUI();
-  // drawer actions: extraídos para js/15-nav.js (initTabNav)
-  /* Menu profile back/restore/search: extraídos para js/15-menu.js (initMenuProfileUI) */
   window.menuNav?.restoreMenuState?.();
   if (typeof initFilterUI === 'function') initFilterUI();
-
-  // deleteEntry/deleteBank/deleteCategory: movidos para js/33-forms.js
-  // deleteInvest/deletePocket: movidos para js/29-moves.js
-  // editPocket: movido para js/33-forms.js
-  // openInvestmentMovementModal + wiring mov: extraído para js/29-moves.js
-
-  // editYield/deleteYield: extraídos para js/29-moves.js
-
-  // openNewEntryModal: extraído para js/33-forms.js
-
-  // openEntryDetails/deleteEntryFromDetails/openEntryHistory: extraídos para js/33-forms.js
-
-  // editEntry: extraído para js/33-forms.js
-
-  // editBank: extraído para js/33-forms.js
-
-  // editInvest: extraído para js/33-forms.js
-
-  // closeAllPanels: extraído para js/18-views.js
-
-  // applyCustomPeriod: extraído para js/20-dashboard.js
-
-  // modalOverlay click global: extraído para js/18-views.js
-  // bills nav/init/markBillPaid/billSalvar + receivables wiring: extraídos para js/25-bills.js
-  // wiring bills/share/export: extraído para js/25-bills.js
-  // receipt reader state/handler: extraído para js/26-receipts.js
-  // purchaseCalcMode/listeners de compra: extraídos para js/27-cards.js
-  // recordInvoicePayment/shareInvoiceTitular + handlers de cartão/compra: extraídos para js/27-cards.js
-
-  // openCategoryForm: extraído para js/33-forms.js
-
-  // btnCategoria/btnNewCategory: extraído para js/33-forms.js
-
-  // btnTransferencia/btnPasteTrigger/iUnidades+iCotacao+iValorSimples: extraídos para js/33-forms.js
-
-  // iSalvar: extraído para js/33-forms.js
-
-  // billSalvar: extraído para js/25-bills.js
-  // pInicial/pSalvar (caixinha): extraído para js/33-forms.js
-
-  // imSalvar/openCryptoReconcileModal (reconciliação cripto): extraído para js/29-moves.js
-
-  // Conciliação de caixinha: extraída para js/29-moves.js (cluster coerente de movimentos/caixinha).
-
-  // pmSalvar (movimento caixinha): extraído para js/29-moves.js
-  pendingPricePoint = null;
-
-
-  // btnFetchPrice: extraído para js/33-forms.js
-  // sleep/QUOTE_STALE_MS/btnUpdateAllPrices: extraídos para js/29-moves.js
-
-  // bSalvar: extraído para js/33-forms.js
-
-  // cSalvar: extraído para js/33-forms.js
-
-  // editCategory: extraído para js/33-forms.js
-
-  // ===== Feature 3 — Subcategorias dentro de uma categoria principal =====
-  // subcategorias: extraído para js/33-forms.js
-// transfer receipt state/wiring: movido para js/30-transfer.js
-// tSalvar (transferência): movido para js/30-transfer.js
-
-  // handlers paste/import/export/backup: movidos para js/31-io.js (initIOHandlers)
 
   const todayLabelEl = document.getElementById('todayLabel');
   if (todayLabelEl) todayLabelEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });

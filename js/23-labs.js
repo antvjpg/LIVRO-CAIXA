@@ -128,9 +128,9 @@
     render();
   }
 
-  let featureSettingsAutosaveTimer;
+  let featureSettingsAutosaveTimer = 0;
 
-  let isSaving;
+  let isSaving = false;
 
   let featureSettingsSavePending = false;
 
