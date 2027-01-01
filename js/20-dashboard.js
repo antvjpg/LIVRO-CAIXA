@@ -1,13 +1,11 @@
-/* LIVRO-CAIXA · js/20-dashboard.js — dashboard e indicadores (app.js: 4732-6319). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/20-dashboard.js — dashboard: render/orquestração (DOM).
+ * Clusters extraídos: 20-filt.js (filtros/range), 20-chart.js (helpers chart),
+ * 20-model.js (cálculo/resumo). Este módulo: render + init/orquestração.
+ */
 
-  // dashChartTypographyToken/FontFamily/Theme/LegendDividerPlugin: definidos em js/20-chart.js
-
-  // balanceAtDate/pocketBalanceAtDate/investmentValueAtDate: definidos canonicamente em js/11-domain.js
-  // dashboardMonthSeries: definido canonicamente em js/11-domain.js
-  /* formatMonthLabel canônica definida acima (mês por extenso); evita sobrescrita duplicada */
-  // ---------------------------------------------------------------------------
-  // Render: dashboard avançado (Inicio)
-  // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Render: dashboard avançado (Inicio)
+// ---------------------------------------------------------------------------
 
   function renderAdvancedDashboard({ budgetRows: precomputedBudgetRows = null } = {}) {
     const wrap = document.getElementById('advancedDashboard');
