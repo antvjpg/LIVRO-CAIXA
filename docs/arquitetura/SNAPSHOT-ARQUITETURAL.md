@@ -35,7 +35,7 @@ O projeto historicamente possui:
 
 **Ordem de carga real (`index.html`)**
 - `<head>`: `js/domain/card-engine-v3-combined.js`, `js/domain/financial-client.js`, `js/domain/webauthn-client.js`.
-- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-ui.js`, `js/domain/audit-trail.js` (module), `js/17-sync.js` (defer), `js/domain/pin-protection.js` (module), `js/18-views.js` … `js/33-forms.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
+- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-ui.js`, `js/domain/audit-trail.js` (module), `js/17-sync.js` (defer), `js/domain/pin-protection.js` (module), `js/34-pin.js`, `js/35-search.js`, `js/18-views.js` … `js/33-forms.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
 
 **Módulos `js/` (papel nominal vs. responsabilidade observada)**
 
@@ -73,6 +73,7 @@ O projeto historicamente possui:
 | `32-auth-ui.js` | wiring do login/logout | wiring auth + `initAuthHandlers` (email/Google/reset/toggle senha) + lifecycle `onAuthStateChanged`/reset de sessão/estado | mais coerente |
 | `33-forms.js` | handlers de formulários + detalhes/exclusões | edit/delete bank/categoria/lançamento + subcategorias + edit investimento/caixinha/editPocket + detalhes/histórico + wiring simples (transfer/paste/inputs) extraídos de 99-init.js | extração parcial |
 | `34-pin.js` | PIN local, biometria e overlay | localPin/biometria/WebAuthn + overlay/foco/grace + check/lock/unlock (extraído de 18-views.js) | extração parcial |
+| `35-search.js` | busca universal | overlay/input/resultados e navegação por tipo (extraído de 18-views.js) | extração parcial |
 | `99-init.js` | boot/orquestração DOMContentLoaded | orquestra sequência de init (auth guard/erro/PWA/font/tema/nav/tab/views/pin/labs/insights/profile/filtros/FAB) com ordem preservada | reduzido a orquestrador fino (53 linhas); sem handlers de domínio inline |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.

@@ -48,6 +48,7 @@ const JS_FILES = [
   'js/16-sync-ui.js',
   'js/17-sync.js',
   'js/34-pin.js',
+  'js/35-search.js',
   'js/18-views.js',
   'js/19-goals.js',
   'js/20-filt.js',
