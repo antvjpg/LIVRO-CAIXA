@@ -203,6 +203,22 @@
     return Math.max(0, Number(inv.value ?? 0));
   }
 
+  function dashPatrimonyAt(cutoff) {
+    if (!cutoff) return 0;
+    const banksAt = banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff), 0);
+    const pocketsAt = pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff), 0);
+    const investmentsAt = investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff), 0);
+    return banksAt + pocketsAt + investmentsAt;
+  }
+
+  function dashPatrimonyParts(cutoff) {
+    return {
+      banks: banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff), 0),
+      pockets: pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff), 0),
+      investments: investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff), 0)
+    };
+  }
+
   function totalInvestBalance() {
     return investments.reduce((sum, i) => {
       if (i.type === 'Renda Fixa') return sum + fixedIncomeCurrentValue(i);

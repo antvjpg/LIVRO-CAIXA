@@ -599,21 +599,6 @@
     return out;
   }
 
-  function dashPatrimonyAt(cutoff) {
-    if (!cutoff) return 0;
-    const banksAt = banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff), 0);
-    const pocketsAt = pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff), 0);
-    const investmentsAt = investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff), 0);
-    return banksAt + pocketsAt + investmentsAt;
-  }
-
-  function dashPatrimonyParts(cutoff) {
-    return {
-      banks: banks.reduce((sum, bank) => sum + balanceAtDate(bank.id, cutoff), 0),
-      pockets: pockets.reduce((sum, pocket) => sum + pocketBalanceAtDate(pocket, cutoff), 0),
-      investments: investments.reduce((sum, inv) => sum + investmentValueAtDate(inv, cutoff), 0)
-    };
-  }
 
   function dashPercentDelta(current, previous) {
     if (!dashFilters.compare) return null;
