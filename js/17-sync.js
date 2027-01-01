@@ -352,48 +352,6 @@ document.body.classList.remove('is-data-loading');
 
   // totalInvestBalance/pocketMovementTotal/pocketCurrentBalance/normalizePockets/totalPocketBalance: definidos canonicamente em js/11-domain.js
 
-  // normalizeGoals/goalCurrentAmount: definidos canonicamente em js/11-domain.js
-
-  // totalPocketBalance: definido canonicamente em js/11-domain.js
-
-  let VIEW_PERIOD_KEY;
-
-  let viewPeriod;
-
-
-  function loadViewPeriod() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(VIEW_PERIOD_KEY) || 'null');
-      if (saved && (saved.mode === 'all' || /^\d{4}-\d{2}$/.test(String(saved.month || '')))) {
-        viewPeriod = { mode: saved.mode === 'all' ? 'all' : 'month', month: saved.month || currentMonthYM() };
-      }
-    } catch (err) { viewPeriod = { mode:'month', month:currentMonthYM() }; }
-  }
-  function saveViewPeriod() { try { localStorage.setItem(VIEW_PERIOD_KEY, JSON.stringify(viewPeriod)); } catch (err) {} }
-  // activePeriodRange/periodLabel/periodMatchesDate/periodMatchesMovement: definidos canonicamente em js/11-domain.js
-  function updatePeriodUI() {
-    const label = periodLabel();
-    const activeTop = document.getElementById('periodActiveLabelTop');
-    const input = document.getElementById('periodMonthInput');
-    const picker = document.getElementById('btnPeriodPicker');
-    if (activeTop) activeTop.textContent = viewPeriod.mode === 'all' ? 'Todo o histórico' : label;
-    if (picker) picker.setAttribute('aria-label', viewPeriod.mode === 'all' ? 'Escolher mês (todo o histórico selecionado)' : `Escolher mês: ${label}`);
-    if (input) input.value = viewPeriod.mode === 'all' ? '' : viewPeriod.month;
-  }
-  function setViewPeriod(mode, month = currentMonthYM(), rerender = true) {
-    viewPeriod = { mode: mode === 'all' ? 'all' : 'month', month: String(month || currentMonthYM()).slice(0,7) };
-    saveViewPeriod(); updatePeriodUI();
-    if (rerender) { renderCategorySummary(); renderLedger(); renderInvestments(); renderPocketBalances(); renderPockets(); renderPeriodSummaries(); if (typeof renderContasMovements === 'function' && !document.getElementById('contasMovementsView')?.hidden) renderContasMovements(); }
-  }
-  function shiftViewPeriod(delta) {
-    if (viewPeriod.mode === 'all') return;
-    const [year, month] = viewPeriod.month.split('-').map(Number);
-    const date = new Date(year, month - 1 + delta, 1);
-    setViewPeriod('month', `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`);
-  }
-  window.shiftViewPeriod = shiftViewPeriod;
-  window.setViewPeriod = setViewPeriod;
-  // renderPeriodSummaries/periodSummaryHTML: definidos canonicamente em js/18-views.js
-
-  // monthKeyOffset: definido canonicamente em js/10-state.js
-  // netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/11-domain.js
+  // normalizeGoals/goalCurrentAmount/totalPocketBalance: definidos canonicamente em js/11-domain.js
+  // monthKeyOffset/netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/10-state.js/js/11-domain.js
+  // período de visão (load/save/set/update/shift) e renderPeriodSummaries: definidos canonicamente em js/15-nav.js / js/18-views.js
