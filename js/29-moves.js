@@ -376,3 +376,33 @@
   document.getElementById('pmAporte').onclick = () => setPocketMovementMode('aporte');
   document.getElementById('pmResgate').onclick = () => setPocketMovementMode('resgate');
   document.getElementById('pmRendimento').onclick = () => setPocketMovementMode('rendimento');
+
+  // Edição/exclusão de movimentação (extraído de 99-init.js)
+  window.editYield = function(yieldId) {
+    const y = yieldsLog.find(x => x.id === yieldId);
+    if (!y) return;
+    if (y.targetType === 'invest') return loadInvestmentMovementForEdit(y);
+    if (y.targetType === 'pocket') return loadPocketMovementForEdit(y);
+  };
+
+  window.deleteYield = function(yieldId) {
+    const y = yieldsLog.find(x => x.id === yieldId);
+    if (!y) return;
+    if (!confirm('Deseja excluir este registro de movimentação? O saldo será ajustado automaticamente.')) return;
+    const list = y.targetType === 'invest' ? investments : pockets;
+    const item = list.find(x => x.id === y.targetId);
+    if (item) {
+      const isCrypto = y.targetType === 'invest' && isCryptoType(item.type) && y.units != null;
+      if (isCrypto) {
+        const latestPrice = item.priceHistory && item.priceHistory.length ? Number(item.priceHistory[item.priceHistory.length - 1].price) : Number(y.price || 0);
+        syncDerivedCryptoValue(item, latestPrice);
+        item.price = latestPrice || item.price || null;
+      } else if (y.targetType === 'invest') {
+        item.value = Math.max(0, (item.value || 0) - movementDelta(y));
+      }
+    }
+    yieldsLog = yieldsLog.filter(x => x.id !== yieldId);
+    if (item && y.targetType === 'invest' && item.type === 'Renda Fixa') syncDerivedInvestmentValue(item);
+    persistAll();
+    render();
+  };
