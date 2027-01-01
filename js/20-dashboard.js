@@ -455,6 +455,28 @@
     }
   }
 
+  window.applyCustomPeriod = function() {
+    const start = document.getElementById('customPeriodStart')?.value;
+    const end = document.getElementById('customPeriodEnd')?.value;
+
+    if (!start || !end) {
+      alert('Selecione data de início e fim');
+      return;
+    }
+
+    if (new Date(start) > new Date(end)) {
+      alert('Data de início deve ser anterior à data de fim');
+      return;
+    }
+
+    dashFilters.period = 'custom';
+    dashFilters.customStart = start;
+    dashFilters.customEnd = end;
+    dashSaveFilters();
+    closeAllPanels();
+    renderDashboardViews();
+  };
+
   function dashPreset() {
     if (dashFilters.period === 'custom') {
       const start = dashParseISO(dashFilters.customStart);
