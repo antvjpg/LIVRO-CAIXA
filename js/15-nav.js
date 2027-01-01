@@ -44,8 +44,8 @@
   }
 
   // Período de visão (estado/persistência/UI) — canônico aqui (nav/estado de visão)
-  let VIEW_PERIOD_KEY;
-  let viewPeriod;
+  let VIEW_PERIOD_KEY = 'livrocaixa_view_period_v18_08';
+  let viewPeriod = { mode: 'month', month: (typeof currentMonthYM === 'function' ? currentMonthYM() : '') };
 
   function loadViewPeriod() {
     try {

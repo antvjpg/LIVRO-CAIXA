@@ -106,11 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* [JS 09] EVENTOS / INTERAÇÕES / MODAIS — nav principal extraído para js/15-nav.js */
   if (typeof initTabNav === 'function') initTabNav();
-  COLLECTIONS = ['banks', 'categories', 'entries', 'investments', 'pockets', 'yieldsLog', 'recurringBills', 'receivables', 'budgets', 'goals', 'cards', 'purchases', 'invoiceLaunches'];
-  lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
-  realtimeUnsubscribers = [];
-  VIEW_PERIOD_KEY = 'livrocaixa_view_period_v18_08';
-  viewPeriod = { mode: 'month', month: currentMonthYM() };
+  // COLLECTIONS/lastSynced/realtimeUnsubscribers: defaults canônicos em js/16-sync-ui.js
+  // VIEW_PERIOD_KEY/viewPeriod: defaults canônicos em js/15-nav.js
   /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor).
      Atribuí-los aqui lançava "TypeError: Assignment to constant variable" no
      DOMContentLoaded, abortando todo o restante da inicialização (inclusive o

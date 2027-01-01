@@ -8,11 +8,11 @@
     return docRef().collection(name);
   }
 
-  let COLLECTIONS;
+  let COLLECTIONS = ['banks', 'categories', 'entries', 'investments', 'pockets', 'yieldsLog', 'recurringBills', 'receivables', 'budgets', 'goals', 'cards', 'purchases', 'invoiceLaunches'];
 
-  let lastSynced;
+  let lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
 
-  let realtimeUnsubscribers;
+  let realtimeUnsubscribers = [];
 
 
   /* Firestore rejeita undefined ("Unsupported field value") e rejeita o
