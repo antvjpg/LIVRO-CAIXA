@@ -68,6 +68,9 @@
   function sortDisplayOrder(list) {
     return [...(list || [])].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   }
+  window.moveInvestment = (id, direction) => moveDisplayItem('investments', id, direction);
+  window.movePocket = (id, direction) => moveDisplayItem('pockets', id, direction);
+
   async function moveDisplayItem(collectionName, id, direction) {
     const list = collectionName === 'investments' ? investments : pockets;
     ensureDisplayOrder(list);

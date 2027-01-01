@@ -109,17 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
   COLLECTIONS = ['banks', 'categories', 'entries', 'investments', 'pockets', 'yieldsLog', 'recurringBills', 'receivables', 'budgets', 'goals', 'cards', 'purchases', 'invoiceLaunches'];
   lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
   realtimeUnsubscribers = [];
-
-  window.moveInvestment = (id, direction) => moveDisplayItem('investments', id, direction);
-  window.movePocket = (id, direction) => moveDisplayItem('pockets', id, direction);
-
-  window.addEventListener('error', event => {
-    const error = event.error || new Error(event.message || 'Erro de interface');
-    if (!error.__livroCaixaLogged) { error.__livroCaixaLogged = true; console.error('erro de interface', error); }
-  });
-  window.addEventListener('unhandledrejection', event => {
-    console.error('rejeição assíncrona', event.reason || new Error('Promise rejeitada sem motivo informado'));
-  });
   VIEW_PERIOD_KEY = 'livrocaixa_view_period_v18_08';
   viewPeriod = { mode: 'month', month: currentMonthYM() };
   /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor).
