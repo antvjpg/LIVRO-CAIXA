@@ -10,6 +10,7 @@ import path from "node:path";
 
 export const JS_FILES = [
   "00-bootstrap.js",
+  "09-ops.js",
   "10-state.js",
   "11-domain.js",
   "12-auth.js",

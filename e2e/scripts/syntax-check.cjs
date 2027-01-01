@@ -37,6 +37,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const JS_FILES = [
   'js/00-bootstrap.js',
+  'js/09-ops.js',
   'js/10-state.js',
   'js/11-domain.js',
   'js/12-auth.js',

@@ -151,26 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
   pendingImportSource = '';
   currentType = 'in';
   editingEntryId = null;
-  pendingOperations = {}; // Rastreador de operações pendentes por ID
-  window.pendingOperations = pendingOperations; // Tornar acessível para outros módulos
-  initialisationComplete = false; // Será definido após a inicialização completa
-  initialisationState = 'loading'; // Estados: 'loading', 'ready', 'error'
-  // Inicia o rastreamento de uma operação assíncrona
-  function trackOperation(operationId) {
-    pendingOperations[operationId] = { startedAt: Date.now(), userId: currentUser?.uid };
-  }
-  // Remove o rastro de uma operação ao concluí-la
-  function finishOperation(operationId) {
-    delete pendingOperations[operationId];
-  }
-  // Invalida todas as operações de um usuário diferente
-  function invalidateUserOperations(uid) {
-    Object.keys(pendingOperations).forEach(id => {
-      if (pendingOperations[id].userId && pendingOperations[id].userId !== uid) {
-        delete pendingOperations[id];
-      }
-    });
-  }
 
 // Atualizar interface de Proteção Local após featuresettings estar inicializado
 
