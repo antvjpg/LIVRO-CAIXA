@@ -1810,37 +1810,7 @@ window.deletePocket = function(id) {
 
   // editInvest: extraído para js/33-forms.js
 
-  window.closeAllPanels = function() {
-    closeFilterChoice();
-    closeCategoryPicker();
-    /* Limpa o estado do painel de lançamento de conta; sem isso, cancelar o
-       showConfirm interno de launchBill deixava pendingBillLaunch stale. */
-    pendingBillLaunch = null;
-    /* Painel "compromissos do dia" é um .modal-overlay dinâmico (#bill-day-panel).
-       Sem removê-lo aqui, um Escape (handler global em keydown) escondia só o
-       .panel.open interno e mantinha o overlay escuro preso na tela — deadlock
-       com botão × inacessível, exigindo reload. closeBillDayPanel remove o overlay. */
-    window.closeBillDayPanel?.();
-    const overlay = document.getElementById('modalOverlay');
-    overlay.classList.remove('open');
-    document.querySelectorAll('.panel.open, .panel').forEach(p => p.classList.remove('open'));
-    returnToEntryAfterCategory = false;
-
-    /* Restaura o foco ao gatilho original somente se ele ainda pertence ao
-       documento e continua visível/habilitado. Em logout/teardown, elementos
-       removidos ou ocultos não recebem foco. */
-    const returnFocus = window.__a11yModalReturnFocus;
-    window.__a11yModalReturnFocus = null;
-    const authOverlay = document.getElementById('authOverlay');
-    const authenticatedUiVisible = !authOverlay || authOverlay.classList.contains('hidden');
-    if (authenticatedUiVisible && returnFocus && returnFocus.isConnected && !returnFocus.disabled
-      && returnFocus.getClientRects().length > 0
-      && !returnFocus.closest('[hidden], [aria-hidden="true"], [inert]')
-      && getComputedStyle(returnFocus).visibility !== 'hidden') {
-      try { returnFocus.focus({ preventScroll: true }); }
-      catch { try { returnFocus.focus(); } catch (_) {} }
-    }
-  }
+  // closeAllPanels: extraído para js/18-views.js
 
   // applyCustomPeriod: extraído para js/20-dashboard.js
 

@@ -3685,3 +3685,37 @@ function checkLocalPinLock() {
     host.innerHTML = `<div class="inicio-budget-summary"><div class="inicio-budget-percent ${tier}"><strong>${pctText}</strong><small>${statusLabel}</small></div><div class="inicio-budget-track" role="progressbar" aria-label="Utilização geral do orçamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(visualPct)}" aria-valuetext="${pctText} do limite"><i class="${tier}" style="width:${visualPct.toFixed(2)}%" data-real-percent="${pct.toFixed(2)}"></i></div><div class="inicio-budget-values"><span><small>Utilizado</small><b>${fmt(spent)}</b></span><span><small>Previsto</small><b>${fmt(planned)}</b></span><span><small>Disponível</small><b class="${rest < 0 ? 'negative' : ''}">${fmt(rest)}</b></span></div></div><div class="inicio-budget-divider"></div><div class="inicio-budget-categories">${categoryHTML}</div><div class="inicio-budget-divider"></div><button type="button" class="inicio-budget-action" data-open-budget>Ver todos os orçamentos<span class="inicio-budget-chevron" aria-hidden="true"></span></button>`;
     host.querySelectorAll('[data-open-budget]').forEach(button => button.addEventListener('click', () => { if (typeof openBudgetModal === 'function') openBudgetModal(); }));
   }
+
+  // closeAllPanels: canônico aqui (UI/modais). Deps globais/DOM: closeFilterChoice/closeCategoryPicker,
+  // pendingBillLaunch (25-bills), returnToEntryAfterCategory (10-state), window.closeBillDayPanel.
+  window.closeAllPanels = function() {
+    closeFilterChoice();
+    closeCategoryPicker();
+    /* Limpa o estado do painel de lançamento de conta; sem isso, cancelar o
+       showConfirm interno de launchBill deixava pendingBillLaunch stale. */
+    pendingBillLaunch = null;
+    /* Painel "compromissos do dia" é um .modal-overlay dinâmico (#bill-day-panel).
+       Sem removê-lo aqui, um Escape (handler global em keydown) escondia só o
+       .panel.open interno e mantinha o overlay escuro preso na tela — deadlock
+       com botão × inacessível, exigindo reload. closeBillDayPanel remove o overlay. */
+    window.closeBillDayPanel?.();
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.remove('open');
+    document.querySelectorAll('.panel.open, .panel').forEach(p => p.classList.remove('open'));
+    returnToEntryAfterCategory = false;
+
+    /* Restaura o foco ao gatilho original somente se ele ainda pertence ao
+       documento e continua visível/habilitado. Em logout/teardown, elementos
+       removidos ou ocultos não recebem foco. */
+    const returnFocus = window.__a11yModalReturnFocus;
+    window.__a11yModalReturnFocus = null;
+    const authOverlay = document.getElementById('authOverlay');
+    const authenticatedUiVisible = !authOverlay || authOverlay.classList.contains('hidden');
+    if (authenticatedUiVisible && returnFocus && returnFocus.isConnected && !returnFocus.disabled
+      && returnFocus.getClientRects().length > 0
+      && !returnFocus.closest('[hidden], [aria-hidden="true"], [inert]')
+      && getComputedStyle(returnFocus).visibility !== 'hidden') {
+      try { returnFocus.focus({ preventScroll: true }); }
+      catch { try { returnFocus.focus(); } catch (_) {} }
+    }
+  };
