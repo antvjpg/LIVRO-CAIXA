@@ -32,13 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // PWA: extraído para js/14-theme.js (initPwa)
   if (typeof initPwa === 'function') initPwa();
 
-    document.querySelectorAll('.mobile-bottom-nav button').forEach((button) => {
-      button.addEventListener('click', () => {
-        if (!button.dataset.destination) return;
-        switchTab(button.dataset.destination);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
+
   // estado global/coleções/flags de edição: defaults canônicos em js/10-state.js
   // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   if (typeof initFontUI === 'function') initFontUI();

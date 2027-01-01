@@ -249,6 +249,13 @@
     window.tabScrollPositions = window.tabScrollPositions || {};
     const tabScrollPositions = window.tabScrollPositions;
     window.tabHistory = window.tabHistory || [];
+    document.querySelectorAll('.mobile-bottom-nav button').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!button.dataset.destination) return;
+        switchTab(button.dataset.destination);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
     window.switchTabOriginal = function(tabName, opts = {}) {
       if (tabName === 'caixa') tabName = 'contas';
       /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
