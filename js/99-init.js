@@ -1793,21 +1793,7 @@ window.deletePocket = function(id) {
   document.getElementById('imResgate').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'resgate'; updateInvestmentMovementUI(); } };
   document.getElementById('imRendimento').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'rendimento'; updateInvestmentMovementUI(); } };
 
-  window.openPocketMovementModal = function(kind, id) {
-    const item = pockets.find(x => x.id === id);
-    if (!item) return;
-    pocketMovementTarget = { kind: ['aporte','resgate','rendimento'].includes(kind) ? kind : 'aporte', id };
-    pocketMovementEditingId = null;
-    document.getElementById('pmData').value = todayISO();
-    setMoneyInput('pmValor', 0);
-    document.getElementById('pmDesc').value = '';
-    updatePocketMovementUI();
-    openModal('panelPocketMovement');
-  };
-
-  document.getElementById('pmAporte').onclick = () => setPocketMovementMode('aporte');
-  document.getElementById('pmResgate').onclick = () => setPocketMovementMode('resgate');
-  document.getElementById('pmRendimento').onclick = () => setPocketMovementMode('rendimento');
+  // openPocketMovementModal/wiring: extraído para js/29-moves.js
 
     document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
@@ -2927,54 +2913,7 @@ VALOR: ${fmt(pseudoBill.amount)}
 
   // Conciliação de caixinha: extraída para js/29-moves.js (cluster coerente de movimentos/caixinha).
 
-  document.getElementById('pmSalvar').onclick = async () => {
-    if (!pocketMovementTarget) return;
-    const item = pockets.find(x => x.id === pocketMovementTarget.id);
-    if (!item) return;
-    const date = document.getElementById('pmData').value || todayISO();
-    const dateEnd = date;
-    const amount = readMoneyInput('pmValor');
-    const desc = document.getElementById('pmDesc').value.trim();
-    const kind = pocketMovementTarget.kind;
-    if (!isFinite(amount) || amount <= 0) { alert('Informe um valor válido.'); return; }
-
-    const delta = kind === 'resgate' ? -amount : amount;
-    const baseBalance = pocketCurrentBalance(item) - (pocketMovementEditingId ? movementDelta(yieldsLog.find(y => y.id === pocketMovementEditingId) || {}) : 0);
-    if (baseBalance + delta < 0) { alert('O resgate não pode ser maior que o saldo disponível.'); return; }
-    if (pocketMovementEditingId) {
-      const old = yieldsLog.find(x => x.id === pocketMovementEditingId);
-      if (old) {
-        old.date = date;
-        old.dateEnd = dateEnd;
-        old.amount = amount;
-        old.desc = desc;
-        old.kind = kind;
-      }
-      pocketMovementEditingId = null;
-    } else {
-      yieldsLog.push({
-        id: 'pmv' + Date.now() + Math.random().toString(36).slice(2, 7),
-        targetType: 'pocket',
-        targetId: item.id,
-        kind,
-        date,
-        dateEnd,
-        amount,
-        desc
-      });
-    }
-
-    try {
-      await persistAll();
-      simpleLog?.info?.('pocket.movement', 'Movimento de caixinha registrado.', { natureza: kind });
-    } catch (err) {
-      console.error(err);
-      simpleLog?.error?.('pocket.movement', 'Falha ao salvar movimento de caixinha.', err, { natureza: kind });
-    }
-    pocketMovementTarget = null;
-    closeAllPanels();
-    render();
-  };
+  // pmSalvar (movimento caixinha): extraído para js/29-moves.js
   pendingPricePoint = null;
 
 
