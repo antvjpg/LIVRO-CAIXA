@@ -87,9 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.menuNav?.restoreMenuState?.();
   if (typeof initFilterUI === 'function') initFilterUI();
 
-  const todayLabelEl = document.getElementById('todayLabel');
-  if (todayLabelEl) todayLabelEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-
   // Auth handlers: extraídos para js/32-auth-ui.js (initAuthHandlers)
   if (typeof initAuthHandlers === 'function') initAuthHandlers();
 

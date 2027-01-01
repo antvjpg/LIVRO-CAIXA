@@ -154,6 +154,8 @@
   window.initPeriodBarUI = initPeriodBarUI;
 
   function initFabUI() {
+    const todayLabelEl = document.getElementById('todayLabel');
+    if (todayLabelEl) todayLabelEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
     const fab = document.getElementById('fabAdd');
     if (fab) fab.onclick = () => {
       const activeTab = document.body.dataset.tab || (typeof currentTab !== 'undefined' ? currentTab : 'inicio');
