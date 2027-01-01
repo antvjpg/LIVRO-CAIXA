@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA — 20-model.js: cálculo/modelo do dashboard (derivado de estado) */
+/* LIVRO-CAIXA — 20-dash-calc.js: cálculo/modelo do dashboard (derivado de estado) */
 
   // ---------------------------------------------------------------------------
   // Cálculo / modelo (derivado de estado)

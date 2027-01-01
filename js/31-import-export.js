@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/31-io.js — importação e exportação (app.js: 14364-15128). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/31-import-export.js — importação e exportação (app.js: 14364-15128). Separação por responsabilidade; conteúdo preservado. */
 
   function setPasteStatus(message) { document.getElementById('pasteStatus').textContent = message; }
 

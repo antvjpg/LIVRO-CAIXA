@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/23-labs.js — labs, orçamento e configurações (extraído de 20-dashboard.js). */
+/* LIVRO-CAIXA · js/23-labs-prefs.js — labs, orçamento e configurações (extraído de 20-dashboard.js). */
 
   function renderFeatureProfile() {
     const reminders = document.getElementById('featureReminders'); if (reminders) reminders.checked = featureSettings.reminders;

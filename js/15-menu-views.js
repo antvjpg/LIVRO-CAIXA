@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/15-menu.js — subviews do Menu/gestão (extraído de 99-init.js). */
+/* LIVRO-CAIXA · js/15-menu-views.js — subviews do Menu/gestão (extraído de 99-init.js). */
 (function () {
   const LAST_MANAGEMENT_PAGE_KEY = 'livrocaixa_last_management_page';
   const state = {

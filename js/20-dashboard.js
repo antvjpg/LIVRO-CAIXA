@@ -1,6 +1,6 @@
 /* LIVRO-CAIXA · js/20-dashboard.js — dashboard: render/orquestração (DOM).
  * Clusters extraídos: 20-filters.js (filtros/range), 20-chart.js (helpers chart),
- * 20-model.js (cálculo/resumo). Este módulo: render + init/orquestração.
+ * 20-dash-calc.js (cálculo/resumo). Este módulo: render + init/orquestração.
  */
 
 // ---------------------------------------------------------------------------
@@ -374,7 +374,7 @@
 
   /* Escopo de lançamentos do período já marcado como transferência ou não. */
 
-  // Cálculo/modelo do dashboard: extraído para js/20-model.js
+  // Cálculo/modelo do dashboard: extraído para js/20-dash-calc.js
 
   // render da aba Dashboard: extraído para js/20-dash-tab.js
 

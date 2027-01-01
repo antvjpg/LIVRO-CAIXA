@@ -174,7 +174,7 @@
   }
 
   /* Exporta o backup como arquivo JSON para download.
-     Reutiliza downloadBlob() de js/31-io.js (mesmo escopo global). */
+     Reutiliza downloadBlob() de js/31-import-export.js (mesmo escopo global). */
   function exportBackup() {
     try {
       const payload = createBackupPayload();

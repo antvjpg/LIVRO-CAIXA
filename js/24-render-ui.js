@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/24-render.js — orquestrador de render e helpers de movimentos/renda fixa (conteúdo preservado). */
+/* LIVRO-CAIXA · js/24-render-ui.js — orquestrador de render e helpers de movimentos/renda fixa (conteúdo preservado). */
 
 
   function render() {

@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/33-forms.js — handlers de formulários (banco/categoria) extraídos de 99-init.js. */
+/* LIVRO-CAIXA · js/33-base-forms.js — handlers de formulários (banco/categoria) extraídos de 99-init.js. */
 
   // Banco
   window.editBank = function(id) {

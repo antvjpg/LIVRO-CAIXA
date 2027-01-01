@@ -1,4 +1,4 @@
-/* LIVRO-CAIXA · js/29-moves.js — investimentos e movimentos (app.js: 12813-13397). Separação por responsabilidade; conteúdo preservado. */
+/* LIVRO-CAIXA · js/29-reconcile.js — investimentos e movimentos (app.js: 12813-13397). Separação por responsabilidade; conteúdo preservado. */
 
 
   function updateInvestmentMainValue() {
@@ -703,7 +703,7 @@
   document.getElementById('imAporte').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'aporte'; updateInvestmentMovementUI(); } };
   document.getElementById('imResgate').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'resgate'; updateInvestmentMovementUI(); } };
   document.getElementById('imRendimento').onclick = () => { if (investmentMovementTarget) { investmentMovementTarget.kind = 'rendimento'; updateInvestmentMovementUI(); } };
-  // openPocketMovementModal/wiring: extraído para js/29-moves.js
+  // openPocketMovementModal/wiring: extraído para js/29-reconcile.js
     document.getElementById('imQuantidade').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imCotacao').addEventListener('input', updateInvestmentMovementValue);
   document.getElementById('imFetchPrice').onclick = fetchInvestmentMovementPrice;

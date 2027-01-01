@@ -472,7 +472,7 @@ function getTypographyTokenFamily() {
   }
 
   // Cabeçalho de seção do dashboard/indicadores (usado por 18-views e 20-dashboard).
-  // dashSectionHead/dashDeltaHTML: canônicos em js/20-dashboard.js; dashHealthMetric em js/20-model.js
+  // dashSectionHead/dashDeltaHTML: canônicos em js/20-dashboard.js; dashHealthMetric em js/20-dash-calc.js
 
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
@@ -652,7 +652,7 @@ function getTypographyTokenFamily() {
     }
   }
 
-  // getDashboardAlerts: movido para js/20-model.js (consumido por modelo e notificações)
+  // getDashboardAlerts: movido para js/20-dash-calc.js (consumido por modelo e notificações)
 
   /* Notificações/gaveta: extraídas para js/36-notify.js */
 
