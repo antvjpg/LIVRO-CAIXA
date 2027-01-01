@@ -436,18 +436,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
   // reconciliação: extraído para js/22-profile.js (initReconciliationUI)
   if (typeof initReconciliationUI === 'function') initReconciliationUI();
-  document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
-  document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
-  document.getElementById('btnOpenMenuPage')?.addEventListener('click', () => window.switchTab('menu'));
-  document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
-  document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
-  document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
-  document.getElementById('universalSearchResults')?.addEventListener('click', event => {
-    const item = event.target.closest('[data-search-kind]');
-    if (item) universalSearchGo(item.dataset.searchKind, item.dataset.searchId);
-  });
-  document.querySelector('[data-close-notifications]')?.addEventListener('click', closeNotifications);
-  document.getElementById('notificationOverlay')?.addEventListener('click', event => { if (event.target.id === 'notificationOverlay') closeNotifications(); });
+  if (typeof initSearchNotifUI === 'function') initSearchNotifUI();
   document.querySelectorAll('[data-drawer-action]').forEach(button => button.addEventListener('click', () => {
     const action = button.dataset.drawerAction;
     const scrollTo = id => document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -473,32 +462,9 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     if (action === 'profile') window.openMenuProfile?.(button.dataset.profileSection || 'account', button);
     if (action === 'budget') openBudgetModal();
   }));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
   /* Menu profile back/restore/search: extraídos para js/15-menu.js (initMenuProfileUI) */
   window.menuNav?.restoreMenuState?.();
-  const btnOpenFilters = document.getElementById('btnOpenFilters');
-  if (btnOpenFilters) btnOpenFilters.onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
-  document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
-  document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');
-  document.getElementById('filterChoiceClose').onclick = closeFilterChoice;
-  document.getElementById('filterChoiceConfirm').onclick = closeFilterChoice;
-  document.getElementById('filterChoiceSearch').addEventListener('input', event => { filterChoiceSearchTerm = event.target.value || ''; renderFilterChoiceList(); });
-  document.getElementById('fCategoriaTrigger').onclick = () => openCategoryPicker();
-  document.getElementById('catPickerClose').onclick = closeCategoryPicker;
-  document.getElementById('catPickerSearch').addEventListener('input', event => { catPickerSearchTerm = event.target.value || ''; renderCatPickerList(); });
-  document.getElementById('btnApplyFilters').onclick = () => { closeFilterChoice(); refreshFilteredViews(); closeAllPanels(); };
-
-  document.getElementById('btnClearFilters').onclick = () => {
-    document.getElementById('filterFlow').value = '';
-    document.getElementById('filterDateStart').value = '';
-    document.getElementById('filterDateEnd').value = '';
-    clearSelectedFilterValues('filterBank');
-    clearSelectedFilterValues('filterCategory');
-    document.getElementById('filterText').value = '';
-    refreshFilterChoiceSummaries();
-    if (activeFilterChoice) renderFilterChoiceList();
-    refreshFilteredViews();
-  };
+  if (typeof initFilterUI === 'function') initFilterUI();
 
   // deleteEntry/deleteBank/deleteCategory: movidos para js/33-forms.js
   // deleteInvest/deletePocket: movidos para js/29-moves.js

@@ -3746,3 +3746,47 @@ function checkLocalPinLock() {
     }, true);
   }
   window.initSingleActionGuard = initSingleActionGuard;
+
+  function initSearchNotifUI() {
+    document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
+    document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
+    document.getElementById('btnOpenMenuPage')?.addEventListener('click', () => window.switchTab('menu'));
+    document.querySelector('[data-close-search]')?.addEventListener('click', closeUniversalSearch);
+    document.getElementById('universalSearchInput')?.addEventListener('input', event => renderUniversalSearchResults(event.target.value || ''));
+    document.getElementById('universalSearchOverlay')?.addEventListener('click', event => { if (event.target.id === 'universalSearchOverlay') closeUniversalSearch(); });
+    document.getElementById('universalSearchResults')?.addEventListener('click', event => {
+      const item = event.target.closest('[data-search-kind]');
+      if (item) universalSearchGo(item.dataset.searchKind, item.dataset.searchId);
+    });
+    document.querySelector('[data-close-notifications]')?.addEventListener('click', closeNotifications);
+    document.getElementById('notificationOverlay')?.addEventListener('click', event => { if (event.target.id === 'notificationOverlay') closeNotifications(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
+  }
+  window.initSearchNotifUI = initSearchNotifUI;
+
+  function initFilterUI() {
+    const btnOpenFilters = document.getElementById('btnOpenFilters');
+    if (btnOpenFilters) btnOpenFilters.onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
+    document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');
+    document.getElementById('filterCategoryTrigger').onclick = () => openFilterChoice('category');
+    document.getElementById('filterChoiceClose').onclick = closeFilterChoice;
+    document.getElementById('filterChoiceConfirm').onclick = closeFilterChoice;
+    document.getElementById('filterChoiceSearch').addEventListener('input', event => { filterChoiceSearchTerm = event.target.value || ''; renderFilterChoiceList(); });
+    document.getElementById('fCategoriaTrigger').onclick = () => openCategoryPicker();
+    document.getElementById('catPickerClose').onclick = closeCategoryPicker;
+    document.getElementById('catPickerSearch').addEventListener('input', event => { catPickerSearchTerm = event.target.value || ''; renderCatPickerList(); });
+    document.getElementById('btnApplyFilters').onclick = () => { closeFilterChoice(); refreshFilteredViews(); closeAllPanels(); };
+
+    document.getElementById('btnClearFilters').onclick = () => {
+      document.getElementById('filterFlow').value = '';
+      document.getElementById('filterDateStart').value = '';
+      document.getElementById('filterDateEnd').value = '';
+      clearSelectedFilterValues('filterBank');
+      clearSelectedFilterValues('filterCategory');
+      document.getElementById('filterText').value = '';
+      refreshFilterChoiceSummaries();
+      if (activeFilterChoice) renderFilterChoiceList();
+      refreshFilteredViews();
+    };
+  }
+  window.initFilterUI = initFilterUI;
