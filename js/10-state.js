@@ -363,6 +363,13 @@ function normalizeReceiptValue(value) {
   function normalizeEmojiSearch(value) {
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
+
+  function emojiLabel(icon) {
+    const cat = (typeof EMOJI_CATALOG !== 'undefined' && EMOJI_CATALOG) || window.LC_EMOJI_CATALOG || [];
+    const hit = cat.find(item => Array.isArray(item) ? item[0] === icon : (item && item.icon === icon));
+    if (!hit) return 'Emoji personalizado';
+    return Array.isArray(hit) ? hit[1] : (hit.label || 'Ícone');
+  }
   function monthEndDate(month) {
     const [year, value] = String(month || '').split('-').map(Number);
     return `${month}-${String(new Date(year, value, 0).getDate()).padStart(2, '0')}`;

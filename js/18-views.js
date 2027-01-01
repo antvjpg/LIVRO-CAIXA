@@ -1015,10 +1015,7 @@ function getTypographyTokenFamily() {
 
   let EMOJI_CATALOG = window.LC_EMOJI_CATALOG || [];
 
-  function emojiLabel(icon) {
-    return (EMOJI_CATALOG.find(([emoji]) => emoji === icon) || [icon, 'Emoji personalizado'])[1];
-  }
-  // isEmojiValue/normalizeEmojiSearch: definidos canonicamente em js/10-state.js
+  // emojiLabel/isEmojiValue/normalizeEmojiSearch: definidos canonicamente em js/10-state.js
   function setCategoryDraftIcon(icon) {
     const resolved = typeof LC_ICON !== 'undefined'
       ? LC_ICON.resolveIcon(icon)
