@@ -2,22 +2,31 @@
 
   let lcPersistChain = Promise.resolve();
 
+  // Mapa canônico de acesso ao estado (evita drift entre get/set)
+  const STATE_ACCESS = {
+    banks:          { get: () => banks,          set: (arr) => { banks = arr.filter(bk => bk.id !== 'geral' && String(bk.name || '').toLowerCase() !== 'geral'); } },
+    categories:     { get: () => categories,     set: (arr) => { categories = [...(arr || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR')); } },
+    entries:        { get: () => entries,        set: (arr) => { entries = arr; } },
+    investments:    { get: () => investments,    set: (arr) => { investments = sortDisplayOrder(arr); } },
+    pockets:        { get: () => pockets,        set: (arr) => { pockets = sortDisplayOrder(arr); } },
+    yieldsLog:      { get: () => yieldsLog,      set: (arr) => { yieldsLog = arr; } },
+    recurringBills: { get: () => recurringBills, set: (arr) => { recurringBills = arr; } },
+    receivables:    { get: () => receivables,    set: (arr) => { receivables = arr; } },
+    budgets:        { get: () => budgets,        set: (arr) => { budgets = arr; } },
+    goals:          { get: () => goals,          set: (arr) => { goals = arr; } },
+    invoiceLaunches:{ get: () => invoiceLaunches,set: (arr) => { invoiceLaunches = arr; } },
+    cards:          { get: () => cards,          set: (arr) => { cards = arr; } },
+    purchases:      { get: () => purchases,      set: (arr) => { purchases = arr; } }
+  };
+
+  function getStateArray(name) {
+    const a = STATE_ACCESS[name];
+    return a ? a.get() : undefined;
+  }
+
   function setStateArray(name, arr) {
-    switch (name) {
-      case 'banks': banks = arr.filter(bk => bk.id !== 'geral' && bk.name.toLowerCase() !== 'geral'); break;
-      case 'categories': categories = [...(arr || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR')); break;
-      case 'entries': entries = arr; break;
-      case 'investments': investments = sortDisplayOrder(arr); break;
-      case 'pockets': pockets = sortDisplayOrder(arr); break;
-      case 'yieldsLog': yieldsLog = arr; break;
-      case 'recurringBills': recurringBills = arr; break;
-      case 'receivables': receivables = arr; break;
-      case 'budgets': budgets = arr; break;
-      case 'goals': goals = arr; break;
-      case 'invoiceLaunches': invoiceLaunches = arr; break;
-      case 'cards': cards = arr; break;
-      case 'purchases': purchases = arr; break;
-    }
+    const a = STATE_ACCESS[name];
+    if (a) a.set(arr);
   }
 
   async function loadState() {
@@ -200,23 +209,6 @@ document.body.classList.remove('is-data-loading');
     }
   }
 
-  function getStateArray(name) {
-    switch (name) {
-      case 'banks': return banks;
-      case 'categories': return categories;
-      case 'entries': return entries;
-      case 'investments': return investments;
-      case 'pockets': return pockets;
-      case 'yieldsLog': return yieldsLog;
-      case 'recurringBills': return recurringBills;
-      case 'receivables': return receivables;
-      case 'budgets': return budgets;
-      case 'goals': return goals;
-      case 'invoiceLaunches': return invoiceLaunches;
-      case 'cards': return cards;
-      case 'purchases': return purchases;
-    }
-  }
 
   /* [JS 06] FIREBASE / STORAGE / SINCRONIZAÇÃO / MIGRAÇÕES */
   function flushSnapshotBuffer() {
@@ -342,16 +334,9 @@ document.body.classList.remove('is-data-loading');
     }
   }
 
+  // API pública de persistência (save* preserva semântica por domínio; persiste diff completo)
   function persistAll(operation = null) { return persistNow(operation); }
   function saveBanks(operation = null) { return persistAll(operation); }
   function saveCategories(operation = null) { return persistAll(operation); }
   function saveEntries(operation = null) { return persistAll(operation); }
   function saveInvestments(operation = null) { return persistAll(operation); }
-
-  // bankBalance/totalBankBalance: definidos canonicamente em js/11-domain.js
-
-  // totalInvestBalance/pocketMovementTotal/pocketCurrentBalance/normalizePockets/totalPocketBalance: definidos canonicamente em js/11-domain.js
-
-  // normalizeGoals/goalCurrentAmount/totalPocketBalance: definidos canonicamente em js/11-domain.js
-  // monthKeyOffset/netFlowForMonth/monthlyFlowInsight/percentOfTotal/financialIcon: definidos canonicamente em js/10-state.js/js/11-domain.js
-  // período de visão (load/save/set/update/shift) e renderPeriodSummaries: definidos canonicamente em js/15-nav.js / js/18-views.js
