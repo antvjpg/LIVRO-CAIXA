@@ -1337,62 +1337,7 @@ window.deletePocket = function(id) {
 
   // ===== Feature 3 — Subcategorias dentro de uma categoria principal =====
   // subcategorias: extraído para js/33-forms.js
-transferReceiptReaderState = null;
-
-
-const TRANSFER_RECEIPT_MAX_SIZE = 15 * 1024 * 1024;
-const TRANSFER_RECEIPT_ALLOWED_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf'
-]);
-
-document.getElementById('transferReceiptFile').addEventListener('change', (ev) => {
-  const file = ev.target.files?.[0];
-  if (!file) return;
-
-  if (!TRANSFER_RECEIPT_ALLOWED_TYPES.has(file.type)) {
-    clearTransferReceiptReaderState();
-    setTransferReceiptFileStatus(
-      'Formato não suportado. Use JPG, PNG, WEBP ou PDF.',
-      true
-    );
-    alert('Formato de comprovante não suportado. Use JPG, PNG, WEBP ou PDF.');
-    return;
-  }
-
-  if (file.size <= 0) {
-    clearTransferReceiptReaderState();
-    setTransferReceiptFileStatus('O arquivo está vazio.', true);
-    alert('O arquivo selecionado está vazio.');
-    return;
-  }
-
-  if (file.size > TRANSFER_RECEIPT_MAX_SIZE) {
-    clearTransferReceiptReaderState();
-    setTransferReceiptFileStatus(
-      'Arquivo muito grande. O limite para comprovantes é de 15 MB.',
-      true
-    );
-    alert('O comprovante é muito grande. O limite é de 15 MB.');
-    return;
-  }
-
-  transferReceiptReaderState = {
-    file,
-    name: file.name,
-    type: file.type,
-    size: file.size
-  };
-
-  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-
-  setTransferReceiptFileStatus(
-    `Comprovante selecionado: ${file.name} · ${sizeMB} MB. Pronto para análise.`
-  );
-
-});
+// transfer receipt state/wiring: movido para js/30-transfer.js
 document.getElementById('tSalvar').onclick = async () => {
     const dateInput = document.getElementById('tData').value;
 
