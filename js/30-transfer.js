@@ -484,3 +484,137 @@ document.getElementById('transferReceiptFile').addEventListener('change', (ev) =
   );
 
 });
+
+// ---- Salvar transferência (extraído de 99-init.js) ----
+document.getElementById('tSalvar').onclick = async () => {
+    const dateInput = document.getElementById('tData').value;
+
+    if (transferReceiptReaderState?.aiStatus === 'completed' && !dateInput) {
+      alert('A data do comprovante não foi identificada. Informe a data antes de transferir.');
+      return;
+    }
+
+    const date = dateInput || todayISO();
+    const deId = document.getElementById('tDe').value;
+    const paraId = document.getElementById('tPara').value;
+    const valor = readMoneyInput('tValor');
+    const desc = document.getElementById('tDesc').value.trim();
+
+    if (deId === paraId) {
+      alert('Escolha contas diferentes para origem e destino.');
+      return;
+    }
+    if (isNaN(valor) || valor <= 0) {
+      alert('Informe um valor válido.');
+      return;
+    }
+
+    if (transferReceiptReaderState?.aiStatus === 'completed') {
+      if (!deId || !paraId) {
+        alert('A origem e o destino do comprovante precisam ser identificados ou selecionados antes de transferir.');
+        return;
+      }
+
+      if (transferReceiptReaderState?.normalizedData?.valor === null) {
+        alert('O valor do comprovante não foi identificado. Informe o valor antes de transferir.');
+        return;
+      }
+    }
+
+    const deBank = banks.find(b => b.id === deId);
+    const dePocket = pockets.find(p => p.id === deId);
+    const deInvest = investments.find(i => i.id === deId);
+    const paraBank = banks.find(b => b.id === paraId);
+    const paraPocket = pockets.find(p => p.id === paraId);
+    const paraInvest = investments.find(i => i.id === paraId);
+    let transCat = findCategoryByName('Transferência');
+    const extraDesc = desc ? ` (${desc})` : '';
+    const deName = deBank ? deBank.name : (dePocket ? dePocket.name + ' (Caixinha)' : (deInvest ? deInvest.name + ' (Investimento)' : ''));
+    const paraName = paraBank ? paraBank.name : (paraPocket ? paraPocket.name + ' (Caixinha)' : (paraInvest ? paraInvest.name + ' (Investimento)' : ''));
+    const investmentValue = inv => inv ? (inv.type === 'Renda Fixa' ? fixedIncomeCurrentValue(inv) : Number(inv.value || 0)) : 0;
+    if (deInvest && investmentValue(deInvest) + 1e-9 < valor) { alert('O valor excede o saldo disponível do investimento.'); return; }
+    if (deInvest && isCryptoType(deInvest.type) && !(Number(deInvest.price) > 0)) { alert('Defina uma cotação válida no investimento antes de transferir.'); return; }
+    if (paraInvest && isCryptoType(paraInvest.type) && !(Number(paraInvest.price) > 0)) { alert('Defina uma cotação válida no investimento antes de transferir.'); return; }
+    if (deBank) {
+      entries.push({
+        id: 'e' + Date.now() + Math.random().toString(36).slice(2, 7),
+        date,
+        desc: `Transferência para ${paraName}${extraDesc}`,
+        bank: deId,
+        category: transCat ? transCat.id : (categories[0] ? categories[0].id : ''),
+        amount: valor,
+        type: 'out'
+      });
+    } else if (dePocket) {
+      yieldsLog.push({
+        id: 'pmv' + Date.now() + Math.random().toString(36).slice(2, 7),
+        targetType: 'pocket', targetId: dePocket.id, kind: 'resgate',
+        date, dateEnd: date, amount: valor,
+        desc: `Transferência para ${paraName}${extraDesc}`
+      });
+    } else if (deInvest) {
+      const isCrypto = isCryptoType(deInvest.type);
+      const units = isCrypto ? (isBitcoinType(deInvest.type) ? Math.round((valor / Math.max(Number(deInvest.price) || 0, 1e-12)) * SATS_PER_BTC) : (valor / Math.max(Number(deInvest.price) || 0, 1e-12))) : null;
+      yieldsLog.push({ id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7), targetType: 'invest', targetId: deInvest.id, kind: 'resgate', date, dateEnd: date, units, price: deInvest.price || null, amount: valor, desc: `Transferência para ${paraName}${extraDesc}` });
+      if (isCrypto) syncDerivedCryptoValue(deInvest, deInvest.price);
+      else { deInvest.value = Math.max(0, investmentValue(deInvest) - valor); syncDerivedInvestmentValue(deInvest); }
+    }
+
+    if (paraBank) {
+      entries.push({
+        id: 'e' + (Date.now() + 1) + Math.random().toString(36).slice(2, 7),
+        date,
+        desc: `Transferência de ${deName}${extraDesc}`,
+        bank: paraId,
+        category: transCat ? transCat.id : (categories[0] ? categories[0].id : ''),
+        amount: valor,
+        type: 'in'
+      });
+    } else if (paraPocket) {
+      yieldsLog.push({
+        id: 'pmv' + (Date.now() + 1) + Math.random().toString(36).slice(2, 7),
+        targetType: 'pocket', targetId: paraPocket.id, kind: 'aporte',
+        date, dateEnd: date, amount: valor,
+        desc: `Transferência de ${deName}${extraDesc}`
+      });
+    } else if (paraInvest) {
+      const isCrypto = isCryptoType(paraInvest.type);
+      const units = isCrypto ? (isBitcoinType(paraInvest.type) ? Math.round((valor / Math.max(Number(paraInvest.price) || 0, 1e-12)) * SATS_PER_BTC) : (valor / Math.max(Number(paraInvest.price) || 0, 1e-12))) : null;
+      yieldsLog.push({ id: 'imv' + (Date.now() + 1) + Math.random().toString(36).slice(2, 7), targetType: 'invest', targetId: paraInvest.id, kind: 'aporte', date, dateEnd: date, units, price: paraInvest.price || null, amount: valor, desc: `Transferência de ${deName}${extraDesc}` });
+      if (isCrypto) syncDerivedCryptoValue(paraInvest, paraInvest.price);
+      else { paraInvest.value = investmentValue(paraInvest) + valor; syncDerivedInvestmentValue(paraInvest); }
+    }
+
+    try {
+      await persistAll();
+      window.logEvent('INFO', 'Transferência', 'Transferência universal', 'Transferência registrada.', { 
+        valor: valor, 
+        de: deName, 
+        para: paraName,
+        deTipo: deId?.startsWith('invest-') ? 'invest' : deId?.startsWith('pocket-') ? 'pocket' : 'banco',
+        paraTipo: paraId?.startsWith('invest-') ? 'invest' : paraId?.startsWith('pocket-') ? 'pocket' : 'banco',
+        deId: deId,
+        paraId: paraId,
+        desc: document.getElementById('tDesc')?.value || ''
+      });
+      if (window.recordAuditEvent) {
+        window.recordAuditEvent({
+          entityType: 'transfer',
+          entityId: 't' + Date.now(),
+          action: 'Transferência universal',
+          result: 'Sucesso',
+          details: { valor, de: deName, para: paraName, deTipo: deId?.startsWith('invest-') ? 'invest' : deId?.startsWith('pocket-') ? 'pocket' : 'banco', paraTipo: paraId?.startsWith('invest-') ? 'invest' : paraId?.startsWith('pocket-') ? 'pocket' : 'banco', desc: document.getElementById('tDesc')?.value || '' }
+        });
+      }
+    } catch (err) { console.error(err); }
+    populateFilterControls();
+    setMoneyInput('tValor', 0);
+    document.getElementById('tDesc').value = '';
+    closeAllPanels();
+    /* Comprovante no chat: mesmo task do closeAllPanels, ANTES do
+       microtask do observador que libera o anexo (a proposta passa a
+       "confirmed" e o release a preserva). Só age se há proposta de
+       transferência pendente — o fluxo manual não tem nenhuma. */
+    window.dispatchEvent(new Event('lc-transfer-saved'));
+    render();
+  };
