@@ -51,6 +51,7 @@ const JS_FILES = [
   'js/35-search.js',
   'js/36-notif.js',
   'js/37-bank.js',
+  'js/38-cat.js',
   'js/18-views.js',
   'js/19-goals.js',
   'js/20-filt.js',
