@@ -1830,52 +1830,7 @@ window.deletePocket = function(id) {
   // iSalvar: extraído para js/33-forms.js
 
   // billSalvar: extraído para js/25-bills.js
-
-  document.getElementById('pInicial').addEventListener('input', () => {
-    const initial = readMoneyInput('pInicial');
-    const current = editingPocketId ? pocketCurrentBalance(pockets.find(p => p.id === editingPocketId)) : initial;
-    if (editingPocketId) {
-      const pocket = pockets.find(p => p.id === editingPocketId);
-      const movements = pocket ? pocketMovementTotal(pocket.id) : 0;
-      setMoneyInput('pAtual', Math.max(0, initial + movements));
-    } else {
-      setMoneyInput('pAtual', Math.max(0, current));
-    }
-  });
-
-  document.getElementById('pSalvar').onclick = async () => {
-    const name = document.getElementById('pNome').value.trim();
-    const goal = document.getElementById('pObjetivo').value.trim();
-    const goalAmount = readMoneyInput('pMetaValor');
-    const sourceBankId = document.getElementById('pBancoOrigem').value || '';
-    const initial = readMoneyInput('pInicial');
-
-    if (!name) { alert('Informe o nome da caixinha.'); return; }
-    if (!isFinite(initial) || initial < 0) { alert('Informe um saldo inicial válido.'); return; }
-    const isEdit = !!editingPocketId;
-    if (editingPocketId) {
-      const idx = pockets.findIndex(p => p.id === editingPocketId);
-      if (idx !== -1) {
-        pockets[idx] = { ...pockets[idx], id: editingPocketId, name, goal, goalAmount: Math.max(0, goalAmount), initial, sourceBankId };
-      }
-      editingPocketId = null;
-    } else {
-      const id = 'pkt' + Date.now();
-      pockets.push({ id, name, goal, goalAmount: Math.max(0, goalAmount), initial, sourceBankId, order: pockets.length });
-    }
-
-    render();
-    try {
-      await persistAll();
-      closeAllPanels();
-      simpleLog?.info?.(isEdit ? 'pocket.update' : 'pocket.create', isEdit ? 'Caixinha atualizada.' : 'Caixinha criada.');
-    } catch (err) {
-      console.error(err);
-      simpleLog?.error?.(isEdit ? 'pocket.update' : 'pocket.create', 'Falha ao salvar caixinha.', err);
-    } finally {
-      render();
-    }
-  };
+  // pInicial/pSalvar (caixinha): extraído para js/33-forms.js
 
   document.getElementById('imSalvar').onclick = async () => {
     if (!investmentMovementTarget) return;
