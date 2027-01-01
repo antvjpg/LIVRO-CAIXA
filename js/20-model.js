@@ -467,6 +467,58 @@
   // Resumo consolidado
   // ---------------------------------------------------------------------------
 
+  function getDashboardAlerts() {
+    const alerts = [];
+    if (banks.length === 0) {
+      alerts.push({ icon: '▦', title: 'Adicione uma conta bancária', detail: 'Cadastre um banco para acompanhar seu saldo disponível.' });
+    }
+    banks.filter(bank => bankBalance(bank.id) < 0).forEach(bank => {
+      alerts.push({ icon: '!', title: `${bank.name} está com saldo negativo`, detail: `Saldo atual: ${fmt(bankBalance(bank.id))}.` });
+    });
+    const cryptoWithoutQuote = investments.filter(inv => isCryptoType(inv.type) && !inv.lastQuoteAt);
+    cryptoWithoutQuote.slice(0, 2).forEach(inv => {
+      alerts.push({ icon: '↻', title: `Atualize a cotação de ${inv.alias || inv.name}`, detail: 'Este ativo ainda não possui uma atualização de cotação registrada.' });
+    });
+    if (entries.length === 0 && banks.length > 0) {
+      alerts.push({ icon: '+', title: 'Registre seu primeiro lançamento', detail: 'Use “Novo lançamento” para começar a acompanhar suas movimentações.' });
+    }
+    if (featureSettings.reminders) {
+      const key = billMonthKey(new Date());
+      recurringBills.filter(bill => billAppliesToMonth(bill, new Date().getFullYear(), new Date().getMonth()) && !billGeneratedForMonth(bill, key) && !billPaidForMonth(bill, key)).slice(0, 3).forEach(bill => {
+        const status = billStatus(bill, key);
+        alerts.push({ icon: status === 'Atrasado' ? '!' : '◷', title: `${status}: ${bill.name}`, detail: `Vencimento ${billDueDateForMonth(bill, new Date().getFullYear(), new Date().getMonth())} · ${fmt(bill.amount)}` });
+      });
+      // Alerta antes do fechamento da fatura dos cartões: X dias antes do
+      // fechamento, com o valor previsto da fatura em aberto (mesmo motor do app).
+      // X = reminderAdvanceDays (0 = sem antecedência, mesma regra das contas).
+      try {
+        const engine = window.LivroCaixaCardEngineV3;
+        const advance = Math.min(30, Math.max(0, Number(featureSettings.reminderAdvanceDays) || 0));
+        const today = todayISO();
+        if (advance > 0) (Array.isArray(cards) ? cards : []).filter(card => card && card.active !== false).forEach(card => {
+          try {
+            if (typeof engine?.invoicePeriodKeyForDate !== 'function' || typeof engine?.invoiceCycleRange !== 'function') return;
+            const periodKey = engine.invoicePeriodKeyForDate(card, today);
+            const cycle = engine.invoiceCycleRange(card, periodKey);
+            if (!cycle || !cycle.end) return;
+            const daysUntil = Math.round((new Date(`${cycle.end}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000);
+            if (daysUntil < 0 || daysUntil > advance) return;
+            if (typeof engine.invoice !== 'function') return;
+            const invoice = engine.invoice(card.id, periodKey, purchases || [], cards || [], invoiceLaunches || []);
+            const value = Number((invoice && (invoice.payableTotal || invoice.total)) || 0);
+            if (!(value > 0)) return;
+            alerts.push({
+              icon: '▤',
+              title: `Fatura de ${card.name || 'cartão'} fecha ${daysUntil === 0 ? 'hoje' : `em ${daysUntil} dia(s)`}`,
+              detail: `Fecha em ${String(cycle.end).split('-').reverse().join('/')} · valor previsto: ${fmt(value)}.`
+            });
+          } catch (err) { /* cartão sem cálculo disponível */ }
+        });
+      } catch (err) { /* motor de cartões indisponível */ }
+    }
+    return alerts.slice(0, 8);
+  }
+
   function buildDashboardSummary(options = {}) {
     const accountOverride = Object.prototype.hasOwnProperty.call(options, 'account');
     let accountFilter = accountOverride ? options.account : dashFilters.account;
