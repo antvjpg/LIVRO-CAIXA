@@ -1,6 +1,8 @@
 /* LIVRO-CAIXA · js/20-filters.js — filtros/período do dashboard (estado + range). */
 
   let DASH_FILTERS_KEY = 'livrocaixa_dashboard_filters_v1';
+  let DASH_SCHEMA_VERSION = 1;
+  let DASH_DAYS_PER_MONTH = 30.4375;
   let DASH_PERIODS = {
     '7d':  { label: '7 dias', days: 7, bucket: 'day' },
     '15d': { label: '15 dias', days: 15, bucket: 'chunk' },

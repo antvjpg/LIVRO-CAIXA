@@ -368,7 +368,7 @@
      Nenhuma regra financeira é duplicada neste bloco.
      ===================================================================== */
 
-  // DASH_FILTERS_KEY/DASH_PERIODS/dashFilters + dashLoadFilters/dashSaveFilters/applyCustomPeriod/dashPreset/dashRange: canônicos em js/20-dfilt.js
+  // DASH_FILTERS_KEY/DASH_SCHEMA_VERSION/DASH_DAYS_PER_MONTH/DASH_PERIODS/dashFilters + dashLoadFilters/dashSaveFilters/applyCustomPeriod/dashPreset/dashRange: canônicos em js/20-filters.js
   // dashCommitmentsExpanded: movido para js/20-dash-tab.js
 
 
