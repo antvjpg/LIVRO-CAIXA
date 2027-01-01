@@ -228,5 +228,23 @@
   });
 
 
+  function initAuthGuard() {
+    /* Rede de segurança: registrada NO INÍCIO do handler para que qualquer erro
+       posterior em inicialização não impeça o registro. Se a sessão não resolver
+       em 8s (callback Firebase pendurado ou erro antes do auth), revela o login
+       em vez de deixar o loader preso. Se a sessão chegar depois do timeout,
+       o fluxo normal esconde o login e segue. */
+    window.authResolved = false;
+    setTimeout(() => {
+      const loginOv = document.getElementById('authOverlay');
+      const loaderOv = document.getElementById('syncOverlay');
+      const loaderPendente = loaderOv && !loaderOv.classList.contains('hidden');
+      if (window.authResolved && !loaderPendente) return;
+      if (loaderOv) loaderOv.classList.add('hidden');
+      if (loginOv && !window.currentUser) loginOv.classList.remove('hidden');
+    }, 8000);
+  }
+  window.initAuthGuard = initAuthGuard;
+
   window.addEventListener('online', () => { if (typeof renderProfile === 'function') renderProfile(); });
   window.addEventListener('offline', () => { if (typeof renderProfile === 'function') renderProfile(); });

@@ -14,20 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* Menu/profile bootstrap (refs + back buttons + restore): extraído para js/15-menu.js */
   const menuNavState = window.menuNav?.initMenuProfileUI?.() || (window.menuNav?.state || {});
 
-  /* Rede de segurança: registrada NO INÍCIO do handler para que qualquer erro
-     posterior em inicialização não impeça o registro. Se a sessão não resolver
-     em 8s (callback Firebase pendurado ou erro antes do auth), revela o login
-     em vez de deixar o loader preso. Se a sessão chegar depois do timeout,
-     o fluxo normal esconde o login e segue. */
-  window.authResolved = false;
-  setTimeout(() => {
-    const loginOv = document.getElementById('authOverlay');
-    const loaderOv = document.getElementById('syncOverlay');
-    const loaderPendente = loaderOv && !loaderOv.classList.contains('hidden');
-    if (window.authResolved && !loaderPendente) return;
-    if (loaderOv) loaderOv.classList.add('hidden');
-    if (loginOv && !window.currentUser) loginOv.classList.remove('hidden');
-  }, 8000);
+  // Guard de auth/loader: extraído para js/32-auth-ui.js (initAuthGuard)
+  if (typeof initAuthGuard === 'function') initAuthGuard();
 
   // PWA: extraído para js/14-theme.js (initPwa)
   if (typeof initPwa === 'function') initPwa();
