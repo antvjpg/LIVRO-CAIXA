@@ -61,6 +61,7 @@ const JS_FILES = [
   'js/30-transfer.js',
   'js/31-io.js',
   'js/32-auth-ui.js',
+  'js/33-forms.js',
   'js/99-init.js',
   'js/data/emoji-catalog.js',
   'js/data/tabler-icon-catalog.js',

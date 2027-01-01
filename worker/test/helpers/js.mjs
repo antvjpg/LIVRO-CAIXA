@@ -34,6 +34,7 @@ export const JS_FILES = [
   "30-transfer.js",
   "31-io.js",
   "32-auth-ui.js",
+  "33-forms.js",
   "99-init.js"
 ];
 
