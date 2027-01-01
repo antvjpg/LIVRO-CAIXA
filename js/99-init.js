@@ -186,43 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateNavIndicator(currentTab);
   SATS_PER_BTC = 100000000;
 
-  window.updateInvestFormLayout = function() {
-    const type = document.getElementById('iTipo').value;
-    const cryptoBox = document.getElementById('cryptoFields');
-    const rendaFixaBox = document.getElementById('rendaFixaFields');
-    const simplesBox = document.getElementById('valorSimplesField');
-    const unidadesInput = document.getElementById('iUnidades');
-    const unidadesLabel = document.getElementById('iUnidadesLabel');
-    const cotacaoLabel = document.getElementById('iCotacaoLabel');
-    cryptoBox.style.display = 'none';
-    rendaFixaBox.style.display = 'none';
-    simplesBox.style.display = 'none';
-    if (isCryptoType(type)) {
-      cryptoBox.style.display = 'contents';
-      if (isBitcoinType(type)) {
-        unidadesLabel.textContent = editingInvestId ? 'Saldo Inicial em SATS' : 'Saldo Inicial em SATS';
-        unidadesInput.step = '1';
-        unidadesInput.placeholder = 'Ex: 2000';
-        cotacaoLabel.textContent = 'Cotação (R$ por BTC)';
-        document.getElementById('iUnidadesAtualLabel').textContent = 'Saldo Final em SATS';
-        document.getElementById('iUnidadesAtual').step = '1';
-      } else {
-        unidadesLabel.textContent = 'Saldo Inicial';
-        unidadesInput.step = '0.00000001';
-        unidadesInput.placeholder = 'Ex: 50.00';
-        cotacaoLabel.textContent = 'Cotação (R$ por unidade)';
-        document.getElementById('iUnidadesAtualLabel').textContent = 'Saldo Final';
-        document.getElementById('iUnidadesAtual').step = '0.00000001';
-      }
-      updateInvestmentMainValue();
-    } else if (type === 'Renda Fixa') {
-      rendaFixaBox.style.display = 'contents';
-      simplesBox.style.display = 'contents';
-    } else {
-      simplesBox.style.display = 'contents';
-    }
-    if (type === 'Renda Fixa') updateFixedIncomeFormCurrent();
-  };
+  // updateInvestFormLayout: movido para js/33-forms.js
   priceChartInstances = {};
   unitsWarningLogged = new Set();
   activeFilterChoice = null;
