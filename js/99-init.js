@@ -1886,63 +1886,7 @@ window.deletePocket = function(id) {
   });
   document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
   // wiring bills/share/export: extraído para js/25-bills.js
-receiptReaderState = null;
-
-
-const RECEIPT_MAX_SIZE = 15 * 1024 * 1024;
-const RECEIPT_ALLOWED_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf'
-]);
-
-document.getElementById('receiptFile').addEventListener('change', (ev) => {
-  const file = ev.target.files?.[0];
-  if (!file) return;
-
-  if (!RECEIPT_ALLOWED_TYPES.has(file.type)) {
-    clearReceiptReaderState();
-    setReceiptFileStatus(
-      'Formato não suportado. Use JPG, PNG, WEBP ou PDF.',
-      true
-    );
-    alert('Formato de comprovante não suportado. Use JPG, PNG, WEBP ou PDF.');
-    return;
-  }
-
-  if (file.size <= 0) {
-    clearReceiptReaderState();
-    setReceiptFileStatus('O arquivo está vazio.', true);
-    alert('O arquivo selecionado está vazio.');
-    return;
-  }
-
-  if (file.size > RECEIPT_MAX_SIZE) {
-    clearReceiptReaderState();
-    setReceiptFileStatus(
-      'Arquivo muito grande. O limite para comprovantes é de 15 MB.',
-      true
-    );
-    alert('O comprovante é muito grande. O limite é de 15 MB.');
-    return;
-  }
-
-  receiptReaderState = {
-    file,
-    name: file.name,
-    type: file.type,
-    size: file.size
-  };
-
-  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-
-  setReceiptFileStatus(
-    `Comprovante selecionado: ${file.name} · ${sizeMB} MB. Pronto para análise.`
-  );
-
-  });
-receiptAIResponseText = '';
+  // receipt reader state/handler: extraído para js/26-receipts.js
   purchaseCalcMode = 'installment';
 
   document.getElementById('purchaseInstallmentValue').addEventListener('input', () => { purchaseCalcMode = 'installment'; recalcTotalFromInstallment(); });

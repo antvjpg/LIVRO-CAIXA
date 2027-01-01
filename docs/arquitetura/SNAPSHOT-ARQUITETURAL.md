@@ -60,7 +60,7 @@ O projeto historicamente possui:
 | `23-labs.js` | labs/orçamento/configurações | feature profile/labs, orçamento (modal/form/save/autosave), `openGoalsPanel` legado | UI+estado+persistência (coeso) |
 | `24-render.js` | orquestração de render/movimentos | orquestrador `render()`/`refreshFilteredViews()` + UI de movimentos investimento/caixinha + cálculos de renda fixa | nome alinhado; ainda mistura render + movimentos (risco de mover maior) |
 | `25-bills.js` | contas, recebíveis e calendário de faturas | render/open/mark/launch/export + wiring de botões/share (extraído de 99-init); pendingBillLaunch local do módulo | extração parcial |
-| `26-receipts.js` | recibos/comprovantes | recibos/comprovantes | alinhado |
+| `26-receipts.js` | recibos/comprovantes | recibos/comprovantes + seleção/estado de arquivo (extraído de 99-init) | alinhado |
 | `27-cards.js` | cartões e faturas | cartões/faturas/compras/parcelas | alinhado (módulo denso) |
 | `29-moves.js` | movimentações de investimento/caixinha | movimentações + reconciliação (cripto/caixinha) | alinhado |
 | `30-transfer.js` | transferências | leitura/aplicação de recibo de transferência | alinhado |
