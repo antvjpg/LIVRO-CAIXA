@@ -3747,6 +3747,20 @@ function checkLocalPinLock() {
   }
   window.initSingleActionGuard = initSingleActionGuard;
 
+  function initViewsListeners() {
+    const catChartBreakpoint = window.matchMedia('(max-width: 680px)');
+    if (typeof catChartBreakpoint.addEventListener === 'function') {
+      catChartBreakpoint.addEventListener('change', () => { if (catChartInstances.out || catChartInstances.in) renderCategorySummary(); });
+    } else if (typeof catChartBreakpoint.addListener === 'function') {
+      catChartBreakpoint.addListener(() => { if (catChartInstances.out || catChartInstances.in) renderCategorySummary(); });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !currentUser) return;
+      refreshFinancialIndicators();
+    });
+  }
+  window.initViewsListeners = initViewsListeners;
+
   function initSearchNotifUI() {
     document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
     document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);

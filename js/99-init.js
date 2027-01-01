@@ -74,13 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
   investmentMovementTarget = null;
   catChartInstances = { out: null, in: null };
   catChartOutsideClickHandler = null;
-
-  const catChartBreakpoint = window.matchMedia('(max-width: 680px)');
-  if (typeof catChartBreakpoint.addEventListener === 'function') {
-    catChartBreakpoint.addEventListener('change', () => { if (catChartInstances.out || catChartInstances.in) renderCategorySummary(); });
-  } else if (typeof catChartBreakpoint.addListener === 'function') {
-    catChartBreakpoint.addListener(() => { if (catChartInstances.out || catChartInstances.in) renderCategorySummary(); });
-  }
   // formatadores/datas/constantes base: definidos canonicamente em js/10-state.js / js/11-domain.js / js/12-auth.js / js/13-backup.js
   const FONT_STORAGE_KEY = 'livrocaixa_display_font';
   const DISPLAY_FONTS = ['plus-jakarta', 'inter', 'roboto', 'open-sans', 'space-grotesk', 'manrope', 'outfit', 'sora'];
@@ -164,10 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
   financialIndicatorsLastError = '';
 
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !currentUser) return;
-    refreshFinancialIndicators();
-  });
+  if (typeof initViewsListeners === 'function') initViewsListeners();
 
   pinUnlocked = false;
   lastPinActivity = {};
