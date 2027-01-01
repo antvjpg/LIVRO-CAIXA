@@ -835,9 +835,6 @@
     });
   }
 
-  function dashHealthMetric(label, value, tone, detail, base, icon) {
-    return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
-  }
 
   function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed) {
     const rows = [];
@@ -1152,9 +1149,6 @@
     return `<span class="dash-delta ${delta.up ? 'up' : 'down'}">${escapeHTML(delta.text)}</span>`;
   }
 
-  function dashSectionHead(index, title, subtitle, meta) {
-    return `<div class="dash-section-head"><div><span class="dash-section-index">${escapeHTML(index)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(subtitle)}</p></div>${meta ? `<span class="dash-section-meta">${meta}</span>` : ''}</div>`;
-  }
 
   function renderDashSummary(s) {
     const kpi = (label, value, cls, note, delta, isMain = false) => `

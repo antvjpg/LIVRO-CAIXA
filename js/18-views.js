@@ -466,6 +466,15 @@ function getTypographyTokenFamily() {
     return `<span class="inicio-patrimonio-delta ${rounded >= 0 ? 'up' : 'down'}" title="${detail}" aria-label="${detail}">${arrow} ${value}%</span>`;
   }
 
+  // Cabeçalho de seção do dashboard/indicadores (usado por 18-views e 20-dashboard).
+  function dashSectionHead(index, title, subtitle, meta) {
+    return `<div class="dash-section-head"><div><span class="dash-section-index">${escapeHTML(index)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(subtitle)}</p></div>${meta ? `<span class="dash-section-meta">${meta}</span>` : ''}</div>`;
+  }
+
+  function dashHealthMetric(label, value, tone, detail, base, icon) {
+    return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
+  }
+
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');
     const contasBalance = document.getElementById('contasBankBalance');
@@ -1108,10 +1117,7 @@ function getTypographyTokenFamily() {
       setCategoryDraftIcon(emojiFloatPending || document.getElementById('cIcon').value);
       closeEmojiFloat();
     };
-  function closeEmojiFloat() {
-    document.getElementById('emojiFloatOverlay').classList.remove('open');
-  }
-  setCategoryDraftIcon(document.getElementById('cIcon').value || 'package');
+    setCategoryDraftIcon(document.getElementById('cIcon').value || 'package');
   }
 
   // --- Objetivo: seletor de ícones Tabler (reutiliza LC_ICON catálogo) ---
