@@ -45,7 +45,7 @@ O projeto historicamente possui:
 | `09-ops.js` | operações/init | estado de operações pendentes + flags de inicialização (`trackOperation/finishOperation/invalidateUserOperations`) | pequeno, canônico |
 | `10-state.js` | estado/utilidades | estado global + utilitários + normalização de recibo + `markSingleActionButtons()` + `formatMonthLabel()` | mistura leve (mas mais coerente) |
 | `11-domain.js` | domínio financeiro | ciclo financeiro/budget alerts (pequeno, coerente) | domínio real também está espalhado em 17/18/20/24 |
-| `12-auth.js` | sessão/auth | sessão/inatividade/lock | alinhado |
+| `12-auth.js` | sessão/auth + PIN UI | sessão/inatividade/lock + UI de proteção local/PIN/biometria (`initPinUI/openPinSetupModal/updateProtectionLocalUI`, fronteira explícita) | alinhado |
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
 | `14-theme.js` | temas | temas claro/escuro | alinhado |
 | `15-nav.js` | navegação/período | persistência de última tab/sub-aba + período de visão (load/save/set/update/shift) + helpers de navegação (`goBackToPreviousTab/syncPeriodSelectorPlacement`) | `switchTab` real ainda em `99-init.js` |
@@ -67,7 +67,7 @@ O projeto historicamente possui:
 | `31-io.js` | importação/exportação | importação/exportação (CSV/OFX/XLSX/PDF/JSON etc.) | alinhado (módulo denso) |
 | `32-auth-ui.js` | wiring do login/logout | wiring auth + lifecycle `onAuthStateChanged`/reset de sessão/estado + handlers de login | mais coerente |
 | `33-forms.js` | handlers de formulários + detalhes de lançamento | editBank/categoria/lançamento/investimento/caixinha + detalhes/histórico + wiring simples (transfer/paste/inputs) extraídos de 99-init.js | extração parcial |
-| `99-init.js` | dispatcher de DOMContentLoaded | bootstrap + navegação/subviews Menu + listeners globais + CRUD/handlers de domínio + persistência + fluxos PIN/auth/transferência/gestão | **god module/controlador monolítico** (não é só dispatcher) |
+| `99-init.js` | dispatcher de DOMContentLoaded | bootstrap + navegação/subviews Menu + listeners globais + CRUD/handlers de domínio + persistência + fluxos auth/transferência/gestão | **god module/controlador monolítico** (não é só dispatcher) |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.
 
