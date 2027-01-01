@@ -49,7 +49,7 @@ O projeto historicamente possui:
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
 | `14-theme.js` | temas | temas claro/escuro + `initThemeUI` (bind/aplicação) | alinhado |
 | `15-nav.js` | navegação/período | persistência tab/sub-aba + período (load/save/set/update/shift) + `goBackToPreviousTab/syncPeriodSelectorPlacement/bindPeriodPickerUI/initBackNav` (ESC/popstate/back interno) | `switchTab` real ainda em `99-init.js` |
-| `15-menu.js` | subviews menu/gestão | estado+funções de subview do Menu/gestão/perfil (`setMenuSubview/open-close ManagementPage/open-close MenuProfile/openMenuLog/restoreMenuState`) com init explícito | extraído de 99-init |
+| `15-menu.js` | subviews menu/gestão | bootstrap DOM/back/search + estado+funções de subview do Menu/gestão/perfil (`initMenuProfileUI/setMenuSubview/open-close ManagementPage/open-close MenuProfile/openMenuLog/restoreMenuState`) | extraído de 99-init |
 | `16-sync-ui.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |
 | `17-sync.js` | Firestore/listeners/sincronização | sync/persistência + cálculos/normalização de domínio + período de visão + `renderPeriodSummaries`/insights | mistura de camadas |
 | `18-views.js` | renderização principal (investimentos, PIN) | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria | **god module** (render + controller + integração) |

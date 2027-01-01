@@ -11,41 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
       try { const r = ev?.reason; simpleLog?.error?.('app.promise', 'Promise rejeitada sem tratamento.', r, { tipo: r?.name || typeof r }); } catch {}
     });
   }
-  /* As áreas internas do Menu são páginas próprias, abrigadas em menuProfileHost. */
-  const profileViewIds = ['viewAccount', 'viewPreferences', 'viewSecurity', 'viewReconciliation', 'viewIntelligence'];
-  const profileViews = profileViewIds.map(id => document.getElementById(id)).filter(Boolean);
-  const profileViewBySection = {
-    account: document.getElementById('viewAccount'),
-    preferences: document.getElementById('viewPreferences'),
-    security: document.getElementById('viewSecurity'),
-    reconciliation: document.getElementById('viewReconciliation'),
-    intelligence: document.getElementById('viewIntelligence'),
-  };
-  const profileHost = document.getElementById('menuProfileHost');
-  const menuMainContent = document.getElementById('menuMainContent');
-  const menuLogView = document.getElementById('viewLog');
-  const menuLabsView = document.getElementById('viewLabs');
-  const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
-  const managementPanels = ['viewBank', 'viewCategory', 'viewBudget'].map(id => document.getElementById(id)).filter(Boolean);
-  const menuLogBack = menuLogView?.querySelector('[data-log-back]');
-  const profileBacks = new Map();
-  /* Único dono da visibilidade das subviews internas do Menu (uma por vez). */
-  const menuSubviews = [...profileViews, menuLogView, menuLabsView, ...managementPanels].filter(Boolean);
-  if (window.menuNav?.init) window.menuNav.init({ menuSubviews, managementPanels, menuMainContent, profileHost, profileViewBySection, profileBacks, menuLogView, menuLabsView, menuLogBack, menuLabsBack });
-  const menuNavState = window.menuNav?.state || (window.menuNav = { state: { activeMenuSubview: null, activeProfileEntry: null, managementReturnToEntry: false } }).state;
-  managementPanels.forEach(panel => {
-    panel.hidden = true;
-    profileHost?.appendChild(panel);
-    panel.querySelector('.modal-close')?.remove();
-  });
-  if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
-  if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
-  profileViews.forEach(view => {
-    if (!profileHost) return;
-    profileHost.appendChild(view);
-    view.setAttribute('role', 'region');
-    view.hidden = true;
-  });
+  /* Menu/profile bootstrap (refs + back buttons + restore): extraído para js/15-menu.js */
+  const menuNavState = window.menuNav?.initMenuProfileUI?.() || (window.menuNav?.state || {});
 
   /* Rede de segurança: registrada NO INÍCIO do handler para que qualquer erro
      posterior em inicialização não impeça o registro. Se a sessão não resolver
@@ -221,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.switchTabOriginal = function(tabName, opts = {}) {
     if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    const menuOverlayOpen = !!menuNavState.activeMenuSubview || menuSubviews.some(view => !view.hidden);
+    const menuOverlayOpen = !!menuNavState.activeMenuSubview || (menuNavState.refs?.menuSubviews || []).some(view => !view.hidden);
     if (menuOverlayOpen) window.closeMenuProfile?.(false);
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
@@ -909,44 +876,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     if (action === 'budget') openBudgetModal();
   }));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNotifications(); closeUniversalSearch(); } });
-  /* Telas internas do Menu: botões voltar + delegação para 15-menu.js. */
-  profileViews.forEach(view => {
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'menu-profile-back';
-    back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
-    back.addEventListener('click', () => window.closeMenuProfile(true));
-    const heading = view.querySelector('.profile-heading');
-    if (heading) heading.insertAdjacentElement('beforebegin', back);
-    profileBacks.set(view, back);
-  });
-  // openMenuProfile/closeMenuProfile/openMenuLog: extraídos para js/15-menu.js
+  /* Menu profile back/restore/search: extraídos para js/15-menu.js (initMenuProfileUI) */
   window.menuNav?.restoreMenuState?.();
-  menuLabsBack?.addEventListener('click', () => closeMenuSubview());
-  menuLogBack?.addEventListener('click', () => closeMenuSubview());
-  const menuSearchInput = document.getElementById('menuSearchInput');
-  const filterMenuPage = () => {
-    if (!menuSearchInput) return;
-    const query = String(menuSearchInput.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    const sections = document.querySelectorAll('#viewMenu .menu-section');
-    let visibleCount = 0;
-    sections.forEach(section => {
-      const items = section.querySelectorAll('[data-menu-item]');
-      let sectionCount = 0;
-      items.forEach(item => {
-        const searchable = (item.textContent + ' ' + (item.dataset.menuKeywords || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const visible = !query || searchable.includes(query);
-        item.hidden = !visible;
-        if (visible) sectionCount += 1;
-      });
-      section.hidden = sectionCount === 0;
-      visibleCount += sectionCount;
-    });
-    const empty = document.getElementById('menuSearchEmpty');
-    if (empty) empty.hidden = visibleCount > 0;
-  };
-  menuSearchInput?.addEventListener('input', filterMenuPage);
-  menuSearchInput?.addEventListener('search', filterMenuPage);
   const btnOpenFilters = document.getElementById('btnOpenFilters');
   if (btnOpenFilters) btnOpenFilters.onclick = () => { closeFilterChoice(); openModal('panelFiltros'); };
   document.getElementById('filterBankTrigger').onclick = () => openFilterChoice('bank');

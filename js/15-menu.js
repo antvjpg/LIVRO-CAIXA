@@ -109,7 +109,84 @@
     } catch (e) {}
   }
 
-  window.menuNav = { state, init: initMenuNav, setMenuSubview, closeMenuSubview, closeManagementPage, openManagementPage, openMenuProfile, closeMenuProfile, openMenuLog, restoreMenuState, LAST_MANAGEMENT_PAGE_KEY };
+  function initMenuProfileUI() {
+    const profileViewIds = ['viewAccount', 'viewPreferences', 'viewSecurity', 'viewReconciliation', 'viewIntelligence'];
+    const profileViews = profileViewIds.map(id => document.getElementById(id)).filter(Boolean);
+    const profileViewBySection = {
+      account: document.getElementById('viewAccount'),
+      preferences: document.getElementById('viewPreferences'),
+      security: document.getElementById('viewSecurity'),
+      reconciliation: document.getElementById('viewReconciliation'),
+      intelligence: document.getElementById('viewIntelligence'),
+    };
+    const profileHost = document.getElementById('menuProfileHost');
+    const menuMainContent = document.getElementById('menuMainContent');
+    const menuLogView = document.getElementById('viewLog');
+    const menuLabsView = document.getElementById('viewLabs');
+    const menuLabsBack = menuLabsView?.querySelector('[data-labs-back]');
+    const managementPanels = ['viewBank', 'viewCategory', 'viewBudget'].map(id => document.getElementById(id)).filter(Boolean);
+    const menuLogBack = menuLogView?.querySelector('[data-log-back]');
+    const profileBacks = new Map();
+    const menuSubviews = [...profileViews, menuLogView, menuLabsView, ...managementPanels].filter(Boolean);
+
+    managementPanels.forEach(panel => {
+      panel.hidden = true;
+      profileHost?.appendChild(panel);
+      panel.querySelector('.modal-close')?.remove();
+    });
+    if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
+    if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
+    profileViews.forEach(view => {
+      if (!profileHost) return;
+      profileHost.appendChild(view);
+      view.setAttribute('role', 'region');
+      view.hidden = true;
+    });
+
+    initMenuNav({ menuSubviews, managementPanels, menuMainContent, profileHost, profileViewBySection, profileBacks, menuLogView, menuLabsView, menuLogBack, menuLabsBack });
+
+    profileViews.forEach(view => {
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'menu-profile-back';
+      back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
+      back.addEventListener('click', () => closeMenuProfile(true));
+      const heading = view.querySelector('.profile-heading');
+      if (heading) heading.insertAdjacentElement('beforebegin', back);
+      profileBacks.set(view, back);
+    });
+
+    menuLabsBack?.addEventListener('click', () => closeMenuSubview());
+    menuLogBack?.addEventListener('click', () => closeMenuSubview());
+
+    const menuSearchInput = document.getElementById('menuSearchInput');
+    const filterMenuPage = () => {
+      if (!menuSearchInput) return;
+      const query = String(menuSearchInput.value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const sections = document.querySelectorAll('#viewMenu .menu-section');
+      let visibleCount = 0;
+      sections.forEach(section => {
+        const items = section.querySelectorAll('[data-menu-item]');
+        let sectionCount = 0;
+        items.forEach(item => {
+          const searchable = (item.textContent + ' ' + (item.dataset.menuKeywords || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          const visible = !query || searchable.includes(query);
+          item.hidden = !visible;
+          if (visible) sectionCount += 1;
+        });
+        section.hidden = sectionCount === 0;
+        visibleCount += sectionCount;
+      });
+      const empty = document.getElementById('menuSearchEmpty');
+      if (empty) empty.hidden = visibleCount > 0;
+    };
+    menuSearchInput?.addEventListener('input', filterMenuPage);
+    menuSearchInput?.addEventListener('search', filterMenuPage);
+
+    return state;
+  }
+
+  window.menuNav = { state, init: initMenuNav, initMenuProfileUI, setMenuSubview, closeMenuSubview, closeManagementPage, openManagementPage, openMenuProfile, closeMenuProfile, openMenuLog, restoreMenuState, LAST_MANAGEMENT_PAGE_KEY };
   window.setMenuSubview = setMenuSubview;
   window.closeMenuSubview = closeMenuSubview;
   window.openManagementPage = openManagementPage;
