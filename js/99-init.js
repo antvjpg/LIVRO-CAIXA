@@ -381,15 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   pinUnlocked = false;
   lastPinActivity = {};
-
-  document.addEventListener('pointerdown', () => { if (pinUnlocked && typeof markPinActivity === 'function') markPinActivity(); }, { passive: true });
-  document.addEventListener('keydown', () => { if (pinUnlocked && typeof markPinActivity === 'function') markPinActivity(); }, { passive: true });
-  window.addEventListener('pagehide', () => { if (pinUnlocked && hasLocalPin()) markPinActivity(); persistPinActivity(); });
-  setInterval(() => {
-    if (!pinUnlocked || !currentUser || !hasLocalPin() || featureSettings.lockOnOpen === false) return;
-    const grace = pinGraceMs();
-    if (grace > 0 && (!currentUser?.uid || Date.now() - (lastPinActivity?.[currentUser.uid] || 0) >= grace)) lockPinNow();
-  }, 20000);
+  // activity/lock listeners movidos para js/12-auth.js (initPinUI)
   loadFeatureSettings();
   loadViewPeriod();
   setupPushForegroundHandler();
@@ -668,50 +660,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
       renderDashboardTab();
     });
   }
-  document.getElementById('btnPinUnlock')?.addEventListener('click', async () => {
-    try {
-      await attemptPinUnlock({ showIncomplete: true });
-    } catch (err) {
-      const error = document.getElementById('pinUnlockError');
-      if (error) error.textContent = 'Não foi possível validar o PIN.';
-      console.error(err);
-    }
-  });
-  let pinAutoUnlockTimer = 0;
-  document.getElementById('pinUnlockInput')?.addEventListener('input', (event) => {
-    const sanitized = String(event.target.value || '').replace(/\D/g, '').slice(0, 8);
-    if (sanitized !== event.target.value) event.target.value = sanitized;
-    clearTimeout(pinAutoUnlockTimer);
-    pinAutoUnlockTimer = setTimeout(() => {
-      attemptPinUnlock({ showIncomplete: false });
-    }, 160);
-  });
-  (function bindPinUnlockKeys() {
-    const input = document.getElementById('pinUnlockInput');
-    if (!input) return;
-    const isSubmitKey = (event) => event.key === 'Enter' || event.key === 'Go' || event.key === 'Send' || event.key === 'Done' || event.key === 'Search' || event.code === 'Enter' || event.keyCode === 13;
-    let lastTriggerAt = 0;
-    const trigger = (event) => {
-      if (!isSubmitKey(event)) return;
-      event.preventDefault();
-      const now = Date.now();
-      if (now - lastTriggerAt < 900) return;
-      lastTriggerAt = now;
-      document.getElementById('btnPinUnlock')?.click();
-    };
-    input.addEventListener('keydown', trigger);
-    input.addEventListener('keyup', trigger);
-  })();
-  document.getElementById('btnPinLogout')?.addEventListener('click', () => { simpleLog?.info?.('auth.session', 'Logout solicitado (tela de PIN).'); auth.signOut(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { if (pinUnlocked && hasLocalPin()) markPinActivity(); persistPinActivity(); return; }
-    if (currentUser && hasLocalPin() && featureSettings.lockOnOpen !== false) {
-      const grace = pinGraceMs();
-      if (grace > 0 && pinUnlocked && currentUser?.uid && Date.now() - (lastPinActivity?.[currentUser.uid] || 0) < grace) return;
-      lockPinNow();
-    }
-  });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser) refreshStaleInvestmentQuotes(); });
+  // PIN unlock/logout/visibility: extraído para js/12-auth.js (initPinUI)
   document.getElementById('btnNewBudget')?.addEventListener('click', () => { if (typeof window.openBudgetForm === 'function') window.openBudgetForm(); });
   document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
   // reconciliação: extraído para js/22-profile.js (initReconciliationUI)
