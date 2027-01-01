@@ -1,5 +1,5 @@
 /* Livro-CAIXA — Branding Orange — PWA shell (network-first HTML, force update) */
-const CACHE_NAME = "livro-caixa-shell-v20-261";
+const CACHE_NAME = "livro-caixa-shell-v20-262";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ const APP_SHELL = [
   "./js/39-pockets.js",
   "./js/40-inv.js",
   "./js/41-cfg.js",
+  "./js/42-bal.js",
   "./js/18-views.js",
   "./js/19-goals.js",
   "./js/20-filt.js",
