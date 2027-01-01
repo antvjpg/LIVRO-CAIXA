@@ -56,7 +56,7 @@ O projeto historicamente possui:
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + comparativos/score/projeção + filtros persistidos + `initDashboardUI` (bind filtros) + render do dashboard | ainda denso, mas sem bloco de labs/orçamento |
 | `21-insights.js` | análises locais | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome alinhado (ainda cruza DOM de perfil/diagnóstico) |
-| `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico/`initReconciliationUI` de conciliação | mais coerente |
+| `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico/`initReconciliationUI` + `initProfilePrefsUI` (avatar/prefs/fonte/projeção/ciclo) | mais coerente |
 | `23-labs.js` | labs/orçamento/configurações | feature profile/labs, orçamento (modal/form/save/autosave), `openGoalsPanel` legado | UI+estado+persistência (coeso) |
 | `24-render.js` | orquestração de render/movimentos | orquestrador `render()`/`refreshFilteredViews()` + UI de movimentos investimento/caixinha + cálculos de renda fixa | nome alinhado; ainda mistura render + movimentos (risco de mover maior) |
 | `25-bills.js` | contas, recebíveis e calendário de faturas | render/open/mark/launch/export + nav mês + salvar bill + wiring recebíveis/share (extraído de 99-init); estado local do módulo | extração parcial |

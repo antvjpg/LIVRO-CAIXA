@@ -555,3 +555,179 @@
     });
   }
   window.initReconciliationUI = initReconciliationUI;
+
+  function initProfilePrefsUI() {
+    const FONT_STORAGE_KEY = 'livrocaixa_display_font';
+
+    // Acessibilidade: elementos com role=button precisam responder a Enter/Espaço.
+    document.querySelectorAll('.menu-profile-subview .profile-item[role="button"]').forEach(item => {
+      item.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        item.click();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const title = e.target.closest('.card-title');
+      if (!title || e.target.closest('button, a')) return;
+      title.classList.toggle('is-expanded');
+    });
+
+    const profileReminders = document.getElementById('featureReminders');
+    profileReminders?.addEventListener('change', () => {
+      featureSettings = normalizeFeatureSettings({ ...featureSettings, reminders: profileReminders.checked });
+      persistFeatureSettings();
+      persistProfileSettings().catch(err => console.error(err));
+      render();
+    });
+    const profilePush = document.getElementById('featurePushNotifications');
+    profilePush?.addEventListener('change', () => { setPushNotifications(profilePush.checked); });
+    const profileLockOnOpen = document.getElementById('chkLockOnOpen');
+    profileLockOnOpen?.addEventListener('change', () => {
+      featureSettings = normalizeFeatureSettings({ ...featureSettings, lockOnOpen: profileLockOnOpen.checked });
+      persistFeatureSettings();
+      persistProfileSettings().catch(err => console.error(err));
+    });
+    const profileReminderAdvance = document.getElementById('featureReminderAdvanceDays');
+    profileReminderAdvance?.addEventListener('change', () => {
+      featureSettings = normalizeFeatureSettings({ ...featureSettings, reminderAdvanceDays: profileReminderAdvance.value });
+      persistFeatureSettings();
+      persistProfileSettings().catch(err => console.error(err));
+      render();
+    });
+    const profileFont = document.getElementById('profileFont');
+    if (profileFont) {
+      if (document.body.dataset.font) profileFont.value = document.body.dataset.font;
+      profileFont.addEventListener('change', () => {
+        document.body.dataset.font = profileFont.value;
+        localStorage.setItem(FONT_STORAGE_KEY, profileFont.value);
+      });
+    }
+
+    /* Foto de perfil — 25 robôs expressivos (SVG local) */
+    const avatarGeometricos = [
+      { id: 'avatar-geometry-01', nome: 'Robô Dual', arquivo: 'assets/avatars/avatar-geometry-01.svg' },
+      { id: 'avatar-geometry-02', nome: 'Robô Feliz', arquivo: 'assets/avatars/avatar-geometry-02.svg' },
+      { id: 'avatar-geometry-03', nome: 'Robô Calmo', arquivo: 'assets/avatars/avatar-geometry-03.svg' },
+      { id: 'avatar-geometry-04', nome: 'Robô Mal-humorado', arquivo: 'assets/avatars/avatar-geometry-04.svg' },
+      { id: 'avatar-geometry-05', nome: 'Robô Piscando', arquivo: 'assets/avatars/avatar-geometry-05.svg' },
+      { id: 'avatar-geometry-06', nome: 'Robô Animado', arquivo: 'assets/avatars/avatar-geometry-06.svg' },
+      { id: 'avatar-geometry-07', nome: 'Robô Sonolento', arquivo: 'assets/avatars/avatar-geometry-07.svg' },
+      { id: 'avatar-geometry-08', nome: 'Robô Surpreso', arquivo: 'assets/avatars/avatar-geometry-08.svg' },
+      { id: 'avatar-geometry-09', nome: 'Robô Estrela', arquivo: 'assets/avatars/avatar-geometry-09.svg' },
+      { id: 'avatar-geometry-10', nome: 'Robô Coração', arquivo: 'assets/avatars/avatar-geometry-10.svg' },
+      { id: 'avatar-geometry-11', nome: 'Robô Descolado', arquivo: 'assets/avatars/avatar-geometry-11.svg' },
+      { id: 'avatar-geometry-12', nome: 'Robô Amor', arquivo: 'assets/avatars/avatar-geometry-12.svg' },
+      { id: 'avatar-geometry-13', nome: 'Robô Curioso', arquivo: 'assets/avatars/avatar-geometry-13.svg' },
+      { id: 'avatar-geometry-14', nome: 'Robô Sonhador', arquivo: 'assets/avatars/avatar-geometry-14.svg' },
+      { id: 'avatar-geometry-15', nome: 'Robô Sol', arquivo: 'assets/avatars/avatar-geometry-15.svg' },
+      { id: 'avatar-geometry-16', nome: 'Robô Bravo', arquivo: 'assets/avatars/avatar-geometry-16.svg' },
+      { id: 'avatar-geometry-17', nome: 'Robô Nervoso', arquivo: 'assets/avatars/avatar-geometry-17.svg' },
+      { id: 'avatar-geometry-18', nome: 'Robô Fone', arquivo: 'assets/avatars/avatar-geometry-18.svg' },
+      { id: 'avatar-geometry-19', nome: 'Robô Óculos', arquivo: 'assets/avatars/avatar-geometry-19.svg' },
+      { id: 'avatar-geometry-20', nome: 'Robô Monóculo', arquivo: 'assets/avatars/avatar-geometry-20.svg' },
+      { id: 'avatar-geometry-21', nome: 'Robô Pixel', arquivo: 'assets/avatars/avatar-geometry-21.svg' },
+      { id: 'avatar-geometry-22', nome: 'Robô Animador', arquivo: 'assets/avatars/avatar-geometry-22.svg' },
+      { id: 'avatar-geometry-23', nome: 'Robô Neutro', arquivo: 'assets/avatars/avatar-geometry-23.svg' },
+      { id: 'avatar-geometry-24', nome: 'Robô Convencido', arquivo: 'assets/avatars/avatar-geometry-24.svg' },
+      { id: 'avatar-geometry-25', nome: 'Robô Rindo', arquivo: 'assets/avatars/avatar-geometry-25.svg' }
+    ];
+    const avatarGrid = document.getElementById('avatarGrid');
+    const avatarHeading = document.querySelector('#viewAccount .profile-avatar');
+    const avatarLocalUrl = (arquivo) => `./${arquivo}`;
+    function isLocalAvatar(id) { return id.startsWith('avatar-geometry-'); }
+    function getAvatarSrc(id) {
+      if (isLocalAvatar(id)) {
+        const geo = avatarGeometricos.find(g => g.id === id);
+        return geo ? avatarLocalUrl(geo.arquivo) : '';
+      }
+      return '';
+    }
+    function applyProfileAvatar(id) {
+      const src = getAvatarSrc(id);
+      const img = `<img src="${src}" alt="Foto de perfil">`;
+      if (avatarHeading) avatarHeading.innerHTML = img;
+      if (localStorage.getItem('lc_profile_avatar') !== id) localStorage.setItem('lc_profile_avatar', id);
+    }
+    if (avatarGrid && avatarHeading) {
+      const todosAvatares = avatarGeometricos.map(g => ({ id: g.id, nome: g.nome, tipo: 'local' }));
+      avatarGrid.innerHTML = todosAvatares.map((a, i) => `
+        <button type="button" class="avatar-option${i === 0 ? ' is-active' : ''}" data-seed="${a.id}" aria-label="${a.nome}">
+          <img src="${getAvatarSrc(a.id)}" alt="${a.nome}">
+        </button>
+      `).join('');
+      avatarGrid.querySelectorAll('.avatar-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          avatarGrid.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('is-active'));
+          opt.classList.add('is-active');
+          applyProfileAvatar(opt.dataset.seed);
+        });
+      });
+      avatarHeading.addEventListener('click', () => {
+        if (typeof openModal === 'function') openModal('panelAvatar');
+      });
+      const saved = localStorage.getItem('lc_profile_avatar');
+      if (saved) {
+        const opt = avatarGrid.querySelector(`[data-seed="${saved}"]`);
+        if (opt) {
+          avatarGrid.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('is-active'));
+          opt.classList.add('is-active');
+        }
+        applyProfileAvatar(saved);
+      } else if (todosAvatares.length > 0) {
+        const primeiro = todosAvatares[0];
+        const opt = avatarGrid.querySelector(`[data-seed="${primeiro.id}"]`);
+        if (opt) opt.classList.add('is-active');
+        applyProfileAvatar(primeiro.id);
+      }
+    }
+    document.getElementById('btnRecEnableReminders')?.addEventListener('click', () => {
+      document.getElementById('featureReminders')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('btnRunDiagnostic')?.addEventListener('click', renderDiagnosticResults);
+    document.getElementById('btnOpenTechnicalDiagnostic')?.addEventListener('click', event => {
+      event.preventDefault();
+      if (typeof window.toggleLoginDiagnostic === 'function') window.toggleLoginDiagnostic(event);
+    });
+
+    const inputProjectionMonths = document.getElementById('featureProjectionMonths');
+    let projectionSaveTimer = null;
+    async function saveProjectionMonthsAutomatically() {
+      if (!inputProjectionMonths) return;
+      const value = Math.min(24, Math.max(1, Number(inputProjectionMonths.value) || 6));
+      inputProjectionMonths.value = value;
+      featureSettings = normalizeFeatureSettings({ ...featureSettings, projectionMonths: value });
+      persistFeatureSettings();
+      try {
+        await persistProfileSettings();
+        const status = document.getElementById('profileSettingsStatus') || document.getElementById('labsStatus');
+        if (status) status.textContent = 'Meses de projeção salvos automaticamente.';
+      } catch (err) {
+        const status = document.getElementById('profileSettingsStatus') || document.getElementById('labsStatus');
+        if (status) status.textContent = 'Projeção salva localmente; sincronização remota falhou.';
+        logSyncError('meses de projeção', err);
+      }
+    }
+    if (inputProjectionMonths) {
+      inputProjectionMonths.addEventListener('change', saveProjectionMonthsAutomatically);
+      inputProjectionMonths.addEventListener('blur', () => {
+        clearTimeout(projectionSaveTimer);
+        projectionSaveTimer = setTimeout(() => { saveProjectionMonthsAutomatically(); }, 150);
+      });
+    }
+
+    const inputFinancialCycleDay = document.getElementById('inputFinancialCycleDay');
+    if (inputFinancialCycleDay) {
+      inputFinancialCycleDay.value = getFinancialCycleStartDay();
+      inputFinancialCycleDay.addEventListener('change', () => {
+        setFinancialCycleStartDay(inputFinancialCycleDay.value);
+        inputFinancialCycleDay.value = getFinancialCycleStartDay();
+        persistProfileSettings().catch(err => console.error(err));
+        renderFeatureProfile();
+        renderAdvancedDashboard();
+        renderDashboardTab();
+      });
+    }
+  }
+  window.initProfilePrefsUI = initProfilePrefsUI;
