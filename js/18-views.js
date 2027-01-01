@@ -752,16 +752,7 @@ function getTypographyTokenFamily() {
 
   /* [Busca universal] — lupa no topo: busca nome de lançamento, banco,
      categoria ou valor em todo o aplicativo (feature 11). */
-  function universalSearchNormalize(value) {
-    return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  }
-
-  function universalSearchNumber(query) {
-    const raw = String(query ?? '').trim();
-    if (!/^-?\d[\d.,]*$/.test(raw)) return null;
-    const n = Number(raw.replace(/\./g, '').replace(',', '.'));
-    return Number.isFinite(n) ? n : null;
-  }
+  // universalSearchNormalize/universalSearchNumber: definidos canonicamente em js/10-state.js
 
   function openUniversalSearch() {
     closeDrawer();
