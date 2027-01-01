@@ -150,3 +150,16 @@
       }
     }, 700);
   }
+
+  function initLabsUI() {
+    const FEATURE_AUTOSAVE_IDS = [
+      'featureReminders', 'featureReminderAdvanceDays',
+      'featureSavingsGoalAmount', 'chkLockOnOpen', 'featureLockGrace'
+    ];
+    FEATURE_AUTOSAVE_IDS.forEach(id => document.getElementById(id)?.addEventListener('change', scheduleFeatureSettingsAutosave));
+    document.getElementById('featureBudgetRows')?.addEventListener('change', scheduleFeatureSettingsAutosave);
+    document.getElementById('featureBudgetRows')?.addEventListener('input', scheduleFeatureSettingsAutosave);
+    document.getElementById('btnNewBudget')?.addEventListener('click', () => { if (typeof window.openBudgetForm === 'function') window.openBudgetForm(); });
+    document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
+  }
+  window.initLabsUI = initLabsUI;

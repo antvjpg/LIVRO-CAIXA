@@ -228,58 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof initDashboardUI === 'function') initDashboardUI();
   featureSettingsAutosaveTimer = 0;
   isSaving = false;
-
-  const FEATURE_AUTOSAVE_IDS = [
-    'featureReminders', 'featureReminderAdvanceDays',
-    'featureSavingsGoalAmount', 'chkLockOnOpen', 'featureLockGrace'
-  ];
-  FEATURE_AUTOSAVE_IDS.forEach(id => document.getElementById(id)?.addEventListener('change', scheduleFeatureSettingsAutosave));
-  document.getElementById('featureBudgetRows')?.addEventListener('change', scheduleFeatureSettingsAutosave);
-  document.getElementById('featureBudgetRows')?.addEventListener('input', scheduleFeatureSettingsAutosave);
   compoundCalcChartInstance = null;
-
-document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
-  /* Checklist 17: anomalias + diagnóstico de consistência aparecem juntos
-     no card de resultado (.analysis-result-card). O status fica com uma
-     linha curta (região aria-live) — o detalhe vive só no card. */
-  const anomalies = runAnomalyScan();
-  const issues = runDiagnostics();
-  const card = document.getElementById('profileAnalysisCard');
-  const body = document.getElementById('profileAnalysisCardBody');
-  const results = document.getElementById('diagnosticResults');
-  const status = document.getElementById('profileAnalysisStatus');
-  if (results) results.innerHTML = '';
-  if (card && body) {
-    card.hidden = false;
-    const itemHTML = (title, detail) => `<div class="analysis-item"><strong>${escapeHTML(title)}:</strong><span>${escapeHTML(detail)}</span></div>`;
-    const anomaliesHTML = anomalies.length
-      ? anomalies.slice(0, 5).map(item => itemHTML(item.category, `${fmt(item.value)} no mês atual, contra média de ${fmt(item.average)}.`)).join('')
-      : itemHTML('Sem anomalias', 'Nenhuma anomalia estatística encontrada com pelo menos dois meses de histórico.');
-    const issuesHTML = issues.length
-      ? issues.map(i => itemHTML(i.title, i.detail)).join('')
-      : itemHTML('Tudo certo', 'Nenhuma inconsistência encontrada.');
-    body.innerHTML = `<strong>Anomalias</strong>${anomaliesHTML}<strong>Diagnóstico de consistência</strong>${issuesHTML}`;
-  }
-  if (status) status.innerHTML = 'Análise concluída · resultado no cartão abaixo.';
-});
-  document.getElementById('btnGenerateMonthlyReview')?.addEventListener('click', generateMonthlyReview);
-  document.getElementById('btnRunCompoundCalc')?.addEventListener('click', runCompoundInterest);
-  document.getElementById('ciBenchCustom')?.addEventListener('change', (event) => {
-    const rate = document.getElementById('ciBenchmarkRate');
-    if (event.target.checked && rate && !rate.value) rate.value = compoundRateInputValue(compoundBenchmarkRatePct('cdi'));
-  });
-  document.getElementById('ciTermUnit')?.addEventListener('change', (event) => {
-    const months = document.getElementById('ciMonths');
-    if (months) months.max = event.target.value === 'd' ? '18000' : '600';
-  });
-  document.getElementById('ciRatePeriod')?.addEventListener('change', (event) => {
-    const rate = document.getElementById('ciRate');
-    if (!rate) return;
-    const cdiMode = event.target.value === 'c';
-    rate.placeholder = cdiMode ? '100' : '0,80';
-    if (cdiMode && (rate.value === '' || rate.value === '0,8')) rate.value = '100';
-    if (!cdiMode && rate.value === '100') rate.value = '0,8';
-  });
+  // feature autosave/budget buttons: extraídos para js/23-labs.js (initLabsUI)
+  if (typeof initLabsUI === 'function') initLabsUI();
+  // insights/análise/juros compostos: extraído para js/21-insights.js (initInsightsUI)
+  if (typeof initInsightsUI === 'function') initInsightsUI();
 
   // PIN/proteção local: movido para js/12-auth.js (initPinUI/openPinSetupModal/updateProtectionLocalUI)
   // reconciliação: estado movido para js/22-profile.js
@@ -293,8 +246,7 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   if (typeof initProfilePrefsUI === 'function') initProfilePrefsUI();
 
   // PIN unlock/logout/visibility: extraído para js/12-auth.js (initPinUI)
-  document.getElementById('btnNewBudget')?.addEventListener('click', () => { if (typeof window.openBudgetForm === 'function') window.openBudgetForm(); });
-  document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
+  // budget buttons: extraídos para js/23-labs.js (initLabsUI)
   // reconciliação: extraído para js/22-profile.js (initReconciliationUI)
   if (typeof initReconciliationUI === 'function') initReconciliationUI();
   if (typeof initSearchNotifUI === 'function') initSearchNotifUI();

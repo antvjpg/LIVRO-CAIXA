@@ -299,3 +299,46 @@
 
     renderCompoundCalcChart(months, scenario, benchmarks);
 }
+
+  function initInsightsUI() {
+    document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
+      const anomalies = runAnomalyScan();
+      const issues = runDiagnostics();
+      const card = document.getElementById('profileAnalysisCard');
+      const body = document.getElementById('profileAnalysisCardBody');
+      const results = document.getElementById('diagnosticResults');
+      const status = document.getElementById('profileAnalysisStatus');
+      if (results) results.innerHTML = '';
+      if (card && body) {
+        card.hidden = false;
+        const itemHTML = (title, detail) => `<div class="analysis-item"><strong>${escapeHTML(title)}:</strong><span>${escapeHTML(detail)}</span></div>`;
+        const anomaliesHTML = anomalies.length
+          ? anomalies.slice(0, 5).map(item => itemHTML(item.category, `${fmt(item.value)} no mês atual, contra média de ${fmt(item.average)}.`)).join('')
+          : itemHTML('Sem anomalias', 'Nenhuma anomalia estatística encontrada com pelo menos dois meses de histórico.');
+        const issuesHTML = issues.length
+          ? issues.map(i => itemHTML(i.title, i.detail)).join('')
+          : itemHTML('Tudo certo', 'Nenhuma inconsistência encontrada.');
+        body.innerHTML = `<strong>Anomalias</strong>${anomaliesHTML}<strong>Diagnóstico de consistência</strong>${issuesHTML}`;
+      }
+      if (status) status.innerHTML = 'Análise concluída · resultado no cartão abaixo.';
+    });
+    document.getElementById('btnGenerateMonthlyReview')?.addEventListener('click', generateMonthlyReview);
+    document.getElementById('btnRunCompoundCalc')?.addEventListener('click', runCompoundInterest);
+    document.getElementById('ciBenchCustom')?.addEventListener('change', (event) => {
+      const rate = document.getElementById('ciBenchmarkRate');
+      if (event.target.checked && rate && !rate.value) rate.value = compoundRateInputValue(compoundBenchmarkRatePct('cdi'));
+    });
+    document.getElementById('ciTermUnit')?.addEventListener('change', (event) => {
+      const months = document.getElementById('ciMonths');
+      if (months) months.max = event.target.value === 'd' ? '18000' : '600';
+    });
+    document.getElementById('ciRatePeriod')?.addEventListener('change', (event) => {
+      const rate = document.getElementById('ciRate');
+      if (!rate) return;
+      const cdiMode = event.target.value === 'c';
+      rate.placeholder = cdiMode ? '100' : '0,80';
+      if (cdiMode && (rate.value === '' || rate.value === '0,8')) rate.value = '100';
+      if (!cdiMode && rate.value === '100') rate.value = '0,8';
+    });
+  }
+  window.initInsightsUI = initInsightsUI;
