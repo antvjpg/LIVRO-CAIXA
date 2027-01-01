@@ -3719,3 +3719,8 @@ function checkLocalPinLock() {
       catch { try { returnFocus.focus(); } catch (_) {} }
     }
   };
+
+  // Fechamento global por clique no backdrop (extraído de 99-init.js)
+  document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeAllPanels();
+  });

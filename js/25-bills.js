@@ -1,9 +1,9 @@
 /* LIVRO-CAIXA · js/25-bills.js — contas a pagar e a receber (app.js: 8926-9641). Separação por responsabilidade; conteúdo preservado. */
 
 
-  let editingBillId;
+  let editingBillId = null;
 
-  let billViewDate;
+  let billViewDate = new Date();
   let billSelectedDate = '';
 
   function billMonthKey(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; }
@@ -934,3 +934,61 @@ function billsExportRows() {
 
   window.openBillDayPanel = openBillDayPanel;
   window.closeBillDayPanel = closeBillDayPanel;
+
+  // Navegação de mês do calendário (extraído de 99-init.js)
+  document.getElementById('btnBillPrev')?.addEventListener('click', () => { billViewDate.setDate(1); billViewDate.setMonth(billViewDate.getMonth()-1); renderBills(); });
+  document.getElementById('btnBillNext')?.addEventListener('click', () => { billViewDate.setDate(1); billViewDate.setMonth(billViewDate.getMonth()+1); renderBills(); });
+  document.getElementById('btnBillsToday')?.addEventListener('click', () => { billViewDate = new Date(); renderBills(); });
+  window.markBillPaid = markBillPaid;
+  window.unmarkBillPaid = unmarkBillPaid;
+
+  // Salvar conta/fatura (extraído de 99-init.js)
+  document.getElementById('billSalvar')?.addEventListener('click', async () => {
+    const name=document.getElementById('billNome').value.trim(); const amount=readMoneyInput('billValor');
+    if(!name){alert('Informe o nome da conta ou fatura.');return;}
+    if(!(amount>0)){alert('Informe um valor válido.');return;}
+    const isInstallment = document.getElementById('billParcelado').value === '1';
+    const recurrenceType=isInstallment?'recorrente':document.getElementById('billTipoOcorrencia').value; const startDate=document.getElementById('billInicio').value||todayISO();
+    let installmentTotal=null, installmentStart=null, endDate=recurrenceType==='nao_recorrente'?'':document.getElementById('billFim').value||'';
+    if(isInstallment){
+      installmentTotal=Number(document.getElementById('billParcelasTotal').value);
+      installmentStart=Number(document.getElementById('billParcelaInicial').value)||1;
+      if(!(installmentTotal>=2)){alert('Informe o número total de parcelas (mínimo 2).');return;}
+      if(!(installmentStart>=1&&installmentStart<=installmentTotal)){alert('A parcela inicial deve estar entre 1 e o número total de parcelas.');return;}
+      const start=new Date(startDate+'T00:00:00'); const monthsRemaining=installmentTotal-installmentStart;
+      const endDateObj=new Date(start.getFullYear(), start.getMonth()+monthsRemaining, start.getDate());
+      endDate=`${endDateObj.getFullYear()}-${String(endDateObj.getMonth()+1).padStart(2,'0')}-${String(endDateObj.getDate()).padStart(2,'0')}`;
+    }
+    const titular=document.getElementById('billTitular').value.trim(); const record={name,titular,amount,bank:document.getElementById('billBanco').value,category:document.getElementById('billCategoria').value,startDate,endDate,active:document.getElementById('billAtiva').value==='1',desc:document.getElementById('billObs').value.trim(),frequency:recurrenceType==='nao_recorrente'?'once':'monthly',recurrenceType,installment:isInstallment,installmentTotal,installmentStart};
+    const action = editingBillId ? 'bill.update' : 'bill.create';
+    try {
+      if(editingBillId){ const idx=recurringBills.findIndex(b=>b.id===editingBillId); if(idx>=0) recurringBills[idx]={...recurringBills[idx],...record, paidMonths: Array.isArray(recurringBills[idx].paidMonths) ? recurringBills[idx].paidMonths : [], generatedMonths: Array.isArray(recurringBills[idx].generatedMonths) ? recurringBills[idx].generatedMonths : [] }; } else recurringBills.push({id:'bill'+Date.now()+Math.random().toString(36).slice(2,7),createdAt:todayISO(),generatedMonths:[],paidMonths:[],...record});
+      await persistAll(); editingBillId=null; closeAllPanels(); renderBills(); simpleLog?.info?.(action, action === 'bill.update' ? 'Conta/fatura atualizada.' : 'Conta/fatura criada.', { recorrencia: recurrenceType, parcelado: isInstallment ? 'sim' : 'nao' });
+    } catch (err) { simpleLog?.error?.(action, 'Falha ao salvar conta/fatura.', err); alert('Não foi possível salvar a conta/fatura.'); }
+  });
+
+  // Wiring de recebíveis (extraído de 99-init.js; estado em 25-bills)
+  window.editReceivable = id => openReceivableModal(id);
+  window.markReceivableReceived = id => setReceivableStatus(id, 'recebido');
+  window.cancelReceivable = id => {
+    if (!confirm('Cancelar este valor a receber? O registro permanece no histórico com status Cancelado.')) return;
+    setReceivableStatus(id, 'cancelado');
+  };
+  window.reopenReceivable = id => setReceivableStatus(id, 'pendente');
+  document.getElementById('recvSalvar')?.addEventListener('click', () => saveReceivableRecord());
+  document.getElementById('receivableSearch')?.addEventListener('input', () => renderReceivables());
+  document.getElementById('viewReceivables')?.addEventListener('click', event => {
+    const filter = event.target?.closest?.('[data-recv-filter]');
+    if (filter) window.setReceivableFilter?.(filter.dataset.recvFilter);
+  });
+  document.getElementById('receivablesList')?.addEventListener('click', event => {
+    const btn = event.target?.closest?.('[data-recv-action]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-recv-id');
+    const action = btn.getAttribute('data-recv-action');
+    if (action === 'received') window.markReceivableReceived(id);
+    else if (action === 'cancel') window.cancelReceivable(id);
+    else if (action === 'reopen') window.reopenReceivable(id);
+    else if (action === 'edit') window.editReceivable(id);
+  });
+  document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
