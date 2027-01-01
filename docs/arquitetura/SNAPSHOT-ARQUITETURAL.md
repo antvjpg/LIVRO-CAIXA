@@ -35,7 +35,7 @@ O projeto historicamente possui:
 
 **Ordem de carga real (`index.html`)**
 - `<head>`: `js/domain/card-engine-v3-combined.js`, `js/domain/financial-client.js`, `js/domain/webauthn-client.js`.
-- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-ui.js`, `js/domain/audit-trail.js` (module), `js/17-sync.js` (defer), `js/domain/pin-protection.js` (module), `js/34-pin.js`, `js/35-search.js`, `js/36-notif.js`, `js/18-views.js` … `js/33-forms.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
+- Antes do fechamento de `</body>`: `js/data/tabler-icon-catalog.js` (module), `js/domain/icon-system.js` (module), `js/data/emoji-catalog.js`, `js/00-bootstrap.js` → `js/16-sync-ui.js`, `js/domain/audit-trail.js` (module), `js/17-sync.js` (defer), `js/domain/pin-protection.js` (module), `js/34-pin.js`, `js/35-search.js`, `js/36-notif.js`, `js/37-bank.js`, `js/38-cat.js`, `js/39-pockets.js`, `js/40-inv.js`, `js/18-views.js` … `js/33-forms.js` + `js/99-init.js` (defer), `js/domain/simple-log.js` (script normal, carregado por último). Observação: `simple-log.js` e parte de `js/domain/*` ficam fora da cadeia principal de módulos da aplicação.
 
 **Módulos `js/` (papel nominal vs. responsabilidade observada)**
 
@@ -52,7 +52,7 @@ O projeto historicamente possui:
 | `15-menu.js` | subviews menu/gestão | bootstrap DOM/back/search + estado+funções de subview do Menu/gestão/perfil (`initMenuProfileUI/setMenuSubview/open-close ManagementPage/open-close MenuProfile/openMenuLog/restoreMenuState`) | extraído de 99-init |
 | `16-sync-ui.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |
 | `17-sync.js` | Firestore/sincronização | STATE_ACCESS canônico; loadState orquestrado (bind/migrate/normalize/restore); persistNow/commitDiff/buffer + API save*/persistAll | núcleo sensível (DOM+estado) |
-| `18-views.js` | renderização principal/UI | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria + init UI (closeAllPanels/guard/search-notif/filtros/initPatrimonySparkPref) | **god module** (render + controller + integração) |
+| `18-views.js` | renderização principal/UI | render amplo (início/patrimônio/balances/contas/filtros/ledger/category summary) + persistência pontual (`localStorage`) + integração FCM/Firestore/profile indicators/init UI; PIN/busca/notifs/bancos/categorias/caixinhas/investimentos extraídos para 34-40 | ainda acoplado (DOM+estado+persistência) |
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-filt.js` | filtros do dashboard | estado/constantes de filtro + load/save + período/range + `applyCustomPeriod` | extraído de 20-dashboard (cluster coeso) |
 | `20-chart.js` | charts dashboard (tema/UI) | helpers de tipografia/tema/legenda/fluxo + UI (`dashSectionHead/dashDeltaHTML/dashChart*`) | extraído de 20-dashboard (cluster coeso) |
@@ -78,6 +78,7 @@ O projeto historicamente possui:
 | `37-bank.js` | bancos/selects | render de selects bancários/transferência e lista de gerenciamento | extração parcial |
 | `38-cat.js` | categorias/emoji | cor/ícone/picker categoria+meta, select/gerenciamento de categorias (extraído de 18-views) | extração parcial |
 | `39-pockets.js` | caixinhas views | render saldo/lista/detalhe/movimentações de caixinhas (extraído de 18-views) | extração parcial |
+| `40-inv.js` | investimentos views | render detalhe/workspace/cards, rendimentos/rentabilidade e gráfico de preço (extraído de 18-views) | extração parcial |
 | `99-init.js` | boot/orquestração DOMContentLoaded | orquestra sequência de init (auth guard/erro/PWA/font/tema/nav/tab/views/pin/labs/insights/profile/filtros/FAB) com ordem preservada | reduzido a orquestrador fino (53 linhas); sem handlers de domínio inline |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.
