@@ -205,3 +205,107 @@
     if (statusEl) statusEl.textContent = `${updated} de ${candidates.length} cotação(ões) atualizada(s).` +
       (failed.length ? ` Não encontrados: ${failed.join(', ')}.` : '');
   }
+
+  // Conciliação de caixinha (extraído de 99-init.js; usa globais/DOM no momento do clique)
+  let pocketReconcileTarget = null;
+  let pocketReconcileOpenedState = null;
+  let pocketReconcileTriggerElement = null;
+
+  function pocketReconcileNumbers() {
+    const item = pockets.find(x => x.id === pocketReconcileTarget);
+    if (!item) return null;
+    const raw = parseFloat(document.getElementById('pxSaldoReal').value);
+    const current = pocketCurrentBalance(item);
+    if (!isFinite(raw) || raw < 0) return { item, current, informed: null, diff: null };
+    const informed = Number(raw.toFixed(2));
+    return { item, current, informed, diff: Number((informed - current).toFixed(2)) };
+  }
+
+  function updatePocketReconcilePreview() {
+    const box = document.getElementById('pxPreview');
+    const ctx = pocketReconcileNumbers();
+    if (!ctx || !box) return;
+    const { current, informed, diff } = ctx;
+    if (informed == null) { box.textContent = `Saldo atual: ${fmt(current)}`; return; }
+    if (diff === 0) { box.innerHTML = `Saldo atual: <b>${fmt(current)}</b><br>Sem diferença — nada a conciliar.`; return; }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    box.innerHTML = `Saldo atual: <b>${fmt(current)}</b><br>`
+      + `Saldo informado: <b>${fmt(informed)}</b><br>`
+      + `Diferença: <b>${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}</b> → ${movementKindLabel(kind)}`;
+  }
+
+  window.openPocketReconcileModal = function(id) {
+    const item = pockets.find(x => x.id === id);
+    if (!item) return;
+    pocketReconcileTarget = item.id;
+    pocketReconcileOpenedState = { balance: pocketCurrentBalance(item) };
+    pocketReconcileTriggerElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.getElementById('panelPocketReconcileTitle').innerHTML = `Conciliar — ${escapeHTML(item.name)} <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>`;
+    document.getElementById('panelPocketReconcileHint').textContent =
+      `Informe o saldo total que consta na instituição. A diferença em relação ao saldo atual (${fmt(pocketCurrentBalance(item))}) vira um lançamento de ajuste.`;
+    const input = document.getElementById('pxSaldoReal');
+    input.value = '';
+    updatePocketReconcilePreview();
+    openModal('panelPocketReconcile');
+    setTimeout(() => input.focus(), 80);
+  };
+  document.getElementById('pxSaldoReal')?.addEventListener('input', updatePocketReconcilePreview);
+  document.getElementById('pxConfirmar').onclick = async () => {
+    const button = document.getElementById('pxConfirmar');
+    const preview = document.getElementById('pxPreview');
+    if (button.disabled) return;
+    const ctx = pocketReconcileNumbers();
+    if (!ctx) return;
+    const { item, current, informed, diff } = ctx;
+    const fail = (message) => {
+      if (preview) preview.textContent = message;
+      else alert(message);
+    };
+    if (informed == null) { fail('Informe um saldo válido.'); return; }
+    if (diff === 0) { fail('O saldo informado já confere com o saldo atual.'); return; }
+    if (pocketReconcileOpenedState && pocketReconcileOpenedState.balance !== current) {
+      fail('Esta caixinha mudou desde a abertura do painel. Feche e abra a conciliação novamente.');
+      return;
+    }
+    const kind = diff > 0 ? 'rendimento' : 'resgate';
+    const ratio = current > 0 ? Math.abs(diff) / current : Infinity;
+    const confirmed = window.confirm(
+      `Aplicar ajuste de conciliação?\n\nCaixinha: ${item.name}\n`
+      + `Saldo atual: ${fmt(current)}\nSaldo informado: ${fmt(informed)}\n`
+      + `Diferença: ${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))} → ${movementKindLabel(kind)}`
+      + (ratio > 1 ? '\n\nAtenção: a diferença supera 100% do saldo atual.' : '')
+    );
+    if (!confirmed) return;
+
+    const beforeLength = yieldsLog.length;
+    const reconciliation = { previous: current, informed, diff, at: new Date().toISOString() };
+    button.disabled = true;
+    try {
+      yieldsLog.push({
+        id: 'imv' + Date.now() + Math.random().toString(36).slice(2, 7),
+        targetType: 'pocket',
+        targetId: item.id,
+        kind,
+        date: todayISO(),
+        dateEnd: todayISO(),
+        amount: Math.abs(diff),
+        desc: 'Ajuste de conciliação',
+        isReconciliationAdjustment: true,
+        reconciliation
+      });
+      render();
+      await persistAll();
+    } catch (err) {
+      yieldsLog.length = beforeLength;
+      render();
+      fail('Não foi possível salvar o ajuste; a alteração foi desfeita. Tente novamente.');
+      console.error(err);
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    pocketReconcileTarget = null;
+    pocketReconcileOpenedState = null;
+    closeAllPanels();
+    if (pocketReconcileTriggerElement && pocketReconcileTriggerElement.isConnected) pocketReconcileTriggerElement.focus();
+  };

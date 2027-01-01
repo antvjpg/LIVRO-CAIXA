@@ -62,7 +62,7 @@ O projeto historicamente possui:
 | `25-bills.js` | boletos e contas a receber | boletos/recorrentes + recebíveis | alinhado (módulo denso) |
 | `26-receipts.js` | recibos/comprovantes | recibos/comprovantes | alinhado |
 | `27-cards.js` | cartões e faturas | cartões/faturas/compras/parcelas | alinhado (módulo denso) |
-| `29-moves.js` | movimentações de investimento | movimentações/investimentos (inclui reconciliação/cotação) | alinhado |
+| `29-moves.js` | movimentações de investimento/caixinha | movimentações + reconciliação (cripto/caixinha) | alinhado |
 | `30-transfer.js` | transferências | leitura/aplicação de recibo de transferência | alinhado |
 | `31-io.js` | importação/exportação | importação/exportação (CSV/OFX/XLSX/PDF/JSON etc.) | alinhado (módulo denso) |
 | `32-auth-ui.js` | wiring do login/logout | wiring auth + lifecycle `onAuthStateChanged`/reset de sessão/estado + handlers de login | mais coerente |
