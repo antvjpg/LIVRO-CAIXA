@@ -908,5 +908,29 @@ function billsExportRows() {
   function exportBillsXlsx() { const rows=billsExportRows(); if (!window.XLSX) { showToast('A biblioteca de Excel não está disponível.', 'error'); return; } const sheet=XLSX.utils.json_to_sheet(rows); sheet['!cols']=[{wch:24},{wch:18},{wch:13},{wch:14},{wch:22},{wch:14},{wch:12},{wch:15},{wch:36}];     const book=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(book,sheet,'Calendário'); XLSX.writeFile(book,`calendario-${billMonthKey(billViewDate)}.xlsx`); }
   function exportBillsPdf() { const rows=billsExportRows(); const Pdf=window.jspdf?.jsPDF; if (!Pdf) { showToast('A biblioteca de PDF não está disponível.', 'error'); return; }     const doc=new Pdf({unit:'pt',format:'a4'}); const margin=36; let y=42; doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.text('Calendário financeiro',margin,y); y+=22; doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text(`Período: ${billViewDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`,margin,y); doc.text(`Total de contas/faturas: ${rows.length} · Total previsto: ${fmt(rows.reduce((sum,row)=>sum+Number(row.Valor||0),0))}`,margin,y+14); y+=38; doc.setFontSize(8); rows.forEach(row=>{ if(y>760){doc.addPage();y=42;} const line=`${row['Vencimento']} · ${row['Conta/Fatura']} · ${row['Titular']||'Sem titular'} · ${fmt(row['Valor'])} · ${row['Status']}`; doc.text(doc.splitTextToSize(line,520),margin,y); y+=14; }); doc.save(`calendario-${billMonthKey(billViewDate)}.pdf`); }
 
+  // Wiring de contas/faturas (extraído de 99-init.js; estado pendingBillLaunch já é local deste módulo)
+  document.getElementById('billParcelado')?.addEventListener('change', updateBillInstallmentFieldsVisibility);
+  window.editBill = id => openBillModal(id);
+  window.deleteBill = async id => { if(!await showConfirm('Excluir esta conta/fatura? Os lançamentos já gerados no Livro-Caixa serão mantidos.')) return; const bill = recurringBills.find(b => b.id === id); recurringBills=recurringBills.filter(b=>b.id!==id); await persistAll(); window.logEvent('INFO', 'Contas', 'Excluir conta/fatura', 'Conta/fatura excluída.', { id: id, nome: bill?.name, valor: bill?.amount, tipo: bill?.type, recorrencia: bill?.recurrence, banco: bill?.bank }); renderBills(); };
+
+  /* launchBill é função global declarada neste módulo (assinatura billId, monthKey, selectedBankId, btn).
+     NÃO criar wrapper que chame window.launchBill de dentro de window.launchBill (recursão/RangeError). */
+  window.launchBill = launchBill;
+  document.getElementById('billLaunchConfirm')?.addEventListener('click', async () => {
+    if (!pendingBillLaunch) return;
+    const { billId, monthKey } = pendingBillLaunch;
+    const bankId = document.getElementById('billLaunchBank').value;
+    pendingBillLaunch = null;
+    if (billId) await launchBill(billId, monthKey, bankId);
+  });
+  window.openBillShare = openBillShare;
+
+  /* billTitularFilter: populateBillTitularFilter já atribui select.onchange (persistência + renderBills). */
+  document.getElementById('billsStatusFilter')?.addEventListener('change', renderBills);
+  document.getElementById('btnExportBillsPdf')?.addEventListener('click', exportBillsPdf);
+  document.getElementById('btnExportBillsXlsx')?.addEventListener('click', exportBillsXlsx);
+  document.getElementById('btnCopyBillShare')?.addEventListener('click', async () => { const text=document.getElementById('billShareMessage').value; try { await navigator.clipboard.writeText(text); } catch (err) { const field=document.getElementById('billShareMessage'); field.focus(); field.select(); document.execCommand('copy'); } document.getElementById('billShareStatus').textContent='Mensagem copiada. Nenhum envio foi realizado.'; });
+  document.getElementById('btnNativeBillShare')?.addEventListener('click', async () => { const text=document.getElementById('billShareMessage').value; try { if (navigator.share) await navigator.share({title:'Lembrete de pagamento',text}); else { await navigator.clipboard.writeText(text); document.getElementById('billShareStatus').textContent='Compartilhamento nativo indisponível; mensagem copiada.'; } } catch (err) { if (err?.name !== 'AbortError') document.getElementById('billShareStatus').textContent='Compartilhamento cancelado ou indisponível.'; } });
+
   window.openBillDayPanel = openBillDayPanel;
   window.closeBillDayPanel = closeBillDayPanel;

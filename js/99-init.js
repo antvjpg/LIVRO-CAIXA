@@ -1885,33 +1885,7 @@ window.deletePocket = function(id) {
     else if (action === 'edit') window.editReceivable(id);
   });
   document.getElementById('btnNewReceivable')?.addEventListener('click', () => openReceivableModal());
-  document.getElementById('billParcelado').addEventListener('change', updateBillInstallmentFieldsVisibility);
-  window.editBill = id => openBillModal(id);
-  window.deleteBill = async id => { if(!await showConfirm('Excluir esta conta/fatura? Os lançamentos já gerados no Livro-Caixa serão mantidos.')) return; const bill = recurringBills.find(b => b.id === id); recurringBills=recurringBills.filter(b=>b.id!==id); await persistAll(); window.logEvent('INFO', 'Contas', 'Excluir conta/fatura', 'Conta/fatura excluída.', { id: id, nome: bill?.name, valor: bill?.amount, tipo: bill?.type, recorrencia: bill?.recurrence, banco: bill?.bank }); renderBills(); };
-  pendingBillLaunch = null;
-
-  /* launchBill é função global declarada em 25-bills-receivables.js (assinatura
-     billId, monthKey, selectedBankId, btn). NÃO criar wrapper aqui: um wrapper
-     que chamasse `launchBill(...)` se resolvia para ele mesmo (window.launchBill)
-     e estourava RangeError — botão "Lançar" morto. */
-  window.launchBill = launchBill;
-  document.getElementById('billLaunchConfirm').onclick = async () => {
-    if (!pendingBillLaunch) return;
-    const { billId, monthKey } = pendingBillLaunch;
-    const bankId = document.getElementById('billLaunchBank').value;
-    pendingBillLaunch = null;
-    if (billId) await launchBill(billId, monthKey, bankId);
-  };
-  window.openBillShare = openBillShare;
-
-  /* billTitularFilter: NÃO adicionar outro listener 'change' aqui —
-     populateBillTitularFilter (js/25-bills.js) já atribui select.onchange
-     com persistência em localStorage + renderBills; dois handlers = render duplo. */
-  document.getElementById('billsStatusFilter')?.addEventListener('change', renderBills);
-  document.getElementById('btnExportBillsPdf').addEventListener('click', exportBillsPdf);
-  document.getElementById('btnExportBillsXlsx').addEventListener('click', exportBillsXlsx);
-  document.getElementById('btnCopyBillShare').addEventListener('click', async () => { const text=document.getElementById('billShareMessage').value; try { await navigator.clipboard.writeText(text); } catch (err) { const field=document.getElementById('billShareMessage'); field.focus(); field.select(); document.execCommand('copy'); } document.getElementById('billShareStatus').textContent='Mensagem copiada. Nenhum envio foi realizado.'; });
-  document.getElementById('btnNativeBillShare').addEventListener('click', async () => { const text=document.getElementById('billShareMessage').value; try { if (navigator.share) await navigator.share({title:'Lembrete de pagamento',text}); else { await navigator.clipboard.writeText(text); document.getElementById('billShareStatus').textContent='Compartilhamento nativo indisponível; mensagem copiada.'; } } catch (err) { if (err?.name !== 'AbortError') document.getElementById('billShareStatus').textContent='Compartilhamento cancelado ou indisponível.'; } });
+  // wiring bills/share/export: extraído para js/25-bills.js
 receiptReaderState = null;
 
 

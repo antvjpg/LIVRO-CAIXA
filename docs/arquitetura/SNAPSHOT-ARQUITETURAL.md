@@ -59,7 +59,7 @@ O projeto historicamente possui:
 | `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico de conciliação | mais coerente |
 | `23-labs.js` | labs/orçamento/configurações | feature profile/labs, orçamento (modal/form/save/autosave), `openGoalsPanel` legado | UI+estado+persistência (coeso) |
 | `24-render.js` | orquestração de render/movimentos | orquestrador `render()`/`refreshFilteredViews()` + UI de movimentos investimento/caixinha + cálculos de renda fixa | nome alinhado; ainda mistura render + movimentos (risco de mover maior) |
-| `25-bills.js` | boletos e contas a receber | boletos/recorrentes + recebíveis | alinhado (módulo denso) |
+| `25-bills.js` | contas, recebíveis e calendário de faturas | render/open/mark/launch/export + wiring de botões/share (extraído de 99-init); pendingBillLaunch local do módulo | extração parcial |
 | `26-receipts.js` | recibos/comprovantes | recibos/comprovantes | alinhado |
 | `27-cards.js` | cartões e faturas | cartões/faturas/compras/parcelas | alinhado (módulo denso) |
 | `29-moves.js` | movimentações de investimento/caixinha | movimentações + reconciliação (cripto/caixinha) | alinhado |
