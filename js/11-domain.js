@@ -111,7 +111,7 @@
     return banks.reduce((sum, b) => sum + bankBalance(b.id), 0);
   }
 
-  let SATS_PER_BTC;
+  let SATS_PER_BTC = 100000000;
 
   function isCryptoType(type) {
     return type === 'Stablecoin' || type === 'Criptomoeda' || type === 'Bitcoin';

@@ -108,39 +108,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof initTabNav === 'function') initTabNav();
   // COLLECTIONS/lastSynced/realtimeUnsubscribers: defaults canônicos em js/16-sync-ui.js
   // VIEW_PERIOD_KEY/viewPeriod: defaults canônicos em js/15-nav.js
-  /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor).
-     Atribuí-los aqui lançava "TypeError: Assignment to constant variable" no
-     DOMContentLoaded, abortando todo o restante da inicialização (inclusive o
-     bindAuthHandlers do botão Google). Ler a chave já declarada basta. */
-  investTotalViewMode = 'asset';
-  CATEGORY_PALETTE = ['#93584B', '#386D54', '#B89034', '#426980', '#593553', '#AA825A', '#678974', '#AC5E88'];
-  CATEGORY_ICON_RULES = [
-    [/aliment|restaur|mercado|comida/i, '🍔'], [/transporte|uber|ônibus|combust/i, '🚗'],
-    [/moradia|casa|aluguel|luz|água/i, '🏠'], [/salário|renda|receb|trabalho/i, '💰'],
-    [/invest|cripto|cdb|renda fixa/i, '📈'], [/lazer|jogo|cinema|stream/i, '🎮'],
-    [/compra|loja/i, '🛒'], [/saúde|farmácia|médic/i, '❤️'], [/educa|curso|livro/i, '📚'], [/transfer/i, '↔️']
-  ];
-  categoryColorMap = new Map();
-  normalizeTextKey = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
-  EMOJI_CATALOG = window.LC_EMOJI_CATALOG || [];
-  emojiFloatPending = null;
-  categoryIconTouched = false;
-  categoryIconSuggested = null;
+  /* INVEST_TOTAL_*_KEY são `const` globais em js/18-views.js (mesmo valor). */
+  // investTotalViewMode/CATEGORY_*/categoryColorMap/normalizeTextKey/EMOJI_CATALOG/emojiFloatPending: defaults canônicos em js/18-views.js
 
   initCategoryEmojiPicker();
   updateNavIndicator(currentTab);
-  SATS_PER_BTC = 100000000;
-
+  // SATS_PER_BTC: default canônico em js/11-domain.js
   // updateInvestFormLayout: movido para js/33-forms.js
-  priceChartInstances = {};
-  unitsWarningLogged = new Set();
-  activeFilterChoice = null;
-  filterChoiceSearchTerm = '';
-  FINANCIAL_INDICATORS_DOC_FIELD = 'financialIndicators';
-  financialIndicatorsPersistedJson = '';
-  financialIndicatorsOwnerUid = '';
-  financialIndicatorsWarnedNoClient = false;
-  financialIndicatorsLastError = '';
+  // priceChartInstances/unitsWarningLogged/activeFilterChoice/filterChoiceSearchTerm/financialIndicators*: defaults canônicos em js/18-views.js
 
 
   if (typeof initViewsListeners === 'function') initViewsListeners();

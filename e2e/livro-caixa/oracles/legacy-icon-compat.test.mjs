@@ -112,12 +112,11 @@ function createAppContext() {
   const fmtMatch = /^\s*(?:let\s+)?fmt\s*=\s*\(n\)\s*=>\s*\{[\s\S]*?\};/m.exec(stateSrc);
   const moneyFormatterMatch = /^\s*(?:let\s+)?MONEY_FORMATTER\s*=\s*new Intl\.NumberFormat\([^\n]*\);/m.exec(stateSrc);
   assert.ok(normalizeMoneyMatch && fmtMatch && moneyFormatterMatch, 'normalizeMoney/fmt/MONEY_FORMATTER não encontrados em js/10-state.js');
-  // CATEGORY_ICON_RULES é atribuído no init do app (js/99-init.js); extrai o
-  // literal REAL do fonte para cobrir o fallback por nome no render.
-  const initSrc = fs.readFileSync(path.join(ROOT, 'js/99-init.js'), 'utf8');
-  const rulesMatch = /CATEGORY_ICON_RULES = (\[[\s\S]*?\]);/.exec(initSrc);
-  assert.ok(rulesMatch, 'CATEGORY_ICON_RULES não encontrado em js/99-init.js');
-  new vm.Script(`CATEGORY_ICON_RULES = ${rulesMatch[1]};`, { filename: 'category-rules' }).runInContext(ctx);
+  // CATEGORY_ICON_RULES é default canônico em js/18-views.js (já carregado).
+  // Apenas garante presença na fonte real (sem reinjeção/cópia).
+  const viewsSrc = fs.readFileSync(path.join(ROOT, 'js/18-views.js'), 'utf8');
+  const rulesMatch = /let\s+CATEGORY_ICON_RULES\s*=\s*(\[[\s\S]*?\]);/.exec(viewsSrc);
+  assert.ok(rulesMatch, 'CATEGORY_ICON_RULES não encontrado em js/18-views.js');
   const state = (name) => new vm.Script(name, { filename: 'state' }).runInContext(ctx);
   return { sandbox, ctx, state };
 }

@@ -965,11 +965,16 @@ function getTypographyTokenFamily() {
     }).join('') : `<div class="bank-empty-state">Nenhuma conta bancária cadastrada ainda. Use “+ Nova conta bancária” para começar.</div>`;
   }
 
-  let CATEGORY_PALETTE;
+  let CATEGORY_PALETTE = ['#93584B', '#386D54', '#B89034', '#426980', '#593553', '#AA825A', '#678974', '#AC5E88'];
 
-  let CATEGORY_ICON_RULES;
+  let CATEGORY_ICON_RULES = [
+    [/aliment|restaur|mercado|comida/i, '🍔'], [/transporte|uber|ônibus|combust/i, '🚗'],
+    [/moradia|casa|aluguel|luz|água/i, '🏠'], [/salário|renda|receb|trabalho/i, '💰'],
+    [/invest|cripto|cdb|renda fixa/i, '📈'], [/lazer|jogo|cinema|stream/i, '🎮'],
+    [/compra|loja/i, '🛒'], [/saúde|farmácia|médic/i, '❤️'], [/educa|curso|livro/i, '📚'], [/transfer/i, '↔️']
+  ];
 
-  let categoryColorMap;
+  let categoryColorMap = new Map();
 
   function pickCategoryColor(key) {
     const used = new Set(categoryColorMap.values());
@@ -994,7 +999,7 @@ function getTypographyTokenFamily() {
     return categoryColorMap.get(key);
   }
 
-  let normalizeTextKey;
+  let normalizeTextKey = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
 
   function findCategoryByName(name) {
     const key = normalizeTextKey(name);
@@ -1017,7 +1022,7 @@ function getTypographyTokenFamily() {
     return escapeHTML(categoryIcon(category, flow));
   }
 
-  let EMOJI_CATALOG;
+  let EMOJI_CATALOG = window.LC_EMOJI_CATALOG || [];
 
   function emojiLabel(icon) {
     return (EMOJI_CATALOG.find(([emoji]) => emoji === icon) || [icon, 'Emoji personalizado'])[1];
@@ -1036,11 +1041,11 @@ function getTypographyTokenFamily() {
     const label = typeof LC_ICON !== 'undefined' ? LC_ICON.getIconLabel(resolved) : null;
     document.getElementById('cEmojiLabel').textContent = label || 'Ícone personalizado';
   }
-  let emojiFloatPending;
+  let emojiFloatPending = null;
 
-  let categoryIconTouched;
+  let categoryIconTouched = false;
 
-  let categoryIconSuggested;
+  let categoryIconSuggested = null;
 
   function normalizeEmojiSearch(value) {
     return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1508,7 +1513,7 @@ function renderCategoryManageList() {
   /* P2.6 — UI de histórico de cotações removida; priceHistory/upsertPriceHistory permanecem para cálculos */
 
 
-  let priceChartInstances;
+  let priceChartInstances = {};
 
 
   function renderPriceCharts() {
@@ -1521,7 +1526,7 @@ function renderCategoryManageList() {
 
   /* Dedupe: logInfo/logWarn gravam no Firestore, então cada render não pode
      reemitir o mesmo aviso. Limpa sozinho quando a contagem volta a zero. */
-  let unitsWarningLogged;
+  let unitsWarningLogged = new Set();
 
   function investmentTypeIcon(type) {
     const t = String(type || '').toLowerCase();
@@ -2127,9 +2132,9 @@ function renderCategoryManageList() {
     if (select) Array.from(select.options).forEach(option => { option.selected = false; });
   }
 
-  let activeFilterChoice;
+  let activeFilterChoice = null;
 
-  let filterChoiceSearchTerm;
+  let filterChoiceSearchTerm = '';
   let catPickerSearchTerm;
 
 
@@ -2873,15 +2878,15 @@ function renderCategoryManageList() {
      quebra nada (sem indicadores até a próxima busca) e versões antigas
      do app simplesmente ignoram o campo.
      ===================================================================== */
-  let FINANCIAL_INDICATORS_DOC_FIELD;
+  let FINANCIAL_INDICATORS_DOC_FIELD = 'financialIndicators';
 
-  let financialIndicatorsPersistedJson;
+  let financialIndicatorsPersistedJson = '';
 
-  let financialIndicatorsOwnerUid;
+  let financialIndicatorsOwnerUid = '';
 
-  let financialIndicatorsWarnedNoClient;
+  let financialIndicatorsWarnedNoClient = false;
 
-  let financialIndicatorsLastError;
+  let financialIndicatorsLastError = '';
 
 
   function financialIndicatorsClient() {
