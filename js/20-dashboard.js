@@ -406,7 +406,7 @@
       </section>`;
   }
 
-  let dashFlowChartInstance;
+  // dashFlowChartInstance: definido em js/20-chart.js (binding lexical global)
 
   /* Comparativo do mês corrente com o mês anterior de calendário.
      Sempre calculado (independe do toggle de comparação do período). */
@@ -485,146 +485,7 @@
       </section>`;
   }
 
-  /* Versão em HTML do fluxo: usada apenas quando Chart.js não está disponível. */
-  function dashFlowFallbackHTML(rows) {
-    const maxFlow = Math.max(1, ...rows.flatMap(item => [item.income, item.expense]));
-    const body = rows.map(item => {
-      const incomePct = item.income > 0 ? Math.max(4, (item.income / maxFlow) * 100) : 0;
-      const expensePct = item.expense > 0 ? Math.max(4, (item.expense / maxFlow) * 100) : 0;
-      return `
-        <div class="monthly-flow-row">
-          <div class="monthly-flow-label"><strong>${escapeHTML(item.label)}</strong><span>Fluxo ${item.net >= 0 ? '+' : ''}${fmt(item.net)}</span></div>
-          <div class="monthly-flow-bars">
-            <div class="flow-bar-line"><span>Entradas</span><div class="flow-track"><i class="income" style="width:${Math.min(100, incomePct).toFixed(2)}%"></i></div><b class="js-money">${fmt(item.income)}</b></div>
-            <div class="flow-bar-line"><span>Saídas</span><div class="flow-track"><i class="expense" style="width:${Math.min(100, expensePct).toFixed(2)}%"></i></div><b class="js-money">${fmt(item.expense)}</b></div>
-          </div>
-          <div class="monthly-patrimony"><small>Patrimônio estimado</small><strong class="js-money">${fmt(item.patrimony)}</strong></div>
-        </div>`;
-    }).join('');
-
-    return `<div class="dashboard-explainer"><span class="legend-dot income"></span> Entradas <span class="legend-dot expense"></span> Saídas <span class="legend-dot patrimony"></span> Patrimônio estimado</div><div class="monthly-flow-chart">${body}</div>`;
-  }
-
-  function dashDestroyFlowChart() {
-    if (!dashFlowChartInstance) return;
-    try {
-      dashFlowChartInstance.destroy();
-    } catch (err) {
-      /* canvas já removido do DOM */
-    }
-    dashFlowChartInstance = null;
-  }
-
-  function dashRenderFlowChart(s) {
-    const rows = s.flow.buckets;
-    if (!rows.length) return;
-
-    const canvas = document.getElementById('dashFlowChart');
-    const box = document.getElementById('dashFlowChartBox');
-    const fallback = document.getElementById('dashFlowFallback');
-
-    if (!canvas || typeof Chart === 'undefined') {
-      if (box) box.hidden = true;
-      if (fallback) {
-        fallback.hidden = false;
-        fallback.innerHTML = dashFlowFallbackHTML(rows);
-      }
-      return;
-    }
-
-    if (fallback) fallback.hidden = true;
-    if (box) box.hidden = false;
-
-    const { ink, inkSoft, lineColor, green, red, gold, money, tick } = dashChartTheme();
-
-    dashFlowChartInstance = new Chart(canvas, {
-      type: 'bar',
-      plugins: [dashLegendDividerPlugin(lineColor)],
-      data: {
-        labels: rows.map(item => item.label),
-        datasets: [
-          {
-            label: 'Entradas',
-            data: rows.map(item => item.income),
-            backgroundColor: green,
-            borderRadius: 4,
-            maxBarThickness: 26,
-            yAxisID: 'y',
-            order: 2
-          },
-          {
-            label: 'Saídas',
-            data: rows.map(item => item.expense),
-            backgroundColor: red,
-            borderRadius: 4,
-            maxBarThickness: 26,
-            yAxisID: 'y',
-            order: 2
-          },
-          {
-            label: 'Patrimônio estimado',
-            data: rows.map(item => item.patrimony),
-            type: 'line',
-            borderColor: gold,
-            backgroundColor: gold,
-            borderWidth: 2,
-            tension: 0.3,
-            pointRadius: rows.length > 31 ? 0 : 2,
-            pointHoverRadius: 4,
-            yAxisID: 'y1',
-            order: 1
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              font: { family: dashChartFontFamily(), size: dashChartTypographyToken('--font-size-label', 11), weight: dashChartTypographyToken('--font-weight-medium', 500) },
-              color: inkSoft,
-              boxWidth: 12,
-              padding: 12
-            }
-          },
-          tooltip: {
-            callbacks: {
-              title: items => {
-                const index = items && items.length ? items[0].dataIndex : -1;
-                return rows[index] ? rows[index].title : '';
-              },
-              label: context => ` ${context.dataset.label}: ${money(context.parsed.y)}`,
-              afterBody: items => {
-                const index = items && items.length ? items[0].dataIndex : -1;
-                const row = rows[index];
-                return row ? `Resultado: ${money(row.net)}` : '';
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: ink, font: { size: dashChartTypographyToken('--font-size-caption', 10), weight: dashChartTypographyToken('--font-weight-semibold', 600) }, maxRotation: 0, autoSkip: true }
-          },
-          y: {
-            position: 'left',
-            beginAtZero: true,
-            grid: { color: lineColor },
-            ticks: { color: inkSoft, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
-          },
-          y1: {
-            position: 'right',
-            grid: { drawOnChartArea: false },
-            ticks: { color: gold, font: { size: dashChartTypographyToken('--font-size-caption', 10) }, callback: tick }
-          }
-        }
-      }
-    });
-  }
+  // Fluxo de caixa do dashboard (chart/fallback): definido canonicamente em js/20-chart.js
 
   function renderDashSpending(s) {
     const categoriesHTML = s.categories.rows.length
