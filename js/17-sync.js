@@ -29,6 +29,126 @@
     if (a) a.set(arr);
   }
 
+  function resetRealtimeListeners() {
+    resetRealtimeListeners();
+  }
+
+  function isStaleLoad(loadUserUid, thisLoadGeneration) {
+    return thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid;
+  }
+
+  function restoreLastTabIfNeeded() {
+    if (lastTabRestored) return;
+    lastTabRestored = true;
+    try {
+      const savedTab = (typeof getLastTab === 'function') ? getLastTab() : sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
+      if (savedTab && TAB_NAMES.includes(savedTab) && savedTab !== currentTab && typeof window.switchTab === 'function') {
+        window.switchTab(savedTab);
+      }
+      const savedProfile = (typeof getLastProfileSection === 'function') ? getLastProfileSection() : sessionStorage.getItem('livrocaixa_last_profile_section');
+      if ((document.body.dataset.tab || currentTab) === 'menu' && savedProfile && typeof window.openMenuProfile === 'function') {
+        window.openMenuProfile(savedProfile);
+      }
+    } catch (e) {}
+  }
+
+  async function migrateLegacyDocIfEmpty(hasSubData, loadUserUid, thisLoadGeneration, syncOverlayText, defaultCats) {
+    if (hasSubData) return { changed: false, aborted: false };
+    // Migração automática do formato antigo (documento único) para subcoleções
+    const oldSnap = await docRef().get();
+    if (isStaleLoad(loadUserUid, thisLoadGeneration)) return { changed: false, aborted: true };
+    const data = oldSnap.exists ? oldSnap.data() : {};
+    banks = data.banks || [];
+    categories = data.categories || [];
+    entries = data.entries || [];
+    investments = data.investments || [];
+    pockets = data.pockets || [];
+    yieldsLog = data.yieldsLog || [];
+    recurringBills = data.recurringBills || [];
+    receivables = data.receivables || [];
+    budgets = data.budgets || [];
+    goals = data.goals || [];
+    invoiceLaunches = data.invoiceLaunches || [];
+    cards = data.cards || [];
+    purchases = data.purchases || [];
+    lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
+    if (data.banks || data.entries) {
+      if (syncOverlayText) syncOverlayText.textContent = 'Migrando seus dados para a nova estrutura (só acontece uma vez)...';
+    }
+    return { changed: true, aborted: false };
+  }
+
+  function normalizeLoadedCollections(defaultCats) {
+    let changed = false;
+    const orderChanged = ensureDisplayOrder(investments) | ensureDisplayOrder(pockets);
+    investments = sortDisplayOrder(investments);
+    pockets = sortDisplayOrder(pockets);
+    if (orderChanged) changed = true;
+
+    const beforePocketState = JSON.stringify(pockets);
+    normalizePockets();
+    if (JSON.stringify(pockets) !== beforePocketState) changed = true;
+
+    const beforeGoalState = JSON.stringify(goals);
+    normalizeGoals();
+    if (JSON.stringify(goals) !== beforeGoalState) changed = true;
+    const beforeGoalProgressState = JSON.stringify(goals);
+    if (normalizeAllGoalStatuses()) changed = true;
+    if (JSON.stringify(goals) !== beforeGoalProgressState) changed = true;
+
+    const filteredBanks = banks.filter(bk => bk.id !== 'geral' && bk.name.toLowerCase() !== 'geral');
+    if (filteredBanks.length !== banks.length) changed = true;
+    banks = filteredBanks;
+
+    if (categories.length === 0) {
+      categories = defaultCats.map(name => ({ id: 'c' + name, name }));
+      changed = true;
+    }
+    return changed;
+  }
+
+  function bindCollectionListeners(loadUserUid, thisLoadGeneration, colecaoStats) {
+    const LOAD_TIMEOUT_MS = 15000;
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('loadState timeout: Firestore não respondeu')), LOAD_TIMEOUT_MS);
+    });
+    const listeners = COLLECTIONS.map(name => new Promise((resolve, reject) => {
+      let resolved = false;
+      const coletaStart = performance.now();
+      const unsub = colRef(name).onSnapshot(snap => {
+        if (isStaleLoad(loadUserUid, thisLoadGeneration)) {
+          if (!resolved) { resolved = true; resolve(); }
+          return;
+        }
+        const arr = snap.docs.map(d => d.data());
+        const coletaMs = Math.round(performance.now() - coletaStart);
+        colecaoStats[name] = { fromCache: !!snap.metadata.fromCache, ms: coletaMs };
+        if (resolved && pendingSaveCount > 0) {
+          snapshotBuffer[name] = { arr, hasPendingWrites: snap.metadata.hasPendingWrites };
+          return;
+        }
+        setStateArray(name, arr);
+        if (!snap.metadata.hasPendingWrites) {
+          lastSynced[name] = arrToMap(getStateArray(name));
+        }
+        /* Mudanças externas (outro dispositivo/aba ou escrita direta) após o
+           carregamento inicial precisam refletir na UI — sem render(), o estado
+           muda em memória mas a tela fica obsoleta. Durante o carregamento
+           inicial, o render único do finally evita flicker. */
+        if (firstLoadDone) render();
+        /* Marca como resolvido no caminho de sucesso: sem isso o guard do
+           buffer acima (resolved && pendingSaveCount > 0) nunca ativa e os
+           snapshots chegariam ao estado no meio de um save. */
+        resolved = true;
+        resolve();
+      }, err => {
+        if (!resolved) { resolved = true; reject(err); } else { console.error(err); }
+      });
+      realtimeUnsubscribers.push(unsub);
+    }));
+    return Promise.race([timeoutPromise, Promise.all(listeners)]);
+  }
+
   async function loadState() {
     const loadUserUid = currentUser?.uid || null;
     const thisLoadGeneration = ++loadGeneration;
@@ -43,57 +163,10 @@
     const colecaoStats = {}; // nome -> { fromCache: boolean, ms: number }
     window.logEvent('INFO', 'Firebase', 'Carregar dados da nuvem', 'Iniciando leitura das coleções Firestore.', null, null);
 
-    realtimeUnsubscribers.forEach(unsub => unsub());
-    realtimeUnsubscribers = [];
+    resetRealtimeListeners();
     try {
-      /* Timeout de segurança: se o Firestore não responder em 15s, rejeita
-         para não deixar o usuário preso no carregamento eterno. */
-      const LOAD_TIMEOUT_MS = 15000;
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('loadState timeout: Firestore não respondeu')), LOAD_TIMEOUT_MS);
-      });
-      await Promise.race([
-        timeoutPromise,
-        Promise.all(COLLECTIONS.map(name => new Promise((resolve, reject) => {
-        let resolved = false;
-        const coletaStart = performance.now();
-        const unsub = colRef(name).onSnapshot(snap => {
-          if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) {
-            if (!resolved) {
-              resolved = true;
-              resolve();
-            }
-            return;
-          }
-          const arr = snap.docs.map(d => d.data());
-          const coletaMs = Math.round(performance.now() - coletaStart);
-          colecaoStats[name] = { fromCache: !!snap.metadata.fromCache, ms: coletaMs };
-          if (resolved && pendingSaveCount > 0) {
-            snapshotBuffer[name] = { arr, hasPendingWrites: snap.metadata.hasPendingWrites };
-            return;
-          }
-          setStateArray(name, arr);
-          if (!snap.metadata.hasPendingWrites) {
-            lastSynced[name] = arrToMap(getStateArray(name));
-          }
-          /* Mudanças externas (outro dispositivo/aba ou escrita direta) após o
-             carregamento inicial precisam refletir na UI — sem render(), o estado
-             muda em memória mas a tela fica obsoleta (ex.: aviso de movimentação
-             legada sem quantidade semeado via SDK). Durante o carregamento
-             inicial, o render único do finally evita flicker. */
-          if (firstLoadDone) render();
-          /* Marca como resolvido no caminho de sucesso: sem isso o guard do
-             buffer acima (resolved && pendingSaveCount > 0) nunca ativa e os
-             snapshots chegariam ao estado no meio de um save. */
-          resolved = true;
-          resolve();
-        }, err => {
-          if (!resolved) { resolved = true; reject(err); } else { console.error(err); }
-        });
-        realtimeUnsubscribers.push(unsub);
-      })))]);
-
-      if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
+      await bindCollectionListeners(loadUserUid, thisLoadGeneration, colecaoStats);
+      if (isStaleLoad(loadUserUid, thisLoadGeneration)) return;
 
       COLLECTIONS.forEach(name => {
         if (Object.keys(lastSynced[name]).length === 0 && getStateArray(name).length > 0) {
@@ -102,71 +175,24 @@
       });
 
       const hasSubData = COLLECTIONS.some(name => getStateArray(name).length > 0);
-
-      if (!hasSubData) {
-        // Migração automática do formato antigo (documento único) para subcoleções
-        const oldSnap = await docRef().get();
-        if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
-        const data = oldSnap.exists ? oldSnap.data() : {};
-        banks = data.banks || [];
-        categories = data.categories || [];
-        entries = data.entries || [];
-        investments = data.investments || [];
-        pockets = data.pockets || [];
-        yieldsLog = data.yieldsLog || [];
-        recurringBills = data.recurringBills || [];
-        receivables = data.receivables || [];
-        budgets = data.budgets || [];
-        goals = data.goals || [];
-        invoiceLaunches = data.invoiceLaunches || [];
-        cards = data.cards || [];
-        purchases = data.purchases || [];
-        lastSynced = { banks: {}, categories: {}, entries: {}, investments: {}, pockets: {}, yieldsLog: {}, recurringBills: {}, receivables: {}, budgets: {}, goals: {}, invoiceLaunches: {}, cards: {}, purchases: {} };
-        if (data.banks || data.entries) {
-          if (syncOverlayText) syncOverlayText.textContent = 'Migrando seus dados para a nova estrutura (só acontece uma vez)...';
-        }
-      }
-
-      let changed = !hasSubData;
-      const orderChanged = ensureDisplayOrder(investments) | ensureDisplayOrder(pockets);
-      investments = sortDisplayOrder(investments);
-      pockets = sortDisplayOrder(pockets);
-      if (orderChanged) changed = true;
-      const beforePocketState = JSON.stringify(pockets);
-      normalizePockets();
-      if (JSON.stringify(pockets) !== beforePocketState) changed = true;
-
-      const beforeGoalState = JSON.stringify(goals);
-      normalizeGoals();
-      if (JSON.stringify(goals) !== beforeGoalState) changed = true;
-      const beforeGoalProgressState = JSON.stringify(goals);
-      if (normalizeAllGoalStatuses()) changed = true;
-      if (JSON.stringify(goals) !== beforeGoalProgressState) changed = true;
-
-      const filteredBanks = banks.filter(bk => bk.id !== 'geral' && bk.name.toLowerCase() !== 'geral');
-      if (filteredBanks.length !== banks.length) changed = true;
-      banks = filteredBanks;
-
-      if (categories.length === 0) {
-        categories = defaultCats.map(name => ({ id: 'c' + name, name }));
-        changed = true;
-      }
+      const legacy = await migrateLegacyDocIfEmpty(hasSubData, loadUserUid, thisLoadGeneration, syncOverlayText, defaultCats);
+      if (legacy.aborted) return;
+      const changed = normalizeLoadedCollections(defaultCats) || legacy.changed;
 
       if (changed) {
-        if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
+        if (isStaleLoad(loadUserUid, thisLoadGeneration)) return;
         await persistNow(operacao);
       }
 
-      if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
-
+      if (isStaleLoad(loadUserUid, thisLoadGeneration)) return;
       await loadProfileSettingsFromCloud();
-      if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
+      if (isStaleLoad(loadUserUid, thisLoadGeneration)) return;
 
       /* Indicadores públicos (BCB/Tesouro): só semeia a tela com o que já
          estava persistido; a busca fresca acontece depois, sem atrasar a
          sincronização das coleções. */
       await loadFinancialIndicatorsFromCloud();
-      if (thisLoadGeneration !== loadGeneration || currentUser?.uid !== loadUserUid) return;
+      if (isStaleLoad(loadUserUid, thisLoadGeneration)) return;
 
       populateFilterControls(true);
       render();
@@ -181,28 +207,15 @@
       }
       window.logEvent('INFO', 'Firebase', 'Coleções carregadas', 'Dados da nuvem sincronizados com sucesso.', { colecoes: COLLECTIONS.length, daCache, coletaMs: colecaoStats }, window.operationDuration(operacao));
     } catch (err) {
-      realtimeUnsubscribers.forEach(unsub => unsub());
-      realtimeUnsubscribers = [];
+      resetRealtimeListeners();
       console.error(err);
       window.logEvent('ERROR', 'Firebase', 'Falha ao carregar dados da nuvem', err.message || String(err), null, window.operationDuration(operacao));
       alert('Erro ao carregar dados. O aplicativo pode estar offline.');
     } finally {
       if (currentUser?.uid === loadUserUid) {
-        if (!lastTabRestored) {
-          lastTabRestored = true;
-          try {
-            const savedTab = (typeof getLastTab === 'function') ? getLastTab() : sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
-            if (savedTab && TAB_NAMES.includes(savedTab) && savedTab !== currentTab && typeof window.switchTab === 'function') {
-              window.switchTab(savedTab);
-            }
-            const savedProfile = (typeof getLastProfileSection === 'function') ? getLastProfileSection() : sessionStorage.getItem('livrocaixa_last_profile_section');
-            if ((document.body.dataset.tab || currentTab) === 'menu' && savedProfile && typeof window.openMenuProfile === 'function') {
-              window.openMenuProfile(savedProfile);
-            }
-          } catch (e) {}
-        }
+        restoreLastTabIfNeeded();
         if (syncOverlay) syncOverlay.classList.add('hidden');
-document.body.classList.remove('is-data-loading');
+        document.body.classList.remove('is-data-loading');
         render();
         markValueRefresh();
       }
