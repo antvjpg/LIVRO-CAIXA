@@ -156,20 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPushForegroundHandler();
   initGoalsForm();
 
-  dashboardIncomeCatChartInstance = null;
-  dashboardMonthlyFlowChartInstance = null;
-  DASH_FILTERS_KEY = 'livrocaixa_dashboard_filters_v1';
-  DASH_SCHEMA_VERSION = 1;
-  DASH_DAYS_PER_MONTH = 30.4375;
-  DASH_PERIODS = {
-    '7d':  { label: '7 dias',  days: 7,   bucket: 'day'   },
-    '30d': { label: '30 dias', days: 30,  bucket: 'chunk' },
-    '3m':  { label: '3 meses', months: 3, bucket: 'month' },
-    '6m':  { label: '6 meses', months: 6, bucket: 'month' },
-    '1y':  { label: '1 ano',   months: 12, bucket: 'month' }
-  };
-  dashFilters = { period: '30d', account: '', compare: true, customStart: '', customEnd: '' };
-  dashCommitmentsExpanded = false;
+  // Dashboard defaults/estado: definidos canonicamente em js/20-dashboard.js
   if (typeof initDashboardUI === 'function') initDashboardUI();
   featureSettingsAutosaveTimer = 0;
   isSaving = false;
