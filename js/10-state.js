@@ -356,6 +356,13 @@ function normalizeReceiptValue(value) {
     return monthName.charAt(0).toUpperCase() + monthName.slice(1) + ' / ' + y;
   }
 
+
+  function isEmojiValue(value) {
+    try { return /\p{Extended_Pictographic}/u.test(String(value || '')); } catch (err) { return String(value || '').trim().length > 0; }
+  }
+  function normalizeEmojiSearch(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
   function monthEndDate(month) {
     const [year, value] = String(month || '').split('-').map(Number);
     return `${month}-${String(new Date(year, value, 0).getDate()).padStart(2, '0')}`;

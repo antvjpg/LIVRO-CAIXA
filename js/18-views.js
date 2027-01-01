@@ -1018,9 +1018,7 @@ function getTypographyTokenFamily() {
   function emojiLabel(icon) {
     return (EMOJI_CATALOG.find(([emoji]) => emoji === icon) || [icon, 'Emoji personalizado'])[1];
   }
-  function isEmojiValue(value) {
-    try { return /\p{Extended_Pictographic}/u.test(String(value || '')); } catch (err) { return String(value || '').trim().length > 0; }
-  }
+  // isEmojiValue/normalizeEmojiSearch: definidos canonicamente em js/10-state.js
   function setCategoryDraftIcon(icon) {
     const resolved = typeof LC_ICON !== 'undefined'
       ? LC_ICON.resolveIcon(icon)
@@ -1038,9 +1036,7 @@ function getTypographyTokenFamily() {
 
   let categoryIconSuggested = null;
 
-  function normalizeEmojiSearch(value) {
-    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  }
+  // normalizeEmojiSearch: definido canonicamente em js/10-state.js
   function suggestIconForCategoryName(name) {
     const query = normalizeEmojiSearch(name);
     if (!query || typeof LC_ICON === 'undefined') return null;
