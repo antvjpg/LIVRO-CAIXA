@@ -23,6 +23,7 @@ export const JS_FILES = [
   "34-pin.js",
   "35-search.js",
   "36-notif.js",
+  "37-bank.js",
   "18-views.js",
   "19-goals.js",
   "20-filt.js",

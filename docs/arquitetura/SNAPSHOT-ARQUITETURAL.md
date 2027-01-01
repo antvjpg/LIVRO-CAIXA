@@ -75,6 +75,7 @@ O projeto historicamente possui:
 | `34-pin.js` | PIN local, biometria e overlay | localPin/biometria/WebAuthn + overlay/foco/grace + check/lock/unlock (extraído de 18-views.js) | extração parcial |
 | `35-search.js` | busca universal | overlay/input/resultados e navegação por tipo (extraído de 18-views.js) | extração parcial |
 | `36-notif.js` | notificações/gaveta | render/abrir/fechar notificações e gaveta (extraído de 18-views.js) | extração parcial |
+| `37-bank.js` | bancos/selects | render de selects bancários/transferência e lista de gerenciamento | extração parcial |
 | `99-init.js` | boot/orquestração DOMContentLoaded | orquestra sequência de init (auth guard/erro/PWA/font/tema/nav/tab/views/pin/labs/insights/profile/filtros/FAB) com ordem preservada | reduzido a orquestrador fino (53 linhas); sem handlers de domínio inline |
 
 **`js/domain/*` (papel observado):** `card-engine-v3-combined.js` (motor de cartão/fatura), `financial-client.js` (gateway `/financial`), `webauthn-client.js` (WebAuthn), `audit-trail.js` (trilha), `pin-protection.js` (PIN/PBKDF2), `simple-log.js` (log local sanitizado), `secure-storage.js`, `security-utils.js`, `icon-system.js`. Em geral coerentes com domínio/infra; a fragmentação de carga no `index.html` é ponto de atenção.
