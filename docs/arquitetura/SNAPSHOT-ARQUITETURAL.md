@@ -65,7 +65,7 @@ O projeto historicamente possui:
 | `29-moves.js` | movimentações de investimento/caixinha | movimentações (inclui salvar/editar/excluir) + reconciliação cripto/caixinha (modal+estado+handlers) | extração parcial |
 | `30-transfer.js` | transferências | leitura/aplicação de recibo de transferência | alinhado |
 | `31-io.js` | importação/exportação | importação/exportação (CSV/OFX/XLSX/PDF/JSON etc.) | alinhado (módulo denso) |
-| `32-auth-ui.js` | wiring do login/logout | wiring auth + lifecycle `onAuthStateChanged`/reset de sessão/estado + handlers de login | mais coerente |
+| `32-auth-ui.js` | wiring do login/logout | wiring auth + `initAuthHandlers` (email/Google/reset/toggle senha) + lifecycle `onAuthStateChanged`/reset de sessão/estado | mais coerente |
 | `33-forms.js` | handlers de formulários + detalhes/exclusões | edit/delete bank/categoria/lançamento + subcategorias + edit investimento/caixinha/editPocket + detalhes/histórico + wiring simples (transfer/paste/inputs) extraídos de 99-init.js | extração parcial |
 | `99-init.js` | dispatcher de DOMContentLoaded | bootstrap + navegação/subviews Menu + listeners globais + CRUD/handlers de domínio + persistência + fluxos auth/transferência/gestão | **god module/controlador monolítico** (não é só dispatcher) |
 
