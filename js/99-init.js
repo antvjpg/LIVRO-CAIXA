@@ -605,50 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   dashFilters = { period: '30d', account: '', compare: true, customStart: '', customEnd: '' };
   dashCommitmentsExpanded = false;
-
-
-  dashLoadFilters();
-
-  window.LivroCaixaDashboard = {
-    schemaVersion: DASH_SCHEMA_VERSION,
-    buildSummary: buildDashboardSummary,
-    refresh: renderDashboardTab,
-    refreshAll: renderDashboardViews
-  };
-  dashFlowChartInstance = null;
-
-  (function bindDashboardFilters() {
-    const bar = document.getElementById('dashFilterBar');
-    if (!bar) return;
-
-    bar.querySelectorAll('[data-dash-period]').forEach(button => {
-      button.addEventListener('click', () => {
-        const period = button.dataset.dashPeriod;
-        if (period === 'custom') {
-          openCustomPeriodModal();
-          return;
-        }
-        if (!DASH_PERIODS[period]) return;
-        dashFilters.period = period;
-        dashSaveFilters();
-        renderDashboardViews();
-      });
-    });
-
-    const select = document.getElementById('dashAccountFilter');
-    select?.addEventListener('change', () => {
-      dashFilters.account = select.value;
-      dashSaveFilters();
-      renderDashboardViews();
-    });
-
-    const compare = document.getElementById('dashCompare');
-    compare?.addEventListener('change', () => {
-      dashFilters.compare = Boolean(compare.checked);
-      dashSaveFilters();
-      renderDashboardViews();
-    });
-  })();
+  if (typeof initDashboardUI === 'function') initDashboardUI();
   featureSettingsAutosaveTimer = 0;
   isSaving = false;
 

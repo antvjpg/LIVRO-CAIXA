@@ -54,7 +54,7 @@ O projeto historicamente possui:
 | `17-sync.js` | Firestore/listeners/sincronização | sync/persistência + cálculos/normalização de domínio + período de visão + `renderPeriodSummaries`/insights | mistura de camadas |
 | `18-views.js` | renderização principal (investimentos, PIN) | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria | **god module** (render + controller + integração) |
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
-| `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + comparativos/score/projeção + filtros persistidos + render do dashboard | ainda denso, mas sem bloco de labs/orçamento |
+| `20-dashboard.js` | dashboard e indicadores | dashboard/indicadores + comparativos/score/projeção + filtros persistidos + `initDashboardUI` (bind filtros) + render do dashboard | ainda denso, mas sem bloco de labs/orçamento |
 | `21-insights.js` | análises locais | anomalias, revisão mensal, juros compostos; escreve DOM de perfil/diagnóstico | nome alinhado (ainda cruza DOM de perfil/diagnóstico) |
 | `22-profile.js` | perfil/snapshot/diagnósticos | `renderUserBar/renderProfile` + sync email + snapshot financeiro + diagnóstico/console + histórico de conciliação | mais coerente |
 | `23-labs.js` | labs/orçamento/configurações | feature profile/labs, orçamento (modal/form/save/autosave), `openGoalsPanel` legado | UI+estado+persistência (coeso) |
