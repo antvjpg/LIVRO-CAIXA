@@ -48,7 +48,7 @@ O projeto historicamente possui:
 | `12-auth.js` | sessão/auth + PIN UI | sessão/inatividade/lock + UI PIN/biometria/unlock/logout/activity/visibility (`initPinUI/openPinSetupModal/updateProtectionLocalUI`, fronteira explícita) | alinhado |
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
 | `14-theme.js` | temas | temas claro/escuro + `initThemeUI` (bind/aplicação) | alinhado |
-| `15-nav.js` | navegação/período | persistência tab/sub-aba + período (load/save/set/update/shift) + `goBackToPreviousTab/syncPeriodSelectorPlacement/bindPeriodPickerUI/initBackNav/initTabNav` (switchTabOriginal+boot+drawer+back) | |
+| `15-nav.js` | navegação/período | persistência tab/sub-aba + período (load/save/set/update/shift) + `goBackToPreviousTab/syncPeriodSelectorPlacement/bindPeriodPickerUI/initBackNav/initTabNav/initFabUI` (switchTabOriginal+boot+drawer+back+FAB) | |
 | `15-menu.js` | subviews menu/gestão | bootstrap DOM/back/search + estado+funções de subview do Menu/gestão/perfil (`initMenuProfileUI/setMenuSubview/open-close ManagementPage/open-close MenuProfile/openMenuLog/restoreMenuState`) | extraído de 99-init |
 | `16-sync-ui.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |
 | `17-sync.js` | Firestore/listeners/sincronização | sync/persistência + cálculos/normalização de domínio + período de visão + `renderPeriodSummaries`/insights | mistura de camadas |

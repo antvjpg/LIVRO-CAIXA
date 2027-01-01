@@ -274,28 +274,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // handlers paste/import/export/backup: movidos para js/31-io.js (initIOHandlers)
 
-  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const todayLabelEl = document.getElementById('todayLabel');
+  if (todayLabelEl) todayLabelEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 
   // Auth handlers: extraídos para js/32-auth-ui.js (initAuthHandlers)
   if (typeof initAuthHandlers === 'function') initAuthHandlers();
 
-  document.getElementById('fabAdd').onclick = () => {
-    const activeTab = document.body.dataset.tab || currentTab;
-    if (activeTab === 'dashboard') {
-      openModal('panelAiChat');
-      return;
-    }
-    if (activeTab === 'bills') openBillModal();
-    else if (activeTab === 'receivables') openReceivableModal();
-    else if (activeTab === 'invest') openNewInvestModal();
-    else if (activeTab === 'pockets') openNewPocketModal();
-    else if (activeTab === 'cards') openNewCardModal();
-    else if (activeTab === 'goals') openNewGoalModal();
-    else openNewEntryModal();
-  };
-
-  /* Inicial (mudanças de aba já atualizam via switchTabOriginal) */
-  if (typeof updateFabAriaLabel === 'function') updateFabAriaLabel(document.body.dataset.tab || currentTab);
+  // FAB: extraído para js/15-nav.js (initFabUI)
+  if (typeof initFabUI === 'function') initFabUI();
 
   initMoneyMasks();
   markSingleActionButtons();

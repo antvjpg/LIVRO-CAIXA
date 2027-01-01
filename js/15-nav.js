@@ -153,6 +153,23 @@
   }
   window.initPeriodBarUI = initPeriodBarUI;
 
+  function initFabUI() {
+    const fab = document.getElementById('fabAdd');
+    if (fab) fab.onclick = () => {
+      const activeTab = document.body.dataset.tab || (typeof currentTab !== 'undefined' ? currentTab : 'inicio');
+      if (activeTab === 'dashboard') { if (typeof openModal === 'function') openModal('panelAiChat'); return; }
+      if (activeTab === 'bills') { if (typeof openBillModal === 'function') openBillModal(); }
+      else if (activeTab === 'receivables') { if (typeof openReceivableModal === 'function') openReceivableModal(); }
+      else if (activeTab === 'invest') { if (typeof openNewInvestModal === 'function') openNewInvestModal(); }
+      else if (activeTab === 'pockets') { if (typeof openNewPocketModal === 'function') openNewPocketModal(); }
+      else if (activeTab === 'cards') { if (typeof openNewCardModal === 'function') openNewCardModal(); }
+      else if (activeTab === 'goals') { if (typeof openNewGoalModal === 'function') openNewGoalModal(); }
+      else { if (typeof openNewEntryModal === 'function') openNewEntryModal(); }
+    };
+    if (typeof updateFabAriaLabel === 'function') updateFabAriaLabel(document.body.dataset.tab || (typeof currentTab !== 'undefined' ? currentTab : 'inicio'));
+  }
+  window.initFabUI = initFabUI;
+
   // ESC + navegação de Voltar (extraído de js/99-init.js)
   function initBackNav() {
     document.addEventListener('keydown', (e) => {
