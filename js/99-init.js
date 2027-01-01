@@ -465,8 +465,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     if (!cdiMode && rate.value === '100') rate.value = '0,8';
   });
 
-  let pendingReconciliation = null;
   // PIN/proteção local: movido para js/12-auth.js (initPinUI/openPinSetupModal/updateProtectionLocalUI)
+  // reconciliação: estado movido para js/22-profile.js
   if (typeof initPinUI === 'function') initPinUI();
 
 
@@ -714,130 +714,8 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser) refreshStaleInvestmentQuotes(); });
   document.getElementById('btnNewBudget')?.addEventListener('click', () => { if (typeof window.openBudgetForm === 'function') window.openBudgetForm(); });
   document.getElementById('btnAddBudget')?.addEventListener('click', () => { if (typeof window.addBudgetLimit === 'function') window.addBudgetLimit(); });
-  document.getElementById('btnRunReconciliation')?.addEventListener('click', () => {
-    const bankId = document.getElementById('reconcileBank')?.value;
-    const reported = readMoneyInput('reconcileReported');
-    const calculated = bankBalance(bankId);
-    const difference = reported - calculated;
-
-    if (!bankId) {
-      const result = document.getElementById('reconciliationResult');
-      if (result) result.textContent = 'Selecione um banco para conciliar.';
-      return;
-    }
-
-    if (reported <= 0) {
-      const result = document.getElementById('reconciliationResult');
-      if (result) result.textContent = 'Informe o saldo do extrato bancário.';
-      return;
-    }
-
-    const differenceAbs = Math.abs(difference);
-    const isMatch = differenceAbs <= 0.005;
-
-    // Update reconciliation status badge
-    const badge = document.getElementById('reconciliationStatusBadge');
-    if (badge) {
-      badge.hidden = false;
-      badge.textContent = isMatch ? 'Conciliado' : 'Diferença detectada';
-      badge.className = 'reconciliation-badge ' + (isMatch ? 'ok' : 'warning');
-    }
-
-    // Show balances comparison
-    const balancesDiv = document.getElementById('reconciliationBalances');
-    if (balancesDiv) balancesDiv.hidden = false;
-
-    const calculatedEl = document.getElementById('reconciliationCalculated');
-    if (calculatedEl) calculatedEl.textContent = fmt(calculated);
-
-    const reportedEl = document.getElementById('reconciliationReportedValue');
-    if (reportedEl) reportedEl.textContent = fmt(reported);
-
-    const diffEl = document.getElementById('differenceAmount');
-    const diffLabel = document.getElementById('differenceLabel');
-
-    if (diffEl) {
-      diffEl.textContent = fmt(differenceAbs);
-      diffEl.className = 'difference-amount ' + (difference > 0 ? 'positive' : (difference < 0 ? 'negative' : 'zero'));
-    }
-
-    if (diffLabel) {
-      if (isMatch) {
-        diffLabel.textContent = 'Saldo conferido — nenhuma diferença';
-        diffLabel.style.color = 'var(--color-green)';
-      } else if (difference > 0) {
-        diffLabel.textContent = 'O extrato bancário informa mais que o calculado';
-        diffLabel.style.color = 'var(--color-gold)';
-      } else {
-        diffLabel.textContent = 'O saldo calculado é maior que o informado';
-        diffLabel.style.color = 'var(--color-red)';
-      }
-    }
-
-    // Show/hide apply button
-    const applyBtn = document.getElementById('btnApplyReconciliation');
-    if (applyBtn) applyBtn.hidden = Math.abs(difference) <= 0.005;
-
-    // Update result text
-    const result = document.getElementById('reconciliationResult');
-    if (result) {
-      if (isMatch) {
-        result.textContent = `Conciliação conferida: ${fmt(calculated)}. Nenhum ajuste necessário.`;
-      } else {
-        result.textContent = `Saldo calculado: ${fmt(calculated)} · informado: ${fmt(reported)} · diferença sugerida: ${fmt(difference)}.`;
-      }
-    }
-
-    // Store for apply action
-    pendingReconciliation = isMatch ? null : { bankId, reported, calculated, difference };
-
-    // Add to history
-    addReconciliationToHistory(bankId, calculated, reported, difference, isMatch);
-  });
-
-  document.getElementById('btnApplyReconciliation')?.addEventListener('click', async () => {
-    if (!pendingReconciliation) return;
-    const bank = banks.find(item => item.id === pendingReconciliation.bankId);
-    if (!bank) return;
-    const amount = Math.abs(pendingReconciliation.difference);
-    const category = categories.find(item => item.name === 'Outros') || categories[0];
-    entries.push({
-      id: 'e' + Date.now() + Math.random().toString(36).slice(2, 7),
-      date: todayISO(),
-      desc: 'Ajuste de conciliação',
-      bank: bank.id,
-      category: category?.id || '',
-      amount,
-      type: pendingReconciliation.difference > 0 ? 'in' : 'out',
-      isReconciliationAdjustment: true
-    });
-    try {
-      await persistAll();
-      window.logEvent('INFO', 'Lançamento', 'Ajuste de conciliação', 'Ajuste de saldo aplicado.', { 
-        bankId: bank.id, 
-        amount: amount, 
-        type: pendingReconciliation.difference > 0 ? 'in' : 'out',
-        reported: pendingReconciliation.reported,
-        calculated: pendingReconciliation.calculated,
-        difference: pendingReconciliation.difference
-      });
-      if (window.recordAuditEvent) {
-        window.recordAuditEvent({
-          entityType: 'entry',
-          entityId: 'e' + Date.now(),
-          action: 'Ajuste de conciliação',
-          result: 'Sucesso',
-          details: { bankId: bank.id, amount: amount, type: pendingReconciliation.difference > 0 ? 'in' : 'out', difference: pendingReconciliation.difference }
-        });
-      }
-    } catch (err) {
-      console.error(err);
-    }
-    pendingReconciliation = null;
-    document.getElementById('btnApplyReconciliation').hidden = true;
-    document.getElementById('reconciliationResult').textContent = 'Ajuste aplicado e incorporado ao Livro-Caixa.';
-    render();
-  });
+  // reconciliação: extraído para js/22-profile.js (initReconciliationUI)
+  if (typeof initReconciliationUI === 'function') initReconciliationUI();
   document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
   document.getElementById('btnUniversalSearch')?.addEventListener('click', openUniversalSearch);
   document.getElementById('btnOpenMenuPage')?.addEventListener('click', () => window.switchTab('menu'));

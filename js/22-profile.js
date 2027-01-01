@@ -432,3 +432,126 @@
     if (status) status.innerHTML = 'Diagnóstico concluído · resultado no cartão abaixo.';
     return issues;
   }
+
+  // Reconciliação de saldo (extraído de 99-init.js)
+  let pendingReconciliation = null;
+  function initReconciliationUI() {
+    document.getElementById('btnRunReconciliation')?.addEventListener('click', () => {
+      const bankId = document.getElementById('reconcileBank')?.value;
+      const reported = readMoneyInput('reconcileReported');
+      const calculated = bankBalance(bankId);
+      const difference = reported - calculated;
+
+      if (!bankId) {
+        const result = document.getElementById('reconciliationResult');
+        if (result) result.textContent = 'Selecione um banco para conciliar.';
+        return;
+      }
+
+      if (reported <= 0) {
+        const result = document.getElementById('reconciliationResult');
+        if (result) result.textContent = 'Informe o saldo do extrato bancário.';
+        return;
+      }
+
+      const differenceAbs = Math.abs(difference);
+      const isMatch = differenceAbs <= 0.005;
+
+      const badge = document.getElementById('reconciliationStatusBadge');
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = isMatch ? 'Conciliado' : 'Diferença detectada';
+        badge.className = 'reconciliation-badge ' + (isMatch ? 'ok' : 'warning');
+      }
+
+      const balancesDiv = document.getElementById('reconciliationBalances');
+      if (balancesDiv) balancesDiv.hidden = false;
+
+      const calculatedEl = document.getElementById('reconciliationCalculated');
+      if (calculatedEl) calculatedEl.textContent = fmt(calculated);
+
+      const reportedEl = document.getElementById('reconciliationReportedValue');
+      if (reportedEl) reportedEl.textContent = fmt(reported);
+
+      const diffEl = document.getElementById('differenceAmount');
+      const diffLabel = document.getElementById('differenceLabel');
+
+      if (diffEl) {
+        diffEl.textContent = fmt(differenceAbs);
+        diffEl.className = 'difference-amount ' + (difference > 0 ? 'positive' : (difference < 0 ? 'negative' : 'zero'));
+      }
+
+      if (diffLabel) {
+        if (isMatch) {
+          diffLabel.textContent = 'Saldo conferido — nenhuma diferença';
+          diffLabel.style.color = 'var(--color-green)';
+        } else if (difference > 0) {
+          diffLabel.textContent = 'O extrato bancário informa mais que o calculado';
+          diffLabel.style.color = 'var(--color-gold)';
+        } else {
+          diffLabel.textContent = 'O saldo calculado é maior que o informado';
+          diffLabel.style.color = 'var(--color-red)';
+        }
+      }
+
+      const applyBtn = document.getElementById('btnApplyReconciliation');
+      if (applyBtn) applyBtn.hidden = Math.abs(difference) <= 0.005;
+
+      const result = document.getElementById('reconciliationResult');
+      if (result) {
+        if (isMatch) {
+          result.textContent = `Conciliação conferida: ${fmt(calculated)}. Nenhum ajuste necessário.`;
+        } else {
+          result.textContent = `Saldo calculado: ${fmt(calculated)} · informado: ${fmt(reported)} · diferença sugerida: ${fmt(difference)}.`;
+        }
+      }
+
+      pendingReconciliation = isMatch ? null : { bankId, reported, calculated, difference };
+      addReconciliationToHistory(bankId, calculated, reported, difference, isMatch);
+    });
+
+    document.getElementById('btnApplyReconciliation')?.addEventListener('click', async () => {
+      if (!pendingReconciliation) return;
+      const bank = banks.find(item => item.id === pendingReconciliation.bankId);
+      if (!bank) return;
+      const amount = Math.abs(pendingReconciliation.difference);
+      const category = categories.find(item => item.name === 'Outros') || categories[0];
+      entries.push({
+        id: 'e' + Date.now() + Math.random().toString(36).slice(2, 7),
+        date: todayISO(),
+        desc: 'Ajuste de conciliação',
+        bank: bank.id,
+        category: category?.id || '',
+        amount,
+        type: pendingReconciliation.difference > 0 ? 'in' : 'out',
+        isReconciliationAdjustment: true
+      });
+      try {
+        await persistAll();
+        window.logEvent('INFO', 'Lançamento', 'Ajuste de conciliação', 'Ajuste de saldo aplicado.', {
+          bankId: bank.id,
+          amount: amount,
+          type: pendingReconciliation.difference > 0 ? 'in' : 'out',
+          reported: pendingReconciliation.reported,
+          calculated: pendingReconciliation.calculated,
+          difference: pendingReconciliation.difference
+        });
+        if (window.recordAuditEvent) {
+          window.recordAuditEvent({
+            entityType: 'entry',
+            entityId: 'e' + Date.now(),
+            action: 'Ajuste de conciliação',
+            result: 'Sucesso',
+            details: { bankId: bank.id, amount: amount, type: pendingReconciliation.difference > 0 ? 'in' : 'out', difference: pendingReconciliation.difference }
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      pendingReconciliation = null;
+      document.getElementById('btnApplyReconciliation').hidden = true;
+      document.getElementById('reconciliationResult').textContent = 'Ajuste aplicado e incorporado ao Livro-Caixa.';
+      render();
+    });
+  }
+  window.initReconciliationUI = initReconciliationUI;
