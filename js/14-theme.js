@@ -197,3 +197,12 @@
     if (savedFont && DISPLAY_FONTS.includes(savedFont)) document.body.dataset.font = savedFont;
   }
   window.initFontUI = initFontUI;
+
+  function initPwa() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js?v=20-02').then(reg => {
+        console.log('[PWA] Service Worker registrado:', reg.scope);
+      }).catch(err => { console.warn('[PWA] Falha ao registrar Service Worker:', err); });
+    }
+  }
+  window.initPwa = initPwa;

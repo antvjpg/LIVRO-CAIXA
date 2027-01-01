@@ -29,12 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginOv && !window.currentUser) loginOv.classList.remove('hidden');
   }, 8000);
 
-  // PWA: registra o Service Worker e disponibiliza a instalação quando o navegador permitir.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js?v=20-02').then(reg => {
-      console.log('[PWA] Service Worker registrado:', reg.scope);
-    }).catch(err => { console.warn('[PWA] Falha ao registrar Service Worker:', err); });
-  }
+  // PWA: extraído para js/14-theme.js (initPwa)
+  if (typeof initPwa === 'function') initPwa();
 
     document.querySelectorAll('.mobile-bottom-nav button').forEach((button) => {
       button.addEventListener('click', () => {
