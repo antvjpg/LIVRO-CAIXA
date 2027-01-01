@@ -55,7 +55,7 @@ O projeto historicamente possui:
 | `18-views.js` | renderização principal/UI | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria + init UI (closeAllPanels/guard/search-notif/filtros/initPatrimonySparkPref) | **god module** (render + controller + integração) |
 | `19-goals.js` | metas e caixinhas | metas/caixinhas (form, cálculo, render de cards) | alinhado em geral |
 | `20-filt.js` | filtros do dashboard | estado/constantes de filtro + load/save + período/range + `applyCustomPeriod` | extraído de 20-dashboard (cluster coeso) |
-| `20-chart.js` | charts dashboard (tema) | helpers de tipografia/tema/legenda para charts (`dashChart*`) | extraído de 20-dashboard (cluster coeso) |
+| `20-chart.js` | charts dashboard (tema/UI) | helpers de tipografia/tema/legenda/fluxo + UI (`dashSectionHead/dashDeltaHTML/dashChart*`) | extraído de 20-dashboard (cluster coeso) |
 | `20-model.js` | modelo do dashboard | cálculo/resumo (`buildDashboardSummary`, budget/card/flow/health/goals) | extraído de 20-dashboard (cluster coeso) |
 | `20-chart.js` | dashboard charts | helpers de tipografia/tema chart + fluxo de caixa (`dashRenderFlowChart`) | sem persistência |
 | `20-dtab.js` | dashboard aba | render seções/cards da aba Dashboard + sync UI + toggle compromissos | DOM + estado de visão |

@@ -29,6 +29,16 @@
   /* Traço tracejado separando a área do gráfico da legenda desenhada dentro
      do canvas (position:'bottom'). Padrão visual já usado nas listas HTML
      (.cat-bars-list). Quando a legenda não existe (mobile/oculta), não faz nada. */
+  // Helpers de UI dashboard (usados por 20-dashboard/20-dtab)
+  function dashSectionHead(index, title, subtitle, meta) {
+    return `<div class="dash-section-head"><div><span class="dash-section-index">${escapeHTML(index)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(subtitle)}</p></div>${meta ? `<span class="dash-section-meta">${meta}</span>` : ''}</div>`;
+  }
+
+  function dashDeltaHTML(delta) {
+    if (!delta) return '';
+    return `<span class="dash-delta ${delta.up ? 'up' : 'down'}">${escapeHTML(delta.text)}</span>`;
+  }
+
   function dashLegendDividerPlugin(color) {
     return {
       id: 'dashLegendDivider',

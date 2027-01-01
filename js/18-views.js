@@ -472,18 +472,7 @@ function getTypographyTokenFamily() {
   }
 
   // Cabeçalho de seção do dashboard/indicadores (usado por 18-views e 20-dashboard).
-  function dashSectionHead(index, title, subtitle, meta) {
-    return `<div class="dash-section-head"><div><span class="dash-section-index">${escapeHTML(index)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(subtitle)}</p></div>${meta ? `<span class="dash-section-meta">${meta}</span>` : ''}</div>`;
-  }
-
-  function dashHealthMetric(label, value, tone, detail, base, icon) {
-    return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
-  }
-
-  function dashDeltaHTML(delta) {
-    if (!delta) return '';
-    return `<span class="dash-delta ${delta.up ? 'up' : 'down'}">${escapeHTML(delta.text)}</span>`;
-  }
+  // dashSectionHead/dashDeltaHTML: canônicos em js/20-dashboard.js; dashHealthMetric em js/20-model.js
 
   function renderBalances() {
     const strip = document.getElementById('balanceStrip');

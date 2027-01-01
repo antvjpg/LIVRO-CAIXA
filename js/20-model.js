@@ -315,6 +315,10 @@
   }
 
 
+  function dashHealthMetric(label, value, tone, detail, base, icon) {
+    return { label, value, tone, detail: detail || '', base: base || null, icon: icon || '' };
+  }
+
   function dashHealthRows(range, flow, fixedExpenses, patrimony, patrimonyStart, committed) {
     const rows = [];
     const startD = dashParseISO(range.start);
