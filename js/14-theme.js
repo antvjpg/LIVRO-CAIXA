@@ -99,3 +99,93 @@
     if (!themeBtn) return;
     themeBtn.innerHTML = `<i class="fi fi-sr-contrast" aria-hidden="true"></i>`;
   }
+
+  // Init UI de tema/fonte/aparência (extraído de js/99-init.js)
+  function initThemeUI() {
+    themeBtn = document.getElementById('btnThemeToggle');
+    themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+    lightThemeOptions = Array.from(document.querySelectorAll('.light-theme-option'));
+    LIGHT_THEME_STORAGE_KEY = 'livro-caixa-light-theme';
+    LIGHT_THEME_COLORS = {
+      '1': '#F7F5EF',
+      '2': '#F8F7F2',
+      '3': '#FAF9F6',
+      '4': '#FBF6EF',
+      '5': '#F9F9F9'
+    };
+
+    darkThemeOptions = Array.from(document.querySelectorAll('.dark-theme-option'));
+    DARK_THEME_STORAGE_KEY = 'livro-caixa-dark-theme';
+    DARK_THEME_COLORS = {
+      '1': '#1A1917',
+      '2': '#121212',
+      '3': '#0F1712',
+      '4': '#141410',
+      '5': '#000000'
+    };
+    THEME_IDS_MIGRATED_KEY = 'livro-caixa-theme-ids-v2';
+
+    const refreshAfterTheme = () => {
+      renderCategorySummary();
+      renderInvestments();
+      renderPockets();
+      renderPocketBalances();
+      window.__skipValueRefresh = true;
+      renderBalances();
+      window.__skipValueRefresh = false;
+      requestAnimationFrame(() => syncPatrimonySparklines(!!currentUser && !!firstLoadDone));
+    };
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+      setThemeToggleIcon(true);
+      applyDarkTheme(getSavedDarkTheme());
+    } else applyLightTheme(getSavedLightTheme());
+
+    lightThemeOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        /* Permite escolher uma paleta clara mesmo quando o app está em modo
+           escuro: primeiro sai do dark-mode, depois aplica o tema claro. */
+        if (document.body.classList.contains('dark-mode')) {
+          document.body.classList.remove('dark-mode');
+          setThemeToggleIcon(false);
+          localStorage.setItem('theme', 'light');
+        }
+        applyLightTheme(option.dataset.theme);
+        refreshAfterTheme();
+      });
+    });
+    darkThemeOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        /* Permite escolher uma paleta escura mesmo quando o app está em modo
+           claro: primeiro entra no dark-mode, depois aplica o tema escuro. */
+        if (!document.body.classList.contains('dark-mode')) {
+          document.body.classList.add('dark-mode');
+          setThemeToggleIcon(true);
+          localStorage.setItem('theme', 'dark');
+        }
+        applyDarkTheme(option.dataset.theme);
+        refreshAfterTheme();
+      });
+    });
+
+    try { localStorage.removeItem('livro-caixa-oliva-sec'); } catch (e) {}
+    if (themeBtn) themeBtn.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      // Flaticon permanece fixo no botão; não substituir por SVG.
+      themeBtn?.querySelector('.fi')?.setAttribute('aria-hidden', 'true');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      if (isDark) applyDarkTheme(getSavedDarkTheme());
+      else applyLightTheme(getSavedLightTheme());
+      refreshAfterTheme();
+      renderDashboardTab();
+    };
+
+    // Perfil → Aparência: abre modal de tema e paleta
+    document.getElementById('btnAparencia')?.addEventListener('click', () => {
+      if (typeof openModal === 'function') openModal('panelThemePicker');
+    });
+  }
+  window.initThemeUI = initThemeUI;
