@@ -17,6 +17,7 @@ export const JS_FILES = [
   "13-backup.js",
   "14-theme.js",
   "15-nav.js",
+  "15-menu.js",
   "16-sync-ui.js",
   "17-sync.js",
   "18-views.js",

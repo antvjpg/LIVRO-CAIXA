@@ -48,7 +48,8 @@ O projeto historicamente possui:
 | `12-auth.js` | sessão/auth | sessão/inatividade/lock | alinhado |
 | `13-backup.js` | backup/importação | backup/importação/exportação/sanitização | alinhado |
 | `14-theme.js` | temas | temas claro/escuro | alinhado |
-| `15-nav.js` | navegação (drawer/abas/mobile) | persistência de última tab/sub-aba Perfil (chave, migração, leitura/escrita) | nome maior que o conteúdo; `switchTab` real está em `99-init.js` (consumidores usam API) |
+| `15-nav.js` | navegação/período | persistência de última tab/sub-aba + período de visão (load/save/set/update/shift) + helpers de navegação (`goBackToPreviousTab/syncPeriodSelectorPlacement`) | `switchTab` real ainda em `99-init.js` |
+| `15-menu.js` | subviews menu/gestão | estado+funções de subview do Menu/gestão (`setMenuSubview/open/closeManagementPage`) com init explícito | extraído de 99-init |
 | `16-sync-ui.js` | sync/helpers + modais | refs Firestore/snapshot/reorder drag + `openModal/openCustomPeriodModal` + `currentStateSnapshot` | alinhado pelo conteúdo atual (nome renomeado) |
 | `17-sync.js` | Firestore/listeners/sincronização | sync/persistência + cálculos/normalização de domínio + período de visão + `renderPeriodSummaries`/insights | mistura de camadas |
 | `18-views.js` | renderização principal (investimentos, PIN) | render amplo (início/contas/caixinhas/bancos/categorias/notificações/busca/drawer/investimentos/PIN) + cálculos cripto/rentabilidade + pickers/popovers + listeners + persistência pontual (`localStorage`) + integração FCM/Firestore push + lógica local de PIN/biometria | **god module** (render + controller + integração) |

@@ -44,6 +44,7 @@ const JS_FILES = [
   'js/13-backup.js',
   'js/14-theme.js',
   'js/15-nav.js',
+  'js/15-menu.js',
   'js/16-sync-ui.js',
   'js/17-sync.js',
   'js/18-views.js',

@@ -30,65 +30,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const LAST_MANAGEMENT_PAGE_KEY = 'livrocaixa_last_management_page';
   /* Único dono da visibilidade das subviews internas do Menu (uma por vez). */
   const menuSubviews = [...profileViews, menuLogView, menuLabsView, ...managementPanels].filter(Boolean);
-  let activeMenuSubview = null;
-  function setMenuSubview(target = null, opts = {}) {
-    menuSubviews.forEach(view => { view.hidden = view !== target; });
-    if (menuMainContent) menuMainContent.hidden = !!target;
-    document.body.classList.toggle('menu-account-open', !!target && opts.kind !== 'management');
-    document.body.classList.toggle('menu-management-open', !!target && opts.kind === 'management');
-    activeMenuSubview = target || null;
-    /* No máximo uma chave persistida por vez: a view aberta é a única lembrada. */
-    if (typeof persistLastProfileSection === 'function') persistLastProfileSection('');
-    try { sessionStorage.removeItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {}
-    if (opts.persist === 'profile' && typeof persistLastProfileSection === 'function') persistLastProfileSection(opts.section || '');
-    else if (opts.persist === 'management' && opts.id) {
-      try { sessionStorage.setItem(LAST_MANAGEMENT_PAGE_KEY, opts.id); } catch (e) {}
-    }
-    if (opts.scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function closeMenuSubview() {
-    activeProfileEntry?.setAttribute('aria-expanded', 'false');
-    activeProfileEntry = null;
-    setMenuSubview(null, { scroll: true });
-  }
-  window.setMenuSubview = setMenuSubview;
-  let activeProfileEntry = null;
-  let managementReturnToEntry = false;
-  function closeManagementPage(opts = {}) {
-    managementReturnToEntry = false;
-    if (activeMenuSubview && managementPanels.includes(activeMenuSubview)) {
-      let kept = null;
-      if (opts.keepPersisted) { try { kept = sessionStorage.getItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {} }
-      closeMenuSubview();
-      if (kept) { try { sessionStorage.setItem(LAST_MANAGEMENT_PAGE_KEY, kept); } catch (e) {} }
-    } else if (!opts.keepPersisted) { try { sessionStorage.removeItem(LAST_MANAGEMENT_PAGE_KEY); } catch (e) {} }
-  }
-  function openManagementPage(id, options = {}) {
-    const panel = document.getElementById(id);
-    if (!panel || !profileHost) return;
-    /* No cadastro rápido, fecha apenas a camada visual do lançamento:
-       os valores digitados permanecem no DOM para restaurar o formulário. */
-    if (options.returnToEntry && typeof window.closeAllPanels === 'function') window.closeAllPanels();
-    if ((document.body.dataset.tab || currentTab) !== 'menu') window.switchTab('menu');
-    setMenuSubview(panel, { kind: 'management', persist: 'management', id, scroll: true });
-    if (!panel.dataset.managementBackReady) {
-      const back = document.createElement('button');
-      back.type = 'button'; back.className = 'menu-profile-back management-page-back';
-      back.innerHTML = '<span aria-hidden="true">‹</span> Voltar ao Menu';
-      back.addEventListener('click', () => closeManagementPage());
-      const anchor = panel.querySelector('.management-page-header') || panel.querySelector('h3');
-      anchor?.insertAdjacentElement('beforebegin', back);
-      panel.dataset.managementBackReady = 'true';
-    }
-    managementReturnToEntry = !!options.returnToEntry;
-  }
+  if (window.menuNav?.init) window.menuNav.init({ menuSubviews, managementPanels, menuMainContent, profileHost });
+  const menuNavState = window.menuNav?.state || (window.menuNav = { state: { activeMenuSubview: null, activeProfileEntry: null, managementReturnToEntry: false } }).state;
   managementPanels.forEach(panel => {
     panel.hidden = true;
     profileHost?.appendChild(panel);
     panel.querySelector('.modal-close')?.remove();
   });
-  window.openManagementPage = openManagementPage;
-  window.closeManagementPage = closeManagementPage;
   const menuLogBack = menuLogView?.querySelector('[data-log-back]');
   if (menuLogView && profileHost) { menuLogView.classList.remove('panel'); menuLogView.hidden = true; profileHost.appendChild(menuLogView); }
   if (menuLabsView && profileHost) { menuLabsView.classList.remove('panel'); menuLabsView.hidden = true; profileHost.appendChild(menuLabsView); }
@@ -451,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.switchTabOriginal = function(tabName, opts = {}) {
     if (tabName === 'caixa') tabName = 'contas';
     /* Reabrir Menu pela navegação principal sempre retorna à lista de áreas. */
-    const menuOverlayOpen = !!activeMenuSubview || menuSubviews.some(view => !view.hidden);
+    const menuOverlayOpen = !!menuNavState.activeMenuSubview || menuSubviews.some(view => !view.hidden);
     if (menuOverlayOpen) closeMenuProfile(false);
     const previousTab = currentTab;
     const sameTab = previousTab === tabName;
@@ -1568,16 +1516,17 @@ document.getElementById('btnRunAnomalyScan')?.addEventListener('click', () => {
     const selected = profileViewBySection[section] ? section : 'account';
     const target = profileViewBySection[selected];
     window.switchTab('menu');
-    setMenuSubview(target, { kind: 'profile', persist: 'profile', section: selected, scroll: true });
-    activeProfileEntry = entry;
-    activeProfileEntry?.setAttribute('aria-expanded', 'true');
+    if (window.menuNav?.setMenuSubview) window.menuNav.setMenuSubview(target, { kind: 'profile', persist: 'profile', section: selected, scroll: true });
+    menuNavState.activeProfileEntry = entry;
+    menuNavState.activeProfileEntry?.setAttribute('aria-expanded', 'true');
     if (typeof renderProfile === 'function') renderProfile();
     profileBacks.get(target)?.focus({ preventScroll: true });
   }
   function closeMenuProfile(restoreFocus = false) {
     if (!menuMainContent) return;
-    const focused = activeProfileEntry;
-    closeMenuSubview();
+    const focused = menuNavState.activeProfileEntry;
+    if (window.menuNav?.closeMenuSubview) window.menuNav.closeMenuSubview();
+    else if (typeof closeMenuSubview === 'function') closeMenuSubview();
     if (restoreFocus) focused?.focus({ preventScroll: true });
   }
   window.openMenuProfile = openMenuProfile;
@@ -3243,7 +3192,7 @@ VALOR: ${fmt(pseudoBill.amount)}
       if (title) title.innerHTML = 'Nova categoria <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
       document.getElementById('cSalvar').textContent = 'Adicionar';
       render();
-      if (returnToEntryAfterCategory || managementReturnToEntry) {
+      if (returnToEntryAfterCategory || menuNavState.managementReturnToEntry) {
         returnToEntryAfterCategory = false;
         closeManagementPage();
         document.getElementById('fCategoria').value = savedCategoryId;
