@@ -1910,31 +1910,7 @@ window.deletePocket = function(id) {
 
   // editBank: extraído para js/33-forms.js
 
-  window.editInvest = function(id) {
-    pendingPricePoint = null;
-    const inv = investments.find(i => i.id === id);
-    if (!inv) return;
-    editingInvestId = inv.id;
-    document.getElementById('iNome').value = inv.name;
-    document.getElementById('iApelido').value = inv.alias || '';
-    document.getElementById('iCoinGeckoId').value = inv.coinGeckoId || '';
-    document.getElementById('iTipo').value = inv.type || 'Stablecoin';
-    document.getElementById('iUnidades').value = isCryptoType(inv.type) ? cryptoInitialUnits(inv) : (inv.units || '');
-    document.getElementById('iUnidadesAtual').value = isCryptoType(inv.type) ? cryptoCurrentUnits(inv) : '';
-    const latestQuote = inv.price != null ? inv.price : (inv.priceHistory && inv.priceHistory.length ? inv.priceHistory[inv.priceHistory.length - 1].price : '');
-    setMoneyInput('iCotacao', latestQuote || 0);
-    setMoneyInput('iValor', isCryptoType(inv.type) ? cryptoValueFromUnits(inv.type, cryptoCurrentUnits(inv), latestQuote || 0) : (inv.value || 0));
-    setMoneyInput('iValorSimples', inv.type === 'Renda Fixa' ? fixedIncomeInitialValue(inv) : (inv.value || 0));
-    setMoneyInput('iValorAtualSimples', inv.type === 'Renda Fixa' ? fixedIncomeCurrentValue(inv) : (inv.value || 0));
-    document.getElementById('iInstituicao').value = inv.institution || '';
-    document.getElementById('iTaxa').value = inv.rate || '';
-    document.getElementById('iVencimento').value = inv.dueDate || '';
-    updateInvestFormLayout();
-    document.getElementById('panelInvestTitle').innerHTML = 'Editar Ativo / Cripto <button type="button" class="modal-close" onclick="closeAllPanels()">×</button>';
-    document.getElementById('iSalvar').textContent = 'Atualizar Ativo';
-    openModal('panelInvest');
-    setTimeout(() => document.getElementById('iNome')?.focus(), 80);
-  };
+  // editInvest: extraído para js/33-forms.js
 
   window.closeAllPanels = function() {
     closeFilterChoice();
@@ -2392,75 +2368,7 @@ VALOR: ${fmt(pseudoBill.amount)}
   document.getElementById('iCotacao').addEventListener('input', updateInvestmentMainValue);
   document.getElementById('iValorSimples').addEventListener('input', updateFixedIncomeFormCurrent);
 
-  document.getElementById('iSalvar').onclick = async () => {
-    const name = document.getElementById('iNome').value.trim();
-    const alias = document.getElementById('iApelido').value.trim();
-    const coinGeckoId = document.getElementById('iCoinGeckoId').value.trim().toLowerCase();
-    const type = document.getElementById('iTipo').value;
-    const isCrypto = isCryptoType(type);
-    const rawUnitsInput = isCrypto ? parseFloat(document.getElementById('iUnidades').value) : NaN;
-    const initialUnits = isCrypto
-      ? (Number.isFinite(rawUnitsInput)
-        ? (isBitcoinType(type) ? Math.round(rawUnitsInput) : Number(rawUnitsInput.toFixed(8)))
-        : 0)
-      : null;
-    const quoteRaw = isCrypto ? readMoneyInput('iCotacao') : NaN;
-    const quote = isFinite(quoteRaw) && quoteRaw > 0 ? quoteRaw : null;
-    const existingItem = editingInvestId ? investments.find(i => i.id === editingInvestId) : null;
-    const finalUnits = isCrypto ? Math.max(0, (initialUnits || 0) + (existingItem ? cryptoMovementTotal(existingItem) : 0)) : null;
-    const units = isCrypto ? finalUnits : null;
-    const value = isCrypto
-      ? (quote != null && finalUnits != null ? cryptoValueFromUnits(type, finalUnits, quote) : readMoneyInput('iValor'))
-      : readMoneyInput('iValorSimples');
-    const initialValue = type === 'Renda Fixa' ? value : null;
-    const institution = (document.getElementById('iInstituicao')?.value || '').trim();
-    const rate = type === 'Renda Fixa' ? document.getElementById('iTaxa').value.trim() : '';
-    const dueDate = type === 'Renda Fixa' ? document.getElementById('iVencimento').value : '';
-
-    if (!name) { alert('Informe o nome do ativo.'); return; }
-    if (isCrypto && (initialUnits == null || initialUnits < 0)) { alert('O saldo inicial não pode ser negativo.'); return; }
-    const record = { name, alias, coinGeckoId, type, units, initialUnits: isCrypto ? (initialUnits || 0) : null, value, initialValue, price: quote, institution, rate, dueDate };
-
-    let targetItem;
-    if (editingInvestId) {
-      const idx = investments.findIndex(i => i.id === editingInvestId);
-      if (idx !== -1) {
-        const old = investments[idx];
-        investments[idx] = { id: editingInvestId, createdAt: old.createdAt, order: old.order, ...(Array.isArray(old.priceHistory) ? { priceHistory: old.priceHistory } : {}), ...record };
-        targetItem = investments[idx];
-      }
-      editingInvestId = null;
-    } else {
-      targetItem = { id: 'inv' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: todayISO(), order: investments.length, ...record };
-      investments.push(targetItem);
-    }
-
-    if (targetItem && type === 'Renda Fixa') syncDerivedInvestmentValue(targetItem);
-    if (isCrypto && quote != null && targetItem) {
-      upsertPriceHistory(targetItem, { date: todayISO(), price: quote, units, value, source: 'manual' });
-      targetItem.price = quote;
-      targetItem.quoteSource = 'manual';
-      targetItem.lastQuoteAt = new Date().toISOString();
-    }
-    pendingPricePoint = null;
-
-    render();
-    const btnSalvarInvest = document.getElementById('iSalvar');
-    const originalLabel = btnSalvarInvest ? btnSalvarInvest.textContent : null;
-    if (btnSalvarInvest) { btnSalvarInvest.disabled = true; btnSalvarInvest.textContent = 'Salvando...'; }
-    const isEdit = !!(targetItem && editingInvestId === null && originalLabel && originalLabel.toLowerCase().includes('atual'));
-    try {
-      await saveInvestments();
-      simpleLog?.info?.(originalLabel && originalLabel.toLowerCase().includes('atual') ? 'investment.update' : 'investment.create', originalLabel && originalLabel.toLowerCase().includes('atual') ? 'Investimento atualizado.' : 'Investimento salvo.', { tipo: type || undefined });
-      closeAllPanels();
-    } catch (err) {
-      console.error(err);
-      simpleLog?.error?.('investment.save', 'Falha ao salvar investimento.', err, { tipo: type || undefined });
-    } finally {
-      if (btnSalvarInvest) { btnSalvarInvest.disabled = false; btnSalvarInvest.textContent = originalLabel; }
-      render();
-    }
-  };
+  // iSalvar: extraído para js/33-forms.js
 
   document.getElementById('billSalvar').onclick = async () => {
     const name=document.getElementById('billNome').value.trim(); const amount=readMoneyInput('billValor');
@@ -2816,34 +2724,7 @@ VALOR: ${fmt(pseudoBill.amount)}
   pendingPricePoint = null;
 
 
-  document.getElementById('btnFetchPrice').onclick = async () => {
-    const nameQuery = document.getElementById('iNome').value.trim();
-    const statusEl = document.getElementById('fetchPriceStatus');
-    if (!nameQuery) { statusEl.textContent = 'Digite o nome do ativo primeiro (ex: Bitcoin, USDC).'; return; }
-    statusEl.textContent = 'Buscando cotação...';
-    const fetchIcon = document.querySelector('#btnFetchPrice .fi');
-    fetchIcon?.classList.add('is-loading');
-    try {
-      const currentInv = editingInvestId ? investments.find(inv => inv.id === editingInvestId) : null;
-      const coin = currentInv?.coinGeckoId ? { id: currentInv.coinGeckoId, symbol: currentInv.name } : await fetchCoinMatch(nameQuery);
-      if (!coin) { statusEl.textContent = 'Ativo não encontrado. Preencha o valor manualmente.'; return; }
-      const price = await fetchCoinPriceBRL(coin.id);
-      if (!price) { statusEl.textContent = 'Cotação indisponível no momento.'; return; }
-      setMoneyInput('iCotacao', price);
-      updateInvestmentMainValue();
-      pendingPricePoint = { price, units: cryptoCurrentUnits(editingInvestId ? investments.find(i=>i.id===editingInvestId) : null), value: readMoneyInput('iValor') };
-      if (editingInvestId) {
-        const inv=investments.find(i=>i.id===editingInvestId);
-        if(inv) { inv.coinGeckoId = coin.id; await persistInvestmentQuote(inv, price, 'api'); render(); }
-      }
-      statusEl.textContent = `1 ${coin.symbol.toUpperCase()} = ${fmt(price)} · ${editingInvestId?'salvo agora':'pronto para salvar'}`;
-    } catch (err) {
-      console.error(err);
-      statusEl.textContent = 'Erro ao buscar cotação. A última cotação válida foi preservada; informe uma cotação manual.';
-    } finally {
-      fetchIcon?.classList.remove('is-loading');
-    }
-  };
+  // btnFetchPrice: extraído para js/33-forms.js
   sleep = (ms) => new Promise(res => setTimeout(res, ms));
   QUOTE_STALE_MS = 6 * 60 * 60 * 1000;
 
