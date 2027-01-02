@@ -155,9 +155,50 @@
     return navigator.clipboard.writeText(texto);
   }
 
+  /* Adaptador das chamadas por nível (info/warn/error).
+     Dois formatos convivem nos pontos de chamada:
+       info(modulo, acao, detalhes?)
+       error(modulo, acao, erro|descricao, detalhes?)
+     além da assinatura canônica de adicionarEvento
+     (tipo, modulo, acao, descricao, detalhes, duracaoMs). */
+  function registrarNivel(nivel, modulo, acao, terceiro, quarto, quinto) {
+    let descricao = '';
+    let detalhes = null;
+    let duracaoMs = null;
+    if (terceiro instanceof Error) {
+      descricao = terceiro.message
+        ? (terceiro.name || 'Error') + ': ' + terceiro.message
+        : String(terceiro);
+      detalhes = quarto !== undefined ? quarto : null;
+      duracaoMs = quinto != null ? quinto : null;
+    } else if (terceiro !== null && typeof terceiro === 'object') {
+      // info(modulo, acao, detalhes): a ação já carrega a mensagem legível.
+      descricao = '';
+      detalhes = terceiro;
+      duracaoMs = quarto != null ? quarto : null;
+    } else if (terceiro !== undefined && terceiro !== null && terceiro !== '') {
+      descricao = String(terceiro);
+      detalhes = quarto !== undefined ? quarto : null;
+      duracaoMs = quinto != null ? quinto : null;
+    } else {
+      detalhes = quarto !== undefined ? quarto : null;
+      duracaoMs = quinto != null ? quinto : null;
+    }
+    return adicionarEvento(nivel, modulo, acao, descricao, detalhes, duracaoMs);
+  }
+
+  function metodoNivel(nivel) {
+    return function(modulo, acao, terceiro, quarto, quinto) {
+      return registrarNivel(nivel, modulo, acao, terceiro, quarto, quinto);
+    };
+  }
+
   /* API pública exposta globalmente. */
   window.simpleLog = {
     adicionarEvento: adicionarEvento,
+    info: metodoNivel('INFO'),
+    warn: metodoNivel('WARN'),
+    error: metodoNivel('ERROR'),
     renderizar: renderizar,
     limpar: limpar,
     copiar: copiar,

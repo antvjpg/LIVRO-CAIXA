@@ -83,41 +83,106 @@
     state.lines.join('\n');
 
   /* Inspeciona o estado do motor central de LOG e escreve no console técnico.
-     Permite ver se eventos estão sendo gravados, se window.db/window.currentUser
-     existem e se há erros de sincronização — sem precisar do console do navegador. */
+     Fonte canônica atual: window.simpleLog (js/domain/simple-log.js; chave
+     localStorage livrocaixa_diagnostic_log_v1). Mantém fallback para o formato
+     legado (window.diagnosticLog / chave livrocaixa_diagnostic_log). */
   window.inspectLogSystem = function() {
-    let dl = window.diagnosticLog || [];
-    let source = 'memória';
-    /* Fallback: se window.diagnosticLog estiver vazio, tenta ler direto do localStorage.
-       Isso pode acontecer se o módulo diagnostic-log.js não atualizou a referência global. */
-    if (dl.length === 0 && typeof window.LOG_STORAGE_KEY !== 'undefined' && window.LOG_STORAGE_KEY) {
-      try {
-        const stored = JSON.parse(localStorage.getItem(window.LOG_STORAGE_KEY) || '[]');
-        if (Array.isArray(stored) && stored.length > 0) {
-          dl = stored;
-          source = 'localStorage (' + window.LOG_STORAGE_KEY + ')';
-        }
-      } catch (err) { /* ignora */ }
+    var CHAVE_ATUAL = 'livrocaixa_diagnostic_log_v1';
+    var CHAVE_LEGADA = 'livrocaixa_diagnostic_log';
+
+    function normalizar(ev) {
+      if (!ev || typeof ev !== 'object') return null;
+      var formatoNovo = !!(ev.tipo || ev.modulo || ev.acao);
+      var tipo = String(formatoNovo ? (ev.tipo || 'INFO') : (ev.type || 'INFO')).toUpperCase();
+      return {
+        type: tipo,
+        module: String((formatoNovo ? ev.modulo : ev.module) || 'Sistema'),
+        action: String((formatoNovo ? ev.acao : ev.action) || ''),
+        description: String((formatoNovo ? ev.descricao : ev.description) || ''),
+        synced: typeof ev.synced === 'boolean' ? ev.synced : null,
+        timestamp: ev.timestamp || null
+      };
     }
-    const lines = [];
-    lines.push('=== DIAGNÓSTICO DO LOG ===');
-    lines.push('Eventos em memória: ' + dl.length + ' (fonte: ' + source + ')');
-    lines.push('window.db existe: ' + (typeof window.db !== 'undefined'));
-    lines.push('window.currentUser existe: ' + (typeof window.currentUser !== 'undefined' && window.currentUser !== null));
-    if (window.currentUser) {
-      lines.push('UID atual: ' + String(window.currentUser.uid));
-    }
-    lines.push('Últimos 5 eventos:');
-    dl.slice(-5).forEach(function(ev, i) {
-      lines.push('  ' + (i + 1) + '. ' + ev.type + ' | ' + ev.module + ' | ' + ev.action + ' | ' + ev.status + ' | ' + (ev.synced === true ? 'sync' : ev.synced === false ? 'pendente' : 'local'));
-    });
-    if (dl.length > 0) {
-      var errors = dl.filter(function(ev) { return ev.type === 'ERROR'; });
-      lines.push('Erros: ' + errors.length);
-      errors.slice(-3).forEach(function(ev) {
-        lines.push('  ERRO: ' + ev.module + ' - ' + ev.action + ' - ' + ev.description);
+
+    function ordenarPorTempo(lista) {
+      return lista.slice().sort(function(a, b) {
+        return String(a.timestamp || '').localeCompare(String(b.timestamp || ''));
       });
     }
+
+    var eventos = [];
+    var source = 'nenhuma fonte encontrada';
+
+    try {
+      if (window.simpleLog && typeof window.simpleLog.obterEventos === 'function') {
+        var memoria = window.simpleLog.obterEventos() || [];
+        if (memoria.length) {
+          eventos = memoria.map(normalizar).filter(Boolean);
+          source = 'simpleLog.obterEventos() (memória)';
+        }
+      }
+    } catch (errMem) { /* segue para localStorage */ }
+
+    if (!eventos.length) {
+      try {
+        var rawAtual = localStorage.getItem(CHAVE_ATUAL);
+        var parsedAtual = rawAtual ? JSON.parse(rawAtual) : null;
+        if (Array.isArray(parsedAtual) && parsedAtual.length) {
+          eventos = parsedAtual.map(normalizar).filter(Boolean);
+          source = 'localStorage (' + CHAVE_ATUAL + ')';
+        }
+      } catch (errAtual) { /* ignora */ }
+    }
+
+    if (!eventos.length && Array.isArray(window.diagnosticLog) && window.diagnosticLog.length) {
+      eventos = window.diagnosticLog.map(normalizar).filter(Boolean);
+      source = 'window.diagnosticLog (legado em memória)';
+    }
+
+    if (!eventos.length) {
+      var chaveLegada = (typeof window.LOG_STORAGE_KEY === 'string' && window.LOG_STORAGE_KEY) || CHAVE_LEGADA;
+      try {
+        var rawLegado = localStorage.getItem(chaveLegada);
+        var parsedLegado = rawLegado ? JSON.parse(rawLegado) : null;
+        if (Array.isArray(parsedLegado) && parsedLegado.length) {
+          eventos = parsedLegado.map(normalizar).filter(Boolean);
+          source = 'localStorage (' + chaveLegada + ', legado)';
+        }
+      } catch (errLegado) { /* ignora */ }
+    }
+
+    var usuario = null;
+    try {
+      if (typeof currentUser !== 'undefined' && currentUser) usuario = currentUser;
+      else if (window.currentUser) usuario = window.currentUser;
+    } catch (e) { usuario = window.currentUser || null; }
+
+    var lines = [];
+    lines.push('=== DIAGNÓSTICO DO LOG ===');
+    lines.push('Eventos: ' + eventos.length + ' (fonte: ' + source + ')');
+    lines.push('simpleLog disponível: ' + !!(window.simpleLog && typeof window.simpleLog.obterEventos === 'function'));
+    lines.push('window.db existe: ' + (typeof window.db !== 'undefined' && !!window.db));
+    lines.push('currentUser existe: ' + !!usuario);
+    if (usuario && usuario.uid) lines.push('UID atual: ' + String(usuario.uid));
+    lines.push('Últimos 5 eventos:');
+    var ultimos = ordenarPorTempo(eventos).slice(-5);
+    if (!ultimos.length) lines.push('  (nenhum evento registrado)');
+    ultimos.forEach(function(ev, i) {
+      var hora = '';
+      if (ev.timestamp) {
+        try { hora = new Date(ev.timestamp).toLocaleTimeString('pt-BR', { hour12: false }) + ' '; } catch (e) { hora = ''; }
+      }
+      var sync = ev.synced === true ? 'sync' : ev.synced === false ? 'pendente' : 'local';
+      var desc = ev.description ? ' — ' + ev.description.slice(0, 140) : '';
+      lines.push('  ' + (i + 1) + '. ' + hora + ev.type + ' | ' + ev.module + ' | ' + ev.action + ' | ' + sync + desc);
+    });
+    var errors = eventos.filter(function(ev) { return ev.type === 'ERROR'; });
+    lines.push('Erros: ' + errors.length);
+    errors.slice().sort(function(a, b) {
+      return String(b.timestamp || '').localeCompare(String(a.timestamp || ''));
+    }).slice(0, 3).forEach(function(ev) {
+      lines.push('  ERRO: ' + ev.module + ' - ' + ev.action + ' - ' + ev.description.slice(0, 200));
+    });
     lines.push('=========================');
     lines.forEach(function(l) { window.loginDebugLog('INFO', l); });
     alert(lines.join('\n'));

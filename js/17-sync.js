@@ -30,7 +30,8 @@
   }
 
   function resetRealtimeListeners() {
-    resetRealtimeListeners();
+    realtimeUnsubscribers.forEach(unsub => unsub());
+    realtimeUnsubscribers = [];
   }
 
   function isStaleLoad(loadUserUid, thisLoadGeneration) {
