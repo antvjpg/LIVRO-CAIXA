@@ -2890,6 +2890,11 @@ body.dark-mode[data-tab="inicio"] #balanceStrip .balance-card, body.dark-mode #v
   border:0;border-radius:0;
   background:transparent;
   margin-bottom:0;
+}
+/* F06b/AA — o kicker (eyebrow) das subviews usa token de texto secundário:
+   o accent claro falhava contraste AA em 4 dos 5 temas claros. */
+.menu-profile-subview .profile-heading .profile-kicker{
+  color:var(--ink-soft);
 }/* F06c — sair da conta (botão só-ícone no cabeçalho do perfil) */
 .profile-heading-logout{
   margin-left:auto;
