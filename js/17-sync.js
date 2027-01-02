@@ -108,6 +108,26 @@
     return changed;
   }
 
+  let listenerRenderTimer = null;
+  let listenerRenderContext = null;
+  function cancelScheduledListenerRender() {
+    if (listenerRenderTimer !== null) clearTimeout(listenerRenderTimer);
+    listenerRenderTimer = null;
+    listenerRenderContext = null;
+  }
+  // Agrupa rajadas de onSnapshot (13 coleções) em um único render, sem alterar a persistência.
+  function scheduleListenerRender(loadUserUid, thisLoadGeneration) {
+    listenerRenderContext = { loadUserUid, thisLoadGeneration };
+    if (listenerRenderTimer !== null) return;
+    listenerRenderTimer = setTimeout(() => {
+      listenerRenderTimer = null;
+      const ctx = listenerRenderContext;
+      listenerRenderContext = null;
+      if (!ctx || isStaleLoad(ctx.loadUserUid, ctx.thisLoadGeneration)) return;
+      try { render(); } catch (err) { console.error(err); }
+    }, 40);
+  }
+
   function bindCollectionListeners(loadUserUid, thisLoadGeneration, colecaoStats) {
     const LOAD_TIMEOUT_MS = 15000;
     const timeoutPromise = new Promise((_, reject) => {
@@ -136,7 +156,7 @@
            carregamento inicial precisam refletir na UI — sem render(), o estado
            muda em memória mas a tela fica obsoleta. Durante o carregamento
            inicial, o render único do finally evita flicker. */
-        if (firstLoadDone) render();
+        if (firstLoadDone) scheduleListenerRender(loadUserUid, thisLoadGeneration);
         /* Marca como resolvido no caminho de sucesso: sem isso o guard do
            buffer acima (resolved && pendingSaveCount > 0) nunca ativa e os
            snapshots chegariam ao estado no meio de um save. */
@@ -164,6 +184,7 @@
     const colecaoStats = {}; // nome -> { fromCache: boolean, ms: number }
     window.logEvent('INFO', 'Firebase', 'Carregar dados da nuvem', 'Iniciando leitura das coleções Firestore.', null, null);
 
+    cancelScheduledListenerRender();
     resetRealtimeListeners();
     try {
       await bindCollectionListeners(loadUserUid, thisLoadGeneration, colecaoStats);

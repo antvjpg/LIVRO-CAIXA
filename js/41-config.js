@@ -99,7 +99,19 @@
     return String(token || '').replace(/\//g, '_');
   }
 
+  let activeFcmToken = null;
+  function migrateLegacyFcmToken() {
+    try {
+      const legacy = localStorage.getItem(FCM_TOKEN_KEY);
+      if (legacy) {
+        activeFcmToken = legacy;
+        localStorage.removeItem(FCM_TOKEN_KEY);
+      }
+    } catch (err) { console.error(err); }
+  }
+
   function setupPushForegroundHandler() {
+    migrateLegacyFcmToken();
     if (pushForegroundBound) return;
     if (typeof firebase === 'undefined' || !firebase.messaging || !firebase.messaging.isSupported()) return;
     pushForegroundBound = true;
@@ -121,9 +133,14 @@
       persistFeatureSettings();
       if (toggle) toggle.checked = false;
       try {
-        const savedToken = localStorage.getItem(FCM_TOKEN_KEY);
+        const savedToken = activeFcmToken || localStorage.getItem(FCM_TOKEN_KEY);
         if (savedToken && currentUser) await docRef().collection('pushTokens').doc(sanitizePushToken(savedToken)).delete();
+        else if (currentUser) {
+          const snap = await docRef().collection('pushTokens').get();
+          await Promise.all(snap.docs.map(doc => doc.ref.delete()));
+        }
         localStorage.removeItem(FCM_TOKEN_KEY);
+        activeFcmToken = null;
       } catch (err) { console.error(err); }
       persistProfileSettings().catch(err => console.error(err));
       return;
@@ -147,7 +164,8 @@
       const registration = await navigator.serviceWorker.ready;
       const token = await firebase.messaging().getToken({ vapidKey, serviceWorkerRegistration: registration });
       if (!token) throw new Error('Não foi possível gerar o token de notificação.');
-      localStorage.setItem(FCM_TOKEN_KEY, token);
+      localStorage.removeItem(FCM_TOKEN_KEY);
+      activeFcmToken = token;
       if (currentUser) {
         await docRef().collection('pushTokens').doc(sanitizePushToken(token)).set({ token, createdAt: todayISO(), updatedAt: new Date().toISOString() }, { merge: true });
       }

@@ -355,9 +355,9 @@
       }
   }
   function populateBillForm(){
-    const options = banks.map(b=>`<option value="${b.id}">${escapeHTML(b.name)}</option>`).join('');
+    const options = banks.map(b=>`<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)}</option>`).join('');
     document.getElementById('billBanco').innerHTML = `<option value="a-definir">A definir</option>${options}`;
-    document.getElementById('billCategoria').innerHTML = categories.map(c=>`<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+    document.getElementById('billCategoria').innerHTML = categories.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
   }
   function updateBillInstallmentFieldsVisibility(){
     const isInstallment = document.getElementById('billParcelado').value === '1';

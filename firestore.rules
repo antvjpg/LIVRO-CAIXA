@@ -138,6 +138,24 @@ service cloud.firestore {
           && request.resource.data.currentAmount >= 0
         )
       )
+      // Consistência do vínculo (compatível com metas legadas sem sourceType/sourceId).
+      && (
+        !request.resource.data.keys().hasAny(['sourceType'])
+        || request.resource.data.sourceType == null
+        || request.resource.data.sourceType in ['bank', 'pocket', 'invest']
+      )
+      && (
+        !request.resource.data.keys().hasAny(['sourceId'])
+        || request.resource.data.sourceId == null
+        || request.resource.data.sourceId is string
+      )
+      && (
+        request.resource.data.caixinhaId == null
+        || (
+          (!request.resource.data.keys().hasAny(['sourceType']) || request.resource.data.sourceType == 'pocket')
+          && (!request.resource.data.keys().hasAny(['sourceId']) || request.resource.data.sourceId == request.resource.data.caixinhaId)
+        )
+      )
       && (!request.resource.data.keys().hasAny(['caixinhaDetached']) || request.resource.data.caixinhaDetached is bool);
     }
 

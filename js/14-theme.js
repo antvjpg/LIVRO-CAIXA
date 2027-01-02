@@ -202,6 +202,15 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js?v=20-02').then(reg => {
         console.log('[PWA] Service Worker registrado:', reg.scope);
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              window.showToast?.('Atualização disponível. Recarregue a página para aplicar.', 'info');
+            }
+          });
+        });
       }).catch(err => { console.warn('[PWA] Falha ao registrar Service Worker:', err); });
     }
   }

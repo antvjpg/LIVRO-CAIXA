@@ -152,6 +152,37 @@
     });
     if (goalsPastDeadline.length) issues.push({ severity: 'warning', title: 'Metas com prazo vencido', detail: `${goalsPastDeadline.length} meta(s) passaram do prazo sem atingir o objetivo: ${goalsPastDeadline.map(g => g.name).join(', ')}.` });
 
+    const invalidAmountEntries = entries.filter(e => !Number.isFinite(Number(e.amount)) || Number(e.amount) <= 0);
+    if (invalidAmountEntries.length) issues.push({ severity: 'warning', title: 'Lançamentos com valor inválido', detail: `${invalidAmountEntries.length} lançamento(s) têm valor zero, negativo ou não numérico.` });
+
+    const activeCycle = typeof currentFinancialCycleKey === 'function' ? currentFinancialCycleKey() : currentMonthYM();
+    const otherCycleBudgets = budgets.filter(b => b.month && b.month !== activeCycle);
+    if (otherCycleBudgets.length) issues.push({ severity: 'info', title: 'Orçamentos de outros ciclos', detail: `${otherCycleBudgets.length} limite(s) pertencem a outro ciclo que não ${activeCycle} e não entram nos percentuais atuais.` });
+
+    const goalBySource = new Map();
+    goals.filter(g => ['active', 'completed'].includes(g.status || 'active')).forEach(g => {
+      const sourceType = g.sourceType || (g.caixinhaId ? 'pocket' : null);
+      const sourceId = g.sourceId || g.caixinhaId || null;
+      if (!sourceType || !sourceId) return;
+      const key = `${sourceType}:${sourceId}`;
+      if (!goalBySource.has(key)) goalBySource.set(key, []);
+      goalBySource.get(key).push(g);
+    });
+    const dupGoalSources = [...goalBySource.entries()].filter(([, list]) => list.length > 1);
+    if (dupGoalSources.length) issues.push({ severity: 'warning', title: 'Metas duplicadas para o mesmo vínculo', detail: `${dupGoalSources.length} vínculo(s) têm mais de uma meta ativa ou concluída: ${dupGoalSources.map(([key]) => key).join(', ')}.` });
+
+    const mismatchedGoalAmounts = goals.filter(g => {
+      const sourceType = g.sourceType || (g.caixinhaId ? 'pocket' : null);
+      const sourceId = g.sourceId || g.caixinhaId || null;
+      if (sourceType !== 'pocket' || !sourceId) return false;
+      const pocket = pockets.find(p => p.id === sourceId);
+      if (!pocket) return false;
+      const pocketAmount = Number(pocket.goalAmount) || 0;
+      const goalAmount = Number(g.targetAmount) || 0;
+      return pocketAmount > 0 && goalAmount > 0 && Math.abs(pocketAmount - goalAmount) > 0.005;
+    });
+    if (mismatchedGoalAmounts.length) issues.push({ severity: 'warning', title: 'Objetivo divergente entre meta e caixinha', detail: `${mismatchedGoalAmounts.length} meta(s) vinculada(s) têm valor objetivo diferente da caixinha correspondente.` });
+
     return issues;
   }
   function buildFinancialSnapshot() {

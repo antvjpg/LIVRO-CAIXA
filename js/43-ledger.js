@@ -589,13 +589,9 @@
   // PIN local/biometria/overlay: extraído para js/34-pin.js
 
   function budgetFor(categoryId, cycleKey = currentFinancialCycleKey()) {
-    const allowedMonths = new Set([cycleKey]);
-    if (typeof currentMonthYM === 'function') allowedMonths.add(currentMonthYM());
-    const matches = budgets.filter(item => item.categoryId === categoryId && allowedMonths.has(item.month));
+    const matches = budgets.filter(item => item.categoryId === categoryId && item.month === cycleKey);
     if (!matches.length) return null;
-    const exact = matches.filter(item => item.month === cycleKey);
-    const candidates = exact.length ? exact : matches;
-    return candidates.reduce((latest, item) => (!latest || new Date(item.updatedAt || 0) > new Date(latest.updatedAt || 0)) ? item : latest, null);
+    return matches.reduce((latest, item) => (!latest || new Date(item.updatedAt || 0) > new Date(latest.updatedAt || 0)) ? item : latest, null);
   }
   function budgetSpent(categoryId, cycleKey = currentFinancialCycleKey()) {
     const { start, end } = financialCycleRangeForKey(cycleKey);

@@ -9,7 +9,9 @@ export function json(body, status, cors) {
     headers: Object.assign(
       {
         "content-type": "application/json; charset=utf-8",
-        "cache-control": "no-store"
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
       },
       cors || {}
     )
@@ -30,8 +32,7 @@ export function corsHeaders(origin, env) {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "GET, POST, OPTIONS",
     "access-control-allow-headers": "authorization, content-type",
-    "access-control-expose-headers":
-      "X-AI-Quota-Limit, X-AI-Quota-Remaining, X-AI-Quota-Reset, X-Financial-Cache",
+    "access-control-expose-headers": "X-Financial-Cache",
     "access-control-max-age": "86400",
     vary: "Origin"
   };

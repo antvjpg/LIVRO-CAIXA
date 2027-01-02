@@ -829,7 +829,6 @@ list.innerHTML = pendingImport.map((row, i) => `
       const fullText = pages.join('\n');
       if (!fullText.trim()) throw new Error('Não encontrei texto selecionável neste PDF.');
       parseImportedText(fullText, `PDF · ${String(file.name || 'extrato').slice(0, 80)}`);
-      document.getElementById('fileImportInput').value = '';
       renderImportReview();
     } catch (err) {
       console.error(err);

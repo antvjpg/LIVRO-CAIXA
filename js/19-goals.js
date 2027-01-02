@@ -125,6 +125,8 @@
       const btn = document.getElementById('btnSaveGoal');
       const originalLabel = btn.textContent;
       const previousGoals = goals.map(goal => ({ ...goal }));
+      const previousPocket = caixinhaId ? pockets.find(p => p.id === caixinhaId) : null;
+      const previousPocketIndex = previousPocket ? pockets.indexOf(previousPocket) : -1;
       const isEditGoal = !!editingGoalId;
       btn.disabled = true; btn.textContent = 'Salvando...';
       if (editingGoalId) {
@@ -137,7 +139,11 @@
       } else {
         goals.push({ id: 'goal' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: todayISO(), ...record });
       }
+      if (previousPocket) {
+        pockets[previousPocketIndex] = { ...previousPocket, goalAmount: targetAmount };
+      }
       renderGoalsList();
+      if (typeof renderPockets === 'function') renderPockets();
       try {
         await persistAll();
         resetGoalForm();
@@ -149,7 +155,9 @@
         } catch (e) {}
       } catch (err) {
         goals = previousGoals;
+        if (previousPocket && previousPocketIndex >= 0) pockets[previousPocketIndex] = previousPocket;
         renderGoalsList();
+        if (typeof renderPockets === 'function') renderPockets();
         simpleLog?.error?.('goal.save', 'Falha ao salvar meta.', err);
         try {
           const st = document.getElementById('goalsStatus');
