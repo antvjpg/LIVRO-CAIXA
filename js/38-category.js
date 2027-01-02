@@ -358,9 +358,9 @@ function renderCategoryManageList() {
             <span>${subMeta}</span>
           </div>
           <div class="cat-actions">
-            <button type="button" class="action-btn icon-button tiny add" onclick="openSubcategoryPopover('${c.id}')" aria-label="Adicionar subcategoria" title="Adicionar subcategoria"><i class="fi fi-rr-plus" aria-hidden="true"></i></button>
-            <button type="button" class="action-btn icon-button tiny edit" onclick="editCategory('${c.id}')" aria-label="Editar categoria" title="Editar categoria"></button>
-            <button type="button" class="action-btn icon-button tiny delete danger" onclick="deleteCategory('${c.id}')" aria-label="Excluir categoria" title="Excluir categoria"></button>
+            <button type="button" class="action-btn icon-button add" onclick="openSubcategoryPopover('${c.id}')" aria-label="Adicionar subcategoria" title="Adicionar subcategoria"><i class="fi fi-rr-plus" aria-hidden="true"></i></button>
+            <button type="button" class="action-btn icon-button edit" onclick="editCategory('${c.id}')" aria-label="Editar categoria" title="Editar categoria"></button>
+            <button type="button" class="action-btn icon-button delete danger" onclick="deleteCategory('${c.id}')" aria-label="Excluir categoria" title="Excluir categoria"></button>
           </div>
         </div>
         <div class="sub-cats-line">${subList || '<span class="sub-cats-empty">Nenhuma subcategoria</span>'}</div>

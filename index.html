@@ -87,7 +87,7 @@
     <div class="auth-toggle" id="authToggleWrap">
       Não tem conta? <a id="authToggleLink">Criar conta</a>
     </div>
-    <div id="authDiagnosticWrap" style="margin-top:18px;">
+    <div style="margin-top:18px;">
       <button type="button" id="authDiagnosticToggle" aria-expanded="false"
         style="width:100%;font-size:var(--font-size-label);opacity:.86;position:relative;">
         ⚙ Diagnóstico
@@ -265,7 +265,7 @@
               </button>
               <input class="period-picker-input" type="month" id="periodMonthInput" aria-label="Escolher mês">
             </div>
-            <span class="period-selector-history" id="periodAllLabel" hidden>Todo o histórico</span>
+            <span class="period-selector-history" hidden>Todo o histórico</span>
             <button type="button" class="period-selector-all" id="btnPeriodAll" aria-label="Alternar para todo o histórico" aria-pressed="false" hidden>Todos</button>
           </div>
         </div>
@@ -559,34 +559,34 @@
       <section class="menu-section" aria-labelledby="menuAccountTitle">
         <h3 id="menuAccountTitle">Conta</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="account" data-menu-item data-menu-keywords="conta perfil dados da conta"><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta</strong><small>Dados da sua conta</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="preferences" data-menu-item data-menu-keywords="preferências aparência fonte avisos notificações"><span class="menu-entry-icon"><i class="fi fi-rr-settings" aria-hidden="true"></i></span><span><strong>Preferências</strong><small>Aparência, fonte e notificações</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="account" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span><span><strong>Conta</strong><small>Dados da sua conta</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="preferences" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-settings" aria-hidden="true"></i></span><span><strong>Preferências</strong><small>Aparência, fonte e notificações</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
       <section class="menu-section" aria-labelledby="menuAnalyticsTitle">
         <h3 id="menuAnalyticsTitle">Análise financeira</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="dash" data-menu-item data-menu-keywords="dashboard análise visão geral"><span class="menu-entry-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span><strong>Dashboard</strong><small>Indicadores e análise financeira</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="goals" data-menu-item data-menu-keywords="metas objetivos planejamento"><span class="menu-entry-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span><strong>Metas</strong><small>Acompanhe seus objetivos financeiros</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="dash" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-ballot" aria-hidden="true"></i></span><span><strong>Dashboard</strong><small>Indicadores e análise financeira</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="goals" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-bullseye-arrow" aria-hidden="true"></i></span><span><strong>Metas</strong><small>Acompanhe seus objetivos financeiros</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
       <section class="menu-section" aria-labelledby="menuMovementsTitle">
         <h3 id="menuMovementsTitle">Movimentações</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="bills" data-menu-item data-menu-keywords="contas calendário vencimentos faturas"><span class="menu-entry-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span><strong>Contas e calendário</strong><small>Contas recorrentes, vencimentos e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="cards" data-menu-item data-menu-keywords="cartões crédito compras faturas"><span class="menu-entry-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span><strong>Cartões</strong><small>Cartões, compras e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="receivables" data-menu-item data-menu-keywords="valores receber recebíveis cobranças"><span class="menu-entry-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span><strong>Valores a receber</strong><small>Gerencie valores pendentes e recebidos</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="bills" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-calendar-day" aria-hidden="true"></i></span><span><strong>Contas e calendário</strong><small>Contas recorrentes, vencimentos e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="cards" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-credit-card" aria-hidden="true"></i></span><span><strong>Cartões</strong><small>Cartões, compras e faturas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="receivables" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-arrow-down-triangle-square" aria-hidden="true"></i></span><span><strong>Valores a receber</strong><small>Gerencie valores pendentes e recebidos</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
       <section class="menu-section" aria-labelledby="menuManagementTitle">
         <h3 id="menuManagementTitle">Gestão</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="banks" data-menu-item data-menu-keywords="bancos contas bancárias instituições"><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Bancos e contas</strong><small>Gerencie suas contas bancárias</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="budget" data-menu-item data-menu-keywords="orçamento orçamentos limites gastos"><span class="menu-entry-icon"><i class="fi fi-rr-calculator-money" aria-hidden="true"></i></span><span><strong>Orçamentos</strong><small>Limites de gastos por categoria</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="categories" data-menu-item data-menu-keywords="categorias classificação lançamentos"><span class="menu-entry-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span><span><strong>Categorias</strong><small>Organize entradas e saídas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="banks" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Bancos e contas</strong><small>Gerencie suas contas bancárias</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="budget" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-calculator-money" aria-hidden="true"></i></span><span><strong>Orçamentos</strong><small>Limites de gastos por categoria</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="categories" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-tags" aria-hidden="true"></i></span><span><strong>Categorias</strong><small>Organize entradas e saídas</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
 
@@ -595,19 +595,19 @@
       <section class="menu-section" aria-labelledby="menuSecurityTitle">
         <h3 id="menuSecurityTitle">Segurança</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="security" data-menu-item data-menu-keywords="segurança proteção local pin biometria bloqueio"><span class="menu-entry-icon"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span><span><strong>Proteção local</strong><small>PIN, biometria e bloqueio do aplicativo</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="security" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span><span><strong>Proteção local</strong><small>PIN, biometria e bloqueio do aplicativo</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
       <section class="menu-section" aria-labelledby="menuToolsTitle">
         <h3 id="menuToolsTitle">Ferramentas</h3>
         <div class="menu-section-list">
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="reconciliation" data-menu-item data-menu-keywords="conciliação conciliar saldo bancário"><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Conciliação</strong><small>Compare os saldos bancários</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="intelligence" data-menu-item data-menu-keywords="análise assistida anomalias revisão mensal"><span class="menu-entry-icon"><i class="fi fi-rr-sparkles" aria-hidden="true"></i></span><span><strong>Análise assistida</strong><small>Detecte anomalias e revise suas finanças</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="lab" data-menu-item data-menu-keywords="labs laboratório recursos experimentais"><span class="menu-entry-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span><strong>LABS</strong><small>Recursos experimentais</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
-          <button type="button" class="menu-entry" data-drawer-action="novoLog" data-menu-item data-menu-keywords="novo log registro diagnóstico técnico"><span class="menu-entry-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span><strong>Novo LOG</strong><small>Registro técnico e diagnóstico</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="reconciliation" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-bank" aria-hidden="true"></i></span><span><strong>Conciliação</strong><small>Compare os saldos bancários</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="profile" data-profile-section="intelligence" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-sparkles" aria-hidden="true"></i></span><span><strong>Análise assistida</strong><small>Detecte anomalias e revise suas finanças</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="lab" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-blood-test-tube" aria-hidden="true"></i></span><span><strong>LABS</strong><small>Recursos experimentais</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
+          <button type="button" class="menu-entry" data-drawer-action="novoLog" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-clipboard" aria-hidden="true"></i></span><span><strong>Novo LOG</strong><small>Registro técnico e diagnóstico</small></span><i class="fi fi-rr-angle-small-right menu-entry-arrow" aria-hidden="true"></i></button>
         </div>
       </section>
-      <button type="button" class="menu-entry menu-logout-entry" data-drawer-action="logout" data-menu-item data-menu-keywords="sair logout encerrar sessão"><span class="menu-entry-icon"><i class="fi fi-rr-exit" aria-hidden="true"></i></span><span><strong>Sair da conta</strong><small>Encerrar a sessão neste aparelho</small></span></button>
+      <button type="button" class="menu-entry menu-logout-entry" data-drawer-action="logout" data-menu-item><span class="menu-entry-icon"><i class="fi fi-rr-exit" aria-hidden="true"></i></span><span><strong>Sair da conta</strong><small>Encerrar a sessão neste aparelho</small></span></button>
     </section>
     <div id="menuProfileHost"></div>
   </div>
@@ -630,7 +630,7 @@
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-envelope" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>E-mail</strong><span id="profileAccountEmail">—</span></span></div>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-account-access" data-profile-section="account" data-profile-section-id="account-access">
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-access">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Segurança e acesso</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-key" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Método de autenticação</strong><span id="profileAuthProvider">—</span></span></div>
@@ -638,7 +638,7 @@
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-clock" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Último acesso</strong><span id="profileLastLogin">—</span></span></div>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-account-data" data-profile-section="account" data-profile-section-id="account-data">
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-data">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-cloud" aria-hidden="true"></i></span> Dados e sincronização</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-wifi" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Conexão</strong><span id="profileNetworkStatus">Verificando conexão…</span></span></div>
@@ -653,7 +653,7 @@
           <input type="file" id="fileBackupImport" accept="application/json" hidden>
         </section>
       </div>
-      <div class="profile-group" id="profile-section-account-about" data-profile-section="account" data-profile-section-id="account-about">
+      <div class="profile-group" data-profile-section="account" data-profile-section-id="account-about">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-info" aria-hidden="true"></i></span> Sobre</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item"><span class="profile-item-icon"><i class="fi fi-rr-file-code" aria-hidden="true"></i></span><span class="profile-item-copy"><strong>Versão do aplicativo</strong><span id="profileAppVersion">Livro-Caixa</span></span></div>
@@ -687,7 +687,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-preferences-organization" data-profile-section="preferences" data-profile-section-id="preferences-organization">
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-organization">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-folder" aria-hidden="true"></i></span>Organização</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <button type="button" class="profile-item grouped-item preferences-item preferences-action" id="btnCategoria" aria-haspopup="dialog">
@@ -702,7 +702,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-preferences-reminders" data-profile-section="preferences" data-profile-section-id="preferences-reminders">
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-reminders">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bell" aria-hidden="true"></i></span>Lembretes</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <label class="profile-item grouped-item preferences-item preferences-control" for="featureReminderAdvanceDays">
@@ -717,7 +717,7 @@
           </label>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-preferences-notifications" data-profile-section="preferences" data-profile-section-id="preferences-notifications">
+      <div class="profile-group" data-profile-section="preferences" data-profile-section-id="preferences-notifications">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-smartphone" aria-hidden="true"></i></span>Notificações</div>
         <div class="profile-list profile-grouped-list preferences-list">
           <label class="profile-item feature-profile-toggle grouped-item preferences-item preferences-toggle">
@@ -742,7 +742,7 @@
           <p>PIN, biometria e bloqueio do aplicativo.</p>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-security-access" data-profile-section="security" data-profile-section-id="security-access">
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-access">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-shield-check" aria-hidden="true"></i></span> Acesso ao aplicativo</div>
         <div class="profile-list profile-grouped-list">
           <label class="profile-item grouped-item block-lock-toggle" for="block-lock-on-open">
@@ -769,13 +769,13 @@
         </div>
       </div>
 
-      <div class="profile-group" id="profile-section-security-methods" data-profile-section="security" data-profile-section-id="security-methods">
+      <div class="profile-group" data-profile-section="security" data-profile-section-id="security-methods">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span> Métodos de desbloqueio</div>
         <div class="profile-list profile-grouped-list">
           <div class="profile-item grouped-item block-pin-security">
             <span class="profile-item-icon"><i class="fi fi-rr-password" aria-hidden="true"></i></span>
             <span class="profile-item-copy">
-              <strong id="local-pin-title">PIN de segurança</strong>
+              <strong>PIN de segurança</strong>
               <span class="block-pin-state" id="block-pin-status"></span>
             </span>
             <div class="block-pin-actions" id="block-pin-buttons"></div>
@@ -783,14 +783,14 @@
           <div class="profile-item grouped-item block-biometria">
             <span class="profile-item-icon"><i class="fi fi-rr-fingerprint" aria-hidden="true"></i></span>
             <span class="profile-item-copy">
-              <strong id="local-bio-title">Desbloqueio biométrico</strong>
+              <strong>Desbloqueio biométrico</strong>
               <span class="security-method-description">Use a autenticação disponível neste aparelho.</span>
             </span>
             <div class="block-biometria-state" id="block-bio-status"></div>
           </div>
         </div>
         <div id="pinSettingsStatus" class="feature-profile-feedback" aria-live="polite"></div>
-        <div class="block-lock-now" id="blockLockNow">
+        <div class="block-lock-now">
           <button type="button" id="btnLockNow"><i class="fi fi-rr-lock" aria-hidden="true"></i> Bloquear agora</button>
         </div>
       </div>
@@ -805,7 +805,7 @@
           <p>Compare os saldos bancários.</p>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-reconciliation" data-profile-section="reconciliation" data-profile-section-id="reconciliation">
+      <div class="profile-group" data-profile-section="reconciliation" data-profile-section-id="reconciliation">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-rr-bank" aria-hidden="true"></i></span> Conciliação bancária</div>
         <div class="feature-profile-section">
           <div class="reconciliation-card">
@@ -851,7 +851,7 @@
           <p>Detecte anomalias e revise suas finanças.</p>
         </div>
       </div>
-      <div class="profile-group" id="profile-section-intelligence" data-profile-section="intelligence" data-profile-section-id="intelligence">
+      <div class="profile-group" data-profile-section="intelligence" data-profile-section-id="intelligence">
         <div class="profile-group-title"><span class="profile-group-icon" aria-hidden="true"><i class="fi fi-sr-sparkles"></i></span> Análise assistida</div>
         <div class="feature-profile-section profile-plus-section">
           <div class="feature-profile-actions"><button type="button" id="btnRunAnomalyScan">Detectar anomalias</button><button type="button" id="btnGenerateMonthlyReview">Gerar revisão mensal</button><button type="button" id="btnOpenTechnicalDiagnostic">⚙ Abrir console técnico</button></div>
@@ -941,7 +941,7 @@
         <h3>Gerenciar bancos</h3>
         <p class="management-page-intro">Contas e saldos iniciais usados nos seus lançamentos.</p>
       </div>
-      <div class="bank-summary-hero" id="bankTotalCard" aria-label="Saldo total dos bancos">
+      <div class="bank-summary-hero" aria-label="Saldo total dos bancos">
         <span class="bank-summary-hero-label">Saldo total dos bancos</span>
         <strong class="bank-summary-hero-value" id="bankTotalValue">—</strong>
         <span class="bank-summary-hero-meta" id="bankTotalMeta">0 bancos</span>
@@ -1033,7 +1033,7 @@
     </div>
 
     <div class="panel" id="panelBudgetForm">
-      <h3 id="panelBudgetFormTitle">Novo orçamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+      <h3>Novo orçamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
       <div class="form-grid">
         <div>
           <label for="budgetNewCategory">Categoria</label>
@@ -1386,7 +1386,7 @@
       <textarea id="billShareMessage" class="bill-share-message" rows="12" spellcheck="false"></textarea>
       <div class="bill-share-actions"><button type="button" id="btnCopyBillShare">Copiar mensagem</button><button type="button" id="btnNativeBillShare" class="primary">Compartilhar</button></div>
       <div id="billShareStatus" class="feature-profile-feedback" aria-live="polite"></div>
-      <button type="button" id="btnCancelBillShare" class="bill-share-cancel" onclick="closeAllPanels()">Cancelar</button>
+      <button type="button" class="bill-share-cancel" onclick="closeAllPanels()">Cancelar</button>
     </div>
 
     <div class="panel card-form-sheet" id="panelCard">
@@ -1508,12 +1508,12 @@
           <div>
             <label for="iUnidades" id="iUnidadesLabel">Saldo Inicial</label>
             <input type="number" id="iUnidades" step="0.000001" placeholder="Ex: 50.00">
-            <div id="iUnidadesInitialHint" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Editável. O saldo final é calculado pelas movimentações.</div>
+            <div style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Editável. O saldo final é calculado pelas movimentações.</div>
           </div>
           <div>
             <label for="iUnidadesAtual" id="iUnidadesAtualLabel">Saldo Final</label>
             <input type="number" id="iUnidadesAtual" step="0.000001" placeholder="Calculado automaticamente" readonly aria-readonly="true">
-            <div id="iUnidadesFinalHint" style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
+            <div style="font-size:var(--font-size-label); margin-top:4px; opacity:0.7;">Somente leitura: saldo inicial + aportes + rendimentos − resgates.</div>
           </div>
           <div>
             <label for="iCotacao" id="iCotacaoLabel">Cotação (R$ por unidade)</label>
@@ -1691,7 +1691,7 @@
       <p class="hint" id="panelPocketReconcileHint" style="margin:0 0 12px;"></p>
       <div class="form-grid">
         <div style="grid-column:1/-1;">
-          <label for="pxSaldoReal" id="pxSaldoRealLabel">Saldo atual na instituição (R$)</label>
+          <label for="pxSaldoReal">Saldo atual na instituição (R$)</label>
           <input type="number" id="pxSaldoReal" step="0.01" min="0" placeholder="Ex: 1234.56" style="max-width:320px" aria-describedby="panelPocketReconcileHint pxPreview">
         </div>
         <div style="grid-column: 1 / -1;">
@@ -1715,7 +1715,7 @@
     </div>
 
     <div class="panel" id="panelEntryHistory">
-      <h3 id="entryHistoryTitle">Histórico do lançamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
+      <h3>Histórico do lançamento <button type="button" class="modal-close" onclick="closeAllPanels()" aria-label="Fechar">×</button></h3>
       <p class="hint" id="entryHistorySub" style="margin-top:-4px;"></p>
       <div id="entryHistoryList" class="history-list" aria-live="polite"></div>
     </div>
@@ -1867,7 +1867,7 @@
       <div class="theme-picker-modal">
         <div class="theme-picker-section">
           <span class="theme-picker-label">Modo claro</span>
-          <div class="light-theme-picker" id="lightThemePicker" role="group" aria-label="Paleta do modo claro">
+          <div class="light-theme-picker" role="group" aria-label="Paleta do modo claro">
             <span class="light-theme-picker-label">Paleta clara</span>
             <button type="button" class="light-theme-option" data-theme="1" aria-label="Oliva" aria-pressed="true" title="Oliva"><svg class="theme-icon" viewBox="0 0 36 36"><polygon points="18,4 32,32 4,32" fill="#5F7A43"/></svg></button>
             <button type="button" class="light-theme-option" data-theme="2" aria-label="Verde" aria-pressed="false" title="Verde"><svg class="theme-icon" viewBox="0 0 36 36"><polygon points="18,4 32,32 4,32" fill="#327957"/></svg></button>
@@ -1878,7 +1878,7 @@
         </div>
         <div class="theme-picker-section">
           <span class="theme-picker-label">Modo escuro</span>
-          <div class="dark-theme-picker" id="darkThemePicker" role="group" aria-label="Paleta do modo escuro">
+          <div class="dark-theme-picker" role="group" aria-label="Paleta do modo escuro">
             <span class="dark-theme-picker-label">Paleta escura</span>
             <button type="button" class="dark-theme-option" data-theme="1" aria-label="Oliva" aria-pressed="true" title="Oliva"><svg class="theme-icon" viewBox="0 0 36 36"><polygon points="18,4 32,32 4,32" fill="#9DD08B"/></svg></button>
             <button type="button" class="dark-theme-option" data-theme="2" aria-label="Verde" aria-pressed="false" title="Verde"><svg class="theme-icon" viewBox="0 0 36 36"><polygon points="18,4 32,32 4,32" fill="#22C55E"/></svg></button>

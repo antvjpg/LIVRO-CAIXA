@@ -387,7 +387,7 @@
     dashSyncFilterUI(summary);
     host.innerHTML = `
       <div class="dash-groups">
-        <section class="dash-group dash-group-performance" aria-labelledby="dashGroupPerformance">
+        <section class="dash-group" aria-labelledby="dashGroupPerformance">
           <header class="dash-group-head">
             <span class="dash-group-index" aria-hidden="true">01</span>
             <div><h2 id="dashGroupPerformance">Desempenho financeiro</h2></div>
@@ -396,7 +396,7 @@
           ${renderDashFlow(summary)}
           ${renderDashComparison(summary)}
         </section>
-        <section class="dash-group dash-group-expenses" aria-labelledby="dashGroupExpenses">
+        <section class="dash-group" aria-labelledby="dashGroupExpenses">
           <header class="dash-group-head">
             <span class="dash-group-index" aria-hidden="true">02</span>
             <div><h2 id="dashGroupExpenses">Despesas e compromissos</h2></div>
@@ -404,14 +404,14 @@
           ${renderDashSpending(summary)}
           ${renderDashCommitments(summary)}
         </section>
-        <section class="dash-group dash-group-patrimony" aria-labelledby="dashGroupPatrimony">
+        <section class="dash-group" aria-labelledby="dashGroupPatrimony">
           <header class="dash-group-head">
             <span class="dash-group-index" aria-hidden="true">03</span>
             <div><h2 id="dashGroupPatrimony">Patrimônio e evolução</h2></div>
           </header>
           ${renderDashPatrimony(summary)}
         </section>
-        <section class="dash-group dash-group-health" aria-labelledby="dashGroupHealth">
+        <section class="dash-group" aria-labelledby="dashGroupHealth">
           <header class="dash-group-head">
             <span class="dash-group-index" aria-hidden="true">04</span>
             <div><h2 id="dashGroupHealth">Saúde e indicadores</h2></div>
