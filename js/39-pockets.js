@@ -10,21 +10,23 @@
     const earnings = earningsOf(moves);
     const earningsPeriod = earningsOf(periodMoves);
     const saved = total - earnings;
-    const totalClass = total >= 0 ? 'pockets-strip-total-balance is-positive' : 'pockets-strip-total-balance is-negative';
-    const earningsClass = earnings >= 0 ? 'pockets-strip-earnings-value is-positive' : 'pockets-strip-earnings-value is-negative';
     strip.innerHTML = `
-      <article class="pockets-strip-total">
-        <p class="pockets-strip-total-label">Saldo total</p>
-        <p class="${totalClass}">${fmt(total)}</p>
-        <p class="pockets-strip-total-meta">Soma de todas as caixinhas</p>
-      </article>
-      <article class="pockets-strip-earnings">
-        <span class="pockets-strip-earnings-icon" aria-hidden="true"><i class="fi fi-rr-arrow-trend-up"></i></span>
-        <div class="pockets-strip-earnings-copy">
-          <p class="pockets-strip-earnings-label">Rendimentos</p>
-          <p class="pockets-strip-earnings-meta">Acumulado no período</p>
+      <article class="balance-card total pockets-total-card">
+        <div class="balance-card-head">
+          <span class="label">Total em caixinhas</span>
+          <span class="balance-symbol" aria-hidden="true"><i class="fi fi-rr-piggy-bank" aria-hidden="true"></i></span>
         </div>
-        <p class="${earningsClass}">${earnings >= 0 ? '+' : '−'}${fmt(Math.abs(earnings))}</p>
+        <span class="amount">${fmt(total)}</span>
+      </article>
+      <article class="pockets-metric">
+        <span class="pockets-metric-icon" aria-hidden="true"><i class="fi fi-rr-arrow-down-left" aria-hidden="true"></i></span>
+        <span class="pockets-metric-label">Total guardado</span>
+        <strong class="pockets-metric-value">${fmt(saved)}</strong>
+      </article>
+      <article class="pockets-metric">
+        <span class="pockets-metric-icon" aria-hidden="true"><i class="fi fi-rr-chart-line-up" aria-hidden="true"></i></span>
+        <span class="pockets-metric-label">Rendimento no período</span>
+        <strong class="pockets-metric-value">${fmt(earningsPeriod)}</strong>
       </article>`;
     const count = document.getElementById('pocketCount');
     if (count) count.textContent = `${pockets.length} ${pockets.length === 1 ? 'caixinha' : 'caixinhas'}`;
